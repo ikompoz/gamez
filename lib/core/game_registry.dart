@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../games/game_01_twenty_forty_eight/game_screen.dart' as g01;
 import '../games/game_02_sudoku/game_screen.dart' as g02;
 import '../games/game_03_minesweeper/game_screen.dart' as g03;
+import '../games/game_04_snake/game_screen.dart' as g04;
+import '../games/game_05_tetris/game_screen.dart' as g05;
+import '../games/game_06_fifteen_puzzle/game_screen.dart' as g06;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -32,9 +35,9 @@ final List<GameMeta> kGames = [
   GameMeta(id: 1, slug: 'twenty_forty_eight', name: '2048', category: 'Sliding', description: 'Merge tiles to reach 2048.', icon: Icons.grid_4x4, color: const Color(0xFFEDC22E), builder: () => const g01.GameScreen()),
   GameMeta(id: 2, slug: 'sudoku', name: 'Sudoku', category: 'Number', description: 'Fill digits 1–9 with no repeats per row, column, or box.', icon: Icons.table_chart, color: const Color(0xFF5C6BC0), builder: () => const g02.GameScreen()),
   GameMeta(id: 3, slug: 'minesweeper', name: 'Minesweeper', category: 'Deduction', description: 'Reveal cells and flag mines.', icon: Icons.warning_amber, color: const Color(0xFF78909C), builder: () => const g03.GameScreen()),
-  GameMeta(id: 4, slug: 'snake', name: 'Snake', category: 'Arcade', description: 'Eat food, grow longer, avoid yourself.', icon: Icons.gesture, color: const Color(0xFF43A047), builder: () => _ph(4, 'Snake')),
-  GameMeta(id: 5, slug: 'tetris', name: 'Tetris', category: 'Arcade', description: 'Stack falling tetrominoes and clear lines.', icon: Icons.view_column, color: const Color(0xFFE53935), builder: () => _ph(5, 'Tetris')),
-  GameMeta(id: 6, slug: 'fifteen_puzzle', name: '15 Puzzle', category: 'Sliding', description: 'Slide tiles 1–15 into order.', icon: Icons.apps, color: const Color(0xFF8E24AA), builder: () => _ph(6, '15 Puzzle')),
+  GameMeta(id: 4, slug: 'snake', name: 'Snake', category: 'Arcade', description: 'Eat food, grow longer, avoid yourself.', icon: Icons.gesture, color: const Color(0xFF43A047), builder: () => const g04.GameScreen()),
+  GameMeta(id: 5, slug: 'tetris', name: 'Tetris', category: 'Arcade', description: 'Stack falling tetrominoes and clear lines.', icon: Icons.view_column, color: const Color(0xFFE53935), builder: () => const g05.GameScreen()),
+  GameMeta(id: 6, slug: 'fifteen_puzzle', name: '15 Puzzle', category: 'Sliding', description: 'Slide tiles 1–15 into order.', icon: Icons.apps, color: const Color(0xFF8E24AA), builder: () => const g06.GameScreen()),
   GameMeta(id: 7, slug: 'connect_four', name: 'Connect Four', category: 'Two-player', description: 'Drop discs to connect 4 in a row.', icon: Icons.circle, color: const Color(0xFFFB8C00), builder: () => _ph(7, 'Connect Four')),
   GameMeta(id: 8, slug: 'nonogram', name: 'Nonogram', category: 'Deduction', description: 'Fill cells by row/column run clues.', icon: Icons.grid_on, color: const Color(0xFF00ACC1), builder: () => _ph(8, 'Nonogram')),
   GameMeta(id: 9, slug: 'wordle', name: 'Wordle', category: 'Word', description: 'Guess the 5-letter word in 6 tries.', icon: Icons.text_fields, color: const Color(0xFF6AAA64), builder: () => _ph(9, 'Wordle')),
