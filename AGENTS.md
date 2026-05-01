@@ -1,0 +1,149 @@
+# AGENTS.md — 100 Logic Games
+
+This file is the canonical list of all games in the **Gamez** app.
+Each agent implementing a game should read its entry here to understand scope and rules.
+
+## Implementation contract
+
+- Every game lives in `lib/games/game_XX_<slug>/` (XX = zero-padded number, e.g. `01`)
+- Export a single `GameScreen` widget (StatefulWidget) that takes no required arguments
+- The widget handles its own state, new-game logic, win/lose detection, and a restart button
+- All graphics must be **drawn with Flutter Canvas / widgets** — no image assets
+- Persist best-score / fastest-time in `shared_preferences` using key `game_XX_bestscore`
+- Register the game in `lib/core/game_registry.dart` (see that file for the GameMeta model)
+
+---
+
+## Games (priority order — most popular first)
+
+| # | Slug | Name | Category | Short description for implementer |
+|---|------|------|----------|-----------------------------------|
+| 01 | `twenty_forty_eight` | **2048** | Sliding | 4×4 grid; swipe to merge equal tiles; reach 2048. New tile (2 or 4) spawns after each swipe. Game over when no moves left. Show score and best score. |
+| 02 | `sudoku` | **Sudoku** | Number | 9×9 grid; fill digits 1–9 so each row, col, and 3×3 box is unique. Generate puzzles at 3 difficulty levels (easy/medium/hard) by removing cells from a solved board. Highlight conflicts. |
+| 03 | `minesweeper` | **Minesweeper** | Deduction | Classic grid (9×9 easy, 16×16 medium, 30×16 hard). Reveal cells, flag mines, first tap is always safe. Show mine count and timer. |
+| 04 | `snake` | **Snake** | Arcade | Classic snake on a grid; eat food to grow; avoid walls and self. Speed increases with length. Show score. |
+| 05 | `tetris` | **Tetris** | Arcade | 10×20 grid; falling tetrominoes; full rows clear; 7-piece bag shuffle; ghost piece; hold piece; levels speed up. |
+| 06 | `fifteen_puzzle` | **15 Puzzle** | Sliding | 4×4 sliding tile puzzle (1–15 + blank). Tap adjacent tile to slide. Show move counter. Detect solved state. |
+| 07 | `connect_four` | **Connect Four** | Two-player | 7×6 grid; two players (or vs AI) drop discs; first to connect 4 horizontally, vertically, or diagonally wins. |
+| 08 | `nonogram` | **Nonogram (Picross)** | Deduction | 10×10 grid; clues on rows/cols indicate runs of filled cells; tap to fill or mark empty. Validate solution. |
+| 09 | `wordle` | **Wordle** | Word | 6 attempts to guess a 5-letter word. Color feedback: green = correct position, yellow = wrong position, grey = not in word. Built-in word list of 2000+ words. |
+| 10 | `lights_out` | **Lights Out** | Toggle | 5×5 grid of lit buttons; tapping a cell toggles it and its 4 neighbors; goal is to turn all lights off. Generate solvable random states. |
+| 11 | `mastermind` | **Mastermind** | Deduction | Guess a secret 4-color code in 10 tries. After each guess show black pegs (right color+position) and white pegs (right color wrong position). |
+| 12 | `flood_fill` | **Flood Fill** | Strategy | 14×14 grid of colored cells; top-left region grows each turn when you pick a color; capture the whole board in ≤25 moves. |
+| 13 | `flow_free` | **Flow Free** | Path | Grid (6×6 to 9×9) with colored dot pairs; draw paths to connect matching dots filling every cell. No overlapping. Levels of increasing size. |
+| 14 | `sokoban` | **Sokoban** | Puzzle | Push boxes onto goal squares; can't pull; undo button; small curated level set (10+ levels). |
+| 15 | `pipes` | **Pipes** | Rotation | Grid of pipe segments; rotate tiles to connect all pipes from source to sink without leaks. |
+| 16 | `simon_says` | **Simon Says** | Memory | Flashing color sequence grows by 1 each round; repeat it correctly. 4 colored buttons. Increasing speed. |
+| 17 | `memory_match` | **Memory Match** | Memory | 4×4 (or 4×5) grid of face-down cards with symbols; flip two at a time; match all pairs. Show flip count and time. |
+| 18 | `battleship` | **Battleship** | Deduction | 10×10 grid; place 5 ships; vs AI; take turns guessing coordinates; show hit/miss/sunk feedback. |
+| 19 | `hangman` | **Hangman** | Word | Guess a hidden word letter by letter; 6 wrong guesses allowed; draw hangman incrementally using Canvas. |
+| 20 | `word_search` | **Word Search** | Word | 12×12 letter grid; find hidden words (list of 10) in any direction. Tap-drag to highlight. |
+| 21 | `crossword` | **Mini Crossword** | Word | 5×5 crossword with across/down clues; tap cell to enter letter; auto-check solution. |
+| 22 | `number_puzzle` | **Number Slide (8-Puzzle)** | Sliding | 3×3 sliding puzzle (1–8 + blank). Faster/simpler sibling of #06. Show moves and BFS-optimal move count. |
+| 23 | `kakuro` | **Kakuro** | Number | Crossword-style sums; enter digits 1–9 in white cells so rows/cols sum to clue; no digit repeat per run. |
+| 24 | `hitori` | **Hitori** | Deduction | Shade cells in a number grid so no row/col has duplicate unshaded numbers and shaded cells don't touch. |
+| 25 | `nurikabe` | **Nurikabe** | Deduction | Divide grid into black sea and white islands; each island has exactly one number indicating its size. |
+| 26 | `slitherlink` | **Slitherlink** | Deduction | Draw a single closed loop on dot grid edges; numbers indicate how many sides of each cell are used. |
+| 27 | `akari` | **Akari (Light Up)** | Deduction | Place light bulbs in white cells to illuminate the entire grid; bulbs can't shine on each other; numbered cells constrain adjacent bulbs. |
+| 28 | `tents` | **Tents** | Deduction | Place tents adjacent to trees (one per tree) so no two tents touch; row/col counts must match. |
+| 29 | `picross_3d` | **Picross-style 3D Slice** | Deduction | Simplified: three 1D strip puzzles shown simultaneously (row/col/layer) to reconstruct a shape. |
+| 30 | `kenken` | **KenKen** | Number | 4×4 to 6×6 grid partitioned into cages with target value and operator (+−×÷); like Sudoku constraints within cages. |
+| 31 | `alphametic` | **Alphametics** | Number | Solve classic letter-to-digit substitution puzzles (e.g. SEND+MORE=MONEY). Show 5 puzzles, player fills in a table. |
+| 32 | `magic_square` | **Magic Square** | Number | Arrange 1–9 (or 1–16) in a grid so all rows, columns, and diagonals sum equally. Drag-drop tiles. |
+| 33 | `circuit_breaker` | **Logic Gates** | Logic | Given input bits, trace AND/OR/NOT gate circuit to produce target output. 10 levels of increasing depth. |
+| 34 | `nim` | **Nim** | Strategy | 3 piles of objects; players alternate removing any number from one pile; player who takes last object loses (or wins — selectable). VS AI with perfect play. |
+| 35 | `dots_and_boxes` | **Dots & Boxes** | Two-player | 5×5 dot grid; take turns drawing edges; complete a box to score it and get another turn. VS AI. |
+| 36 | `tic_tac_toe` | **Tic-Tac-Toe** | Two-player | Classic 3×3; vs AI with minimax. Also offer 5×5 Gomoku variant. |
+| 37 | `gomoku` | **Gomoku** | Two-player | 15×15 Go-style board; first to place 5 in a row wins. VS AI. |
+| 38 | `reversi` | **Reversi (Othello)** | Two-player | 8×8 board; flip opponent's discs; most discs at end wins. VS AI. |
+| 39 | `chess_puzzles` | **Chess Puzzles** | Chess | Mate-in-1 and mate-in-2 puzzles. Board drawn with Unicode chess symbols on colored squares. 20 curated puzzles. |
+| 40 | `checkers` | **Checkers** | Two-player | 8×8 board; standard international draughts rules; mandatory captures; king promotion. VS AI. |
+| 41 | `mahjong_solitaire` | **Mahjong Solitaire** | Matching | Stacked tile layout; remove matching free pairs; drawn with colored rectangles + symbol text. Classic turtle layout. |
+| 42 | `solitaire` | **Klondike Solitaire** | Card | 7 tableau columns + 4 foundations + stock; full card deck drawn as colored rect+rank+suit text. |
+| 43 | `freecell` | **FreeCell** | Card | All 52 cards dealt face up; 4 free cells; move all cards to foundations. Almost all deals solvable. |
+| 44 | `spider_solitaire` | **Spider (1-suit)** | Card | 10 columns; build down in suit sequences; complete runs move to foundations. 1-suit variant for clarity. |
+| 45 | `mancala` | **Mancala (Kalah)** | Strategy | 2×6 pit board + 2 stores; sow stones; capture; last stone in own store grants extra turn. VS AI. |
+| 46 | `towers_of_hanoi` | **Towers of Hanoi** | Puzzle | Move N discs (3–7 configurable) between 3 pegs; never place larger on smaller. Show move count vs optimal (2ⁿ−1). |
+| 47 | `maze` | **Maze** | Navigation | Procedurally generated perfect maze (DFS) 15×15; swipe/button to navigate; show step count; solve button with BFS hint. |
+| 48 | `path_finder` | **Shortest Path** | Graph | Grid with obstacles; tap start/end; visualize BFS/A* step by step finding shortest path. Educational. |
+| 49 | `bridges` | **Hashiwokakero (Bridges)** | Deduction | Connect numbered islands with 1 or 2 bridges; each island's bridge count equals its number; all connected. |
+| 50 | `binary_puzzle` | **Binary Puzzle** | Logic | 8×8 (or 10×10) grid; fill 0s and 1s; equal count per row/col; no three same adjacent; no duplicate rows/cols. |
+| 51 | `einstein_riddle` | **Einstein's Riddle** | Logic | 5-house/5-attribute logic grid puzzle; deduce who owns the fish. 3 curated puzzle sizes. |
+| 52 | `star_battle` | **Star Battle** | Deduction | Place 2 stars per row, col, and region; stars can't touch (including diagonally). 8×8 grid. |
+| 53 | `thermometers` | **Thermometers** | Deduction | Fill thermometers in a grid from bulb end; row/col counts indicate filled cells. |
+| 54 | `binairo` | **Binairo** | Logic | Alias for Binary Puzzle but 6×6 simpler intro version with daily seed. |
+| 55 | `skyscraper` | **Skyscrapers** | Number | Fill 4×4–6×6 with heights 1–N; edge clues show how many buildings are visible. |
+| 56 | `futoshiki` | **Futoshiki** | Number | 5×5 grid with inequality constraints between adjacent cells; fill 1–5 with no repeats per row/col. |
+| 57 | `hidato` | **Hidato** | Number | Fill a grid with consecutive numbers 1–N; each number must be adjacent (including diagonally) to the next. |
+| 58 | `numbrix` | **Numbrix** | Number | Like Hidato but adjacency is orthogonal only; simpler variant. |
+| 59 | `calcudoku` | **Calcudoku** | Number | Like KenKen; operators give cage results; no digit repeat per row/col. Slight visual differentiation from #30. |
+| 60 | `suguru` | **Suguru** | Number | Irregular regions of size N contain digits 1–N; no same digit in adjacent cells (including diagonal). |
+| 61 | `galaxies` | **Galaxies (Tentai Show)** | Deduction | Partition grid into 180°-rotationally-symmetric regions each containing exactly one dot. |
+| 62 | `yin_yang` | **Yin-Yang** | Deduction | Color each cell black or white; both colors form a single connected region; no 2×2 block of same color. |
+| 63 | `dominosa` | **Dominosa** | Deduction | A full set of dominoes is laid on a grid hidden; deduce which domino occupies which two adjacent cells. |
+| 64 | `loop_finder` | **Masyu** | Deduction | Draw a loop through white/black circle clues: white = pass through and go straight on at least one side; black = turn and go straight on both sides. |
+| 65 | `creek` | **Creek** | Deduction | Shade cells so water can flow from top-left to bottom-right; circle clues at corners indicate how many adjacent cells are shaded. |
+| 66 | `mochikoro` | **Mochikoro** | Deduction | Shade cells forming rectangular islands each containing exactly one number equal to island area; islands don't touch; unshaded cells all connected. |
+| 67 | `shakashaka` | **Shakashaka** | Deduction | Place right triangles in cells; triangular regions form white rectangles; numbers indicate adjacent triangle count. |
+| 68 | `block_puzzle` | **Block Puzzle (Wood)** | Fitting | Drag polyomino blocks onto a 10×10 grid to fill complete rows/columns (which clear). No rotation. Endless mode. |
+| 69 | `tangram` | **Tangram** | Spatial | 7 classic tangram pieces; drag and rotate to fill a silhouette target shape. 20 puzzles. |
+| 70 | `pentomino` | **Pentomino Fit** | Fitting | Place all 12 pentomino pieces into a 6×10 (or 5×12) rectangle. Drag and rotate pieces. |
+| 71 | `color_sort` | **Color Sort (Tubes)** | Sorting | N tubes of colored liquid segments; pour top color from one tube into another matching tube until each tube is single-color. |
+| 72 | `water_sort` | **Water Sort Puzzle** | Sorting | Variant of Color Sort with 4-segment tubes; 6–12 colors. Same mechanics, more levels. |
+| 73 | `ball_sort` | **Ball Sort** | Sorting | Tubes of 4 colored balls; move top ball to another tube; sort all tubes. Visual ball circles instead of liquid. |
+| 74 | `peg_solitaire` | **Peg Solitaire** | Jumping | English cross board (33 holes); jump pegs to remove them; end with 1 peg in center. |
+| 75 | `hi_q` | **Hi-Q Variant** | Jumping | Diamond-shaped board peg solitaire. Different start configuration from #74. |
+| 76 | `rush_hour` | **Rush Hour** | Sliding | 6×6 grid; slide blocking cars horizontally/vertically; get the red car out through the exit. 20 curated puzzles. |
+| 77 | `unblock_me` | **Unblock Me** | Sliding | Simpler 1D sliding blocks on a grid; move pieces to unblock the exit piece. 30 levels. |
+| 78 | `parking_jam` | **Parking Jam** | Sliding | Like Rush Hour but with a parking lot theme; cars exit from various edges. |
+| 79 | `jigsaw_logic` | **Logic Jigsaw** | Spatial | 16 square pieces with edge patterns; rotate and place so all shared edges match. 4×4 grid. |
+| 80 | `mirror_maze` | **Mirror Maze** | Optics | Shoot a laser from an edge; place mirrors (╱╲) in grid cells to redirect beam to hit all targets. |
+| 81 | `laser_logic` | **Laser Box** | Optics | Black-box style: fire lasers from edges and deduce hidden mirror/object positions from exit angles. |
+| 82 | `number_cross` | **Number Cross** | Number | Remove numbers from a grid so no duplicates per row/col and remaining numbers sum to row/col clues. |
+| 83 | `chain_sudoku` | **Chain Sudoku** | Number | Irregular-region Sudoku (jigsaw Sudoku); same rules as #02 but regions are non-rectangular. |
+| 84 | `arrow_sudoku` | **Arrow Sudoku** | Number | Standard Sudoku + arrow constraints: digits along an arrow sum to the digit in the circle. |
+| 85 | `killer_sudoku` | **Killer Sudoku** | Number | Sudoku + cage sum constraints; no digit repeated within a cage. |
+| 86 | `queens_puzzle` | **N-Queens** | Logic | Place N queens on N×N board so no two attack. Interactive drag; N selectable 4–8. Show solution count. |
+| 87 | `knight_tour` | **Knight's Tour** | Graph | Move a knight to every square exactly once on a chessboard (5×5 or 6×6). Tap destination squares. |
+| 88 | `map_coloring` | **Map Coloring** | Graph | Color a map (generated planar graph) with 4 colors so no adjacent regions share a color. |
+| 89 | `graph_puzzle` | **Graph Traversal** | Graph | Euler path puzzle: draw a path through all edges exactly once without lifting the pen. |
+| 90 | `set_game` | **SET** | Pattern | Deal 12 cards each with 4 attributes (shape/color/fill/count); find SETs of 3 where each attribute is all-same or all-different. |
+| 91 | `math_24` | **24 Game** | Math | Given 4 numbers (1–13), use +−×÷ and parentheses to reach 24. Show solution if stuck. Endless random deals. |
+| 92 | `countdown_numbers` | **Countdown Numbers** | Math | 6 numbers; use arithmetic to reach a 3-digit target. Classic TV game show. |
+| 93 | `sequence_guess` | **Sequence Guess** | Pattern | Show first 5 terms of a number sequence; player guesses the 6th. 50 sequence types. |
+| 94 | `odd_one_out` | **Odd One Out** | Pattern | Show 5 items (shapes/numbers/words); tap the one that doesn't belong. 100 rounds. |
+| 95 | `pattern_lock` | **Pattern Lock** | Memory | Show a pattern drawn on a 3×3 dot grid briefly; reproduce it from memory. Increasing lengths. |
+| 96 | `spatial_rotate` | **Mental Rotation** | Spatial | Show a shape and 4 rotated/mirrored options; identify the matching rotation. Timed rounds. |
+| 97 | `stroop_test` | **Stroop Challenge** | Cognitive | Color-word incongruence; tap the font color (not the word text) quickly. Timed, score streaks. |
+| 98 | `reaction_time` | **Reaction Time** | Cognitive | Random-delay green flash; tap as fast as possible. Track average over 10 rounds. |
+| 99 | `cipher_decode` | **Cipher Decoder** | Word | Simple substitution cipher puzzle; clue letters given; decode the phrase. 20 phrases built-in. |
+| 100 | `sliding_maze` | **Sliding Maze** | Sliding | Tilt/swipe to roll a ball through a maze with holes; pure widget animation, no physics engine. |
+
+---
+
+## Category legend
+
+| Category | Description |
+|----------|-------------|
+| Sliding | Tile or block sliding mechanics |
+| Number | Digit-placement logic |
+| Deduction | Grid inference/constraint satisfaction |
+| Arcade | Real-time or turn-based action |
+| Word | Language-based puzzles |
+| Two-player | Human vs Human or vs AI |
+| Strategy | Turn-based decision making |
+| Card | Playing card games |
+| Fitting | Polyomino / shape fitting |
+| Sorting | Ordering/grouping puzzles |
+| Jumping | Hop-over mechanics |
+| Graph | Graph traversal / topology |
+| Spatial | Mental rotation / geometry |
+| Memory | Short-term recall |
+| Logic | Boolean / gate logic |
+| Optics | Light/laser reflection |
+| Pattern | Sequence and visual pattern recognition |
+| Math | Arithmetic challenges |
+| Cognitive | Reaction / attention / processing speed |
+| Navigation | Path-finding / exploration |
+| Chess | Chess-based puzzles |
+| Matching | Pair / tile matching |
