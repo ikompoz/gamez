@@ -19,6 +19,16 @@ import '../games/game_19_hangman/game_screen.dart' as g19;
 import '../games/game_20_word_search/game_screen.dart' as g20;
 import '../games/game_15_pipes/game_screen.dart' as g15;
 import '../games/game_16_simon_says/game_screen.dart' as g16;
+import '../games/game_21_crossword/game_screen.dart' as g21;
+import '../games/game_22_number_puzzle/game_screen.dart' as g22;
+import '../games/game_23_kakuro/game_screen.dart' as g23;
+import '../games/game_24_hitori/game_screen.dart' as g24;
+import '../games/game_25_nurikabe/game_screen.dart' as g25;
+import '../games/game_26_slitherlink/game_screen.dart' as g26;
+import '../games/game_27_akari/game_screen.dart' as g27;
+import '../games/game_28_tents/game_screen.dart' as g28;
+import '../games/game_29_picross_3d/game_screen.dart' as g29;
+import '../games/game_30_kenken/game_screen.dart' as g30;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -66,16 +76,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 18, slug: 'battleship', name: 'Battleship', category: 'Deduction', description: 'Sink the enemy fleet.', icon: Icons.directions_boat, color: const Color(0xFF1565C0), builder: () => const g18.GameScreen()),
   GameMeta(id: 19, slug: 'hangman', name: 'Hangman', category: 'Word', description: 'Guess the word before the hangman is drawn.', icon: Icons.person_outline, color: const Color(0xFF455A64), builder: () => const g19.GameScreen()),
   GameMeta(id: 20, slug: 'word_search', name: 'Word Search', category: 'Word', description: 'Find hidden words in a letter grid.', icon: Icons.search, color: const Color(0xFF2E7D32), builder: () => const g20.GameScreen()),
-  GameMeta(id: 21, slug: 'crossword', name: 'Mini Crossword', category: 'Word', description: 'Solve a 5×5 crossword puzzle.', icon: Icons.extension, color: const Color(0xFF4527A0), builder: () => _ph(21, 'Mini Crossword')),
-  GameMeta(id: 22, slug: 'number_puzzle', name: '8 Puzzle', category: 'Sliding', description: 'Slide 8 tiles into order.', icon: Icons.grid_3x3, color: const Color(0xFFAD1457), builder: () => _ph(22, '8 Puzzle')),
-  GameMeta(id: 23, slug: 'kakuro', name: 'Kakuro', category: 'Number', description: 'Fill digits so runs sum to clue values.', icon: Icons.calculate, color: const Color(0xFF00838F), builder: () => _ph(23, 'Kakuro')),
-  GameMeta(id: 24, slug: 'hitori', name: 'Hitori', category: 'Deduction', description: 'Shade cells to eliminate duplicate numbers.', icon: Icons.block, color: const Color(0xFF37474F), builder: () => _ph(24, 'Hitori')),
-  GameMeta(id: 25, slug: 'nurikabe', name: 'Nurikabe', category: 'Deduction', description: 'Divide grid into islands and sea.', icon: Icons.waves, color: const Color(0xFF01579B), builder: () => _ph(25, 'Nurikabe')),
-  GameMeta(id: 26, slug: 'slitherlink', name: 'Slitherlink', category: 'Deduction', description: 'Draw a single closed loop satisfying number clues.', icon: Icons.loop, color: const Color(0xFF1B5E20), builder: () => _ph(26, 'Slitherlink')),
-  GameMeta(id: 27, slug: 'akari', name: 'Akari', category: 'Deduction', description: 'Place bulbs to illuminate every white cell.', icon: Icons.lightbulb, color: const Color(0xFFF57F17), builder: () => _ph(27, 'Akari')),
-  GameMeta(id: 28, slug: 'tents', name: 'Tents', category: 'Deduction', description: 'Place tents adjacent to trees without touching.', icon: Icons.cabin, color: const Color(0xFF33691E), builder: () => _ph(28, 'Tents')),
-  GameMeta(id: 29, slug: 'picross_3d', name: 'Picross Slice', category: 'Deduction', description: 'Reconstruct a shape from 3 strip puzzles.', icon: Icons.view_in_ar, color: const Color(0xFF4A148C), builder: () => _ph(29, 'Picross Slice')),
-  GameMeta(id: 30, slug: 'kenken', name: 'KenKen', category: 'Number', description: 'Fill the grid satisfying cage arithmetic.', icon: Icons.functions, color: const Color(0xFFBF360C), builder: () => _ph(30, 'KenKen')),
+  GameMeta(id: 21, slug: 'crossword', name: 'Mini Crossword', category: 'Word', description: 'Solve a 5×5 crossword puzzle.', icon: Icons.extension, color: const Color(0xFF4527A0), builder: () => const g21.GameScreen()),
+  GameMeta(id: 22, slug: 'number_puzzle', name: '8 Puzzle', category: 'Sliding', description: 'Slide 8 tiles into order.', icon: Icons.grid_3x3, color: const Color(0xFFAD1457), builder: () => const g22.GameScreen()),
+  GameMeta(id: 23, slug: 'kakuro', name: 'Kakuro', category: 'Number', description: 'Fill digits so runs sum to clue values.', icon: Icons.calculate, color: const Color(0xFF00838F), builder: () => const g23.GameScreen()),
+  GameMeta(id: 24, slug: 'hitori', name: 'Hitori', category: 'Deduction', description: 'Shade cells to eliminate duplicate numbers.', icon: Icons.block, color: const Color(0xFF37474F), builder: () => const g24.GameScreen()),
+  GameMeta(id: 25, slug: 'nurikabe', name: 'Nurikabe', category: 'Deduction', description: 'Divide grid into islands and sea.', icon: Icons.waves, color: const Color(0xFF01579B), builder: () => const g25.GameScreen()),
+  GameMeta(id: 26, slug: 'slitherlink', name: 'Slitherlink', category: 'Deduction', description: 'Draw a single closed loop satisfying number clues.', icon: Icons.loop, color: const Color(0xFF1B5E20), builder: () => const g26.GameScreen()),
+  GameMeta(id: 27, slug: 'akari', name: 'Akari', category: 'Deduction', description: 'Place bulbs to illuminate every white cell.', icon: Icons.lightbulb, color: const Color(0xFFF57F17), builder: () => const g27.GameScreen()),
+  GameMeta(id: 28, slug: 'tents', name: 'Tents', category: 'Deduction', description: 'Place tents adjacent to trees without touching.', icon: Icons.cabin, color: const Color(0xFF33691E), builder: () => const g28.GameScreen()),
+  GameMeta(id: 29, slug: 'picross_3d', name: 'Picross Slice', category: 'Deduction', description: 'Reconstruct a shape from 3 strip puzzles.', icon: Icons.view_in_ar, color: const Color(0xFF4A148C), builder: () => const g29.GameScreen()),
+  GameMeta(id: 30, slug: 'kenken', name: 'KenKen', category: 'Number', description: 'Fill the grid satisfying cage arithmetic.', icon: Icons.functions, color: const Color(0xFFBF360C), builder: () => const g30.GameScreen()),
   GameMeta(id: 31, slug: 'alphametic', name: 'Alphametics', category: 'Number', description: 'Decode letter-to-digit substitution puzzles.', icon: Icons.abc, color: const Color(0xFF0D47A1), builder: () => _ph(31, 'Alphametics')),
   GameMeta(id: 32, slug: 'magic_square', name: 'Magic Square', category: 'Number', description: 'Arrange numbers so all lines sum equally.', icon: Icons.auto_awesome_mosaic, color: const Color(0xFF1A237E), builder: () => _ph(32, 'Magic Square')),
   GameMeta(id: 33, slug: 'circuit_breaker', name: 'Logic Gates', category: 'Logic', description: 'Trace bit signals through AND/OR/NOT gates.', icon: Icons.memory, color: const Color(0xFF212121), builder: () => _ph(33, 'Logic Gates')),
