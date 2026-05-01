@@ -9,8 +9,18 @@ Each agent implementing a game should read its entry here to understand scope an
 - Export a single `GameScreen` widget (StatefulWidget) that takes no required arguments
 - The widget handles its own state, new-game logic, win/lose detection, and a restart button
 - All graphics must be **drawn with Flutter Canvas / widgets** — no image assets
-- Persist best-score / fastest-time in `shared_preferences` using key `game_XX_bestscore`
 - Register the game in `lib/core/game_registry.dart` (see that file for the GameMeta model)
+
+### Persistence — best score / best time
+- Every game that has a score, move count, time, streak, or any measurable performance metric **must** persist the player's all-time best and display it alongside the current value so the player can try to beat it.
+- Use `shared_preferences` with the key `game_XX_bestscore` (replace XX with the zero-padded game number). For games that track time, use `game_XX_besttime` (store seconds as an int).
+- Load the persisted value in `initState` and save it whenever a new best is achieved.
+- Display the best value clearly at all times (e.g. "Best: 4820" next to "Score: 1200").
+
+### Layout — everything must be visible
+- All UI elements (score bars, grids, controls, banners) must be either always visible or reachable by scrolling. Nothing may be clipped or rendered off-screen.
+- Wrap the body in `SingleChildScrollView` (or combine vertical + horizontal scroll) whenever content might overflow on typical phone screen sizes.
+- For game boards that must not scroll during play (e.g. grids with tap/swipe gestures), keep the board in a fixed `Expanded`/`AspectRatio` region and place score/controls outside it so the overall `Column` fits without overflow.
 
 ---
 

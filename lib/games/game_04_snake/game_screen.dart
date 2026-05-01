@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum _Dir { up, down, left, right }
 
@@ -30,7 +31,18 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
+    _loadBest();
     _newGame();
+  }
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _best = prefs.getInt('game_04_bestscore') ?? 0);
+  }
+
+  Future<void> _saveBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('game_04_bestscore', _best);
   }
 
   @override
@@ -93,7 +105,7 @@ class _GameScreenState extends State<GameScreen> {
       if (nr < 0 || nr >= _rows || nc < 0 || nc >= _cols || _snake.contains((nr, nc))) {
         _over = true;
         _running = false;
-        if (_score > _best) _best = _score;
+        if (_score > _best) { _best = _score; _saveBest(); }
         return;
       }
 

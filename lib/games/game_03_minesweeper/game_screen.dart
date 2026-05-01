@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum _Level { easy, medium, hard }
 
@@ -33,11 +34,23 @@ class _GameScreenState extends State<GameScreen> {
   int _flagCount = 0;
   final _sw = Stopwatch();
   final _random = Random();
+  int _bestTime = 0; // seconds, 0 = no best yet
 
   @override
   void initState() {
     super.initState();
+    _loadBest();
     _newGame();
+  }
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _bestTime = prefs.getInt('game_03_besttime') ?? 0);
+  }
+
+  Future<void> _saveBest(int secs) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('game_03_besttime', secs);
   }
 
   void _newGame() {
@@ -113,6 +126,11 @@ class _GameScreenState extends State<GameScreen> {
     }
     _won = true;
     _sw.stop();
+    final secs = _sw.elapsed.inSeconds;
+    if (_bestTime == 0 || secs < _bestTime) {
+      _bestTime = secs;
+      _saveBest(secs);
+    }
   }
 
   void _onTap(int idx) {
@@ -211,8 +229,8 @@ class _GameScreenState extends State<GameScreen> {
                   const Text('💀 Game Over',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 if (_won)
-                  const Text('🎉 You Win!',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text('🎉 You Win!${_bestTime > 0 ? "  Best: ${_bestTime}s" : ""}',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 _TimerWidget(sw: _sw, running: _started && !_dead && !_won),
               ],
             ),

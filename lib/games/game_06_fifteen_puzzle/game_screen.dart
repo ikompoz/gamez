@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -13,12 +14,24 @@ class _GameScreenState extends State<GameScreen> {
   late List<int> _tiles; // 0 = blank
   int _moves = 0;
   bool _solved = false;
+  int _best = 0; // best move count, 0 = no best yet
   final _random = Random();
 
   @override
   void initState() {
     super.initState();
+    _loadBest();
     _newGame();
+  }
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _best = prefs.getInt('game_06_bestscore') ?? 0);
+  }
+
+  Future<void> _saveBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('game_06_bestscore', _best);
   }
 
   void _newGame() {
@@ -98,7 +111,10 @@ class _GameScreenState extends State<GameScreen> {
     for (var i = 0; i < _tiles.length - 1; i++) {
       if (_tiles[i] != i + 1) return;
     }
-    if (_tiles.last == 0) _solved = true;
+    if (_tiles.last == 0) {
+      _solved = true;
+      if (_best == 0 || _moves < _best) { _best = _moves; _saveBest(); }
+    }
   }
 
   int get _optimalMoves {
@@ -149,6 +165,7 @@ class _GameScreenState extends State<GameScreen> {
               children: [
                 _Stat(label: 'MOVES', value: '$_moves'),
                 _Stat(label: 'MANHATTAN', value: '$_optimalMoves'),
+                if (_best > 0) _Stat(label: 'BEST', value: '$_best'),
               ],
             ),
           ),
