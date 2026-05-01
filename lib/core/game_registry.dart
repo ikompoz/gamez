@@ -5,6 +5,10 @@ import '../games/game_03_minesweeper/game_screen.dart' as g03;
 import '../games/game_04_snake/game_screen.dart' as g04;
 import '../games/game_05_tetris/game_screen.dart' as g05;
 import '../games/game_06_fifteen_puzzle/game_screen.dart' as g06;
+import '../games/game_07_connect_four/game_screen.dart' as g07;
+import '../games/game_08_nonogram/game_screen.dart' as g08;
+import '../games/game_09_wordle/game_screen.dart' as g09;
+import '../games/game_10_lights_out/game_screen.dart' as g10;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -38,10 +42,10 @@ final List<GameMeta> kGames = [
   GameMeta(id: 4, slug: 'snake', name: 'Snake', category: 'Arcade', description: 'Eat food, grow longer, avoid yourself.', icon: Icons.gesture, color: const Color(0xFF43A047), builder: () => const g04.GameScreen()),
   GameMeta(id: 5, slug: 'tetris', name: 'Tetris', category: 'Arcade', description: 'Stack falling tetrominoes and clear lines.', icon: Icons.view_column, color: const Color(0xFFE53935), builder: () => const g05.GameScreen()),
   GameMeta(id: 6, slug: 'fifteen_puzzle', name: '15 Puzzle', category: 'Sliding', description: 'Slide tiles 1–15 into order.', icon: Icons.apps, color: const Color(0xFF8E24AA), builder: () => const g06.GameScreen()),
-  GameMeta(id: 7, slug: 'connect_four', name: 'Connect Four', category: 'Two-player', description: 'Drop discs to connect 4 in a row.', icon: Icons.circle, color: const Color(0xFFFB8C00), builder: () => _ph(7, 'Connect Four')),
-  GameMeta(id: 8, slug: 'nonogram', name: 'Nonogram', category: 'Deduction', description: 'Fill cells by row/column run clues.', icon: Icons.grid_on, color: const Color(0xFF00ACC1), builder: () => _ph(8, 'Nonogram')),
-  GameMeta(id: 9, slug: 'wordle', name: 'Wordle', category: 'Word', description: 'Guess the 5-letter word in 6 tries.', icon: Icons.text_fields, color: const Color(0xFF6AAA64), builder: () => _ph(9, 'Wordle')),
-  GameMeta(id: 10, slug: 'lights_out', name: 'Lights Out', category: 'Toggle', description: 'Toggle lights to turn them all off.', icon: Icons.lightbulb_outline, color: const Color(0xFFF9A825), builder: () => _ph(10, 'Lights Out')),
+  GameMeta(id: 7, slug: 'connect_four', name: 'Connect Four', category: 'Two-player', description: 'Drop discs to connect 4 in a row.', icon: Icons.circle, color: const Color(0xFFFB8C00), builder: () => const g07.GameScreen()),
+  GameMeta(id: 8, slug: 'nonogram', name: 'Nonogram', category: 'Deduction', description: 'Fill cells by row/column run clues.', icon: Icons.grid_on, color: const Color(0xFF00ACC1), builder: () => const g08.GameScreen()),
+  GameMeta(id: 9, slug: 'wordle', name: 'Wordle', category: 'Word', description: 'Guess the 5-letter word in 6 tries.', icon: Icons.text_fields, color: const Color(0xFF6AAA64), builder: () => const g09.GameScreen()),
+  GameMeta(id: 10, slug: 'lights_out', name: 'Lights Out', category: 'Toggle', description: 'Toggle lights to turn them all off.', icon: Icons.lightbulb_outline, color: const Color(0xFFF9A825), builder: () => const g10.GameScreen()),
   GameMeta(id: 11, slug: 'mastermind', name: 'Mastermind', category: 'Deduction', description: 'Guess the secret 4-color code.', icon: Icons.lock, color: const Color(0xFFD81B60), builder: () => _ph(11, 'Mastermind')),
   GameMeta(id: 12, slug: 'flood_fill', name: 'Flood Fill', category: 'Strategy', description: 'Capture the whole grid by choosing colors.', icon: Icons.water_drop, color: const Color(0xFF1E88E5), builder: () => _ph(12, 'Flood Fill')),
   GameMeta(id: 13, slug: 'flow_free', name: 'Flow Free', category: 'Path', description: 'Connect matching colored dots filling all cells.', icon: Icons.swap_calls, color: const Color(0xFF00897B), builder: () => _ph(13, 'Flow Free')),
