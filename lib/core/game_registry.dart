@@ -9,6 +9,16 @@ import '../games/game_07_connect_four/game_screen.dart' as g07;
 import '../games/game_08_nonogram/game_screen.dart' as g08;
 import '../games/game_09_wordle/game_screen.dart' as g09;
 import '../games/game_10_lights_out/game_screen.dart' as g10;
+import '../games/game_11_mastermind/game_screen.dart' as g11;
+import '../games/game_12_flood_fill/game_screen.dart' as g12;
+import '../games/game_13_flow_free/game_screen.dart' as g13;
+import '../games/game_14_sokoban/game_screen.dart' as g14;
+import '../games/game_17_memory_match/game_screen.dart' as g17;
+import '../games/game_18_battleship/game_screen.dart' as g18;
+import '../games/game_19_hangman/game_screen.dart' as g19;
+import '../games/game_20_word_search/game_screen.dart' as g20;
+import '../games/game_15_pipes/game_screen.dart' as g15;
+import '../games/game_16_simon_says/game_screen.dart' as g16;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -46,16 +56,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 8, slug: 'nonogram', name: 'Nonogram', category: 'Deduction', description: 'Fill cells by row/column run clues.', icon: Icons.grid_on, color: const Color(0xFF00ACC1), builder: () => const g08.GameScreen()),
   GameMeta(id: 9, slug: 'wordle', name: 'Wordle', category: 'Word', description: 'Guess the 5-letter word in 6 tries.', icon: Icons.text_fields, color: const Color(0xFF6AAA64), builder: () => const g09.GameScreen()),
   GameMeta(id: 10, slug: 'lights_out', name: 'Lights Out', category: 'Toggle', description: 'Toggle lights to turn them all off.', icon: Icons.lightbulb_outline, color: const Color(0xFFF9A825), builder: () => const g10.GameScreen()),
-  GameMeta(id: 11, slug: 'mastermind', name: 'Mastermind', category: 'Deduction', description: 'Guess the secret 4-color code.', icon: Icons.lock, color: const Color(0xFFD81B60), builder: () => _ph(11, 'Mastermind')),
-  GameMeta(id: 12, slug: 'flood_fill', name: 'Flood Fill', category: 'Strategy', description: 'Capture the whole grid by choosing colors.', icon: Icons.water_drop, color: const Color(0xFF1E88E5), builder: () => _ph(12, 'Flood Fill')),
-  GameMeta(id: 13, slug: 'flow_free', name: 'Flow Free', category: 'Path', description: 'Connect matching colored dots filling all cells.', icon: Icons.swap_calls, color: const Color(0xFF00897B), builder: () => _ph(13, 'Flow Free')),
-  GameMeta(id: 14, slug: 'sokoban', name: 'Sokoban', category: 'Puzzle', description: 'Push boxes onto goal squares.', icon: Icons.inventory_2, color: const Color(0xFF6D4C41), builder: () => _ph(14, 'Sokoban')),
-  GameMeta(id: 15, slug: 'pipes', name: 'Pipes', category: 'Rotation', description: 'Rotate pipe tiles to connect source to sink.', icon: Icons.plumbing, color: const Color(0xFF546E7A), builder: () => _ph(15, 'Pipes')),
-  GameMeta(id: 16, slug: 'simon_says', name: 'Simon Says', category: 'Memory', description: 'Repeat a growing color sequence.', icon: Icons.color_lens, color: const Color(0xFFFF7043), builder: () => _ph(16, 'Simon Says')),
-  GameMeta(id: 17, slug: 'memory_match', name: 'Memory Match', category: 'Memory', description: 'Flip cards and find matching pairs.', icon: Icons.flip, color: const Color(0xFF7B1FA2), builder: () => _ph(17, 'Memory Match')),
-  GameMeta(id: 18, slug: 'battleship', name: 'Battleship', category: 'Deduction', description: 'Sink the enemy fleet.', icon: Icons.directions_boat, color: const Color(0xFF1565C0), builder: () => _ph(18, 'Battleship')),
-  GameMeta(id: 19, slug: 'hangman', name: 'Hangman', category: 'Word', description: 'Guess the word before the hangman is drawn.', icon: Icons.person_outline, color: const Color(0xFF455A64), builder: () => _ph(19, 'Hangman')),
-  GameMeta(id: 20, slug: 'word_search', name: 'Word Search', category: 'Word', description: 'Find hidden words in a letter grid.', icon: Icons.search, color: const Color(0xFF2E7D32), builder: () => _ph(20, 'Word Search')),
+  GameMeta(id: 11, slug: 'mastermind', name: 'Mastermind', category: 'Deduction', description: 'Guess the secret 4-color code.', icon: Icons.lock, color: const Color(0xFFD81B60), builder: () => const g11.GameScreen()),
+  GameMeta(id: 12, slug: 'flood_fill', name: 'Flood Fill', category: 'Strategy', description: 'Capture the whole grid by choosing colors.', icon: Icons.water_drop, color: const Color(0xFF1E88E5), builder: () => const g12.GameScreen()),
+  GameMeta(id: 13, slug: 'flow_free', name: 'Flow Free', category: 'Path', description: 'Connect matching colored dots filling all cells.', icon: Icons.swap_calls, color: const Color(0xFF00897B), builder: () => const g13.GameScreen()),
+  GameMeta(id: 14, slug: 'sokoban', name: 'Sokoban', category: 'Puzzle', description: 'Push boxes onto goal squares.', icon: Icons.inventory_2, color: const Color(0xFF6D4C41), builder: () => const g14.GameScreen()),
+  GameMeta(id: 15, slug: 'pipes', name: 'Pipes', category: 'Rotation', description: 'Rotate pipe tiles to connect source to sink.', icon: Icons.plumbing, color: const Color(0xFF546E7A), builder: () => const g15.GameScreen()),
+  GameMeta(id: 16, slug: 'simon_says', name: 'Simon Says', category: 'Memory', description: 'Repeat a growing color sequence.', icon: Icons.color_lens, color: const Color(0xFFFF7043), builder: () => const g16.GameScreen()),
+  GameMeta(id: 17, slug: 'memory_match', name: 'Memory Match', category: 'Memory', description: 'Flip cards and find matching pairs.', icon: Icons.flip, color: const Color(0xFF7B1FA2), builder: () => const g17.GameScreen()),
+  GameMeta(id: 18, slug: 'battleship', name: 'Battleship', category: 'Deduction', description: 'Sink the enemy fleet.', icon: Icons.directions_boat, color: const Color(0xFF1565C0), builder: () => const g18.GameScreen()),
+  GameMeta(id: 19, slug: 'hangman', name: 'Hangman', category: 'Word', description: 'Guess the word before the hangman is drawn.', icon: Icons.person_outline, color: const Color(0xFF455A64), builder: () => const g19.GameScreen()),
+  GameMeta(id: 20, slug: 'word_search', name: 'Word Search', category: 'Word', description: 'Find hidden words in a letter grid.', icon: Icons.search, color: const Color(0xFF2E7D32), builder: () => const g20.GameScreen()),
   GameMeta(id: 21, slug: 'crossword', name: 'Mini Crossword', category: 'Word', description: 'Solve a 5×5 crossword puzzle.', icon: Icons.extension, color: const Color(0xFF4527A0), builder: () => _ph(21, 'Mini Crossword')),
   GameMeta(id: 22, slug: 'number_puzzle', name: '8 Puzzle', category: 'Sliding', description: 'Slide 8 tiles into order.', icon: Icons.grid_3x3, color: const Color(0xFFAD1457), builder: () => _ph(22, '8 Puzzle')),
   GameMeta(id: 23, slug: 'kakuro', name: 'Kakuro', category: 'Number', description: 'Fill digits so runs sum to clue values.', icon: Icons.calculate, color: const Color(0xFF00838F), builder: () => _ph(23, 'Kakuro')),
