@@ -39,6 +39,16 @@ import '../games/game_37_gomoku/game_screen.dart' as g37;
 import '../games/game_38_reversi/game_screen.dart' as g38;
 import '../games/game_39_chess_puzzles/game_screen.dart' as g39;
 import '../games/game_40_checkers/game_screen.dart' as g40;
+import '../games/game_41_mahjong_solitaire/game_screen.dart' as g41;
+import '../games/game_42_solitaire/game_screen.dart' as g42;
+import '../games/game_43_freecell/game_screen.dart' as g43;
+import '../games/game_44_spider_solitaire/game_screen.dart' as g44;
+import '../games/game_45_mancala/game_screen.dart' as g45;
+import '../games/game_46_towers_of_hanoi/game_screen.dart' as g46;
+import '../games/game_47_maze/game_screen.dart' as g47;
+import '../games/game_48_path_finder/game_screen.dart' as g48;
+import '../games/game_49_bridges/game_screen.dart' as g49;
+import '../games/game_50_binary_puzzle/game_screen.dart' as g50;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -106,16 +116,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 38, slug: 'reversi', name: 'Reversi', category: 'Two-player', description: 'Flip opponent discs to dominate the board.', icon: Icons.brightness_1, color: const Color(0xFF1B5E20), builder: () => const g38.GameScreen()),
   GameMeta(id: 39, slug: 'chess_puzzles', name: 'Chess Puzzles', category: 'Chess', description: 'Solve mate-in-1 and mate-in-2 puzzles.', icon: Icons.sports_esports, color: const Color(0xFF3E2723), builder: () => const g39.GameScreen()),
   GameMeta(id: 40, slug: 'checkers', name: 'Checkers', category: 'Two-player', description: 'Capture all opponent pieces.', icon: Icons.lens, color: const Color(0xFF4E342E), builder: () => const g40.GameScreen()),
-  GameMeta(id: 41, slug: 'mahjong_solitaire', name: 'Mahjong Solitaire', category: 'Matching', description: 'Remove matching free tile pairs.', icon: Icons.auto_awesome, color: const Color(0xFFE65100), builder: () => _ph(41, 'Mahjong Solitaire')),
-  GameMeta(id: 42, slug: 'solitaire', name: 'Klondike Solitaire', category: 'Card', description: 'Build four suit foundations from Ace to King.', icon: Icons.style, color: const Color(0xFF880E4F), builder: () => _ph(42, 'Klondike Solitaire')),
-  GameMeta(id: 43, slug: 'freecell', name: 'FreeCell', category: 'Card', description: 'Clear all cards using four free cells.', icon: Icons.filter_4, color: const Color(0xFF006064), builder: () => _ph(43, 'FreeCell')),
-  GameMeta(id: 44, slug: 'spider_solitaire', name: 'Spider Solitaire', category: 'Card', description: 'Build and remove complete suit sequences.', icon: Icons.bug_report, color: const Color(0xFF1A237E), builder: () => _ph(44, 'Spider Solitaire')),
-  GameMeta(id: 45, slug: 'mancala', name: 'Mancala', category: 'Strategy', description: 'Sow stones to fill your store.', icon: Icons.grain, color: const Color(0xFF6D4C41), builder: () => _ph(45, 'Mancala')),
-  GameMeta(id: 46, slug: 'towers_of_hanoi', name: 'Towers of Hanoi', category: 'Puzzle', description: 'Move the disc stack to another peg.', icon: Icons.stacked_bar_chart, color: const Color(0xFF4527A0), builder: () => _ph(46, 'Towers of Hanoi')),
-  GameMeta(id: 47, slug: 'maze', name: 'Maze', category: 'Navigation', description: 'Navigate a procedurally generated maze.', icon: Icons.crop_square, color: const Color(0xFF37474F), builder: () => _ph(47, 'Maze')),
-  GameMeta(id: 48, slug: 'path_finder', name: 'Shortest Path', category: 'Graph', description: 'Visualize BFS/A* finding the shortest path.', icon: Icons.route, color: const Color(0xFF0277BD), builder: () => _ph(48, 'Shortest Path')),
-  GameMeta(id: 49, slug: 'bridges', name: 'Bridges', category: 'Deduction', description: 'Connect islands with the right number of bridges.', icon: Icons.account_tree, color: const Color(0xFF00695C), builder: () => _ph(49, 'Bridges')),
-  GameMeta(id: 50, slug: 'binary_puzzle', name: 'Binary Puzzle', category: 'Logic', description: 'Fill 0s and 1s satisfying balance and uniqueness.', icon: Icons.code, color: const Color(0xFF212121), builder: () => _ph(50, 'Binary Puzzle')),
+  GameMeta(id: 41, slug: 'mahjong_solitaire', name: 'Mahjong Solitaire', category: 'Matching', description: 'Remove matching free tile pairs.', icon: Icons.auto_awesome, color: const Color(0xFFE65100), builder: () => const g41.GameScreen()),
+  GameMeta(id: 42, slug: 'solitaire', name: 'Klondike Solitaire', category: 'Card', description: 'Build four suit foundations from Ace to King.', icon: Icons.style, color: const Color(0xFF880E4F), builder: () => const g42.GameScreen()),
+  GameMeta(id: 43, slug: 'freecell', name: 'FreeCell', category: 'Card', description: 'Clear all cards using four free cells.', icon: Icons.filter_4, color: const Color(0xFF006064), builder: () => const g43.GameScreen()),
+  GameMeta(id: 44, slug: 'spider_solitaire', name: 'Spider Solitaire', category: 'Card', description: 'Build and remove complete suit sequences.', icon: Icons.bug_report, color: const Color(0xFF1A237E), builder: () => const g44.GameScreen()),
+  GameMeta(id: 45, slug: 'mancala', name: 'Mancala', category: 'Strategy', description: 'Sow stones to fill your store.', icon: Icons.grain, color: const Color(0xFF6D4C41), builder: () => const g45.GameScreen()),
+  GameMeta(id: 46, slug: 'towers_of_hanoi', name: 'Towers of Hanoi', category: 'Puzzle', description: 'Move the disc stack to another peg.', icon: Icons.stacked_bar_chart, color: const Color(0xFF4527A0), builder: () => const g46.GameScreen()),
+  GameMeta(id: 47, slug: 'maze', name: 'Maze', category: 'Navigation', description: 'Navigate a procedurally generated maze.', icon: Icons.crop_square, color: const Color(0xFF37474F), builder: () => const g47.GameScreen()),
+  GameMeta(id: 48, slug: 'path_finder', name: 'Shortest Path', category: 'Graph', description: 'Visualize BFS/A* finding the shortest path.', icon: Icons.route, color: const Color(0xFF0277BD), builder: () => const g48.GameScreen()),
+  GameMeta(id: 49, slug: 'bridges', name: 'Bridges', category: 'Deduction', description: 'Connect islands with the right number of bridges.', icon: Icons.account_tree, color: const Color(0xFF00695C), builder: () => const g49.GameScreen()),
+  GameMeta(id: 50, slug: 'binary_puzzle', name: 'Binary Puzzle', category: 'Logic', description: 'Fill 0s and 1s satisfying balance and uniqueness.', icon: Icons.code, color: const Color(0xFF212121), builder: () => const g50.GameScreen()),
   GameMeta(id: 51, slug: 'einstein_riddle', name: "Einstein's Riddle", category: 'Logic', description: 'Deduce who owns the fish from clues.', icon: Icons.psychology, color: const Color(0xFF1565C0), builder: () => _ph(51, "Einstein's Riddle")),
   GameMeta(id: 52, slug: 'star_battle', name: 'Star Battle', category: 'Deduction', description: 'Place 2 stars per row, column, and region.', icon: Icons.star_border, color: const Color(0xFFF9A825), builder: () => _ph(52, 'Star Battle')),
   GameMeta(id: 53, slug: 'thermometers', name: 'Thermometers', category: 'Deduction', description: 'Fill thermometers matching row/column counts.', icon: Icons.thermostat, color: const Color(0xFFD32F2F), builder: () => _ph(53, 'Thermometers')),
