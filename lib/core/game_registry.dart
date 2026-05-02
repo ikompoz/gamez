@@ -59,6 +59,16 @@ import '../games/game_57_hidato/game_screen.dart' as g57;
 import '../games/game_58_numbrix/game_screen.dart' as g58;
 import '../games/game_59_calcudoku/game_screen.dart' as g59;
 import '../games/game_60_suguru/game_screen.dart' as g60;
+import '../games/game_61_galaxies/game_screen.dart' as g61;
+import '../games/game_62_yin_yang/game_screen.dart' as g62;
+import '../games/game_63_dominosa/game_screen.dart' as g63;
+import '../games/game_64_masyu/game_screen.dart' as g64;
+import '../games/game_65_creek/game_screen.dart' as g65;
+import '../games/game_66_mochikoro/game_screen.dart' as g66;
+import '../games/game_67_shakashaka/game_screen.dart' as g67;
+import '../games/game_68_block_puzzle/game_screen.dart' as g68;
+import '../games/game_69_tangram/game_screen.dart' as g69;
+import '../games/game_70_pentomino/game_screen.dart' as g70;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -146,16 +156,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 58, slug: 'numbrix', name: 'Numbrix', category: 'Number', description: 'Place consecutive numbers orthogonally adjacent.', icon: Icons.linear_scale, color: const Color(0xFF0D47A1), builder: () => const g58.GameScreen()),
   GameMeta(id: 59, slug: 'calcudoku', name: 'Calcudoku', category: 'Number', description: 'Cage arithmetic with no digit repeats.', icon: Icons.calculate, color: const Color(0xFFBF360C), builder: () => const g59.GameScreen()),
   GameMeta(id: 60, slug: 'suguru', name: 'Suguru', category: 'Number', description: 'Fill regions 1–N, no same digit adjacent.', icon: Icons.interests, color: const Color(0xFF4A148C), builder: () => const g60.GameScreen()),
-  GameMeta(id: 61, slug: 'galaxies', name: 'Galaxies', category: 'Deduction', description: 'Create rotationally-symmetric regions around dots.', icon: Icons.blur_circular, color: const Color(0xFF283593), builder: () => _ph(61, 'Galaxies')),
-  GameMeta(id: 62, slug: 'yin_yang', name: 'Yin-Yang', category: 'Deduction', description: 'Color cells black/white; each color stays connected.', icon: Icons.brightness_medium, color: const Color(0xFF212121), builder: () => _ph(62, 'Yin-Yang')),
-  GameMeta(id: 63, slug: 'dominosa', name: 'Dominosa', category: 'Deduction', description: 'Find the hidden domino tiling of a number grid.', icon: Icons.view_agenda, color: const Color(0xFF00695C), builder: () => _ph(63, 'Dominosa')),
-  GameMeta(id: 64, slug: 'loop_finder', name: 'Masyu', category: 'Deduction', description: 'Draw a loop obeying white and black circle rules.', icon: Icons.panorama_fish_eye, color: const Color(0xFF880E4F), builder: () => _ph(64, 'Masyu')),
-  GameMeta(id: 65, slug: 'creek', name: 'Creek', category: 'Deduction', description: 'Shade cells so water flows; corner clues constrain shading.', icon: Icons.water, color: const Color(0xFF1565C0), builder: () => _ph(65, 'Creek')),
-  GameMeta(id: 66, slug: 'mochikoro', name: 'Mochikoro', category: 'Deduction', description: 'Shade rectangular islands each containing one size number.', icon: Icons.crop_square, color: const Color(0xFF4E342E), builder: () => _ph(66, 'Mochikoro')),
-  GameMeta(id: 67, slug: 'shakashaka', name: 'Shakashaka', category: 'Deduction', description: 'Place triangles forming white rectangles.', icon: Icons.change_history, color: const Color(0xFF006064), builder: () => _ph(67, 'Shakashaka')),
-  GameMeta(id: 68, slug: 'block_puzzle', name: 'Block Puzzle', category: 'Fitting', description: 'Drag polyomino blocks to fill lines on a 10×10 grid.', icon: Icons.dashboard, color: const Color(0xFF1A237E), builder: () => _ph(68, 'Block Puzzle')),
-  GameMeta(id: 69, slug: 'tangram', name: 'Tangram', category: 'Spatial', description: 'Arrange 7 pieces to fill a silhouette.', icon: Icons.category, color: const Color(0xFFE65100), builder: () => _ph(69, 'Tangram')),
-  GameMeta(id: 70, slug: 'pentomino', name: 'Pentomino Fit', category: 'Fitting', description: 'Pack all 12 pentominoes into a rectangle.', icon: Icons.grid_view, color: const Color(0xFF33691E), builder: () => _ph(70, 'Pentomino Fit')),
+  GameMeta(id: 61, slug: 'galaxies', name: 'Galaxies', category: 'Deduction', description: 'Create rotationally-symmetric regions around dots.', icon: Icons.blur_circular, color: const Color(0xFF283593), builder: () => const g61.GameScreen()),
+  GameMeta(id: 62, slug: 'yin_yang', name: 'Yin-Yang', category: 'Deduction', description: 'Color cells black/white; each color stays connected.', icon: Icons.brightness_medium, color: const Color(0xFF212121), builder: () => const g62.GameScreen()),
+  GameMeta(id: 63, slug: 'dominosa', name: 'Dominosa', category: 'Deduction', description: 'Find the hidden domino tiling of a number grid.', icon: Icons.view_agenda, color: const Color(0xFF00695C), builder: () => const g63.GameScreen()),
+  GameMeta(id: 64, slug: 'loop_finder', name: 'Masyu', category: 'Deduction', description: 'Draw a loop obeying white and black circle rules.', icon: Icons.panorama_fish_eye, color: const Color(0xFF880E4F), builder: () => const g64.GameScreen()),
+  GameMeta(id: 65, slug: 'creek', name: 'Creek', category: 'Deduction', description: 'Shade cells so water flows; corner clues constrain shading.', icon: Icons.water, color: const Color(0xFF1565C0), builder: () => const g65.GameScreen()),
+  GameMeta(id: 66, slug: 'mochikoro', name: 'Mochikoro', category: 'Deduction', description: 'Shade rectangular islands each containing one size number.', icon: Icons.crop_square, color: const Color(0xFF4E342E), builder: () => const g66.GameScreen()),
+  GameMeta(id: 67, slug: 'shakashaka', name: 'Shakashaka', category: 'Deduction', description: 'Place triangles forming white rectangles.', icon: Icons.change_history, color: const Color(0xFF006064), builder: () => const g67.GameScreen()),
+  GameMeta(id: 68, slug: 'block_puzzle', name: 'Block Puzzle', category: 'Fitting', description: 'Drag polyomino blocks to fill lines on a 10×10 grid.', icon: Icons.dashboard, color: const Color(0xFF1A237E), builder: () => const g68.GameScreen()),
+  GameMeta(id: 69, slug: 'tangram', name: 'Tangram', category: 'Spatial', description: 'Arrange 7 pieces to fill a silhouette.', icon: Icons.category, color: const Color(0xFFE65100), builder: () => const g69.GameScreen()),
+  GameMeta(id: 70, slug: 'pentomino', name: 'Pentomino Fit', category: 'Fitting', description: 'Pack all 12 pentominoes into a rectangle.', icon: Icons.grid_view, color: const Color(0xFF33691E), builder: () => const g70.GameScreen()),
   GameMeta(id: 71, slug: 'color_sort', name: 'Color Sort', category: 'Sorting', description: 'Pour liquid to sort each tube by color.', icon: Icons.science, color: const Color(0xFF6A1B9A), builder: () => _ph(71, 'Color Sort')),
   GameMeta(id: 72, slug: 'water_sort', name: 'Water Sort', category: 'Sorting', description: 'Sort 4-segment tubes of colored liquid.', icon: Icons.opacity, color: const Color(0xFF0277BD), builder: () => _ph(72, 'Water Sort')),
   GameMeta(id: 73, slug: 'ball_sort', name: 'Ball Sort', category: 'Sorting', description: 'Move balls to sort each tube by color.', icon: Icons.fiber_manual_record, color: const Color(0xFFAD1457), builder: () => _ph(73, 'Ball Sort')),
