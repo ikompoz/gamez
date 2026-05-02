@@ -79,6 +79,16 @@ import '../games/game_77_unblock_me/game_screen.dart' as g77;
 import '../games/game_78_parking_jam/game_screen.dart' as g78;
 import '../games/game_79_logic_jigsaw/game_screen.dart' as g79;
 import '../games/game_80_mirror_maze/game_screen.dart' as g80;
+import '../games/game_81_laser_logic/game_screen.dart' as g81;
+import '../games/game_82_number_cross/game_screen.dart' as g82;
+import '../games/game_83_chain_sudoku/game_screen.dart' as g83;
+import '../games/game_84_arrow_sudoku/game_screen.dart' as g84;
+import '../games/game_85_killer_sudoku/game_screen.dart' as g85;
+import '../games/game_86_queens_puzzle/game_screen.dart' as g86;
+import '../games/game_87_knight_tour/game_screen.dart' as g87;
+import '../games/game_88_map_coloring/game_screen.dart' as g88;
+import '../games/game_89_graph_puzzle/game_screen.dart' as g89;
+import '../games/game_90_set_game/game_screen.dart' as g90;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -186,16 +196,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 78, slug: 'parking_jam', name: 'Parking Jam', category: 'Sliding', description: 'Slide cars out of a parking lot.', icon: Icons.local_parking, color: const Color(0xFF558B2F), builder: () => const g78.GameScreen()),
   GameMeta(id: 79, slug: 'jigsaw_logic', name: 'Logic Jigsaw', category: 'Spatial', description: 'Rotate pieces so all shared edges match.', icon: Icons.extension, color: const Color(0xFF00695C), builder: () => const g79.GameScreen()),
   GameMeta(id: 80, slug: 'mirror_maze', name: 'Mirror Maze', category: 'Optics', description: 'Place mirrors to direct laser beams to targets.', icon: Icons.flip_camera_android, color: const Color(0xFF0D47A1), builder: () => const g80.GameScreen()),
-  GameMeta(id: 81, slug: 'laser_logic', name: 'Laser Box', category: 'Optics', description: 'Deduce hidden mirrors from laser entry/exit points.', icon: Icons.highlight, color: const Color(0xFF212121), builder: () => _ph(81, 'Laser Box')),
-  GameMeta(id: 82, slug: 'number_cross', name: 'Number Cross', category: 'Number', description: 'Remove numbers leaving unique rows/cols with target sums.', icon: Icons.cancel, color: const Color(0xFF880E4F), builder: () => _ph(82, 'Number Cross')),
-  GameMeta(id: 83, slug: 'chain_sudoku', name: 'Jigsaw Sudoku', category: 'Number', description: 'Sudoku with irregular jigsaw-shaped regions.', icon: Icons.dashboard_customize, color: const Color(0xFF1A237E), builder: () => _ph(83, 'Jigsaw Sudoku')),
-  GameMeta(id: 84, slug: 'arrow_sudoku', name: 'Arrow Sudoku', category: 'Number', description: 'Sudoku where arrow digits sum to their circle.', icon: Icons.arrow_forward, color: const Color(0xFF006064), builder: () => _ph(84, 'Arrow Sudoku')),
-  GameMeta(id: 85, slug: 'killer_sudoku', name: 'Killer Sudoku', category: 'Number', description: 'Sudoku with cage sum constraints.', icon: Icons.numbers, color: const Color(0xFFB71C1C), builder: () => _ph(85, 'Killer Sudoku')),
-  GameMeta(id: 86, slug: 'queens_puzzle', name: 'N-Queens', category: 'Logic', description: 'Place N queens so none attack each other.', icon: Icons.border_outer, color: const Color(0xFF4A148C), builder: () => _ph(86, 'N-Queens')),
-  GameMeta(id: 87, slug: 'knight_tour', name: "Knight's Tour", category: 'Graph', description: 'Visit every square exactly once with a knight.', icon: Icons.directions_walk, color: const Color(0xFF263238), builder: () => _ph(87, "Knight's Tour")),
-  GameMeta(id: 88, slug: 'map_coloring', name: 'Map Coloring', category: 'Graph', description: 'Color a map with 4 colors; no adjacent same color.', icon: Icons.map, color: const Color(0xFF33691E), builder: () => _ph(88, 'Map Coloring')),
-  GameMeta(id: 89, slug: 'graph_puzzle', name: 'Euler Path', category: 'Graph', description: 'Trace all edges exactly once without lifting the pen.', icon: Icons.timeline, color: const Color(0xFF00695C), builder: () => _ph(89, 'Euler Path')),
-  GameMeta(id: 90, slug: 'set_game', name: 'SET', category: 'Pattern', description: 'Find sets of 3 cards where each attribute is uniform or all-different.', icon: Icons.filter_3, color: const Color(0xFF1565C0), builder: () => _ph(90, 'SET')),
+  GameMeta(id: 81, slug: 'laser_logic', name: 'Laser Box', category: 'Optics', description: 'Deduce hidden mirrors from laser entry/exit points.', icon: Icons.highlight, color: const Color(0xFF212121), builder: () => const g81.GameScreen()),
+  GameMeta(id: 82, slug: 'number_cross', name: 'Number Cross', category: 'Number', description: 'Remove numbers leaving unique rows/cols with target sums.', icon: Icons.cancel, color: const Color(0xFF880E4F), builder: () => const g82.GameScreen()),
+  GameMeta(id: 83, slug: 'chain_sudoku', name: 'Jigsaw Sudoku', category: 'Number', description: 'Sudoku with irregular jigsaw-shaped regions.', icon: Icons.dashboard_customize, color: const Color(0xFF1A237E), builder: () => const g83.GameScreen()),
+  GameMeta(id: 84, slug: 'arrow_sudoku', name: 'Arrow Sudoku', category: 'Number', description: 'Sudoku where arrow digits sum to their circle.', icon: Icons.arrow_forward, color: const Color(0xFF006064), builder: () => const g84.GameScreen()),
+  GameMeta(id: 85, slug: 'killer_sudoku', name: 'Killer Sudoku', category: 'Number', description: 'Sudoku with cage sum constraints.', icon: Icons.numbers, color: const Color(0xFFB71C1C), builder: () => const g85.GameScreen()),
+  GameMeta(id: 86, slug: 'queens_puzzle', name: 'N-Queens', category: 'Logic', description: 'Place N queens so none attack each other.', icon: Icons.border_outer, color: const Color(0xFF4A148C), builder: () => const g86.GameScreen()),
+  GameMeta(id: 87, slug: 'knight_tour', name: "Knight's Tour", category: 'Graph', description: 'Visit every square exactly once with a knight.', icon: Icons.directions_walk, color: const Color(0xFF263238), builder: () => const g87.GameScreen()),
+  GameMeta(id: 88, slug: 'map_coloring', name: 'Map Coloring', category: 'Graph', description: 'Color a map with 4 colors; no adjacent same color.', icon: Icons.map, color: const Color(0xFF33691E), builder: () => const g88.GameScreen()),
+  GameMeta(id: 89, slug: 'graph_puzzle', name: 'Euler Path', category: 'Graph', description: 'Trace all edges exactly once without lifting the pen.', icon: Icons.timeline, color: const Color(0xFF00695C), builder: () => const g89.GameScreen()),
+  GameMeta(id: 90, slug: 'set_game', name: 'SET', category: 'Pattern', description: 'Find sets of 3 cards where each attribute is uniform or all-different.', icon: Icons.filter_3, color: const Color(0xFF1565C0), builder: () => const g90.GameScreen()),
   GameMeta(id: 91, slug: 'math_24', name: '24 Game', category: 'Math', description: 'Use 4 numbers with arithmetic to make 24.', icon: Icons.exposure, color: const Color(0xFFE65100), builder: () => _ph(91, '24 Game')),
   GameMeta(id: 92, slug: 'countdown_numbers', name: 'Countdown Numbers', category: 'Math', description: 'Reach a 3-digit target using 6 numbers.', icon: Icons.timer, color: const Color(0xFF6A1B9A), builder: () => _ph(92, 'Countdown Numbers')),
   GameMeta(id: 93, slug: 'sequence_guess', name: 'Sequence Guess', category: 'Pattern', description: 'Predict the next term in a number sequence.', icon: Icons.trending_up, color: const Color(0xFF0277BD), builder: () => _ph(93, 'Sequence Guess')),
