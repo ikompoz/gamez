@@ -49,6 +49,16 @@ import '../games/game_47_maze/game_screen.dart' as g47;
 import '../games/game_48_path_finder/game_screen.dart' as g48;
 import '../games/game_49_bridges/game_screen.dart' as g49;
 import '../games/game_50_binary_puzzle/game_screen.dart' as g50;
+import '../games/game_51_einstein_riddle/game_screen.dart' as g51;
+import '../games/game_52_star_battle/game_screen.dart' as g52;
+import '../games/game_53_thermometers/game_screen.dart' as g53;
+import '../games/game_54_binairo/game_screen.dart' as g54;
+import '../games/game_55_skyscraper/game_screen.dart' as g55;
+import '../games/game_56_futoshiki/game_screen.dart' as g56;
+import '../games/game_57_hidato/game_screen.dart' as g57;
+import '../games/game_58_numbrix/game_screen.dart' as g58;
+import '../games/game_59_calcudoku/game_screen.dart' as g59;
+import '../games/game_60_suguru/game_screen.dart' as g60;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -126,16 +136,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 48, slug: 'path_finder', name: 'Shortest Path', category: 'Graph', description: 'Visualize BFS/A* finding the shortest path.', icon: Icons.route, color: const Color(0xFF0277BD), builder: () => const g48.GameScreen()),
   GameMeta(id: 49, slug: 'bridges', name: 'Bridges', category: 'Deduction', description: 'Connect islands with the right number of bridges.', icon: Icons.account_tree, color: const Color(0xFF00695C), builder: () => const g49.GameScreen()),
   GameMeta(id: 50, slug: 'binary_puzzle', name: 'Binary Puzzle', category: 'Logic', description: 'Fill 0s and 1s satisfying balance and uniqueness.', icon: Icons.code, color: const Color(0xFF212121), builder: () => const g50.GameScreen()),
-  GameMeta(id: 51, slug: 'einstein_riddle', name: "Einstein's Riddle", category: 'Logic', description: 'Deduce who owns the fish from clues.', icon: Icons.psychology, color: const Color(0xFF1565C0), builder: () => _ph(51, "Einstein's Riddle")),
-  GameMeta(id: 52, slug: 'star_battle', name: 'Star Battle', category: 'Deduction', description: 'Place 2 stars per row, column, and region.', icon: Icons.star_border, color: const Color(0xFFF9A825), builder: () => _ph(52, 'Star Battle')),
-  GameMeta(id: 53, slug: 'thermometers', name: 'Thermometers', category: 'Deduction', description: 'Fill thermometers matching row/column counts.', icon: Icons.thermostat, color: const Color(0xFFD32F2F), builder: () => _ph(53, 'Thermometers')),
-  GameMeta(id: 54, slug: 'binairo', name: 'Binairo', category: 'Logic', description: '6×6 binary grid puzzle with balance rules.', icon: Icons.toggle_on, color: const Color(0xFF00838F), builder: () => _ph(54, 'Binairo')),
-  GameMeta(id: 55, slug: 'skyscraper', name: 'Skyscrapers', category: 'Number', description: 'Fill heights so edge visibility clues match.', icon: Icons.business, color: const Color(0xFF37474F), builder: () => _ph(55, 'Skyscrapers')),
-  GameMeta(id: 56, slug: 'futoshiki', name: 'Futoshiki', category: 'Number', description: 'Fill digits satisfying inequality constraints.', icon: Icons.compare_arrows, color: const Color(0xFF6A1B9A), builder: () => _ph(56, 'Futoshiki')),
-  GameMeta(id: 57, slug: 'hidato', name: 'Hidato', category: 'Number', description: 'Place consecutive numbers with diagonal adjacency.', icon: Icons.format_list_numbered, color: const Color(0xFF1B5E20), builder: () => _ph(57, 'Hidato')),
-  GameMeta(id: 58, slug: 'numbrix', name: 'Numbrix', category: 'Number', description: 'Place consecutive numbers orthogonally adjacent.', icon: Icons.linear_scale, color: const Color(0xFF0D47A1), builder: () => _ph(58, 'Numbrix')),
-  GameMeta(id: 59, slug: 'calcudoku', name: 'Calcudoku', category: 'Number', description: 'Cage arithmetic with no digit repeats.', icon: Icons.calculate, color: const Color(0xFFBF360C), builder: () => _ph(59, 'Calcudoku')),
-  GameMeta(id: 60, slug: 'suguru', name: 'Suguru', category: 'Number', description: 'Fill regions 1–N, no same digit adjacent.', icon: Icons.interests, color: const Color(0xFF4A148C), builder: () => _ph(60, 'Suguru')),
+  GameMeta(id: 51, slug: 'einstein_riddle', name: "Einstein's Riddle", category: 'Logic', description: 'Deduce who owns the fish from clues.', icon: Icons.psychology, color: const Color(0xFF1565C0), builder: () => const g51.GameScreen()),
+  GameMeta(id: 52, slug: 'star_battle', name: 'Star Battle', category: 'Deduction', description: 'Place 2 stars per row, column, and region.', icon: Icons.star_border, color: const Color(0xFFF9A825), builder: () => const g52.GameScreen()),
+  GameMeta(id: 53, slug: 'thermometers', name: 'Thermometers', category: 'Deduction', description: 'Fill thermometers matching row/column counts.', icon: Icons.thermostat, color: const Color(0xFFD32F2F), builder: () => const g53.GameScreen()),
+  GameMeta(id: 54, slug: 'binairo', name: 'Binairo', category: 'Logic', description: '6×6 binary grid puzzle with balance rules.', icon: Icons.toggle_on, color: const Color(0xFF00838F), builder: () => const g54.GameScreen()),
+  GameMeta(id: 55, slug: 'skyscraper', name: 'Skyscrapers', category: 'Number', description: 'Fill heights so edge visibility clues match.', icon: Icons.business, color: const Color(0xFF37474F), builder: () => const g55.GameScreen()),
+  GameMeta(id: 56, slug: 'futoshiki', name: 'Futoshiki', category: 'Number', description: 'Fill digits satisfying inequality constraints.', icon: Icons.compare_arrows, color: const Color(0xFF6A1B9A), builder: () => const g56.GameScreen()),
+  GameMeta(id: 57, slug: 'hidato', name: 'Hidato', category: 'Number', description: 'Place consecutive numbers with diagonal adjacency.', icon: Icons.format_list_numbered, color: const Color(0xFF1B5E20), builder: () => const g57.GameScreen()),
+  GameMeta(id: 58, slug: 'numbrix', name: 'Numbrix', category: 'Number', description: 'Place consecutive numbers orthogonally adjacent.', icon: Icons.linear_scale, color: const Color(0xFF0D47A1), builder: () => const g58.GameScreen()),
+  GameMeta(id: 59, slug: 'calcudoku', name: 'Calcudoku', category: 'Number', description: 'Cage arithmetic with no digit repeats.', icon: Icons.calculate, color: const Color(0xFFBF360C), builder: () => const g59.GameScreen()),
+  GameMeta(id: 60, slug: 'suguru', name: 'Suguru', category: 'Number', description: 'Fill regions 1–N, no same digit adjacent.', icon: Icons.interests, color: const Color(0xFF4A148C), builder: () => const g60.GameScreen()),
   GameMeta(id: 61, slug: 'galaxies', name: 'Galaxies', category: 'Deduction', description: 'Create rotationally-symmetric regions around dots.', icon: Icons.blur_circular, color: const Color(0xFF283593), builder: () => _ph(61, 'Galaxies')),
   GameMeta(id: 62, slug: 'yin_yang', name: 'Yin-Yang', category: 'Deduction', description: 'Color cells black/white; each color stays connected.', icon: Icons.brightness_medium, color: const Color(0xFF212121), builder: () => _ph(62, 'Yin-Yang')),
   GameMeta(id: 63, slug: 'dominosa', name: 'Dominosa', category: 'Deduction', description: 'Find the hidden domino tiling of a number grid.', icon: Icons.view_agenda, color: const Color(0xFF00695C), builder: () => _ph(63, 'Dominosa')),
