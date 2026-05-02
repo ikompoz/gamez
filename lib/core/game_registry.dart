@@ -29,6 +29,16 @@ import '../games/game_27_akari/game_screen.dart' as g27;
 import '../games/game_28_tents/game_screen.dart' as g28;
 import '../games/game_29_picross_3d/game_screen.dart' as g29;
 import '../games/game_30_kenken/game_screen.dart' as g30;
+import '../games/game_31_alphametic/game_screen.dart' as g31;
+import '../games/game_32_magic_square/game_screen.dart' as g32;
+import '../games/game_33_logic_gates/game_screen.dart' as g33;
+import '../games/game_34_nim/game_screen.dart' as g34;
+import '../games/game_35_dots_and_boxes/game_screen.dart' as g35;
+import '../games/game_36_tic_tac_toe/game_screen.dart' as g36;
+import '../games/game_37_gomoku/game_screen.dart' as g37;
+import '../games/game_38_reversi/game_screen.dart' as g38;
+import '../games/game_39_chess_puzzles/game_screen.dart' as g39;
+import '../games/game_40_checkers/game_screen.dart' as g40;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -86,16 +96,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 28, slug: 'tents', name: 'Tents', category: 'Deduction', description: 'Place tents adjacent to trees without touching.', icon: Icons.cabin, color: const Color(0xFF33691E), builder: () => const g28.GameScreen()),
   GameMeta(id: 29, slug: 'picross_3d', name: 'Picross Slice', category: 'Deduction', description: 'Reconstruct a shape from 3 strip puzzles.', icon: Icons.view_in_ar, color: const Color(0xFF4A148C), builder: () => const g29.GameScreen()),
   GameMeta(id: 30, slug: 'kenken', name: 'KenKen', category: 'Number', description: 'Fill the grid satisfying cage arithmetic.', icon: Icons.functions, color: const Color(0xFFBF360C), builder: () => const g30.GameScreen()),
-  GameMeta(id: 31, slug: 'alphametic', name: 'Alphametics', category: 'Number', description: 'Decode letter-to-digit substitution puzzles.', icon: Icons.abc, color: const Color(0xFF0D47A1), builder: () => _ph(31, 'Alphametics')),
-  GameMeta(id: 32, slug: 'magic_square', name: 'Magic Square', category: 'Number', description: 'Arrange numbers so all lines sum equally.', icon: Icons.auto_awesome_mosaic, color: const Color(0xFF1A237E), builder: () => _ph(32, 'Magic Square')),
-  GameMeta(id: 33, slug: 'circuit_breaker', name: 'Logic Gates', category: 'Logic', description: 'Trace bit signals through AND/OR/NOT gates.', icon: Icons.memory, color: const Color(0xFF212121), builder: () => _ph(33, 'Logic Gates')),
-  GameMeta(id: 34, slug: 'nim', name: 'Nim', category: 'Strategy', description: 'Remove objects strategically to win.', icon: Icons.remove_circle_outline, color: const Color(0xFF880E4F), builder: () => _ph(34, 'Nim')),
-  GameMeta(id: 35, slug: 'dots_and_boxes', name: 'Dots & Boxes', category: 'Two-player', description: 'Complete boxes to score points.', icon: Icons.border_all, color: const Color(0xFF006064), builder: () => _ph(35, 'Dots & Boxes')),
-  GameMeta(id: 36, slug: 'tic_tac_toe', name: 'Tic-Tac-Toe', category: 'Two-player', description: 'Get three in a row.', icon: Icons.close, color: const Color(0xFF6A1B9A), builder: () => _ph(36, 'Tic-Tac-Toe')),
-  GameMeta(id: 37, slug: 'gomoku', name: 'Gomoku', category: 'Two-player', description: 'First to connect 5 in a row on a 15×15 board.', icon: Icons.radio_button_unchecked, color: const Color(0xFF263238), builder: () => _ph(37, 'Gomoku')),
-  GameMeta(id: 38, slug: 'reversi', name: 'Reversi', category: 'Two-player', description: 'Flip opponent discs to dominate the board.', icon: Icons.brightness_1, color: const Color(0xFF1B5E20), builder: () => _ph(38, 'Reversi')),
-  GameMeta(id: 39, slug: 'chess_puzzles', name: 'Chess Puzzles', category: 'Chess', description: 'Solve mate-in-1 and mate-in-2 puzzles.', icon: Icons.sports_esports, color: const Color(0xFF3E2723), builder: () => _ph(39, 'Chess Puzzles')),
-  GameMeta(id: 40, slug: 'checkers', name: 'Checkers', category: 'Two-player', description: 'Capture all opponent pieces.', icon: Icons.lens, color: const Color(0xFF4E342E), builder: () => _ph(40, 'Checkers')),
+  GameMeta(id: 31, slug: 'alphametic', name: 'Alphametics', category: 'Number', description: 'Decode letter-to-digit substitution puzzles.', icon: Icons.abc, color: const Color(0xFF0D47A1), builder: () => const g31.GameScreen()),
+  GameMeta(id: 32, slug: 'magic_square', name: 'Magic Square', category: 'Number', description: 'Arrange numbers so all lines sum equally.', icon: Icons.auto_awesome_mosaic, color: const Color(0xFF1A237E), builder: () => const g32.GameScreen()),
+  GameMeta(id: 33, slug: 'circuit_breaker', name: 'Logic Gates', category: 'Logic', description: 'Trace bit signals through AND/OR/NOT gates.', icon: Icons.memory, color: const Color(0xFF212121), builder: () => const g33.GameScreen()),
+  GameMeta(id: 34, slug: 'nim', name: 'Nim', category: 'Strategy', description: 'Remove objects strategically to win.', icon: Icons.remove_circle_outline, color: const Color(0xFF880E4F), builder: () => const g34.GameScreen()),
+  GameMeta(id: 35, slug: 'dots_and_boxes', name: 'Dots & Boxes', category: 'Two-player', description: 'Complete boxes to score points.', icon: Icons.border_all, color: const Color(0xFF006064), builder: () => const g35.GameScreen()),
+  GameMeta(id: 36, slug: 'tic_tac_toe', name: 'Tic-Tac-Toe', category: 'Two-player', description: 'Get three in a row.', icon: Icons.close, color: const Color(0xFF6A1B9A), builder: () => const g36.GameScreen()),
+  GameMeta(id: 37, slug: 'gomoku', name: 'Gomoku', category: 'Two-player', description: 'First to connect 5 in a row on a 15×15 board.', icon: Icons.radio_button_unchecked, color: const Color(0xFF263238), builder: () => const g37.GameScreen()),
+  GameMeta(id: 38, slug: 'reversi', name: 'Reversi', category: 'Two-player', description: 'Flip opponent discs to dominate the board.', icon: Icons.brightness_1, color: const Color(0xFF1B5E20), builder: () => const g38.GameScreen()),
+  GameMeta(id: 39, slug: 'chess_puzzles', name: 'Chess Puzzles', category: 'Chess', description: 'Solve mate-in-1 and mate-in-2 puzzles.', icon: Icons.sports_esports, color: const Color(0xFF3E2723), builder: () => const g39.GameScreen()),
+  GameMeta(id: 40, slug: 'checkers', name: 'Checkers', category: 'Two-player', description: 'Capture all opponent pieces.', icon: Icons.lens, color: const Color(0xFF4E342E), builder: () => const g40.GameScreen()),
   GameMeta(id: 41, slug: 'mahjong_solitaire', name: 'Mahjong Solitaire', category: 'Matching', description: 'Remove matching free tile pairs.', icon: Icons.auto_awesome, color: const Color(0xFFE65100), builder: () => _ph(41, 'Mahjong Solitaire')),
   GameMeta(id: 42, slug: 'solitaire', name: 'Klondike Solitaire', category: 'Card', description: 'Build four suit foundations from Ace to King.', icon: Icons.style, color: const Color(0xFF880E4F), builder: () => _ph(42, 'Klondike Solitaire')),
   GameMeta(id: 43, slug: 'freecell', name: 'FreeCell', category: 'Card', description: 'Clear all cards using four free cells.', icon: Icons.filter_4, color: const Color(0xFF006064), builder: () => _ph(43, 'FreeCell')),
