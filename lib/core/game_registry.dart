@@ -69,6 +69,16 @@ import '../games/game_67_shakashaka/game_screen.dart' as g67;
 import '../games/game_68_block_puzzle/game_screen.dart' as g68;
 import '../games/game_69_tangram/game_screen.dart' as g69;
 import '../games/game_70_pentomino/game_screen.dart' as g70;
+import '../games/game_71_color_sort/game_screen.dart' as g71;
+import '../games/game_72_water_sort/game_screen.dart' as g72;
+import '../games/game_73_ball_sort/game_screen.dart' as g73;
+import '../games/game_74_peg_solitaire/game_screen.dart' as g74;
+import '../games/game_75_hi_q/game_screen.dart' as g75;
+import '../games/game_76_rush_hour/game_screen.dart' as g76;
+import '../games/game_77_unblock_me/game_screen.dart' as g77;
+import '../games/game_78_parking_jam/game_screen.dart' as g78;
+import '../games/game_79_logic_jigsaw/game_screen.dart' as g79;
+import '../games/game_80_mirror_maze/game_screen.dart' as g80;
 import '../games/game_placeholder/placeholder_screen.dart';
 
 class GameMeta {
@@ -166,16 +176,16 @@ final List<GameMeta> kGames = [
   GameMeta(id: 68, slug: 'block_puzzle', name: 'Block Puzzle', category: 'Fitting', description: 'Drag polyomino blocks to fill lines on a 10×10 grid.', icon: Icons.dashboard, color: const Color(0xFF1A237E), builder: () => const g68.GameScreen()),
   GameMeta(id: 69, slug: 'tangram', name: 'Tangram', category: 'Spatial', description: 'Arrange 7 pieces to fill a silhouette.', icon: Icons.category, color: const Color(0xFFE65100), builder: () => const g69.GameScreen()),
   GameMeta(id: 70, slug: 'pentomino', name: 'Pentomino Fit', category: 'Fitting', description: 'Pack all 12 pentominoes into a rectangle.', icon: Icons.grid_view, color: const Color(0xFF33691E), builder: () => const g70.GameScreen()),
-  GameMeta(id: 71, slug: 'color_sort', name: 'Color Sort', category: 'Sorting', description: 'Pour liquid to sort each tube by color.', icon: Icons.science, color: const Color(0xFF6A1B9A), builder: () => _ph(71, 'Color Sort')),
-  GameMeta(id: 72, slug: 'water_sort', name: 'Water Sort', category: 'Sorting', description: 'Sort 4-segment tubes of colored liquid.', icon: Icons.opacity, color: const Color(0xFF0277BD), builder: () => _ph(72, 'Water Sort')),
-  GameMeta(id: 73, slug: 'ball_sort', name: 'Ball Sort', category: 'Sorting', description: 'Move balls to sort each tube by color.', icon: Icons.fiber_manual_record, color: const Color(0xFFAD1457), builder: () => _ph(73, 'Ball Sort')),
-  GameMeta(id: 74, slug: 'peg_solitaire', name: 'Peg Solitaire', category: 'Jumping', description: 'Jump pegs to leave only one in the center.', icon: Icons.golf_course, color: const Color(0xFF37474F), builder: () => _ph(74, 'Peg Solitaire')),
-  GameMeta(id: 75, slug: 'hi_q', name: 'Hi-Q', category: 'Jumping', description: 'Diamond board peg solitaire variant.', icon: Icons.diamond, color: const Color(0xFF4527A0), builder: () => _ph(75, 'Hi-Q')),
-  GameMeta(id: 76, slug: 'rush_hour', name: 'Rush Hour', category: 'Sliding', description: 'Slide cars to free the red car from the traffic jam.', icon: Icons.directions_car, color: const Color(0xFFD32F2F), builder: () => _ph(76, 'Rush Hour')),
-  GameMeta(id: 77, slug: 'unblock_me', name: 'Unblock Me', category: 'Sliding', description: 'Slide blocks to unblock the exit piece.', icon: Icons.open_with, color: const Color(0xFFF57F17), builder: () => _ph(77, 'Unblock Me')),
-  GameMeta(id: 78, slug: 'parking_jam', name: 'Parking Jam', category: 'Sliding', description: 'Slide cars out of a parking lot.', icon: Icons.local_parking, color: const Color(0xFF558B2F), builder: () => _ph(78, 'Parking Jam')),
-  GameMeta(id: 79, slug: 'jigsaw_logic', name: 'Logic Jigsaw', category: 'Spatial', description: 'Rotate pieces so all shared edges match.', icon: Icons.extension, color: const Color(0xFF00695C), builder: () => _ph(79, 'Logic Jigsaw')),
-  GameMeta(id: 80, slug: 'mirror_maze', name: 'Mirror Maze', category: 'Optics', description: 'Place mirrors to direct laser beams to targets.', icon: Icons.flip_camera_android, color: const Color(0xFF0D47A1), builder: () => _ph(80, 'Mirror Maze')),
+  GameMeta(id: 71, slug: 'color_sort', name: 'Color Sort', category: 'Sorting', description: 'Pour liquid to sort each tube by color.', icon: Icons.science, color: const Color(0xFF6A1B9A), builder: () => const g71.GameScreen()),
+  GameMeta(id: 72, slug: 'water_sort', name: 'Water Sort', category: 'Sorting', description: 'Sort 4-segment tubes of colored liquid.', icon: Icons.opacity, color: const Color(0xFF0277BD), builder: () => const g72.GameScreen()),
+  GameMeta(id: 73, slug: 'ball_sort', name: 'Ball Sort', category: 'Sorting', description: 'Move balls to sort each tube by color.', icon: Icons.fiber_manual_record, color: const Color(0xFFAD1457), builder: () => const g73.GameScreen()),
+  GameMeta(id: 74, slug: 'peg_solitaire', name: 'Peg Solitaire', category: 'Jumping', description: 'Jump pegs to leave only one in the center.', icon: Icons.golf_course, color: const Color(0xFF37474F), builder: () => const g74.GameScreen()),
+  GameMeta(id: 75, slug: 'hi_q', name: 'Hi-Q', category: 'Jumping', description: 'Diamond board peg solitaire variant.', icon: Icons.diamond, color: const Color(0xFF4527A0), builder: () => const g75.GameScreen()),
+  GameMeta(id: 76, slug: 'rush_hour', name: 'Rush Hour', category: 'Sliding', description: 'Slide cars to free the red car from the traffic jam.', icon: Icons.directions_car, color: const Color(0xFFD32F2F), builder: () => const g76.GameScreen()),
+  GameMeta(id: 77, slug: 'unblock_me', name: 'Unblock Me', category: 'Sliding', description: 'Slide blocks to unblock the exit piece.', icon: Icons.open_with, color: const Color(0xFFF57F17), builder: () => const g77.GameScreen()),
+  GameMeta(id: 78, slug: 'parking_jam', name: 'Parking Jam', category: 'Sliding', description: 'Slide cars out of a parking lot.', icon: Icons.local_parking, color: const Color(0xFF558B2F), builder: () => const g78.GameScreen()),
+  GameMeta(id: 79, slug: 'jigsaw_logic', name: 'Logic Jigsaw', category: 'Spatial', description: 'Rotate pieces so all shared edges match.', icon: Icons.extension, color: const Color(0xFF00695C), builder: () => const g79.GameScreen()),
+  GameMeta(id: 80, slug: 'mirror_maze', name: 'Mirror Maze', category: 'Optics', description: 'Place mirrors to direct laser beams to targets.', icon: Icons.flip_camera_android, color: const Color(0xFF0D47A1), builder: () => const g80.GameScreen()),
   GameMeta(id: 81, slug: 'laser_logic', name: 'Laser Box', category: 'Optics', description: 'Deduce hidden mirrors from laser entry/exit points.', icon: Icons.highlight, color: const Color(0xFF212121), builder: () => _ph(81, 'Laser Box')),
   GameMeta(id: 82, slug: 'number_cross', name: 'Number Cross', category: 'Number', description: 'Remove numbers leaving unique rows/cols with target sums.', icon: Icons.cancel, color: const Color(0xFF880E4F), builder: () => _ph(82, 'Number Cross')),
   GameMeta(id: 83, slug: 'chain_sudoku', name: 'Jigsaw Sudoku', category: 'Number', description: 'Sudoku with irregular jigsaw-shaped regions.', icon: Icons.dashboard_customize, color: const Color(0xFF1A237E), builder: () => _ph(83, 'Jigsaw Sudoku')),
