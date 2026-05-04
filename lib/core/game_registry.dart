@@ -89,8 +89,16 @@ import '../games/game_87_knight_tour/game_screen.dart' as g87;
 import '../games/game_88_map_coloring/game_screen.dart' as g88;
 import '../games/game_89_graph_puzzle/game_screen.dart' as g89;
 import '../games/game_90_set_game/game_screen.dart' as g90;
-import '../games/game_placeholder/placeholder_screen.dart';
-
+import '../games/game_91_math_24/game_screen.dart' as g91;
+import '../games/game_92_countdown_numbers/game_screen.dart' as g92;
+import '../games/game_93_sequence_guess/game_screen.dart' as g93;
+import '../games/game_94_odd_one_out/game_screen.dart' as g94;
+import '../games/game_95_pattern_lock/game_screen.dart' as g95;
+import '../games/game_96_spatial_rotate/game_screen.dart' as g96;
+import '../games/game_97_stroop_test/game_screen.dart' as g97;
+import '../games/game_98_reaction_time/game_screen.dart' as g98;
+import '../games/game_99_cipher_decode/game_screen.dart' as g99;
+import '../games/game_100_sliding_maze/game_screen.dart' as g100;
 class GameMeta {
   final int id;
   final String slug;
@@ -113,7 +121,6 @@ class GameMeta {
   });
 }
 
-Widget _ph(int id, String name) => PlaceholderScreen(gameId: id, gameName: name);
 
 final List<GameMeta> kGames = [
   GameMeta(id: 1, slug: 'twenty_forty_eight', name: '2048', category: 'Sliding', description: 'Merge tiles to reach 2048.', icon: Icons.grid_4x4, color: const Color(0xFFEDC22E), builder: () => const g01.GameScreen()),
@@ -206,14 +213,14 @@ final List<GameMeta> kGames = [
   GameMeta(id: 88, slug: 'map_coloring', name: 'Map Coloring', category: 'Graph', description: 'Color a map with 4 colors; no adjacent same color.', icon: Icons.map, color: const Color(0xFF33691E), builder: () => const g88.GameScreen()),
   GameMeta(id: 89, slug: 'graph_puzzle', name: 'Euler Path', category: 'Graph', description: 'Trace all edges exactly once without lifting the pen.', icon: Icons.timeline, color: const Color(0xFF00695C), builder: () => const g89.GameScreen()),
   GameMeta(id: 90, slug: 'set_game', name: 'SET', category: 'Pattern', description: 'Find sets of 3 cards where each attribute is uniform or all-different.', icon: Icons.filter_3, color: const Color(0xFF1565C0), builder: () => const g90.GameScreen()),
-  GameMeta(id: 91, slug: 'math_24', name: '24 Game', category: 'Math', description: 'Use 4 numbers with arithmetic to make 24.', icon: Icons.exposure, color: const Color(0xFFE65100), builder: () => _ph(91, '24 Game')),
-  GameMeta(id: 92, slug: 'countdown_numbers', name: 'Countdown Numbers', category: 'Math', description: 'Reach a 3-digit target using 6 numbers.', icon: Icons.timer, color: const Color(0xFF6A1B9A), builder: () => _ph(92, 'Countdown Numbers')),
-  GameMeta(id: 93, slug: 'sequence_guess', name: 'Sequence Guess', category: 'Pattern', description: 'Predict the next term in a number sequence.', icon: Icons.trending_up, color: const Color(0xFF0277BD), builder: () => _ph(93, 'Sequence Guess')),
-  GameMeta(id: 94, slug: 'odd_one_out', name: 'Odd One Out', category: 'Pattern', description: 'Tap the item that does not belong.', icon: Icons.not_interested, color: const Color(0xFFD81B60), builder: () => _ph(94, 'Odd One Out')),
-  GameMeta(id: 95, slug: 'pattern_lock', name: 'Pattern Lock', category: 'Memory', description: 'Memorize and reproduce a dot-grid pattern.', icon: Icons.pattern, color: const Color(0xFF37474F), builder: () => _ph(95, 'Pattern Lock')),
-  GameMeta(id: 96, slug: 'spatial_rotate', name: 'Mental Rotation', category: 'Spatial', description: 'Identify the correctly rotated shape.', icon: Icons.rotate_90_degrees_ccw, color: const Color(0xFF1B5E20), builder: () => _ph(96, 'Mental Rotation')),
-  GameMeta(id: 97, slug: 'stroop_test', name: 'Stroop Challenge', category: 'Cognitive', description: 'Tap the font color, ignoring the word text.', icon: Icons.palette, color: const Color(0xFFF9A825), builder: () => _ph(97, 'Stroop Challenge')),
-  GameMeta(id: 98, slug: 'reaction_time', name: 'Reaction Time', category: 'Cognitive', description: 'Tap the flash as fast as possible.', icon: Icons.bolt, color: const Color(0xFFD32F2F), builder: () => _ph(98, 'Reaction Time')),
-  GameMeta(id: 99, slug: 'cipher_decode', name: 'Cipher Decoder', category: 'Word', description: 'Decode substitution cipher phrases.', icon: Icons.vpn_key, color: const Color(0xFF4527A0), builder: () => _ph(99, 'Cipher Decoder')),
-  GameMeta(id: 100, slug: 'sliding_maze', name: 'Sliding Maze', category: 'Sliding', description: 'Roll a ball through a maze by swiping.', icon: Icons.sports_handball, color: const Color(0xFF00838F), builder: () => _ph(100, 'Sliding Maze')),
+  GameMeta(id: 91, slug: 'math_24', name: '24 Game', category: 'Math', description: 'Use 4 numbers with arithmetic to make 24.', icon: Icons.exposure, color: const Color(0xFFE65100), builder: () => const g91.GameScreen()),
+  GameMeta(id: 92, slug: 'countdown_numbers', name: 'Countdown Numbers', category: 'Math', description: 'Reach a 3-digit target using 6 numbers.', icon: Icons.timer, color: const Color(0xFF6A1B9A), builder: () => const g92.GameScreen()),
+  GameMeta(id: 93, slug: 'sequence_guess', name: 'Sequence Guess', category: 'Pattern', description: 'Predict the next term in a number sequence.', icon: Icons.trending_up, color: const Color(0xFF0277BD), builder: () => const g93.GameScreen()),
+  GameMeta(id: 94, slug: 'odd_one_out', name: 'Odd One Out', category: 'Pattern', description: 'Tap the item that does not belong.', icon: Icons.not_interested, color: const Color(0xFFD81B60), builder: () => const g94.GameScreen()),
+  GameMeta(id: 95, slug: 'pattern_lock', name: 'Pattern Lock', category: 'Memory', description: 'Memorize and reproduce a dot-grid pattern.', icon: Icons.pattern, color: const Color(0xFF37474F), builder: () => const g95.GameScreen()),
+  GameMeta(id: 96, slug: 'spatial_rotate', name: 'Mental Rotation', category: 'Spatial', description: 'Identify the correctly rotated shape.', icon: Icons.rotate_90_degrees_ccw, color: const Color(0xFF1B5E20), builder: () => const g96.GameScreen()),
+  GameMeta(id: 97, slug: 'stroop_test', name: 'Stroop Challenge', category: 'Cognitive', description: 'Tap the font color, ignoring the word text.', icon: Icons.palette, color: const Color(0xFFF9A825), builder: () => const g97.GameScreen()),
+  GameMeta(id: 98, slug: 'reaction_time', name: 'Reaction Time', category: 'Cognitive', description: 'Tap the flash as fast as possible.', icon: Icons.bolt, color: const Color(0xFFD32F2F), builder: () => const g98.GameScreen()),
+  GameMeta(id: 99, slug: 'cipher_decode', name: 'Cipher Decoder', category: 'Word', description: 'Decode substitution cipher phrases.', icon: Icons.vpn_key, color: const Color(0xFF4527A0), builder: () => const g99.GameScreen()),
+  GameMeta(id: 100, slug: 'sliding_maze', name: 'Sliding Maze', category: 'Sliding', description: 'Roll a ball through a maze by swiping.', icon: Icons.sports_handball, color: const Color(0xFF00838F), builder: () => const g100.GameScreen()),
 ];
