@@ -142,14 +142,11 @@ class _GameScreenState extends State<GameScreen> {
               shape,
               style: TextStyle(
                 fontSize: 20,
-                color: shading == 0
-                    ? color
+                color: shading == 2
+                    ? null
                     : shading == 1
                         ? color.withAlpha(140)
-                        : Colors.transparent,
-                shadows: shading == 2
-                    ? [Shadow(color: color, blurRadius: 0, offset: const Offset(0, 0))]
-                    : null,
+                        : color,
                 foreground: shading == 2
                     ? (Paint()
                       ..style = PaintingStyle.stroke

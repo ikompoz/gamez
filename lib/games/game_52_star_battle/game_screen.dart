@@ -143,7 +143,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     for (int iter = 0; iter < _n * _n * 4 && unassigned.isNotEmpty; iter++) {
       queue.shuffle(_rng);
-      for (final cell in queue) {
+      for (final cell in List.of(queue)) {
         final region = _regions[cell[0]][cell[1]];
         const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
         for (final d in dirs) {

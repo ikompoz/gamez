@@ -56,9 +56,7 @@ class _GameScreenState extends State<GameScreen> {
       _solution[path[i][0]][path[i][1]] = i + 1;
     }
 
-    _given = List.generate(_n, (r) => List.generate(_n, (c) {
-      return _solution[r][c] == 0 ? 0 : 0;
-    }));
+    _given = List.generate(_n, (_) => List.filled(_n, 0));
 
     // Reveal ~35% including endpoints
     final cells = List.of(path);

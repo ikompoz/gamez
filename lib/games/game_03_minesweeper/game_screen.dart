@@ -326,7 +326,17 @@ class _TimerWidgetState extends State<_TimerWidget>
   @override
   void initState() {
     super.initState();
-    _ticker.start();
+    if (widget.running) _ticker.start();
+  }
+
+  @override
+  void didUpdateWidget(_TimerWidget old) {
+    super.didUpdateWidget(old);
+    if (widget.running && !_ticker.isActive) {
+      _ticker.start();
+    } else if (!widget.running && _ticker.isActive) {
+      _ticker.stop();
+    }
   }
 
   @override

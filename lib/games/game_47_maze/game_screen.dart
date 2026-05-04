@@ -50,7 +50,8 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _loadBest().then((_) => _generateMaze());
+    _generateMaze();
+    _loadBest();
   }
 
   String get _prefsKey => _size == 15 ? _prefsKeyBase : '${_prefsKeyBase}_$_size';

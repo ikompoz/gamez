@@ -303,7 +303,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _buildTopRow(BoxConstraints constraints) {
-    final cellW = (constraints.maxWidth - 12) / 8;
+    final cellW = (constraints.maxWidth - 60) / 8;
     return Row(
       children: [
         // 4 free cells
@@ -375,7 +375,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _buildTableau(BoxConstraints constraints) {
-    final colW = (constraints.maxWidth - 12) / 8;
+    final colW = (constraints.maxWidth - 60) / 8;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

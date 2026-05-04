@@ -109,8 +109,9 @@ class _GameScreenState extends State<GameScreen> {
     if (_winner != null) return;
     // Try to win, then block, then center, then random
     final col = _pickAICol();
+    final row = _lowestEmpty(col);
+    if (row == -1) return;
     setState(() {
-      final row = _lowestEmpty(col);
       _board[row][col] = 2;
       final won = _checkWin(row, col, 2);
       if (won) {

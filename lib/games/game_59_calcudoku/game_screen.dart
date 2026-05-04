@@ -119,8 +119,7 @@ class _GameScreenState extends State<GameScreen> {
       _cageOf[startCell[0]][startCell[1]] = cageIdx;
       for (int expand = 1; expand < cageSize; expand++) {
         final last = cageCells.last;
-        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-        dirs.shuffle(_rng);
+        final dirs = [[-1,0],[1,0],[0,-1],[0,1]]..shuffle(_rng);
         bool added = false;
         for (final d in dirs) {
           final nr = last[0] + d[0], nc = last[1] + d[1];

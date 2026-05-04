@@ -20,7 +20,7 @@ class _GameScreenState extends State<GameScreen> {
       {'row': 0, 'col': 3, 'length': 2, 'horizontal': true,  'isTarget': false},
       {'row': 1, 'col': 4, 'length': 3, 'horizontal': false, 'isTarget': false},
       {'row': 3, 'col': 1, 'length': 2, 'horizontal': true,  'isTarget': false},
-      {'row': 4, 'col': 3, 'length': 2, 'horizontal': false, 'isTarget': false},
+      {'row': 3, 'col': 3, 'length': 2, 'horizontal': false, 'isTarget': false},
     ],
     [
       {'row': 1, 'col': 0, 'length': 2, 'horizontal': true,  'isTarget': true},
@@ -28,7 +28,7 @@ class _GameScreenState extends State<GameScreen> {
       {'row': 0, 'col': 2, 'length': 3, 'horizontal': true,  'isTarget': false},
       {'row': 2, 'col': 3, 'length': 3, 'horizontal': false, 'isTarget': false},
       {'row': 3, 'col': 0, 'length': 3, 'horizontal': true,  'isTarget': false},
-      {'row': 4, 'col': 1, 'length': 2, 'horizontal': false, 'isTarget': false},
+      {'row': 3, 'col': 1, 'length': 2, 'horizontal': false, 'isTarget': false},
     ],
   ];
 

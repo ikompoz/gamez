@@ -60,9 +60,9 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _newGame() {
-    // 104 cards: 2 decks of spades only (ranks 0-12, twice each = 8 per rank)
+    // 104 cards: 8 copies of each rank 0-12 (spades only, 1-suit Spider)
     final deck = <_Card>[];
-    for (int d = 0; d < 2; d++) {
+    for (int d = 0; d < 8; d++) {
       for (int r = 0; r < 13; r++) {
         deck.add(_Card(r));
       }
