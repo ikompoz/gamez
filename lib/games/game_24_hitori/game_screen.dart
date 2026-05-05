@@ -9,25 +9,21 @@ class GameScreen extends StatefulWidget {
 
 // Hitori: shade cells so no number appears twice in any row/column,
 // shaded cells don't touch orthogonally, and unshaded cells are all connected.
-// 5×5 fixed puzzle with known solution.
+// 4×4 fixed puzzle with known valid solution.
 
-const _n = 5;
+const _n = 4;
 
 const List<List<int>> _puzzle = [
-  [3, 4, 1, 2, 3],
-  [2, 3, 4, 1, 4],
-  [1, 2, 3, 4, 2],
-  [4, 1, 2, 3, 1],
-  [3, 4, 1, 2, 4],
+  [1, 2, 3, 4],
+  [3, 1, 2, 3],
+  [2, 4, 1, 3],
+  [4, 3, 2, 1],
 ];
 
 // Shaded cells (row, col) in the solution
 const Set<(int, int)> _shadedSolution = {
-  (0, 0), (0, 4),
-  (1, 1), (1, 4),
-  (2, 4),
-  (3, 0), (3, 4),
-  (4, 0), (4, 4),
+  (1, 3),
+  (3, 2),
 };
 
 class _GameScreenState extends State<GameScreen> {
