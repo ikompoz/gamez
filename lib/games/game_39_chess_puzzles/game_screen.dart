@@ -200,7 +200,10 @@ class _GameScreenState extends State<GameScreen> {
         title: const Text('Chess Puzzles'),
         actions: [IconButton(icon: const Icon(Icons.skip_next), onPressed: _next)],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(8),
@@ -263,6 +266,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 8),
         ],
       ),
+        ),
     );
   }
 

@@ -158,7 +158,10 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           if (_errors > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Errors: $_errors', style: const TextStyle(color: Colors.red, fontSize: 16))),
           const SizedBox(height: 8),
@@ -170,6 +173,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 8),
         ],
       ),
+        ),
     );
   }
 

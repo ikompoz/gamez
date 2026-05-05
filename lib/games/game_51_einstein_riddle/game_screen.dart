@@ -126,7 +126,11 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: _showClues ? _buildClues() : _buildGrid(),
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: _showClues ? _buildClues() : _buildGrid(),
+        ),
     );
   }
 

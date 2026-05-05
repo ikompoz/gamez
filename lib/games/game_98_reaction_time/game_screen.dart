@@ -102,12 +102,17 @@ class _GameScreenState extends State<GameScreen> {
           title: const Text('Reaction Time', style: TextStyle(color: Colors.white)),
           iconTheme: const IconThemeData(color: Colors.white),
         ),
-        body: _buildBody(),
+        body: SafeArea(
+          bottom: true,
+          top: false,
+          child: _buildBody(),
+          ),
       ),
     );
   }
 
   Widget _buildBody() {
+    final w = MediaQuery.sizeOf(context).width;
     switch (_phase) {
       case _Phase.waiting:
         return Center(
@@ -117,8 +122,8 @@ class _GameScreenState extends State<GameScreen> {
               Text('Round ${_times.length + 1} / 5',
                   style: const TextStyle(color: Colors.white54, fontSize: 16)),
               const SizedBox(height: 24),
-              const Text('Get ready…',
-                  style: TextStyle(color: Colors.white70, fontSize: 32, fontWeight: FontWeight.w300)),
+              Text('Get ready…',
+                  style: TextStyle(color: Colors.white70, fontSize: (w * 0.08).clamp(20.0, 32.0), fontWeight: FontWeight.w300)),
               const SizedBox(height: 12),
               const Text('(tap too early = restart round)',
                   style: TextStyle(color: Colors.white30, fontSize: 13)),
@@ -126,9 +131,9 @@ class _GameScreenState extends State<GameScreen> {
           ),
         );
       case _Phase.ready:
-        return const Center(
+        return Center(
           child: Text('TAP!',
-              style: TextStyle(color: Colors.white, fontSize: 72, fontWeight: FontWeight.bold)),
+              style: TextStyle(color: Colors.white, fontSize: (w * 0.18).clamp(40.0, 72.0), fontWeight: FontWeight.bold)),
         );
       case _Phase.result:
         return Center(
@@ -136,7 +141,7 @@ class _GameScreenState extends State<GameScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text('$_currentMs ms',
-                  style: const TextStyle(color: Colors.white, fontSize: 56, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: Colors.white, fontSize: (w * 0.14).clamp(32.0, 56.0), fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               Text('Round ${_times.length} / 5',
                   style: const TextStyle(color: Colors.white54, fontSize: 16)),

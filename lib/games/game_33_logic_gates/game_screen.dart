@@ -210,7 +210,10 @@ class _GameScreenState extends State<GameScreen> {
         title: const Text('Logic Gates'),
         actions: [IconButton(icon: const Icon(Icons.skip_next), onPressed: _next)],
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -345,6 +348,7 @@ class _GameScreenState extends State<GameScreen> {
           ],
         ),
       ),
+        ),
     );
   }
 

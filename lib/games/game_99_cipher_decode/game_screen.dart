@@ -103,7 +103,10 @@ class _GameScreenState extends State<GameScreen> {
         title: const Text('Cipher Decoder', style: TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,6 +231,7 @@ class _GameScreenState extends State<GameScreen> {
           ],
         ),
       ),
+        ),
     );
   }
 }

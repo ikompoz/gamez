@@ -321,7 +321,10 @@ class _GameScreenState extends State<GameScreen> {
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           _buildControls(),
           _buildStatus(),
@@ -330,6 +333,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 8),
         ],
       ),
+        ),
     );
   }
 

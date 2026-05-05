@@ -115,7 +115,10 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Padding(
@@ -126,18 +129,30 @@ class _GameScreenState extends State<GameScreen> {
               style: TextStyle(fontSize: 13),
             ),
           ),
-          Center(
-            child: CustomPaint(
-              size: const Size(300, 300),
-              painter: _SlitherlinkPainter(_clues, _edges),
-              child: SizedBox(
-                width: 300, height: 300,
-                child: _EdgeTapLayer(edges: _edges, onToggle: _toggleEdge),
+          Expanded(
+            child: Center(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = (constraints.maxWidth < constraints.maxHeight
+                          ? constraints.maxWidth
+                          : constraints.maxHeight)
+                      .clamp(0.0, 360.0);
+                  return CustomPaint(
+                    size: Size(size, size),
+                    painter: _SlitherlinkPainter(_clues, _edges),
+                    child: SizedBox(
+                      width: size,
+                      height: size,
+                      child: _EdgeTapLayer(edges: _edges, onToggle: _toggleEdge),
+                    ),
+                  );
+                },
               ),
             ),
           ),
         ],
       ),
+        ),
     );
   }
 }

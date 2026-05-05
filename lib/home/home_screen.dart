@@ -67,17 +67,21 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: filtered.isEmpty
                 ? const Center(child: Text('No games found.'))
-                : GridView.builder(
-                    padding: const EdgeInsets.all(12),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.1,
-                    ),
-                    itemCount: filtered.length,
-                    itemBuilder: (ctx, i) => GameCard(game: filtered[i]),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = (constraints.maxWidth / 180).floor().clamp(2, 6);
+                      return GridView.builder(
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: cols,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1.1,
+                        ),
+                        itemCount: filtered.length,
+                        itemBuilder: (ctx, i) => GameCard(game: filtered[i]),
+                      );
+                    },
                   ),
           ),
         ],

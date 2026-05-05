@@ -239,7 +239,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _buildStatusBar(),
@@ -249,6 +252,7 @@ class _GameScreenState extends State<GameScreen> {
           _buildScoreRow(),
         ],
       ),
+        ),
     );
   }
 

@@ -153,7 +153,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           if (_solved)
             Container(
@@ -253,6 +256,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 16),
         ],
       ),
+        ),
     );
   }
 }

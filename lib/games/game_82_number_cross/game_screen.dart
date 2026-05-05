@@ -151,7 +151,10 @@ class _GameScreenState extends State<GameScreen> {
                   })),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           if (_won)
             Container(
@@ -252,6 +255,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
+        ),
     );
   }
 }

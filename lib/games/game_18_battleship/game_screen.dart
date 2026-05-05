@@ -198,7 +198,10 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: _newGame),
         ],
       ),
-      body: _phase != _GamePhase.playing
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: _phase != _GamePhase.playing
           ? _buildResultOverlay()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(12),
@@ -214,6 +217,7 @@ class _GameScreenState extends State<GameScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 

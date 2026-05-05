@@ -135,7 +135,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           _buildHeader(),
           _buildSizeSelector(),
@@ -145,6 +148,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 12),
         ],
       ),
+        ),
     );
   }
 

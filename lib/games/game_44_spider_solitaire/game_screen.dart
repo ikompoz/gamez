@@ -261,13 +261,17 @@ class _GameScreenState extends State<GameScreen> {
         ],
       ),
       backgroundColor: const Color(0xFF1B5E20),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           _buildStatusBar(),
           Expanded(child: _buildTableau()),
           _buildBottomBar(),
         ],
       ),
+        ),
     );
   }
 

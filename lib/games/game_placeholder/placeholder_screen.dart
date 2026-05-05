@@ -14,7 +14,10 @@ class PlaceholderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(gameName)),
-      body: Center(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -41,6 +44,7 @@ class PlaceholderScreen extends StatelessWidget {
           ],
         ),
       ),
+        ),
     );
   }
 }

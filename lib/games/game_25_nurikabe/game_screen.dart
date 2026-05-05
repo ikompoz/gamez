@@ -108,7 +108,10 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Padding(
@@ -160,6 +163,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
+        ),
     );
   }
 }

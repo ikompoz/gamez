@@ -146,7 +146,10 @@ class _GameScreenState extends State<GameScreen> {
         title: const Text('Mental Rotation', style: TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -225,6 +228,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
         ],
       ),
+        ),
     );
   }
 

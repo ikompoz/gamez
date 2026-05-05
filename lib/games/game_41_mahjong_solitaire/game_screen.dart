@@ -222,7 +222,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           const SizedBox(height: 8),
           Text('Tiles remaining: $_remaining',
@@ -314,6 +317,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 12),
         ],
       ),
+        ),
     );
   }
 }

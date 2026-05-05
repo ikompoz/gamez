@@ -237,7 +237,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -319,6 +322,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
+        ),
     );
   }
 }

@@ -161,13 +161,17 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: Column(
         children: [
           _buildInfoBar(),
           _buildNSelector(),
           Expanded(child: _buildPegsArea()),
         ],
       ),
+        ),
     );
   }
 

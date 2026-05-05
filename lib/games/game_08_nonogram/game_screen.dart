@@ -98,7 +98,10 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
         ],
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: SingleChildScrollView(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Padding(
@@ -172,6 +175,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
       ),
+        ),
     );
   }
 

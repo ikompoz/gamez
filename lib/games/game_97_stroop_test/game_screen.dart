@@ -110,11 +110,16 @@ class _GameScreenState extends State<GameScreen> {
         title: const Text('Stroop Challenge', style: TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: _phase == _Phase.gameOver ? _buildGameOver() : _buildPlaying(),
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: _phase == _Phase.gameOver ? _buildGameOver() : _buildPlaying(),
+        ),
     );
   }
 
   Widget _buildPlaying() {
+    final wordFontSize = (MediaQuery.sizeOf(context).width * 0.15).clamp(32.0, 64.0);
     return Column(
       children: [
         Padding(
@@ -133,7 +138,7 @@ class _GameScreenState extends State<GameScreen> {
           _word,
           style: TextStyle(
             color: _inkColor,
-            fontSize: 64,
+            fontSize: wordFontSize,
             fontWeight: FontWeight.bold,
             letterSpacing: 4,
           ),

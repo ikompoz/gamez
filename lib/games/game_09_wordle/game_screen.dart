@@ -234,7 +234,10 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
         ],
       ),
-      body: KeyboardListener(
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: KeyboardListener(
         focusNode: _focusNode,
         autofocus: true,
         onKeyEvent: (event) {
@@ -356,6 +359,7 @@ class _GameScreenState extends State<GameScreen> {
           ],
         ),
       ),
+        ),
     );
   }
 }

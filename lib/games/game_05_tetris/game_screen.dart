@@ -331,7 +331,10 @@ class _GameScreenState extends State<GameScreen> {
                 onPressed: () => setState(_newGame)),
           ],
         ),
-        body: Row(
+        body: SafeArea(
+          bottom: true,
+          top: false,
+          child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // side panel
@@ -425,6 +428,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
           ],
         ),
+          ),
       ),
     );
   }

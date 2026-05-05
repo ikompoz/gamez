@@ -511,7 +511,11 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      body: _won ? _buildWinScreen() : _buildGameBody(),
+      body: SafeArea(
+        bottom: true,
+        top: false,
+        child: _won ? _buildWinScreen() : _buildGameBody(),
+        ),
     );
   }
 
