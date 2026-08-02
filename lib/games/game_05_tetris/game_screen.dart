@@ -1,580 +1,621 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ── Piece definitions ───────────────────────────────────────────────────────
+import '../../core/design/design.dart';
+import 'logic.dart';
 
-const _pieces = [
-  // I
-  [
-    [(0, 0), (0, 1), (0, 2), (0, 3)],
-    [(0, 0), (1, 0), (2, 0), (3, 0)],
-  ],
-  // O
-  [
-    [(0, 0), (0, 1), (1, 0), (1, 1)],
-  ],
-  // T
-  [
-    [(0, 0), (0, 1), (0, 2), (1, 1)],
-    [(0, 0), (1, 0), (2, 0), (1, 1)],
-    [(1, 0), (1, 1), (1, 2), (0, 1)],
-    [(0, 1), (1, 1), (2, 1), (1, 0)],
-  ],
-  // S
-  [
-    [(0, 1), (0, 2), (1, 0), (1, 1)],
-    [(0, 0), (1, 0), (1, 1), (2, 1)],
-  ],
-  // Z
-  [
-    [(0, 0), (0, 1), (1, 1), (1, 2)],
-    [(0, 1), (1, 0), (1, 1), (2, 0)],
-  ],
-  // J
-  [
-    [(0, 0), (1, 0), (1, 1), (1, 2)],
-    [(0, 0), (0, 1), (1, 0), (2, 0)],
-    [(0, 0), (0, 1), (0, 2), (1, 2)],
-    [(0, 1), (1, 1), (2, 0), (2, 1)],
-  ],
-  // L
-  [
-    [(0, 2), (1, 0), (1, 1), (1, 2)],
-    [(0, 0), (1, 0), (2, 0), (2, 1)],
-    [(0, 0), (0, 1), (0, 2), (1, 0)],
-    [(0, 0), (0, 1), (1, 1), (2, 1)],
-  ],
-];
-
-const _pieceColors = [
-  Color(0xFF00BCD4), // I — cyan
-  Color(0xFFFFEB3B), // O — yellow
-  Color(0xFF9C27B0), // T — purple
-  Color(0xFF4CAF50), // S — green
-  Color(0xFFF44336), // Z — red
-  Color(0xFF2196F3), // J — blue
-  Color(0xFFFF9800), // L — orange
-];
-
-// ── State ────────────────────────────────────────────────────────────────────
-
-class _Piece {
-  final int type;
-  int rotation;
-  int row, col;
-
-  _Piece({required this.type, required this.rotation, required this.row, required this.col});
-
-  List<(int, int)> get cells {
-    return _pieces[type][rotation % _pieces[type].length]
-        .map((c) => (c.$1 + row, c.$2 + col))
-        .toList();
-  }
-
-  _Piece copyWith({int? rotation, int? row, int? col}) => _Piece(
-        type: type,
-        rotation: rotation ?? this.rotation,
-        row: row ?? this.row,
-        col: col ?? this.col,
-      );
-}
-
+/// Tetris — stack falling pieces and clear lines.
+///
+/// Presentation and the drop loop only; the rules live in [TetrisGame].
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  static const int _rows = 20;
-  static const int _cols = 10;
+const _rules = GameRules(
+  objective: 'Clear as many lines as you can before the stack reaches the top.',
+  rules: [
+    'Swipe left or right to move the falling piece; tap to rotate it.',
+    'Swipe down to drop the piece instantly.',
+    'Fill an entire row to clear it and score.',
+    'Clearing several rows at once scores much more.',
+    'Every ten lines raises the level and the pieces fall faster.',
+  ],
+  tips: [
+    'The faint outline shows where the piece will land.',
+    'Hold a piece you cannot place yet and bring it back later.',
+    'Keep one column open for a long piece to score a four-line clear.',
+  ],
+);
 
-  late List<List<int>> _board; // -1 = empty, 0-6 = piece color index
-  late _Piece _current;
-  _Piece? _held;
-  bool _holdUsed = false;
-  late List<int> _bag;
-  int _bagIndex = 0;
-  bool _running = false;
-  bool _over = false;
-  int _score = 0;
-  int _best = 0;
-  int _lines = 0;
-  int _level = 1;
+/// Piece colours, indexed by [PieceType.index].
+const _pieceColors = <Color>[
+  Color(0xFF3ECFD5), // I — cyan
+  Color(0xFFF2C94C), // O — yellow
+  Color(0xFFB06AE0), // T — purple
+  Color(0xFF5FCF80), // S — green
+  Color(0xFFE5697B), // Z — red
+  Color(0xFF5B8DEF), // J — blue
+  Color(0xFFF2994A), // L — orange
+];
+
+class _GameScreenState extends State<GameScreen> {
+  static const _bestScoreKey = 'game_05_bestscore';
+
+  late TetrisGame _game;
+  final FocusNode _focusNode = FocusNode();
+
   Timer? _timer;
-  final _focusNode = FocusNode();
+  Timer? _flashTimer;
+  bool _running = false;
+  int _best = 0;
+
+  /// Rows flashing white just after they completed.
+  List<int> _clearingRows = const [];
 
   @override
   void initState() {
     super.initState();
+    _game = TetrisGame();
     _loadBest();
-    _newGame();
-  }
-
-  Future<void> _loadBest() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _best = prefs.getInt('game_05_bestscore') ?? 0);
-  }
-
-  Future<void> _saveBest() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_05_bestscore', _best);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _flashTimer?.cancel();
     _focusNode.dispose();
     super.dispose();
   }
 
-  List<int> _newBag() {
-    final bag = List.generate(7, (i) => i)..shuffle();
-    return bag;
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  int _nextFromBag() {
-    if (_bagIndex >= _bag.length) {
-      _bag = _newBag();
-      _bagIndex = 0;
-    }
-    return _bag[_bagIndex++];
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
-
-  _Piece _spawnPiece(int type) => _Piece(type: type, rotation: 0, row: 0, col: _cols ~/ 2 - 2);
 
   void _newGame() {
     _timer?.cancel();
-    _board = List.generate(_rows, (_) => List.filled(_cols, -1));
-    _bag = _newBag();
-    _bagIndex = 0;
-    _current = _spawnPiece(_nextFromBag());
-    _held = null;
-    _holdUsed = false;
-    _running = false;
-    _over = false;
-    _score = 0;
-    _lines = 0;
-    _level = 1;
-  }
-
-  int get _dropIntervalMs {
-    const intervals = [800, 720, 630, 550, 470, 380, 300, 220, 130, 100, 80];
-    return intervals[(_level - 1).clamp(0, intervals.length - 1)];
-  }
-
-  void _startGame() {
-    _running = true;
-    _scheduleTimer();
-  }
-
-  void _scheduleTimer() {
-    _timer?.cancel();
-    _timer = Timer(Duration(milliseconds: _dropIntervalMs), () {
-      if (!_running || _over) return;
-      setState(() => _tryMove(1, 0));
-      _scheduleTimer();
-    });
-  }
-
-  bool _isValid(_Piece p) {
-    for (final (r, c) in p.cells) {
-      if (r < 0 || r >= _rows || c < 0 || c >= _cols) return false;
-      if (_board[r][c] != -1) return false;
-    }
-    return true;
-  }
-
-  void _tryMove(int dr, int dc) {
-    final moved = _current.copyWith(row: _current.row + dr, col: _current.col + dc);
-    if (_isValid(moved)) {
-      _current = moved;
-    } else if (dr == 1 && dc == 0) {
-      _lockPiece();
-    }
-  }
-
-  void _tryRotate() {
-    final rotated = _current.copyWith(rotation: _current.rotation + 1);
-    if (_isValid(rotated)) {
-      _current = rotated;
-      return;
-    }
-    // wall kick: try ±1 col
-    for (final kick in [-1, 1, -2, 2]) {
-      final kicked = rotated.copyWith(col: rotated.col + kick);
-      if (_isValid(kicked)) {
-        _current = kicked;
-        return;
-      }
-    }
-  }
-
-  void _hardDrop() {
-    while (true) {
-      final dropped = _current.copyWith(row: _current.row + 1);
-      if (_isValid(dropped)) {
-        _current = dropped;
-        _score += 2;
-      } else {
-        break;
-      }
-    }
-    _lockPiece();
-    _scheduleTimer();
-  }
-
-  void _holdPiece() {
-    if (_holdUsed) return;
-    _holdUsed = true;
-    final heldType = _held?.type;
-    _held = _Piece(type: _current.type, rotation: 0, row: 0, col: 0);
-    _current = _spawnPiece(heldType ?? _nextFromBag());
-  }
-
-  void _lockPiece() {
-    for (final (r, c) in _current.cells) {
-      if (r < 0) {
-        _over = true;
-        _running = false;
-        _timer?.cancel();
-        if (_score > _best) { _best = _score; _saveBest(); }
-        return;
-      }
-      _board[r][c] = _current.type;
-    }
-    _clearLines();
-    _holdUsed = false;
-    _current = _spawnPiece(_nextFromBag());
-    if (!_isValid(_current)) {
-      _over = true;
-      _running = false;
-      _timer?.cancel();
-      if (_score > _best) { _best = _score; _saveBest(); }
-    }
-  }
-
-  void _clearLines() {
-    final full = <int>[];
-    for (var r = 0; r < _rows; r++) {
-      if (_board[r].every((c) => c != -1)) full.add(r);
-    }
-    if (full.isEmpty) return;
-    for (final r in full) {
-      _board.removeAt(r);
-      _board.insert(0, List.filled(_cols, -1));
-    }
-    _lines += full.length;
-    const pts = [0, 100, 300, 500, 800];
-    _score += pts[full.length.clamp(0, 4)] * _level;
-    _level = (_lines ~/ 10) + 1;
-  }
-
-  _Piece get _ghost {
-    var g = _current;
-    while (true) {
-      final next = g.copyWith(row: g.row + 1);
-      if (_isValid(next)) {
-        g = next;
-      } else {
-        break;
-      }
-    }
-    return g;
-  }
-
-  void _handleKey(KeyEvent e) {
-    if (e is! KeyDownEvent) return;
-    if (_over) {
-      if (e.logicalKey == LogicalKeyboardKey.space) setState(_newGame);
-      return;
-    }
-    if (!_running) {
-      if (e.logicalKey == LogicalKeyboardKey.space) setState(_startGame);
-      return;
-    }
+    _flashTimer?.cancel();
     setState(() {
-      switch (e.logicalKey) {
-        case LogicalKeyboardKey.arrowLeft:
-          _tryMove(0, -1);
-        case LogicalKeyboardKey.arrowRight:
-          _tryMove(0, 1);
-        case LogicalKeyboardKey.arrowDown:
-          _tryMove(1, 0);
-          _score++;
-        case LogicalKeyboardKey.arrowUp:
-          _tryRotate();
-        case LogicalKeyboardKey.space:
-          _hardDrop();
-        case LogicalKeyboardKey.keyC:
-          _holdPiece();
-        default:
-          break;
-      }
+      _game.reset();
+      _running = false;
+      _clearingRows = const [];
     });
+  }
+
+  void _start() {
+    if (_running || _game.isOver) return;
+    setState(() => _running = true);
+    _scheduleTick();
+  }
+
+  void _pause() {
+    _timer?.cancel();
+    setState(() => _running = false);
+  }
+
+  /// Rescheduled each tick, since the interval shortens with the level.
+  void _scheduleTick() {
+    _timer?.cancel();
+    _timer = Timer(_game.dropInterval, _onTick);
+  }
+
+  void _onTick() {
+    if (!_running || !mounted) return;
+    _afterLock(_game.tick());
+    setState(() {});
+    if (!_game.isOver) _scheduleTick();
+  }
+
+  /// Shared handling for any action that may have locked a piece.
+  void _afterLock(LockResult? result) {
+    if (result == null) return;
+
+    if (result.linesCleared > 0) {
+      HapticFeedback.mediumImpact();
+      _clearingRows = result.clearedRows;
+      // The rows are already gone from the board; this is a visual accent.
+      _flashTimer?.cancel();
+      _flashTimer = Timer(Motion.quick, () {
+        if (mounted) setState(() => _clearingRows = const []);
+      });
+    }
+
+    if (result.topOut) {
+      HapticFeedback.heavyImpact();
+      _timer?.cancel();
+      _running = false;
+      if (_game.score > _best) {
+        _best = _game.score;
+        _saveBest(_best);
+      }
+    }
+  }
+
+  /// Runs [action], starting the game if it has not begun yet.
+  void _play(void Function() action) {
+    if (_game.isOver) return;
+    if (!_running) {
+      _start();
+      return;
+    }
+    setState(action);
+  }
+
+  void _move(int delta) => _play(() => _game.moveHorizontal(delta));
+
+  void _rotate() => _play(_game.rotate);
+
+  void _softDrop() => _play(() {
+        if (!_game.softDrop()) _afterLock(_game.lockPiece());
+      });
+
+  void _hardDrop() => _play(() => _afterLock(_game.hardDrop()));
+
+  void _hold() => _play(_game.hold);
+
+  void _handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
+
+    if (event.logicalKey == LogicalKeyboardKey.keyP) {
+      _running ? _pause() : _start();
+      return;
+    }
+
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowLeft:
+        _move(-1);
+      case LogicalKeyboardKey.arrowRight:
+        _move(1);
+      case LogicalKeyboardKey.arrowDown:
+        _softDrop();
+      case LogicalKeyboardKey.arrowUp:
+        _rotate();
+      case LogicalKeyboardKey.space:
+        _hardDrop();
+      case LogicalKeyboardKey.keyC:
+        _hold();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return KeyboardListener(
-      focusNode: _focusNode..requestFocus(),
+      focusNode: _focusNode,
+      autofocus: true,
       onKeyEvent: _handleKey,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Tetris'),
-          actions: [
+      child: GameScaffold(
+        title: 'Tetris',
+        rules: _rules,
+        onRestart: _newGame,
+        confirmRestart: _running && _game.score > 0,
+        actions: [
+          if (!_game.isOver)
             IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: () => setState(_newGame)),
-          ],
-        ),
-        body: SafeArea(
-          bottom: true,
-          top: false,
-          child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // side panel
-            SizedBox(
-              width: 70,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    _PanelLabel('HOLD'),
-                    _MiniPiece(piece: _held, dim: _holdUsed),
-                    const SizedBox(height: 16),
-                    _PanelLabel('LEVEL'),
-                    Text('$_level', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    _PanelLabel('LINES'),
-                    Text('$_lines', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    _PanelLabel('SCORE'),
-                    Text('$_score', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    _PanelLabel('BEST'),
-                    Text('$_best', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
+              icon: Icon(_running ? Icons.pause : Icons.play_arrow),
+              tooltip: _running ? 'Pause' : 'Play',
+              onPressed: _running ? _pause : _start,
             ),
-            // board
-            Expanded(
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: _cols / _rows,
-                  child: GestureDetector(
-                    onTap: () {
-                      if (_over) {
-                        setState(_newGame);
-                      } else if (!_running) {
-                        setState(_startGame);
-                      } else {
-                        setState(_tryRotate);
-                      }
-                    },
-                    onHorizontalDragEnd: (d) {
-                      if (!_running) return;
-                      setState(() => _tryMove(0, d.velocity.pixelsPerSecond.dx > 0 ? 1 : -1));
-                    },
-                    onVerticalDragEnd: (d) {
-                      if (!_running) return;
-                      if (d.velocity.pixelsPerSecond.dy > 0) setState(_hardDrop);
-                    },
-                    child: CustomPaint(
-                      painter: _BoardPainter(
-                        board: _board,
-                        current: _current,
-                        ghost: _ghost,
-                        rows: _rows,
-                        cols: _cols,
-                        bgColor: cs.surfaceContainerHighest,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+        ],
+        statusBar: ScoreBar(
+          pills: [
+            ScorePill.number(
+              label: 'Score',
+              value: _game.score,
+              highlighted: true,
             ),
-            // right controls hint
-            SizedBox(
-              width: 70,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.rotate_right),
-                      onPressed: () => _running ? setState(_tryRotate) : null,
-                    ),
-                    const SizedBox(height: 8),
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.vertical_align_bottom),
-                      onPressed: () => _running ? setState(_hardDrop) : null,
-                    ),
-                    const SizedBox(height: 8),
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.swap_horiz),
-                      tooltip: 'Hold (C)',
-                      onPressed: () => _running ? setState(_holdPiece) : null,
-                    ),
-                  ],
-                ),
-              ),
+            ScorePill.number(label: 'Lines', value: _game.lines),
+            ScorePill.number(label: 'Level', value: _game.level),
+            ScorePill.number(
+              label: 'Best',
+              value: _best,
+              icon: Icons.emoji_events,
             ),
           ],
         ),
-          ),
+        banner: _game.isOver
+            ? WinBanner(
+                outcome: GameOutcome.lost,
+                message: 'Stack topped out',
+                detail: '${_game.lines} lines · level ${_game.level}',
+                isNewRecord: _game.score >= _best && _game.score > 0,
+                onPlayAgain: _newGame,
+              )
+            : null,
+        body: _PlayArea(
+          game: _game,
+          running: _running,
+          clearingRows: _clearingRows,
+          onStart: _start,
+          onRotate: _rotate,
+          onMove: _move,
+          onHardDrop: _hardDrop,
+          onHold: _hold,
+        ),
+        footer: _Controls(
+          enabled: !_game.isOver,
+          canHold: _game.canHold,
+          onLeft: () => _move(-1),
+          onRight: () => _move(1),
+          onRotate: _rotate,
+          onDrop: _hardDrop,
+          onHold: _hold,
+        ),
       ),
     );
   }
 }
 
-class _BoardPainter extends CustomPainter {
-  final List<List<int>> board;
-  final _Piece current;
-  final _Piece ghost;
-  final int rows, cols;
-  final Color bgColor;
+/// The board plus its hold and next previews.
+class _PlayArea extends StatelessWidget {
+  final TetrisGame game;
+  final bool running;
+  final List<int> clearingRows;
+  final VoidCallback onStart;
+  final VoidCallback onRotate;
+  final ValueChanged<int> onMove;
+  final VoidCallback onHardDrop;
+  final VoidCallback onHold;
 
-  _BoardPainter({
-    required this.board,
-    required this.current,
-    required this.ghost,
-    required this.rows,
-    required this.cols,
-    required this.bgColor,
+  const _PlayArea({
+    required this.game,
+    required this.running,
+    required this.clearingRows,
+    required this.onStart,
+    required this.onRotate,
+    required this.onMove,
+    required this.onHardDrop,
+    required this.onHold,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: game.cols / game.rows,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: GestureDetector(
+                        onTap: running ? onRotate : onStart,
+                        onHorizontalDragEnd: (details) {
+                          if (!running) return;
+                          final dx = details.velocity.pixelsPerSecond.dx;
+                          if (dx.abs() < 80) return;
+                          onMove(dx > 0 ? 1 : -1);
+                        },
+                        onVerticalDragEnd: (details) {
+                          if (!running) return;
+                          if (details.velocity.pixelsPerSecond.dy > 120) {
+                            onHardDrop();
+                          }
+                        },
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: GameSurface.of(context).board,
+                            borderRadius: Corners.mdAll,
+                          ),
+                          child: CustomPaint(
+                            painter: _BoardPainter(
+                              game: game,
+                              clearingRows: clearingRows,
+                              gridColor: GameSurface.of(context)
+                                  .gridLine
+                                  .withValues(alpha: 0.2),
+                            ),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (!running && !game.isOver)
+                      Positioned.fill(
+                        child: Center(
+                          child: FilledButton.icon(
+                            onPressed: onStart,
+                            icon: const Icon(Icons.play_arrow),
+                            label: const Text('Start'),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: Insets.md),
+          SizedBox(
+            width: 64,
+            child: Column(
+              children: [
+                _PreviewSlot(
+                  label: 'Hold',
+                  type: game.held?.type,
+                  dimmed: !game.canHold,
+                  onTap: onHold,
+                ),
+                const SizedBox(height: Insets.md),
+                _PreviewSlot(label: 'Next', type: game.nextPiece),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled mini-board showing one piece.
+class _PreviewSlot extends StatelessWidget {
+  final String label;
+  final PieceType? type;
+  final bool dimmed;
+  final VoidCallback? onTap;
+
+  const _PreviewSlot({
+    required this.label,
+    required this.type,
+    this.dimmed = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label.toUpperCase(),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelSmall,
+        ),
+        const SizedBox(height: Insets.xs),
+        GestureDetector(
+          onTap: onTap,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: GameSurface.of(context).board,
+                borderRadius: Corners.smAll,
+              ),
+              child: type == null
+                  ? null
+                  : Opacity(
+                      opacity: dimmed ? 0.35 : 1,
+                      child: CustomPaint(painter: _PiecePainter(type: type!)),
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// On-screen controls, so the game is playable without a keyboard.
+class _Controls extends StatelessWidget {
+  final bool enabled;
+  final bool canHold;
+  final VoidCallback onLeft;
+  final VoidCallback onRight;
+  final VoidCallback onRotate;
+  final VoidCallback onDrop;
+  final VoidCallback onHold;
+
+  const _Controls({
+    required this.enabled,
+    required this.canHold,
+    required this.onLeft,
+    required this.onRight,
+    required this.onRotate,
+    required this.onDrop,
+    required this.onHold,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _ControlButton(
+          icon: Icons.chevron_left,
+          tooltip: 'Move left',
+          onPressed: enabled ? onLeft : null,
+        ),
+        _ControlButton(
+          icon: Icons.rotate_right,
+          tooltip: 'Rotate',
+          onPressed: enabled ? onRotate : null,
+        ),
+        _ControlButton(
+          icon: Icons.keyboard_double_arrow_down,
+          tooltip: 'Hard drop',
+          onPressed: enabled ? onDrop : null,
+        ),
+        _ControlButton(
+          icon: Icons.swap_horiz,
+          tooltip: 'Hold',
+          onPressed: enabled && canHold ? onHold : null,
+        ),
+        _ControlButton(
+          icon: Icons.chevron_right,
+          tooltip: 'Move right',
+          onPressed: enabled ? onRight : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _ControlButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const _ControlButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton.filledTonal(
+      icon: Icon(icon),
+      tooltip: tooltip,
+      onPressed: onPressed,
+    );
+  }
+}
+
+/// Draws the stack, the ghost, and the falling piece.
+class _BoardPainter extends CustomPainter {
+  final TetrisGame game;
+  final List<int> clearingRows;
+  final Color gridColor;
+
+  const _BoardPainter({
+    required this.game,
+    required this.clearingRows,
+    required this.gridColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cw = size.width / cols;
-    final ch = size.height / rows;
-    const gap = 1.0;
-    const r = Radius.circular(2);
+    final cellWidth = size.width / game.cols;
+    final cellHeight = size.height / game.rows;
 
-    canvas.drawRect(Offset.zero & size, Paint()..color = bgColor);
-
-    // grid
-    final gridPaint = Paint()..color = bgColor.withValues(alpha: 0.5);
-    for (var row = 0; row < rows; row++) {
-      for (var col = 0; col < cols; col++) {
-        canvas.drawRect(
-          Rect.fromLTWH(col * cw + gap, row * ch + gap, cw - gap * 2, ch - gap * 2),
-          gridPaint,
-        );
-      }
+    final grid = Paint()
+      ..color = gridColor
+      ..strokeWidth = 0.5;
+    for (var c = 1; c < game.cols; c++) {
+      final x = c * cellWidth;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+    }
+    for (var r = 1; r < game.rows; r++) {
+      final y = r * cellHeight;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
 
-    // locked cells
-    for (var row = 0; row < rows; row++) {
-      for (var col = 0; col < cols; col++) {
-        final t = board[row][col];
-        if (t == -1) continue;
-        _drawCell(canvas, row, col, cw, ch, gap, r, _pieceColors[t], 1.0);
-      }
-    }
+    void drawCell(int row, int col, Color color, {bool outline = false}) {
+      final rect = Rect.fromLTWH(
+        col * cellWidth + 1,
+        row * cellHeight + 1,
+        cellWidth - 2,
+        cellHeight - 2,
+      );
+      final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(2));
 
-    // ghost
-    for (final (gr, gc) in ghost.cells) {
-      _drawCell(canvas, gr, gc, cw, ch, gap, r,
-          _pieceColors[current.type].withValues(alpha: 0.25), 0.25);
-    }
-
-    // current
-    for (final (cr, cc) in current.cells) {
-      _drawCell(canvas, cr, cc, cw, ch, gap, r, _pieceColors[current.type], 1.0);
-    }
-  }
-
-  void _drawCell(Canvas canvas, int row, int col, double cw, double ch,
-      double gap, Radius r, Color color, double alpha) {
-    final rect =
-        Rect.fromLTWH(col * cw + gap, row * ch + gap, cw - gap * 2, ch - gap * 2);
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, r), Paint()..color = color);
-    if (alpha == 1.0) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect.deflate(1), r),
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.2)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
+        rrect,
+        outline
+            ? (Paint()
+              ..color = color
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5)
+            : (Paint()..color = color),
       );
+    }
+
+    // Settled blocks.
+    final board = game.board;
+    for (var r = 0; r < game.rows; r++) {
+      for (var c = 0; c < game.cols; c++) {
+        final value = board[r][c];
+        if (value >= 0) drawCell(r, c, _pieceColors[value]);
+      }
+    }
+
+    // Flash rows that just completed.
+    for (final row in clearingRows) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, row * cellHeight, size.width, cellHeight),
+        Paint()..color = Colors.white.withValues(alpha: 0.7),
+      );
+    }
+
+    if (game.isOver) return;
+
+    // Ghost shows the landing position.
+    final ghostColor =
+        _pieceColors[game.current.type.index].withValues(alpha: 0.45);
+    for (final (r, c) in game.ghost.cells) {
+      if (r >= 0) drawCell(r, c, ghostColor, outline: true);
+    }
+
+    // The falling piece.
+    final color = _pieceColors[game.current.type.index];
+    for (final (r, c) in game.current.cells) {
+      if (r >= 0) drawCell(r, c, color);
     }
   }
 
   @override
-  bool shouldRepaint(_BoardPainter old) => true;
+  bool shouldRepaint(_BoardPainter oldDelegate) => true;
 }
 
-class _PanelLabel extends StatelessWidget {
-  final String text;
-  const _PanelLabel(this.text);
+/// Draws a single piece centred in its box, for the previews.
+class _PiecePainter extends CustomPainter {
+  final PieceType type;
 
-  @override
-  Widget build(BuildContext context) => Text(
-        text,
-        style: const TextStyle(
-            fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white54),
-      );
-}
-
-class _MiniPiece extends StatelessWidget {
-  final _Piece? piece;
-  final bool dim;
-  const _MiniPiece({required this.piece, required this.dim});
-
-  @override
-  Widget build(BuildContext context) {
-    const size = 50.0;
-    if (piece == null) {
-      return SizedBox(width: size, height: size);
-    }
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _MiniPiecePainter(piece: piece!, dim: dim),
-      ),
-    );
-  }
-}
-
-class _MiniPiecePainter extends CustomPainter {
-  final _Piece piece;
-  final bool dim;
-  const _MiniPiecePainter({required this.piece, required this.dim});
+  const _PiecePainter({required this.type});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cells = _pieces[piece.type][0];
-    final minR = cells.map((c) => c.$1).reduce((a, b) => a < b ? a : b);
-    final minC = cells.map((c) => c.$2).reduce((a, b) => a < b ? a : b);
-    final maxR = cells.map((c) => c.$1).reduce((a, b) => a > b ? a : b);
-    final maxC = cells.map((c) => c.$2).reduce((a, b) => a > b ? a : b);
-    final gridW = maxC - minC + 1;
-    final gridH = maxR - minR + 1;
-    final cw = size.width / gridW.toDouble().clamp(1, 4);
-    final ch = size.height / gridH.toDouble().clamp(1, 4);
-    final color = _pieceColors[piece.type]
-        .withValues(alpha: dim ? 0.3 : 1.0);
-    final paint = Paint()..color = color;
+    final cells = Piece(type: type).localCells;
+
+    final rows = [for (final cell in cells) cell.$1];
+    final cols = [for (final cell in cells) cell.$2];
+    final minRow = rows.reduce((a, b) => a < b ? a : b);
+    final maxRow = rows.reduce((a, b) => a > b ? a : b);
+    final minCol = cols.reduce((a, b) => a < b ? a : b);
+    final maxCol = cols.reduce((a, b) => a > b ? a : b);
+
+    final width = maxCol - minCol + 1;
+    final height = maxRow - minRow + 1;
+    // Fit whichever dimension is tighter, leaving a small margin.
+    final byWidth = size.width / (width + 1);
+    final byHeight = size.height / (height + 1);
+    final cell = byWidth < byHeight ? byWidth : byHeight;
+
+    final originX = (size.width - cell * width) / 2;
+    final originY = (size.height - cell * height) / 2;
+    final paint = Paint()..color = _pieceColors[type.index];
+
     for (final (r, c) in cells) {
+      final rect = Rect.fromLTWH(
+        originX + (c - minCol) * cell + 1,
+        originY + (r - minRow) * cell + 1,
+        cell - 2,
+        cell - 2,
+      );
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(
-              (c - minC) * cw + 1, (r - minR) * ch + 1, cw - 2, ch - 2),
-          const Radius.circular(2),
-        ),
+        RRect.fromRectAndRadius(rect, const Radius.circular(2)),
         paint,
       );
     }
   }
 
   @override
-  bool shouldRepaint(_MiniPiecePainter old) => true;
+  bool shouldRepaint(_PiecePainter oldDelegate) => oldDelegate.type != type;
 }

@@ -112,6 +112,56 @@ void main() {
       expect(find.byType(ScorePill), findsNWidgets(3));
     });
 
+    testWidgets('keeps three pills at full size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const ScoreBar(pills: [
+          ScorePill(label: 'A', value: '1'),
+          ScorePill(label: 'B', value: '2'),
+          ScorePill(label: 'C', value: '3'),
+        ])),
+      );
+
+      for (final pill in tester.widgetList<ScorePill>(find.byType(ScorePill))) {
+        expect(pill.compact, isFalse);
+      }
+    });
+
+    testWidgets('switches to compact styling beyond three pills',
+        (tester) async {
+      // Four full-size pills clip on a phone, and a half-visible pill reads
+      // as broken even though the row scrolls.
+      await tester.pumpWidget(
+        _wrap(const ScoreBar(pills: [
+          ScorePill(label: 'A', value: '1'),
+          ScorePill(label: 'B', value: '2'),
+          ScorePill(label: 'C', value: '3'),
+          ScorePill(label: 'D', value: '4'),
+        ])),
+      );
+
+      for (final pill in tester.widgetList<ScorePill>(find.byType(ScorePill))) {
+        expect(pill.compact, isTrue);
+      }
+    });
+
+    testWidgets('four pills fit within a 390px screen', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(const ScoreBar(pills: [
+          ScorePill(label: 'Score', value: '0'),
+          ScorePill(label: 'Lines', value: '0'),
+          ScorePill(label: 'Level', value: '1'),
+          ScorePill(label: 'Best', value: '12400'),
+        ])),
+      );
+
+      final row = tester.getSize(find.byType(Row).first);
+      expect(row.width, lessThanOrEqualTo(390));
+    });
+
     testWidgets('scrolls instead of overflowing at 320px width',
         (tester) async {
       tester.view.physicalSize = const Size(320, 640);

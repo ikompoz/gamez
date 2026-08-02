@@ -21,13 +21,29 @@ class ScorePill extends StatelessWidget {
   /// Optional leading icon.
   final IconData? icon;
 
+  /// Tightens padding and type so four or more pills fit a phone width.
+  ///
+  /// Set automatically by [ScoreBar]; rarely passed by hand.
+  final bool compact;
+
   const ScorePill({
     super.key,
     required this.label,
     required this.value,
     this.highlighted = false,
     this.icon,
+    this.compact = false,
   });
+
+  /// A copy of this pill with [compact] applied.
+  ScorePill asCompact() => ScorePill(
+        key: key,
+        label: label,
+        value: value,
+        highlighted: highlighted,
+        icon: icon,
+        compact: true,
+      );
 
   /// Convenience for integer values.
   factory ScorePill.number({
@@ -94,9 +110,9 @@ class ScorePill extends StatelessWidget {
       label: '$label, $value',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Insets.lg,
-          vertical: Insets.sm,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? Insets.sm : Insets.lg,
+          vertical: compact ? Insets.xs : Insets.sm,
         ),
         decoration: BoxDecoration(
           color: background,
@@ -124,7 +140,10 @@ class ScorePill extends StatelessWidget {
             const SizedBox(height: Insets.xs / 2),
             Text(
               value,
-              style: AppTypography.numeric(size: 20, color: foreground),
+              style: AppTypography.numeric(
+                size: compact ? 15 : 20,
+                color: foreground,
+              ),
             ),
           ],
         ),
@@ -150,17 +169,28 @@ class ScoreBar extends StatelessWidget {
     ),
   });
 
+  /// Above this many pills, the row switches to compact styling so it fits a
+  /// phone width. Four full-size pills clip on a 390pt screen, and a
+  /// half-visible pill reads as broken even though the row can be scrolled.
+  static const int _compactThreshold = 3;
+
   @override
   Widget build(BuildContext context) {
+    final compact = pills.length > _compactThreshold;
+    final resolved = [
+      for (final pill in pills)
+        if (compact && pill is ScorePill) pill.asCompact() else pill,
+    ];
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: padding,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          for (var i = 0; i < pills.length; i++) ...[
-            if (i > 0) const SizedBox(width: Insets.md),
-            pills[i],
+          for (var i = 0; i < resolved.length; i++) ...[
+            if (i > 0) SizedBox(width: compact ? Insets.sm : Insets.md),
+            resolved[i],
           ],
         ],
       ),
