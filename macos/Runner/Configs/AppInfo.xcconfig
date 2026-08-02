@@ -8,7 +8,7 @@
 PRODUCT_NAME = gamez
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.gamez.gamez
+PRODUCT_BUNDLE_IDENTIFIER = com.ikompoz.macos.gamez
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.gamez. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.ikompoz.gamez. All rights reserved.

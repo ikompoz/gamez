@@ -1,4 +1,4 @@
-# AGENTS.md — 100 Logic Games
+# CLAUDE.md — 100 Logic Games
 
 This file is the canonical list of all games in the **Gamez** app.
 Each agent implementing a game should read its entry here to understand scope and rules.

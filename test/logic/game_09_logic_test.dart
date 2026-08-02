@@ -90,7 +90,7 @@ void main() {
     });
 
     test('the guess list meets the 2000-word requirement', () {
-      // AGENTS.md specifies a built-in list of 2000+ words.
+      // CLAUDE.md specifies a built-in list of 2000+ words.
       expect(kWordleAllowedGuesses.length, greaterThan(2000));
     });
 
