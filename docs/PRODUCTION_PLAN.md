@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 in progress**
+Status: **Phase 1 complete · Phase 2 in progress (2/100 games migrated)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
