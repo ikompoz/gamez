@@ -282,3 +282,39 @@ only surfaced by rendering the screen — worth repeating for the remaining game
 render text as boxes (no font is bundled in the test environment), so they
 verify layout, spacing, and color — not typography. The scratch golden test is
 deleted after each check rather than committed.
+
+---
+
+## 9. Migration speed (decided 2026-08-02)
+
+Per-game verification was taking ~90s of waiting: targeted tests, then the
+full suite, then `flutter analyze`. Measured breakdown:
+
+| Step | Time |
+|---|---|
+| `flutter analyze` (whole project) | ~7s |
+| One game's logic + widget tests | ~9s |
+| All 100 smoke tests | **~7s** |
+| Remaining ~1300 copy-tests in `test/logic/` | **~60s** |
+| Full suite total | ~67s |
+
+The 60s is spent on the copy-tests still awaiting migration — code that
+duplicates the app rather than testing it, and which is deleted game by game
+as Phase 2 proceeds. The smoke tests, which are what actually catch a
+regression in another game, cost 7s.
+
+**Decision:** split verification into two gates.
+
+- `tool/check_game.sh <n>` — the inner loop, run per game. Analyze, that
+  game's tests, all 100 smoke tests, and the logic-test guardrail. **~15s.**
+- `tool/check_batch.sh` — the outer loop, run after every ten games. The
+  complete suite with nothing skipped.
+
+This is ~6× faster per game while keeping cross-game regression coverage on
+every single one. What it gives up is running the not-yet-migrated
+copy-tests each time — those still run at every batch boundary, and they are
+being deleted anyway.
+
+**Not** adopted: deferring *all* testing to the end of a batch. That would
+save a further ~8s per game while allowing ten games of work to pile up on
+top of an undetected break, which is a bad trade at that price.
