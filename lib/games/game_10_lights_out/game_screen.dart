@@ -1,168 +1,247 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Lights Out — switch off every light.
+///
+/// Presentation only; the rules live in [LightsOutGame].
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Turn every light off.',
+  rules: [
+    'Tapping a light toggles it and the four lights next to it.',
+    'Diagonal neighbours are not affected.',
+    'Pressing the same light twice undoes itself.',
+    'Every puzzle dealt can be solved.',
+  ],
+  tips: [
+    'Work down the board: clear the top row, then use the row beneath it.',
+    'Order does not matter — only which lights you press, and how often.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const int _size = 5;
-  late List<List<bool>> _grid;
-  int _moves = 0;
-  bool _solved = false;
-  int _bestMoves = 0;
-  final _rng = Random();
+  static const _bestScoreKey = 'game_10_bestscore';
+
+  late LightsOutGame _game;
+  int? _bestMoves;
+
+  /// The hinted cell, cleared as soon as the player presses anything.
+  (int, int)? _hint;
 
   @override
   void initState() {
     super.initState();
+    _game = LightsOutGame();
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestMoves = prefs.getInt('game_10_bestscore') ?? 0);
+    if (!mounted) return;
+    final stored = prefs.getInt(_bestScoreKey);
+    setState(() => _bestMoves = (stored == null || stored == 0) ? null : stored);
   }
 
-  Future<void> _saveBest(int moves) async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_10_bestscore', moves);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _solved = false;
-    _moves = 0;
-    // Start from all-off and apply random presses to guarantee solvability
-    _grid = List.generate(_size, (_) => List.filled(_size, false));
-    for (int i = 0; i < 15; i++) {
-      _applyToggle(_rng.nextInt(_size), _rng.nextInt(_size));
-    }
-    // Ensure not already solved
-    if (_isSolved()) _newGame();
-  }
-
-  void _applyToggle(int r, int c) {
-    const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
-    for (final d in dirs) {
-      final nr = r + d[0];
-      final nc = c + d[1];
-      if (nr >= 0 && nr < _size && nc >= 0 && nc < _size) {
-        _grid[nr][nc] = !_grid[nr][nc];
-      }
-    }
-  }
-
-  void _tap(int r, int c) {
-    if (_solved) return;
     setState(() {
-      _applyToggle(r, c);
-      _moves++;
-      if (_isSolved()) {
-        _solved = true;
-        if (_bestMoves == 0 || _moves < _bestMoves) {
-          _bestMoves = _moves;
-          _saveBest(_moves);
-        }
+      _game.newGame();
+      _hint = null;
+    });
+  }
+
+  void _restart() {
+    setState(() {
+      _game.restart();
+      _hint = null;
+    });
+  }
+
+  void _press(int row, int col) {
+    if (_game.isSolved) return;
+    if (_game.press(row, col).isEmpty) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {
+      _hint = null;
+
+      if (!_game.isSolved) return;
+
+      HapticFeedback.mediumImpact();
+      final moves = _game.moves;
+      if (_bestMoves == null || moves < _bestMoves!) {
+        _bestMoves = moves;
+        _saveBest(moves);
       }
     });
   }
 
-  bool _isSolved() {
-    for (final row in _grid) {
-      for (final cell in row) {
-        if (cell) return false;
-      }
-    }
-    return true;
+  void _showHint() {
+    final hint = _game.hint();
+    if (hint == null) return;
+    HapticFeedback.lightImpact();
+    setState(() => _hint = hint);
   }
+
+  bool get _isNewRecord => _game.isSolved && _bestMoves == _game.moves;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lights Out'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(
-              child: Text(
-                'Moves: $_moves${_bestMoves > 0 ? "  Best: $_bestMoves" : ""}',
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-          ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          if (_solved)
-            Container(
-              color: Colors.green.shade200,
-              padding: const EdgeInsets.all(10),
-              child: Center(
-                child: Text(
-                  'Solved in $_moves moves!${_moves == _bestMoves ? " (New Best!)" : ""}',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: List.generate(_size, (r) => Expanded(
-                      child: Row(
-                        children: List.generate(_size, (c) => Expanded(
-                          child: GestureDetector(
-                            onTap: () => _tap(r, c),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              margin: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                color: _grid[r][c]
-                                    ? const Color(0xFFF9A825)
-                                    : const Color(0xFF37474F),
-                                boxShadow: _grid[r][c]
-                                    ? [const BoxShadow(
-                                        color: Color(0xFFF9A825),
-                                        blurRadius: 12,
-                                        spreadRadius: 2,
-                                      )]
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        )),
-                      ),
-                    )),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 16),
-            child: Text(
-              'Tap a cell to toggle it and its neighbors.\nTurn all lights off to win.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
-            ),
-          ),
-        ],
-      ),
+    return GameScaffold(
+      title: 'Lights Out',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.replay),
+          tooltip: 'Retry this puzzle',
+          onPressed: _game.moves == 0 ? null : _restart,
         ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Show a hint',
+          onPressed: _game.isSolved ? null : _showHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Moves',
+            value: _game.moves,
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Lit', value: _game.litCount),
+          ScorePill(
+            label: 'Best',
+            value: _bestMoves == null ? '—' : '$_bestMoves',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'All lights out in ${_game.moves} moves',
+              isNewRecord: _isNewRecord,
+              onPlayAgain: _newGame,
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.md),
+        child: _LightGrid(game: _game, hint: _hint, onPress: _press),
+      ),
+      footer: Text(
+        'Tap a light to toggle it and its neighbours.',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+/// The grid of lights.
+class _LightGrid extends StatelessWidget {
+  final LightsOutGame game;
+  final (int, int)? hint;
+  final void Function(int row, int col) onPress;
+
+  const _LightGrid({
+    required this.game,
+    required this.hint,
+    required this.onPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var r = 0; r < game.size; r++)
+          Expanded(
+            child: Row(
+              children: [
+                for (var c = 0; c < game.size; c++)
+                  Expanded(
+                    child: _Light(
+                      lit: game.isLit(r, c),
+                      hinted: hint != null && hint! == (r, c),
+                      row: r,
+                      col: c,
+                      onTap: () => onPress(r, c),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A single light.
+class _Light extends StatelessWidget {
+  final bool lit;
+  final bool hinted;
+  final int row;
+  final int col;
+  final VoidCallback onTap;
+
+  const _Light({
+    required this.lit,
+    required this.hinted,
+    required this.row,
+    required this.col,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      label: 'Row ${row + 1}, column ${col + 1}, ${lit ? 'on' : 'off'}',
+      button: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          curve: Motion.standard,
+          margin: const EdgeInsets.all(Insets.xs),
+          decoration: BoxDecoration(
+            color: lit ? GameColors.warning : GameSurface.of(context).cell,
+            borderRadius: Corners.mdAll,
+            border: hinted
+                ? Border.all(color: scheme.primary, width: 3)
+                : null,
+            // A lit cell glows, which reads as "on" far better than colour
+            // alone on a dark board.
+            boxShadow: lit
+                ? [
+                    BoxShadow(
+                      color: GameColors.warning.withValues(alpha: 0.55),
+                      blurRadius: 14,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
+          ),
+        ),
+      ),
     );
   }
 }
