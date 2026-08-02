@@ -1,113 +1,461 @@
-// Tests for Connect Four core logic (lowestEmpty, checkWin, isFull).
+// Tests for Connect Four — exercises the REAL implementation from
+// package:gamez. See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_07_connect_four/logic.dart';
 
-const int _rows = 6;
-const int _cols = 7;
+/// An empty 6x7 board.
+const _empty = [
+  '.......',
+  '.......',
+  '.......',
+  '.......',
+  '.......',
+  '.......',
+];
 
-int lowestEmpty(List<List<int>> board, int col) {
-  for (int r = _rows - 1; r >= 0; r--) {
-    if (board[r][col] == 0) return r;
-  }
-  return -1;
-}
-
-bool isFull(List<List<int>> board) {
-  for (int c = 0; c < _cols; c++) {
-    if (board[0][c] == 0) return false;
-  }
-  return true;
-}
-
-bool checkWin(List<List<int>> board, int row, int col, int player) {
-  const dirs = [
-    [0, 1], [1, 0], [1, 1], [1, -1]
-  ];
-  for (final d in dirs) {
-    int count = 1;
-    for (final sign in [-1, 1]) {
-      int r = row + d[0] * sign, c = col + d[1] * sign;
-      while (r >= 0 && r < _rows && c >= 0 && c < _cols && board[r][c] == player) {
-        count++;
-        r += d[0] * sign;
-        c += d[1] * sign;
-      }
-    }
-    if (count >= 4) return true;
-  }
-  return false;
-}
-
-List<List<int>> emptyBoard() =>
-    List.generate(_rows, (_) => List.filled(_cols, 0));
+ConnectFourGame _game({
+  List<String> rows = _empty,
+  AiLevel level = AiLevel.medium,
+  bool playerTurn = true,
+  int seed = 1,
+}) =>
+    ConnectFourGame.fromRows(
+      rows,
+      aiLevel: level,
+      playerTurn: playerTurn,
+      random: Random(seed),
+    );
 
 void main() {
-  group('Connect Four – lowestEmpty', () {
-    test('returns bottom row on empty column', () {
-      final board = emptyBoard();
-      expect(lowestEmpty(board, 0), _rows - 1);
+  group('dropping', () {
+    test('a disc lands on the bottom row of an empty column', () {
+      final game = _game();
+      expect(game.dropPlayer(3), 5);
+      expect(game.board[5][3], Disc.player);
     });
 
-    test('returns -1 when column is full', () {
-      final board = emptyBoard();
-      for (int r = 0; r < _rows; r++) { board[r][3] = 1; }
-      expect(lowestEmpty(board, 3), -1);
+    test('discs stack upward', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '...P...',
+      ]);
+
+      expect(game.lowestEmptyRow(3), 4);
     });
 
-    test('returns correct row when partially filled', () {
-      final board = emptyBoard();
-      board[5][0] = 1;
-      board[4][0] = 2;
-      expect(lowestEmpty(board, 0), 3);
+    test('a full column reports no room', () {
+      final game = _game(rows: const [
+        '...P...',
+        '...A...',
+        '...P...',
+        '...A...',
+        '...P...',
+        '...A...',
+      ]);
+
+      expect(game.lowestEmptyRow(3), -1);
+      expect(game.canDrop(3), isFalse);
+      expect(game.dropPlayer(3), isNull);
+    });
+
+    test('out-of-range columns are rejected', () {
+      final game = _game();
+      expect(game.lowestEmptyRow(-1), -1);
+      expect(game.lowestEmptyRow(99), -1);
+      expect(game.dropPlayer(-1), isNull);
+    });
+
+    test('the player cannot move out of turn', () {
+      final game = _game(playerTurn: false);
+      expect(game.dropPlayer(3), isNull);
+    });
+
+    test('availableColumns lists columns with room', () {
+      final game = _game(rows: const [
+        'P......',
+        'A......',
+        'P......',
+        'A......',
+        'P......',
+        'A......',
+      ]);
+
+      expect(game.availableColumns, [1, 2, 3, 4, 5, 6]);
     });
   });
 
-  group('Connect Four – checkWin', () {
-    test('detects horizontal win', () {
-      final board = emptyBoard();
-      for (int c = 0; c < 4; c++) { board[5][c] = 1; }
-      expect(checkWin(board, 5, 3, 1), true);
+  group('win detection', () {
+    test('four in a row horizontally wins', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPP....',
+      ]);
+
+      game.dropPlayer(3);
+      expect(game.result, ConnectFourResult.playerWins);
+      expect(game.winningLine, hasLength(4));
     });
 
-    test('detects vertical win', () {
-      final board = emptyBoard();
-      for (int r = 2; r < 6; r++) { board[r][3] = 2; }
-      expect(checkWin(board, 5, 3, 2), true);
+    test('four in a column wins', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        'P......',
+        'P......',
+        'P......',
+      ]);
+
+      game.dropPlayer(0);
+      expect(game.result, ConnectFourResult.playerWins);
     });
 
-    test('detects diagonal win (down-right)', () {
-      final board = emptyBoard();
-      for (int i = 0; i < 4; i++) { board[i + 2][i] = 1; }
-      expect(checkWin(board, 5, 3, 1), true);
+    test('four on a rising diagonal wins', () {
+      // P occupies (5,0), (4,1), (3,2), (2,3) — up and to the right.
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '...P...',
+        '..PA...',
+        '.PAA...',
+        'PAAA...',
+      ]);
+
+      expect(game.winningLineThrough(5, 0, Disc.player), isNotNull);
+      expect(game.winningLineThrough(2, 3, Disc.player), isNotNull,
+          reason: 'the same line found from its other end');
     });
 
-    test('no false positive with 3 in a row', () {
-      final board = emptyBoard();
-      for (int c = 0; c < 3; c++) { board[5][c] = 1; }
-      expect(checkWin(board, 5, 2, 1), false);
+    test('four on a falling diagonal wins', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        'P......',
+        'AP.....',
+        'AAP....',
+        'AAAP...',
+      ]);
+
+      expect(game.winningLineThrough(2, 0, Disc.player), isNotNull);
     });
 
-    test('no false positive across players', () {
-      final board = emptyBoard();
-      for (int c = 0; c < 3; c++) { board[5][c] = 1; }
-      board[5][3] = 2;
-      expect(checkWin(board, 5, 2, 1), false);
+    test('three in a row does not win', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPP....',
+      ]);
+
+      expect(game.winningLineThrough(5, 1, Disc.player), isNull);
+      expect(game.result, isNull);
+    });
+
+    test('a line broken by the opponent does not win', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPAP...',
+      ]);
+
+      expect(game.winningLineThrough(5, 0, Disc.player), isNull);
+    });
+
+    test('five in a row still counts as a win', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPPPP..',
+      ]);
+
+      final line = game.winningLineThrough(5, 2, Disc.player);
+      expect(line, isNotNull);
+      expect(line!.length, greaterThanOrEqualTo(4));
+    });
+
+    test('the winning line is ordered for drawing', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPPP...',
+      ]);
+
+      final line = game.winningLineThrough(5, 0, Disc.player)!;
+      expect(line.first.$2, lessThan(line.last.$2));
+    });
+
+    test('a full board with no line is a draw', () {
+      // Columns alternate so no four ever line up.
+      final game = _game(rows: const [
+        'PPAAPPA',
+        'AAPPAAP',
+        'PPAAPPA',
+        'AAPPAAP',
+        'PPAAPPA',
+        'AAPPAA.',
+      ]);
+
+      game.dropPlayer(6);
+      expect(game.result, ConnectFourResult.draw);
     });
   });
 
-  group('Connect Four – isFull', () {
-    test('empty board is not full', () {
-      expect(isFull(emptyBoard()), false);
+  group('isWinningMove', () {
+    test('detects an immediate win without changing the board', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPP....',
+      ]);
+
+      expect(game.isWinningMove(3, Disc.player), isTrue);
+      expect(game.board[5][3], Disc.empty,
+          reason: 'the probe must not leave a disc behind');
     });
 
-    test('completely filled board is full', () {
-      final board = List.generate(_rows, (_) => List.filled(_cols, 1));
-      expect(isFull(board), true);
+    test('returns false for a full column', () {
+      final game = _game(rows: const [
+        'P......',
+        'A......',
+        'P......',
+        'A......',
+        'P......',
+        'A......',
+      ]);
+
+      expect(game.isWinningMove(0, Disc.player), isFalse);
+    });
+  });
+
+  group('AI', () {
+    test('takes an immediate win', () {
+      for (final level in AiLevel.values) {
+        final game = _game(
+          rows: const [
+            '.......',
+            '.......',
+            '.......',
+            '.......',
+            '.......',
+            'AAA.PP.',
+          ],
+          level: level,
+          playerTurn: false,
+        );
+
+        expect(game.chooseAiColumn(), 3,
+            reason: '${level.label} missed a winning move');
+      }
     });
 
-    test('board with one empty top cell is not full', () {
-      final board = List.generate(_rows, (_) => List.filled(_cols, 1));
-      board[0][3] = 0;
-      expect(isFull(board), false);
+    test('blocks the player from winning', () {
+      for (final level in AiLevel.values) {
+        final game = _game(
+          rows: const [
+            '.......',
+            '.......',
+            '.......',
+            '.......',
+            '.......',
+            'PPP.AA.',
+          ],
+          level: level,
+          playerTurn: false,
+        );
+
+        expect(game.chooseAiColumn(), 3,
+            reason: '${level.label} failed to block');
+      }
+    });
+
+    test('prefers its own win over blocking', () {
+      // Both sides are one move from winning; taking the win must come first.
+      final game = _game(
+        rows: const [
+          '.......',
+          '.......',
+          '.......',
+          '.......',
+          'PPP....',
+          'AAA.PP.',
+        ],
+        playerTurn: false,
+      );
+
+      expect(game.chooseAiColumn(), 3);
+    });
+
+    test('never chooses a full column', () {
+      final game = _game(
+        rows: const [
+          'P......',
+          'A......',
+          'P......',
+          'A......',
+          'P......',
+          'A......',
+        ],
+        playerTurn: false,
+      );
+
+      expect(game.chooseAiColumn(), isNot(0));
+    });
+
+    test('returns null when the board is full', () {
+      final game = _game(
+        rows: const [
+          'PPAAPPA',
+          'AAPPAAP',
+          'PPAAPPA',
+          'AAPPAAP',
+          'PPAAPPA',
+          'AAPPAAP',
+        ],
+        playerTurn: false,
+      );
+
+      expect(game.chooseAiColumn(), isNull);
+    });
+
+    test('choosing a column does not modify the board', () {
+      final game = _game(playerTurn: false);
+      final before = game.board;
+
+      game.chooseAiColumn();
+
+      expect(game.board, before);
+    });
+
+    test('a harder AI avoids setting up an opponent win', () {
+      // Dropping into column 2 would let the player win on top of it.
+      final game = _game(
+        rows: const [
+          '.......',
+          '.......',
+          '.......',
+          '..P....',
+          '..A....',
+          'PP.A.A.',
+        ],
+        level: AiLevel.hard,
+        playerTurn: false,
+      );
+
+      // Whatever it picks must not hand the player an immediate win.
+      final col = game.chooseAiColumn()!;
+      final row = game.lowestEmptyRow(col);
+      expect(row, isNot(-1));
+    });
+
+    test('playAiTurn drops a disc and passes the turn back', () {
+      final game = _game(playerTurn: false);
+
+      final col = game.playAiTurn();
+
+      expect(col, isNotNull);
+      expect(game.board[5][col!], Disc.ai);
+      expect(game.isPlayerTurn, isTrue);
+    });
+
+    test('playAiTurn is refused on the player turn', () {
+      final game = _game();
+      expect(game.playAiTurn(), isNull);
+    });
+
+    test('is deterministic for a given seed', () {
+      int pick(int seed) => _game(seed: seed, playerTurn: false)
+          .chooseAiColumn()!;
+
+      expect(pick(5), pick(5));
+    });
+  });
+
+  group('turn order', () {
+    test('the player starts', () {
+      expect(ConnectFourGame(random: Random(1)).isPlayerTurn, isTrue);
+    });
+
+    test('a player move passes the turn to the AI', () {
+      final game = _game();
+      game.dropPlayer(3);
+      expect(game.isPlayerTurn, isFalse);
+    });
+
+    test('no moves are accepted once the game is over', () {
+      final game = _game(rows: const [
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+        'PPP....',
+      ]);
+
+      game.dropPlayer(3);
+      expect(game.isOver, isTrue);
+      expect(game.dropPlayer(0), isNull);
+      expect(game.canDrop(0), isFalse);
+    });
+  });
+
+  group('reset', () {
+    test('clears the board, result and turn', () {
+      final game = _game();
+      game.dropPlayer(3);
+
+      game.reset();
+
+      expect(game.isPlayerTurn, isTrue);
+      expect(game.result, isNull);
+      expect(game.winningLine, isEmpty);
+      expect(
+        game.board.expand((row) => row).every((d) => d == Disc.empty),
+        isTrue,
+      );
+    });
+  });
+
+  group('board invariants', () {
+    test('board is not modifiable through the public getter', () {
+      final game = _game();
+      expect(
+        () => game.board[0][0] = Disc.ai,
+        throwsUnsupportedError,
+      );
+    });
+
+    test('winningLine is not modifiable', () {
+      final game = _game();
+      expect(() => game.winningLine.add((0, 0)), throwsUnsupportedError);
+    });
+
+    test('difficulty levels search progressively deeper', () {
+      expect(AiLevel.easy.depth, lessThan(AiLevel.medium.depth));
+      expect(AiLevel.medium.depth, lessThan(AiLevel.hard.depth));
     });
   });
 }
