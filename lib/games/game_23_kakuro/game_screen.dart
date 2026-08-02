@@ -1,202 +1,495 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'boards.dart';
+import 'logic.dart';
+
+/// Kakuro — fill each run so it sums to its clue, with no repeated digits.
+///
+/// Presentation only; the rules live in [KakuroGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// 4×4 grid Kakuro puzzle.
-// White cells: (1,2),(1,3),(2,2),(2,3)
-// Clue cells: (0,2)=down 3, (0,3)=down 4, (1,1)=across 4, (2,1)=across 3
-// Solution: (1,2)=1,(1,3)=3,(2,2)=2,(2,3)=1
-const int _cols = 4;
-const int _rows = 3;
-const _whiteCells = [(1, 2), (1, 3), (2, 2), (2, 3)];
-const _solMap = {(1, 2): 1, (1, 3): 3, (2, 2): 2, (2, 3): 1};
+const _rules = GameRules(
+  objective: 'Fill every white square with 1–9 so each run adds up to its '
+      'clue.',
+  rules: [
+    'A clue above the diagonal is the sum of the run to its right.',
+    'A clue below the diagonal is the sum of the run beneath it.',
+    'No digit may repeat within a single run.',
+    'Tap a square, then tap a digit to place it.',
+  ],
+  tips: [
+    'Short runs with extreme sums are the way in: 3 across two squares can '
+        'only be 1 and 2.',
+    'A square shared by two runs is constrained twice — start there.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  final Map<(int, int), int?> _input = {
-    for (final c in _whiteCells) c: null,
-  };
-  int? _selected;
-  int _bestScore = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_23_bestscore';
+
+  late KakuroGame _game;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
+
+  Cell? _selected;
 
   @override
   void initState() {
     super.initState();
+    _game = KakuroGame(random: widget.random);
+    _selectFirstSquare();
     _loadBest();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestScore = p.getInt('game_23_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_23_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
+  }
+
+  /// Puts the cursor somewhere useful so the digit pad is live on open.
+  void _selectFirstSquare() {
+    for (var r = 0; r < _game.rows; r++) {
+      for (var c = 0; c < _game.cols; c++) {
+        if (_game.kindAt((r, c)) == CellKind.entry) {
+          _selected = (r, c);
+          return;
+        }
+      }
+    }
+    _selected = null;
   }
 
   void _newGame() {
-    for (final c in _whiteCells) {
-      _input[c] = null;
-    }
-    _selected = null;
-    _won = false;
-  }
-
-  void _check() {
-    for (final c in _whiteCells) {
-      if (_input[c] != _solMap[c]) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Not correct yet — check your sums!')),
-        );
-        return;
-      }
-    }
     setState(() {
-      _won = true;
-      _bestScore++;
+      _game.newGame();
+      _counted = false;
+      _selectFirstSquare();
     });
-    _saveBest(_bestScore);
-    _showWin();
   }
 
-  void _showWin() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Solved!'),
-        content: Text('Wins: $_bestScore'),
-        actions: [
-          TextButton(
-            onPressed: () { Navigator.pop(context); setState(_newGame); },
-            child: const Text('Play Again'),
-          ),
-        ],
-      ),
-    );
+  void _onCellTap(Cell cell) {
+    if (_game.kindAt(cell) != CellKind.entry) return;
+
+    HapticFeedback.selectionClick();
+    setState(() => _selected = cell);
   }
 
-  Widget _buildCell(int row, int col) {
-    if ((row == 0 && col <= 1) || (row == 1 && col == 0) || (row == 2 && col == 0)) {
-      return Container(color: Colors.black);
-    }
-    if (row == 0 && col == 2) { return _clueCell(null, 3); }
-    if (row == 0 && col == 3) { return _clueCell(null, 4); }
-    if (row == 1 && col == 1) { return _clueCell(4, null); }
-    if (row == 2 && col == 1) { return _clueCell(3, null); }
+  void _onDigit(int digit) {
+    final cell = _selected;
+    if (cell == null) return;
+    if (!_game.enter(cell, digit)) return;
 
-    final key = (row, col);
-    final idx = _whiteCells.indexOf(key);
-    final val = _input[key];
-    final isSel = _selected == idx;
-    return GestureDetector(
-      onTap: () => setState(() => _selected = isSel ? null : idx),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isSel ? Colors.amber.shade700 : Colors.blueGrey.shade700,
-          border: Border.all(color: Colors.white24),
-        ),
-        child: Center(
-          child: Text(
-            val != null ? '$val' : '',
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-        ),
-      ),
-    );
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
   }
 
-  Widget _clueCell(int? across, int? down) {
-    return Container(
-      color: Colors.black,
-      child: Stack(
-        children: [
-          CustomPaint(painter: _DiagPainter(), size: const Size.square(56)),
-          if (across != null) Positioned(bottom: 4, left: 4, child: Text('$across', style: const TextStyle(color: Colors.white, fontSize: 11))),
-          if (down != null) Positioned(top: 4, right: 4, child: Text('$down', style: const TextStyle(color: Colors.white, fontSize: 11))),
-        ],
-      ),
-    );
+  void _onErase() {
+    final cell = _selected;
+    if (cell == null) return;
+    if (!_game.enter(cell, null)) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _onReveal() {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _game.revealAll();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kakuro'),
-        actions: [
-          if (_bestScore > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: Text('Wins: $_bestScore'))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Fill each white cell (1–9).\nEach run must sum to its clue.\nNo digit repeated in a run.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Center(
-            child: SizedBox(
-              width: 240, height: 180,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: _cols, mainAxisSpacing: 2, crossAxisSpacing: 2,
-                ),
-                itemCount: _rows * _cols,
-                itemBuilder: (_, idx) => _buildCell(idx ~/ _cols, idx % _cols),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_selected != null) _buildNumpad(),
-          const SizedBox(height: 16),
-          ElevatedButton(onPressed: _won ? null : _check, child: const Text('Check')),
-        ],
-      ),
+    return GameScaffold(
+      title: 'Kakuro',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.filledCount > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Reveal the answer',
+          onPressed: _game.isSolved ? null : _onReveal,
         ),
-    );
-  }
-
-  Widget _buildNumpad() {
-    return Wrap(
-      spacing: 8,
-      children: List.generate(9, (i) {
-        final n = i + 1;
-        return GestureDetector(
-          onTap: () => setState(() { _input[_whiteCells[_selected!]] = n; }),
-          child: Container(
-            width: 36, height: 36,
-            decoration: BoxDecoration(color: Colors.teal.shade700, borderRadius: BorderRadius.circular(6)),
-            child: Center(child: Text('$n', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Filled',
+            value: '${_game.filledCount}/${_game.entryCount}',
+            highlighted: true,
           ),
-        );
-      }),
+          ScorePill(label: 'Boards', value: '${kKakuroBoards.length}'),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Every run adds up',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.xs),
+        child: _Grid(game: _game, selected: _selected, onTap: _onCellTap),
+      ),
+      footer: _DigitPad(
+        onDigit: _game.isSolved ? null : _onDigit,
+        onErase: _game.isSolved ? null : _onErase,
+      ),
     );
   }
 }
 
-class _DiagPainter extends CustomPainter {
+/// The Kakuro grid.
+class _Grid extends StatelessWidget {
+  final KakuroGame game;
+  final Cell? selected;
+  final ValueChanged<Cell> onTap;
+
+  const _Grid({
+    required this.game,
+    required this.selected,
+    required this.onTap,
+  });
+
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawLine(
-      Offset(0, size.height), Offset(size.width, 0),
-      Paint()..color = Colors.white30..strokeWidth = 1,
+  Widget build(BuildContext context) {
+    // Squares sharing a run with the cursor are highlighted, which is what
+    // makes the sum being worked on visible.
+    final related = <Cell>{
+      if (selected != null)
+        for (final run in game.runsThrough(selected!)) ...run.cells,
+    };
+
+    return AspectRatio(
+      aspectRatio: game.cols / game.rows,
+      child: Column(
+        children: [
+          for (var row = 0; row < game.rows; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < game.cols; col++)
+                    Expanded(
+                      child: _Square(
+                        game: game,
+                        cell: (row, col),
+                        isSelected: selected == (row, col),
+                        isRelated: related.contains((row, col)),
+                        onTap: onTap,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
+}
+
+/// A single square: block, clue, or entry.
+class _Square extends StatelessWidget {
+  final KakuroGame game;
+  final Cell cell;
+  final bool isSelected;
+  final bool isRelated;
+  final ValueChanged<Cell> onTap;
+
+  const _Square({
+    required this.game,
+    required this.cell,
+    required this.isSelected,
+    required this.isRelated,
+    required this.onTap,
+  });
+
   @override
-  bool shouldRepaint(_) => false;
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+    final kind = game.kindAt(cell);
+
+    if (kind != CellKind.entry) {
+      return Semantics(
+        label: _describeClue(),
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.all(0.5),
+          child: CustomPaint(
+            painter: _CluePainter(
+              clue: game.clueAt(cell),
+              background: scheme.onSurface.withValues(alpha: 0.8),
+              lineColor: scheme.surface.withValues(alpha: 0.6),
+              textColor: scheme.surface,
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+    }
+
+    final digit = game.entryAt(cell);
+    final isConflict = game.isConflictAt(cell);
+
+    final background = isSelected
+        ? scheme.primary.withValues(alpha: 0.35)
+        : isRelated
+            ? scheme.primary.withValues(alpha: 0.12)
+            : surface.cell;
+
+    return Semantics(
+      label: _describeEntry(digit: digit, isConflict: isConflict),
+      button: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(cell),
+        child: Padding(
+          padding: const EdgeInsets.all(0.5),
+          child: AnimatedContainer(
+            duration: Motion.instant,
+            decoration: BoxDecoration(
+              color: background,
+              border: Border.all(
+                color: isSelected ? scheme.primary : surface.gridLine,
+                width: isSelected ? 2 : 0.5,
+              ),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Text(
+                    digit?.toString() ?? '',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      // A conflict shows as it happens, so a wrong digit is
+                      // caught before it poisons the rest of the board.
+                      color:
+                          isConflict ? GameColors.danger : scheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _describeClue() {
+    final clue = game.clueAt(cell);
+    if (clue == null) return 'Block';
+
+    final parts = [
+      if (clue.down != null) 'down ${clue.down}',
+      if (clue.across != null) 'across ${clue.across}',
+    ];
+    return 'Clue: ${parts.join(', ')}';
+  }
+
+  String _describeEntry({required int? digit, required bool isConflict}) {
+    final (row, col) = cell;
+    return 'Row ${row + 1}, column ${col + 1}, '
+        '${digit?.toString() ?? 'empty'}'
+        '${isConflict ? ', conflict' : ''}';
+  }
+}
+
+/// Draws a clue square: a diagonal with the across sum above-right and the
+/// down sum below-left, which is how printed Kakuro sets them.
+///
+/// The old screen had these the other way round.
+class _CluePainter extends CustomPainter {
+  final ClueValues? clue;
+  final Color background;
+  final Color lineColor;
+  final Color textColor;
+
+  const _CluePainter({
+    required this.clue,
+    required this.background,
+    required this.lineColor,
+    required this.textColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = background);
+
+    if (clue == null) return;
+
+    canvas.drawLine(
+      Offset.zero,
+      Offset(size.width, size.height),
+      Paint()
+        ..color = lineColor
+        ..strokeWidth = 1,
+    );
+
+    final fontSize = size.shortestSide * 0.34;
+
+    void draw(String text, Offset topLeft) {
+      TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            color: textColor,
+            fontSize: fontSize,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )
+        ..layout()
+        ..paint(canvas, topLeft);
+    }
+
+    if (clue!.across != null) {
+      draw('${clue!.across}', Offset(size.width * 0.52, size.height * 0.06));
+    }
+    if (clue!.down != null) {
+      draw('${clue!.down}', Offset(size.width * 0.1, size.height * 0.52));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CluePainter oldDelegate) =>
+      oldDelegate.clue?.across != clue?.across ||
+      oldDelegate.clue?.down != clue?.down ||
+      oldDelegate.background != background;
+}
+
+/// The 1–9 pad plus erase.
+class _DigitPad extends StatelessWidget {
+  final ValueChanged<int>? onDigit;
+  final VoidCallback? onErase;
+
+  const _DigitPad({required this.onDigit, required this.onErase});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Ten cells across, sized from the available width so the pad never
+        // overflows on a narrow phone.
+        const count = 10;
+        const spacing = 3.0;
+        final width = ((constraints.maxWidth - spacing * count) / count)
+            .clamp(18.0, 38.0);
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var digit = 1; digit <= 9; digit++)
+              _PadKey(
+                label: '$digit',
+                width: width,
+                onTap: onDigit == null ? null : () => onDigit!(digit),
+              ),
+            _PadKey(
+              label: '⌫',
+              width: width,
+              onTap: onErase,
+              semanticLabel: 'Erase',
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One pad key.
+class _PadKey extends StatelessWidget {
+  final String label;
+  final double width;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  const _PadKey({
+    required this.label,
+    required this.width,
+    required this.onTap,
+    this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Semantics(
+      label: semanticLabel ?? 'Digit $label',
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.5),
+        child: SizedBox(
+          width: width,
+          height: 44,
+          child: Material(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(Corners.sm),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              child: Center(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
