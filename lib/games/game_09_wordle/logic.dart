@@ -1,0 +1,218 @@
+/// Pure Wordle logic — no Flutter dependencies, deterministic when given a
+/// seeded [Random].
+library;
+
+import 'dart:math';
+
+import 'word_list.dart';
+
+/// How a letter scored in a guess.
+enum LetterScore {
+  /// Not in the word at all.
+  absent,
+
+  /// In the word, but not here.
+  present,
+
+  /// Exactly right.
+  correct,
+}
+
+/// Why a guess was rejected.
+enum GuessRejection { tooShort, notAWord, gameOver }
+
+/// The outcome of submitting a guess.
+sealed class GuessOutcome {
+  const GuessOutcome();
+}
+
+/// The guess was accepted and scored.
+class GuessAccepted extends GuessOutcome {
+  final List<LetterScore> scores;
+  final bool won;
+  final bool lost;
+
+  const GuessAccepted({
+    required this.scores,
+    required this.won,
+    required this.lost,
+  });
+}
+
+/// The guess was not accepted.
+class GuessRejected extends GuessOutcome {
+  final GuessRejection reason;
+
+  const GuessRejected(this.reason);
+}
+
+/// A game of Wordle.
+class WordleGame {
+  static const int wordLength = 5;
+  static const int maxAttempts = 6;
+
+  final Random _random;
+
+  /// Words that may be chosen as answers.
+  final List<String> answers;
+
+  /// Words accepted as guesses. A superset of [answers].
+  final Set<String> allowedGuesses;
+
+  late String _target;
+  final List<String> _guesses = [];
+
+  String _draft = '';
+  bool _won = false;
+  int _streak = 0;
+
+  WordleGame({
+    Random? random,
+    List<String>? answers,
+    Set<String>? allowedGuesses,
+  })  : _random = random ?? Random(),
+        answers = answers ?? kWordleAnswers,
+        allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
+    newGame();
+  }
+
+  /// Starts a game with a known answer, for tests.
+  WordleGame.withTarget(
+    String target, {
+    Random? random,
+    List<String>? answers,
+    Set<String>? allowedGuesses,
+  })  : _random = random ?? Random(),
+        answers = answers ?? kWordleAnswers,
+        allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
+    _target = target.toUpperCase();
+  }
+
+  /// The answer. Only reveal this once the round is over.
+  String get target => _target;
+
+  /// Guesses submitted so far, in order.
+  List<String> get guesses => List.unmodifiable(_guesses);
+
+  /// The guess being typed.
+  String get draft => _draft;
+
+  int get attemptsUsed => _guesses.length;
+  int get attemptsLeft => maxAttempts - _guesses.length;
+
+  bool get isWon => _won;
+  bool get isLost => !_won && _guesses.length >= maxAttempts;
+  bool get isOver => _won || isLost;
+
+  /// Consecutive wins. Reset by a loss, preserved by a new game after a win.
+  int get streak => _streak;
+
+  /// Picks a new answer and clears the board.
+  void newGame() {
+    _target = answers[_random.nextInt(answers.length)].toUpperCase();
+    _guesses.clear();
+    _draft = '';
+    _won = false;
+  }
+
+  /// Appends a letter to the draft, if there is room.
+  bool typeLetter(String letter) {
+    if (isOver || _draft.length >= wordLength) return false;
+    if (letter.length != 1) return false;
+
+    final upper = letter.toUpperCase();
+    // Ignore anything that is not a letter, so stray key events do nothing.
+    if (upper.codeUnitAt(0) < 65 || upper.codeUnitAt(0) > 90) return false;
+
+    _draft += upper;
+    return true;
+  }
+
+  /// Removes the last letter of the draft.
+  bool deleteLetter() {
+    if (isOver || _draft.isEmpty) return false;
+    _draft = _draft.substring(0, _draft.length - 1);
+    return true;
+  }
+
+  /// Submits the draft.
+  GuessOutcome submit() {
+    if (isOver) return const GuessRejected(GuessRejection.gameOver);
+    if (_draft.length < wordLength) {
+      return const GuessRejected(GuessRejection.tooShort);
+    }
+    if (!allowedGuesses.contains(_draft.toLowerCase())) {
+      return const GuessRejected(GuessRejection.notAWord);
+    }
+
+    final guess = _draft;
+    _guesses.add(guess);
+    _draft = '';
+
+    final scores = score(guess, _target);
+
+    if (guess == _target) {
+      _won = true;
+      _streak++;
+    } else if (_guesses.length >= maxAttempts) {
+      _streak = 0;
+    }
+
+    return GuessAccepted(scores: scores, won: _won, lost: isLost);
+  }
+
+  /// Scores [guess] against [target].
+  ///
+  /// Duplicate letters are the subtle part: a letter is only marked present
+  /// if the target still has an unmatched copy of it, so guessing "SPEED"
+  /// against "ERASE" marks just one E as present.
+  static List<LetterScore> score(String guess, String target) {
+    final result = List.filled(guess.length, LetterScore.absent);
+    final consumed = List.filled(target.length, false);
+
+    // Exact positions first, so they claim their letters before the
+    // present-elsewhere pass runs.
+    for (var i = 0; i < guess.length && i < target.length; i++) {
+      if (guess[i] == target[i]) {
+        result[i] = LetterScore.correct;
+        consumed[i] = true;
+      }
+    }
+
+    for (var i = 0; i < guess.length; i++) {
+      if (result[i] == LetterScore.correct) continue;
+      for (var j = 0; j < target.length; j++) {
+        if (consumed[j] || guess[i] != target[j]) continue;
+        result[i] = LetterScore.present;
+        consumed[j] = true;
+        break;
+      }
+    }
+
+    return result;
+  }
+
+  /// Best score seen for each letter across all guesses, for the keyboard.
+  Map<String, LetterScore> get letterStates {
+    final states = <String, LetterScore>{};
+
+    for (final guess in _guesses) {
+      final scores = score(guess, _target);
+      for (var i = 0; i < guess.length; i++) {
+        final letter = guess[i];
+        final current = states[letter];
+        // A letter never downgrades: once green on the keyboard, it stays.
+        if (current == null || scores[i].index > current.index) {
+          states[letter] = scores[i];
+        }
+      }
+    }
+    return states;
+  }
+
+  /// Scores for a submitted guess by row index.
+  List<LetterScore> scoresFor(int row) => score(_guesses[row], _target);
+
+  /// Ends the streak. Used when the player gives up.
+  void resetStreak() => _streak = 0;
+}

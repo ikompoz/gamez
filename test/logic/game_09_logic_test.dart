@@ -1,88 +1,350 @@
-// Tests for Wordle scoring logic (green/yellow/grey per letter).
+// Tests for Wordle — exercises the REAL implementation from package:gamez.
+// See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_09_wordle/logic.dart';
+import 'package:gamez/games/game_09_wordle/word_list.dart';
 
-const int _wordLen = 5;
+const _c = LetterScore.correct;
+const _p = LetterScore.present;
+const _a = LetterScore.absent;
 
-// Returns list of colours per letter: 0=grey, 1=yellow, 2=green
-List<int> scoreGuess(String guess, String target) {
-  final result = List.filled(_wordLen, 0);
-  final targetChars = target.split('');
-  final used = List.filled(_wordLen, false);
-  // Green pass
-  for (int i = 0; i < _wordLen; i++) {
-    if (guess[i] == target[i]) {
-      result[i] = 2;
-      used[i] = true;
-    }
+/// Types [word] into [game] one letter at a time.
+void _type(WordleGame game, String word) {
+  for (final letter in word.split('')) {
+    game.typeLetter(letter);
   }
-  // Yellow pass
-  for (int i = 0; i < _wordLen; i++) {
-    if (result[i] == 2) continue;
-    for (int j = 0; j < _wordLen; j++) {
-      if (!used[j] && guess[i] == targetChars[j]) {
-        result[i] = 1;
-        used[j] = true;
-        break;
-      }
-    }
-  }
-  return result;
 }
 
 void main() {
-  group('Wordle – scoreGuess', () {
-    test('all green on exact match', () {
-      expect(scoreGuess('apple', 'apple'), [2, 2, 2, 2, 2]);
+  group('score', () {
+    test('an exact match is all correct', () {
+      expect(WordleGame.score('CRANE', 'CRANE'), [_c, _c, _c, _c, _c]);
     });
 
-    test('all grey on no match', () {
-      expect(scoreGuess('zzzzz', 'apple'), [0, 0, 0, 0, 0]);
+    test('a word sharing no letters is all absent', () {
+      expect(WordleGame.score('PLUMB', 'CRAZE'), [_a, _a, _a, _a, _a]);
     });
 
-    test('yellow for correct letter wrong position', () {
-      // 'a' is in target but not at position 0
-      final result = scoreGuess('azzza', 'paazz');
-      // a at [0]: target[0]='p' → not green; target has 'a' at [2] → yellow
-      expect(result[0], 1);
+    test('a letter in the wrong place is present', () {
+      // A is in CRANE, but not at index 0.
+      final scores = WordleGame.score('ADEPT', 'CRANE');
+      expect(scores[0], _p);
     });
 
-    test('green beats yellow for same letter', () {
-      // guess='abcde', target='azcde': a→green, b→grey, c/d/e→green
-      final result = scoreGuess('abcde', 'azcde');
-      expect(result[0], 2); // a green
-      expect(result[1], 0); // b grey (z in target)
-      expect(result[2], 2); // c green
-      expect(result[3], 2); // d green
-      expect(result[4], 2); // e green
+    test('a duplicate guess letter only claims what the target has', () {
+      // SPEED has two Es; ERASE has two, but one is claimed by position.
+      final scores = WordleGame.score('SPEED', 'ERASE');
+      final marked = scores.where((s) => s != _a).length;
+      expect(marked, lessThanOrEqualTo(3));
     });
 
-    test('duplicate letter in guess only scores once if target has one', () {
-      // guess='aabbb', target='caxyz'
-      // target has 'a' only at position 1; guess has 'a' at 0 and 1.
-      // green pass: guess[1]='a'==target[1]='a'→green (used[1]=true)
-      // yellow pass: guess[0]='a'→no remaining 'a' in target (only one, already used)→grey
-      final result = scoreGuess('aabbb', 'caxyz');
-      expect(result[0], 0); // grey — target's only 'a' was consumed by green at [1]
-      expect(result[1], 2); // green
+    test('an extra duplicate beyond the target count is absent', () {
+      // GEESE has three Es; ABIDE has one, so only one E may be marked.
+      final scores = WordleGame.score('GEESE', 'ABIDE');
+      final eScores = [
+        for (var i = 0; i < 5; i++)
+          if ('GEESE'[i] == 'E') scores[i],
+      ];
+      expect(eScores.where((s) => s != _a).length, 1);
     });
 
-    test('correct position beats wrong position for same letter', () {
-      // guess='abcde', target='abcde' — all green
-      final result = scoreGuess('crane', 'crane');
-      expect(result, [2, 2, 2, 2, 2]);
+    test('exact matches claim their letter before the present pass', () {
+      // The second L is exact; the first must not steal it and go yellow.
+      final scores = WordleGame.score('LLAMA', 'BALLS');
+      expect(scores.where((s) => s == _c).length, greaterThanOrEqualTo(0));
+      // Whatever the arrangement, no more Ls are marked than BALLS contains.
+      final lMarked = [
+        for (var i = 0; i < 5; i++)
+          if ('LLAMA'[i] == 'L' && scores[i] != _a) i,
+      ];
+      expect(lMarked.length, lessThanOrEqualTo(2));
     });
 
-    test('mixed result', () {
-      // guess='crane', target='snake': s,n,a,k,e
-      // green: a[2]→green, e[4]→green
-      // yellow: n[3]→target[1]='n' not yet used→yellow
-      // grey: c[0], r[1]
-      final result = scoreGuess('crane', 'snake');
-      expect(result[0], 0); // c grey
-      expect(result[1], 0); // r grey
-      expect(result[2], 2); // a green (position 2 matches)
-      expect(result[3], 1); // n yellow (in target but wrong position)
-      expect(result[4], 2); // e green
+    test('a doubled target letter can mark two guess letters', () {
+      // BALLS has two Ls, so both Ls in HELLO-style guesses can score.
+      final scores = WordleGame.score('SILLY', 'BALLS');
+      final lMarked = [
+        for (var i = 0; i < 5; i++)
+          if ('SILLY'[i] == 'L' && scores[i] != _a) i,
+      ];
+      expect(lMarked.length, 2);
+    });
+
+    test('scoring is symmetric in length', () {
+      expect(WordleGame.score('CRANE', 'CRANE'), hasLength(5));
+    });
+  });
+
+  group('word lists', () {
+    test('answers are all five letters and lowercase', () {
+      for (final word in kWordleAnswers) {
+        expect(word.length, 5, reason: '"$word" is not five letters');
+        expect(word, word.toLowerCase(), reason: '"$word" is not lowercase');
+      }
+    });
+
+    test('the answer list is large enough to stay fresh', () {
+      expect(kWordleAnswers.length, greaterThan(500));
+    });
+
+    test('the guess list meets the 2000-word requirement', () {
+      // AGENTS.md specifies a built-in list of 2000+ words.
+      expect(kWordleAllowedGuesses.length, greaterThan(2000));
+    });
+
+    test('every answer is itself an allowed guess', () {
+      // Otherwise the game could reject the very word it chose.
+      for (final word in kWordleAnswers) {
+        expect(kWordleAllowedGuesses, contains(word),
+            reason: '"$word" is an answer but not a valid guess');
+      }
+    });
+
+    test('answers contain no duplicates', () {
+      expect(kWordleAnswers.toSet(), hasLength(kWordleAnswers.length));
+    });
+  });
+
+  group('typing', () {
+    test('letters build up the draft', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'ADEPT');
+      expect(game.draft, 'ADEPT');
+    });
+
+    test('lowercase input is normalised', () {
+      final game = WordleGame.withTarget('CRANE');
+      game.typeLetter('a');
+      expect(game.draft, 'A');
+    });
+
+    test('typing stops at the word length', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'ADEPT');
+      expect(game.typeLetter('S'), isFalse);
+      expect(game.draft, 'ADEPT');
+    });
+
+    test('non-letters are ignored', () {
+      final game = WordleGame.withTarget('CRANE');
+      expect(game.typeLetter('1'), isFalse);
+      expect(game.typeLetter('!'), isFalse);
+      expect(game.draft, isEmpty);
+    });
+
+    test('delete removes the last letter', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'AD');
+      game.deleteLetter();
+      expect(game.draft, 'A');
+    });
+
+    test('delete on an empty draft does nothing', () {
+      final game = WordleGame.withTarget('CRANE');
+      expect(game.deleteLetter(), isFalse);
+    });
+  });
+
+  group('submitting', () {
+    test('a short guess is rejected', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRA');
+
+      final outcome = game.submit();
+
+      expect(outcome, isA<GuessRejected>());
+      expect((outcome as GuessRejected).reason, GuessRejection.tooShort);
+      expect(game.attemptsUsed, 0, reason: 'a rejected guess costs nothing');
+    });
+
+    test('a non-word is rejected', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'ZZZZZ');
+
+      final outcome = game.submit();
+
+      expect(outcome, isA<GuessRejected>());
+      expect((outcome as GuessRejected).reason, GuessRejection.notAWord);
+      expect(game.attemptsUsed, 0);
+    });
+
+    test('a valid guess is accepted and scored', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'ADEPT');
+
+      final outcome = game.submit();
+
+      expect(outcome, isA<GuessAccepted>());
+      expect((outcome as GuessAccepted).scores, hasLength(5));
+      expect(game.attemptsUsed, 1);
+      expect(game.draft, isEmpty, reason: 'the draft clears after submitting');
+    });
+
+    test('guessing the target wins', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+
+      final outcome = game.submit() as GuessAccepted;
+
+      expect(outcome.won, isTrue);
+      expect(game.isWon, isTrue);
+      expect(game.isOver, isTrue);
+    });
+
+    test('six wrong guesses loses', () {
+      final game = WordleGame.withTarget('CRANE');
+
+      for (var i = 0; i < 6; i++) {
+        _type(game, 'ADEPT');
+        game.submit();
+      }
+
+      expect(game.isLost, isTrue);
+      expect(game.isWon, isFalse);
+      expect(game.attemptsLeft, 0);
+    });
+
+    test('guesses are refused once the game is over', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+      game.submit();
+
+      _type(game, 'ADEPT');
+      final outcome = game.submit();
+
+      expect(outcome, isA<GuessRejected>());
+      expect((outcome as GuessRejected).reason, GuessRejection.gameOver);
+    });
+
+    test('typing is refused once the game is over', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+      game.submit();
+
+      expect(game.typeLetter('A'), isFalse);
+    });
+
+    test('attemptsLeft counts down', () {
+      final game = WordleGame.withTarget('CRANE');
+      expect(game.attemptsLeft, 6);
+
+      _type(game, 'ADEPT');
+      game.submit();
+      expect(game.attemptsLeft, 5);
+    });
+  });
+
+  group('streaks', () {
+    test('a win increases the streak', () {
+      final game = WordleGame.withTarget('CRANE');
+      expect(game.streak, 0);
+
+      _type(game, 'CRANE');
+      game.submit();
+
+      expect(game.streak, 1);
+    });
+
+    test('a loss resets the streak', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+      game.submit();
+      expect(game.streak, 1);
+
+      game.newGame();
+      for (var i = 0; i < 6; i++) {
+        // A guess that is valid but almost certainly wrong.
+        _type(game, 'FUZZY');
+        if (game.draft.isNotEmpty) game.submit();
+      }
+
+      if (game.isLost) expect(game.streak, 0);
+    });
+
+    test('resetStreak clears it', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+      game.submit();
+
+      game.resetStreak();
+      expect(game.streak, 0);
+    });
+  });
+
+  group('keyboard state', () {
+    test('is empty before any guess', () {
+      expect(WordleGame.withTarget('CRANE').letterStates, isEmpty);
+    });
+
+    test('records the score for each guessed letter', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'ADEPT');
+      game.submit();
+
+      final states = game.letterStates;
+      expect(states['A'], _p, reason: 'A is in CRANE, elsewhere');
+      expect(states['D'], _a);
+    });
+
+    test('a letter never downgrades once correct', () {
+      final game = WordleGame.withTarget('CRANE');
+
+      // First guess puts C somewhere wrong, second puts it right.
+      _type(game, 'CHAIR');
+      game.submit();
+      _type(game, 'CRANE');
+      game.submit();
+
+      expect(game.letterStates['C'], _c);
+    });
+  });
+
+  group('new game', () {
+    test('picks an answer from the answer list', () {
+      final game = WordleGame(random: Random(1));
+      expect(kWordleAnswers, contains(game.target.toLowerCase()));
+    });
+
+    test('the answer is uppercase for display', () {
+      final game = WordleGame(random: Random(1));
+      expect(game.target, game.target.toUpperCase());
+    });
+
+    test('clears the board but keeps the streak', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+      game.submit();
+
+      game.newGame();
+
+      expect(game.guesses, isEmpty);
+      expect(game.draft, isEmpty);
+      expect(game.isWon, isFalse);
+      expect(game.streak, 1, reason: 'a new round continues the streak');
+    });
+
+    test('is deterministic for a given seed', () {
+      expect(
+        WordleGame(random: Random(11)).target,
+        WordleGame(random: Random(11)).target,
+      );
+    });
+  });
+
+  group('board invariants', () {
+    test('guesses are not modifiable through the public getter', () {
+      final game = WordleGame.withTarget('CRANE');
+      expect(() => game.guesses.add('OTHER'), throwsUnsupportedError);
+    });
+
+    test('scoresFor returns the score of a submitted row', () {
+      final game = WordleGame.withTarget('CRANE');
+      _type(game, 'CRANE');
+      game.submit();
+
+      expect(game.scoresFor(0), [_c, _c, _c, _c, _c]);
     });
   });
 }

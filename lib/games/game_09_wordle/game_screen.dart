@@ -1,115 +1,58 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _wordList = [
-  'about','above','abuse','actor','acute','admit','adopt','adult','after','again',
-  'agent','agree','ahead','alarm','album','alert','alike','align','alive','alley',
-  'allow','alone','along','alter','angel','anger','angle','angry','anime','ankle',
-  'annex','apart','apple','apply','arena','argue','arise','array','aside','asked',
-  'atlas','attic','audio','audit','aught','aunts','avail','avoid','awake','award',
-  'aware','awful','badly','baker','basic','basis','batch','beach','began','begin',
-  'being','below','bench','bible','birth','black','blade','blame','bland','blank',
-  'blast','blaze','bleed','blend','bless','blind','block','blood','bloom','blown',
-  'board','bonus','boost','booth','bound','brain','brand','brave','break','breed',
-  'bribe','brick','bride','brief','bring','broad','broke','brook','brown','brush',
-  'buddy','build','built','bunch','burns','burnt','burst','buyer','cabin','cable',
-  'cache','camel','candy','cargo','carry','catch','cause','cease','chain','chair',
-  'chalk','chaos','charm','chart','chase','cheap','check','cheek','chess','chest',
-  'chief','child','china','chips','chord','civil','claim','clash','class','clean',
-  'clear','clerk','click','cliff','climb','cling','clock','clone','close','cloud',
-  'coach','comet','comic','comma','coral','count','cover','crack','craft','crane',
-  'crash','cream','crime','crisp','crops','cross','crowd','crown','cruel','crush',
-  'curve','cycle','daily','dance','datum','deals','dealt','death','debut','decry',
-  'delay','delta','demon','dense','depot','depth','derby','devil','digit','dirty',
-  'disco','dolly','donor','doubt','dough','draft','drain','drama','drank','drawn',
-  'dream','dress','drink','drive','drops','drove','drums','drunk','dryer','dying',
-  'eager','eagle','early','earth','eight','elect','elite','emery','empty','ended',
-  'enemy','enjoy','enter','entry','equal','error','ethos','event','every','exact',
-  'extra','fable','faced','faith','false','fancy','fatal','fault','feast','fence',
-  'fetch','field','fifth','fifty','fight','filed','fills','final','first','fixed',
-  'fjord','flame','flare','flask','fleet','flesh','float','flood','floor','flour',
-  'fluid','focal','focus','force','forge','forge','forth','forum','found','frame',
-  'fraud','fresh','front','froze','fruit','funny','gauge','ghost','giant','given',
-  'glass','gloom','gloss','glove','glyph','grace','grade','grain','grand','grant',
-  'graph','grasp','grass','great','green','grill','grind','groan','gross','group',
-  'grove','guard','guest','guide','guile','guise','gusto','happy','harsh','heart',
-  'heavy','helps','hinge','hippo','honey','honor','horse','hotel','hours','human',
-  'humor','hurry','hyper','ideal','image','imply','inbox','index','indie','inept',
-  'infer','inner','input','inter','intro','issue','ivory','japan','jewel','joint',
-  'judge','juice','juicy','jumpy','juror','kayak','kneel','knelt','knife','knock',
-  'label','lance','large','laser','later','laugh','layer','learn','lease','least',
-  'leave','legal','lemon','level','light','limit','linen','liner','liner','liner',
-  'liver','llama','local','lodge','logic','login','loose','lover','lower','lucky',
-  'lumpy','lunch','lusty','lying','magic','major','maker','manga','manor','maple',
-  'march','media','mercy','merit','metal','might','minor','minus','mirky','mixed',
-  'model','money','month','moose','moral','motor','mouse','mouth','moved','movie',
-  'music','nadir','naive','nasty','naval','nerve','night','ninja','noble','noise',
-  'north','noted','novel','nymph','oasis','occur','ocean','offer','often','olive',
-  'omega','onset','order','organ','other','outer','ounce','outdo','oxide','ozone',
-  'paint','panic','paper','patch','pause','peace','pearl','pedal','penny','phase',
-  'phone','photo','piano','pilot','pinch','pixel','pizza','place','plain','plane',
-  'plant','plate','plaza','plead','plumb','plume','point','polar','posit','power',
-  'press','price','pride','prime','print','prior','prize','probe','prone','proof',
-  'prose','proud','prove','psalm','pulse','punch','puree','purse','queen','quest',
-  'queue','quick','quiet','quota','quote','radar','radio','raise','rally','ranch',
-  'range','rapid','ratio','reach','ready','realm','rebel','reign','relax','repay',
-  'repel','reply','rerun','reset','resin','revel','ridge','right','risky','rival',
-  'river','robot','rocky','rouge','rough','round','route','royal','ruler','rural',
-  'sadly','saint','salad','sauce','scale','scare','scene','scone','scope','score',
-  'scout','sense','seize','serve','setup','seven','shall','shape','share','sharp',
-  'shear','sheen','sheer','shelf','shell','shift','shine','shirt','shock','shoot',
-  'shore','short','shout','shrug','sight','sigma','since','sixth','sixty','sized',
-  'skill','skull','slack','slave','sleek','sleep','sleet','slick','slide','slight',
-  'slope','smart','smell','smile','smith','smoke','solar','solve','sorry','south',
-  'space','spark','spawn','speak','spear','speed','spill','spine','spite','split',
-  'spoke','spoon','sport','squad','stack','staff','stage','stain','stale','stall',
-  'stamp','stand','stare','stark','start','state','stays','steal','steam','steel',
-  'steep','stern','stick','stiff','still','stock','stomp','stone','store','storm',
-  'stove','strap','straw','strip','strum','stuck','study','style','sugar','suite',
-  'super','surge','swamp','swear','sweet','swept','swift','swing','swirl','synth',
-  'table','taste','teach','tense','tenth','terms','tests','thank','their','theme',
-  'there','thick','thing','think','third','thorn','those','three','threw','throw',
-  'thumb','tidal','tiger','tight','timer','tired','title','toast','today','token',
-  'total','touch','tough','tower','toxic','track','trade','trail','train','trait',
-  'tramp','trash','treat','trend','trial','tribe','trick','tried','troop','trove',
-  'truce','truly','trump','trunk','trust','truth','tumor','tuner','twist','tying',
-  'ultra','umbra','under','union','unity','until','upper','upset','urban','utter',
-  'valid','value','vapor','vault','vicar','vigor','viral','virus','visit','vista',
-  'vital','vivid','vocal','vodka','voice','voter','vying','waste','watch','water',
-  'weary','weave','wedge','weird','whale','wheat','wheel','where','which','while',
-  'whirl','white','whole','whose','wider','witty','women','woods','world','worry',
-  'worse','worst','worth','would','write','wrote','yacht','yearn','yield','young',
-  'youth','zebra','zesty','zonal',
-];
+import '../../core/design/design.dart';
+import 'logic.dart';
 
-const _maxAttempts = 6;
-const _wordLen = 5;
-
+/// Wordle — six tries to guess a five-letter word.
+///
+/// Presentation only; the rules live in [WordleGame].
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Guess the hidden five-letter word within six tries.',
+  rules: [
+    'Type a five-letter word and press Enter to submit it.',
+    'A green tile means the letter is correct and in the right place.',
+    'A yellow tile means the letter is in the word but somewhere else.',
+    'A grey tile means the letter is not in the word at all.',
+    'The keyboard colours in as you learn what each letter does.',
+  ],
+  tips: [
+    'Open with a word rich in vowels and common consonants.',
+    'A repeated letter only shows as many marks as the answer contains.',
+  ],
+);
+
+/// Tile colours. Kept close to the familiar originals so the game reads
+/// instantly to anyone who has played it.
+const _correctColor = Color(0xFF5A9E63);
+const _presentColor = Color(0xFFC2A94E);
+const _absentColor = Color(0xFF5C6068);
+
 class _GameScreenState extends State<GameScreen> {
-  late String _target;
-  final List<String> _guesses = [];
-  String _current = '';
-  bool _won = false;
-  bool _lost = false;
-  String? _message;
+  static const _bestStreakKey = 'game_09_bestscore';
+
+  late WordleGame _game;
+  final FocusNode _focusNode = FocusNode();
+
   int _bestStreak = 0;
-  int _streak = 0;
-  final _rng = Random();
-  final _focusNode = FocusNode();
+  String? _toast;
+
+  /// Row that should shake, set when a guess is rejected.
+  int? _shakingRow;
 
   @override
   void initState() {
     super.initState();
+    _game = WordleGame();
     _loadBest();
-    _newGame();
   }
 
   @override
@@ -120,283 +63,480 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestStreak = prefs.getInt('game_09_bestscore') ?? 0);
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestStreakKey) ?? 0);
   }
 
   Future<void> _saveBest() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_09_bestscore', _bestStreak);
+    await prefs.setInt(_bestStreakKey, _bestStreak);
   }
 
   void _newGame() {
-    _target = _wordList[_rng.nextInt(_wordList.length)].toUpperCase();
-    _guesses.clear();
-    _current = '';
-    _won = false;
-    _lost = false;
-    _message = null;
-  }
-
-  void _onKey(String letter) {
-    if (_won || _lost) return;
-    if (_current.length < _wordLen) {
-      setState(() => _current += letter);
-    }
-  }
-
-  void _onDelete() {
-    if (_current.isNotEmpty) setState(() => _current = _current.substring(0, _current.length - 1));
-  }
-
-  void _onEnter() {
-    if (_current.length < _wordLen) {
-      setState(() => _message = 'Not enough letters');
-      return;
-    }
-    final word = _current.toLowerCase();
-    if (!_wordList.contains(word)) {
-      setState(() => _message = 'Not in word list');
-      return;
-    }
     setState(() {
-      _message = null;
-      _guesses.add(_current);
-      if (_current == _target) {
-        _won = true;
-        _streak++;
-        if (_streak > _bestStreak) {
-          _bestStreak = _streak;
-          _saveBest();
-        }
-      } else if (_guesses.length >= _maxAttempts) {
-        _lost = true;
-        _streak = 0;
-      }
-      _current = '';
+      _game.newGame();
+      _toast = null;
+      _shakingRow = null;
     });
   }
 
-  // Returns list of colors per letter: 0=grey, 1=yellow, 2=green
-  List<int> _score(String guess) {
-    final result = List.filled(_wordLen, 0);
-    final targetChars = _target.split('');
-    final used = List.filled(_wordLen, false);
-    // Green pass
-    for (int i = 0; i < _wordLen; i++) {
-      if (guess[i] == _target[i]) {
-        result[i] = 2;
-        used[i] = true;
-      }
-    }
-    // Yellow pass
-    for (int i = 0; i < _wordLen; i++) {
-      if (result[i] == 2) continue;
-      for (int j = 0; j < _wordLen; j++) {
-        if (!used[j] && guess[i] == targetChars[j]) {
-          result[i] = 1;
-          used[j] = true;
-          break;
-        }
-      }
-    }
-    return result;
+  void _type(String letter) {
+    if (_game.typeLetter(letter)) setState(() => _toast = null);
   }
 
-  Map<String, int> get _letterStates {
-    final map = <String, int>{};
-    for (final g in _guesses) {
-      final scores = _score(g);
-      for (int i = 0; i < _wordLen; i++) {
-        final l = g[i];
-        final prev = map[l] ?? -1;
-        if (scores[i] > prev) map[l] = scores[i];
-      }
-    }
-    return map;
+  void _delete() {
+    if (_game.deleteLetter()) setState(() => _toast = null);
   }
 
-  static const _colors = [Color(0xFF787C7E), Color(0xFFC9B458), Color(0xFF6AAA64)];
-  static const _keys = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+  void _submit() {
+    final outcome = _game.submit();
+
+    setState(() {
+      switch (outcome) {
+        case GuessRejected(reason: final reason):
+          HapticFeedback.lightImpact();
+          _toast = switch (reason) {
+            GuessRejection.tooShort => 'Not enough letters',
+            GuessRejection.notAWord => 'Not in word list',
+            GuessRejection.gameOver => 'The round is over',
+          };
+          _shakingRow = _game.attemptsUsed;
+
+        case GuessAccepted(won: final won, lost: final lost):
+          _toast = null;
+          _shakingRow = null;
+          if (won) {
+            HapticFeedback.mediumImpact();
+            if (_game.streak > _bestStreak) {
+              _bestStreak = _game.streak;
+              _saveBest();
+            }
+          } else if (lost) {
+            HapticFeedback.heavyImpact();
+          } else {
+            HapticFeedback.selectionClick();
+          }
+      }
+    });
+  }
+
+  void _handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
+
+    if (event.logicalKey == LogicalKeyboardKey.enter) {
+      _submit();
+      return;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.backspace) {
+      _delete();
+      return;
+    }
+
+    final label = event.logicalKey.keyLabel;
+    if (label.length == 1) _type(label);
+  }
+
+  Widget? _buildBanner() {
+    if (_game.isWon) {
+      return WinBanner(
+        outcome: GameOutcome.won,
+        message: 'Solved in ${_game.attemptsUsed} '
+            '${_game.attemptsUsed == 1 ? 'try' : 'tries'}',
+        isNewRecord: _game.streak == _bestStreak && _bestStreak > 0,
+        detail: 'Streak: ${_game.streak}',
+        onPlayAgain: _newGame,
+        playAgainLabel: 'Next Word',
+      );
+    }
+    if (_game.isLost) {
+      return WinBanner(
+        outcome: GameOutcome.lost,
+        message: 'The word was ${_game.target}',
+        detail: 'Your streak has reset.',
+        onPlayAgain: _newGame,
+        playAgainLabel: 'Try Another',
+      );
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final letterStates = _letterStates;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Wordle'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(child: Text('Streak: $_streak  Best: $_bestStreak',
-                style: const TextStyle(color: Colors.white))),
-          ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: KeyboardListener(
-        focusNode: _focusNode,
-        autofocus: true,
-        onKeyEvent: (event) {
-          if (event is! KeyDownEvent) return;
-          final key = event.logicalKey;
-          if (key == LogicalKeyboardKey.backspace) { _onDelete(); return; }
-          if (key == LogicalKeyboardKey.enter) { _onEnter(); return; }
-          final ch = event.character?.toUpperCase() ?? '';
-          if (ch.isNotEmpty && RegExp(r'[A-Z]').hasMatch(ch)) _onKey(ch);
-        },
-        child: Column(
-          children: [
-            if (_message != null)
-              Container(
-                color: Colors.grey.shade800,
-                padding: const EdgeInsets.all(6),
-                child: Text(_message!, style: const TextStyle(color: Colors.white)),
-              ),
-            if (_won)
-              Container(
-                color: Colors.green.shade200,
-                padding: const EdgeInsets.all(6),
-                child: Text('You got it! The word was $_target',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            if (_lost)
-              Container(
-                color: Colors.red.shade200,
-                padding: const EdgeInsets.all(6),
-                child: Text('The word was $_target',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            const SizedBox(height: 8),
-            // Grid
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(_maxAttempts, (row) {
-                    String word = '';
-                    List<int>? scores;
-                    if (row < _guesses.length) {
-                      word = _guesses[row];
-                      scores = _score(word);
-                    } else if (row == _guesses.length && !_won && !_lost) {
-                      word = _current;
-                    }
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(_wordLen, (col) {
-                        final letter = col < word.length ? word[col] : '';
-                        final color = scores != null
-                            ? _colors[scores[col]]
-                            : Colors.white;
-                        return Container(
-                          margin: const EdgeInsets.all(3),
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: color,
-                            border: Border.all(
-                              color: letter.isNotEmpty && scores == null
-                                  ? Colors.grey.shade600
-                                  : Colors.grey.shade300,
-                              width: 2,
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              letter,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: scores != null ? Colors.white : Colors.black,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    );
-                  }),
-                ),
-              ),
+    return KeyboardListener(
+      focusNode: _focusNode,
+      autofocus: true,
+      onKeyEvent: _handleKey,
+      child: GameScaffold(
+        title: 'Wordle',
+        rules: _rules,
+        onRestart: _newGame,
+        confirmRestart: _game.attemptsUsed > 0 && !_game.isOver,
+        statusBar: ScoreBar(
+          pills: [
+            ScorePill.number(
+              label: 'Streak',
+              value: _game.streak,
+              highlighted: true,
             ),
-            // Keyboard
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Column(
-                children: [
-                  ..._keys.map((row) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (row == 'ZXCVBNM')
-                          _KeyButton(label: 'Enter', wide: true, onTap: _onEnter,
-                              color: Colors.grey.shade600),
-                        ...row.split('').map((l) {
-                          final state = letterStates[l];
-                          final color = state == null
-                              ? Colors.grey.shade400
-                              : _colors[state];
-                          return _KeyButton(
-                            label: l,
-                            onTap: () => _onKey(l),
-                            color: color,
-                            textColor: state != null ? Colors.white : Colors.black,
-                          );
-                        }),
-                        if (row == 'ZXCVBNM')
-                          _KeyButton(label: '⌫', wide: true, onTap: _onDelete,
-                              color: Colors.grey.shade600),
-                      ],
-                    ),
-                  )),
-                ],
-              ),
+            ScorePill.number(label: 'Tries', value: _game.attemptsLeft),
+            ScorePill.number(
+              label: 'Best',
+              value: _bestStreak,
+              icon: Icons.emoji_events,
             ),
           ],
         ),
-      ),
+        banner: _buildBanner(),
+        body: Column(
+          children: [
+            if (_toast != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Insets.sm),
+                child: _Toast(message: _toast!),
+              ),
+            Expanded(
+              child: _GuessGrid(game: _game, shakingRow: _shakingRow),
+            ),
+          ],
         ),
+        footer: _Keyboard(
+          states: _game.letterStates,
+          enabled: !_game.isOver,
+          onLetter: _type,
+          onDelete: _delete,
+          onEnter: _submit,
+        ),
+      ),
     );
   }
 }
 
-class _KeyButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  final Color color;
-  final Color textColor;
-  final bool wide;
-  const _KeyButton({
-    required this.label,
-    required this.onTap,
-    required this.color,
-    this.textColor = Colors.black,
-    this.wide = false,
+/// A transient message such as "Not in word list".
+class _Toast extends StatelessWidget {
+  final String message;
+
+  const _Toast({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Insets.md,
+        vertical: Insets.sm,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.inverseSurface,
+        borderRadius: Corners.smAll,
+      ),
+      child: Text(
+        message,
+        style: Theme.of(context)
+            .textTheme
+            .bodySmall
+            ?.copyWith(color: scheme.onInverseSurface),
+      ),
+    );
+  }
+}
+
+/// The six-row guess grid.
+class _GuessGrid extends StatelessWidget {
+  final WordleGame game;
+  final int? shakingRow;
+
+  const _GuessGrid({required this.game, required this.shakingRow});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: AspectRatio(
+        aspectRatio: WordleGame.wordLength / WordleGame.maxAttempts,
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.sm),
+          child: Column(
+            children: [
+              for (var row = 0; row < WordleGame.maxAttempts; row++)
+                Expanded(
+                  child: _GuessRow(
+                    game: game,
+                    row: row,
+                    shaking: shakingRow == row,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One row: a submitted guess, the draft, or blanks.
+class _GuessRow extends StatelessWidget {
+  final WordleGame game;
+  final int row;
+  final bool shaking;
+
+  const _GuessRow({
+    required this.game,
+    required this.row,
+    required this.shaking,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        width: wide ? 52 : 32,
-        height: 44,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(4),
+    final isSubmitted = row < game.attemptsUsed;
+    final isDraft = row == game.attemptsUsed && !game.isOver;
+
+    final letters = isSubmitted
+        ? game.guesses[row]
+        : isDraft
+            ? game.draft
+            : '';
+    final scores = isSubmitted ? game.scoresFor(row) : null;
+
+    final rowWidget = Row(
+      children: [
+        for (var i = 0; i < WordleGame.wordLength; i++)
+          Expanded(
+            child: _Tile(
+              letter: i < letters.length ? letters[i] : '',
+              score: scores == null || i >= scores.length ? null : scores[i],
+            ),
+          ),
+      ],
+    );
+
+    if (!shaking) return rowWidget;
+
+    // A brief nudge is a clearer rejection signal than the toast alone.
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('shake-$row-${game.draft}'),
+      tween: Tween(begin: 0, end: 1),
+      duration: Motion.normal,
+      builder: (context, t, child) {
+        // Two quick oscillations that settle back to centre.
+        final offset = (1 - t) * 8 * (t * 12 % 2 < 1 ? 1 : -1);
+        return Transform.translate(
+          offset: Offset(offset, 0),
+          child: child,
+        );
+      },
+      child: rowWidget,
+    );
+  }
+}
+
+/// A single letter tile.
+class _Tile extends StatelessWidget {
+  final String letter;
+  final LetterScore? score;
+
+  const _Tile({required this.letter, required this.score});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    final background = switch (score) {
+      LetterScore.correct => _correctColor,
+      LetterScore.present => _presentColor,
+      LetterScore.absent => _absentColor,
+      null => Colors.transparent,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.all(3),
+      child: Semantics(
+        label: letter.isEmpty
+            ? 'Empty'
+            : '$letter, ${switch (score) {
+                LetterScore.correct => 'correct',
+                LetterScore.present => 'wrong place',
+                LetterScore.absent => 'not in word',
+                null => 'not submitted',
+              }}',
+        excludeSemantics: true,
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: Corners.smAll,
+            border: score == null
+                ? Border.all(
+                    color: letter.isEmpty
+                        ? scheme.outlineVariant
+                        : scheme.outline,
+                    width: 2,
+                  )
+                : null,
+          ),
+          child: Center(
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(Insets.xs),
+                child: Text(
+                  letter,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: score == null ? scheme.onSurface : Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: wide ? 11 : 14,
-              fontWeight: FontWeight.bold,
-              color: textColor,
+      ),
+    );
+  }
+}
+
+/// The on-screen keyboard.
+class _Keyboard extends StatelessWidget {
+  static const _rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+
+  final Map<String, LetterScore> states;
+  final bool enabled;
+  final ValueChanged<String> onLetter;
+  final VoidCallback onDelete;
+  final VoidCallback onEnter;
+
+  const _Keyboard({
+    required this.states,
+    required this.enabled,
+    required this.onLetter,
+    required this.onDelete,
+    required this.onEnter,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < _rows.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.xs),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Enter and Backspace flank the bottom row, as usual.
+                if (i == 2)
+                  _WideKey(
+                    label: 'ENTER',
+                    onTap: enabled ? onEnter : null,
+                  ),
+                for (final letter in _rows[i].split(''))
+                  Flexible(
+                    child: _Key(
+                      letter: letter,
+                      score: states[letter],
+                      onTap: enabled ? () => onLetter(letter) : null,
+                    ),
+                  ),
+                if (i == 2)
+                  _WideKey(
+                    icon: Icons.backspace_outlined,
+                    onTap: enabled ? onDelete : null,
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Key extends StatelessWidget {
+  final String letter;
+  final LetterScore? score;
+  final VoidCallback? onTap;
+
+  const _Key({required this.letter, required this.score, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    final background = switch (score) {
+      LetterScore.correct => _correctColor,
+      LetterScore.present => _presentColor,
+      LetterScore.absent => _absentColor,
+      null => scheme.surfaceContainerHighest,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 1.5),
+      child: SizedBox(
+        height: 46,
+        child: Material(
+          color: background,
+          borderRadius: Corners.smAll,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Center(
+              child: FittedBox(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    letter,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      color: score == null || score == LetterScore.absent
+                          ? scheme.onSurface
+                          : Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The wider Enter and Backspace keys.
+class _WideKey extends StatelessWidget {
+  final String? label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  const _WideKey({this.label, this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 1.5),
+      child: SizedBox(
+        height: 46,
+        child: Material(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: Corners.smAll,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+              child: Center(
+                child: icon != null
+                    ? Icon(icon, size: 18)
+                    : Text(
+                        label!,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+              ),
             ),
           ),
         ),
