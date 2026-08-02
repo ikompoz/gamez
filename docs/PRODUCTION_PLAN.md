@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | Not started | — |
+| 2 — Logic extraction | **2/100 migrated** | Pattern proven on 01, 02. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -231,3 +231,35 @@ Also fixed along the way:
   permanently if any logic test stops importing real code.
 
 No game screens were modified in this phase.
+
+---
+
+## 8. Phase 2 progress
+
+Migration pattern, established on games 01 and 02:
+
+1. **Extract** rules into `lib/games/game_XX_<slug>/logic.dart` — a pure class,
+   no Flutter imports, `Random` injectable so play is deterministic under test.
+2. **Rewrite** `test/logic/game_XX_logic_test.dart` to import that module and
+   delete the duplicated implementation.
+3. **Rebuild** `game_screen.dart` on the design system as presentation only.
+4. **Add** `test/widgets/game_XX_screen_test.dart` covering screen-to-logic
+   wiring, small-screen layout, and disposal during async load.
+5. **Remove** the file from `kPendingExtraction` in the guardrail.
+6. **Verify** `flutter analyze` clean and `flutter test` green, then commit.
+
+Per-game results so far:
+
+| Game | Logic tests before → after | Widget tests | Defects found |
+|---|---|---|---|
+| 01 — 2048 | 11 (copy) → 35 (real) | 8 | Missing bundled font; board vertical alignment |
+| 02 — Sudoku | 12 (copy) → 35 (real) | 10 | Generator allowed ambiguous puzzles; number pad appeared disabled on open |
+
+Both games' defects were real and pre-existing. Two were invisible to tests and
+only surfaced by rendering the screen — worth repeating for the remaining games.
+
+**Rendering check.** Screens are inspected by capturing them through
+`matchesGoldenFile` at 390×844 and viewing the PNG. Note that golden captures
+render text as boxes (no font is bundled in the test environment), so they
+verify layout, spacing, and color — not typography. The scratch golden test is
+deleted after each check rather than committed.
