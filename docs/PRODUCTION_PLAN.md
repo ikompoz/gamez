@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (5/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (10/100 games migrated — review batch)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **5/100 migrated** | Games 01–05 done. See §8. |
+| 2 — Logic extraction | **10/100 migrated** | Batch 01–10 complete, awaiting review. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -257,6 +257,19 @@ Per-game results so far:
 | 03 — Minesweeper | 9 (copy) → 36 (real) | 11 | First-tap safety only covered the tapped cell; recursive flood fill could overflow the stack; board divided full width by columns ignoring its own padding, clipping the last column |
 | 04 — Snake | 13 (copy) → 33 (real) | 10 | Following your own tail was wrongly fatal; fast input could reverse the snake into itself; food placement retried randomly and degraded as the board filled |
 | 05 — Tetris | 15 (copy) → 47 (real) | 13 | Seven-bag shuffled without a Random (unreproducible); keyboard-only, so unplayable on a phone; fourth score pill clipped off-screen |
+| 06 — 15 Puzzle | 8 (copy) → 34 (real) | 10 | Could deal an already-solved board; movable tiles indistinguishable (alpha-only difference) |
+| 07 — Connect Four | 10 (copy) → 34 (real) | 10 | AI looked one move ahead, so it walked into any two-move trap; replaced with alpha-beta minimax at three depths |
+| 08 — Nonogram | 11 (copy) → 39 (real) | 13 | Generator never checked uniqueness, so puzzles often required guessing; clue gutter layout overflowed by 16px |
+| 09 — Wordle | 8 (copy) → 39 (real) | 13 | 773-word list vs the 2000+ the spec requires; single list meant valid words were rejected as guesses |
+| 10 — Lights Out | 8 (copy) → 29 (real) | 11 | No solver, so no hints were possible; added GF(2) Gaussian elimination |
+
+**Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
+tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
+
+Every one of the ten games had at least one real, pre-existing defect. Four
+were invisible to any test and were found only by rendering the screen and
+looking at it (games 02, 03, 05, 06), which is why the render step stays in
+the per-game loop.
 
 Both games' defects were real and pre-existing. Two were invisible to tests and
 only surfaced by rendering the screen — worth repeating for the remaining games.
