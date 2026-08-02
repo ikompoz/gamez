@@ -1,20 +1,15 @@
-import 'dart:math';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum _Level { easy, medium, hard }
+import '../../core/design/design.dart';
+import 'logic.dart';
 
-class _Config {
-  final int rows, cols, mines;
-  const _Config(this.rows, this.cols, this.mines);
-}
-
-const _configs = {
-  _Level.easy: _Config(9, 9, 10),
-  _Level.medium: _Config(16, 16, 40),
-  _Level.hard: _Config(16, 30, 99),
-};
-
+/// Minesweeper — clear every cell that isn't a mine.
+///
+/// Presentation only; the rules live in [MinesweeperGame].
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
 
@@ -22,341 +17,440 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Reveal every square that does not hide a mine.',
+  rules: [
+    'Tap a square to reveal it. The first tap is always safe.',
+    'A number tells you how many mines touch that square.',
+    'Long-press a square to flag a suspected mine.',
+    'Tap a revealed number with all its mines flagged to clear the rest.',
+    'Reveal a mine and the round ends.',
+  ],
+  tips: [
+    'Start in the middle — the opening tap always clears a whole region.',
+    'A "1" touching exactly one hidden square means that square is a mine.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  _Level _level = _Level.easy;
-  late _Config _cfg;
-  late List<bool> _mines;
-  late List<bool> _revealed;
-  late List<bool> _flagged;
-  bool _started = false;
-  bool _dead = false;
-  bool _won = false;
-  int _flagCount = 0;
-  final _sw = Stopwatch();
-  final _random = Random();
-  int _bestTime = 0; // seconds, 0 = no best yet
+  static const _bestTimeKey = 'game_03_besttime';
+
+  late MinesweeperGame _game;
+
+  /// Flag mode lets players tag mines with a tap on touch devices.
+  bool _flagMode = false;
+
+  int? _bestSeconds;
+  final Stopwatch _stopwatch = Stopwatch();
+  Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
+    _game = MinesweeperGame();
     _loadBest();
-    _newGame();
-  }
-
-  Future<void> _loadBest() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestTime = prefs.getInt('game_03_besttime') ?? 0);
-  }
-
-  Future<void> _saveBest(int secs) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_03_besttime', secs);
-  }
-
-  void _newGame() {
-    _cfg = _configs[_level]!;
-    final n = _cfg.rows * _cfg.cols;
-    _mines = List.filled(n, false);
-    _revealed = List.filled(n, false);
-    _flagged = List.filled(n, false);
-    _started = false;
-    _dead = false;
-    _won = false;
-    _flagCount = 0;
-    _sw.reset();
-  }
-
-  void _placeMines(int safeIdx) {
-    final n = _cfg.rows * _cfg.cols;
-    var placed = 0;
-    while (placed < _cfg.mines) {
-      final idx = _random.nextInt(n);
-      if (!_mines[idx] && idx != safeIdx) {
-        _mines[idx] = true;
-        placed++;
-      }
-    }
-  }
-
-  int _adjacentMines(int idx) {
-    int count = 0;
-    final r = idx ~/ _cfg.cols, c = idx % _cfg.cols;
-    for (var dr = -1; dr <= 1; dr++) {
-      for (var dc = -1; dc <= 1; dc++) {
-        if (dr == 0 && dc == 0) continue;
-        final nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < _cfg.rows && nc >= 0 && nc < _cfg.cols) {
-          if (_mines[nr * _cfg.cols + nc]) count++;
-        }
-      }
-    }
-    return count;
-  }
-
-  void _reveal(int idx) {
-    if (_revealed[idx] || _flagged[idx]) return;
-    _revealed[idx] = true;
-    if (_mines[idx]) {
-      _dead = true;
-      _sw.stop();
-      // reveal all mines
-      for (var i = 0; i < _mines.length; i++) {
-        if (_mines[i]) _revealed[i] = true;
-      }
-      return;
-    }
-    if (_adjacentMines(idx) == 0) {
-      final r = idx ~/ _cfg.cols, c = idx % _cfg.cols;
-      for (var dr = -1; dr <= 1; dr++) {
-        for (var dc = -1; dc <= 1; dc++) {
-          if (dr == 0 && dc == 0) continue;
-          final nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < _cfg.rows && nc >= 0 && nc < _cfg.cols) {
-            _reveal(nr * _cfg.cols + nc);
-          }
-        }
-      }
-    }
-  }
-
-  void _checkWon() {
-    final n = _cfg.rows * _cfg.cols;
-    for (var i = 0; i < n; i++) {
-      if (!_mines[i] && !_revealed[i]) return;
-    }
-    _won = true;
-    _sw.stop();
-    final secs = _sw.elapsed.inSeconds;
-    if (_bestTime == 0 || secs < _bestTime) {
-      _bestTime = secs;
-      _saveBest(secs);
-    }
-  }
-
-  void _onTap(int idx) {
-    if (_dead || _won || _flagged[idx] || _revealed[idx]) return;
-    setState(() {
-      if (!_started) {
-        _placeMines(idx);
-        _started = true;
-        _sw
-          ..reset()
-          ..start();
-      }
-      _reveal(idx);
-      _checkWon();
-    });
-  }
-
-  void _onLongPress(int idx) {
-    if (_dead || _won || _revealed[idx]) return;
-    setState(() {
-      if (_flagged[idx]) {
-        _flagged[idx] = false;
-        _flagCount--;
-      } else {
-        _flagged[idx] = true;
-        _flagCount++;
-      }
-    });
-  }
-
-  Color _cellBg(int idx, ColorScheme cs) {
-    if (_revealed[idx]) {
-      if (_mines[idx]) return Colors.red.shade700;
-      return cs.surfaceContainerHighest;
-    }
-    return cs.surfaceContainer;
-  }
-
-  Color _numberColor(int n) {
-    const colors = [
-      Colors.transparent,
-      Color(0xFF1565C0),
-      Color(0xFF2E7D32),
-      Color(0xFFC62828),
-      Color(0xFF1A237E),
-      Color(0xFFB71C1C),
-      Color(0xFF006064),
-      Color(0xFF212121),
-      Color(0xFF546E7A),
-    ];
-    return n >= 0 && n < colors.length ? colors[n] : Colors.white;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final cellSize = (MediaQuery.of(context).size.width - 24) / _cfg.cols;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Minesweeper'),
-        actions: [
-          PopupMenuButton<_Level>(
-            icon: const Icon(Icons.tune),
-            initialValue: _level,
-            onSelected: (l) => setState(() {
-              _level = l;
-              _newGame();
-            }),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: _Level.easy, child: Text('Easy 9×9')),
-              PopupMenuItem(value: _Level.medium, child: Text('Medium 16×16')),
-              PopupMenuItem(value: _Level.hard, child: Text('Hard 16×30')),
-            ],
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => setState(_newGame),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(children: [
-                  const Icon(Icons.flag, color: Colors.red, size: 20),
-                  const SizedBox(width: 4),
-                  Text('${_cfg.mines - _flagCount}',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                ]),
-                if (_dead)
-                  const Text('💀 Game Over',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                if (_won)
-                  Text('🎉 You Win!${_bestTime > 0 ? "  Best: ${_bestTime}s" : ""}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                _TimerWidget(sw: _sw, running: _started && !_dead && !_won),
-              ],
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.vertical,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    children: List.generate(_cfg.rows, (r) {
-                      return Row(
-                        children: List.generate(_cfg.cols, (c) {
-                          final idx = r * _cfg.cols + c;
-                          final adj = _revealed[idx] && !_mines[idx]
-                              ? _adjacentMines(idx)
-                              : 0;
-                          return GestureDetector(
-                            onTap: () => _onTap(idx),
-                            onLongPress: () => _onLongPress(idx),
-                            child: Container(
-                              width: cellSize.clamp(24.0, 40.0),
-                              height: cellSize.clamp(24.0, 40.0),
-                              margin: const EdgeInsets.all(1),
-                              decoration: BoxDecoration(
-                                color: _cellBg(idx, cs),
-                                borderRadius: BorderRadius.circular(3),
-                                border: Border.all(
-                                  color: cs.outline.withValues(alpha: 0.3),
-                                  width: 0.5,
-                                ),
-                              ),
-                              child: Center(
-                                child: _revealed[idx]
-                                    ? (_mines[idx]
-                                        ? const Text('💣',
-                                            style: TextStyle(fontSize: 14))
-                                        : adj > 0
-                                            ? Text(
-                                                '$adj',
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: _numberColor(adj),
-                                                ),
-                                              )
-                                            : null)
-                                    : _flagged[idx]
-                                        ? const Text('🚩',
-                                            style: TextStyle(fontSize: 12))
-                                        : null,
-                              ),
-                            ),
-                          );
-                        }),
-                      );
-                    }),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (_dead || _won)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: FilledButton(
-                onPressed: () => setState(_newGame),
-                child: const Text('New Game'),
-              ),
-            ),
-        ],
-      ),
-        ),
-    );
-  }
-}
-
-class _TimerWidget extends StatefulWidget {
-  final Stopwatch sw;
-  final bool running;
-
-  const _TimerWidget({required this.sw, required this.running});
-
-  @override
-  State<_TimerWidget> createState() => _TimerWidgetState();
-}
-
-class _TimerWidgetState extends State<_TimerWidget>
-    with SingleTickerProviderStateMixin {
-  late final _ticker = createTicker((_) => setState(() {}));
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.running) _ticker.start();
-  }
-
-  @override
-  void didUpdateWidget(_TimerWidget old) {
-    super.didUpdateWidget(old);
-    if (widget.running && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!widget.running && _ticker.isActive) {
-      _ticker.stop();
-    }
   }
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _ticker?.cancel();
     super.dispose();
+  }
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final stored = prefs.getInt(_bestTimeKey);
+    setState(() => _bestSeconds = (stored == null || stored == 0) ? null : stored);
+  }
+
+  Future<void> _saveBest(int seconds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestTimeKey, seconds);
+  }
+
+  /// Drives the on-screen clock once the first cell is revealed.
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_game.isPlaying) return;
+      setState(() {});
+    });
+  }
+
+  void _newGame([MinesweeperLevel? level]) {
+    setState(() {
+      if (level != null && level != _game.level) {
+        _game = MinesweeperGame(level: level);
+      } else {
+        _game.reset();
+      }
+      _flagMode = false;
+      _ticker?.cancel();
+      _stopwatch
+        ..reset()
+        ..stop();
+    });
+  }
+
+  void _handleTap(int index) {
+    if (!_game.isPlaying) return;
+
+    if (_flagMode && !_game.isRevealed(index)) {
+      _toggleFlag(index);
+      return;
+    }
+
+    // Tapping a satisfied number clears its remaining neighbours.
+    if (_game.isRevealed(index)) {
+      final opened = _game.chord(index);
+      if (opened.isNotEmpty || _game.isLost) {
+        HapticFeedback.selectionClick();
+        setState(_afterMove);
+      }
+      return;
+    }
+
+    final wasStarted = _game.hasStarted;
+    final opened = _game.reveal(index);
+    if (opened.isEmpty) return;
+
+    if (!wasStarted) {
+      _stopwatch
+        ..reset()
+        ..start();
+      _startTicker();
+    }
+    if (_game.isLost) {
+      HapticFeedback.heavyImpact();
+    } else {
+      HapticFeedback.selectionClick();
+    }
+    setState(_afterMove);
+  }
+
+  void _toggleFlag(int index) {
+    if (!_game.toggleFlag(index)) return;
+    HapticFeedback.lightImpact();
+    setState(() {});
+  }
+
+  /// Stops the clock and records a best time when the round ends.
+  void _afterMove() {
+    if (_game.isPlaying) return;
+
+    _stopwatch.stop();
+    _ticker?.cancel();
+
+    if (_game.isWon) {
+      final seconds = _stopwatch.elapsed.inSeconds;
+      if (_bestSeconds == null || seconds < _bestSeconds!) {
+        _bestSeconds = seconds;
+        _saveBest(seconds);
+      }
+    }
+  }
+
+  bool get _isNewRecord =>
+      _game.isWon && _bestSeconds == _stopwatch.elapsed.inSeconds;
+
+  Widget? _buildBanner() {
+    if (_game.isWon) {
+      return WinBanner(
+        outcome: GameOutcome.won,
+        message: 'Cleared in '
+            '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+        isNewRecord: _isNewRecord,
+        onPlayAgain: _newGame,
+      );
+    }
+    if (_game.isLost) {
+      return WinBanner(
+        outcome: GameOutcome.lost,
+        message: 'You hit a mine',
+        detail: 'The remaining mines are shown in red.',
+        onPlayAgain: _newGame,
+      );
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final secs = widget.sw.elapsed.inSeconds;
-    return Row(children: [
-      const Icon(Icons.timer_outlined, size: 18),
-      const SizedBox(width: 4),
-      Text('${secs}s',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-    ]);
+    return GameScaffold(
+      title: 'Minesweeper',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.hasStarted && _game.isPlaying,
+      actions: [
+        PopupMenuButton<MinesweeperLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          initialValue: _game.level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in MinesweeperLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.rows}×${level.cols}'),
+              ),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Mines',
+            value: _game.minesRemaining,
+            icon: Icons.flag,
+            highlighted: true,
+          ),
+          ScorePill.time(label: 'Time', value: _stopwatch.elapsed),
+          ScorePill.time(
+            label: 'Best',
+            value: Duration(seconds: _bestSeconds ?? 0),
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _buildBanner(),
+      body: _MineField(
+        game: _game,
+        onTap: _handleTap,
+        onLongPress: _toggleFlag,
+      ),
+      footer: _FlagModeToggle(
+        enabled: _game.isPlaying,
+        value: _flagMode,
+        onChanged: (value) => setState(() => _flagMode = value),
+      ),
+    );
+  }
+}
+
+/// The grid of cells.
+///
+/// Hard is 30 columns wide, so the board is sized from its aspect ratio and
+/// allowed to scroll on narrow screens rather than squeezing cells until they
+/// are untappable.
+class _MineField extends StatelessWidget {
+  final MinesweeperGame game;
+  final ValueChanged<int> onTap;
+  final ValueChanged<int> onLongPress;
+
+  /// Below this, cells become too small to hit reliably.
+  static const double _minCellSize = 22;
+
+  const _MineField({
+    required this.game,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Subtract the surrounding padding before dividing, otherwise the
+        // board is always a little wider than the space it is given and the
+        // last column falls off the screen.
+        final available = constraints.maxWidth - Insets.md * 2;
+        final fitted = available / game.cols;
+        final cellSize = fitted < _minCellSize ? _minCellSize : fitted;
+        final boardWidth = cellSize * game.cols;
+        final boardHeight = cellSize * game.rows;
+
+        final board = SizedBox(
+          width: boardWidth,
+          height: boardHeight,
+          child: GridView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: game.cols,
+              crossAxisSpacing: 1,
+              mainAxisSpacing: 1,
+            ),
+            itemCount: game.cellCount,
+            itemBuilder: (context, index) => _MineCell(
+              game: game,
+              index: index,
+              onTap: () => onTap(index),
+              onLongPress: () => onLongPress(index),
+            ),
+          ),
+        );
+
+        // Centre the board when it fits, and let it scroll when it does not.
+        // ConstrainedBox + Center keeps a narrow board centred without
+        // preventing the scroll view from panning a wide one.
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: Center(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(Insets.md),
+                  child: board,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A single cell.
+class _MineCell extends StatelessWidget {
+  final MinesweeperGame game;
+  final int index;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  const _MineCell({
+    required this.game,
+    required this.index,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  /// The traditional Minesweeper number colours, which players read at a
+  /// glance. Tuned for contrast on a dark board.
+  static const _numberColors = <Color>[
+    Colors.transparent,
+    Color(0xFF64B5F6), // 1
+    Color(0xFF81C784), // 2
+    Color(0xFFE57373), // 3
+    Color(0xFF9575CD), // 4
+    Color(0xFFFFB74D), // 5
+    Color(0xFF4DD0E1), // 6
+    Color(0xFFE0E0E0), // 7
+    Color(0xFF90A4AE), // 8
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final surface = GameSurface.of(context);
+    final state = game.stateOf(index);
+    final isMine = game.isMine(index);
+    final detonated = game.detonatedIndex == index;
+
+    final background = switch (state) {
+      CellState.revealed when detonated => GameColors.danger,
+      CellState.revealed when isMine =>
+        GameColors.danger.withValues(alpha: 0.35),
+      CellState.revealed => surface.cell.withValues(alpha: 0.5),
+      _ => scheme.surfaceContainerHighest,
+    };
+
+    return Semantics(
+      label: _semanticLabel(state, isMine),
+      button: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: AnimatedContainer(
+          duration: Motion.instant,
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(Corners.xs / 2),
+          ),
+          child: Center(child: _content(state, isMine)),
+        ),
+      ),
+    );
+  }
+
+  Widget? _content(CellState state, bool isMine) {
+    if (state == CellState.flagged) {
+      return const FittedBox(
+        child: Padding(
+          padding: EdgeInsets.all(2),
+          child: Icon(Icons.flag, color: GameColors.warning, size: 16),
+        ),
+      );
+    }
+    if (state != CellState.revealed) return null;
+
+    if (isMine) {
+      return const FittedBox(
+        child: Padding(
+          padding: EdgeInsets.all(2),
+          child: Icon(Icons.brightness_high, color: Colors.white, size: 16),
+        ),
+      );
+    }
+
+    final count = game.adjacentMines(index);
+    if (count == 0) return null;
+
+    return FittedBox(
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: Text(
+          '$count',
+          style: AppTypography.numeric(
+            size: 14,
+            color: _numberColors[count],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _semanticLabel(CellState state, bool isMine) {
+    final row = game.rowOf(index) + 1;
+    final col = game.colOf(index) + 1;
+    final where = 'Row $row, column $col';
+
+    return switch (state) {
+      CellState.flagged => '$where, flagged',
+      CellState.hidden => '$where, hidden',
+      CellState.revealed when isMine => '$where, mine',
+      CellState.revealed => switch (game.adjacentMines(index)) {
+          0 => '$where, empty',
+          final n => '$where, $n',
+        },
+    };
+  }
+}
+
+/// Switches taps between revealing and flagging.
+class _FlagModeToggle extends StatelessWidget {
+  final bool enabled;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _FlagModeToggle({
+    required this.enabled,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<bool>(
+      segments: const [
+        ButtonSegment(
+          value: false,
+          icon: Icon(Icons.touch_app_outlined, size: 18),
+          label: Text('Reveal'),
+        ),
+        ButtonSegment(
+          value: true,
+          icon: Icon(Icons.flag_outlined, size: 18),
+          label: Text('Flag'),
+        ),
+      ],
+      selected: {value},
+      onSelectionChanged:
+          enabled ? (selection) => onChanged(selection.first) : null,
+      showSelectedIcon: false,
+    );
   }
 }
