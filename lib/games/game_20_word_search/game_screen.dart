@@ -1,328 +1,386 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Word Search — sweep a finger across the grid to claim hidden words.
+///
+/// Presentation only; the rules live in [WordSearchGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded puzzle generation, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _words = [
-  'FLUTTER', 'WIDGET', 'STATE', 'BUILD', 'COLUMN',
-  'RENDER', 'PAINT', 'STACK', 'ALIGN', 'THEME',
-  'BORDER', 'CANVAS', 'FOCUS', 'ROUTE', 'SCROLL',
-  'ASYNC', 'STREAM', 'FUTURE', 'ENUM', 'CLASS',
-];
-
-const _gridSize = 10;
+const _rules = GameRules(
+  objective: 'Find all ten hidden words in the letter grid.',
+  rules: [
+    'Words run in any direction, including backwards and diagonally.',
+    'Drag from the first letter to the last to claim a word.',
+    'Found words are highlighted and crossed off the list.',
+    'The puzzle is done when every word is found.',
+  ],
+  tips: [
+    'Scan for unusual letters — Q, X and Z narrow things down fast.',
+    'Check the diagonals; they are the easiest to overlook.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  final Random _rng = Random();
-  List<List<String>> _grid = [];
-  List<String> _hiddenWords = [];
-  List<Set<int>> _wordCells = [];
-  Set<int> _foundCells = {};
-  List<bool> _wordFound = [];
-  bool _dragging = false;
-  int? _dragStart;
-  int? _dragEnd;
-  int _elapsed = 0;
-  int _bestTime = 0;
-  bool _won = false;
-  Timer? _timer;
+  static const _bestTimeKey = 'game_20_besttime';
+
+  late WordSearchGame _game;
+
+  final Stopwatch _stopwatch = Stopwatch();
+  Timer? _ticker;
+
+  int? _bestSeconds;
+
+  /// The drag in progress, if any.
+  Cell? _dragStart;
+  Cell? _dragEnd;
 
   @override
   void initState() {
     super.initState();
+    _game = WordSearchGame(random: widget.random);
     _loadBest();
-    _newGame();
+    _startClock();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _ticker?.cancel();
+    _stopwatch.stop();
     super.dispose();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _bestTime = prefs.getInt('game_20_bestscore') ?? 0;
-    });
-  }
+    if (!mounted) return;
 
-  Future<void> _saveBest() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_20_bestscore', _bestTime);
-  }
-
-  void _newGame() {
-    _timer?.cancel();
-    final words = List<String>.from(_words)..shuffle(_rng);
-    _hiddenWords = words.take(8).toList();
-    _grid = List.generate(_gridSize, (_) => List.filled(_gridSize, ''));
-    _wordCells = List.generate(_hiddenWords.length, (_) => {});
-    _foundCells = {};
-    _wordFound = List.filled(_hiddenWords.length, false);
-    _dragging = false;
-    _dragStart = null;
-    _dragEnd = null;
-    _elapsed = 0;
-    _won = false;
-
-    for (int w = 0; w < _hiddenWords.length; w++) {
-      _placeWord(w, _hiddenWords[w]);
-    }
-    _fillRandom();
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_won) setState(() => _elapsed++);
-    });
-  }
-
-  bool _placeWord(int wi, String word) {
-    final directions = [
-      [0, 1],
-      [1, 0],
-    ];
-    final dirs = List.from(directions)..shuffle(_rng);
-    for (final d in dirs) {
-      final dr = d[0] as int;
-      final dc = d[1] as int;
-      final maxR = _gridSize - dr * (word.length - 1);
-      final maxC = _gridSize - dc * (word.length - 1);
-      if (maxR <= 0 || maxC <= 0) continue;
-      final rows = List.generate(maxR, (i) => i)..shuffle(_rng);
-      for (final r in rows) {
-        final cols = List.generate(maxC, (i) => i)..shuffle(_rng);
-        for (final c in cols) {
-          bool ok = true;
-          for (int i = 0; i < word.length; i++) {
-            final cr = r + dr * i;
-            final cc = c + dc * i;
-            final existing = _grid[cr][cc];
-            if (existing != '' && existing != word[i]) {
-              ok = false;
-              break;
-            }
-          }
-          if (ok) {
-            final cells = <int>{};
-            for (int i = 0; i < word.length; i++) {
-              final cr = r + dr * i;
-              final cc = c + dc * i;
-              _grid[cr][cc] = word[i];
-              cells.add(cr * _gridSize + cc);
-            }
-            _wordCells[wi] = cells;
-            return true;
-          }
-        }
-      }
-    }
-    return false;
-  }
-
-  void _fillRandom() {
-    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    for (int r = 0; r < _gridSize; r++) {
-      for (int c = 0; c < _gridSize; c++) {
-        if (_grid[r][c] == '') {
-          _grid[r][c] = letters[_rng.nextInt(letters.length)];
-        }
-      }
-    }
-  }
-
-  Set<int> _cellsOnLine(int startIdx, int endIdx) {
-    final sr = startIdx ~/ _gridSize;
-    final sc = startIdx % _gridSize;
-    final er = endIdx ~/ _gridSize;
-    final ec = endIdx % _gridSize;
-    final dr = er - sr;
-    final dc = ec - sc;
-    final isDiag = false;
-    if (!isDiag && dr != 0 && dc != 0) return {startIdx};
-    final steps = max(dr.abs(), dc.abs());
-    if (steps == 0) return {startIdx};
-    final stepR = dr ~/ steps;
-    final stepC = dc ~/ steps;
-    final cells = <int>{};
-    for (int i = 0; i <= steps; i++) {
-      cells.add((sr + stepR * i) * _gridSize + (sc + stepC * i));
-    }
-    return cells;
-  }
-
-  void _onPanStart(int idx) {
-    setState(() {
-      _dragging = true;
-      _dragStart = idx;
-      _dragEnd = idx;
-    });
-  }
-
-  void _onPanUpdate(int idx) {
-    if (!_dragging) return;
-    setState(() => _dragEnd = idx);
-  }
-
-  void _onPanEnd() {
-    if (_dragStart == null || _dragEnd == null) return;
-    final selected = _cellsOnLine(_dragStart!, _dragEnd!);
-    final selectedStr = selected.map((c) => _grid[c ~/ _gridSize][c % _gridSize]).join();
-    final revStr = selectedStr.split('').reversed.join();
-    for (int w = 0; w < _hiddenWords.length; w++) {
-      if (!_wordFound[w]) {
-        if (selectedStr == _hiddenWords[w] || revStr == _hiddenWords[w]) {
-          setState(() {
-            _wordFound[w] = true;
-            _foundCells.addAll(_wordCells[w]);
-          });
-          if (_wordFound.every((f) => f)) _onWin();
-          break;
-        }
-      }
-    }
-    setState(() {
-      _dragging = false;
-      _dragStart = null;
-      _dragEnd = null;
-    });
-  }
-
-  void _onWin() {
-    _timer?.cancel();
-    _won = true;
-    if (_bestTime == 0 || _elapsed < _bestTime) {
-      _bestTime = _elapsed;
-      _saveBest();
-    }
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('You Win!'),
-        content: Text('Time: ${_fmtTime(_elapsed)}\nBest: ${_fmtTime(_bestTime)}'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _newGame());
-            },
-            child: const Text('Play Again'),
-          ),
-        ],
-      ),
+    final stored = prefs.getInt(_bestTimeKey);
+    setState(
+      () => _bestSeconds = (stored == null || stored == 0) ? null : stored,
     );
   }
 
-  String _fmtTime(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+  Future<void> _saveBest(int seconds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestTimeKey, seconds);
+  }
+
+  void _startClock() {
+    _stopwatch
+      ..reset()
+      ..start();
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _stopClock() {
+    _ticker?.cancel();
+    _ticker = null;
+    _stopwatch.stop();
+  }
+
+  void _newGame() {
+    setState(() {
+      _game.newGame();
+      _dragStart = null;
+      _dragEnd = null;
+    });
+    _startClock();
+  }
+
+  /// The cells currently under the player's finger.
+  List<Cell> get _dragLine {
+    if (_dragStart == null || _dragEnd == null) return const [];
+    return _game.lineBetween(_dragStart!, _dragEnd!) ?? const [];
+  }
+
+  void _onDragStart(Cell cell) {
+    if (_game.isSolved) return;
+    setState(() {
+      _dragStart = cell;
+      _dragEnd = cell;
+    });
+  }
+
+  void _onDragUpdate(Cell cell) {
+    if (_dragStart == null || cell == _dragEnd) return;
+    setState(() => _dragEnd = cell);
+  }
+
+  void _onDragEnd() {
+    final start = _dragStart;
+    final end = _dragEnd;
+
+    setState(() {
+      _dragStart = null;
+      _dragEnd = null;
+    });
+
+    if (start == null || end == null) return;
+
+    final found = _game.select(start, end);
+    if (found == null) return;
+
+    HapticFeedback.mediumImpact();
+    setState(() {});
+
+    if (_game.isSolved) _onSolved();
+  }
+
+  void _onSolved() {
+    _stopClock();
+    HapticFeedback.heavyImpact();
+
+    final seconds = _stopwatch.elapsed.inSeconds;
+    if (_bestSeconds == null || seconds < _bestSeconds!) {
+      _bestSeconds = seconds;
+      _saveBest(seconds);
+    }
+    setState(() {});
+  }
+
+  bool get _isNewRecord =>
+      _game.isSolved && _bestSeconds == _stopwatch.elapsed.inSeconds;
 
   @override
   Widget build(BuildContext context) {
-    final selectedCells = (_dragStart != null && _dragEnd != null)
-        ? _cellsOnLine(_dragStart!, _dragEnd!)
-        : <int>{};
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Word Search'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => setState(() => _newGame()),
+    return GameScaffold(
+      title: 'Word Search',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.foundCount > 0 && !_game.isSolved,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Found',
+            value: '${_game.foundCount}/${_game.words.length}',
+            highlighted: true,
+          ),
+          ScorePill.time(label: 'Time', value: _stopwatch.elapsed),
+          ScorePill(
+            label: 'Best',
+            value: _bestSeconds == null
+                ? '—'
+                : ScorePill.formatDuration(Duration(seconds: _bestSeconds!)),
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'All words found in '
+                  '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+              isNewRecord: _isNewRecord,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.xs),
+        child: _LetterGrid(
+          game: _game,
+          dragLine: _dragLine,
+          onDragStart: _onDragStart,
+          onDragUpdate: _onDragUpdate,
+          onDragEnd: _onDragEnd,
+        ),
+      ),
+      footer: _WordList(words: _game.words),
+    );
+  }
+}
+
+/// The letter grid, with a single gesture recogniser mapping touch position
+/// to cells.
+///
+/// One recogniser for the whole grid rather than one per cell: a drag has to
+/// track continuously across cell boundaries, which per-cell gestures cannot
+/// do once the pointer leaves the cell it started in.
+class _LetterGrid extends StatelessWidget {
+  final WordSearchGame game;
+  final List<Cell> dragLine;
+  final ValueChanged<Cell> onDragStart;
+  final ValueChanged<Cell> onDragUpdate;
+  final VoidCallback onDragEnd;
+
+  const _LetterGrid({
+    required this.game,
+    required this.dragLine,
+    required this.onDragStart,
+    required this.onDragUpdate,
+    required this.onDragEnd,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final found = game.foundCells;
+    final selected = dragLine.toSet();
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cellSize = constraints.maxWidth / game.size;
+
+          Cell? cellAt(Offset position) {
+            final col = (position.dx / cellSize).floor();
+            final row = (position.dy / cellSize).floor();
+            final cell = (row, col);
+            return game.inBounds(cell) ? cell : null;
+          }
+
+          return GestureDetector(
+            onPanStart: (details) {
+              final cell = cellAt(details.localPosition);
+              if (cell != null) onDragStart(cell);
+            },
+            onPanUpdate: (details) {
+              final cell = cellAt(details.localPosition);
+              if (cell != null) onDragUpdate(cell);
+            },
+            onPanEnd: (_) => onDragEnd(),
+            onPanCancel: onDragEnd,
+            child: Column(
               children: [
-                Text('Time: ${_fmtTime(_elapsed)}', style: const TextStyle(fontSize: 16)),
-                Text('Best: ${_bestTime > 0 ? _fmtTime(_bestTime) : '--:--'}', style: const TextStyle(fontSize: 16)),
-              ],
-            ),
-          ),
-          Expanded(
-            child: LayoutBuilder(builder: (ctx, constraints) {
-              final size = min(constraints.maxWidth, constraints.maxHeight);
-              final cellSize = size / _gridSize;
-              return GestureDetector(
-                onPanStart: (d) {
-                  final col = (d.localPosition.dx / cellSize).floor().clamp(0, _gridSize - 1);
-                  final row = (d.localPosition.dy / cellSize).floor().clamp(0, _gridSize - 1);
-                  _onPanStart(row * _gridSize + col);
-                },
-                onPanUpdate: (d) {
-                  final col = (d.localPosition.dx / cellSize).floor().clamp(0, _gridSize - 1);
-                  final row = (d.localPosition.dy / cellSize).floor().clamp(0, _gridSize - 1);
-                  _onPanUpdate(row * _gridSize + col);
-                },
-                onPanEnd: (_) => _onPanEnd(),
-                child: SizedBox(
-                  width: size,
-                  height: size,
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _gridSize * _gridSize,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: _gridSize),
-                    itemBuilder: (ctx, idx) {
-                      final isFound = _foundCells.contains(idx);
-                      final isSelected = selectedCells.contains(idx);
-                      Color bg = Colors.transparent;
-                      if (isFound) bg = Colors.green.withValues(alpha: 0.5);
-                      if (isSelected) bg = Colors.blue.withValues(alpha: 0.5);
-                      return Container(
-                        margin: const EdgeInsets.all(1),
-                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-                        child: Center(
-                          child: Text(
-                            _grid[idx ~/ _gridSize][idx % _gridSize],
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: cellSize * 0.45,
-                              color: isFound || isSelected ? Colors.white : Colors.white70,
+                for (var row = 0; row < game.size; row++)
+                  Expanded(
+                    child: Row(
+                      children: [
+                        for (var col = 0; col < game.size; col++)
+                          Expanded(
+                            child: _LetterCell(
+                              letter: game.letterAt((row, col)),
+                              cell: (row, col),
+                              isFound: found.contains((row, col)),
+                              isSelected: selected.contains((row, col)),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              );
-            }),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: List.generate(_hiddenWords.length, (i) {
-                return Chip(
-                  label: Text(
-                    _hiddenWords[i],
-                    style: TextStyle(
-                      decoration: _wordFound[i] ? TextDecoration.lineThrough : null,
-                      color: _wordFound[i] ? Colors.grey : Colors.white,
+                      ],
                     ),
                   ),
-                  backgroundColor: _wordFound[i] ? Colors.green.shade900 : Colors.blueGrey.shade800,
-                );
-              }),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A single letter.
+class _LetterCell extends StatelessWidget {
+  final String letter;
+  final Cell cell;
+  final bool isFound;
+  final bool isSelected;
+
+  const _LetterCell({
+    required this.letter,
+    required this.cell,
+    required this.isFound,
+    required this.isSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+
+    // Selection is the brighter state so the sweep stays legible as it
+    // crosses words already found.
+    final background = isSelected
+        ? scheme.primary
+        : isFound
+            ? GameColors.success.withValues(alpha: 0.3)
+            : surface.cell;
+
+    final foreground = isSelected
+        ? scheme.onPrimary
+        : isFound
+            ? scheme.onSurface
+            : scheme.onSurface.withValues(alpha: 0.85);
+
+    return Semantics(
+      label: 'Row ${cell.$1 + 1}, column ${cell.$2 + 1}, $letter'
+          '${isFound ? ', found' : ''}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: AnimatedContainer(
+          duration: Motion.instant,
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(Corners.sm),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Text(
+                  letter,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: foreground,
+                    fontWeight:
+                        isSelected || isFound ? FontWeight.bold : null,
+                  ),
+                ),
+              ),
             ),
           ),
-        ],
-      ),
         ),
+      ),
+    );
+  }
+}
+
+/// The list of words still to find.
+class _WordList extends StatelessWidget {
+  final List<PlacedWord> words;
+
+  const _WordList({required this.words});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Insets.sm,
+      runSpacing: Insets.xs,
+      children: [
+        for (final word in words)
+          Text(
+            word.word,
+            style: theme.textTheme.labelMedium?.copyWith(
+              // Found words are struck through rather than removed, so the
+              // list does not reflow under the player's finger.
+              decoration: word.found ? TextDecoration.lineThrough : null,
+              color: word.found
+                  ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
+                  : theme.colorScheme.onSurface,
+              fontWeight: word.found ? null : FontWeight.w600,
+            ),
+          ),
+      ],
     );
   }
 }
