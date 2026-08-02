@@ -1,71 +1,413 @@
-// Tests for Hangman logic (guess tracking, win/lose detection).
+// Tests for Hangman — exercises the REAL implementation from package:gamez.
+// See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_19_hangman/logic.dart';
+import 'package:gamez/games/game_19_hangman/word_list.dart';
 
-bool isRevealed(String word, Set<String> guessed) =>
-    word.split('').every(guessed.contains);
+/// Guesses every distinct letter of the word, winning the round.
+void _solve(HangmanGame game) {
+  for (final letter in game.word.split('').toSet()) {
+    game.guess(letter);
+  }
+}
 
-bool isGameOver(int wrongGuesses, int maxWrong) => wrongGuesses >= maxWrong;
-
-int countWrong(String word, Set<String> guessed) =>
-    guessed.where((l) => !word.contains(l)).length;
-
-String maskedWord(String word, Set<String> guessed) =>
-    word.split('').map((c) => guessed.contains(c) ? c : '_').join('');
+/// Burns all six lives on letters that are not in the word.
+void _lose(HangmanGame game) {
+  for (final letter in kAlphabet.split('')) {
+    if (game.isOver) return;
+    if (!game.word.contains(letter)) game.guess(letter);
+  }
+}
 
 void main() {
-  group('Hangman – isRevealed', () {
-    test('all letters guessed returns true', () {
-      expect(isRevealed('cat', {'c', 'a', 't'}), true);
+  group('word list', () {
+    test('every category has words', () {
+      for (final category in kHangmanCategories) {
+        expect(category.words, isNotEmpty, reason: category.name);
+      }
     });
 
-    test('missing letter returns false', () {
-      expect(isRevealed('cat', {'c', 'a'}), false);
+    test('holds a substantial vocabulary', () {
+      // The original shipped 30 words, all programming jargon, so rounds
+      // repeated quickly and the theme was narrow.
+      final total = kHangmanCategories.fold<int>(
+        0,
+        (sum, c) => sum + c.words.length,
+      );
+
+      expect(total, greaterThanOrEqualTo(300));
     });
 
-    test('extra guesses do not affect result', () {
-      expect(isRevealed('cat', {'c', 'a', 't', 'z', 'q'}), true);
+    test('every word is lowercase a-z only', () {
+      // The keyboard offers 26 letters; anything else could never be
+      // completed, so the round would be unwinnable.
+      for (final category in kHangmanCategories) {
+        for (final word in category.words) {
+          expect(
+            RegExp(r'^[a-z]+$').hasMatch(word),
+            isTrue,
+            reason: '${category.name}: "$word" is not plain lowercase a-z',
+          );
+        }
+      }
+    });
+
+    test('every word is a playable length', () {
+      for (final category in kHangmanCategories) {
+        for (final word in category.words) {
+          expect(word.length, greaterThanOrEqualTo(4),
+              reason: '${category.name}: "$word" is too short');
+          expect(word.length, lessThanOrEqualTo(10),
+              reason: '${category.name}: "$word" is too long');
+        }
+      }
+    });
+
+    test('no word is repeated within a category', () {
+      for (final category in kHangmanCategories) {
+        expect(
+          category.words.toSet(),
+          hasLength(category.words.length),
+          reason: '${category.name} has a duplicate',
+        );
+      }
     });
   });
 
-  group('Hangman – countWrong', () {
-    test('no wrong guesses', () {
-      expect(countWrong('hello', {'h', 'e', 'l', 'o'}), 0);
+  group('dealing', () {
+    test('starts with a word and a category', () {
+      final game = HangmanGame(random: Random(1));
+
+      expect(game.word, isNotEmpty);
+      expect(game.category, isNotEmpty);
     });
 
-    test('counts wrong guesses correctly', () {
-      expect(countWrong('hello', {'h', 'z', 'x'}), 2);
+    test('the category matches the word', () {
+      // The hint has to be true, or it misleads instead of helping.
+      for (var seed = 0; seed < 30; seed++) {
+        final game = HangmanGame(random: Random(seed));
+        final category = kHangmanCategories.firstWhere(
+          (c) => c.name == game.category,
+        );
+
+        expect(category.words, contains(game.word), reason: 'seed $seed');
+      }
     });
 
-    test('all wrong', () {
-      expect(countWrong('abc', {'x', 'y', 'z'}), 3);
+    test('starts with nothing guessed and all lives', () {
+      final game = HangmanGame(random: Random(1));
+
+      expect(game.guessedLetters, isEmpty);
+      expect(game.wrongCount, 0);
+      expect(game.livesLeft, kMaxWrong);
+      expect(game.isOver, isFalse);
+      expect(game.hasWon, isFalse);
+    });
+
+    test('the whole word starts hidden', () {
+      final game = HangmanGame.withWord('camel');
+
+      expect(game.display, [null, null, null, null, null]);
+    });
+
+    test('is deterministic for a given seed', () {
+      expect(
+        HangmanGame(random: Random(12)).word,
+        HangmanGame(random: Random(12)).word,
+      );
+    });
+
+    test('different seeds give different words', () {
+      final words = <String>{};
+      for (var seed = 0; seed < 20; seed++) {
+        words.add(HangmanGame(random: Random(seed)).word);
+      }
+
+      expect(words.length, greaterThan(10));
+    });
+
+    test('guessed letters cannot be modified through the getter', () {
+      final game = HangmanGame.withWord('camel');
+
+      expect(() => game.guessedLetters.add('z'), throwsUnsupportedError);
     });
   });
 
-  group('Hangman – isGameOver', () {
-    test('not over when wrong < max', () {
-      expect(isGameOver(5, 6), false);
+  group('guessing', () {
+    test('a letter in the word is a hit', () {
+      final game = HangmanGame.withWord('camel');
+
+      expect(game.guess('c'), GuessResult.hit);
+      expect(game.wrongCount, 0);
+      expect(game.livesLeft, kMaxWrong);
     });
 
-    test('over when wrong == max', () {
-      expect(isGameOver(6, 6), true);
+    test('a letter not in the word is a miss', () {
+      final game = HangmanGame.withWord('camel');
+
+      expect(game.guess('z'), GuessResult.miss);
+      expect(game.wrongCount, 1);
+      expect(game.livesLeft, kMaxWrong - 1);
     });
 
-    test('over when wrong > max', () {
-      expect(isGameOver(7, 6), true);
+    test('a hit reveals every copy of that letter', () {
+      // Repeated letters must all show, not just the first.
+      final game = HangmanGame.withWord('banana');
+      game.guess('a');
+
+      expect(game.display, [null, 'a', null, 'a', null, 'a']);
+    });
+
+    test('guessing the same letter twice is ignored', () {
+      final game = HangmanGame.withWord('camel');
+      game.guess('z');
+
+      expect(game.guess('z'), GuessResult.ignored);
+      expect(game.wrongCount, 1, reason: 'it must not cost a second life');
+    });
+
+    test('re-guessing a hit is also ignored', () {
+      final game = HangmanGame.withWord('camel');
+      game.guess('c');
+
+      expect(game.guess('c'), GuessResult.ignored);
+    });
+
+    test('guesses are case insensitive', () {
+      final game = HangmanGame.withWord('camel');
+
+      expect(game.guess('C'), GuessResult.hit);
+      expect(game.wasGuessed('c'), isTrue);
+    });
+
+    test('non-letters are refused without costing a life', () {
+      final game = HangmanGame.withWord('camel');
+
+      expect(game.guess('1'), GuessResult.ignored);
+      expect(game.guess('!'), GuessResult.ignored);
+      expect(game.guess(''), GuessResult.ignored);
+      expect(game.guess('ab'), GuessResult.ignored);
+      expect(game.wrongCount, 0);
+    });
+
+    test('wrong letters are listed in order', () {
+      final game = HangmanGame.withWord('camel');
+      game.guess('z');
+      game.guess('b');
+      game.guess('q');
+
+      expect(game.wrongLetters, ['b', 'q', 'z']);
+    });
+
+    test('correct letters are not listed as wrong', () {
+      final game = HangmanGame.withWord('camel');
+      game.guess('c');
+      game.guess('z');
+
+      expect(game.wrongLetters, ['z']);
     });
   });
 
-  group('Hangman – maskedWord', () {
-    test('no guesses shows all blanks', () {
-      expect(maskedWord('hello', {}), '_____');
+  group('winning', () {
+    test('revealing every letter wins', () {
+      final game = HangmanGame.withWord('cat');
+
+      game.guess('c');
+      game.guess('a');
+
+      expect(game.guess('t'), GuessResult.won);
+      expect(game.hasWon, isTrue);
+      expect(game.isOver, isTrue);
     });
 
-    test('partial guesses', () {
-      expect(maskedWord('hello', {'h', 'e'}), 'he___');
+    test('a word with repeats needs each distinct letter only once', () {
+      final game = HangmanGame.withWord('banana');
+
+      game.guess('b');
+      game.guess('a');
+
+      expect(game.guess('n'), GuessResult.won);
     });
 
-    test('all guessed shows word', () {
-      expect(maskedWord('hello', {'h', 'e', 'l', 'o'}), 'hello');
+    test('winning shows the whole word', () {
+      final game = HangmanGame.withWord('cat');
+      _solve(game);
+
+      expect(game.display, ['c', 'a', 't']);
+    });
+
+    test('winning with lives already spent still counts', () {
+      final game = HangmanGame.withWord('cat');
+      game.guess('z');
+      game.guess('q');
+
+      _solve(game);
+
+      expect(game.hasWon, isTrue);
+    });
+
+    test('guesses are refused once won', () {
+      final game = HangmanGame.withWord('cat');
+      _solve(game);
+
+      expect(game.guess('z'), GuessResult.ignored);
+      expect(game.wrongCount, 0);
+    });
+  });
+
+  group('losing', () {
+    test('six wrong guesses lose the round', () {
+      final game = HangmanGame.withWord('cat');
+
+      for (final letter in ['b', 'd', 'e', 'f', 'g']) {
+        expect(game.guess(letter), GuessResult.miss);
+      }
+
+      expect(game.guess('h'), GuessResult.lost);
+      expect(game.isOver, isTrue);
+      expect(game.hasWon, isFalse);
+      expect(game.livesLeft, 0);
+    });
+
+    test('losing reveals the answer', () {
+      // Otherwise the player is left wondering what it was.
+      final game = HangmanGame.withWord('cat');
+      _lose(game);
+
+      expect(game.display, ['c', 'a', 't']);
+    });
+
+    test('guesses are refused once lost', () {
+      final game = HangmanGame.withWord('cat');
+      _lose(game);
+
+      expect(game.guess('c'), GuessResult.ignored);
+    });
+  });
+
+  group('streak', () {
+    test('starts at zero', () {
+      expect(HangmanGame(random: Random(1)).streak, 0);
+    });
+
+    test('a win increments it', () {
+      final game = HangmanGame.withWord('cat');
+      _solve(game);
+
+      expect(game.streak, 1);
+    });
+
+    test('consecutive wins build it', () {
+      final game = HangmanGame(random: Random(3));
+
+      for (var i = 0; i < 4; i++) {
+        _solve(game);
+        game.newRound();
+      }
+
+      expect(game.streak, 4);
+    });
+
+    test('a loss resets it', () {
+      final game = HangmanGame(random: Random(3));
+      _solve(game);
+      expect(game.streak, 1);
+
+      game.newRound();
+      _lose(game);
+
+      expect(game.streak, 0);
+    });
+
+    test('newRound keeps the streak', () {
+      // The streak is the whole point of playing on, so a new word must
+      // not clear it.
+      final game = HangmanGame(random: Random(3));
+      _solve(game);
+
+      game.newRound();
+
+      expect(game.streak, 1);
+    });
+
+    test('newGame clears the streak', () {
+      final game = HangmanGame(random: Random(3));
+      _solve(game);
+
+      game.newGame();
+
+      expect(game.streak, 0);
+    });
+  });
+
+  group('new rounds', () {
+    test('newRound clears the board', () {
+      final game = HangmanGame(random: Random(3));
+      game.guess('z');
+      game.guess('q');
+
+      game.newRound();
+
+      expect(game.guessedLetters, isEmpty);
+      expect(game.wrongCount, 0);
+      expect(game.isOver, isFalse);
+      expect(game.hasWon, isFalse);
+    });
+
+    test('newRound deals a fresh word', () {
+      final game = HangmanGame(random: Random(3));
+      final words = <String>{game.word};
+
+      for (var i = 0; i < 10; i++) {
+        game.newRound();
+        words.add(game.word);
+      }
+
+      expect(words.length, greaterThan(4));
+    });
+
+    test('a round can be played after losing', () {
+      final game = HangmanGame(random: Random(3));
+      _lose(game);
+
+      game.newRound();
+
+      expect(game.isOver, isFalse);
+      expect(game.guess(game.word[0]), isNot(GuessResult.ignored));
+    });
+  });
+
+  group('playability', () {
+    test('every dealt word can be won', () {
+      // Guessing only the letters in the word must always win, whatever
+      // the deal.
+      for (var seed = 0; seed < 50; seed++) {
+        final game = HangmanGame(random: Random(seed));
+        _solve(game);
+
+        expect(game.hasWon, isTrue, reason: 'seed $seed was unwinnable');
+      }
+    });
+
+    test('every dealt word can be lost', () {
+      for (var seed = 0; seed < 50; seed++) {
+        final game = HangmanGame(random: Random(seed));
+        _lose(game);
+
+        expect(game.isOver, isTrue, reason: 'seed $seed could not be lost');
+        expect(game.hasWon, isFalse);
+      }
+    });
+
+    test('the display always matches the word length', () {
+      for (var seed = 0; seed < 30; seed++) {
+        final game = HangmanGame(random: Random(seed));
+
+        expect(game.display, hasLength(game.word.length),
+            reason: 'seed $seed');
+      }
     });
   });
 }

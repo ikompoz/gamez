@@ -1,281 +1,410 @@
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Hangman — guess the hidden word before the drawing is finished.
+///
+/// Presentation only; the rules live in [HangmanGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded word choice, injected by tests so a round is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Guess the hidden word one letter at a time.',
+  rules: [
+    'Tap a letter to guess it.',
+    'Correct letters are revealed wherever they appear.',
+    'Each wrong letter draws another part of the figure.',
+    'Six wrong guesses and the round is lost.',
+  ],
+  tips: [
+    'Start with vowels — every word has at least one.',
+    'The category is a real hint; use it to narrow the field.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const List<String> _wordList = [
-    'flutter', 'widget', 'scaffold', 'android', 'kotlin',
-    'python', 'javascript', 'database', 'network', 'algorithm',
-    'variable', 'function', 'library', 'package', 'framework',
-    'compiler', 'runtime', 'interface', 'abstract', 'iterator',
-    'keyboard', 'monitor', 'browser', 'program', 'software',
-    'hardware', 'computer', 'internet', 'protocol', 'security',
-  ];
+  static const _bestScoreKey = 'game_19_bestscore';
 
-  final _rng = Random();
-
-  late String _word;
-  final Set<String> _guessed = {};
-  int _wrongCount = 0;
-  int _winStreak = 0;
+  late HangmanGame _game;
   int _bestStreak = 0;
-  bool _gameOver = false;
-  bool _won = false;
 
   @override
   void initState() {
     super.initState();
+    _game = HangmanGame(random: widget.random);
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestStreak = prefs.getInt('game_19_bestscore') ?? 0);
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_19_bestscore', _bestStreak);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    setState(() {
-      _word = _wordList[_rng.nextInt(_wordList.length)];
-      _guessed.clear();
-      _wrongCount = 0;
-      _gameOver = false;
-      _won = false;
-    });
-  }
+  /// Starts a fresh word, keeping the streak alive.
+  void _nextRound() => setState(_game.newRound);
+
+  /// Starts over, clearing the streak.
+  void _newGame() => setState(_game.newGame);
 
   void _guess(String letter) {
-    if (_gameOver || _guessed.contains(letter)) return;
-    setState(() {
-      _guessed.add(letter);
-      if (!_word.contains(letter)) {
-        _wrongCount++;
-        if (_wrongCount >= 6) {
-          _gameOver = true;
-          _won = false;
-          _winStreak = 0;
+    final result = _game.guess(letter);
+    if (result == GuessResult.ignored) return;
+
+    switch (result) {
+      case GuessResult.hit:
+        HapticFeedback.selectionClick();
+      case GuessResult.miss:
+        HapticFeedback.lightImpact();
+      case GuessResult.won:
+        HapticFeedback.mediumImpact();
+        if (_game.streak > _bestStreak) {
+          _bestStreak = _game.streak;
+          _saveBest(_bestStreak);
         }
-      } else {
-        final revealed = _word.split('').every((c) => _guessed.contains(c));
-        if (revealed) {
-          _gameOver = true;
-          _won = true;
-          _winStreak++;
-          if (_winStreak > _bestStreak) {
-            _bestStreak = _winStreak;
-            _saveBest();
-          }
-        }
-      }
-    });
+      case GuessResult.lost:
+        HapticFeedback.heavyImpact();
+      case GuessResult.ignored:
+        break;
+    }
+
+    setState(() {});
   }
 
-  List<String> get _wrongLetters =>
-      _guessed.where((l) => !_word.contains(l)).toList()..sort();
+  bool get _isNewRecord => _game.hasWon && _game.streak == _bestStreak;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Hangman'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Best: $_bestStreak', style: const TextStyle(color: Colors.white)),
-            ),
+    final theme = Theme.of(context);
+
+    return GameScaffold(
+      title: 'Hangman',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.guessedLetters.isNotEmpty && !_game.isOver,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Streak',
+            value: _game.streak,
+            highlighted: true,
           ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _newGame),
+          ScorePill(
+            label: 'Lives',
+            value: '${_game.livesLeft}/$kMaxWrong',
+          ),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Text('Streak: $_winStreak', style: const TextStyle(color: Colors.white70, fontSize: 14)),
-                Text('Wrong: $_wrongCount / 6', style: const TextStyle(color: Colors.white70, fontSize: 14)),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 200,
-            child: CustomPaint(
-              size: const Size(200, 200),
-              painter: _HangmanPainter(_wrongCount),
-            ),
-          ),
-          const SizedBox(height: 16),
-          _buildWordDisplay(),
-          const SizedBox(height: 8),
-          if (_wrongLetters.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Wrong: ${_wrongLetters.join(', ')}',
-                style: const TextStyle(color: Colors.red, fontSize: 13),
-              ),
-            ),
-          const SizedBox(height: 12),
-          if (_gameOver)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  Text(
-                    _won ? '🎉 Correct! Streak: $_winStreak' : '💀 The word was: $_word',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: _won ? Colors.green : Colors.red,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ElevatedButton(onPressed: _newGame, child: const Text('Next Word')),
-                ],
-              ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome: _game.hasWon ? GameOutcome.won : GameOutcome.lost,
+              message: _game.hasWon
+                  ? 'You got "${_game.word}"'
+                  : 'The word was "${_game.word}"',
+              isNewRecord: _isNewRecord,
+              // Winning continues the streak; losing has already cleared it,
+              // so either way the next word is the right next step.
+              onPlayAgain: _nextRound,
+              playAgainLabel: 'Next Word',
             )
-          else
-            Expanded(child: _buildKeyboard()),
+          : null,
+      body: Column(
+        children: [
+          Expanded(
+            child: GameBoard(
+              innerPadding: const EdgeInsets.all(Insets.sm),
+              child: _Gallows(wrongCount: _game.wrongCount),
+            ),
+          ),
+          const SizedBox(height: Insets.sm),
+          Text(
+            _game.category.toUpperCase(),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: Insets.xs),
+          _WordDisplay(
+            letters: _game.display,
+            isLost: _game.isOver && !_game.hasWon,
+          ),
         ],
       ),
-        ),
-    );
-  }
-
-  Widget _buildWordDisplay() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Wrap(
-        spacing: 8,
-        children: _word.split('').map((c) {
-          final revealed = _guessed.contains(c);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                revealed ? c.toUpperCase() : ' ',
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-              Container(height: 2, width: 18, color: Colors.white54),
-            ],
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildKeyboard() {
-    const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: rows.map((row) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: row.split('').map((letter) {
-              final isGuessed = _guessed.contains(letter);
-              final isWrong = isGuessed && !_word.contains(letter);
-              final isCorrect = isGuessed && _word.contains(letter);
-              return Padding(
-                padding: const EdgeInsets.all(2),
-                child: GestureDetector(
-                  onTap: isGuessed ? null : () => _guess(letter),
-                  child: Container(
-                    width: 30,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isWrong
-                          ? Colors.red.shade900
-                          : isCorrect
-                              ? Colors.green.shade800
-                              : const Color(0xFF37474F),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Center(
-                      child: Text(
-                        letter.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: isGuessed ? Colors.white38 : Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          );
-        }).toList(),
+      footer: _Keyboard(
+        game: _game,
+        onGuess: _game.isOver ? null : _guess,
       ),
     );
   }
 }
 
-class _HangmanPainter extends CustomPainter {
+/// The word, one slot per letter.
+class _WordDisplay extends StatelessWidget {
+  final List<String?> letters;
+  final bool isLost;
+
+  const _WordDisplay({required this.letters, required this.isLost});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Semantics(
+      label: 'Word: ${letters.map((l) => l ?? 'blank').join(' ')}',
+      excludeSemantics: true,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: Insets.xs,
+        runSpacing: Insets.xs,
+        children: [
+          for (final letter in letters)
+            SizedBox(
+              width: 26,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    letter?.toUpperCase() ?? ' ',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      // A word revealed by losing is shown in the loss
+                      // colour, so it is never mistaken for a win.
+                      color: isLost
+                          ? GameColors.danger
+                          : theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  Container(
+                    height: 2,
+                    color: theme.colorScheme.onSurfaceVariant
+                        .withValues(alpha: 0.5),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The A–Z keyboard.
+class _Keyboard extends StatelessWidget {
+  final HangmanGame game;
+  final ValueChanged<String>? onGuess;
+
+  const _Keyboard({required this.game, required this.onGuess});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Insets.xs,
+      runSpacing: Insets.xs,
+      children: [
+        for (final letter in kAlphabet.split(''))
+          _Key(
+            letter: letter,
+            state: !game.wasGuessed(letter)
+                ? _KeyState.untried
+                : game.word.contains(letter)
+                    ? _KeyState.hit
+                    : _KeyState.miss,
+            onTap: onGuess == null || game.wasGuessed(letter)
+                ? null
+                : () => onGuess!(letter),
+            theme: theme,
+          ),
+      ],
+    );
+  }
+}
+
+enum _KeyState { untried, hit, miss }
+
+/// A single letter key.
+class _Key extends StatelessWidget {
+  final String letter;
+  final _KeyState state;
+  final VoidCallback? onTap;
+  final ThemeData theme;
+
+  const _Key({
+    required this.letter,
+    required this.state,
+    required this.onTap,
+    required this.theme,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = theme.colorScheme;
+
+    // Tried letters are colour-coded so the player can see at a glance what
+    // is left, rather than re-reading the word each turn.
+    final (background, foreground) = switch (state) {
+      _KeyState.untried => (
+          scheme.surfaceContainerHighest,
+          scheme.onSurface,
+        ),
+      _KeyState.hit => (
+          GameColors.success.withValues(alpha: 0.85),
+          Colors.white,
+        ),
+      _KeyState.miss => (
+          scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+          scheme.onSurfaceVariant.withValues(alpha: 0.5),
+        ),
+    };
+
+    return Semantics(
+      label: '$letter, ${switch (state) {
+        _KeyState.untried => 'not tried',
+        _KeyState.hit => 'correct',
+        _KeyState.miss => 'wrong',
+      }}',
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 32,
+        height: 40,
+        child: Material(
+          color: background,
+          borderRadius: BorderRadius.circular(Corners.sm),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(Corners.sm),
+            child: Center(
+              child: Text(
+                letter.toUpperCase(),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The gallows, drawn a piece at a time as guesses go wrong.
+class _Gallows extends StatelessWidget {
   final int wrongCount;
-  _HangmanPainter(this.wrongCount);
+
+  const _Gallows({required this.wrongCount});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      label: '$wrongCount of $kMaxWrong wrong guesses',
+      excludeSemantics: true,
+      child: CustomPaint(
+        painter: _GallowsPainter(
+          wrongCount: wrongCount,
+          structureColor: scheme.onSurfaceVariant,
+          figureColor: wrongCount >= kMaxWrong
+              ? GameColors.danger
+              : scheme.onSurface,
+        ),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _GallowsPainter extends CustomPainter {
+  final int wrongCount;
+  final Color structureColor;
+  final Color figureColor;
+
+  const _GallowsPainter({
+    required this.wrongCount,
+    required this.structureColor,
+    required this.figureColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white70
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
+    // Drawn in a square box so the proportions hold on any screen.
+    final side = size.shortestSide;
+    final originX = (size.width - side) / 2;
+    final originY = (size.height - side) / 2;
 
-    final cx = size.width / 2;
+    Offset at(double x, double y) =>
+        Offset(originX + x * side, originY + y * side);
 
-    // Gallows
-    canvas.drawLine(Offset(20, size.height - 10), Offset(size.width - 20, size.height - 10), paint);
-    canvas.drawLine(Offset(50, size.height - 10), const Offset(50, 10), paint);
-    canvas.drawLine(const Offset(50, 10), Offset(cx, 10), paint);
-    canvas.drawLine(Offset(cx, 10), Offset(cx, 40), paint);
+    final structure = Paint()
+      ..color = structureColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = side * 0.022
+      ..strokeCap = StrokeCap.round;
+
+    final figure = Paint()
+      ..color = figureColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = side * 0.026
+      ..strokeCap = StrokeCap.round;
+
+    // The gallows is always present; only the figure is progressive.
+    canvas.drawLine(at(0.12, 0.94), at(0.62, 0.94), structure);
+    canvas.drawLine(at(0.30, 0.94), at(0.30, 0.08), structure);
+    canvas.drawLine(at(0.30, 0.08), at(0.66, 0.08), structure);
+    canvas.drawLine(at(0.66, 0.08), at(0.66, 0.20), structure);
 
     if (wrongCount >= 1) {
-      // Head
-      canvas.drawCircle(Offset(cx, 55), 15, paint);
+      canvas.drawCircle(at(0.66, 0.29), side * 0.09, figure);
     }
     if (wrongCount >= 2) {
-      // Body
-      canvas.drawLine(Offset(cx, 70), Offset(cx, 120), paint);
+      canvas.drawLine(at(0.66, 0.38), at(0.66, 0.64), figure);
     }
     if (wrongCount >= 3) {
-      // Left arm
-      canvas.drawLine(Offset(cx, 80), Offset(cx - 25, 105), paint);
+      canvas.drawLine(at(0.66, 0.44), at(0.54, 0.56), figure);
     }
     if (wrongCount >= 4) {
-      // Right arm
-      canvas.drawLine(Offset(cx, 80), Offset(cx + 25, 105), paint);
+      canvas.drawLine(at(0.66, 0.44), at(0.78, 0.56), figure);
     }
     if (wrongCount >= 5) {
-      // Left leg
-      canvas.drawLine(Offset(cx, 120), Offset(cx - 25, 150), paint);
+      canvas.drawLine(at(0.66, 0.64), at(0.55, 0.80), figure);
     }
     if (wrongCount >= 6) {
-      // Right leg
-      canvas.drawLine(Offset(cx, 120), Offset(cx + 25, 150), paint);
+      canvas.drawLine(at(0.66, 0.64), at(0.77, 0.80), figure);
     }
   }
 
   @override
-  bool shouldRepaint(_HangmanPainter old) => old.wrongCount != wrongCount;
+  bool shouldRepaint(_GallowsPainter oldDelegate) =>
+      oldDelegate.wrongCount != wrongCount ||
+      oldDelegate.figureColor != figureColor ||
+      oldDelegate.structureColor != structureColor;
 }
