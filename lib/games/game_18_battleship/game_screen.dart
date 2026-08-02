@@ -1,309 +1,377 @@
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Battleship — hunt the computer's fleet before it sinks yours.
+///
+/// Presentation only; the rules live in [BattleshipGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded fleet placement, injected by tests so a game is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-enum _CellState { empty, ship, hit, miss }
-
-enum _GamePhase { playing, won, lost }
-
-class _Ship {
-  final int length;
-  final List<_Pos> cells;
-  _Ship({required this.length, required this.cells});
-  bool get sunk => cells.every((p) => p.hit);
-}
-
-class _Pos {
-  final int r, c;
-  bool hit;
-  _Pos(this.r, this.c) : hit = false;
-  @override
-  bool operator ==(Object other) => other is _Pos && other.r == r && other.c == c;
-  @override
-  int get hashCode => r * 10 + c;
-}
+const _rules = GameRules(
+  objective: 'Sink all five enemy ships before the computer sinks yours.',
+  rules: [
+    'Tap a square on the enemy grid to fire.',
+    'A red square is a hit, a pale dot is a miss.',
+    'Ships are 5, 4, 3, 3 and 2 squares long.',
+    'The computer fires back after every shot you take.',
+  ],
+  tips: [
+    'Sweep in a diagonal lattice — no ship can hide from it.',
+    'Once you hit, work along the row and column to find the rest.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const int _size = 10;
-  static const List<int> _shipLengths = [5, 4, 3, 3, 2];
+  static const _bestScoreKey = 'game_18_bestscore';
 
-  final _rng = Random();
-
-  late List<List<_CellState>> _playerGrid;
-  late List<List<_CellState>> _enemyGrid;
-  late List<_Ship> _playerShips;
-  late List<_Ship> _enemyShips;
-
-  final List<_Pos> _aiHitQueue = [];
-  final List<_Pos> _aiShotHistory = [];
-
+  late BattleshipGame _game;
   int _wins = 0;
-  _GamePhase _phase = _GamePhase.playing;
+
+  /// The most recent event, shown so the player knows what just happened.
+  String _lastEvent = 'Take your first shot.';
 
   @override
   void initState() {
     super.initState();
+    _game = BattleshipGame(random: widget.random);
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt('game_18_bestscore') ?? 0);
+    if (!mounted) return;
+    setState(() => _wins = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_18_bestscore', _wins);
-  }
-
-  List<List<_CellState>> _emptyGrid() =>
-      List.generate(_size, (_) => List.filled(_size, _CellState.empty));
-
-  List<_Ship> _placeShips(List<List<_CellState>> grid) {
-    final ships = <_Ship>[];
-    for (final len in _shipLengths) {
-      while (true) {
-        final horiz = _rng.nextBool();
-        final r = _rng.nextInt(horiz ? _size : _size - len + 1);
-        final c = _rng.nextInt(horiz ? _size - len + 1 : _size);
-        final cells = <_Pos>[];
-        bool ok = true;
-        for (int i = 0; i < len; i++) {
-          final nr = horiz ? r : r + i;
-          final nc = horiz ? c + i : c;
-          if (grid[nr][nc] == _CellState.ship) {
-            ok = false;
-            break;
-          }
-          cells.add(_Pos(nr, nc));
-        }
-        if (!ok) continue;
-        for (final p in cells) { grid[p.r][p.c] = _CellState.ship; }
-        ships.add(_Ship(length: len, cells: cells));
-        break;
-      }
-    }
-    return ships;
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _playerGrid = _emptyGrid();
-    _enemyGrid = _emptyGrid();
-    _playerShips = _placeShips(_playerGrid);
-    _enemyShips = _placeShips(_enemyGrid);
-    _aiHitQueue.clear();
-    _aiShotHistory.clear();
-    setState(() => _phase = _GamePhase.playing);
-  }
-
-  void _fireAt(int r, int c) {
-    if (_phase != _GamePhase.playing) return;
-    if (_enemyGrid[r][c] == _CellState.hit || _enemyGrid[r][c] == _CellState.miss) return;
-
     setState(() {
-      final isHit = _enemyGrid[r][c] == _CellState.ship;
-      _enemyGrid[r][c] = isHit ? _CellState.hit : _CellState.miss;
-      if (isHit) {
-        for (final ship in _enemyShips) {
-          for (final cell in ship.cells) {
-            if (cell.r == r && cell.c == c) cell.hit = true;
-          }
-        }
-      }
-      if (_enemyShips.every((s) => s.sunk)) {
-        _phase = _GamePhase.won;
-        _wins++;
-        _saveBest();
-        return;
-      }
+      _game.newGame();
+      _lastEvent = 'Take your first shot.';
     });
-
-    if (_phase == _GamePhase.playing) _aiTurn();
   }
 
-  void _aiTurn() {
-    _Pos target;
-    if (_aiHitQueue.isNotEmpty) {
-      target = _aiHitQueue.removeAt(0);
-      while (_aiShotHistory.contains(target) && _aiHitQueue.isNotEmpty) {
-        target = _aiHitQueue.removeAt(0);
-      }
-      if (_aiShotHistory.contains(target)) {
-        target = _randomAiShot();
-      }
-    } else {
-      target = _randomAiShot();
+  void _fireAt(Cell cell) {
+    final playerShipsBefore = _game.playerShipsRemaining;
+
+    final result = _game.fireAtEnemy(cell);
+    if (result == ShotResult.invalid) return;
+
+    switch (result) {
+      case ShotResult.hit:
+        HapticFeedback.mediumImpact();
+      case ShotResult.sunk:
+        HapticFeedback.heavyImpact();
+      case ShotResult.miss:
+        HapticFeedback.selectionClick();
+      case ShotResult.invalid:
+        break;
     }
 
-    _aiShotHistory.add(target);
-    final r = target.r;
-    final c = target.c;
-
     setState(() {
-      final isHit = _playerGrid[r][c] == _CellState.ship;
-      _playerGrid[r][c] = isHit ? _CellState.hit : _CellState.miss;
-      if (isHit) {
-        for (final ship in _playerShips) {
-          for (final cell in ship.cells) {
-            if (cell.r == r && cell.c == c) cell.hit = true;
-          }
-        }
-        for (final d in [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-          final nr = r + d[0];
-          final nc = c + d[1];
-          if (nr >= 0 && nr < _size && nc >= 0 && nc < _size) {
-            final p = _Pos(nr, nc);
-            if (!_aiShotHistory.contains(p) && !_aiHitQueue.contains(p)) {
-              _aiHitQueue.add(p);
-            }
-          }
-        }
-      }
-      if (_playerShips.every((s) => s.sunk)) {
-        _phase = _GamePhase.lost;
-      }
+      _lastEvent = _describeTurn(result, playerShipsBefore: playerShipsBefore);
     });
+
+    if (_game.phase == BattleshipPhase.won) {
+      _wins++;
+      _saveBest(_wins);
+    }
   }
 
-  _Pos _randomAiShot() {
-    _Pos p;
-    do {
-      p = _Pos(_rng.nextInt(_size), _rng.nextInt(_size));
-    } while (_aiShotHistory.contains(p));
-    return p;
+  /// Narrates the player's shot and the computer's reply.
+  String _describeTurn(
+    ShotResult result, {
+    required int playerShipsBefore,
+  }) {
+    final yours = switch (result) {
+      ShotResult.sunk => 'You sank an enemy ship!',
+      ShotResult.hit => 'Direct hit!',
+      ShotResult.miss => 'You missed.',
+      ShotResult.invalid => '',
+    };
+
+    if (_game.phase == BattleshipPhase.won) return yours;
+
+    // The AI's reply is inferred from what changed on your board, which
+    // avoids threading its result back through the game object.
+    if (_game.playerShipsRemaining < playerShipsBefore) {
+      return '$yours They sank one of yours.';
+    }
+    return yours;
   }
 
-  int get _enemyShipsRemaining => _enemyShips.where((s) => !s.sunk).length;
-  int get _playerShipsRemaining => _playerShips.where((s) => !s.sunk).length;
+  bool get _isNewRecord =>
+      _game.phase == BattleshipPhase.won && _wins > 0;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Battleship'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Wins: $_wins', style: const TextStyle(color: Colors.white)),
-            ),
+    final theme = Theme.of(context);
+
+    return GameScaffold(
+      title: 'Battleship',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.shotsFired > 0 && !_game.isOver,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Shots',
+            value: _game.shotsFired,
+            highlighted: true,
           ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _newGame),
+          ScorePill(
+            label: 'Enemy',
+            value: '${_game.enemyShipsRemaining}/${kFleet.length}',
+          ),
+          ScorePill(
+            label: 'Yours',
+            value: '${_game.playerShipsRemaining}/${kFleet.length}',
+          ),
+          ScorePill(
+            label: 'Wins',
+            value: '$_wins',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: _phase != _GamePhase.playing
-          ? _buildResultOverlay()
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  _buildLabel('Enemy Fleet', 'Ships remaining: $_enemyShipsRemaining', Colors.red.shade300),
-                  const SizedBox(height: 6),
-                  _buildGrid(_enemyGrid, isEnemy: true),
-                  const SizedBox(height: 16),
-                  _buildLabel('Your Fleet', 'Ships remaining: $_playerShipsRemaining', Colors.blue.shade300),
-                  const SizedBox(height: 6),
-                  _buildGrid(_playerGrid, isEnemy: false),
-                ],
-              ),
+      banner: switch (_game.phase) {
+        BattleshipPhase.won => WinBanner(
+            outcome: GameOutcome.won,
+            message: 'Enemy fleet destroyed in ${_game.shotsFired} shots',
+            isNewRecord: _isNewRecord,
+            onPlayAgain: _newGame,
+            playAgainLabel: 'New Battle',
+          ),
+        BattleshipPhase.lost => WinBanner(
+            outcome: GameOutcome.lost,
+            message: 'Your fleet was sunk',
+            onPlayAgain: _newGame,
+            playAgainLabel: 'New Battle',
+          ),
+        BattleshipPhase.playing => null,
+      },
+      // Two 10x10 grids will not fit a phone side by side, so they stack and
+      // the pair scrolls rather than being squeezed until they are untappable.
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            _BoardSection(
+              title: 'Enemy waters',
+              subtitle: 'Tap to fire',
+              board: _game.enemyBoard,
+              revealShips: _game.isOver,
+              onTap: _game.isOver ? null : _fireAt,
             ),
+            const SizedBox(height: Insets.md),
+            _BoardSection(
+              title: 'Your fleet',
+              subtitle: 'Incoming fire',
+              board: _game.playerBoard,
+              revealShips: true,
+              onTap: null,
+            ),
+          ],
+        ),
+      ),
+      footer: Text(
+        _lastEvent,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall,
       ),
     );
   }
+}
 
-  Widget _buildResultOverlay() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _phase == _GamePhase.won ? '🎉 You Win!' : '💀 You Lose!',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: _phase == _GamePhase.won ? Colors.green : Colors.red,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text('Total Wins: $_wins', style: const TextStyle(fontSize: 18, color: Colors.white70)),
-          const SizedBox(height: 24),
-          ElevatedButton(onPressed: _newGame, child: const Text('Play Again')),
-        ],
-      ),
-    );
-  }
+/// A titled grid.
+class _BoardSection extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Board board;
+  final bool revealShips;
+  final ValueChanged<Cell>? onTap;
 
-  Widget _buildLabel(String title, String sub, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  const _BoardSection({
+    required this.title,
+    required this.subtitle,
+    required this.board,
+    required this.revealShips,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
-        Text(sub, style: const TextStyle(fontSize: 13, color: Colors.white54)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Insets.xs),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title, style: theme.textTheme.titleSmall),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        AspectRatio(
+          aspectRatio: 1,
+          child: GameBoard(
+            innerPadding: const EdgeInsets.all(Insets.xs),
+            child: _Grid(
+              board: board,
+              revealShips: revealShips,
+              onTap: onTap,
+            ),
+          ),
+        ),
       ],
     );
   }
+}
 
-  Widget _buildGrid(List<List<_CellState>> grid, {required bool isEnemy}) {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: _size,
-          mainAxisSpacing: 2,
-          crossAxisSpacing: 2,
-        ),
-        itemCount: _size * _size,
-        itemBuilder: (context, i) {
-          final r = i ~/ _size;
-          final c = i % _size;
-          final cell = grid[r][c];
-          return GestureDetector(
-            onTap: isEnemy ? () => _fireAt(r, c) : null,
-            child: Container(
-              decoration: BoxDecoration(
-                color: _cellColor(cell, isEnemy),
-                borderRadius: BorderRadius.circular(2),
-              ),
-              child: Center(child: _cellWidget(cell)),
+/// One 10×10 grid.
+class _Grid extends StatelessWidget {
+  final Board board;
+  final bool revealShips;
+  final ValueChanged<Cell>? onTap;
+
+  const _Grid({
+    required this.board,
+    required this.revealShips,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var row = 0; row < board.size; row++)
+          Expanded(
+            child: Row(
+              children: [
+                for (var col = 0; col < board.size; col++)
+                  Expanded(
+                    child: _GridCell(
+                      cell: (row, col),
+                      board: board,
+                      revealShips: revealShips,
+                      onTap: onTap,
+                    ),
+                  ),
+              ],
             ),
-          );
-        },
+          ),
+      ],
+    );
+  }
+}
+
+/// A single square.
+class _GridCell extends StatelessWidget {
+  final Cell cell;
+  final Board board;
+  final bool revealShips;
+  final ValueChanged<Cell>? onTap;
+
+  const _GridCell({
+    required this.cell,
+    required this.board,
+    required this.revealShips,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final isHit = board.isHitAt(cell);
+    final isMiss = board.isMissAt(cell);
+    final ship = board.shipAt(cell);
+    final showShip = revealShips && ship != null && !isHit;
+
+    // A sunk ship reads darker than a wounded one, so the player can see at
+    // a glance which hits still have a ship attached.
+    final color = isHit
+        ? (ship != null && ship.isSunk
+            ? GameColors.danger.withValues(alpha: 0.95)
+            : GameColors.danger.withValues(alpha: 0.65))
+        : isMiss
+            ? surface.cell.withValues(alpha: 0.35)
+            : showShip
+                ? surface.gridLine.withValues(alpha: 0.9)
+                : surface.cell;
+
+    return Semantics(
+      label: _describe(isHit: isHit, isMiss: isMiss, ship: ship),
+      button: onTap != null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap == null ? null : () => onTap!(cell),
+        child: Padding(
+          padding: const EdgeInsets.all(0.5),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: isMiss
+                ? Center(
+                    child: FractionallySizedBox(
+                      widthFactor: 0.24,
+                      heightFactor: 0.24,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: surface.gridLine,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+        ),
       ),
     );
   }
 
-  Color _cellColor(_CellState cell, bool isEnemy) {
-    switch (cell) {
-      case _CellState.hit:
-        return Colors.red.shade800;
-      case _CellState.miss:
-        return Colors.blueGrey.shade700;
-      case _CellState.ship:
-        return isEnemy ? const Color(0xFF1A2744) : Colors.blueGrey.shade600;
-      case _CellState.empty:
-        return const Color(0xFF1A2744);
-    }
-  }
+  String _describe({
+    required bool isHit,
+    required bool isMiss,
+    required Ship? ship,
+  }) {
+    final (row, col) = cell;
+    final position = 'Row ${row + 1}, column ${col + 1}';
 
-  Widget? _cellWidget(_CellState cell) {
-    switch (cell) {
-      case _CellState.hit:
-        return const Text('✕', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold));
-      case _CellState.miss:
-        return const Text('·', style: TextStyle(color: Colors.white54, fontSize: 14));
-      default:
-        return null;
+    if (isHit) {
+      final sunk = ship != null && ship.isSunk;
+      return '$position, hit${sunk ? ', ${ship.name} sunk' : ''}';
     }
+    if (isMiss) return '$position, miss';
+    if (revealShips && ship != null) return '$position, ${ship.name}';
+    return '$position, unknown';
   }
 }
