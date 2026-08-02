@@ -1,8 +1,14 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// 2048 — swipe to merge equal tiles.
+///
+/// This widget is presentation only: all rules live in [Game2048] so they can
+/// be tested directly.
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
 
@@ -10,301 +16,290 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Merge tiles to create a tile worth 2048.',
+  rules: [
+    'Swipe (or use the arrow keys) to slide every tile in one direction.',
+    'Two tiles with the same number merge into one worth double.',
+    'A new 2 or 4 appears after every move that changes the board.',
+    'The game ends when the board is full and no merges remain.',
+  ],
+  tips: [
+    'Keep your largest tile in a corner and build a row toward it.',
+    'Avoid swiping in the direction that would move your biggest tile away.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const int _size = 4;
-  late List<List<int>> _board;
-  int _score = 0;
+  static const _bestScoreKey = 'game_01_bestscore';
+
+  late Game2048 _game;
+  final FocusNode _focusNode = FocusNode();
+
   int _best = 0;
-  bool _won = false;
-  bool _over = false;
-  final _random = Random();
+
+  /// Cells that merged on the last move, used to pop them once.
+  Set<Cell> _justMerged = {};
 
   @override
   void initState() {
     super.initState();
+    _game = Game2048();
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _best = prefs.getInt('game_01_bestscore') ?? 0);
+    // The widget can be disposed before this resolves.
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_01_bestscore', _best);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _board = List.generate(_size, (_) => List.filled(_size, 0));
-    _score = 0;
-    _won = false;
-    _over = false;
-    _addTile();
-    _addTile();
+    setState(() {
+      _game.reset();
+      _justMerged = {};
+    });
   }
 
-  void _addTile() {
-    final empty = <(int, int)>[];
-    for (var r = 0; r < _size; r++) {
-      for (var c = 0; c < _size; c++) {
-        if (_board[r][c] == 0) empty.add((r, c));
-      }
+  void _move(Move move) {
+    if (_game.isGameOver) return;
+
+    final result = _game.applyMove(move);
+    if (!result.moved) return;
+
+    if (result.merged.isNotEmpty) {
+      HapticFeedback.selectionClick();
     }
-    if (empty.isEmpty) return;
-    final (r, c) = empty[_random.nextInt(empty.length)];
-    _board[r][c] = _random.nextInt(10) < 9 ? 2 : 4;
+    if (_game.score > _best) {
+      _best = _game.score;
+      _saveBest(_best);
+    }
+
+    setState(() => _justMerged = result.merged.toSet());
   }
 
-  List<int> _mergeLine(List<int> line) {
-    final nonZero = line.where((v) => v != 0).toList();
-    final merged = <int>[];
-    var i = 0;
-    while (i < nonZero.length) {
-      if (i + 1 < nonZero.length && nonZero[i] == nonZero[i + 1]) {
-        final val = nonZero[i] * 2;
-        merged.add(val);
-        _score += val;
-        if (val == 2048) _won = true;
-        i += 2;
-      } else {
-        merged.add(nonZero[i]);
-        i++;
-      }
-    }
-    while (merged.length < _size) {
-      merged.add(0);
-    }
-    return merged;
-  }
-
-  bool _move(int dr, int dc) {
-    final prev = _board.map((r) => List<int>.from(r)).toList();
-    if (dr == 0) {
-      for (var r = 0; r < _size; r++) {
-        var line = List.generate(_size, (c) => _board[r][c]);
-        if (dc == 1) line = line.reversed.toList();
-        line = _mergeLine(line);
-        if (dc == 1) line = line.reversed.toList();
-        for (var c = 0; c < _size; c++) { _board[r][c] = line[c]; }
-      }
-    } else {
-      for (var c = 0; c < _size; c++) {
-        var line = List.generate(_size, (r) => _board[r][c]);
-        if (dr == 1) line = line.reversed.toList();
-        line = _mergeLine(line);
-        if (dr == 1) line = line.reversed.toList();
-        for (var r = 0; r < _size; r++) { _board[r][c] = line[r]; }
-      }
-    }
-    final changed = !_boardsEqual(prev, _board);
-    if (changed) {
-      _addTile();
-      if (_score > _best) { _best = _score; _saveBest(); }
-      _over = !_hasMovesLeft();
-    }
-    return changed;
-  }
-
-  bool _boardsEqual(List<List<int>> a, List<List<int>> b) {
-    for (var r = 0; r < _size; r++) {
-      for (var c = 0; c < _size; c++) {
-        if (a[r][c] != b[r][c]) return false;
-      }
-    }
-    return true;
-  }
-
-  bool _hasMovesLeft() {
-    for (var r = 0; r < _size; r++) {
-      for (var c = 0; c < _size; c++) {
-        if (_board[r][c] == 0) return true;
-        if (c + 1 < _size && _board[r][c] == _board[r][c + 1]) return true;
-        if (r + 1 < _size && _board[r][c] == _board[r + 1][c]) return true;
-      }
-    }
-    return false;
-  }
-
-  void _handleSwipe(DragEndDetails d) {
-    final dx = d.velocity.pixelsPerSecond.dx;
-    final dy = d.velocity.pixelsPerSecond.dy;
-    if (dx.abs() > dy.abs()) {
-      setState(() => _move(0, dx > 0 ? 1 : -1));
-    } else {
-      setState(() => _move(dy > 0 ? 1 : -1, 0));
-    }
-  }
-
-  void _handleKey(KeyEvent e) {
-    if (e is! KeyDownEvent) return;
-    int dr = 0, dc = 0;
-    if (e.logicalKey == LogicalKeyboardKey.arrowUp) dr = -1;
-    if (e.logicalKey == LogicalKeyboardKey.arrowDown) dr = 1;
-    if (e.logicalKey == LogicalKeyboardKey.arrowLeft) dc = -1;
-    if (e.logicalKey == LogicalKeyboardKey.arrowRight) dc = 1;
-    if (dr != 0 || dc != 0) setState(() => _move(dr, dc));
-  }
-
-  Color _tileColor(int value) {
-    const colors = {
-      0: Color(0xFF3C3A32),
-      2: Color(0xFFEEE4DA),
-      4: Color(0xFFEDE0C8),
-      8: Color(0xFFF2B179),
-      16: Color(0xFFF59563),
-      32: Color(0xFFF67C5F),
-      64: Color(0xFFF65E3B),
-      128: Color(0xFFEDCF72),
-      256: Color(0xFFEDCC61),
-      512: Color(0xFFEDC850),
-      1024: Color(0xFFEDC53F),
-      2048: Color(0xFFEDC22E),
+  void _handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
+    final move = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => Move.up,
+      LogicalKeyboardKey.arrowDown => Move.down,
+      LogicalKeyboardKey.arrowLeft => Move.left,
+      LogicalKeyboardKey.arrowRight => Move.right,
+      _ => null,
     };
-    return colors[value] ?? const Color(0xFF3C3A32);
+    if (move != null) _move(move);
   }
 
-  Color _textColor(int value) =>
-      value <= 4 ? const Color(0xFF776E65) : const Color(0xFFF9F6F2);
+  void _handleSwipe(DragEndDetails details) {
+    final velocity = details.velocity.pixelsPerSecond;
+    if (velocity.distance < 100) return;
+
+    if (velocity.dx.abs() > velocity.dy.abs()) {
+      _move(velocity.dx > 0 ? Move.right : Move.left);
+    } else {
+      _move(velocity.dy > 0 ? Move.down : Move.up);
+    }
+  }
+
+  Widget? _buildBanner() {
+    if (_game.shouldAnnounceWin) {
+      return WinBanner(
+        outcome: GameOutcome.won,
+        message: 'You reached ${_game.winningTile}!',
+        isNewRecord: _game.score >= _best && _game.score > 0,
+        detail: 'Keep going for a higher score.',
+        playAgainLabel: 'Keep Playing',
+        onPlayAgain: () => setState(_game.acknowledgeWin),
+      );
+    }
+    if (_game.isGameOver) {
+      return WinBanner(
+        outcome: GameOutcome.lost,
+        message: 'No moves left',
+        isNewRecord: _game.score >= _best && _game.score > 0,
+        detail: 'Final score: ${_game.score}',
+        onPlayAgain: _newGame,
+      );
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     return KeyboardListener(
-      focusNode: FocusNode()..requestFocus(),
+      focusNode: _focusNode,
+      autofocus: true,
       onKeyEvent: _handleKey,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('2048'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(_newGame),
+      child: GameScaffold(
+        title: '2048',
+        rules: _rules,
+        onRestart: _newGame,
+        confirmRestart: _game.score > 0 && !_game.isGameOver,
+        statusBar: ScoreBar(
+          pills: [
+            ScorePill.number(
+              label: 'Score',
+              value: _game.score,
+              highlighted: true,
+            ),
+            ScorePill.number(
+              label: 'Best',
+              value: _best,
+              icon: Icons.emoji_events,
             ),
           ],
         ),
-        body: SafeArea(
-          bottom: true,
-          top: false,
-          child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _ScoreBox(label: 'SCORE', value: _score),
-                  _ScoreBox(label: 'BEST', value: _best),
-                ],
-              ),
+        banner: _buildBanner(),
+        body: GestureDetector(
+          onHorizontalDragEnd: _handleSwipe,
+          onVerticalDragEnd: _handleSwipe,
+          child: GameBoard(
+            child: _TileGrid(
+              grid: _game.grid,
+              size: _game.size,
+              justMerged: _justMerged,
             ),
-            Expanded(
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: GestureDetector(
-                    onHorizontalDragEnd: _handleSwipe,
-                    onVerticalDragEnd: _handleSwipe,
+          ),
+        ),
+        footer: Text(
+          'Swipe to move the tiles.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    );
+  }
+}
+
+/// The 4×4 grid of tiles.
+class _TileGrid extends StatelessWidget {
+  final List<List<int>> grid;
+  final int size;
+  final Set<Cell> justMerged;
+
+  const _TileGrid({
+    required this.grid,
+    required this.size,
+    required this.justMerged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: size,
+        crossAxisSpacing: Insets.sm,
+        mainAxisSpacing: Insets.sm,
+      ),
+      itemCount: size * size,
+      itemBuilder: (context, index) {
+        final row = index ~/ size;
+        final col = index % size;
+        return _Tile(
+          value: grid[row][col],
+          merged: justMerged.contains((row: row, col: col)),
+        );
+      },
+    );
+  }
+}
+
+/// A single tile. Empty tiles render as a recessed slot.
+class _Tile extends StatelessWidget {
+  final int value;
+  final bool merged;
+
+  const _Tile({required this.value, required this.merged});
+
+  /// The canonical 2048 ramp: warm neutrals climbing to saturated gold.
+  static const _tileColors = <int, Color>{
+    2: Color(0xFFEEE4DA),
+    4: Color(0xFFEDE0C8),
+    8: Color(0xFFF2B179),
+    16: Color(0xFFF59563),
+    32: Color(0xFFF67C5F),
+    64: Color(0xFFF65E3B),
+    128: Color(0xFFEDCF72),
+    256: Color(0xFFEDCC61),
+    512: Color(0xFFEDC850),
+    1024: Color(0xFFEDC53F),
+    2048: Color(0xFFEDC22E),
+  };
+
+  Color get _background {
+    if (value == 0) return Colors.transparent;
+    // Beyond 2048 the ramp tops out; keep the highest colour.
+    return _tileColors[value] ?? const Color(0xFF3C3A32);
+  }
+
+  Color get _foreground =>
+      value <= 4 ? const Color(0xFF776E65) : const Color(0xFFF9F6F2);
+
+  /// Longer numbers need to step down so they never overflow the tile.
+  double get _fontSize => switch (value) {
+        < 100 => 32,
+        < 1000 => 28,
+        < 10000 => 24,
+        _ => 20,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final isEmpty = value == 0;
+
+    return TweenAnimationBuilder<double>(
+      // A merged tile pops from 0.8 to 1.0; everything else sits at 1.0.
+      key: ValueKey(merged ? 'merged-$value' : 'tile-$value'),
+      tween: Tween(begin: merged ? 0.8 : 1.0, end: 1.0),
+      duration: Motion.quick,
+      curve: Motion.emphasized,
+      builder: (context, scale, child) => Transform.scale(
+        scale: scale,
+        child: child,
+      ),
+      child: AnimatedContainer(
+        duration: Motion.instant,
+        curve: Motion.standard,
+        decoration: BoxDecoration(
+          color: isEmpty
+              ? surface.cell.withValues(alpha: 0.35)
+              : _background,
+          borderRadius: Corners.smAll,
+        ),
+        child: isEmpty
+            ? null
+            : Center(
+                child: Semantics(
+                  label: '$value',
+                  excludeSemantics: true,
+                  child: FittedBox(
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFBBADA0),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.all(8),
-                        child: GridView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: _size,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                          ),
-                          itemCount: _size * _size,
-                          itemBuilder: (_, i) {
-                            final val = _board[i ~/ _size][i % _size];
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 80),
-                              decoration: BoxDecoration(
-                                color: _tileColor(val),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Center(
-                                child: val == 0
-                                    ? null
-                                    : FittedBox(
-                                        child: Text(
-                                          '$val',
-                                          style: TextStyle(
-                                            color: _textColor(val),
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 28,
-                                          ),
-                                        ),
-                                      ),
-                              ),
-                            );
-                          },
+                      padding: const EdgeInsets.all(Insets.xs),
+                      child: Text(
+                        '$value',
+                        style: AppTypography.numeric(
+                          size: _fontSize,
+                          color: _foreground,
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (_won || _over)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      _won ? 'You reached 2048!' : 'Game Over',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => setState(_newGame),
-                      child: const Text('New Game'),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-          ),
-      ),
-    );
-  }
-}
-
-class _ScoreBox extends StatelessWidget {
-  final String label;
-  final int value;
-
-  const _ScoreBox({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFBBADA0),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        children: [
-          Text(label,
-              style: const TextStyle(
-                  color: Color(0xFFEEE4DA),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold)),
-          Text('$value',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold)),
-        ],
       ),
     );
   }

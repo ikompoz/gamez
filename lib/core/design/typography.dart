@@ -10,7 +10,21 @@ import 'package:flutter/material.dart';
 ///   game that updates a score on every tap.
 abstract final class AppTypography {
   /// Monospace family used for any value that updates in place.
-  static const String numericFamily = 'RobotoMono';
+  ///
+  /// No monospace font is bundled with the app, so this names the platform's
+  /// built-in family and lists the common alternatives as fallbacks. Declaring
+  /// a family that does not exist (the app previously asked for 'RobotoMono'
+  /// with no font file present) silently falls back to the proportional system
+  /// font, which defeats the tabular figures below.
+  static const String numericFamily = 'monospace';
+
+  /// Platform-specific monospace faces, tried in order.
+  static const List<String> numericFallback = [
+    'Menlo', // macOS / iOS
+    'Roboto Mono', // Android
+    'Courier New', // Windows / web
+    'monospace',
+  ];
 
   static TextTheme textTheme(ColorScheme scheme) {
     return TextTheme(
@@ -81,6 +95,7 @@ abstract final class AppTypography {
   }) {
     return TextStyle(
       fontFamily: numericFamily,
+      fontFamilyFallback: numericFallback,
       fontSize: size,
       fontWeight: weight,
       color: color,

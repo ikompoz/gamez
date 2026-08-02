@@ -52,7 +52,11 @@ class GameBoard extends StatelessWidget {
       );
     }
 
-    return Center(
+    // Align toward the top rather than dead-centre: with a tall Expanded and
+    // no banner, true centring leaves a large dead gap under the score bar and
+    // pushes the board away from the thumb.
+    return Align(
+      alignment: const Alignment(0, -0.35),
       child: Padding(
         padding: margin,
         child: AspectRatio(aspectRatio: aspectRatio, child: board),
