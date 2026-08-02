@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (20/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (22/100 games migrated)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **20/100 migrated** | Games 01–20 done. See §8. |
+| 2 — Logic extraction | **22/100 migrated** | Games 01–22 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -273,6 +273,8 @@ Per-game results so far:
 | 18 — Battleship | 10 (copy) → 36 (real) | 17 | **AI shot selection was a `do/while` retry that never terminates once the board fills** — a long game could hang the app; ship placement had the same shape; no sunk-vs-hit feedback |
 | 19 — Hangman | 9 (copy) → 41 (real) | 20 | Losing never revealed the answer; keyboard gave no correct/wrong feedback; 30 words of pure programming jargon → 402 everyday words in 7 categories |
 | 20 — Word Search | 10 (copy) → 39 (real) | 17 | **Word placement could fail silently, leaving an unfindable word on the list**; 10×10 vs the documented 12×12; 8 words vs 10; only 2 of 8 directions used; 20 Flutter API terms → 172 everyday words |
+| 21 — Mini Crossword | 12 (copy) → 43 (real) | 20 | **The shipped puzzle was unsolvable**: row 4 read `EBERB`, four of five down answers were nonsense (`INLBE`, `GLOEL`, `EEORA`, `RTMBY`), and no down clues existed at all; keyboard overflowed 42px at 320px width; no check or reveal |
+| 22 — 8 Puzzle | 9 (copy) → 22 (real) | 15 | No BFS-optimal count despite the spec asking for one; shuffle of 200 random slides could land on/near solved; win dialog covered the board |
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
