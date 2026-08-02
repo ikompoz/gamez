@@ -1,253 +1,296 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Flood Fill — claim the whole board from the top-left corner.
+///
+/// Presentation only; the rules live in [FloodFillGame].
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  static const int _size = 12;
-  static const int _numColors = 6;
-  static const int _maxMoves = 25;
-  static const List<Color> _colors = [
-    Color(0xFFE53935),
-    Color(0xFF1E88E5),
-    Color(0xFF43A047),
-    Color(0xFFFDD835),
-    Color(0xFFFB8C00),
-    Color(0xFF8E24AA),
-  ];
+const _rules = GameRules(
+  objective: 'Flood the entire board with a single colour before you run '
+      'out of moves.',
+  rules: [
+    'Your region starts at the top-left corner.',
+    'Pick a colour to repaint your whole region.',
+    'Any touching cells of that colour join your region.',
+    'Cells only connect up, down, left and right — never diagonally.',
+  ],
+  tips: [
+    'Each swatch shows how many cells it would win you.',
+    'The biggest immediate gain is not always the best long-term move.',
+  ],
+);
 
-  late List<List<int>> _grid;
-  late Set<int> _owned;
-  int _moves = 0;
-  bool _won = false;
-  bool _lost = false;
-  int _bestScore = 0;
-  final _rng = Random();
+class _GameScreenState extends State<GameScreen> {
+  static const _bestScoreKey = 'game_12_bestscore';
+
+  late FloodFillGame _game;
+  int _best = 0;
 
   @override
   void initState() {
     super.initState();
+    _game = FloodFillGame();
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestScore = prefs.getInt('game_12_bestscore') ?? 0);
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int score) async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_12_bestscore', score);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _grid = List.generate(_size, (_) => List.generate(_size, (_) => _rng.nextInt(_numColors)));
-    _owned = {0};
-    _moves = 0;
-    _won = false;
-    _lost = false;
-    _expandOwned(_grid[0][0]);
-  }
-
-  int _idx(int r, int c) => r * _size + c;
-
-  void _expandOwned(int color) {
-    final queue = List<int>.from(_owned);
-    while (queue.isNotEmpty) {
-      final idx = queue.removeLast();
-      final r = idx ~/ _size;
-      final c = idx % _size;
-      for (final delta in [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-        final nr = r + delta[0];
-        final nc = c + delta[1];
-        if (nr < 0 || nr >= _size || nc < 0 || nc >= _size) continue;
-        final nIdx = _idx(nr, nc);
-        if (!_owned.contains(nIdx) && _grid[nr][nc] == color) {
-          _owned.add(nIdx);
-          queue.add(nIdx);
-        }
-      }
-    }
-  }
-
-  void _flood(int colorIdx) {
-    if (_won || _lost) return;
-    final currentColor = _grid[0][0];
-    if (colorIdx == currentColor) return;
-
+  void _newGame([FloodLevel? level]) {
     setState(() {
-      _moves++;
-      for (final idx in _owned) {
-        final r = idx ~/ _size;
-        final c = idx % _size;
-        _grid[r][c] = colorIdx;
-      }
-      _expandOwned(colorIdx);
-
-      if (_owned.length == _size * _size) {
-        _won = true;
-        if (_bestScore == 0 || _moves < _bestScore) {
-          _bestScore = _moves;
-          _saveBest(_moves);
-        }
-      } else if (_moves >= _maxMoves) {
-        _lost = true;
+      if (level == null || level == _game.level) {
+        // Reuse the instance so a plain restart does not discard the level.
+        _game.newGame();
+      } else {
+        _game = FloodFillGame(level: level);
       }
     });
-
-    if (_won || _lost) {
-      Future.delayed(const Duration(milliseconds: 300), _showEndDialog);
-    }
   }
 
-  void _showEndDialog() {
-    if (!mounted) return;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: Text(_won ? 'You win!' : 'Out of moves!'),
-        content: Text(
-          _won
-              ? 'Flooded in $_moves moves!${_moves == _bestScore ? "\nNew Best!" : _bestScore > 0 ? "\nBest: $_bestScore" : ""}'
-              : 'You used all $_maxMoves moves.\nTry again!',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(_newGame);
-            },
-            child: const Text('Play Again'),
-          ),
-        ],
-      ),
-    );
+  void _play(int color) {
+    if (_game.play(color) == null) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (!_game.isWon) {
+        if (_game.isLost) HapticFeedback.heavyImpact();
+        return;
+      }
+
+      HapticFeedback.mediumImpact();
+      // Score rewards finishing with moves to spare.
+      final score = _game.movesLeft * 10;
+      if (score > _best) {
+        _best = score;
+        _saveBest(_best);
+      }
+    });
+  }
+
+  void _hint() {
+    final suggestion = _game.hint();
+    if (suggestion == null) return;
+    _play(suggestion);
   }
 
   @override
   Widget build(BuildContext context) {
-    final movesLeft = _maxMoves - _moves;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Flood Fill'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(
-              child: Text(
-                'Moves: $_moves / $_maxMoves${_bestScore > 0 ? "  Best: $_bestScore" : ""}',
-                style: const TextStyle(color: Colors.white),
+    return GameScaffold(
+      title: 'Flood Fill',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isOver,
+      actions: [
+        PopupMenuButton<FloodLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          initialValue: _game.level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in FloodLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.size}×${level.size}'),
               ),
-            ),
-          ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              _won ? 'Flooded! 🎉' : _lost ? 'Out of moves!' : '$movesLeft moves left',
-              style: TextStyle(
-                fontSize: 16,
-                color: _won ? Colors.greenAccent : _lost ? Colors.redAccent : Colors.white70,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: CustomPaint(
-                    painter: _GridPainter(
-                      grid: _grid,
-                      owned: _owned,
-                      colors: _colors,
-                      size: _size,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(_numColors, (i) => GestureDetector(
-                onTap: () => _flood(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 100),
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: _colors[i],
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _grid[0][0] == i ? Colors.white : Colors.white30,
-                      width: _grid[0][0] == i ? 3 : 1,
-                    ),
-                    boxShadow: [BoxShadow(color: _colors[i].withAlpha(80), blurRadius: 6)],
-                  ),
-                ),
-              )),
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
+          ],
         ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Play the best move',
+          onPressed: _game.isOver ? null : _hint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Moves',
+            value: '${_game.moves}/${_game.maxMoves}',
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Claimed',
+            value: '${(_game.progress * 100).round()}%',
+          ),
+          ScorePill.number(
+            label: 'Best',
+            value: _best,
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome: _game.isWon ? GameOutcome.won : GameOutcome.lost,
+              message: _game.isWon
+                  ? 'Flooded in ${_game.moves} moves'
+                  : 'Out of moves',
+              detail: _game.isWon
+                  ? '${_game.movesLeft} to spare.'
+                  : '${(_game.progress * 100).round()}% claimed.',
+              isNewRecord: _game.isWon && _game.movesLeft * 10 >= _best,
+              onPlayAgain: _newGame,
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.xs),
+        child: _Grid(game: _game),
+      ),
+      footer: _ColorBar(
+        game: _game,
+        onPick: _play,
+      ),
     );
   }
 }
 
-class _GridPainter extends CustomPainter {
-  final List<List<int>> grid;
-  final Set<int> owned;
-  final List<Color> colors;
-  final int size;
+/// The coloured grid.
+class _Grid extends StatelessWidget {
+  final FloodFillGame game;
 
-  _GridPainter({required this.grid, required this.owned, required this.colors, required this.size});
+  const _Grid({required this.game});
 
   @override
-  void paint(Canvas canvas, Size canvasSize) {
-    final cellW = canvasSize.width / size;
-    final cellH = canvasSize.height / size;
-    final paint = Paint();
-
-    for (int r = 0; r < size; r++) {
-      for (int c = 0; c < size; c++) {
-        final idx = r * size + c;
-        final baseColor = colors[grid[r][c]];
-        paint.color = owned.contains(idx) ? baseColor : baseColor.withAlpha(200);
-        final rect = Rect.fromLTWH(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
-        final rRect = RRect.fromRectAndRadius(rect, const Radius.circular(2));
-        canvas.drawRRect(rRect, paint);
-        if (owned.contains(idx)) {
-          paint.color = Colors.white.withAlpha(40);
-          paint.style = PaintingStyle.stroke;
-          paint.strokeWidth = 1;
-          canvas.drawRRect(rRect, paint);
-          paint.style = PaintingStyle.fill;
-        }
-      }
-    }
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var r = 0; r < game.size; r++)
+          Expanded(
+            child: Row(
+              children: [
+                for (var c = 0; c < game.size; c++)
+                  Expanded(
+                    child: _Cell(
+                      color: GameColors.paletteAt(game.grid[r][c]),
+                      owned: game.isOwned(r, c),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
+}
+
+/// A single cell. Owned cells are marked so the region's shape is readable
+/// even when neighbouring cells share its colour.
+class _Cell extends StatelessWidget {
+  final Color color;
+  final bool owned;
+
+  const _Cell({required this.color, required this.owned});
 
   @override
-  bool shouldRepaint(_GridPainter old) => true;
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: Motion.quick,
+      curve: Motion.standard,
+      margin: const EdgeInsets.all(0.5),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: owned
+          ? Center(
+              child: FractionallySizedBox(
+                widthFactor: 0.3,
+                heightFactor: 0.3,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+/// The colour swatches, each showing what it would gain.
+class _ColorBar extends StatelessWidget {
+  final FloodFillGame game;
+  final ValueChanged<int> onPick;
+
+  const _ColorBar({required this.game, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        for (var color = 0; color < game.colorCount; color++)
+          Builder(
+            builder: (context) {
+              final isCurrent = color == game.currentColor;
+              final gain = game.isOver ? 0 : game.gainFor(color);
+              final enabled = !game.isOver && !isCurrent;
+
+              return Padding(
+                padding: const EdgeInsets.all(Insets.xs),
+                child: Semantics(
+                  label: isCurrent
+                      ? 'Current colour'
+                      : 'Gains $gain cell${gain == 1 ? '' : 's'}',
+                  button: enabled,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: enabled ? () => onPick(color) : null,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedContainer(
+                          duration: Motion.instant,
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: GameColors.paletteAt(color)
+                                .withValues(alpha: enabled ? 1 : 0.35),
+                            borderRadius: Corners.mdAll,
+                            // The current colour is ringed rather than hidden,
+                            // so the palette never shifts position.
+                            border: isCurrent
+                                ? Border.all(
+                                    color: theme.colorScheme.onSurface,
+                                    width: 3,
+                                  )
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isCurrent ? '—' : '+$gain',
+                          style: theme.textTheme.labelSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
 }
