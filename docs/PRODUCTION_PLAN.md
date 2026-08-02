@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (12/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (20/100 games migrated)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **12/100 migrated** | Games 01–12 done. See §8. |
+| 2 — Logic extraction | **20/100 migrated** | Games 01–20 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -265,17 +265,42 @@ Per-game results so far:
 
 | 11 — Mastermind | 9 (copy) → 44 (real) | 13 | No difficulty or hint; `Feedback` collided with Flutter's own class |
 | 12 — Flood Fill | 10 (copy) → 30 (real) | 12 | Shipped 12×12 against the documented 14×14; could deal a board already a quarter claimed; restart silently dropped the chosen difficulty |
+| 13 — Flow Free | 12 (copy) → 32 (real) | 12 | Four hardcoded layouts replaced with a generator; no drag-to-draw, which is how the game is actually played |
+| 14 — Sokoban | 11 (copy) → 38 (real) | 13 | **Two hand-authored levels were unsolvable** (caught by a BFS solvability test); `isSolved` was vacuously true on a goal-less board, freezing all input; 4 levels vs the 10+ the spec requires; no undo |
+| 15 — Pipes | 18 (copy) → 35 (real) | 12 | `LateInitializationError` on construction; solving via hints never saved the best score; generator laid one path and filled the rest with decorative tiles connected to nothing |
+| 16 — Simon Says | 13 (copy) → 28 (real) | 16 | A pending "next round" timer could resurrect a lost game; playback had no cancellation token, so restarting mid-sequence lit pads on the new game; game over was a dialog covering the board |
+| 17 — Memory Match | 9 (copy) → 32 (real) | 19 | No timer at all despite the spec asking for one; one fixed 4×4 board vs "4×4 or 4×5"; a late mismatch timer could flip cards back after a restart had dealt a new board |
+| 18 — Battleship | 10 (copy) → 36 (real) | 17 | **AI shot selection was a `do/while` retry that never terminates once the board fills** — a long game could hang the app; ship placement had the same shape; no sunk-vs-hit feedback |
+| 19 — Hangman | 9 (copy) → 41 (real) | 20 | Losing never revealed the answer; keyboard gave no correct/wrong feedback; 30 words of pure programming jargon → 402 everyday words in 7 categories |
+| 20 — Word Search | 10 (copy) → 39 (real) | 17 | **Word placement could fail silently, leaving an unfindable word on the list**; 10×10 vs the documented 12×12; 8 words vs 10; only 2 of 8 directions used; 20 Flutter API terms → 172 everyday words |
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
 
-Every one of the ten games had at least one real, pre-existing defect. Four
+**Batch 11–20 totals:** 111 copy-tests → 355 real tests, plus 151 widget
+tests. Suite 1851 → 2220 passing, analyzer still 0 issues.
+
+Every one of the twenty games had at least one real, pre-existing defect. Four
 were invisible to any test and were found only by rendering the screen and
 looking at it (games 02, 03, 05, 06), which is why the render step stays in
 the per-game loop.
 
-Both games' defects were real and pre-existing. Two were invisible to tests and
-only surfaced by rendering the screen — worth repeating for the remaining games.
+**Three defects in batch 11–20 would have shipped as user-visible failures:**
+Sokoban's two unsolvable levels (an impossible board with no way for the player
+to know), Battleship's non-terminating AI loop (an app hang), and Word Search's
+silently-unplaced words (an unfindable word that reads as the player's failure).
+None were reachable by inspection — each needed a test that actually ran the
+algorithm to completion.
+
+**On test quality.** Roughly as many defects were found in my own new tests as
+in the old code. The recurring shapes: fixtures that were already solved so
+moves were refused; non-square fixtures that put half a grid out of bounds;
+tests that "passed" only when a random draw went a particular way (Simon Says
+flaked 2 runs in 5 until `GameScreen` took an injectable `Random`); and timer
+assertions that could not fail because a bare `pump()` never rebuilds and
+`Stopwatch` reads the wall clock rather than the fake async zone. Each was
+verified by probing the mechanism directly rather than adjusting the assertion
+until it went green.
 
 **Rendering check.** Screens are inspected by capturing them through
 `matchesGoldenFile` at 390×844 and viewing the PNG. Note that golden captures
@@ -318,3 +343,11 @@ being deleted anyway.
 **Not** adopted: deferring *all* testing to the end of a batch. That would
 save a further ~8s per game while allowing ten games of work to pile up on
 top of an undetected break, which is a bad trade at that price.
+
+**Runtime note (after batch 11–20).** The per-game gate still runs in ~15s,
+but the full suite now takes **~3 minutes** — real widget tests are far
+slower than the copy-tests they replace (they build and pump a widget tree
+rather than calling a function), and each migrated game adds 12–20 of them.
+`tool/check_batch.sh` therefore needs an explicit timeout well above the
+2-minute default. Expect this to keep growing as the remaining 80 games
+migrate; if it becomes painful, shard by directory rather than skipping.
