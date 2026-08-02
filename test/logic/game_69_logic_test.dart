@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Re-implemented logic from game_69_tangram/game_screen.dart
 
-const int _tangramGrid = 8;
 
 // Piece shapes as in the game.
 const List<List<List<int>>> pieceShapes = [

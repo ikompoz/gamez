@@ -1,0 +1,233 @@
+# Gamez — Production Readiness Plan
+
+Status: **Phase 1 in progress**
+Last updated: 2026-08-02
+
+This document is the working plan for taking Gamez from "100 games that run" to
+"100 games shipped." It is meant to be edited as phases complete — each phase has
+an explicit exit criterion, and no phase starts before the previous one is green.
+
+---
+
+## 1. Baseline (measured 2026-08-02)
+
+Facts established by inspecting the repo at `b0b6a1c`, not estimates:
+
+| Signal | Value | Command |
+|---|---|---|
+| Games implemented | 100 | `ls lib/games` |
+| Tests passing | 1441 (100 smoke + 1340 logic + 1 widget) | `flutter test` |
+| Analyzer issues | 26 — **all in `test/`, none in `lib/`** | `flutter analyze` |
+| Logic tests importing real app code | **0 of 100** | `grep -l "package:gamez" test/logic/*.dart` |
+| Games with no `Random` (identical every launch) | **39 of 100** | see §2.2 |
+| Hardcoded hex color literals in game files | 243 | `grep -o "Color(0x[0-9A-Fa-f]*)" lib/games/*/game_screen.dart` |
+| `Colors.*` references in game files | 423 | `grep -o "Colors\.[a-z]*" lib/games/*/game_screen.dart` |
+| Games using `AnimationController` | **0** | `grep -l AnimationController lib/games/*/game_screen.dart` |
+| Games using `HapticFeedback` | **0** | `grep -l HapticFeedback lib/games/*/game_screen.dart` |
+| Games with any animation at all | 14 | `grep -l "AnimatedContainer\|Tween"` |
+| Games with a how-to-play dialog | 20 | `grep -l "showDialog\|AlertDialog"` |
+| Games with undo | 3 | `grep -il undo` |
+| Games with difficulty selection | 2 | `grep -il difficulty` |
+| Theme size | 18 lines | `lib/core/app_theme.dart` |
+
+The app is functionally complete. Everything below is about correctness
+confidence, replay value, and perceived quality.
+
+---
+
+## 2. The five problems
+
+### 2.1 The test suite does not test the app — CRITICAL
+
+All 100 files in `test/logic/` re-implement the game logic inside the test file.
+`test/logic/game_01_logic_test.dart:2` states it outright:
+
+> "Logic is re-implemented here since it lives inside a private State class."
+
+So 1340 of the 1441 passing tests exercise a **copy** of the logic. The copy and
+the shipped code can diverge arbitrarily without a single test failing. Real
+coverage of game logic is approximately **0%**, and a green suite currently
+provides no regression safety for any refactor.
+
+Root cause is architectural, not sloppiness: every game keeps its logic in a
+private `_GameScreenState`, which is unreachable from a test by construction.
+Fixing the architecture is what makes real tests possible, so §3.2 must precede
+any large-scale refactor.
+
+### 2.2 39 of 100 games are identical on every launch
+
+These games contain no `Random` and ship a single hardcoded puzzle. Example —
+`lib/games/game_24_hitori/game_screen.dart:16-27` defines one 4×4 grid with the
+answer as a `const Set` directly beneath it. Once solved, the game is finished
+forever.
+
+Affected: 05, 07, 13, 14, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 36, 38,
+39, 46, 49, 51, 70, 74, 75, 76, 77, 78, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 100.
+
+(Some of these are legitimately static — Tic-Tac-Toe and Reversi are opponent
+games, not puzzles. The list is triaged in Phase 4, not applied blindly.)
+
+### 2.3 There is no design system
+
+`app_theme.dart` is 18 lines: a seed color and a card radius. Everything else is
+decided locally by each game, producing 243 hex literals and 423 `Colors.*` uses.
+2048 uses `Color(0xFFBBADA0)` for its score box; Lights Out uses
+`Colors.green.shade200` for its win banner. Each game reinvents the score
+display, the win banner, and the palette. This visual incoherence is the
+strongest "generated" tell in the product.
+
+### 2.4 No game feel
+
+Zero games use `AnimationController`, haptics, or sound. Tiles teleport between
+grid cells instead of sliding. This is the largest gap between "works" and "feels
+professional," and it is mostly fixable in a shared layer rather than per game.
+
+### 2.5 Inconsistent affordances
+
+Only 20/100 explain their rules, 3/100 offer undo, 2/100 offer difficulty. A user
+opening an unfamiliar puzzle (Mochikoro, Shakashaka) has no way to learn it
+in-app.
+
+---
+
+## 3. Phases
+
+Each phase ends with `flutter analyze` clean and `flutter test` green. Work
+happens on a branch; batches are verified incrementally, never only at the end.
+
+### Phase 1 — Design foundation
+**Goal:** one source of visual truth, so games stop inventing their own.
+
+- `lib/core/design/tokens.dart` — semantic color roles, spacing scale,
+  radii, elevation, durations/curves.
+- `lib/core/design/typography.dart` — type ramp.
+- `lib/core/design/widgets/` — the shared kit:
+  - `GameScaffold` — app bar, help affordance, restart, consistent padding/safe area
+  - `ScorePill` — the "Score / Best" pair every game needs
+  - `WinBanner` — success + new-record state
+  - `HowToPlaySheet` — rules, driven by registry metadata
+  - `GameBoard` — square board with correct sizing/insets
+- Rewrite `app_theme.dart` on top of the tokens. Light + dark.
+- Widget tests for each kit component.
+
+**Exit:** kit exists and is tested; no game changed yet.
+
+### Phase 2 — Extract logic, make tests real
+**Goal:** convert ~0% effective coverage into genuine coverage.
+
+Per game, in registry order:
+1. Move rules out of `_GameScreenState` into a pure `logic.dart` beside
+   `game_screen.dart` — no Flutter imports, deterministic, `Random` injectable.
+2. `game_screen.dart` becomes presentation calling that module.
+3. Rewrite `test/logic/game_XX_logic_test.dart` to `import 'package:gamez/...'`
+   and **delete the duplicated implementation**.
+
+Guardrail: add a CI check asserting every file in `test/logic/` imports
+`package:gamez` — this failure mode must never silently return.
+
+**Exit:** 100/100 logic tests import real code; suite green; coverage measured
+and recorded here.
+
+### Phase 3 — Game feel
+- Shared animation helpers (slide, merge/pop, flip, shake-on-invalid).
+- `HapticFeedback` on meaningful events, centralized and user-disableable.
+- Win celebration.
+- Respect `MediaQuery.disableAnimations` for accessibility.
+
+**Exit:** interactions animate; no dropped frames in profile mode on the heavy
+boards (Tetris, Snake, Mahjong).
+
+### Phase 4 — Content and replay value
+- Triage the 39 static games: generator, curated level set, or legitimately static.
+- Write seeded generators (seed = testable + daily-puzzle capable).
+- Every generator has a test asserting output is solvable and well-formed.
+- Difficulty tiers where meaningful.
+
+**Exit:** no puzzle game is identical twice; generators tested for solvability.
+
+### Phase 5 — Per-game polish, 1→100
+Fixed checklist per game: design kit applied; how-to-play; undo where meaningful;
+difficulty where meaningful; win/lose/empty states; semantic labels for screen
+readers; no overflow at 320px width; persistence verified.
+
+**Exit:** all 100 pass the checklist.
+
+### Phase 6 — Release readiness
+Real `README.md` (currently Flutter boilerplate), app icons, splash, store
+metadata, license/attribution audit, release build verified on iOS + Android.
+
+---
+
+## 4. Sequencing decision
+
+Phases 1 and 2 will be proven on **games 01–10 first**, then reviewed before the
+pattern is applied to the remaining 90. Rationale: if the visual language or the
+logic-extraction shape is wrong, discovering that after 100 conversions is
+expensive rework.
+
+## 5. Risks
+
+- **Phase 2 is the bulk of the effort** — it touches all 100 games and all 100
+  test files. It is also the prerequisite for everything else being safe, because
+  today's green suite would not catch a regression introduced by a refactor.
+- **Refactoring without a net.** Until a game's logic is extracted and truly
+  tested, changes to it are verified only by a smoke test that checks a Scaffold
+  renders. Extract before restyling, per game.
+- **Static-game triage is a judgment call**, not mechanical — opponent games and
+  curated-level games are legitimately non-random and must not be forced into
+  generators.
+
+---
+
+## 6. Progress log
+
+| Phase | Status | Notes |
+|---|---|---|
+| 1 — Design foundation | **Complete** | See §7. |
+| 2 — Logic extraction | Not started | — |
+| 3 — Game feel | Not started | — |
+| 4 — Content | Not started | — |
+| 5 — Polish 1→100 | Not started | — |
+| 6 — Release | Not started | — |
+
+---
+
+## 7. Phase 1 outcome (completed 2026-08-02)
+
+Delivered on branch `production-readiness`:
+
+- `lib/core/design/tokens.dart` — spacing, radii, motion, elevation, semantic
+  game colors, and `GameSurface` for brightness-resolved board colors.
+- `lib/core/design/typography.dart` — type ramp plus `AppTypography.numeric`,
+  which uses tabular figures so scores don't jitter as digits change.
+- `lib/core/design/widgets/` — `GameScaffold`, `GameBoard`, `BoardCell`,
+  `ScorePill`, `ScoreBar`, `WinBanner`, `HowToPlaySheet`/`GameRules`.
+- `lib/core/design/design.dart` — barrel; games import this one file.
+- `app_theme.dart` rewritten on the tokens: 18 lines → a full themed system,
+  with light and dark built from one function so they cannot drift structurally.
+- `main.dart` now supplies both themes. `themeMode` stays `dark` — light mode is
+  built and tested, but changing the default look is a product decision.
+
+Verification:
+
+| Metric | Before | After |
+|---|---|---|
+| Tests passing | 1441 | 1494 (+53 design tests, 1 skipped guardrail) |
+| Analyzer issues | 26 | **0** |
+
+Also fixed along the way:
+
+- **Stale test asset blocking all interaction tests.** `tester.tap()` on any
+  Material button threw `Unsupported runtime stages format version` from a stale
+  `build/unit_test_assets/shaders/ink_sparkle.frag`. Reproduced with a bare
+  `FilledButton` and no project code, confirming it was a toolchain artifact
+  rather than a code defect. Removing `build/unit_test_assets/` fixed it. The
+  old suite never caught this because it never tapped anything — it would have
+  blocked every interaction test in Phases 2–5.
+- Cleared all 26 pre-existing analyzer issues in `test/` (`dart fix` plus five
+  unused constants).
+- Added `test/logic_tests_import_real_code_test.dart` — the §2.1 guardrail.
+  Currently skipped; Phase 2 un-skips it as games migrate, and it then fails
+  permanently if any logic test stops importing real code.
+
+No game screens were modified in this phase.

@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Re-implemented logic from game_70_pentomino/game_screen.dart
 
-const int _pentoRows = 5;
-const int _pentoCols = 10;
 
 // Subset of pentomino shapes used in the game.
 const Map<String, List<List<int>>> pentominoes = {

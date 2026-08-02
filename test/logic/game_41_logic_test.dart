@@ -130,7 +130,9 @@ void main() {
     test('matching pair where both are blocked is not a valid move', () {
       final grid = List<Tile?>.filled(cols * rows, null);
       // row 0: all 8 tiles filled — interior tiles are blocked
-      for (int c = 0; c < 8; c++) grid[c] = Tile(c == 3 || c == 4 ? 'c1' : 'other_$c');
+      for (int c = 0; c < 8; c++) {
+        grid[c] = Tile(c == 3 || c == 4 ? 'c1' : 'other_$c');
+      }
       // col 3 and col 4 are both blocked on both sides → not free → no valid move for c1
       expect(isFree(grid, 3), isFalse);
       expect(isFree(grid, 4), isFalse);
@@ -154,7 +156,9 @@ void main() {
 
     test('blocked interior tiles are not in the free list', () {
       final grid = List<Tile?>.filled(cols * rows, null);
-      for (int c = 0; c < 8; c++) grid[c] = Tile('t$c');
+      for (int c = 0; c < 8; c++) {
+        grid[c] = Tile('t$c');
+      }
       final free = freeTileIndices(grid);
       // Only col 0 (left edge free) and col 7 (right edge free) are free
       expect(free, containsAll([0, 7]));

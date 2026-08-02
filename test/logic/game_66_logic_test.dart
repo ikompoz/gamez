@@ -36,7 +36,9 @@ bool mochikIsConnected(List<List<int>> grid, int value, int n) {
           nc < 0 ||
           nc >= n ||
           vis[nr][nc] ||
-          grid[nr][nc] != value) continue;
+          grid[nr][nc] != value) {
+        continue;
+      }
       vis[nr][nc] = true;
       found++;
       q.add([nr, nc]);
@@ -52,7 +54,9 @@ bool mochikNoTwoByTwoShaded(List<List<int>> board, int n) {
       if (board[r][c] == 1 &&
           board[r + 1][c] == 1 &&
           board[r][c + 1] == 1 &&
-          board[r + 1][c + 1] == 1) return false;
+          board[r + 1][c + 1] == 1) {
+        return false;
+      }
     }
   }
   return true;

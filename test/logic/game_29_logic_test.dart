@@ -72,7 +72,7 @@ void main() {
     test('false -> null', () => expect(cycleToggle(false), isNull));
 
     test('full cycle returns to null', () {
-      bool? v = null;
+      bool? v;
       v = cycleToggle(v);
       v = cycleToggle(v);
       v = cycleToggle(v);

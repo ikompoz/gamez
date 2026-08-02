@@ -21,7 +21,9 @@ int shakaAdjacentTriangleCount(
         nc >= 0 &&
         nc < n &&
         black[nr][nc] == 0 &&
-        board[nr][nc] > 0) count++;
+        board[nr][nc] > 0) {
+      count++;
+    }
   }
   return count;
 }

@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Re-implemented logic from game_62_yin_yang/game_screen.dart
 
-const int _n = 6;
 
 bool yinYangIsConnected(List<List<int>> grid, int color, int n) {
   int sr = -1, sc = -1;
@@ -39,7 +38,9 @@ bool yinYangIsConnected(List<List<int>> grid, int color, int n) {
           nc < 0 ||
           nc >= n ||
           visited[nr][nc] ||
-          grid[nr][nc] != color) continue;
+          grid[nr][nc] != color) {
+        continue;
+      }
       visited[nr][nc] = true;
       found++;
       queue.add([nr, nc]);
@@ -55,7 +56,9 @@ bool yinYangNoTwoByTwo(List<List<int>> grid, int n) {
       if (v >= 0 &&
           grid[r + 1][c] == v &&
           grid[r][c + 1] == v &&
-          grid[r + 1][c + 1] == v) return false;
+          grid[r + 1][c + 1] == v) {
+        return false;
+      }
     }
   }
   return true;

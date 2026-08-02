@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+
+import '../tokens.dart';
+import '../typography.dart';
+
+/// A labelled value readout — "SCORE 1200", "BEST 4820", "TIME 01:24".
+///
+/// Every game needs this and, before the design system, every game drew its
+/// own. Values use tabular figures so the pill does not resize as digits
+/// change.
+class ScorePill extends StatelessWidget {
+  /// Short uppercase label, e.g. `SCORE`.
+  final String label;
+
+  /// The value shown beneath the label.
+  final String value;
+
+  /// Emphasized styling — use for the metric the player is actively changing.
+  final bool highlighted;
+
+  /// Optional leading icon.
+  final IconData? icon;
+
+  const ScorePill({
+    super.key,
+    required this.label,
+    required this.value,
+    this.highlighted = false,
+    this.icon,
+  });
+
+  /// Convenience for integer values.
+  factory ScorePill.number({
+    Key? key,
+    required String label,
+    required int value,
+    bool highlighted = false,
+    IconData? icon,
+  }) {
+    return ScorePill(
+      key: key,
+      label: label,
+      value: '$value',
+      highlighted: highlighted,
+      icon: icon,
+    );
+  }
+
+  /// Convenience for a duration rendered as `m:ss` (or `h:mm:ss` past an hour).
+  factory ScorePill.time({
+    Key? key,
+    required String label,
+    required Duration value,
+    bool highlighted = false,
+    IconData? icon,
+  }) {
+    return ScorePill(
+      key: key,
+      label: label,
+      value: formatDuration(value),
+      highlighted: highlighted,
+      icon: icon,
+    );
+  }
+
+  /// Formats [d] as `m:ss`, extending to `h:mm:ss` at or beyond one hour.
+  ///
+  /// Negative durations are clamped to zero — a timer should never render
+  /// something like `-1:-05`.
+  static String formatDuration(Duration d) {
+    final total = d.isNegative ? 0 : d.inSeconds;
+    final hours = total ~/ 3600;
+    final minutes = (total % 3600) ~/ 60;
+    final seconds = total % 60;
+    final ss = seconds.toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '$hours:${minutes.toString().padLeft(2, '0')}:$ss';
+    }
+    return '$minutes:$ss';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final background =
+        highlighted ? scheme.primaryContainer : scheme.surfaceContainerHighest;
+    final foreground =
+        highlighted ? scheme.onPrimaryContainer : scheme.onSurface;
+    final labelColor = foreground.withValues(alpha: 0.7);
+
+    return Semantics(
+      // Combined into one label so a screen reader announces "Score, 1200"
+      // rather than two disconnected fragments.
+      label: '$label, $value',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Insets.lg,
+          vertical: Insets.sm,
+        ),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: Corners.mdAll,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 12, color: labelColor),
+                  const SizedBox(width: Insets.xs),
+                ],
+                Text(
+                  label.toUpperCase(),
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: labelColor),
+                ),
+              ],
+            ),
+            const SizedBox(height: Insets.xs / 2),
+            Text(
+              value,
+              style: AppTypography.numeric(size: 20, color: foreground),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A horizontal run of [ScorePill]s that stays on screen at narrow widths.
+///
+/// Scrolls horizontally rather than overflowing — the plan's baseline requires
+/// no clipping at 320px, and three or more pills will not otherwise fit.
+class ScoreBar extends StatelessWidget {
+  final List<Widget> pills;
+  final EdgeInsetsGeometry padding;
+
+  const ScoreBar({
+    super.key,
+    required this.pills,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: Insets.lg,
+      vertical: Insets.md,
+    ),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < pills.length; i++) ...[
+            if (i > 0) const SizedBox(width: Insets.md),
+            pills[i],
+          ],
+        ],
+      ),
+    );
+  }
+}

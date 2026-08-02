@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+import '../tokens.dart';
+import 'how_to_play.dart';
+
+/// The standard shell for every game screen.
+///
+/// Provides the app bar, the how-to-play affordance, the restart action, and
+/// correct safe-area handling in one place, so a game file contains only its
+/// own board and controls.
+class GameScaffold extends StatelessWidget {
+  /// Game name, shown as the title.
+  final String title;
+
+  /// Rules for the how-to-play sheet. When null, no help button is shown.
+  final GameRules? rules;
+
+  /// Invoked by the restart action. When null, no restart button is shown.
+  final VoidCallback? onRestart;
+
+  /// Confirm before restarting. Use when a restart would discard real progress.
+  final bool confirmRestart;
+
+  /// Extra app bar actions, placed before help and restart.
+  final List<Widget> actions;
+
+  /// Status row (score pills) pinned directly beneath the app bar.
+  final Widget? statusBar;
+
+  /// Main content — typically a [GameBoard].
+  final Widget body;
+
+  /// Controls pinned below the body, outside the scrolling area.
+  final Widget? footer;
+
+  /// Shown above the footer when a round ends — typically a `WinBanner`.
+  final Widget? banner;
+
+  const GameScaffold({
+    super.key,
+    required this.title,
+    required this.body,
+    this.rules,
+    this.onRestart,
+    this.confirmRestart = false,
+    this.actions = const [],
+    this.statusBar,
+    this.footer,
+    this.banner,
+  });
+
+  Future<void> _handleRestart(BuildContext context) async {
+    if (!confirmRestart) {
+      onRestart!();
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Start a new game?'),
+        content: const Text('Your current progress will be lost.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('New Game'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) {
+      onRestart!();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          ...actions,
+          if (rules != null)
+            IconButton(
+              icon: const Icon(Icons.help_outline),
+              tooltip: 'How to play',
+              onPressed: () => HowToPlaySheet.show(
+                context,
+                title: title,
+                rules: rules!,
+              ),
+            ),
+          if (onRestart != null)
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: 'New game',
+              onPressed: () => _handleRestart(context),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            ?statusBar,
+            // The board takes the remaining height; status and footer stay
+            // visible, which is what keeps content from being clipped.
+            Expanded(child: body),
+            ?banner,
+            if (footer != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Insets.lg,
+                  0,
+                  Insets.lg,
+                  Insets.lg,
+                ),
+                child: footer!,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

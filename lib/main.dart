@@ -14,7 +14,9 @@ class GamezApp extends StatelessWidget {
     return MaterialApp(
       title: 'Gamez',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.dark,
       home: const HomeScreen(),
     );
   }

@@ -36,7 +36,9 @@ bool creekIsConnected(List<List<int>> grid, int value, int n) {
           nc < 0 ||
           nc >= n ||
           vis[nr][nc] ||
-          grid[nr][nc] != value) continue;
+          grid[nr][nc] != value) {
+        continue;
+      }
       vis[nr][nc] = true;
       found++;
       q.add([nr, nc]);

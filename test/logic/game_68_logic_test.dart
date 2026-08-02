@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Re-implemented logic from game_68_block_puzzle/game_screen.dart
 
-const int _blockSize = 8;
 
 /// Returns true if [piece] can be placed at (row, col) on [grid].
 bool blockCanPlace(
@@ -41,10 +40,14 @@ int blockClearLines(List<List<int>> grid, int size) {
     }
   }
   for (final r in rowsToClear) {
-    for (int c = 0; c < size; c++) grid[r][c] = 0;
+    for (int c = 0; c < size; c++) {
+      grid[r][c] = 0;
+    }
   }
   for (final c in colsToClear) {
-    for (int r = 0; r < size; r++) grid[r][c] = 0;
+    for (int r = 0; r < size; r++) {
+      grid[r][c] = 0;
+    }
   }
   return rowsToClear.length * size + colsToClear.length * size;
 }
@@ -128,7 +131,9 @@ void main() {
 
     test('one full row scores 8', () {
       final grid = List.generate(8, (_) => List.filled(8, 0));
-      for (int c = 0; c < 8; c++) grid[3][c] = 1;
+      for (int c = 0; c < 8; c++) {
+        grid[3][c] = 1;
+      }
       final score = blockClearLines(grid, 8);
       expect(score, equals(8));
       // Row should be cleared
@@ -137,23 +142,33 @@ void main() {
 
     test('one full column scores 8', () {
       final grid = List.generate(8, (_) => List.filled(8, 0));
-      for (int r = 0; r < 8; r++) grid[r][2] = 1;
+      for (int r = 0; r < 8; r++) {
+        grid[r][2] = 1;
+      }
       final score = blockClearLines(grid, 8);
       expect(score, equals(8));
-      for (int r = 0; r < 8; r++) expect(grid[r][2], equals(0));
+      for (int r = 0; r < 8; r++) {
+        expect(grid[r][2], equals(0));
+      }
     });
 
     test('one full row and one full column scores 16', () {
       final grid = List.generate(8, (_) => List.filled(8, 0));
-      for (int c = 0; c < 8; c++) grid[0][c] = 1;
-      for (int r = 0; r < 8; r++) grid[r][0] = 1;
+      for (int c = 0; c < 8; c++) {
+        grid[0][c] = 1;
+      }
+      for (int r = 0; r < 8; r++) {
+        grid[r][0] = 1;
+      }
       final score = blockClearLines(grid, 8);
       expect(score, equals(16));
     });
 
     test('partial row does not score', () {
       final grid = List.generate(8, (_) => List.filled(8, 0));
-      for (int c = 0; c < 7; c++) grid[0][c] = 1; // one cell short
+      for (int c = 0; c < 7; c++) {
+        grid[0][c] = 1; // one cell short
+      }
       expect(blockClearLines(grid, 8), equals(0));
     });
   });

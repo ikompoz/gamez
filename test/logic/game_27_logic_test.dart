@@ -27,10 +27,18 @@ Set<(int, int)> computeLit(Set<(int, int)> bulbs) {
   final lit = <(int, int)>{};
   for (final (br, bc) in bulbs) {
     lit.add((br, bc));
-    for (int r = br - 1; r >= 0 && !isBlack(r, bc); r--) lit.add((r, bc));
-    for (int r = br + 1; r < n && !isBlack(r, bc); r++) lit.add((r, bc));
-    for (int c = bc - 1; c >= 0 && !isBlack(br, c); c--) lit.add((br, c));
-    for (int c = bc + 1; c < n && !isBlack(br, c); c++) lit.add((br, c));
+    for (int r = br - 1; r >= 0 && !isBlack(r, bc); r--) {
+      lit.add((r, bc));
+    }
+    for (int r = br + 1; r < n && !isBlack(r, bc); r++) {
+      lit.add((r, bc));
+    }
+    for (int c = bc - 1; c >= 0 && !isBlack(br, c); c--) {
+      lit.add((br, c));
+    }
+    for (int c = bc + 1; c < n && !isBlack(br, c); c++) {
+      lit.add((br, c));
+    }
   }
   return lit;
 }
