@@ -1,212 +1,346 @@
+// Tests for Pipes — exercises the REAL implementation from package:gamez.
+// See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_15_pipes/logic.dart';
 
-// ---------------------------------------------------------------------------
-// Re-implemented core logic from game_15_pipes
-// ---------------------------------------------------------------------------
-
-enum PipeShape { end, straight, bend, tee, cross }
-
-/// Returns the set of open directions for a tile given its shape and rotation.
-/// Directions: 0=up, 1=right, 2=down, 3=left.
-Set<int> openDirs(PipeShape shape, int rotation) {
-  const baseDirs = {
-    PipeShape.end: [0],
-    PipeShape.straight: [0, 2],
-    PipeShape.bend: [0, 1],
-    PipeShape.tee: [0, 1, 3],
-    PipeShape.cross: [0, 1, 2, 3],
-  };
-  return baseDirs[shape]!.map((d) => (d + rotation) % 4).toSet();
-}
-
-/// Returns the direction index from [from] to [to] (orthogonal neighbours).
-/// 0=up, 1=right, 2=down, 3=left.
-int dirFrom(List<int> from, List<int> to) {
-  final dr = to[0] - from[0];
-  final dc = to[1] - from[1];
-  if (dr == -1) return 0;
-  if (dc == 1) return 1;
-  if (dr == 1) return 2;
-  return 3;
-}
-
-/// Maps a pair of open-direction indices to the correct bend rotation.
-/// dirs must contain exactly 2 elements forming a corner.
-int bendRotation(Set<int> dirs) {
-  final sorted = dirs.toList()..sort();
-  if (sorted[0] == 0 && sorted[1] == 1) return 0;
-  if (sorted[0] == 1 && sorted[1] == 2) return 1;
-  if (sorted[0] == 2 && sorted[1] == 3) return 2;
-  return 3; // {0, 3}
-}
-
-// Simple grid BFS connectivity check replicating _checkWin logic.
-// grid[r][c] = (shape, rotation). Size is gridSize×gridSize.
-// Returns true if every cell is reachable from (0,0) via matching open dirs
-// AND the sink cell (gridSize-1, gridSize-1) has isSink==true (simulated by
-// the caller marking it).
-bool isFullyConnected(
-  int gridSize,
-  List<List<({PipeShape shape, int rotation})>> grid,
-) {
-  final visited =
-      List.generate(gridSize, (_) => List.filled(gridSize, false));
-  final queue = <List<int>>[[0, 0]];
-  visited[0][0] = true;
-
-  const dr = [-1, 0, 1, 0];
-  const dc = [0, 1, 0, -1];
-  const opposite = [2, 3, 0, 1];
-
-  while (queue.isNotEmpty) {
-    final pos = queue.removeAt(0);
-    final r = pos[0], c = pos[1];
-    final tile = grid[r][c];
-    final dirs = openDirs(tile.shape, tile.rotation);
-
-    for (int d = 0; d < 4; d++) {
-      if (!dirs.contains(d)) continue;
-      final nr = r + dr[d];
-      final nc = c + dc[d];
-      if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) continue;
-      final neighbor = grid[nr][nc];
-      if (!openDirs(neighbor.shape, neighbor.rotation).contains(opposite[d])) {
-        continue;
-      }
-      if (visited[nr][nc]) continue;
-      visited[nr][nc] = true;
-      queue.add([nr, nc]);
-    }
-  }
-
-  for (int r = 0; r < gridSize; r++) {
-    for (int c = 0; c < gridSize; c++) {
-      if (!visited[r][c]) return false;
-    }
-  }
-  return true;
-}
-
-// ---------------------------------------------------------------------------
 void main() {
-  // -------------------------------------------------------------------------
-  group('Pipes – openDirs', () {
-    test('end piece rotation 0 opens only up (0)', () {
-      expect(openDirs(PipeShape.end, 0), equals({0}));
+  group('Dir', () {
+    test('rotating four times returns to the start', () {
+      for (final mask in [Dir.north, Dir.north | Dir.east, 0xF]) {
+        var rotated = mask;
+        for (var i = 0; i < 4; i++) {
+          rotated = Dir.rotate(rotated);
+        }
+        expect(rotated, mask);
+      }
     });
 
-    test('end piece rotation 1 opens only right (1)', () {
-      expect(openDirs(PipeShape.end, 1), equals({1}));
+    test('rotation moves each side clockwise', () {
+      expect(Dir.rotate(Dir.north), Dir.east);
+      expect(Dir.rotate(Dir.east), Dir.south);
+      expect(Dir.rotate(Dir.south), Dir.west);
+      expect(Dir.rotate(Dir.west), Dir.north,
+          reason: 'west must wrap back to north');
     });
 
-    test('straight rotation 0 opens up and down', () {
-      expect(openDirs(PipeShape.straight, 0), equals({0, 2}));
+    test('opposites pair up', () {
+      expect(Dir.opposite(Dir.north), Dir.south);
+      expect(Dir.opposite(Dir.south), Dir.north);
+      expect(Dir.opposite(Dir.east), Dir.west);
+      expect(Dir.opposite(Dir.west), Dir.east);
     });
 
-    test('straight rotation 1 opens left and right', () {
-      expect(openDirs(PipeShape.straight, 1), equals({1, 3}));
+    test('deltas point the right way', () {
+      expect(Dir.delta(Dir.north), (-1, 0));
+      expect(Dir.delta(Dir.south), (1, 0));
+      expect(Dir.delta(Dir.east), (0, 1));
+      expect(Dir.delta(Dir.west), (0, -1));
     });
 
-    test('cross opens all four directions regardless of rotation', () {
-      expect(openDirs(PipeShape.cross, 0), equals({0, 1, 2, 3}));
-      expect(openDirs(PipeShape.cross, 2), equals({0, 1, 2, 3}));
-    });
-
-    test('bend rotation 0 opens up and right', () {
-      expect(openDirs(PipeShape.bend, 0), equals({0, 1}));
-    });
-
-    test('tee rotation 0 opens up, right, and left', () {
-      expect(openDirs(PipeShape.tee, 0), equals({0, 1, 3}));
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  group('Pipes – dirFrom', () {
-    test('moving up → 0', () {
-      expect(dirFrom([2, 1], [1, 1]), equals(0));
-    });
-
-    test('moving right → 1', () {
-      expect(dirFrom([1, 1], [1, 2]), equals(1));
-    });
-
-    test('moving down → 2', () {
-      expect(dirFrom([1, 1], [2, 1]), equals(2));
-    });
-
-    test('moving left → 3', () {
-      expect(dirFrom([1, 2], [1, 1]), equals(3));
+    test('a straight pipe is unchanged by a half turn', () {
+      // Rotational symmetry matters: a straight pipe has two correct
+      // orientations, not one.
+      const straight = Dir.north | Dir.south;
+      expect(Dir.rotate(Dir.rotate(straight)), straight);
     });
   });
 
-  // -------------------------------------------------------------------------
-  group('Pipes – bendRotation', () {
-    test('{0,1} → rotation 0 (up-right corner)', () {
-      expect(bendRotation({0, 1}), equals(0));
+  group('connections', () {
+    test('two tiles facing each other are connected', () {
+      // Left tile opens east, right tile opens west. Fixtures are square
+      // because fromMasks infers the board size from the row count.
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.west],
+        [0, 0],
+      ]);
+
+      expect(game.areConnected((0, 0), (0, 1)), isTrue);
     });
 
-    test('{1,2} → rotation 1 (right-down corner)', () {
-      expect(bendRotation({1, 2}), equals(1));
+    test('a tile facing a closed neighbour is not connected', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.east],
+        [0, 0],
+      ]);
+
+      expect(game.areConnected((0, 0), (0, 1)), isFalse);
     });
 
-    test('{2,3} → rotation 2 (down-left corner)', () {
-      expect(bendRotation({2, 3}), equals(2));
+    test('non-adjacent tiles are never connected', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.east | Dir.west, Dir.west],
+        [0, 0, 0],
+        [0, 0, 0],
+      ]);
+
+      expect(game.areConnected((0, 0), (0, 2)), isFalse);
     });
 
-    test('{0,3} → rotation 3 (up-left corner)', () {
-      expect(bendRotation({0, 3}), equals(3));
+    test('isOpen reads the mask', () {
+      final game = PipesGame.fromMasks([
+        [Dir.north | Dir.east],
+      ]);
+
+      expect(game.size, 1);
+      expect(game.isOpen((0, 0), Dir.north), isTrue);
+      expect(game.isOpen((0, 0), Dir.east), isTrue);
+      expect(game.isOpen((0, 0), Dir.south), isFalse);
     });
   });
 
-  // -------------------------------------------------------------------------
-  group('Pipes – isFullyConnected', () {
-    // Build a 2×2 grid where all cells connect:
-    // (0,0) straight horiz (opens right+left = dirs 1,3) → but left is out of
-    // bounds, so really only right matters.
-    // Use straight tiles rotated so every adjacency matches.
-    //
-    // Layout (2×2):
-    //   [straight rot=1]  [straight rot=1]
-    //   [straight rot=1]  [straight rot=1]
-    // straight rot=1 opens dirs {1,3} (right & left).
-    // (0,0) → right → (0,1): (0,0) opens right(1), (0,1) opens left(3)=opposite → connected.
-    // But rows are not connected. So this is NOT fully connected.
+  group('flow', () {
+    test('the source alone is filled on a disconnected board', () {
+      final game = PipesGame.fromMasks([
+        [Dir.north, Dir.north],
+        [Dir.north, Dir.north],
+      ]);
 
-    ({PipeShape shape, int rotation}) tile(PipeShape s, int r) =>
-        (shape: s, rotation: r);
-
-    test('2×2 all straight horizontal – rows not connected → false', () {
-      final grid = [
-        [tile(PipeShape.straight, 1), tile(PipeShape.straight, 1)],
-        [tile(PipeShape.straight, 1), tile(PipeShape.straight, 1)],
-      ];
-      expect(isFullyConnected(2, grid), isFalse);
+      expect(game.filledCells, {(0, 0)});
     });
 
-    test('2×2 all cross tiles – fully connected → true', () {
-      final grid = [
-        [tile(PipeShape.cross, 0), tile(PipeShape.cross, 0)],
-        [tile(PipeShape.cross, 0), tile(PipeShape.cross, 0)],
-      ];
-      expect(isFullyConnected(2, grid), isTrue);
+    test('water flows through joined pipes', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.west | Dir.south],
+        [0, Dir.north],
+      ]);
+
+      expect(game.filledCells, containsAll([(0, 0), (0, 1), (1, 1)]));
     });
 
-    test('1×1 grid with any tile – trivially connected → true', () {
-      final grid = [
-        [tile(PipeShape.end, 0)],
-      ];
-      expect(isFullyConnected(1, grid), isTrue);
+    test('water does not flow through a closed side', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.south],
+        [0, Dir.north],
+      ]);
+
+      // The right-hand tile does not open west, so nothing reaches it.
+      expect(game.filledCells, {(0, 0)});
     });
 
-    test('mismatched connection blocks flood-fill → false', () {
-      // (0,0) end opens up only; (0,1) end opens up only.
-      // (0,0) does not open right, so (0,1) is unreachable.
-      final grid = [
-        [tile(PipeShape.end, 0), tile(PipeShape.end, 0)],
-        [tile(PipeShape.cross, 0), tile(PipeShape.cross, 0)],
-      ];
-      expect(isFullyConnected(2, grid), isFalse);
+    test('progress reports the filled fraction', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.west],
+        [0, 0],
+      ]);
+
+      // Two of four tiles are fed.
+      expect(game.progress, 0.5);
+    });
+  });
+
+  group('solving', () {
+    test('a fully joined board is solved', () {
+      // A 2x2 ring: every tile opens into exactly its two neighbours.
+      final game = PipesGame.fromMasks([
+        [Dir.east | Dir.south, Dir.west | Dir.south],
+        [Dir.north | Dir.east, Dir.north | Dir.west],
+      ]);
+
+      expect(game.isSolved, isTrue);
+    });
+
+    test('an unreachable tile leaves it unsolved', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east, Dir.west],
+        [0, 0],
+      ]);
+
+      expect(game.isSolved, isFalse);
+    });
+
+    test('a pipe pointing off the board is a leak', () {
+      // Everything is reachable, but the north pipe leads nowhere.
+      final game = PipesGame.fromMasks([
+        [Dir.east | Dir.north | Dir.south, Dir.west | Dir.south],
+        [Dir.north | Dir.east, Dir.north | Dir.west],
+      ]);
+
+      expect(game.filledCells.length, 4);
+      expect(game.isSolved, isFalse,
+          reason: 'a pipe with an open end is not a finished network');
+    });
+
+    test('a pipe pointing into a closed neighbour is a leak', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east | Dir.south, Dir.west],
+        [0, 0],
+      ]);
+
+      expect(game.isSolved, isFalse);
+    });
+  });
+
+  group('rotating', () {
+    test('a rotation turns the tile and counts', () {
+      final game = PipesGame.fromMasks([
+        [Dir.north, 0],
+        [0, 0],
+      ]);
+
+      expect(game.rotate((0, 0)), isTrue);
+      expect(game.maskAt((0, 0)), Dir.east);
+      expect(game.rotations, 1);
+    });
+
+    test('four rotations return the tile to its start', () {
+      final game = PipesGame.fromMasks([
+        [Dir.north | Dir.east, 0],
+        [0, 0],
+      ]);
+      final before = game.maskAt((0, 0));
+
+      for (var i = 0; i < 4; i++) {
+        game.rotate((0, 0));
+      }
+
+      expect(game.maskAt((0, 0)), before);
+      expect(game.rotations, 4, reason: 'undoing still costs turns');
+    });
+
+    test('out-of-bounds rotations are refused', () {
+      final game = PipesGame.fromMasks([
+        [Dir.north, 0],
+        [0, 0],
+      ]);
+
+      expect(game.rotate((-1, 0)), isFalse);
+      expect(game.rotate((0, 99)), isFalse);
+      expect(game.rotations, 0);
+    });
+
+    test('rotations are refused once solved', () {
+      final game = PipesGame.fromMasks([
+        [Dir.east | Dir.south, Dir.west | Dir.south],
+        [Dir.north | Dir.east, Dir.north | Dir.west],
+      ]);
+
+      expect(game.isSolved, isTrue);
+      expect(game.rotate((0, 0)), isFalse);
+    });
+  });
+
+  group('generation', () {
+    test('produces a solvable board at every level', () {
+      // The generator lays a spanning tree, so every tile belongs to one
+      // network and a solution always exists. The original laid a single
+      // path and filled the rest with tiles that connected to nothing.
+      for (final level in PipesLevel.values) {
+        for (var seed = 0; seed < 10; seed++) {
+          final game = PipesGame(level: level, random: Random(seed));
+
+          var guard = 0;
+          while (game.applyHint() && guard++ < 5000) {}
+
+          expect(game.isSolved, isTrue,
+              reason: '${level.label} seed $seed was not solvable');
+        }
+      }
+    });
+
+    test('never deals a solved board', () {
+      for (var seed = 0; seed < 25; seed++) {
+        expect(PipesGame(random: Random(seed)).isSolved, isFalse,
+            reason: 'seed $seed started solved');
+      }
+    });
+
+    test('every tile has at least one open side', () {
+      // A spanning tree touches every cell, so no tile is a dead blank.
+      for (var seed = 0; seed < 10; seed++) {
+        final game = PipesGame(random: Random(seed));
+
+        for (var r = 0; r < game.size; r++) {
+          for (var c = 0; c < game.size; c++) {
+            expect(game.maskAt((r, c)), isNot(0),
+                reason: 'seed $seed left ($r,$c) blank');
+          }
+        }
+      }
+    });
+
+    test('board size follows the level', () {
+      for (final level in PipesLevel.values) {
+        expect(PipesGame(level: level, random: Random(1)).size, level.size);
+      }
+    });
+
+    test('starts with no rotations counted', () {
+      // Scrambling must not be charged to the player.
+      expect(PipesGame(random: Random(1)).rotations, 0);
+    });
+
+    test('is deterministic for a given seed', () {
+      expect(
+        PipesGame(random: Random(12)).tiles,
+        PipesGame(random: Random(12)).tiles,
+      );
+    });
+
+    test('different seeds give different boards', () {
+      final boards = <String>{};
+      for (var seed = 0; seed < 10; seed++) {
+        boards.add(PipesGame(random: Random(seed)).tiles.toString());
+      }
+      expect(boards.length, greaterThan(5));
+    });
+  });
+
+  group('hints', () {
+    test('points at a misaligned tile', () {
+      final game = PipesGame(random: Random(3));
+      final cell = game.hint();
+
+      expect(cell, isNotNull);
+      expect(game.isAligned(cell!), isFalse);
+    });
+
+    test('applying a hint aligns that tile', () {
+      final game = PipesGame(random: Random(3));
+      final cell = game.hint()!;
+
+      game.applyHint();
+
+      expect(game.isAligned(cell), isTrue);
+    });
+
+    test('a hint costs the rotations it performs', () {
+      // Otherwise hints would be a free way to keep a low turn count.
+      final game = PipesGame(random: Random(3));
+      final before = game.rotations;
+
+      game.applyHint();
+
+      expect(game.rotations, greaterThan(before));
+    });
+
+    test('returns null once every tile is aligned', () {
+      final game = PipesGame(random: Random(3));
+
+      var guard = 0;
+      while (game.applyHint() && guard++ < 5000) {}
+
+      expect(game.hint(), isNull);
+      expect(game.applyHint(), isFalse);
+    });
+  });
+
+  group('board invariants', () {
+    test('tiles are not modifiable through the public getter', () {
+      final game = PipesGame(random: Random(1));
+      expect(() => game.tiles[0][0] = 0, throwsUnsupportedError);
+    });
+
+    test('the source is the top-left corner', () {
+      expect(PipesGame(random: Random(1)).source, (0, 0));
+    });
+
+    test('inBounds rejects cells off the board', () {
+      final game = PipesGame(random: Random(1));
+      expect(game.inBounds((0, 0)), isTrue);
+      expect(game.inBounds((-1, 0)), isFalse);
+      expect(game.inBounds((0, game.size)), isFalse);
     });
   });
 }
