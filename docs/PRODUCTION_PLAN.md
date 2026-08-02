@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (10/100 games migrated — review batch)**
+Status: **Phase 1 complete · Phase 2 in progress (12/100 games migrated)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **10/100 migrated** | Batch 01–10 complete, awaiting review. See §8. |
+| 2 — Logic extraction | **12/100 migrated** | Games 01–12 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -262,6 +262,9 @@ Per-game results so far:
 | 08 — Nonogram | 11 (copy) → 39 (real) | 13 | Generator never checked uniqueness, so puzzles often required guessing; clue gutter layout overflowed by 16px |
 | 09 — Wordle | 8 (copy) → 39 (real) | 13 | 773-word list vs the 2000+ the spec requires; single list meant valid words were rejected as guesses |
 | 10 — Lights Out | 8 (copy) → 29 (real) | 11 | No solver, so no hints were possible; added GF(2) Gaussian elimination |
+
+| 11 — Mastermind | 9 (copy) → 44 (real) | 13 | No difficulty or hint; `Feedback` collided with Flutter's own class |
+| 12 — Flood Fill | 10 (copy) → 30 (real) | 12 | Shipped 12×12 against the documented 14×14; could deal a board already a quarter claimed; restart silently dropped the chosen difficulty |
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
