@@ -1,245 +1,473 @@
+// Tests for Sokoban — exercises the REAL implementation from package:gamez.
+// See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:collection';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_14_sokoban/logic.dart';
 
-// ---------------------------------------------------------------------------
-// Re-implemented core logic from game_14_sokoban
-// ---------------------------------------------------------------------------
+/// Breadth-first search over (player, boxes) states.
+///
+/// Sokoban levels are hand-authored, and an unsolvable one is unshippable —
+/// the player would have no way to know they were wasting their time. This
+/// proves every level in the library can actually be finished.
+bool _isSolvable(SokobanGame level, {int stateLimit = 500000}) {
+  if (level.isSolved) return true;
 
-enum Cell { wall, floor, goal }
-
-/// Parse a raw level string into rows, cols, grid, player position, and boxes.
-/// Returns a record with all parsed state.
-({
-  int rows,
-  int cols,
-  List<List<Cell>> grid,
-  int pr,
-  int pc,
-  List<List<int>> boxes,
-}) parseLevel(String raw) {
-  final parts = raw.split(',');
-  final cols = int.parse(parts[0]);
-  final rows = int.parse(parts[1]);
-  final grid = <List<Cell>>[];
-  final boxes = <List<int>>[];
-  int pr = 0, pc = 0;
-
-  for (int r = 0; r < rows; r++) {
-    final rowStr = parts[2 + r];
-    final rowCells = <Cell>[];
-    for (int c = 0; c < cols; c++) {
-      final ch = rowStr[c];
-      if (ch == 'W') {
-        rowCells.add(Cell.wall);
-      } else if (ch == 'G') {
-        rowCells.add(Cell.goal);
-      } else {
-        rowCells.add(Cell.floor);
-      }
-      if (ch == 'P') {
-        pr = r;
-        pc = c;
-      } else if (ch == 'B') {
-        boxes.add([r, c]);
-      }
-    }
-    grid.add(rowCells);
+  String keyOf(Cell player, Set<Cell> boxes) {
+    final sorted = boxes.toList()
+      ..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+    return '${player.$1},${player.$2}|'
+        '${sorted.map((c) => '${c.$1}.${c.$2}').join(';')}';
   }
-  return (rows: rows, cols: cols, grid: grid, pr: pr, pc: pc, boxes: boxes);
+
+  (Cell, Set<Cell>)? step(Cell player, Set<Cell> boxes, Move move) {
+    final target = (player.$1 + move.dRow, player.$2 + move.dCol);
+    if (level.isWall(target)) return null;
+    if (!boxes.contains(target)) return (target, boxes);
+
+    final beyond = (target.$1 + move.dRow, target.$2 + move.dCol);
+    if (level.isWall(beyond) || boxes.contains(beyond)) return null;
+
+    return (target, Set<Cell>.of(boxes)..remove(target)..add(beyond));
+  }
+
+  final seen = <String>{keyOf(level.player, level.boxes)};
+  final queue = Queue<(Cell, Set<Cell>)>()..add((level.player, level.boxes));
+  var explored = 0;
+
+  while (queue.isNotEmpty && explored < stateLimit) {
+    final (player, boxes) = queue.removeFirst();
+    explored++;
+
+    for (final move in Move.values) {
+      final next = step(player, boxes, move);
+      if (next == null) continue;
+
+      if (level.goals.every(next.$2.contains)) return true;
+      if (seen.add(keyOf(next.$1, next.$2))) queue.add(next);
+    }
+  }
+  return false;
 }
 
-bool isBox(List<List<int>> boxes, int r, int c) =>
-    boxes.any((b) => b[0] == r && b[1] == c);
-
-int boxIndex(List<List<int>> boxes, int r, int c) =>
-    boxes.indexWhere((b) => b[0] == r && b[1] == c);
-
-/// Attempt a move with direction (dr, dc). Returns new state (player pos,
-/// boxes, success flag). Does not mutate inputs.
-({int pr, int pc, List<List<int>> boxes, bool moved}) tryMove(
-  List<List<Cell>> grid,
-  int rows,
-  int cols,
-  int pr,
-  int pc,
-  List<List<int>> boxes,
-  int dr,
-  int dc,
-) {
-  final nr = pr + dr;
-  final nc = pc + dc;
-  if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
-    return (pr: pr, pc: pc, boxes: boxes, moved: false);
-  }
-  if (grid[nr][nc] == Cell.wall) {
-    return (pr: pr, pc: pc, boxes: boxes, moved: false);
-  }
-  final newBoxes = boxes.map((b) => List<int>.from(b)).toList();
-  if (isBox(newBoxes, nr, nc)) {
-    final br = nr + dr;
-    final bc = nc + dc;
-    if (br < 0 || br >= rows || bc < 0 || bc >= cols) {
-      return (pr: pr, pc: pc, boxes: boxes, moved: false);
-    }
-    if (grid[br][bc] == Cell.wall) {
-      return (pr: pr, pc: pc, boxes: boxes, moved: false);
-    }
-    if (isBox(newBoxes, br, bc)) {
-      return (pr: pr, pc: pc, boxes: boxes, moved: false);
-    }
-    final idx = boxIndex(newBoxes, nr, nc);
-    newBoxes[idx] = [br, bc];
-  }
-  return (pr: nr, pc: nc, boxes: newBoxes, moved: true);
-}
-
-/// Win condition: every box sits on a goal cell.
-bool checkWin(List<List<Cell>> grid, List<List<int>> boxes) =>
-    boxes.every((b) => grid[b[0]][b[1]] == Cell.goal);
-
-// ---------------------------------------------------------------------------
 void main() {
-  const rawLevel =
-      '5,5,'
-      'WWWWW,'
-      'W...W,'
-      'W.P.W,'
-      'W...W,'
-      'WWWWW';
-
-  // Level with box and goal for win-condition tests
-  const rawBoxGoal =
-      '5,5,'
-      'WWWWW,'
-      'W...W,'
-      'W.PBW,'
-      'W..GW,'
-      'WWWWW';
-
-  // -------------------------------------------------------------------------
-  group('Sokoban – parseLevel', () {
-    test('parses dimensions correctly', () {
-      final s = parseLevel(rawLevel);
-      expect(s.rows, equals(5));
-      expect(s.cols, equals(5));
+  group('level library', () {
+    test('meets the documented level count', () {
+      // CLAUDE.md asks for 10+; the game shipped with four.
+      expect(kSokobanLevels.length, greaterThanOrEqualTo(10));
     });
 
-    test('player position is parsed', () {
-      final s = parseLevel(rawLevel);
-      expect(s.pr, equals(2));
-      expect(s.pc, equals(2));
+    test('every level is solvable', () {
+      final unsolvable = <String>[];
+
+      for (var i = 0; i < kSokobanLevels.length; i++) {
+        final game = SokobanGame(levelIndex: i);
+        if (!_isSolvable(game)) {
+          unsolvable.add('$i (${kSokobanLevels[i].name})');
+        }
+      }
+
+      expect(unsolvable, isEmpty,
+          reason: 'unsolvable levels: ${unsolvable.join(', ')}');
     });
 
-    test('walls are parsed', () {
-      final s = parseLevel(rawLevel);
-      expect(s.grid[0][0], equals(Cell.wall));
-      expect(s.grid[4][4], equals(Cell.wall));
+    test('every level has as many boxes as goals', () {
+      for (var i = 0; i < kSokobanLevels.length; i++) {
+        final game = SokobanGame(levelIndex: i);
+        expect(game.boxes.length, game.goals.length,
+            reason: '${kSokobanLevels[i].name} is mismatched');
+      }
     });
 
-    test('floor cells are parsed', () {
-      final s = parseLevel(rawLevel);
-      expect(s.grid[1][1], equals(Cell.floor));
+    test('every level has at least one goal and a player', () {
+      for (var i = 0; i < kSokobanLevels.length; i++) {
+        final game = SokobanGame(levelIndex: i);
+        expect(game.goals, isNotEmpty, reason: kSokobanLevels[i].name);
+        expect(game.isWall(game.player), isFalse,
+            reason: '${kSokobanLevels[i].name} starts inside a wall');
+      }
     });
 
-    test('box positions are parsed', () {
-      final s = parseLevel(rawBoxGoal);
-      expect(s.boxes.length, equals(1));
-      expect(s.boxes[0], equals([2, 3]));
+    test('no level starts already solved', () {
+      for (var i = 0; i < kSokobanLevels.length; i++) {
+        expect(SokobanGame(levelIndex: i).isSolved, isFalse,
+            reason: kSokobanLevels[i].name);
+      }
     });
 
-    test('goal cells are parsed', () {
-      final s = parseLevel(rawBoxGoal);
-      expect(s.grid[3][3], equals(Cell.goal));
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  group('Sokoban – tryMove', () {
-    final s = parseLevel(rawLevel);
-
-    test('move into open floor succeeds', () {
-      final result = tryMove(s.grid, s.rows, s.cols, s.pr, s.pc, s.boxes, -1, 0);
-      expect(result.moved, isTrue);
-      expect(result.pr, equals(1));
-      expect(result.pc, equals(2));
+    test('levels are named', () {
+      for (final level in kSokobanLevels) {
+        expect(level.name.trim(), isNotEmpty);
+      }
     });
 
-    test('move into wall is blocked', () {
-      // Move left from (2,2) → (2,1) is floor; move further left → (2,0) wall
-      final r1 = tryMove(s.grid, s.rows, s.cols, s.pr, s.pc, s.boxes, 0, -1);
-      final r2 = tryMove(s.grid, s.rows, s.cols, r1.pr, r1.pc, r1.boxes, 0, -1);
-      expect(r2.moved, isFalse);
-    });
-
-    test('player position unchanged after blocked move', () {
-      final result = tryMove(s.grid, s.rows, s.cols, 1, 1, [], 0, -1);
-      expect(result.pr, equals(1));
-      expect(result.pc, equals(1));
-    });
-
-    test('pushing box into free space moves both player and box', () {
-      final sb = parseLevel(rawBoxGoal);
-      // Player at (2,2), box at (2,3). Move right (0,1) → box goes to (2,4)?
-      // (2,4) is wall, so push should fail.
-      final result = tryMove(sb.grid, sb.rows, sb.cols, sb.pr, sb.pc, sb.boxes, 0, 1);
-      expect(result.moved, isFalse); // wall behind box
-    });
-
-    test('pushing box downward into goal succeeds', () {
-      final sb = parseLevel(rawBoxGoal);
-      // Box is at (2,3), goal at (3,3). Move player from (2,2) right to (2,3)
-      // is a push; box moves to (3,3).
-      // Actually player must be at (2,2) pushing right: box at (2,3) → (2,4)=wall, blocked.
-      // Let's push box down: player at (1,3), box at (2,3), free at (3,3)=goal
-      // Build that state manually.
-      final boxes = [[2, 3]];
-      final result = tryMove(sb.grid, sb.rows, sb.cols, 1, 3, boxes, 1, 0);
-      expect(result.moved, isTrue);
-      expect(result.boxes[0], equals([3, 3]));
-    });
-
-    test('pushing box into another box is blocked', () {
-      final boxes = [[2, 3], [2, 4]]; // two boxes side by side
-      final sb = parseLevel(rawBoxGoal);
-      final result = tryMove(sb.grid, sb.rows, sb.cols, 2, 2, boxes, 0, 1);
-      expect(result.moved, isFalse);
+    test('the level index wraps', () {
+      final first = SokobanGame(levelIndex: 0);
+      final wrapped = SokobanGame(levelIndex: kSokobanLevels.length);
+      expect(wrapped.levelName, first.levelName);
     });
   });
 
-  // -------------------------------------------------------------------------
-  group('Sokoban – checkWin', () {
-    final sb = parseLevel(rawBoxGoal);
+  group('parsing', () {
+    test('reads walls, goals, boxes and the player', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@$.#',
+        '#####',
+      ]);
 
-    test('box on goal → win', () {
-      expect(checkWin(sb.grid, [[3, 3]]), isTrue);
+      expect(game.player, (1, 1));
+      expect(game.boxes, {(1, 2)});
+      expect(game.goals, {(1, 3)});
+      expect(game.isWall((0, 0)), isTrue);
+      expect(game.isWall((1, 1)), isFalse);
     });
 
-    test('box not on goal → no win', () {
-      expect(checkWin(sb.grid, [[2, 3]]), isFalse);
+    test('a box already on a goal is both', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        '#@*.#',
+        '#####',
+      ]);
+
+      expect(game.boxes, contains((1, 2)));
+      expect(game.goals, contains((1, 2)));
+      expect(game.boxesOnGoals, 1);
     });
 
-    test('all boxes on goals → win', () {
-      // Use a level with two goals and put both boxes on them
-      const raw2 =
-          '5,5,'
-          'WWWWW,'
-          'WGGWW,'
-          'W...W,'
-          'W...W,'
-          'WWWWW';
-      final s2 = parseLevel(raw2);
-      expect(checkWin(s2.grid, [[1, 1], [1, 2]]), isTrue);
+    test('a player standing on a goal is both', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#+$.#',
+        '#####',
+      ]);
+
+      expect(game.player, (1, 1));
+      expect(game.goals, contains((1, 1)));
     });
 
-    test('one box on goal, one not → no win', () {
-      final s2 = parseLevel(
-        '5,5,'
-        'WWWWW,'
-        'WGGWW,'
-        'W...W,'
-        'W...W,'
-        'WWWWW',
-      );
-      expect(checkWin(s2.grid, [[1, 1], [2, 2]]), isFalse);
+    test('ragged rows are padded with wall', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@$.#',
+        '##',
+      ]);
+
+      expect(game.isWall((2, 4)), isTrue);
+    });
+  });
+
+  group('movement', () {
+    // Every fixture needs a goal and a box: a board with no goals would be
+    // vacuously solved and refuse all movement.
+    SokobanGame open() => SokobanGame.fromRows(const [
+          '#####',
+          '#  .#',
+          '# @ #',
+          r'#$  #',
+          '#####',
+        ]);
+
+    test('walking into floor moves the player', () {
+      final game = open();
+
+      expect(game.move(Move.up), MoveOutcome.walked);
+      expect(game.player, (1, 2));
+      expect(game.moves, 1);
+    });
+
+    test('walking into a wall is blocked', () {
+      final game = SokobanGame.fromRows(const [
+        '####',
+        r'#@.#',
+        r'#$ #',
+        '####',
+      ]);
+
+      expect(game.move(Move.up), MoveOutcome.blocked);
+      expect(game.player, (1, 1));
+      expect(game.moves, 0, reason: 'a blocked move is not a move');
+    });
+
+    test('every direction works', () {
+      final game = open();
+
+      game.move(Move.up);
+      expect(game.player, (1, 2));
+      game.move(Move.down);
+      expect(game.player, (2, 2));
+      game.move(Move.left);
+      expect(game.player, (2, 1));
+      game.move(Move.right);
+      expect(game.player, (2, 2));
+    });
+  });
+
+  group('pushing', () {
+    test('pushing a box into floor moves both', () {
+      final game = SokobanGame.fromRows(const [
+        '######',
+        r'#@$ .#',
+        '######',
+      ]);
+
+      expect(game.move(Move.right), MoveOutcome.pushed);
+      expect(game.player, (1, 2));
+      expect(game.boxes, {(1, 3)});
+      expect(game.pushes, 1);
+    });
+
+    test('a box against a wall cannot be pushed', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@$##',
+        '#####',
+      ]);
+
+      expect(game.move(Move.right), MoveOutcome.blocked);
+      expect(game.boxes, {(1, 2)});
+      expect(game.pushes, 0);
+    });
+
+    test('a box against another box cannot be pushed', () {
+      final game = SokobanGame.fromRows(const [
+        '#######',
+        r'#@$$ .#',
+        '#######',
+      ]);
+
+      expect(game.move(Move.right), MoveOutcome.blocked);
+      expect(game.pushes, 0);
+    });
+
+    test('pushes are counted separately from moves', () {
+      final game = SokobanGame.fromRows(const [
+        '#######',
+        r'#@ $ .#',
+        '#######',
+      ]);
+
+      game.move(Move.right); // Walk.
+      game.move(Move.right); // Push.
+
+      expect(game.moves, 2);
+      expect(game.pushes, 1);
+    });
+  });
+
+  group('solving', () {
+    test('pushing every box onto a goal wins', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@$.#',
+        '#####',
+      ]);
+
+      expect(game.isSolved, isFalse);
+      game.move(Move.right);
+      expect(game.isSolved, isTrue);
+    });
+
+    test('boxesOnGoals tracks progress', () {
+      final game = SokobanGame.fromRows(const [
+        '#######',
+        r'#@$.$.#',
+        '#######',
+      ]);
+
+      expect(game.boxesOnGoals, 0);
+      game.move(Move.right);
+      expect(game.boxesOnGoals, 1);
+    });
+
+    test('moves are refused once solved', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@$.#',
+        '#####',
+      ]);
+      game.move(Move.right);
+
+      expect(game.move(Move.left), MoveOutcome.blocked);
+    });
+  });
+
+  group('undo', () {
+    test('reverts a walk', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@ .#',
+        r'#$  #',
+        '#####',
+      ]);
+
+      game.move(Move.right);
+      expect(game.undo(), isTrue);
+      expect(game.player, (1, 1));
+    });
+
+    test('reverts a push, including the box', () {
+      final game = SokobanGame.fromRows(const [
+        '######',
+        r'#@$ .#',
+        '######',
+      ]);
+
+      game.move(Move.right);
+      game.undo();
+
+      expect(game.player, (1, 1));
+      expect(game.boxes, {(1, 2)});
+      expect(game.pushes, 0);
+    });
+
+    test('does nothing with no history', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@ .#',
+        r'#$  #',
+        '#####',
+      ]);
+
+      expect(game.canUndo, isFalse);
+      expect(game.undo(), isFalse);
+    });
+
+    test('undo still costs a move', () {
+      // Otherwise undo would be a free way to improve a move count.
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@ .#',
+        r'#$  #',
+        '#####',
+      ]);
+
+      game.move(Move.right);
+      expect(game.moves, 1);
+
+      game.undo();
+      expect(game.moves, 2);
+    });
+
+    test('several undos rewind in order', () {
+      final game = SokobanGame.fromRows(const [
+        '######',
+        r'#@  .#',
+        r'#$   #',
+        '######',
+      ]);
+
+      game.move(Move.right);
+      game.move(Move.right);
+      game.undo();
+      expect(game.player, (1, 2));
+      game.undo();
+      expect(game.player, (1, 1));
+    });
+
+    test('history is bounded', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#@ .#',
+        r'#$  #',
+        '#####',
+      ]);
+
+      // Shuffle back and forth well past the cap.
+      for (var i = 0; i < SokobanGame.maxUndo + 50; i++) {
+        game.move(i.isEven ? Move.right : Move.left);
+      }
+
+      var undos = 0;
+      while (game.undo()) {
+        undos++;
+      }
+      expect(undos, lessThanOrEqualTo(SokobanGame.maxUndo));
+    });
+  });
+
+  group('deadlock detection', () {
+    test('a box pushed into a corner is stuck', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'#$ .#',
+        '#@  #',
+        '#####',
+      ]);
+
+      // The box sits against the top and left walls.
+      expect(game.isBoxStuck((1, 1)), isTrue);
+      expect(game.isDeadlocked, isTrue);
+    });
+
+    test('a box against one wall is not stuck', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        r'# $ #',
+        '#@ .#',
+        '#####',
+      ]);
+
+      expect(game.isBoxStuck((1, 2)), isFalse);
+    });
+
+    test('a box on a goal is never stuck', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        '#* @#',
+        '#####',
+      ]);
+
+      // Cornered, but it is already where it belongs.
+      expect(game.isBoxStuck((1, 1)), isFalse);
+      expect(game.isDeadlocked, isFalse);
+    });
+
+    test('an empty cell is never stuck', () {
+      final game = SokobanGame.fromRows(const [
+        '#####',
+        '#@ .#',
+        '#####',
+      ]);
+
+      expect(game.isBoxStuck((1, 2)), isFalse);
+    });
+  });
+
+  group('reset', () {
+    test('restores the level and clears counters', () {
+      final game = SokobanGame(levelIndex: 2);
+      final startPlayer = game.player;
+      final startBoxes = game.boxes;
+
+      game.move(Move.up);
+      game.move(Move.down);
+
+      game.reset();
+
+      expect(game.player, startPlayer);
+      expect(game.boxes, startBoxes);
+      expect(game.moves, 0);
+      expect(game.pushes, 0);
+      expect(game.canUndo, isFalse);
+    });
+  });
+
+  group('board invariants', () {
+    test('boxes are not modifiable through the public getter', () {
+      final game = SokobanGame(levelIndex: 0);
+      expect(() => game.boxes.add((0, 0)), throwsUnsupportedError);
+    });
+
+    test('goals are not modifiable', () {
+      final game = SokobanGame(levelIndex: 0);
+      expect(() => game.goals.add((0, 0)), throwsUnsupportedError);
+    });
+
+    test('out-of-bounds cells count as wall', () {
+      final game = SokobanGame(levelIndex: 0);
+      expect(game.isWall((-1, 0)), isTrue);
+      expect(game.isWall((999, 0)), isTrue);
     });
   });
 }
