@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (2/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (5/100 games migrated)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **2/100 migrated** | Pattern proven on 01, 02. See §8. |
+| 2 — Logic extraction | **5/100 migrated** | Games 01–05 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -254,6 +254,9 @@ Per-game results so far:
 |---|---|---|---|
 | 01 — 2048 | 11 (copy) → 35 (real) | 8 | Missing bundled font; board vertical alignment |
 | 02 — Sudoku | 12 (copy) → 35 (real) | 10 | Generator allowed ambiguous puzzles; number pad appeared disabled on open |
+| 03 — Minesweeper | 9 (copy) → 36 (real) | 11 | First-tap safety only covered the tapped cell; recursive flood fill could overflow the stack; board divided full width by columns ignoring its own padding, clipping the last column |
+| 04 — Snake | 13 (copy) → 33 (real) | 10 | Following your own tail was wrongly fatal; fast input could reverse the snake into itself; food placement retried randomly and degraded as the board filled |
+| 05 — Tetris | 15 (copy) → 47 (real) | 13 | Seven-bag shuffled without a Random (unreproducible); keyboard-only, so unplayable on a phone; fourth score pill clipped off-screen |
 
 Both games' defects were real and pre-existing. Two were invisible to tests and
 only surfaced by rendering the screen — worth repeating for the remaining games.
