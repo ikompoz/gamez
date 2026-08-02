@@ -1,202 +1,363 @@
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Memory Match — turn cards two at a time and find every pair.
+///
+/// Presentation only; the rules live in [MemoryGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded shuffle, injected by tests so a deal is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _Card {
-  final String emoji;
-  bool faceUp;
-  bool matched;
-  _Card({required this.emoji}) : faceUp = false, matched = false;
-}
+const _rules = GameRules(
+  objective: 'Find every matching pair in as few moves as you can.',
+  rules: [
+    'Tap a card to turn it face up.',
+    'Turn two cards: if they match they stay up.',
+    'If they do not match, both turn back over.',
+    'A move is one pair of cards turned.',
+  ],
+  tips: [
+    'Work a corner at a time — position is easier to recall than symbol.',
+    'When you turn a new card, name what it is and where it sits.',
+  ],
+);
+
+/// Symbols used for the card faces, indexed by [MemoryCard.symbol].
+const _symbols = <String>[
+  '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', //
+  '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🦉',
+];
 
 class _GameScreenState extends State<GameScreen> {
-  static const List<String> _emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼'];
+  static const _bestTimeKey = 'game_17_besttime';
+  static const _bestScoreKey = 'game_17_bestscore';
 
-  final _rng = Random();
-  List<_Card> _cards = [];
-  final List<int> _flipped = [];
-  bool _checking = false;
-  int _moves = 0;
-  int _pairs = 0;
-  int _bestScore = 0;
+  /// How long a mismatched pair stays visible before turning back.
+  static const _peekDuration = Duration(milliseconds: 900);
+
+  late MemoryGame _game;
+  MemoryLevel _level = MemoryLevel.easy;
+
+  final Stopwatch _stopwatch = Stopwatch();
+  Timer? _ticker;
+  Timer? _peekTimer;
+
+  int? _bestMoves;
+  int? _bestSeconds;
 
   @override
   void initState() {
     super.initState();
+    _game = MemoryGame(level: _level, random: widget.random);
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _peekTimer?.cancel();
+    _stopwatch.stop();
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestScore = prefs.getInt('game_17_bestscore') ?? 0);
-  }
+    if (!mounted) return;
 
-  Future<void> _saveBest(int moves) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_17_bestscore', moves);
-  }
-
-  void _newGame() {
-    final deck = [..._emojis, ..._emojis];
-    deck.shuffle(_rng);
     setState(() {
-      _cards = deck.map((e) => _Card(emoji: e)).toList();
-      _flipped.clear();
-      _checking = false;
-      _moves = 0;
-      _pairs = 0;
+      final moves = prefs.getInt(_bestScoreKey);
+      final seconds = prefs.getInt(_bestTimeKey);
+      _bestMoves = (moves == null || moves == 0) ? null : moves;
+      _bestSeconds = (seconds == null || seconds == 0) ? null : seconds;
+    });
+  }
+
+  Future<void> _saveBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_bestMoves != null) await prefs.setInt(_bestScoreKey, _bestMoves!);
+    if (_bestSeconds != null) await prefs.setInt(_bestTimeKey, _bestSeconds!);
+  }
+
+  /// Starts the clock on the first flip, so staring at the board is free.
+  void _startClockIfNeeded() {
+    if (_stopwatch.isRunning) return;
+
+    _stopwatch.start();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _stopClock() {
+    _ticker?.cancel();
+    _ticker = null;
+    _stopwatch.stop();
+  }
+
+  void _newGame([MemoryLevel? level]) {
+    _peekTimer?.cancel();
+    _stopClock();
+    _stopwatch.reset();
+
+    setState(() {
+      if (level != null && level != _level) {
+        _level = level;
+        _game = MemoryGame(level: _level, random: widget.random);
+      } else {
+        _game.newGame();
+      }
     });
   }
 
   void _onTap(int index) {
-    if (_checking) return;
-    final card = _cards[index];
-    if (card.faceUp || card.matched) return;
-    if (_flipped.length == 2) return;
+    final result = _game.flip(index);
+    if (result == FlipResult.ignored) return;
 
-    setState(() {
-      card.faceUp = true;
-      _flipped.add(index);
-    });
+    _startClockIfNeeded();
+    setState(() {});
 
-    if (_flipped.length == 2) {
-      _moves++;
-      _checking = true;
-      Future.delayed(const Duration(milliseconds: 900), _checkMatch);
+    switch (result) {
+      case FlipResult.firstCard:
+        HapticFeedback.selectionClick();
+      case FlipResult.matched:
+        HapticFeedback.lightImpact();
+        if (_game.isWon) _onWin();
+      case FlipResult.mismatched:
+        // Held face up long enough to memorise, then turned back.
+        _peekTimer = Timer(_peekDuration, () {
+          if (!mounted) return;
+          setState(_game.resolve);
+        });
+      case FlipResult.ignored:
+        break;
     }
   }
 
-  void _checkMatch() {
-    if (!mounted) return;
-    final a = _flipped[0];
-    final b = _flipped[1];
-    setState(() {
-      if (_cards[a].emoji == _cards[b].emoji) {
-        _cards[a].matched = true;
-        _cards[b].matched = true;
-        _pairs++;
-        if (_pairs == 8) {
-          if (_bestScore == 0 || _moves < _bestScore) {
-            _bestScore = _moves;
-            _saveBest(_bestScore);
-          }
-          Future.delayed(const Duration(milliseconds: 300), _showWinDialog);
-        }
-      } else {
-        _cards[a].faceUp = false;
-        _cards[b].faceUp = false;
-      }
-      _flipped.clear();
-      _checking = false;
-    });
+  void _onWin() {
+    _stopClock();
+    HapticFeedback.mediumImpact();
+
+    // Moves and time are tracked separately: a careful player and a fast one
+    // each have a record worth chasing.
+    if (_bestMoves == null || _game.moves < _bestMoves!) {
+      _bestMoves = _game.moves;
+    }
+    final seconds = _stopwatch.elapsed.inSeconds;
+    if (_bestSeconds == null || seconds < _bestSeconds!) {
+      _bestSeconds = seconds;
+    }
+    _saveBest();
   }
 
-  void _showWinDialog() {
-    if (!mounted) return;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('You Win!'),
-        content: Text('Pairs matched in $_moves moves.\nBest: $_bestScore moves'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _newGame();
-            },
-            child: const Text('Play Again'),
-          ),
-        ],
-      ),
-    );
-  }
+  bool get _isNewRecord => _game.isWon && _bestMoves == _game.moves;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Memory Match'),
-        actions: [
-          if (_bestScore > 0)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text('Best: $_bestScore', style: const TextStyle(color: Colors.white)),
-              ),
-            ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _newGame),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Text('Moves: $_moves', style: const TextStyle(fontSize: 16, color: Colors.white70)),
-                Text('Pairs: $_pairs / 8', style: const TextStyle(fontSize: 16, color: Colors.white70)),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+    return GameScaffold(
+      title: 'Memory Match',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isWon,
+      actions: [
+        PopupMenuButton<MemoryLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in MemoryLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text(
+                  '${level.label} · ${level.columns}×${level.rows}',
                 ),
-                itemCount: 16,
-                itemBuilder: (context, i) => _buildCard(i),
               ),
-            ),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Moves',
+            value: _game.moves,
+            highlighted: true,
+          ),
+          ScorePill.time(label: 'Time', value: _stopwatch.elapsed),
+          ScorePill(
+            label: 'Pairs',
+            value: '${_game.pairsFound}/${_game.pairCount}',
+          ),
+          ScorePill(
+            label: 'Best',
+            value: _bestMoves == null ? '—' : '$_bestMoves',
+            icon: Icons.emoji_events,
           ),
         ],
       ),
+      banner: _game.isWon
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'All pairs found in ${_game.moves} moves · '
+                  '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+              isNewRecord: _isNewRecord,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Deal',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.xs),
+        child: _CardGrid(game: _game, level: _level, onTap: _onTap),
+      ),
+      footer: Text(
+        _bestSeconds == null
+            ? 'Tap two cards to find a pair.'
+            : 'Best time: ${ScorePill.formatDuration(
+                Duration(seconds: _bestSeconds!),
+              )}',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+/// The grid of cards.
+class _CardGrid extends StatelessWidget {
+  final MemoryGame game;
+  final MemoryLevel level;
+  final ValueChanged<int> onTap;
+
+  const _CardGrid({
+    required this.game,
+    required this.level,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: level.columns / level.rows,
+      child: Column(
+        children: [
+          for (var row = 0; row < level.rows; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < level.columns; col++)
+                    Expanded(
+                      child: _CardTile(
+                        index: row * level.columns + col,
+                        card: game.cardAt(row * level.columns + col),
+                        onTap: onTap,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single card, flipping between its back and its face.
+class _CardTile extends StatelessWidget {
+  final int index;
+  final MemoryCard card;
+  final ValueChanged<int> onTap;
+
+  const _CardTile({
+    required this.index,
+    required this.card,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final surface = GameSurface.of(context);
+    final revealed = card.isRevealed;
+
+    return Semantics(
+      label: _describe(),
+      button: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(index),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              // Matched cards settle into a calm green so found pairs stop
+              // competing for attention with the ones still in play.
+              color: card.matched
+                  ? GameColors.success.withValues(alpha: 0.28)
+                  : revealed
+                      ? surface.cell
+                      : scheme.primary.withValues(alpha: 0.75),
+              borderRadius: BorderRadius.circular(Corners.md),
+              border: Border.all(
+                color: card.matched
+                    ? GameColors.success
+                    : surface.gridLine,
+                width: card.matched ? 2 : 1,
+              ),
+            ),
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: Motion.quick,
+                child: revealed
+                    ? FittedBox(
+                        key: ValueKey(card.symbol),
+                        fit: BoxFit.scaleDown,
+                        child: Padding(
+                          padding: const EdgeInsets.all(Insets.xs),
+                          child: Text(
+                            _symbols[card.symbol % _symbols.length],
+                            style: const TextStyle(fontSize: 32),
+                          ),
+                        ),
+                      )
+                    : Icon(
+                        Icons.question_mark,
+                        key: const ValueKey('back'),
+                        color: scheme.onPrimary.withValues(alpha: 0.55),
+                      ),
+              ),
+            ),
+          ),
         ),
+      ),
     );
   }
 
-  Widget _buildCard(int i) {
-    final card = _cards[i];
-    final revealed = card.faceUp || card.matched;
-    return GestureDetector(
-      onTap: () => _onTap(i),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        decoration: BoxDecoration(
-          color: card.matched
-              ? const Color(0xFF2E7D32)
-              : revealed
-                  ? const Color(0xFF37474F)
-                  : const Color(0xFF1565C0),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: card.matched ? Colors.green : Colors.white24,
-            width: 1.5,
-          ),
-        ),
-        child: Center(
-          child: revealed
-              ? Text(card.emoji, style: const TextStyle(fontSize: 30))
-              : const Text('?', style: TextStyle(fontSize: 28, color: Colors.white54)),
-        ),
-      ),
-    );
+  /// Cards are identified by position, which is both what a screen reader
+  /// needs and how the widget tests target a specific card.
+  String _describe() {
+    final state = card.matched
+        ? 'matched'
+        : card.faceUp
+            ? 'face up'
+            : 'face down';
+    final face = card.isRevealed
+        ? ', symbol ${card.symbol + 1}'
+        : '';
+
+    return 'Card ${index + 1}, $state$face';
   }
 }
