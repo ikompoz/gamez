@@ -1,169 +1,317 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Nurikabe — divide the grid into a sea and numbered islands.
+///
+/// Presentation only; the rules live in [NurikabeGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Nurikabe: paint cells black (sea) or white (island).
-// Number clues = island size. Islands must be exactly that size.
-// Sea cells must all be connected. No 2×2 block of sea.
-// 5×5 fixed puzzle.
-
-const _n = 5;
-
-// Clue cells: (row, col) -> island size
-const Map<(int, int), int> _clues = {
-  (0, 0): 2,
-  (0, 3): 3,
-  (2, 2): 1,
-  (4, 1): 2,
-  (4, 4): 2,
-};
-
-// Solution: true = sea (black), false = island (white)
-const List<List<bool>> _solution = [
-  [false, false, true,  false, false],
-  [true,  true,  true,  false, true ],
-  [true,  true,  false, true,  true ],
-  [true,  false, true,  true,  true ],
-  [true,  false, true,  false, false],
-];
+const _rules = GameRules(
+  objective:
+      'Paint the grid so each number sits on an island of that size, '
+      'and the rest is one connected sea.',
+  rules: [
+    'Tap a cell to cycle it: empty → sea → island → empty.',
+    'Every island holds exactly one number, equal to its size.',
+    'Islands never touch each other side by side.',
+    'The sea is all one piece and contains no 2×2 block.',
+  ],
+  tips: [
+    'A cell between two numbers must be sea — it cannot belong to both.',
+    'Start with the 1s: every neighbour of a 1 is sea.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  late List<List<bool?>> _grid; // null=unset, true=sea, false=island
-  int _bestScore = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_25_bestscore';
+
+  late NurikabeGame _game;
+  NurikabeLevel _level = NurikabeLevel.easy;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
 
   @override
   void initState() {
     super.initState();
+    _game = NurikabeGame(level: _level, random: widget.random);
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestScore = p.getInt('game_25_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_25_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _grid = List.generate(_n, (_) => List.filled(_n, null));
-    _won = false;
-  }
-
-  void _toggle(int r, int c) {
-    if (_won || _clues.containsKey((r, c))) { return; }
+  void _newGame([NurikabeLevel? level]) {
     setState(() {
-      final cur = _grid[r][c];
-      _grid[r][c] = cur == null ? true : (cur == true ? false : null);
-    });
-    _checkWin();
-  }
-
-  void _checkWin() {
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        final expected = _solution[r][c];
-        final actual = _clues.containsKey((r, c)) ? false : _grid[r][c];
-        if (actual != expected) { return; }
+      if (level != null && level != _level) {
+        _level = level;
+        _game = NurikabeGame(level: _level, random: widget.random);
+      } else {
+        _game.newGame();
       }
-    }
-    setState(() {
-      _won = true;
-      _bestScore++;
+      _counted = false;
     });
-    _saveBest(_bestScore);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showWin());
   }
 
-  void _showWin() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Solved!'),
-        content: Text('Wins: $_bestScore'),
-        actions: [
-          TextButton(onPressed: () { Navigator.pop(context); setState(_newGame); }, child: const Text('Play Again')),
-        ],
-      ),
-    );
+  void _onTap(Cell cell) {
+    if (!_game.cycle(cell)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
+  }
+
+  /// What is still wrong, or an invitation when nothing is decided yet.
+  String get _status {
+    final violations = _game.violations();
+    if (violations.isEmpty) return 'Solved';
+
+    // Ordered by what a player can act on soonest.
+    if (violations.contains(NurikabeViolation.seaPool)) {
+      return 'A 2×2 block is all sea.';
+    }
+    if (violations.contains(NurikabeViolation.seaSplit)) {
+      return 'The sea is split into separate parts.';
+    }
+    if (violations.contains(NurikabeViolation.badIsland)) {
+      return 'An island is the wrong size.';
+    }
+    return '${_game.unknownCount} cells still undecided.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nurikabe'),
-        actions: [
-          if (_bestScore > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: Text('Wins: $_bestScore'))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    return GameScaffold(
+      title: 'Nurikabe',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.seaCells.isNotEmpty && !_game.isSolved,
+      actions: [
+        PopupMenuButton<NurikabeLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in NurikabeLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.size}×${level.size}'),
+              ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Paint one cell',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Sea',
+            value: '${_game.seaCells.length}/${_game.requiredSea}',
+            highlighted: true,
+          ),
+          ScorePill(label: 'Left', value: '${_game.unknownCount}'),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Every island is the right size',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.sm),
+        child: _Grid(game: _game, onTap: _onTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+/// The Nurikabe grid.
+class _Grid extends StatelessWidget {
+  final NurikabeGame game;
+  final ValueChanged<Cell> onTap;
+
+  const _Grid({required this.game, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Tap: empty → sea (blue) → island (white) → empty.\nNumbers show island sizes. Sea must be connected. No 2×2 sea.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
-            ),
-          ),
-          Center(
-            child: SizedBox(
-              width: 280, height: 280,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: _n, mainAxisSpacing: 3, crossAxisSpacing: 3,
-                ),
-                itemCount: _n * _n,
-                itemBuilder: (_, idx) {
-                  final r = idx ~/ _n, c = idx % _n;
-                  final clue = _clues[(r, c)];
-                  final state = clue != null ? false : _grid[r][c];
-                  Color bg;
-                  if (clue != null) {
-                    bg = Colors.white12;
-                  } else if (state == true) {
-                    bg = Colors.blue.shade900;
-                  } else if (state == false) {
-                    bg = Colors.white24;
-                  } else {
-                    bg = Colors.blueGrey.shade700;
-                  }
-                  return GestureDetector(
-                    onTap: () => _toggle(r, c),
-                    child: Container(
-                      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-                      child: Center(
-                        child: Text(
-                          clue != null ? '$clue' : '',
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                        ),
+          for (var row = 0; row < game.size; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < game.size; col++)
+                    Expanded(
+                      child: _Square(
+                        game: game,
+                        cell: (row, col),
+                        onTap: onTap,
                       ),
                     ),
-                  );
-                },
+                ],
               ),
             ),
-          ),
         ],
       ),
-        ),
     );
+  }
+}
+
+/// A single cell: sea, island, clue, or undecided.
+class _Square extends StatelessWidget {
+  final NurikabeGame game;
+  final Cell cell;
+  final ValueChanged<Cell> onTap;
+
+  const _Square({required this.game, required this.cell, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+
+    final clue = game.clueAt(cell);
+    final state = game.stateAt(cell);
+    final isConflict = game.isConflictAt(cell);
+
+    // Sea is the dark wall, island the light land, undecided in between —
+    // the three states have to be tellable apart at a glance.
+    final background = switch (state) {
+      CellState.sea => scheme.onSurface.withValues(alpha: 0.82),
+      CellState.island => surface.cell,
+      CellState.unknown => surface.board,
+    };
+
+    return Semantics(
+      label: _describe(clue: clue, state: state, isConflict: isConflict),
+      button: clue == null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(cell),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              border: Border.all(
+                color: isConflict ? GameColors.danger : surface.gridLine,
+                width: isConflict ? 2 : 0.5,
+              ),
+            ),
+            child: Center(
+              child: clue != null
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Text(
+                          '$clue',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    )
+                  : state == CellState.island
+                  // A small dot marks a cell the player has decided is
+                  // land, so it reads differently from an untouched one.
+                  ? FractionallySizedBox(
+                      widthFactor: 0.22,
+                      heightFactor: 0.22,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: scheme.onSurface.withValues(alpha: 0.35),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _describe({
+    required int? clue,
+    required CellState state,
+    required bool isConflict,
+  }) {
+    final (row, col) = cell;
+    final position = 'Row ${row + 1}, column ${col + 1}';
+
+    if (clue != null) return '$position, island of $clue';
+
+    final label = switch (state) {
+      CellState.sea => 'sea',
+      CellState.island => 'island',
+      CellState.unknown => 'undecided',
+    };
+    return '$position, $label${isConflict ? ', conflict' : ''}';
   }
 }

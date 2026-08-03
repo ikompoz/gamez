@@ -1,161 +1,435 @@
+// Tests for Nurikabe — exercises the REAL implementation from
+// package:gamez. See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_25_nurikabe/logic.dart';
 
-// Re-implemented logic from game_25_nurikabe
-
-const int n = 5;
-
-const Map<(int, int), int> clues = {
-  (0, 0): 2,
-  (0, 3): 3,
-  (2, 2): 1,
-  (4, 1): 2,
-  (4, 4): 2,
-};
-
-// Solution: true = sea (black), false = island (white)
-// Islands: (0,0)+(1,0)=2, (0,3)+(0,4)+(1,4)=3, (2,2)=1, (3,1)+(4,1)=2, (3,4)+(4,4)=2
-const List<List<bool>> solution = [
-  [false, true,  false, false, false],
-  [false, true,  true,  false, false],
-  [true,  true,  false, true,  true ],
-  [true,  false, true,  false, false],
-  [true,  false, true,  true,  false],
-];
-
-// Check win: every cell matches solution (clue cells are island=false)
-bool checkWin(List<List<bool?>> grid) {
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n; c++) {
-      final expected = solution[r][c];
-      final actual = clues.containsKey((r, c)) ? false : grid[r][c];
-      if (actual != expected) return false;
-    }
-  }
-  return true;
-}
-
-// Cycle toggle: null -> true(sea) -> false(island) -> null
-bool? cycleToggle(bool? current) {
-  if (current == null) return true;
-  if (current == true) return false;
-  return null;
-}
-
-// Count sea cells in a grid
-int countSea(List<List<bool?>> grid) {
-  int count = 0;
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n; c++) {
-      if (grid[r][c] == true) count++;
-    }
-  }
-  return count;
-}
-
-// Check that no 2×2 block is all sea (solution check)
-bool noSeaBlock(List<List<bool>> grid) {
-  for (int r = 0; r < n - 1; r++) {
-    for (int c = 0; c < n - 1; c++) {
-      if (grid[r][c] && grid[r][c+1] && grid[r+1][c] && grid[r+1][c+1]) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
+/// Paints the stored answer.
+void _solve(NurikabeGame game) => game.revealSolution();
 
 void main() {
-  group('Nurikabe – checkWin', () {
-    test('empty grid does not win', () {
-      final grid = List.generate(n, (_) => List<bool?>.filled(n, null));
-      expect(checkWin(grid), isFalse);
-    });
+  group('the shipped puzzle was broken', () {
+    test('its stored answer split the sea in two', () {
+      // The game hardcoded this 5x5 with a solution beneath it and compared
+      // the player's painting cell-by-cell against that answer. But the
+      // answer itself was illegal: only 8 of its 15 sea cells were
+      // reachable from each other, and Nurikabe requires one connected sea.
+      // The board could not be finished correctly, and the game checked no
+      // rule that would have caught it.
+      final shipped = NurikabeGame.fromClues(
+        boardSize: 5,
+        clues: const {(0, 0): 2, (0, 3): 3, (2, 2): 1, (4, 1): 2, (4, 4): 2},
+        solutionSea: const {
+          (0, 2),
+          (1, 0),
+          (1, 1),
+          (1, 2),
+          (1, 4),
+          (2, 0),
+          (2, 1),
+          (2, 3),
+          (2, 4),
+          (3, 0),
+          (3, 2),
+          (3, 3),
+          (3, 4),
+          (4, 0),
+          (4, 2),
+        },
+      );
 
-    test('correct grid wins', () {
-      // Build grid matching solution (skip clue cells — they are always false)
-      final grid = List.generate(n, (r) => List.generate(n, (c) {
-        if (clues.containsKey((r, c))) return null as bool?;
-        return solution[r][c];
-      }));
-      expect(checkWin(grid), isTrue);
-    });
+      shipped.revealSolution();
 
-    test('one wrong sea cell fails', () {
-      final grid = List.generate(n, (r) => List.generate(n, (c) {
-        if (clues.containsKey((r, c))) return null as bool?;
-        return solution[r][c];
-      }));
-      // Flip an island cell to sea ((0,2) is non-clue island in solution)
-      grid[0][2] = true; // should be false (island)
-      expect(checkWin(grid), isFalse);
-    });
-
-    test('all sea does not win', () {
-      final grid = List.generate(n, (_) => List<bool?>.filled(n, true));
-      expect(checkWin(grid), isFalse);
-    });
-  });
-
-  group('Nurikabe – cycleToggle', () {
-    test('null cycles to true (sea)', () {
-      expect(cycleToggle(null), isTrue);
-    });
-
-    test('true cycles to false (island)', () {
-      expect(cycleToggle(true), isFalse);
-    });
-
-    test('false cycles back to null', () {
-      expect(cycleToggle(false), isNull);
-    });
-
-    test('full cycle returns to null', () {
-      expect(cycleToggle(cycleToggle(cycleToggle(null))), isNull);
+      expect(
+        shipped.violations(),
+        contains(NurikabeViolation.seaSplit),
+        reason: 'the shipped answer breaks the connected-sea rule',
+      );
+      expect(shipped.isSolved, isFalse);
     });
   });
 
-  group('Nurikabe – countSea', () {
-    test('empty grid has 0 sea cells', () {
-      final grid = List.generate(n, (_) => List<bool?>.filled(n, null));
-      expect(countSea(grid), 0);
+  group('rules', () {
+    test('an unfinished board is incomplete', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      expect(game.violations(), contains(NurikabeViolation.incomplete));
+      expect(game.isSolved, isFalse);
     });
 
-    test('all-sea grid has n*n sea cells', () {
-      final grid = List.generate(n, (_) => List<bool?>.filled(n, true));
-      expect(countSea(grid), n * n);
+    test('a 2x2 block of sea is a violation', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(2, 2): 1},
+      );
+
+      for (final cell in const [(0, 0), (0, 1), (1, 0), (1, 1)]) {
+        game.setState(cell, CellState.sea);
+      }
+
+      expect(game.violations(), contains(NurikabeViolation.seaPool));
     });
 
-    test('solution grid sea count matches', () {
-      final grid = List.generate(n, (r) => List.generate(n, (c) {
-        if (clues.containsKey((r, c))) return null as bool?;
-        return solution[r][c];
-      }));
-      final expected = solution.expand((row) => row).where((v) => v).length;
-      expect(countSea(grid), expected);
+    test('a split sea is a violation', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(1, 1): 3},
+      );
+
+      // Two sea cells in opposite corners cannot reach each other.
+      game.setState((0, 0), CellState.sea);
+      game.setState((2, 2), CellState.sea);
+
+      expect(game.violations(), contains(NurikabeViolation.seaSplit));
+    });
+
+    test('an island of the wrong size is a violation', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      // The clue says 1, but this island is 2 cells.
+      game.setState((0, 1), CellState.island);
+      for (final cell in const [
+        (0, 2),
+        (1, 0),
+        (1, 1),
+        (1, 2),
+        (2, 0),
+        (2, 1),
+        (2, 2),
+      ]) {
+        game.setState(cell, CellState.sea);
+      }
+
+      expect(game.violations(), contains(NurikabeViolation.badIsland));
+    });
+
+    test('an island with no clue is a violation', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      // A stray white cell far from the clue forms an unnumbered island.
+      game.setState((2, 2), CellState.island);
+      for (final cell in const [
+        (0, 1),
+        (0, 2),
+        (1, 0),
+        (1, 1),
+        (1, 2),
+        (2, 0),
+        (2, 1),
+      ]) {
+        game.setState(cell, CellState.sea);
+      }
+
+      expect(game.violations(), contains(NurikabeViolation.badIsland));
+    });
+
+    test('a clue cell is always island', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(1, 1): 1},
+      );
+
+      expect(game.stateAt((1, 1)), CellState.island);
+      expect(
+        game.setState((1, 1), CellState.sea),
+        isFalse,
+        reason: 'a numbered cell cannot be painted over',
+      );
+    });
+
+    test('islands are only judged once the board is full', () {
+      // A part-painted island is not yet wrong; flagging it would be noise.
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 3},
+      );
+
+      game.setState((0, 1), CellState.island);
+
+      expect(game.violations().contains(NurikabeViolation.badIsland), isFalse);
     });
   });
 
-  group('Nurikabe – noSeaBlock (solution validity)', () {
-    test('solution has no 2x2 sea block', () {
-      expect(noSeaBlock(solution), isTrue);
+  group('generation', () {
+    test('deals a board at every level', () {
+      for (final level in NurikabeLevel.values) {
+        final game = NurikabeGame(level: level, random: Random(1));
+
+        expect(game.size, level.size, reason: level.label);
+        expect(game.clues, isNotEmpty, reason: level.label);
+      }
     });
 
-    test('all-sea grid has 2x2 blocks', () {
-      final allSea = List.generate(n, (_) => List.filled(n, true));
-      expect(noSeaBlock(allSea), isFalse);
+    test('every dealt board has exactly one solution', () {
+      // A Nurikabe with two answers cannot be deduced, only guessed at.
+      for (final level in NurikabeLevel.values) {
+        for (var seed = 0; seed < 5; seed++) {
+          final game = NurikabeGame(level: level, random: Random(seed));
+
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.label} seed $seed is ambiguous',
+          );
+        }
+      }
     });
 
-    test('single sea cell has no block', () {
-      final grid = List.generate(n, (_) => List.filled(n, false));
-      grid[0][0] = true;
-      expect(noSeaBlock(grid), isTrue);
+    test('the stored answer is legal', () {
+      // The defect that shipped: an answer that broke the rules it claimed
+      // to satisfy.
+      for (final level in NurikabeLevel.values) {
+        for (var seed = 0; seed < 6; seed++) {
+          final game = NurikabeGame(level: level, random: Random(seed));
+          _solve(game);
+
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${level.label} seed $seed: stored answer is illegal',
+          );
+        }
+      }
     });
 
-    test('2x2 top-left sea block detected', () {
-      final grid = List.generate(n, (_) => List.filled(n, false));
-      grid[0][0] = true; grid[0][1] = true;
-      grid[1][0] = true; grid[1][1] = true;
-      expect(noSeaBlock(grid), isFalse);
+    test('the sea in the answer is connected and pool-free', () {
+      for (final level in NurikabeLevel.values) {
+        for (var seed = 0; seed < 6; seed++) {
+          final game = NurikabeGame(level: level, random: Random(seed));
+          _solve(game);
+
+          final v = game.violations();
+          expect(
+            v.contains(NurikabeViolation.seaSplit),
+            isFalse,
+            reason: '${level.label} seed $seed: sea is split',
+          );
+          expect(
+            v.contains(NurikabeViolation.seaPool),
+            isFalse,
+            reason: '${level.label} seed $seed: sea has a 2x2 pool',
+          );
+        }
+      }
+    });
+
+    test('clue sizes add up to the island cells', () {
+      for (final level in NurikabeLevel.values) {
+        final game = NurikabeGame(level: level, random: Random(2));
+        final clueTotal = game.clues.values.fold<int>(0, (a, b) => a + b);
+
+        expect(
+          clueTotal + game.solutionSea.length,
+          level.size * level.size,
+          reason: level.label,
+        );
+        expect(game.requiredSea, game.solutionSea.length, reason: level.label);
+      }
+    });
+
+    test('every board has at least two islands', () {
+      // A single island is not much of a puzzle.
+      for (final level in NurikabeLevel.values) {
+        for (var seed = 0; seed < 4; seed++) {
+          final game = NurikabeGame(level: level, random: Random(seed));
+
+          expect(
+            game.clues.length,
+            greaterThanOrEqualTo(2),
+            reason: '${level.label} seed $seed',
+          );
+        }
+      }
+    });
+
+    test('a dealt board is not already solved', () {
+      for (final level in NurikabeLevel.values) {
+        final game = NurikabeGame(level: level, random: Random(3));
+
+        expect(game.isSolved, isFalse, reason: level.label);
+        expect(game.unknownCount, greaterThan(0), reason: level.label);
+      }
+    });
+
+    test('is deterministic for a given seed', () {
+      expect(
+        NurikabeGame(random: Random(7)).clues,
+        NurikabeGame(random: Random(7)).clues,
+      );
+    });
+
+    test('different seeds deal different boards', () {
+      final seen = <String>{};
+      for (var seed = 0; seed < 10; seed++) {
+        seen.add(NurikabeGame(random: Random(seed)).clues.toString());
+      }
+
+      expect(seen.length, greaterThan(5));
+    });
+
+    test('clues cannot be modified through the getter', () {
+      final game = NurikabeGame(random: Random(1));
+
+      expect(() => game.clues[(9, 9)] = 1, throwsUnsupportedError);
+    });
+  });
+
+  group('painting', () {
+    test('cycling steps unknown, sea, island, unknown', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      expect(game.stateAt((2, 2)), CellState.unknown);
+      game.cycle((2, 2));
+      expect(game.stateAt((2, 2)), CellState.sea);
+      game.cycle((2, 2));
+      expect(game.stateAt((2, 2)), CellState.island);
+      game.cycle((2, 2));
+      expect(game.stateAt((2, 2)), CellState.unknown);
+    });
+
+    test('clue cells cannot be cycled', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      expect(game.cycle((0, 0)), isFalse);
+      expect(game.stateAt((0, 0)), CellState.island);
+    });
+
+    test('out-of-bounds cells are refused', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      expect(game.cycle((-1, 0)), isFalse);
+      expect(game.setState((0, 99), CellState.sea), isFalse);
+    });
+
+    test('clear resets the painting', () {
+      final game = NurikabeGame(random: Random(1));
+      _solve(game);
+
+      game.clear();
+
+      expect(game.seaCells, isEmpty);
+      expect(game.unknownCount, greaterThan(0));
+    });
+
+    test('unknownCount excludes clue cells', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 2,
+        clues: const {(0, 0): 1},
+      );
+
+      // Four cells, one of which is a clue and so already decided.
+      expect(game.unknownCount, 3);
+    });
+  });
+
+  group('conflicts', () {
+    test('a cell in a 2x2 sea block is a conflict', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(2, 2): 1},
+      );
+
+      for (final cell in const [(0, 0), (0, 1), (1, 0), (1, 1)]) {
+        game.setState(cell, CellState.sea);
+      }
+
+      expect(game.isConflictAt((0, 0)), isTrue);
+      expect(game.isConflictAt((1, 1)), isTrue);
+    });
+
+    test('sea outside a pool is not a conflict', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(2, 2): 1},
+      );
+
+      game.setState((0, 0), CellState.sea);
+      game.setState((0, 1), CellState.sea);
+
+      expect(game.isConflictAt((0, 0)), isFalse);
+    });
+
+    test('an island cell is never a conflict', () {
+      final game = NurikabeGame.fromClues(
+        boardSize: 3,
+        clues: const {(0, 0): 1},
+      );
+
+      expect(game.isConflictAt((0, 0)), isFalse);
+    });
+  });
+
+  group('hints', () {
+    test('a hint paints toward the answer', () {
+      final game = NurikabeGame(random: Random(1));
+      final before = game.unknownCount;
+
+      expect(game.applyHint(), isTrue);
+      expect(game.unknownCount, lessThan(before));
+    });
+
+    test('repeated hints solve the board', () {
+      for (final level in NurikabeLevel.values) {
+        final game = NurikabeGame(level: level, random: Random(1));
+
+        var guard = 0;
+        while (game.applyHint() && guard++ < 200) {}
+
+        expect(game.isSolved, isTrue, reason: level.label);
+        expect(game.hint(), isNull, reason: level.label);
+      }
+    });
+
+    test('revealSolution finishes the board', () {
+      final game = NurikabeGame(random: Random(2));
+
+      game.revealSolution();
+
+      expect(game.isSolved, isTrue);
+      expect(game.unknownCount, 0);
+    });
+  });
+
+  group('restarting', () {
+    test('newGame clears the painting', () {
+      final game = NurikabeGame(random: Random(1));
+      _solve(game);
+
+      game.newGame();
+
+      expect(game.seaCells, isEmpty);
+      expect(game.isSolved, isFalse);
+    });
+
+    test('newGame deals a fresh board', () {
+      final game = NurikabeGame(random: Random(1));
+      final seen = <String>{game.clues.toString()};
+
+      for (var i = 0; i < 6; i++) {
+        game.newGame();
+        seen.add(game.clues.toString());
+      }
+
+      expect(seen.length, greaterThan(3));
     });
   });
 }
