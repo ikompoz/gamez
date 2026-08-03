@@ -1,151 +1,444 @@
+// Tests for Hitori — exercises the REAL implementation from package:gamez.
+// See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_24_hitori/logic.dart';
 
-// Re-implemented logic from game_24_hitori
-
-const int n = 4;
-
-const List<List<int>> puzzle = [
-  [1, 2, 3, 4],
-  [3, 1, 2, 3],
-  [2, 4, 1, 3],
-  [4, 3, 2, 1],
-];
-
-// Valid Hitori solution: shade (1,3) and (3,2)
-const Set<(int, int)> shadedSolution = {
-  (1, 3),
-  (3, 2),
-};
-
-// Check whether the current shaded set equals the solution exactly
-bool checkWin(Set<(int, int)> shaded) {
-  if (shaded.length != shadedSolution.length) return false;
-  for (final cell in shadedSolution) {
-    if (!shaded.contains(cell)) return false;
+/// Shades exactly the cells of the stored answer.
+void _solve(HitoriGame game) {
+  for (final cell in game.solution) {
+    game.setMark(cell, CellMark.shaded);
   }
-  return true;
 }
 
-// Toggle a cell in the shaded set
-Set<(int, int)> toggle(Set<(int, int)> shaded, int r, int c) {
-  final key = (r, c);
-  final next = Set<(int, int)>.from(shaded);
-  if (next.contains(key)) {
-    next.remove(key);
-  } else {
-    next.add(key);
-  }
-  return next;
-}
+/// Counts legal shadings by brute force over every subset of the squares
+/// that are duplicates.
+///
+/// Deliberately naive and written independently of the real solver, so a
+/// bug in one is not hidden by the same bug in the other.
+int _bruteForceSolutions(HitoriGame game) {
+  final cells = <Cell>[
+    for (var r = 0; r < game.size; r++)
+      for (var c = 0; c < game.size; c++)
+        if (game.isDuplicateCandidate((r, c))) (r, c),
+  ];
 
-// Validate: no two shaded cells touch orthogonally
-bool shadedDontTouch(Set<(int, int)> shaded) {
-  for (final (r, c) in shaded) {
-    if (shaded.contains((r - 1, c))) return false;
-    if (shaded.contains((r + 1, c))) return false;
-    if (shaded.contains((r, c - 1))) return false;
-    if (shaded.contains((r, c + 1))) return false;
-  }
-  return true;
-}
-
-// Validate: no number appears twice in any row (among unshaded cells)
-bool noRowDuplicates(Set<(int, int)> shaded) {
-  for (int r = 0; r < n; r++) {
-    final seen = <int>{};
-    for (int c = 0; c < n; c++) {
-      if (!shaded.contains((r, c))) {
-        final v = puzzle[r][c];
-        if (!seen.add(v)) return false;
+  var count = 0;
+  for (var mask = 0; mask < (1 << cells.length); mask++) {
+    final trial = HitoriGame.fromGrid(
+      [for (final row in game.grid) row.toList()],
+    );
+    for (var i = 0; i < cells.length; i++) {
+      if (mask & (1 << i) != 0) {
+        trial.setMark(cells[i], CellMark.shaded);
       }
     }
+    if (trial.isSolved) count++;
   }
-  return true;
+  return count;
 }
 
 void main() {
-  group('Hitori – checkWin', () {
-    test('exact solution wins', () {
-      expect(checkWin(Set.from(shadedSolution)), isTrue);
-    });
+  group('the shipped puzzle was ambiguous', () {
+    test('the old hardcoded board had several solutions', () {
+      // The game shipped this 4x4 with one answer hardcoded beneath it as a
+      // const Set, and rejected every other legal shading as wrong. There
+      // are three, so a player could deduce a valid answer and be told they
+      // were incorrect. This is why the board is now generated and checked.
+      final old = HitoriGame.fromGrid([
+        [1, 2, 3, 4],
+        [3, 1, 2, 3],
+        [2, 4, 1, 3],
+        [4, 3, 2, 1],
+      ]);
 
-    test('empty shaded set does not win', () {
-      expect(checkWin({}), isFalse);
-    });
-
-    test('missing one cell does not win', () {
-      final partial = Set<(int, int)>.from(shadedSolution)..remove((1, 3));
-      expect(checkWin(partial), isFalse);
-    });
-
-    test('extra cell does not win', () {
-      final extra = Set<(int, int)>.from(shadedSolution)..add((0, 2));
-      expect(checkWin(extra), isFalse);
-    });
-
-    test('wrong cell does not win', () {
-      final wrong = Set<(int, int)>.from(shadedSolution)
-        ..remove((1, 3))
-        ..add((0, 1));
-      expect(checkWin(wrong), isFalse);
+      expect(old.countSolutions(limit: 10), greaterThan(1));
     });
   });
 
-  group('Hitori – toggle', () {
-    test('toggling an empty set adds the cell', () {
-      expect(toggle({}, 0, 0), contains((0, 0)));
+  group('rules', () {
+    test('an unshaded duplicate in a row is a violation', () {
+      final game = HitoriGame.fromGrid([
+        [1, 1],
+        [2, 3],
+      ]);
+
+      expect(game.violations(), contains(HitoriViolation.duplicate));
     });
 
-    test('toggling an existing cell removes it', () {
-      final shaded = <(int, int)>{(0, 0)};
-      expect(toggle(shaded, 0, 0), isNot(contains((0, 0))));
+    test('an unshaded duplicate in a column is a violation', () {
+      final game = HitoriGame.fromGrid([
+        [1, 2],
+        [1, 3],
+      ]);
+
+      expect(game.violations(), contains(HitoriViolation.duplicate));
     });
 
-    test('toggle is idempotent when done twice', () {
-      final start = <(int, int)>{};
-      final after1 = toggle(start, 1, 1);
-      final after2 = toggle(after1, 1, 1);
-      expect(after2, equals(start));
+    test('shading the duplicate clears it', () {
+      // Row 0 is the only line that repeats: shading its second 1 leaves
+      // every row and column duplicate-free.
+      final game = HitoriGame.fromGrid([
+        [1, 2, 1],
+        [2, 3, 4],
+        [3, 4, 2],
+      ]);
+
+      expect(game.violations(), contains(HitoriViolation.duplicate));
+
+      game.setMark((0, 2), CellMark.shaded);
+
+      expect(
+        game.violations().contains(HitoriViolation.duplicate),
+        isFalse,
+        reason: 'row 0 no longer repeats',
+      );
     });
 
-    test('toggling does not affect other cells', () {
-      final shaded = <(int, int)>{(0, 0), (1, 1)};
-      final result = toggle(shaded, 0, 0);
-      expect(result.contains((1, 1)), isTrue);
+    test('two shaded squares touching is a violation', () {
+      final game = HitoriGame.fromGrid([
+        [1, 1, 2],
+        [2, 3, 1],
+        [3, 2, 3],
+      ]);
+
+      game.setMark((0, 0), CellMark.shaded);
+      game.setMark((0, 1), CellMark.shaded);
+
+      expect(game.violations(), contains(HitoriViolation.adjacentShaded));
+    });
+
+    test('shaded squares touching diagonally are allowed', () {
+      final game = HitoriGame.fromGrid([
+        [1, 2, 1],
+        [2, 1, 2],
+        [1, 2, 1],
+      ]);
+
+      game.setMark((0, 0), CellMark.shaded);
+      game.setMark((1, 1), CellMark.shaded);
+
+      expect(
+        game.violations().contains(HitoriViolation.adjacentShaded),
+        isFalse,
+      );
+    });
+
+    test('cutting the board in two is a violation', () {
+      final game = HitoriGame.fromGrid([
+        [1, 2, 3],
+        [2, 3, 1],
+        [3, 1, 2],
+      ]);
+
+      game.setMark((0, 1), CellMark.shaded);
+      game.setMark((1, 0), CellMark.shaded);
+
+      expect(game.violations(), contains(HitoriViolation.disconnected));
+    });
+
+    test('shading a square that was not a duplicate is a violation', () {
+      // Shading exists to remove repeats. Without this rule the shipped
+      // board had 22 "solutions" instead of 3.
+      final game = HitoriGame.fromGrid([
+        [1, 2, 3],
+        [2, 3, 1],
+        [3, 1, 2],
+      ]);
+
+      game.setMark((1, 1), CellMark.shaded);
+
+      expect(game.violations(), contains(HitoriViolation.pointlessShading));
+    });
+
+    test('isDuplicateCandidate finds repeated values', () {
+      final game = HitoriGame.fromGrid([
+        [1, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+      ]);
+
+      expect(game.isDuplicateCandidate((0, 0)), isTrue);
+      expect(game.isDuplicateCandidate((0, 1)), isTrue);
+      expect(game.isDuplicateCandidate((2, 2)), isFalse);
+    });
+
+    test('a clean board with nothing shaded is solved', () {
+      // A Latin square needs no shading at all.
+      final game = HitoriGame.fromGrid([
+        [1, 2, 3],
+        [2, 3, 1],
+        [3, 1, 2],
+      ]);
+
+      expect(game.violations(), isEmpty);
+      expect(game.isSolved, isTrue);
     });
   });
 
-  group('Hitori – shadedDontTouch', () {
-    test('empty shaded set is valid', () {
-      expect(shadedDontTouch({}), isTrue);
+  group('generation', () {
+    test('deals a board at every level', () {
+      for (final level in HitoriLevel.values) {
+        final game = HitoriGame(level: level, random: Random(1));
+
+        expect(game.size, level.size, reason: level.label);
+        expect(game.grid, hasLength(level.size));
+      }
     });
 
-    test('two touching cells fail', () {
-      expect(shadedDontTouch({(0, 0), (0, 1)}), isFalse);
+    test('every dealt board has exactly one solution', () {
+      // The whole point. A Hitori with two answers cannot be deduced.
+      for (final level in HitoriLevel.values) {
+        for (var seed = 0; seed < 5; seed++) {
+          final game = HitoriGame(level: level, random: Random(seed));
+
+          expect(game.countSolutions(limit: 3), 1,
+              reason: '${level.label} seed $seed is ambiguous');
+        }
+      }
     });
 
-    test('two non-touching cells pass', () {
-      expect(shadedDontTouch({(0, 0), (0, 2)}), isTrue);
+    test('the solver agrees with brute force', () {
+      // Cross-check: the real solver prunes aggressively, so it is verified
+      // against a deliberately naive enumeration on the small boards.
+      for (var seed = 0; seed < 4; seed++) {
+        final game = HitoriGame(level: HitoriLevel.easy, random: Random(seed));
+
+        expect(game.countSolutions(limit: 50), _bruteForceSolutions(game),
+            reason: 'seed $seed');
+      }
     });
 
-    test('solution itself does not touch', () {
-      expect(shadedDontTouch(Set.from(shadedSolution)), isTrue);
+    test('the stored answer is legal', () {
+      for (final level in HitoriLevel.values) {
+        for (var seed = 0; seed < 4; seed++) {
+          final game = HitoriGame(level: level, random: Random(seed));
+          _solve(game);
+
+          expect(game.isSolved, isTrue,
+              reason: '${level.label} seed $seed: stored answer is wrong');
+        }
+      }
+    });
+
+    test('every board needs some shading', () {
+      // A board that is already solved when dealt is not a puzzle.
+      for (final level in HitoriLevel.values) {
+        for (var seed = 0; seed < 4; seed++) {
+          final game = HitoriGame(level: level, random: Random(seed));
+
+          expect(game.requiredShadings, greaterThan(0),
+              reason: '${level.label} seed $seed');
+          expect(game.isSolved, isFalse,
+              reason: '${level.label} seed $seed started solved');
+        }
+      }
+    });
+
+    test('the answer never shades two touching squares', () {
+      for (final level in HitoriLevel.values) {
+        final game = HitoriGame(level: level, random: Random(2));
+
+        for (final cell in game.solution) {
+          for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+            expect(game.solution.contains((cell.$1 + dr, cell.$2 + dc)),
+                isFalse,
+                reason: '${level.label}: $cell touches another shaded cell');
+          }
+        }
+      }
+    });
+
+    test('every value is in range', () {
+      for (final level in HitoriLevel.values) {
+        final game = HitoriGame(level: level, random: Random(3));
+
+        for (final row in game.grid) {
+          for (final value in row) {
+            expect(value, inInclusiveRange(1, level.size),
+                reason: level.label);
+          }
+        }
+      }
+    });
+
+    test('is deterministic for a given seed', () {
+      expect(
+        HitoriGame(random: Random(8)).grid,
+        HitoriGame(random: Random(8)).grid,
+      );
+    });
+
+    test('different seeds deal different boards', () {
+      final seen = <String>{};
+      for (var seed = 0; seed < 10; seed++) {
+        seen.add(HitoriGame(random: Random(seed)).grid.toString());
+      }
+
+      expect(seen.length, greaterThan(5));
+    });
+
+    test('the grid cannot be modified through the getter', () {
+      final game = HitoriGame(random: Random(1));
+
+      expect(() => game.grid[0][0] = 99, throwsUnsupportedError);
     });
   });
 
-  group('Hitori – noRowDuplicates', () {
-    test('no shading means puzzle row duplicates exist', () {
-      // Row 1 has two 3s at col 0 and col 3 — fails without shading
-      expect(noRowDuplicates({}), isFalse);
+  group('marking', () {
+    test('cycling steps none, shaded, circled, none', () {
+      final game = HitoriGame(random: Random(1));
+
+      expect(game.markAt((0, 0)), CellMark.none);
+      game.cycle((0, 0));
+      expect(game.markAt((0, 0)), CellMark.shaded);
+      game.cycle((0, 0));
+      expect(game.markAt((0, 0)), CellMark.circled);
+      game.cycle((0, 0));
+      expect(game.markAt((0, 0)), CellMark.none);
     });
 
-    test('solution shading removes all row duplicates', () {
-      expect(noRowDuplicates(Set.from(shadedSolution)), isTrue);
+    test('a circled square is not shaded', () {
+      // Circling is a note to self, not a rule.
+      final game = HitoriGame(random: Random(1));
+      game.setMark((0, 0), CellMark.circled);
+
+      expect(game.isShaded((0, 0)), isFalse);
+      expect(game.shadedCells, isEmpty);
     });
 
-    test('wrong shading may leave duplicates', () {
-      final wrong = <(int, int)>{(0, 1)}; // does not fix any duplicate
-      expect(noRowDuplicates(wrong), isFalse);
+    test('out-of-bounds marks are refused', () {
+      final game = HitoriGame(random: Random(1));
+
+      expect(game.cycle((-1, 0)), isFalse);
+      expect(game.setMark((0, 99), CellMark.shaded), isFalse);
+    });
+
+    test('clear removes every mark', () {
+      final game = HitoriGame(random: Random(1));
+      _solve(game);
+
+      game.clear();
+
+      expect(game.shadedCells, isEmpty);
+    });
+
+    test('correctShadings counts only the right squares', () {
+      final game = HitoriGame(random: Random(1));
+      final answer = game.solution.toList();
+
+      game.setMark(answer.first, CellMark.shaded);
+
+      expect(game.correctShadings, 1);
+    });
+  });
+
+  group('hints', () {
+    test('points at a square that should be shaded', () {
+      final game = HitoriGame(random: Random(1));
+      final cell = game.hint();
+
+      expect(cell, isNotNull);
+      expect(game.solution, contains(cell));
+    });
+
+    test('applying a hint shades that square', () {
+      final game = HitoriGame(random: Random(1));
+
+      expect(game.applyHint(), isTrue);
+      expect(game.shadedCells, hasLength(1));
+    });
+
+    test('repeated hints solve the board', () {
+      final game = HitoriGame(random: Random(1));
+
+      var guard = 0;
+      while (game.applyHint() && guard++ < 200) {}
+
+      expect(game.isSolved, isTrue);
+      expect(game.hint(), isNull);
+    });
+
+    test('revealSolution shades exactly the answer', () {
+      final game = HitoriGame(random: Random(1));
+
+      game.revealSolution();
+
+      expect(game.shadedCells, game.solution);
+      expect(game.isSolved, isTrue);
+    });
+  });
+
+  group('conflicts', () {
+    test('a shaded square touching another is a conflict', () {
+      final game = HitoriGame.fromGrid([
+        [1, 1, 2],
+        [2, 3, 1],
+        [3, 2, 3],
+      ]);
+
+      game.setMark((0, 0), CellMark.shaded);
+      game.setMark((0, 1), CellMark.shaded);
+
+      expect(game.isConflictAt((0, 0)), isTrue);
+    });
+
+    test('an unshaded duplicate is a conflict', () {
+      final game = HitoriGame.fromGrid([
+        [1, 1, 2],
+        [2, 3, 1],
+        [3, 2, 3],
+      ]);
+
+      expect(game.isConflictAt((0, 0)), isTrue);
+      expect(game.isConflictAt((0, 1)), isTrue);
+    });
+
+    test('a resolved duplicate is no longer a conflict', () {
+      final game = HitoriGame.fromGrid([
+        [1, 1, 2],
+        [2, 3, 1],
+        [3, 2, 3],
+      ]);
+
+      game.setMark((0, 1), CellMark.shaded);
+
+      expect(game.isConflictAt((0, 0)), isFalse);
+    });
+
+    test('a unique unshaded value is never a conflict', () {
+      final game = HitoriGame.fromGrid([
+        [1, 2, 3],
+        [2, 3, 1],
+        [3, 1, 2],
+      ]);
+
+      expect(game.isConflictAt((1, 1)), isFalse);
+    });
+  });
+
+  group('restarting', () {
+    test('newGame clears the marks', () {
+      final game = HitoriGame(random: Random(1));
+      _solve(game);
+
+      game.newGame();
+
+      expect(game.shadedCells, isEmpty);
+      expect(game.isSolved, isFalse);
+    });
+
+    test('newGame deals a fresh board', () {
+      final game = HitoriGame(random: Random(1));
+      final seen = <String>{game.grid.toString()};
+
+      for (var i = 0; i < 6; i++) {
+        game.newGame();
+        seen.add(game.grid.toString());
+      }
+
+      expect(seen.length, greaterThan(3));
     });
   });
 }
