@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (22/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (25/100 games migrated)**
 Last updated: 2026-08-02
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **22/100 migrated** | Games 01–22 done. See §8. |
+| 2 — Logic extraction | **25/100 migrated** | Games 01–25 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -275,6 +275,9 @@ Per-game results so far:
 | 20 — Word Search | 10 (copy) → 39 (real) | 17 | **Word placement could fail silently, leaving an unfindable word on the list**; 10×10 vs the documented 12×12; 8 words vs 10; only 2 of 8 directions used; 20 Flutter API terms → 172 everyday words |
 | 21 — Mini Crossword | 12 (copy) → 43 (real) | 20 | **The shipped puzzle was unsolvable**: row 4 read `EBERB`, four of five down answers were nonsense (`INLBE`, `GLOEL`, `EEORA`, `RTMBY`), and no down clues existed at all; keyboard overflowed 42px at 320px width; no check or reveal |
 | 22 — 8 Puzzle | 9 (copy) → 22 (real) | 15 | No BFS-optimal count despite the spec asking for one; shuffle of 200 random slides could land on/near solved; win dialog covered the board |
+| 23 — Kakuro | 12 (copy) → 34 (real) | 17 | Shipped **one 4-square puzzle**; clue sums drawn on the wrong sides of the diagonal (across bottom-left, down top-right — reverse of every printed Kakuro); digit pad overflowed a narrow phone; no conflict feedback |
+| 24 — Hitori | 10 (copy) → 35 (real) | 19 | **The board had 3 legal solutions and the game accepted only the one hardcoded beneath it** — a player could deduce a valid answer and be told they were wrong; no generator at all |
+| 25 — Nurikabe | 11 (copy) → 31 (real) | 18 | **The stored answer was itself illegal** — its sea was split into two regions (8 of 15 cells reachable), so the board could not be finished correctly; the file documented "sea must be connected, no 2×2" in a comment above code that checked neither |
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
@@ -293,6 +296,29 @@ to know), Battleship's non-terminating AI loop (an app hang), and Word Search's
 silently-unplaced words (an unfindable word that reads as the player's failure).
 None were reachable by inspection — each needed a test that actually ran the
 algorithm to completion.
+
+**The deduction batch (21–25) has one recurring defect: unverified puzzle
+data.** Every game in it shipped a hardcoded puzzle that nobody had checked
+against the rules it claimed to enforce:
+
+| Game | What was actually wrong with the shipped data |
+|---|---|
+| 21 Crossword | Four of five down answers were not words; no down clues existed |
+| 23 Kakuro | Valid, but a single 4-square token puzzle |
+| 24 Hitori | 3 legal solutions; only one accepted |
+| 25 Nurikabe | The stored answer broke the connected-sea rule |
+
+None of these were findable by reading code — the logic was self-consistent,
+and each game's copy-test embedded the same bad data. They were found by
+running a solver against the shipped puzzle. That check is now a fixed step
+for every remaining deduction game (26–30, 49–67, 82–85).
+
+A second, quieter lesson: **generating uniquely-solvable puzzles is much
+harder than it looks, and the honest answer is often "make the board
+smaller."** Kakuro ended up precomputing boards offline (runtime search hit
+8.6s); Hitori dropped 8×8 to 7×7; Nurikabe dropped 7×7 entirely. Each of
+those was a measurement, not a guess — and shipping two sizes that always
+work beats three where one throws.
 
 **On test quality.** Roughly as many defects were found in my own new tests as
 in the old code. The recurring shapes: fixtures that were already solved so
