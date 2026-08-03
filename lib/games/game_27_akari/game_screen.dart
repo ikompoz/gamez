@@ -1,187 +1,359 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Akari (Light Up) — place bulbs so the whole board is lit.
+///
+/// Presentation only; the rules live in [AkariGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Akari (Light Up): place bulbs on white cells.
-// Bulbs illuminate entire row/col until blocked by a black cell.
-// No two bulbs may illuminate each other.
-// Black cells with numbers = exactly that many adjacent bulbs.
-// All white cells must be illuminated.
-
-const _n = 5;
-
-// -1 = white, -2 = black no clue, 0..4 = black with clue
-const List<List<int>> _grid = [
-  [-2,  -1,  -2,  -1,  -2],
-  [-1,  -1,  -1,  -1,  -1],
-  [-1,   1,  -1,   1,  -1],
-  [-1,  -1,  -1,  -1,  -1],
-  [-2,  -1,  -2,  -1,  -2],
-];
-
-// Solution bulb positions
-const Set<(int, int)> _bulbSolution = {
-  (0, 1), (0, 3),
-  (1, 0), (1, 4),
-  (2, 2),
-  (3, 0), (3, 4),
-  (4, 1), (4, 3),
-};
+const _rules = GameRules(
+  objective:
+      'Light every white square without any two bulbs shining on each other.',
+  rules: [
+    'Tap a white square to cycle: empty → bulb → cross → empty.',
+    'A bulb lights its own square and shines along the row and column '
+        'until a wall stops it.',
+    'No bulb may shine on another bulb.',
+    'A numbered wall must touch exactly that many bulbs.',
+  ],
+  tips: [
+    'A 0 rules out all four squares beside it — cross them straight away.',
+    'A 4 fills all four; a 3 in a corner is nearly as forced.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  Set<(int, int)> _bulbs = {};
-  int _bestScore = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_27_bestscore';
+
+  late AkariGame _game;
+  AkariLevel _level = AkariLevel.easy;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
 
   @override
   void initState() {
     super.initState();
+    _game = AkariGame(level: _level, random: widget.random);
     _loadBest();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestScore = p.getInt('game_27_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_27_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _bulbs = {};
-    _won = false;
-  }
-
-  bool _isBlack(int r, int c) => _grid[r][c] >= -2 && _grid[r][c] != -1;
-
-  Set<(int, int)> _lit() {
-    final lit = <(int, int)>{};
-    for (final (br, bc) in _bulbs) {
-      lit.add((br, bc));
-      for (int r = br - 1; r >= 0 && !_isBlack(r, bc); r--) { lit.add((r, bc)); }
-      for (int r = br + 1; r < _n && !_isBlack(r, bc); r++) { lit.add((r, bc)); }
-      for (int c = bc - 1; c >= 0 && !_isBlack(br, c); c--) { lit.add((br, c)); }
-      for (int c = bc + 1; c < _n && !_isBlack(br, c); c++) { lit.add((br, c)); }
-    }
-    return lit;
-  }
-
-  void _toggle(int r, int c) {
-    if (_won || _isBlack(r, c)) { return; }
+  void _newGame([AkariLevel? level]) {
     setState(() {
-      final key = (r, c);
-      if (_bulbs.contains(key)) {
-        _bulbs.remove(key);
+      if (level != null && level != _level) {
+        _level = level;
+        _game = AkariGame(level: _level, random: widget.random);
       } else {
-        _bulbs.add(key);
+        _game.newGame();
       }
+      _counted = false;
     });
-    _checkWin();
   }
 
-  void _checkWin() {
-    if (_bulbs.length != _bulbSolution.length) { return; }
-    for (final b in _bulbSolution) {
-      if (!_bulbs.contains(b)) { return; }
+  void _onTap(Cell cell) {
+    if (!_game.cycle(cell)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
+  }
+
+  /// What is still wrong, ordered by what a player can act on soonest.
+  String get _status {
+    final violations = _game.violations();
+    if (violations.isEmpty) return 'Solved';
+
+    if (violations.contains(AkariViolation.bulbsSeeEachOther)) {
+      return 'Two bulbs are shining on each other.';
     }
-    setState(() {
-      _won = true;
-      _bestScore++;
-    });
-    _saveBest(_bestScore);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showWin());
-  }
-
-  void _showWin() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('All lit up!'),
-        content: Text('Wins: $_bestScore'),
-        actions: [
-          TextButton(onPressed: () { Navigator.pop(context); setState(_newGame); }, child: const Text('Play Again')),
-        ],
-      ),
-    );
+    if (violations.contains(AkariViolation.wrongClue)) {
+      return 'A numbered wall has the wrong bulb count.';
+    }
+    return '${_game.darkCells.length} squares still dark.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final litCells = _lit();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Akari'),
-        actions: [
-          if (_bestScore > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: Text('Wins: $_bestScore'))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    return GameScaffold(
+      title: 'Akari',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.bulbCount > 0 && !_game.isSolved,
+      actions: [
+        PopupMenuButton<AkariLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in AkariLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.size}×${level.size}'),
+              ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Place one bulb',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Bulbs',
+            value: '${_game.bulbCount}',
+            highlighted: true,
+          ),
+          ScorePill(label: 'Dark', value: '${_game.darkCells.length}'),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Every square is lit',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.sm),
+        child: _Grid(game: _game, onTap: _onTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+/// The Akari grid.
+class _Grid extends StatelessWidget {
+  final AkariGame game;
+  final ValueChanged<Cell> onTap;
+
+  const _Grid({required this.game, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    // Computed once per build rather than per square: lighting sweeps every
+    // bulb, so doing it n² times over would be wasteful.
+    final lit = game.litCells;
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Tap white cells to place bulbs (💡).\nBulbs illuminate rows & cols. Numbers = adjacent bulbs required.\nIlluminate every white cell.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
+          for (var row = 0; row < game.size; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < game.size; col++)
+                    Expanded(
+                      child: _Square(
+                        game: game,
+                        cell: (row, col),
+                        isLit: lit.contains((row, col)),
+                        onTap: onTap,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Center(
-            child: SizedBox(
-              width: 280, height: 280,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: _n, mainAxisSpacing: 3, crossAxisSpacing: 3,
-                ),
-                itemCount: _n * _n,
-                itemBuilder: (_, idx) {
-                  final r = idx ~/ _n, c = idx % _n;
-                  final black = _isBlack(r, c);
-                  final hasBulb = _bulbs.contains((r, c));
-                  final isLit = litCells.contains((r, c));
-                  final clueVal = _grid[r][c];
-                  Color bg;
-                  if (black) {
-                    bg = Colors.black;
-                  } else if (hasBulb) {
-                    bg = Colors.yellow.shade700;
-                  } else if (isLit) {
-                    bg = Colors.yellow.shade900.withValues(alpha: 0.5);
-                  } else {
-                    bg = Colors.blueGrey.shade700;
-                  }
-                  return GestureDetector(
-                    onTap: () => _toggle(r, c),
-                    child: Container(
-                      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-                      child: Center(
+        ],
+      ),
+    );
+  }
+}
+
+/// A single square: wall, numbered wall, or white.
+class _Square extends StatelessWidget {
+  final AkariGame game;
+  final Cell cell;
+  final bool isLit;
+  final ValueChanged<Cell> onTap;
+
+  const _Square({
+    required this.game,
+    required this.cell,
+    required this.isLit,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+
+    if (game.isWall(cell)) {
+      final clue = game.clueAt(cell);
+      final satisfied = clue != null && game.isClueSatisfied(cell);
+      final broken = clue != null && game.isConflictAt(cell);
+
+      return Semantics(
+        label: _describeWall(clue),
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.onSurface.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(Corners.sm),
+            ),
+            child: clue == null
+                ? null
+                : Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
                         child: Text(
-                          black && clueVal >= 0 ? '$clueVal' : (hasBulb ? '💡' : ''),
-                          style: const TextStyle(fontSize: 18),
+                          '$clue',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            // Green once met, red once overshot, so progress
+                            // reads straight off the walls.
+                            color: broken
+                                ? GameColors.danger
+                                : satisfied
+                                    ? GameColors.success
+                                    : scheme.surface,
+                          ),
                         ),
                       ),
                     ),
-                  );
-                },
+                  ),
+          ),
+        ),
+      );
+    }
+
+    final mark = game.markAt(cell);
+    final isConflict = game.isConflictAt(cell);
+
+    return Semantics(
+      label: _describeWhite(mark: mark, isConflict: isConflict),
+      button: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(cell),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              // Lit squares glow warm and dark ones stay plain, which is
+              // the whole feedback loop of the game.
+              color: isLit
+                  ? GameColors.warning.withValues(alpha: 0.28)
+                  : surface.cell,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              border: Border.all(
+                color: isConflict ? GameColors.danger : surface.gridLine,
+                width: isConflict ? 2 : 0.5,
               ),
             ),
+            child: Center(
+              child: switch (mark) {
+                CellMark.bulb => FractionallySizedBox(
+                    widthFactor: 0.66,
+                    heightFactor: 0.66,
+                    child: FittedBox(
+                      child: Icon(
+                        Icons.lightbulb,
+                        color:
+                            isConflict ? GameColors.danger : GameColors.warning,
+                      ),
+                    ),
+                  ),
+                CellMark.cross => FractionallySizedBox(
+                    widthFactor: 0.4,
+                    heightFactor: 0.4,
+                    child: FittedBox(
+                      child: Icon(
+                        Icons.close,
+                        color:
+                            scheme.onSurfaceVariant.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ),
+                CellMark.none => null,
+              },
+            ),
           ),
-        ],
-      ),
         ),
+      ),
     );
+  }
+
+  String _describeWall(int? clue) {
+    final (row, col) = cell;
+    final position = 'Row ${row + 1}, column ${col + 1}';
+    return clue == null ? '$position, wall' : '$position, wall needing $clue';
+  }
+
+  String _describeWhite({required CellMark mark, required bool isConflict}) {
+    final (row, col) = cell;
+    final state = switch (mark) {
+      CellMark.none => isLit ? 'lit' : 'dark',
+      CellMark.bulb => 'bulb',
+      CellMark.cross => 'crossed',
+    };
+
+    return 'Row ${row + 1}, column ${col + 1}, $state'
+        '${isConflict ? ', conflict' : ''}';
   }
 }
