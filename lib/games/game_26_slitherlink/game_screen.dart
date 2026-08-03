@@ -1,252 +1,411 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Slitherlink — draw one closed loop that satisfies every number.
+///
+/// Presentation only; the rules live in [SlitherlinkGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Slitherlink: draw a single closed loop on a 4×4 dot grid.
-// Each number clue = how many of its 4 sides are part of the loop.
-// We represent edges as toggleable. Dots are (n+1)×(n+1).
-// Horizontal edges: row i, between col j and j+1 => key 'h_i_j'
-// Vertical edges: between row i and i+1, col j => key 'v_i_j'
-
-const _n = 4; // 4×4 cells, 5×5 dots
-
-// Number clues: null means no clue
-const List<List<int?>> _clues = [
-  [3,    null, 2,    null],
-  [null, 2,    null, 3   ],
-  [2,    null, 1,    null],
-  [null, 3,    null, 2   ],
-];
-
-// Solution edges (h_r_c = horizontal edge above row r between col c and c+1)
-// Encoding: 'h' for horizontal top of cell(r,c), 'v' for left of cell(r,c)
-// A valid solution for this puzzle (pre-computed).
-const Set<String> _solutionEdges = {
-  'h_0_0','h_0_1','h_0_2','h_0_3',
-  'v_0_4',
-  'h_1_3',
-  'v_1_0','v_1_4',
-  'h_2_0',
-  'v_2_0','v_2_2','v_2_4',
-  'h_3_0','h_3_2',
-  'v_3_0','v_3_2','v_3_4',
-  'h_4_0','h_4_1','h_4_2','h_4_3',
-};
-
-// Horizontal edge at top of row r, between dot col c and c+1: key h_{r}_{c}
-// Vertical edge at left of col c, between dot row r and r+1: key v_{r}_{c}
+const _rules = GameRules(
+  objective: 'Draw a single closed loop along the dots.',
+  rules: [
+    'Tap between two dots to cycle: nothing → line → cross → nothing.',
+    'A number says how many of that cell’s four sides the loop uses.',
+    'The loop never branches or crosses itself.',
+    'All the lines must form one loop, not several.',
+  ],
+  tips: [
+    'A 0 means none of its sides are used — cross all four straight away.',
+    'Crosses are as useful as lines: ruling an edge out narrows the rest.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  Set<String> _edges = {};
-  int _bestScore = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_26_bestscore';
+
+  late SlitherlinkGame _game;
+  SlitherLevel _level = SlitherLevel.easy;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
 
   @override
   void initState() {
     super.initState();
+    _game = SlitherlinkGame(level: _level, random: widget.random);
     _loadBest();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestScore = p.getInt('game_26_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_26_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _edges = {};
-    _won = false;
-  }
-
-  void _toggleEdge(String key) {
-    if (_won) { return; }
+  void _newGame([SlitherLevel? level]) {
     setState(() {
-      if (_edges.contains(key)) {
-        _edges.remove(key);
+      if (level != null && level != _level) {
+        _level = level;
+        _game = SlitherlinkGame(level: _level, random: widget.random);
       } else {
-        _edges.add(key);
+        _game.newGame();
       }
+      _counted = false;
     });
-    _checkWin();
   }
 
-  void _checkWin() {
-    if (_edges.length != _solutionEdges.length) { return; }
-    if (_edges.containsAll(_solutionEdges) && _solutionEdges.containsAll(_edges)) {
-      setState(() {
-        _won = true;
-        _bestScore++;
-      });
-      _saveBest(_bestScore);
-      WidgetsBinding.instance.addPostFrameCallback((_) => _showWin());
+  void _onEdgeTap(Edge edge) {
+    if (!_game.cycle(edge)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
+  }
+
+  /// What is still wrong, ordered by what a player can act on soonest.
+  String get _status {
+    final violations = _game.violations();
+    if (violations.isEmpty) return 'Solved';
+
+    if (violations.contains(SlitherViolation.empty)) {
+      return 'Tap between two dots to draw a line.';
     }
-  }
-
-  void _showWin() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Loop closed!'),
-        content: Text('Wins: $_bestScore'),
-        actions: [
-          TextButton(onPressed: () { Navigator.pop(context); setState(_newGame); }, child: const Text('Play Again')),
-        ],
-      ),
-    );
+    if (violations.contains(SlitherViolation.branch)) {
+      return 'A dot has more than two lines.';
+    }
+    if (violations.contains(SlitherViolation.wrongClue)) {
+      return 'A number does not match its sides.';
+    }
+    if (violations.contains(SlitherViolation.looseEnd)) {
+      return 'The line has a loose end.';
+    }
+    return 'There is more than one loop.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Slitherlink'),
-        actions: [
-          if (_bestScore > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: Text('Wins: $_bestScore'))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Tap edges to draw a single closed loop.\nNumbers show how many sides of that cell are in the loop.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final size = (constraints.maxWidth < constraints.maxHeight
-                          ? constraints.maxWidth
-                          : constraints.maxHeight)
-                      .clamp(0.0, 360.0);
-                  return CustomPaint(
-                    size: Size(size, size),
-                    painter: _SlitherlinkPainter(_clues, _edges),
-                    child: SizedBox(
-                      width: size,
-                      height: size,
-                      child: _EdgeTapLayer(edges: _edges, onToggle: _toggleEdge),
-                    ),
-                  );
-                },
+    return GameScaffold(
+      title: 'Slitherlink',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.drawnCount > 0 && !_game.isSolved,
+      actions: [
+        PopupMenuButton<SlitherLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in SlitherLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.size}×${level.size}'),
               ),
-            ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Draw one line',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Lines',
+            value: '${_game.drawnCount}',
+            highlighted: true,
+          ),
+          ScorePill(label: 'Needed', value: '${_game.requiredCount}'),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-        ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'One clean loop',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.lg),
+        child: _Lattice(game: _game, onEdgeTap: _onEdgeTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
     );
   }
 }
 
-class _SlitherlinkPainter extends CustomPainter {
-  final List<List<int?>> clues;
-  final Set<String> edges;
-  const _SlitherlinkPainter(this.clues, this.edges);
+/// The dot lattice, its clues, and the drawn loop.
+///
+/// Painted as one surface with a single hit-test rather than a widget per
+/// edge: edges are thin, so each needs a generous tap zone around it, and
+/// those zones overlap.
+class _Lattice extends StatelessWidget {
+  final SlitherlinkGame game;
+  final ValueChanged<Edge> onEdgeTap;
+
+  const _Lattice({required this.game, required this.onEdgeTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final n = game.size;
+          final step = constraints.maxWidth / n;
+
+          Edge? edgeAt(Offset position) {
+            // Work out which cell the touch landed in, then which of its
+            // four sides is nearest.
+            final col = (position.dx / step).floor().clamp(0, n - 1);
+            final row = (position.dy / step).floor().clamp(0, n - 1);
+
+            final dx = position.dx - col * step;
+            final dy = position.dy - row * step;
+
+            final distances = <Edge, double>{
+              Edge(EdgeKind.horizontal, (row, col)): dy,
+              Edge(EdgeKind.horizontal, (row + 1, col)): step - dy,
+              Edge(EdgeKind.vertical, (row, col)): dx,
+              Edge(EdgeKind.vertical, (row, col + 1)): step - dx,
+            };
+
+            var best = distances.entries.first;
+            for (final entry in distances.entries) {
+              if (entry.value < best.value) best = entry;
+            }
+
+            // Taps well inside a cell hit nothing, so a stray touch does
+            // not draw a line the player did not mean.
+            return best.value <= step * 0.34 ? best.key : null;
+          }
+
+          return GestureDetector(
+            onTapDown: (details) {
+              final edge = edgeAt(details.localPosition);
+              if (edge != null) onEdgeTap(edge);
+            },
+            child: CustomPaint(
+              painter: _LatticePainter(
+                game: game,
+                dotColor: scheme.onSurfaceVariant,
+                lineColor: scheme.primary,
+                crossColor: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+                clueColor: scheme.onSurface,
+                satisfiedColor: GameColors.success,
+                brokenColor: GameColors.danger,
+                textDirection: Directionality.of(context),
+              ),
+              child: _EdgeSemantics(game: game, onEdgeTap: onEdgeTap),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Per-edge semantics so screen readers can address individual edges, which
+/// a single painted surface would otherwise hide.
+class _EdgeSemantics extends StatelessWidget {
+  final SlitherlinkGame game;
+  final ValueChanged<Edge> onEdgeTap;
+
+  const _EdgeSemantics({required this.game, required this.onEdgeTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        for (final edge in game.allEdges)
+          Semantics(
+            label: _describe(edge),
+            button: true,
+            excludeSemantics: true,
+            onTap: () => onEdgeTap(edge),
+            child: const SizedBox.shrink(),
+          ),
+      ],
+    );
+  }
+
+  String _describe(Edge edge) {
+    final orientation = edge.kind == EdgeKind.horizontal ? 'across' : 'down';
+    final state = switch (game.markAt(edge)) {
+      EdgeMark.none => 'blank',
+      EdgeMark.line => 'line',
+      EdgeMark.cross => 'crossed',
+    };
+
+    return 'Edge $orientation from row ${edge.from.$1 + 1}, '
+        'column ${edge.from.$2 + 1}, $state';
+  }
+}
+
+/// Draws the dots, clues, lines and crosses.
+class _LatticePainter extends CustomPainter {
+  final SlitherlinkGame game;
+  final Color dotColor;
+  final Color lineColor;
+  final Color crossColor;
+  final Color clueColor;
+  final Color satisfiedColor;
+  final Color brokenColor;
+  final TextDirection textDirection;
+
+  const _LatticePainter({
+    required this.game,
+    required this.dotColor,
+    required this.lineColor,
+    required this.crossColor,
+    required this.clueColor,
+    required this.satisfiedColor,
+    required this.brokenColor,
+    required this.textDirection,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / (_n + 1);
-    final off = cell / 2;
-    final dotPaint = Paint()..color = Colors.white60..style = PaintingStyle.fill;
-    final edgePaint = Paint()..color = Colors.greenAccent..strokeWidth = 3..style = PaintingStyle.stroke;
-    final fadePaint = Paint()..color = Colors.white12..strokeWidth = 1..style = PaintingStyle.stroke;
+    final n = game.size;
+    final step = size.width / n;
 
-    // Draw dots and faded grid
-    for (int r = 0; r <= _n; r++) {
-      for (int c = 0; c <= _n; c++) {
-        final x = off + c * cell;
-        final y = off + r * cell;
-        canvas.drawCircle(Offset(x, y), 3, dotPaint);
-        // faded horizontal
-        if (c < _n) {
-          final key = 'h_${r}_$c';
-          final p = edges.contains(key) ? edgePaint : fadePaint;
-          canvas.drawLine(Offset(x, y), Offset(x + cell, y), p);
-        }
-        // faded vertical
-        if (r < _n) {
-          final key = 'v_${r}_$c';
-          final p = edges.contains(key) ? edgePaint : fadePaint;
-          canvas.drawLine(Offset(x, y), Offset(x, y + cell), p);
-        }
-      }
-    }
+    Offset dotAt(int row, int col) => Offset(col * step, row * step);
 
-    // Draw clue numbers in cell centers
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        final clue = clues[r][c];
-        if (clue == null) { continue; }
-        final x = off + c * cell + cell / 2;
-        final y = off + r * cell + cell / 2;
-        final tp = TextPainter(
-          text: TextSpan(text: '$clue', style: const TextStyle(fontSize: 18, color: Colors.white70, fontWeight: FontWeight.bold)),
-          textDirection: TextDirection.ltr,
+    // Clue numbers, coloured by whether they are met, so progress shows
+    // without counting sides by eye.
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        final clue = game.clueAt(r, c);
+        if (clue == null) continue;
+
+        final color = game.isClueBroken(r, c)
+            ? brokenColor
+            : game.isClueSatisfied(r, c)
+                ? satisfiedColor
+                : clueColor;
+
+        final painter = TextPainter(
+          text: TextSpan(
+            text: '$clue',
+            style: TextStyle(
+              color: color,
+              fontSize: step * 0.42,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          textDirection: textDirection,
         )..layout();
-        tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
+
+        painter.paint(
+          canvas,
+          Offset(
+            (c + 0.5) * step - painter.width / 2,
+            (r + 0.5) * step - painter.height / 2,
+          ),
+        );
+      }
+    }
+
+    final linePaint = Paint()
+      ..color = lineColor
+      ..strokeWidth = step * 0.09
+      ..strokeCap = StrokeCap.round;
+
+    for (final edge in game.allEdges) {
+      if (game.markAt(edge) != EdgeMark.line) continue;
+
+      canvas.drawLine(
+        dotAt(edge.from.$1, edge.from.$2),
+        dotAt(edge.to.$1, edge.to.$2),
+        linePaint,
+      );
+    }
+
+    // Crosses, drawn small at the midpoint of the edge they rule out.
+    final crossPaint = Paint()
+      ..color = crossColor
+      ..strokeWidth = step * 0.045
+      ..strokeCap = StrokeCap.round;
+
+    for (final edge in game.allEdges) {
+      if (game.markAt(edge) != EdgeMark.cross) continue;
+
+      final from = dotAt(edge.from.$1, edge.from.$2);
+      final to = dotAt(edge.to.$1, edge.to.$2);
+      final mid = Offset((from.dx + to.dx) / 2, (from.dy + to.dy) / 2);
+      final arm = step * 0.07;
+
+      canvas.drawLine(
+        mid.translate(-arm, -arm),
+        mid.translate(arm, arm),
+        crossPaint,
+      );
+      canvas.drawLine(
+        mid.translate(arm, -arm),
+        mid.translate(-arm, arm),
+        crossPaint,
+      );
+    }
+
+    // Dots last, so they sit on top of the lines.
+    final dotPaint = Paint()..color = dotColor;
+    for (var r = 0; r <= n; r++) {
+      for (var c = 0; c <= n; c++) {
+        canvas.drawCircle(dotAt(r, c), step * 0.055, dotPaint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_SlitherlinkPainter old) => old.edges != edges;
-}
-
-class _EdgeTapLayer extends StatelessWidget {
-  final Set<String> edges;
-  final void Function(String) onToggle;
-  const _EdgeTapLayer({required this.edges, required this.onToggle});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (d) {
-        const size = 300.0;
-        final cell = size / (_n + 1);
-        final off = cell / 2;
-        final x = d.localPosition.dx;
-        final y = d.localPosition.dy;
-        // Find nearest edge
-        String? best;
-        double bestDist = 20;
-        for (int r = 0; r <= _n; r++) {
-          for (int c = 0; c < _n; c++) {
-            final ex = off + c * cell + cell / 2;
-            final ey = off + r * cell;
-            final dist = (Offset(ex, ey) - Offset(x, y)).distance;
-            if (dist < bestDist) { bestDist = dist; best = 'h_${r}_$c'; }
-          }
-        }
-        for (int r = 0; r < _n; r++) {
-          for (int c = 0; c <= _n; c++) {
-            final ex = off + c * cell;
-            final ey = off + r * cell + cell / 2;
-            final dist = (Offset(ex, ey) - Offset(x, y)).distance;
-            if (dist < bestDist) { bestDist = dist; best = 'v_${r}_$c'; }
-          }
-        }
-        if (best != null) { onToggle(best); }
-      },
-      child: const SizedBox.expand(),
-    );
-  }
+  bool shouldRepaint(_LatticePainter oldDelegate) => true;
 }
