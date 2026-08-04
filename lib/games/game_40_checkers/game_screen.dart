@@ -1,270 +1,506 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Checkers (8×8). Player = red (moves up), AI = black (moves down).
-// Mandatory captures. Kings move both directions.
-// 1=red, 2=black, 3=red king, 4=black king, 0=empty.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Checkers — English draughts on an 8×8 board against the computer.
+///
+/// Presentation only; the rules live in [CheckersGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a game plays out predictably.
+  final Random? random;
+
+  /// Which level to open on. Injected by tests.
+  final Difficulty difficulty;
+
+  const GameScreen({
+    super.key,
+    this.random,
+    this.difficulty = Difficulty.medium,
+  });
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _Move {
-  final int fr, fc, tr, tc;
-  final int? capR, capC; // captured piece location
-  const _Move(this.fr, this.fc, this.tr, this.tc, [this.capR, this.capC]);
-}
+const _rules = GameRules(
+  objective: 'Take every one of the computer’s pieces, or leave it with '
+      'no move.',
+  rules: [
+    'You are red and move first, up the board.',
+    'Pieces move one square diagonally onto a dark square.',
+    'Jump an adjacent enemy piece to capture it.',
+    'Capturing is compulsory — if a jump exists you must take it.',
+    'A jump that can continue must continue, in the same turn.',
+    'Reaching the far row crowns a piece, and a king moves both ways.',
+  ],
+  tips: [
+    'Because captures are forced, offering a piece can drag the computer '
+        'somewhere it did not want to go.',
+    'Holding your back row stops the computer crowning.',
+    'With no capture or man move for 80 turns the game is a draw.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  late List<List<int>> _b;
-  bool _playerTurn = true;
-  bool _over = false;
-  int? _selR, _selC;
-  List<_Move> _highlighted = [];
-  int _wins = 0, _best = 0;
-  String _msg = '';
+  static const _bestScoreKey = 'game_40_bestscore';
+
+  /// How long the computer appears to think, so its move is noticed.
+  static const _thinkingDelay = Duration(milliseconds: 420);
+
+  /// Pause between the hops of a multi-jump, so it can be followed.
+  static const _hopDelay = Duration(milliseconds: 280);
+
+  late CheckersGame _game;
+
+  /// Best run of player wins, persisted across sessions.
+  int _bestStreak = 0;
+
+  /// Player wins in a row right now.
+  int _streak = 0;
+
+  /// The square the player has picked up.
+  Square? _selected;
+
+  /// True while the computer's turn is pending.
+  bool _thinking = false;
+
+  /// Guards a pending move against a restart landing mid-think.
+  int _runToken = 0;
 
   @override
   void initState() {
     super.initState();
+    _game = CheckersGame(
+      difficulty: widget.difficulty,
+      random: widget.random,
+    );
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    // Invalidates any in-flight computer turn.
+    _runToken++;
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_40_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_40_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _b = List.generate(8, (r) => List.generate(8, (c) {
-      if ((r + c) % 2 == 1) {
-        if (r < 3) return 2; // black top
-        if (r > 4) return 1; // red bottom
-      }
-      return 0;
-    }));
-    _playerTurn = true;
-    _over = false;
-    _selR = _selC = null;
-    _highlighted = [];
-    _msg = 'Your turn (red)';
-  }
-
-  bool _isPlayer(int v) => v == 1 || v == 3;
-  bool _isAI(int v) => v == 2 || v == 4;
-  bool _isKing(int v) => v == 3 || v == 4;
-
-  List<_Move> _movesFor(int r, int c) {
-    final v = _b[r][c];
-    if (v == 0) return [];
-    final dirs = <(int, int)>[];
-    if (_isPlayer(v)) dirs.add((-1, -1)); dirs.add((-1, 1)); // red moves up
-    if (_isAI(v) || _isKing(v)) { dirs.add((1, -1)); dirs.add((1, 1)); }
-    // For red kings and plain red, include both directions
-    // Rebuild properly:
-    final mvDirs = <(int,int)>[];
-    if (v == 1) { mvDirs.addAll([(-1,-1),(-1,1)]); }
-    else if (v == 2) { mvDirs.addAll([(1,-1),(1,1)]); }
-    else { mvDirs.addAll([(-1,-1),(-1,1),(1,-1),(1,1)]); } // king
-
-    final moves = <_Move>[];
-    final captures = <_Move>[];
-    for (final (dr, dc) in mvDirs) {
-      final nr = r + dr, nc = c + dc;
-      if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
-      final nb = _b[nr][nc];
-      if (nb == 0) {
-        moves.add(_Move(r, c, nr, nc));
-      } else {
-        // Capture?
-        final isOpp = _isPlayer(v) ? _isAI(nb) : _isPlayer(nb);
-        if (isOpp) {
-          final jr = nr + dr, jc = nc + dc;
-          if (jr >= 0 && jr <= 7 && jc >= 0 && jc <= 7 && _b[jr][jc] == 0) {
-            captures.add(_Move(r, c, jr, jc, nr, nc));
-          }
-        }
-      }
-    }
-    return captures.isNotEmpty ? captures : moves;
-  }
-
-  List<_Move> _allMoves(bool player) {
-    final all = <_Move>[];
-    for (int r = 0; r < 8; r++) {
-      for (int c = 0; c < 8; c++) {
-        final v = _b[r][c];
-        if (player ? _isPlayer(v) : _isAI(v)) {
-          all.addAll(_movesFor(r, c));
-        }
-      }
-    }
-    // Mandatory captures
-    final caps = all.where((m) => m.capR != null).toList();
-    return caps.isNotEmpty ? caps : all;
-  }
-
-  void _applyMove(_Move m) {
-    final piece = _b[m.fr][m.fc];
-    _b[m.tr][m.tc] = piece;
-    _b[m.fr][m.fc] = 0;
-    if (m.capR != null) { _b[m.capR!][m.capC!] = 0; }
-    // King promotion
-    if (piece == 1 && m.tr == 0) { _b[m.tr][m.tc] = 3; }
-    if (piece == 2 && m.tr == 7) { _b[m.tr][m.tc] = 4; }
-  }
-
-  void _onTap(int r, int c) {
-    if (!_playerTurn || _over) return;
-    final v = _b[r][c];
-    // Select own piece
-    if (_isPlayer(v)) {
-      setState(() {
-        _selR = r; _selC = c;
-        _highlighted = _movesFor(r, c);
-        _msg = 'Tap a highlighted square to move.';
-      });
-      return;
-    }
-    // Move to highlighted square
-    if (_selR != null) {
-      final mv = _highlighted.where((m) => m.tr == r && m.tc == c).firstOrNull;
-      if (mv != null) {
-        setState(() {
-          _applyMove(mv);
-          _selR = _selC = null;
-          _highlighted = [];
-          if (_allMoves(false).isEmpty) {
-            _over = true; _wins++;
-            if (_wins > _best) { _best = _wins; _saveBest(_best); }
-            _msg = 'You win! 🎉';
-            return;
-          }
-          _playerTurn = false;
-          _msg = 'AI thinking…';
-        });
-        Future.delayed(const Duration(milliseconds: 500), _aiMove);
-      }
-    }
-  }
-
-  void _aiMove() {
-    if (_over) return;
-    final moves = _allMoves(false);
-    if (moves.isEmpty) {
-      setState(() {
-        _over = true; _wins = 0;
-        _msg = 'You win — AI has no moves! 🎉';
-      });
-      return;
-    }
-    final m = moves[Random().nextInt(moves.length)];
+    _runToken++;
     setState(() {
-      _applyMove(m);
-      if (_allMoves(true).isEmpty) {
-        _over = true; _wins = 0;
-        _msg = 'AI wins — you have no moves.';
-        return;
-      }
-      _playerTurn = true;
-      _msg = 'Your turn (red)';
+      _game.newGame();
+      _selected = null;
+      _thinking = false;
     });
+  }
+
+  void _setDifficulty(Difficulty difficulty) {
+    if (difficulty == _game.difficulty) return;
+
+    _runToken++;
+    setState(() {
+      _game.difficulty = difficulty;
+      _game.newGame();
+      _selected = null;
+      _streak = 0;
+      _thinking = false;
+    });
+  }
+
+  void _onSquareTap(Square square) {
+    if (_game.isOver || _thinking) return;
+    if (_game.turn != Side.red) return;
+
+    final current = _selected;
+
+    if (square == current) {
+      setState(() => _selected = null);
+      return;
+    }
+
+    // Picking up: only a piece with a legal move can be selected, which is
+    // what enforces the compulsory capture at the UI level too. Tapping
+    // another movable piece re-selects rather than failing.
+    if (_game.movesFrom(square).isNotEmpty) {
+      setState(() => _selected = square);
+      HapticFeedback.selectionClick();
+      return;
+    }
+
+    if (current == null) return;
+
+    final move = _game
+        .movesFrom(current)
+        .where((m) => m.to == square)
+        .firstOrNull;
+    if (move == null) return;
+
+    final wasCapture = move.isCapture;
+    setState(() {
+      _game.play(move);
+      // A chained jump keeps the same piece selected so the next hop is
+      // one tap away.
+      _selected = _game.chainingFrom;
+      if (!_game.isOver && _game.turn == Side.black) _thinking = true;
+    });
+
+    HapticFeedback.selectionClick();
+    if (wasCapture) HapticFeedback.lightImpact();
+
+    if (_game.isOver) {
+      _recordResult();
+      setState(() {});
+      return;
+    }
+
+    if (_game.turn == Side.black) unawaited(_runComputerTurn());
+  }
+
+  /// Plays the computer's turn, one visible hop at a time.
+  Future<void> _runComputerTurn() async {
+    final token = ++_runToken;
+
+    await Future<void>.delayed(_thinkingDelay);
+    if (!mounted || token != _runToken) return;
+
+    var guard = 0;
+    while (_game.turn == Side.black && !_game.isOver && guard++ < 20) {
+      final move = _game.bestMove();
+      if (move == null) break;
+
+      setState(() => _game.play(move));
+      HapticFeedback.selectionClick();
+
+      if (_game.turn != Side.black || _game.isOver) break;
+
+      await Future<void>.delayed(_hopDelay);
+      if (!mounted || token != _runToken) return;
+    }
+
+    if (!mounted || token != _runToken) return;
+
+    setState(() {
+      _thinking = false;
+      if (_game.isOver) _recordResult();
+    });
+  }
+
+  void _recordResult() {
+    final winner = _game.winner;
+    if (winner == Side.red) {
+      HapticFeedback.mediumImpact();
+      _streak++;
+      if (_streak > _bestStreak) {
+        _bestStreak = _streak;
+        _saveBest(_bestStreak);
+      }
+    } else if (winner == Side.black) {
+      HapticFeedback.heavyImpact();
+      _streak = 0;
+    }
+    // A draw leaves the streak alone.
+  }
+
+  String get _status {
+    if (_game.isOver) {
+      if (_game.isDraw) return 'A draw — no progress for a while.';
+      return _game.winner == Side.red
+          ? 'You win!'
+          : 'The computer wins.';
+    }
+    if (_thinking) return 'The computer is thinking…';
+    if (_game.chainingFrom != null) return 'Keep jumping — you must.';
+    if (_game.legalMoves.every((move) => move.isCapture)) {
+      return 'You must capture.';
+    }
+    return 'Your turn — you are red.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final hlSquares = _highlighted.map((m) => (m.tr, m.tc)).toSet();
+    final selected = _selected;
+    final destinations = selected == null
+        ? const <Square>{}
+        : _game.movesFrom(selected).map((m) => m.to).toSet();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Checkers'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame))],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _sb('Wins', '$_wins', cs),
-                _sb('Best', '$_best', cs),
-              ],
-            ),
-          ),
-          Text(_msg, style: TextStyle(fontSize: 14, color: cs.onSurface.withValues(alpha: 0.8))),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 8),
-                itemCount: 64,
-                itemBuilder: (_, i) {
-                  final r = i ~/ 8, c = i % 8;
-                  final dark = (r + c) % 2 == 1;
-                  final v = _b[r][c];
-                  final isHl = hlSquares.contains((r, c));
-                  final isSel = _selR == r && _selC == c;
-                  Color bg = dark ? const Color(0xFF5D4037) : const Color(0xFFD7CCC8);
-                  if (isSel) { bg = cs.primary.withValues(alpha: 0.7); }
-                  else if (isHl) { bg = Colors.yellow.withValues(alpha: 0.5); }
-                  return GestureDetector(
-                    onTap: () => _onTap(r, c),
-                    child: Container(
-                      color: bg,
-                      child: Center(
-                        child: v == 0 ? null : _piece(v),
-                      ),
-                    ),
-                  );
-                },
+    // Pieces that may legally move, so a forced capture is visible before
+    // anything is picked up.
+    final movable = _game.turn == Side.red && !_game.isOver && !_thinking
+        ? _game.legalMoves.map((m) => m.from).toSet()
+        : const <Square>{};
+
+    return GameScaffold(
+      title: 'Checkers',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: !_game.isOver && _game.redCount + _game.blackCount < 24,
+      actions: [
+        PopupMenuButton<Difficulty>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          initialValue: _game.difficulty,
+          onSelected: _setDifficulty,
+          itemBuilder: (_) => [
+            for (final difficulty in Difficulty.values)
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(difficulty.label),
               ),
-            ),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'You',
+            value: '${_game.redCount}',
+            highlighted: true,
           ),
-          if (_over)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: ElevatedButton(onPressed: () => setState(_newGame), child: const Text('Play Again')),
-            ),
-          const SizedBox(height: 8),
+          ScorePill(label: 'CPU', value: '${_game.blackCount}'),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome: _game.winner == Side.red
+                  ? GameOutcome.won
+                  : GameOutcome.lost,
+              message: _game.isDraw
+                  ? 'Neither side could make progress'
+                  : _game.winner == Side.red
+                      ? 'You cleared the board'
+                      : 'The computer cleared the board',
+              isNewRecord:
+                  _game.winner == Side.red && _streak == _bestStreak,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'Play Again',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.xs),
+        child: _Board(
+          game: _game,
+          selected: selected,
+          destinations: destinations,
+          movable: movable,
+          onTap: _onSquareTap,
         ),
-    );
-  }
-
-  Widget _piece(int v) {
-    final isRed = v == 1 || v == 3;
-    final isKing = v == 3 || v == 4;
-    return Container(
-      margin: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isRed ? const Color(0xFFD32F2F) : const Color(0xFF212121),
-        border: Border.all(color: Colors.white54, width: 1.5),
       ),
-      child: isKing ? const Center(child: Text('♛', style: TextStyle(fontSize: 16))) : null,
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+/// The 8×8 board.
+class _Board extends StatelessWidget {
+  final CheckersGame game;
+  final Square? selected;
+  final Set<Square> destinations;
+  final Set<Square> movable;
+  final ValueChanged<Square> onTap;
+
+  const _Board({
+    required this.game,
+    required this.selected,
+    required this.destinations,
+    required this.movable,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Corners.sm),
+        child: Column(
+          children: [
+            for (var row = 0; row < CheckersGame.size; row++)
+              Expanded(
+                child: Row(
+                  children: [
+                    for (var col = 0; col < CheckersGame.size; col++)
+                      Expanded(
+                        child: _SquareTile(
+                          square: Square(row, col),
+                          piece: game.pieceAt(Square(row, col)),
+                          isSelected: selected == Square(row, col),
+                          isDestination:
+                              destinations.contains(Square(row, col)),
+                          isMovable: movable.contains(Square(row, col)),
+                          onTap: onTap,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One square, with its piece and any hint markers.
+class _SquareTile extends StatelessWidget {
+  final Square square;
+  final Piece? piece;
+  final bool isSelected;
+  final bool isDestination;
+  final bool isMovable;
+  final ValueChanged<Square> onTap;
+
+  const _SquareTile({
+    required this.square,
+    required this.piece,
+    required this.isSelected,
+    required this.isDestination,
+    required this.isMovable,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = square.isPlayable;
+
+    var background = dark ? const Color(0xFF5D4037) : const Color(0xFFD7CCC8);
+    if (isSelected) {
+      background = scheme.primary.withValues(alpha: 0.6);
+    } else if (isDestination) {
+      background = GameColors.success.withValues(alpha: 0.45);
+    }
+
+    return Semantics(
+      label: _describe(),
+      button: isMovable || isDestination,
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: () => onTap(square),
+      child: GestureDetector(
+        onTap: () => onTap(square),
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          curve: Motion.standard,
+          color: background,
+          child: Center(
+            child: piece == null
+                ? (isDestination
+                    ? FractionallySizedBox(
+                        widthFactor: 0.3,
+                        heightFactor: 0.3,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.6),
+                          ),
+                        ),
+                      )
+                    : null)
+                : _Disc(piece: piece!, highlight: isMovable && !isSelected),
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _sb(String label, String val, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cs.primary)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  String _describe() {
+    final buffer = StringBuffer('Row ${square.row + 1}, '
+        'column ${square.col + 1}');
+
+    final current = piece;
+    if (current == null) {
+      buffer.write(', empty');
+    } else {
+      buffer.write(', ${current.side == Side.red ? 'red' : 'black'} '
+          '${current.isKing ? 'king' : 'piece'}');
+    }
+
+    if (isSelected) buffer.write(', selected');
+    if (isDestination) buffer.write(', can move here');
+    if (isMovable && !isSelected) buffer.write(', movable');
+
+    return buffer.toString();
+  }
+}
+
+/// A single draught.
+class _Disc extends StatelessWidget {
+  final Piece piece;
+
+  /// Ringed when the piece is one the player may move.
+  final bool highlight;
+
+  const _Disc({required this.piece, required this.highlight});
+
+  @override
+  Widget build(BuildContext context) {
+    final isRed = piece.side == Side.red;
+
+    return FractionallySizedBox(
+      widthFactor: 0.78,
+      heightFactor: 0.78,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isRed ? const Color(0xFFC62828) : const Color(0xFF212121),
+          border: Border.all(
+            color: highlight
+                ? GameColors.success
+                : Colors.white.withValues(alpha: 0.45),
+            width: highlight ? 2.5 : 1.5,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              blurRadius: 3,
+              offset: Offset(0, 1),
+              color: Colors.black45,
+            ),
+          ],
+        ),
+        child: piece.isKing
+            ? const Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Text(
+                      '♛',
+                      style: TextStyle(
+                        fontSize: 22,
+                        height: 1,
+                        color: Color(0xFFFFD54F),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : null,
+      ),
+    );
+  }
 }

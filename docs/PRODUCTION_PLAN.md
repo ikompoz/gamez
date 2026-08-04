@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (39/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (40/100 games migrated)**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **39/100 migrated** | Games 01–39 done. See §8. |
+| 2 — Logic extraction | **40/100 migrated** | Games 01–40 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -292,6 +292,7 @@ Per-game results so far:
 | 37 — Gomoku | 6 (copy) → 40 (real) | 17 | **The AI opened at (0,0)** — every cell of an empty board scored 0, so a 225-way tie resolved to scan order and it played the corner; run scoring never checked whether a run still had room to reach five, so a wall-to-wall dead four scored the same as a live one; no difficulty setting and no undo |
 | 38 — Reversi | 6 (copy) → 38 (real) | 16 | **Leaving the screen mid-think threw `setState() called after dispose()`** — no `dispose`, no `mounted` guard, and a 400ms `Future.delayed` calling `setState`; the AI took the first corner in scan order and otherwise maximised immediate flips, which is the classic Reversi beginner error; no difficulty setting |
 | 39 — Chess Puzzles | 8 (copy) → 47 (real) | 20 | **Four of the five shipped puzzles were unsolvable.** Three stored answers were not legal moves — `a1h1` targeted the square holding White's own king, `g1a7` named a square the queen could not reach, `a2h8` is not a bishop move — and the fourth was legal but gave no check. Every one was titled "Mate in 1". Two of the five had code comments admitting it (`simplified — just check the move matches`, `a2h8 doesn't exist; will treat as a3->h8`). The spec asks for 20 puzzles and mate-in-2; there were 5 and none. The nav arrows also rendered 400px below the fold |
+| 40 — Checkers | 9 (copy) → 44 (real) | 18 | **Mandatory capture was not enforced for the player** — `_allMoves` filtered globally but the UI highlighted via `_movesFor(r,c)`, so tapping a non-capturing piece still offered quiet moves, despite the file header claiming "Mandatory captures". **No multi-jump chaining**: the turn ended after one hop, so the second jump of a double capture could never be played. No draw rule, so all-king endgames never terminated. AI was uniform random with no seed |
 
 **Game 24 was left in `kPendingExtraction` after it was migrated.** The
 guardrail skips anything named in that set, so for thirteen games it was not
@@ -307,6 +308,9 @@ migrated game to the set and watching the test fail.
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
+
+**Batch 31–40 checkpoint:** full suite green at 2955 tests in 1m50s.
+The two-player batch (34–40) had a different defect shape from the deduction batch: not bad data, but **rules the code claimed to implement and did not**. Checkers advertised mandatory captures in a header comment while the UI ignored them; Gomoku and Reversi both shipped AIs whose stated strategy was not what the code did. None were visible by reading — each needed the rule exercised against a constructed position, or the AI played against something.
 
 **Batch 11–20 totals:** 111 copy-tests → 355 real tests, plus 151 widget
 tests. Suite 1851 → 2220 passing, analyzer still 0 issues.
