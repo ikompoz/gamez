@@ -1,260 +1,533 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Alphametics: solve letter-to-digit substitution puzzles.
-// Each letter maps to a unique digit 0–9. Leading letters ≠ 0.
-// Puzzles are pre-solved; player drags digits onto letters and checks.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Alphametics — work out which digit each letter stands for.
+///
+/// Presentation only; the rules live in [AlphameticGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Which puzzle to open on. Injected by tests; defaults to the first.
+  final int puzzleIndex;
+
+  const GameScreen({super.key, this.puzzleIndex = 0});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _Puzzle {
-  final String word1, word2, sum;
-  final Map<String, int> solution;
-  const _Puzzle(this.word1, this.word2, this.sum, this.solution);
-}
-
-const _realPuzzles = [
-  _Puzzle('TWO', 'TWO', 'FOUR', {'T': 7, 'W': 3, 'O': 4, 'F': 1, 'U': 6, 'R': 8}),
-  _Puzzle('ODD', 'ODD', 'EVEN', {'O': 6, 'D': 5, 'E': 1, 'V': 3, 'N': 0}),
-  _Puzzle('SEND', 'MORE', 'MONEY', {'S': 9, 'E': 5, 'N': 6, 'D': 7, 'M': 1, 'O': 0, 'R': 8, 'Y': 2}),
-];
+const _rules = GameRules(
+  objective: 'Work out which digit each letter stands for so the sum comes '
+      'out.',
+  rules: [
+    'Tap a letter, then tap a digit to assign it.',
+    'Every letter takes a different digit.',
+    'No word may begin with zero.',
+    'The puzzle is done when the addition is correct.',
+  ],
+  tips: [
+    'The leading letter of a longer answer is almost always 1.',
+    'Work the rightmost column first — it has no carry coming in.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  int _puzzleIndex = 0;
-  late _Puzzle _puzzle;
-  late List<String> _letters;
-  late Map<String, int?> _assigned;
-  int _solved = 0;
-  int _best = 0;
-  bool _won = false;
-  String? _selectedLetter;
+  static const _bestScoreKey = 'game_31_bestscore';
+
+  late AlphameticGame _game;
+  late int _index;
+
+  /// Puzzles completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per puzzle, so replaying does not inflate the total.
+  bool _counted = false;
+
+  String? _selected;
 
   @override
   void initState() {
     super.initState();
+    _index = widget.puzzleIndex;
+    _game = AlphameticGame.atIndex(_index);
+    _selected = _game.letters.first;
     _loadBest();
-    _loadPuzzle(0);
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_31_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_31_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _loadPuzzle(int idx) {
-    _puzzle = _realPuzzles[idx % _realPuzzles.length];
-    final all = {..._puzzle.word1.split(''), ..._puzzle.word2.split(''), ..._puzzle.sum.split('')};
-    _letters = all.toList()..sort();
-    _assigned = {for (final l in _letters) l: null};
-    _selectedLetter = null;
-    _won = false;
-  }
-
-  void _newGame() {
+  void _restart() {
     setState(() {
-      _puzzleIndex = (_puzzleIndex + 1) % _realPuzzles.length;
-      _loadPuzzle(_puzzleIndex);
+      _game.clear();
+      _counted = false;
     });
   }
 
-  void _selectLetter(String l) {
-    setState(() => _selectedLetter = _selectedLetter == l ? null : l);
-  }
-
-  void _assignDigit(int d) {
-    if (_selectedLetter == null) return;
+  void _openPuzzle(int index) {
     setState(() {
-      // Remove this digit from any other letter
-      for (final k in _assigned.keys) {
-        if (_assigned[k] == d) _assigned[k] = null;
-      }
-      _assigned[_selectedLetter!] = d;
-      _selectedLetter = null;
+      _index = index;
+      _game = AlphameticGame.atIndex(index);
+      _selected = _game.letters.first;
+      _counted = false;
     });
   }
 
-  bool _checkSolution() {
-    for (final l in _letters) {
-      if (_assigned[l] == null) return false;
-      if (_assigned[l] != _puzzle.solution[l]) return false;
-    }
-    return true;
+  void _nextPuzzle() => _openPuzzle((_index + 1) % kAlphametics.length);
+
+  void _onLetterTap(String letter) {
+    HapticFeedback.selectionClick();
+    setState(() => _selected = letter);
   }
 
-  void _check() {
-    if (_assigned.values.any((v) => v == null)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Assign a digit to every letter first.')),
-      );
-      return;
-    }
-    if (_checkSolution()) {
-      setState(() {
-        _won = true;
-        _solved++;
-        if (_solved > _best) {
-          _best = _solved;
-          _saveBest(_best);
-        }
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not quite — check your mapping and try again.')),
-      );
-    }
+  void _onDigit(int digit) {
+    final letter = _selected;
+    if (letter == null) return;
+    if (!_game.assign(letter, digit)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
   }
 
-  String _wordWithDigits(String word) {
-    return word.split('').map((l) {
-      final d = _assigned[l];
-      return d != null ? '$d' : l;
-    }).join(' ');
+  void _onErase() {
+    final letter = _selected;
+    if (letter == null) return;
+    if (!_game.assign(letter, null)) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Alphametics'),
-        actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _newGame),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          // Score bar
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('Solved', '$_solved', cs),
-                _scorebox('Best', '$_best', cs),
-              ],
-            ),
-          ),
-          // Puzzle display
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                Text(_wordWithDigits(_puzzle.word1), style: const TextStyle(fontFamily: 'RobotoMono', fontSize: 22, fontWeight: FontWeight.bold)),
-                Text('+ ${_wordWithDigits(_puzzle.word2)}', style: const TextStyle(fontFamily: 'RobotoMono', fontSize: 22, fontWeight: FontWeight.bold)),
-                const Divider(),
-                Text(_wordWithDigits(_puzzle.sum), style: TextStyle(fontFamily: 'RobotoMono', fontSize: 22, fontWeight: FontWeight.bold, color: cs.primary)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Letter assignment area
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _letters.map((l) {
-                final digit = _assigned[l];
-                final selected = _selectedLetter == l;
-                return GestureDetector(
-                  onTap: () => _selectLetter(l),
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: selected ? cs.primary : cs.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: selected ? cs.primary : cs.outline, width: 2),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(l, style: TextStyle(fontWeight: FontWeight.bold, color: selected ? cs.onPrimary : cs.onSurface)),
-                        Text(digit != null ? '$digit' : '?', style: TextStyle(fontSize: 12, color: selected ? cs.onPrimary : cs.primary)),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Digit buttons
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: List.generate(10, (d) {
-                final used = _assigned.values.contains(d);
-                return GestureDetector(
-                  onTap: () => _assignDigit(d),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: used ? cs.surfaceContainerHighest.withValues(alpha: 0.4) : cs.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text('$d', style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: used ? cs.onSurface.withValues(alpha: 0.4) : cs.onSecondaryContainer,
-                      )),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-          const Spacer(),
-          if (_won)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Correct! Well done!', style: TextStyle(fontSize: 20, color: cs.primary, fontWeight: FontWeight.bold)),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _won ? _newGame : _check,
-                    child: Text(_won ? 'Next Puzzle' : 'Check'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final theme = Theme.of(context);
+
+    return GameScaffold(
+      title: 'Alphametics',
+      rules: _rules,
+      onRestart: _restart,
+      confirmRestart: _game.assignedCount > 0 && !_game.isSolved,
+      actions: [
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.list),
+          tooltip: 'Choose puzzle',
+          initialValue: _index,
+          onSelected: _openPuzzle,
+          itemBuilder: (_) => [
+            for (var i = 0; i < kAlphametics.length; i++)
+              PopupMenuItem(
+                value: i,
+                child: Text('${i + 1}. ${kAlphametics[i].display}'),
+              ),
+          ],
         ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Reveal one letter',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Letters',
+            value: '${_game.assignedCount}/${_game.letterCount}',
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Puzzle',
+            value: '${_index + 1}/${kAlphametics.length}',
+          ),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: '${_game.puzzle.display} — solved',
+              onPlayAgain: _nextPuzzle,
+              playAgainLabel: 'Next Puzzle',
+            )
+          : null,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            _Sum(game: _game, theme: theme),
+            const SizedBox(height: Insets.lg),
+            _LetterRow(
+              game: _game,
+              selected: _selected,
+              onTap: _onLetterTap,
+            ),
+          ],
+        ),
+      ),
+      footer: _DigitPad(
+        game: _game,
+        onDigit: _game.isSolved ? null : _onDigit,
+        onErase: _game.isSolved ? null : _onErase,
+      ),
     );
   }
+}
 
-  Widget _scorebox(String label, String val, ColorScheme cs) {
-    return Column(
+/// The sum, written out with each letter's digit beneath it.
+class _Sum extends StatelessWidget {
+  final AlphameticGame game;
+  final ThemeData theme;
+
+  const _Sum({required this.game, required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    final words = [...game.puzzle.addends, game.puzzle.sum];
+
+    return Semantics(
+      label: 'Puzzle: ${game.puzzle.display}',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < words.length; i++) ...[
+            if (i == words.length - 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                child: Container(
+                  height: 2,
+                  width: 180,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            _WordRow(
+              word: words[i],
+              game: game,
+              // The last row is the total; a leading + marks the addends
+              // after the first, as written arithmetic does.
+              prefix: i == 0 || i == words.length - 1 ? '' : '+',
+              theme: theme,
+            ),
+          ],
+          const SizedBox(height: Insets.sm),
+          _Total(game: game, theme: theme),
+        ],
+      ),
+    );
+  }
+}
+
+/// One word of the sum: its letters, with any assigned digits beneath.
+class _WordRow extends StatelessWidget {
+  final String word;
+  final AlphameticGame game;
+  final String prefix;
+  final ThemeData theme;
+
+  const _WordRow({
+    required this.word,
+    required this.game,
+    required this.prefix,
+    required this.theme,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(val, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: cs.primary)),
-        Text(label, style: TextStyle(fontSize: 12, color: cs.onSurface.withValues(alpha: 0.6))),
+        SizedBox(
+          width: 24,
+          child: Text(
+            prefix,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge,
+          ),
+        ),
+        for (final letter in word.split('')) _Column(
+          letter: letter,
+          game: game,
+          theme: theme,
+        ),
       ],
+    );
+  }
+}
+
+/// A letter with its digit under it.
+class _Column extends StatelessWidget {
+  final String letter;
+  final AlphameticGame game;
+  final ThemeData theme;
+
+  const _Column({
+    required this.letter,
+    required this.game,
+    required this.theme,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final digit = game.digitFor(letter);
+    final badLeading = game.isLeadingZero(letter);
+
+    return SizedBox(
+      width: 30,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            letter,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            digit?.toString() ?? '·',
+            style: theme.textTheme.titleMedium?.copyWith(
+              // A word starting with zero can never be right, so it is
+              // flagged as soon as it happens.
+              color: badLeading
+                  ? GameColors.danger
+                  : digit == null
+                      ? theme.colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.4)
+                      : theme.colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The running total, once every letter of the addends is assigned.
+class _Total extends StatelessWidget {
+  final AlphameticGame game;
+  final ThemeData theme;
+
+  const _Total({required this.game, required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = game.addendTotal;
+    final target = game.valueOf(game.puzzle.sum);
+
+    if (total == null || target == null) {
+      return Text(
+        'Assign every letter to check the sum.',
+        style: theme.textTheme.bodySmall,
+      );
+    }
+
+    final matches = total == target;
+
+    return Text(
+      matches ? '$total — correct' : '$total, but the answer reads $target',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: matches ? GameColors.success : GameColors.danger,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+}
+
+/// The letters of the puzzle, as tappable chips.
+class _LetterRow extends StatelessWidget {
+  final AlphameticGame game;
+  final String? selected;
+  final ValueChanged<String> onTap;
+
+  const _LetterRow({
+    required this.game,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Insets.xs,
+      runSpacing: Insets.xs,
+      children: [
+        for (final letter in game.letters)
+          Semantics(
+            label: 'Letter $letter, '
+                '${game.digitFor(letter)?.toString() ?? 'unassigned'}',
+            button: true,
+            selected: selected == letter,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => onTap(letter),
+              child: AnimatedContainer(
+                duration: Motion.instant,
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: selected == letter
+                      ? theme.colorScheme.primary.withValues(alpha: 0.3)
+                      : theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(Corners.sm),
+                  border: Border.all(
+                    color: selected == letter
+                        ? theme.colorScheme.primary
+                        : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    letter,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The 0–9 pad plus erase.
+class _DigitPad extends StatelessWidget {
+  final AlphameticGame game;
+  final ValueChanged<int>? onDigit;
+  final VoidCallback? onErase;
+
+  const _DigitPad({
+    required this.game,
+    required this.onDigit,
+    required this.onErase,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Eleven cells across, sized from the available width so the pad
+        // never overflows on a narrow phone.
+        const count = 11;
+        const spacing = 3.0;
+        final width = ((constraints.maxWidth - spacing * count) / count)
+            .clamp(18.0, 34.0);
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var digit = 0; digit <= 9; digit++)
+              _PadKey(
+                label: '$digit',
+                width: width,
+                // A digit already in use is still tappable — it moves to the
+                // selected letter — but it reads as taken.
+                taken: game.letterUsing(digit) != null,
+                onTap: onDigit == null ? null : () => onDigit!(digit),
+              ),
+            _PadKey(
+              label: '⌫',
+              width: width,
+              taken: false,
+              onTap: onErase,
+              semanticLabel: 'Erase',
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One pad key.
+class _PadKey extends StatelessWidget {
+  final String label;
+  final double width;
+  final bool taken;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  const _PadKey({
+    required this.label,
+    required this.width,
+    required this.taken,
+    required this.onTap,
+    this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Semantics(
+      label: semanticLabel ??
+          'Digit $label${taken ? ', in use' : ''}',
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.5),
+        child: SizedBox(
+          width: width,
+          height: 44,
+          child: Material(
+            color: taken
+                ? theme.colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.4)
+                : theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(Corners.sm),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              child: Center(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: taken
+                        ? theme.colorScheme.onSurfaceVariant
+                            .withValues(alpha: 0.5)
+                        : theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
