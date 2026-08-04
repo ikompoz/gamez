@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (37/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (38/100 games migrated)**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **37/100 migrated** | Games 01–37 done. See §8. |
+| 2 — Logic extraction | **38/100 migrated** | Games 01–38 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -290,6 +290,7 @@ Per-game results so far:
 | 35 — Dots & Boxes | copy → 27 (real) | 18 | **The AI took the first free edge in scan order when it could not close a box**, handing over chains; a tap anywhere in a box always drew some edge |
 | 36 — Tic-Tac-Toe | copy → 31 (real) | 16 | Minimax **scored without depth**, so it had no reason to take a win now over a win later; the 5×5 Gomoku variant the spec asks for was missing entirely |
 | 37 — Gomoku | 6 (copy) → 40 (real) | 17 | **The AI opened at (0,0)** — every cell of an empty board scored 0, so a 225-way tie resolved to scan order and it played the corner; run scoring never checked whether a run still had room to reach five, so a wall-to-wall dead four scored the same as a live one; no difficulty setting and no undo |
+| 38 — Reversi | 6 (copy) → 38 (real) | 16 | **Leaving the screen mid-think threw `setState() called after dispose()`** — no `dispose`, no `mounted` guard, and a 400ms `Future.delayed` calling `setState`; the AI took the first corner in scan order and otherwise maximised immediate flips, which is the classic Reversi beginner error; no difficulty setting |
 
 **Game 24 was left in `kPendingExtraction` after it was migrated.** The
 guardrail skips anything named in that set, so for thirteen games it was not

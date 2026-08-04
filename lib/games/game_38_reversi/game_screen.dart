@@ -1,244 +1,401 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Reversi (Othello): 8×8 board. Flip opponent discs by sandwiching them.
-// Player = black (1), AI = white (2).
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Reversi (Othello) — 8×8, flip the opponent's discs, most discs wins.
+///
+/// Presentation only; the rules live in [ReversiGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a game plays out predictably.
+  final Random? random;
+
+  /// Which level to open on. Injected by tests.
+  final Difficulty difficulty;
+
+  const GameScreen({
+    super.key,
+    this.random,
+    this.difficulty = Difficulty.medium,
+  });
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Finish with more discs on the board than the computer.',
+  rules: [
+    'You are black (●) and always move first.',
+    'A move must trap a line of the computer’s discs between the disc '
+        'you place and one of your own.',
+    'Every trapped disc flips to your colour, in all directions at once.',
+    'With no legal move you pass, and the other side plays again.',
+    'The game ends when neither side can move.',
+  ],
+  tips: [
+    'Corners can never be flipped back — they are the strongest squares '
+        'on the board.',
+    'Avoid the squares next to an empty corner; they usually hand it over.',
+    'Holding a big lead early is a trap. Fewer discs mid-game often means '
+        'more choices later.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _n = 8;
-  late List<List<int>> _board;
-  bool _playerTurn = true;
-  bool _over = false;
-  int _wins = 0, _best = 0;
+  static const _bestScoreKey = 'game_38_bestscore';
+
+  /// How long the computer appears to think, so its move is noticed.
+  static const _thinkingDelay = Duration(milliseconds: 380);
+
+  late ReversiGame _game;
+
+  /// Best run of player wins, persisted across sessions.
+  int _bestStreak = 0;
+
+  /// Player wins in a row right now.
+  int _streak = 0;
+
+  /// True while the computer's move is pending.
+  bool _thinking = false;
+
+  /// Guards a pending move against a restart landing mid-think.
+  ///
+  /// The shipped version had neither this nor a dispose(), so leaving the
+  /// screen while the computer was thinking threw
+  /// "setState() called after dispose()".
+  int _runToken = 0;
 
   @override
   void initState() {
     super.initState();
+    _game = ReversiGame(
+      difficulty: widget.difficulty,
+      random: widget.random,
+    );
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    // Invalidates any in-flight computer move.
+    _runToken++;
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_38_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_38_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _board = List.generate(_n, (_) => List.filled(_n, 0));
-    _board[3][3] = 2; _board[3][4] = 1;
-    _board[4][3] = 1; _board[4][4] = 2;
-    _playerTurn = true;
-    _over = false;
-  }
-
-  static const _dirs = [(-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1)];
-
-  List<(int,int)> _flips(List<List<int>> b, int r, int c, int player) {
-    if (b[r][c] != 0) return [];
-    final opp = 3 - player;
-    final result = <(int,int)>[];
-    for (final (dr,dc) in _dirs) {
-      final line = <(int,int)>[];
-      int nr = r + dr, nc = c + dc;
-      while (nr >= 0 && nr < _n && nc >= 0 && nc < _n && b[nr][nc] == opp) {
-        line.add((nr,nc)); nr += dr; nc += dc;
-      }
-      if (line.isNotEmpty && nr >= 0 && nr < _n && nc >= 0 && nc < _n && b[nr][nc] == player) {
-        result.addAll(line);
-      }
-    }
-    return result;
-  }
-
-  List<(int,int)> _validMoves(List<List<int>> b, int player) {
-    final moves = <(int,int)>[];
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_flips(b, r, c, player).isNotEmpty) moves.add((r,c));
-      }
-    }
-    return moves;
-  }
-
-  void _place(int r, int c) {
-    if (!_playerTurn || _over) return;
-    final flips = _flips(_board, r, c, 1);
-    if (flips.isEmpty) return;
+    _runToken++;
     setState(() {
-      _board[r][c] = 1;
-      for (final (fr,fc) in flips) { _board[fr][fc] = 1; }
-      _afterMove();
+      _game.newGame();
+      _thinking = false;
     });
   }
 
-  void _afterMove() {
-    final aiMoves = _validMoves(_board, 2);
-    final playerMoves = _validMoves(_board, 1);
-    if (aiMoves.isEmpty && playerMoves.isEmpty) {
-      _endGame(); return;
-    }
-    if (aiMoves.isEmpty) { _playerTurn = true; return; }
-    _playerTurn = false;
-    Future.delayed(const Duration(milliseconds: 400), _aiMove);
-  }
+  void _setDifficulty(Difficulty difficulty) {
+    if (difficulty == _game.difficulty) return;
 
-  void _aiMove() {
-    if (_over) return;
-    final moves = _validMoves(_board, 2);
-    if (moves.isEmpty) { setState(() { _playerTurn = true; }); return; }
-    // Prefer corners, then max flips
-    const corners = [(0,0),(0,7),(7,0),(7,7)];
-    (int,int)? best;
-    int bestScore = -1;
-    for (final m in moves) {
-      if (corners.contains(m)) { best = m; break; }
-      final s = _flips(_board, m.$1, m.$2, 2).length;
-      if (s > bestScore) { bestScore = s; best = m; }
-    }
-    final pick = best ?? moves.first;
+    _runToken++;
     setState(() {
-      final flips = _flips(_board, pick.$1, pick.$2, 2);
-      _board[pick.$1][pick.$2] = 2;
-      for (final (fr,fc) in flips) { _board[fr][fc] = 2; }
-      final pm = _validMoves(_board, 1);
-      final am = _validMoves(_board, 2);
-      if (pm.isEmpty && am.isEmpty) { _endGame(); return; }
-      _playerTurn = pm.isNotEmpty;
-      if (!_playerTurn) { Future.delayed(const Duration(milliseconds: 400), _aiMove); }
+      _game.difficulty = difficulty;
+      _game.newGame();
+      _streak = 0;
+      _thinking = false;
     });
   }
 
-  void _endGame() {
-    _over = true;
-    int black = 0, white = 0;
-    for (final row in _board) {
-      for (final v in row) {
-        if (v == 1) { black++; } else if (v == 2) { white++; }
+  void _onCellTap(int row, int col) {
+    if (_game.isOver || _thinking) return;
+    if (_game.turn != Disc.black) return;
+    if (!_game.play(Move(row, col))) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_game.isOver) {
+        _recordResult();
+      } else if (_game.turn == Disc.white) {
+        _thinking = true;
       }
-    }
-    if (black > white) {
-      _wins++;
-      if (_wins > _best) { _best = _wins; _saveBest(_best); }
-    } else {
-      _wins = 0;
+      // When white has to pass the turn is still black's, so no delay is
+      // scheduled and the player simply moves again.
+    });
+
+    if (!_game.isOver && _game.turn == Disc.white) {
+      unawaited(_runComputerMove());
     }
   }
 
-  int get _blackCount => _board.expand((r) => r).where((v) => v == 1).length;
-  int get _whiteCount => _board.expand((r) => r).where((v) => v == 2).length;
+  /// Plays the computer's reply, repeating while the player has to pass.
+  Future<void> _runComputerMove() async {
+    final token = ++_runToken;
+
+    while (true) {
+      await Future<void>.delayed(_thinkingDelay);
+      if (!mounted || token != _runToken) return;
+
+      if (_game.playComputerMove() == null) break;
+
+      // The player may have no reply, in which case the computer moves
+      // again rather than the game stalling.
+      if (_game.isOver || _game.turn == Disc.black) break;
+    }
+
+    if (!mounted || token != _runToken) return;
+
+    setState(() {
+      _thinking = false;
+      if (_game.isOver) _recordResult();
+    });
+
+    HapticFeedback.selectionClick();
+  }
+
+  void _recordResult() {
+    final winner = _game.winner;
+    if (winner == Disc.black) {
+      HapticFeedback.mediumImpact();
+      _streak++;
+      if (_streak > _bestStreak) {
+        _bestStreak = _streak;
+        _saveBest(_bestStreak);
+      }
+    } else if (winner == Disc.white) {
+      HapticFeedback.heavyImpact();
+      _streak = 0;
+    }
+    // A draw leaves the streak alone — it is neither won nor lost.
+  }
+
+  String get _status {
+    if (_game.isOver) {
+      if (_game.isDraw) return 'A draw — ${_game.blackCount} each.';
+      return _game.winner == Disc.black
+          ? 'You win ${_game.blackCount}–${_game.whiteCount}.'
+          : 'The computer wins ${_game.whiteCount}–${_game.blackCount}.';
+    }
+    if (_thinking) return 'The computer is thinking…';
+    if (_game.lastTurnPassed) {
+      return 'The computer had no move — your turn again.';
+    }
+    return 'Your turn — you are black.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final validMoves = _playerTurn && !_over ? _validMoves(_board, 1).toSet() : <(int,int)>{};
-    final status = _over
-        ? (_blackCount > _whiteCount ? 'You win! 🎉' : _blackCount < _whiteCount ? 'AI wins!' : 'Draw!')
-        : (_playerTurn ? 'Your turn (●)' : 'AI thinking…');
+    final legal = _game.turn == Disc.black && !_game.isOver && !_thinking
+        ? _game.legalMoves.toSet()
+        : <Move>{};
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Reversi'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame))],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('● Black', '$_blackCount', Colors.white70, cs),
-                _scorebox('○ White', '$_whiteCount', cs.onSurface, cs),
-                _scorebox('Wins', '$_wins', cs.primary, cs),
-                _scorebox('Best', '$_best', cs.secondary, cs),
-              ],
-            ),
-          ),
-          Text(status, style: TextStyle(fontSize: 14, color: cs.onSurface.withValues(alpha: 0.8))),
-          const SizedBox(height: 4),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1B5E20),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: GridView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(4),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: _n, crossAxisSpacing: 2, mainAxisSpacing: 2),
-                      itemCount: _n * _n,
-                      itemBuilder: (_, i) {
-                        final r = i ~/ _n, c = i % _n;
-                        final v = _board[r][c];
-                        final isValid = validMoves.contains((r,c));
-                        return GestureDetector(
-                          onTap: () => _place(r, c),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF2E7D32),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: Center(
-                              child: v == 0
-                                  ? (isValid ? Container(
-                                      width: 10, height: 10,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.4),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ) : null)
-                                  : Container(
-                                      margin: const EdgeInsets.all(3),
-                                      decoration: BoxDecoration(
-                                        color: v == 1 ? Colors.black : Colors.white,
-                                        shape: BoxShape.circle,
-                                        boxShadow: const [BoxShadow(blurRadius: 2, color: Colors.black38)],
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+    return GameScaffold(
+      title: 'Reversi',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: !_game.isOver && _game.emptyCount < 60,
+      actions: [
+        PopupMenuButton<Difficulty>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          initialValue: _game.difficulty,
+          onSelected: _setDifficulty,
+          itemBuilder: (_) => [
+            for (final difficulty in Difficulty.values)
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(difficulty.label),
               ),
-            ),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'You ●',
+            value: '${_game.blackCount}',
+            highlighted: true,
           ),
-          if (_over)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: ElevatedButton(onPressed: () => setState(_newGame), child: const Text('Play Again')),
-            ),
-          const SizedBox(height: 8),
+          ScorePill(label: 'CPU ○', value: '${_game.whiteCount}'),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome: _game.winner == Disc.black
+                  ? GameOutcome.won
+                  : GameOutcome.lost,
+              message: _game.isDraw
+                  ? 'The board split evenly'
+                  : _game.winner == Disc.black
+                      ? 'You finished with more discs'
+                      : 'The computer finished with more discs',
+              isNewRecord:
+                  _game.winner == Disc.black && _streak == _bestStreak,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'Play Again',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.sm),
+        child: _Board(game: _game, legal: legal, onTap: _onCellTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+/// The 8×8 board.
+class _Board extends StatelessWidget {
+  final ReversiGame game;
+  final Set<Move> legal;
+  final void Function(int row, int col) onTap;
+
+  const _Board({
+    required this.game,
+    required this.legal,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF1B5E20),
+          borderRadius: BorderRadius.circular(Corners.md),
         ),
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.xs),
+          child: Column(
+            children: [
+              for (var row = 0; row < ReversiGame.size; row++)
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (var col = 0; col < ReversiGame.size; col++)
+                        Expanded(
+                          child: _Square(
+                            disc: game.discAt(row, col),
+                            row: row,
+                            col: col,
+                            isLegal: legal.contains(Move(row, col)),
+                            onTap: onTap,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A single square, with its disc or a hint dot.
+class _Square extends StatelessWidget {
+  final Disc? disc;
+  final int row;
+  final int col;
+  final bool isLegal;
+  final void Function(int row, int col) onTap;
+
+  const _Square({
+    required this.disc,
+    required this.row,
+    required this.col,
+    required this.isLegal,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: _describe(),
+      button: isLegal,
+      excludeSemantics: true,
+      onTap: () => onTap(row, col),
+      child: GestureDetector(
+        onTap: () => onTap(row, col),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xFF2E7D32),
+              borderRadius: BorderRadius.circular(Corners.xs),
+            ),
+            child: Center(
+              child: disc == null
+                  ? (isLegal
+                      ? FractionallySizedBox(
+                          widthFactor: 0.28,
+                          heightFactor: 0.28,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        )
+                      : null)
+                  : FractionallySizedBox(
+                      widthFactor: 0.82,
+                      heightFactor: 0.82,
+                      child: AnimatedContainer(
+                        duration: Motion.quick,
+                        curve: Motion.standard,
+                        decoration: BoxDecoration(
+                          color: disc == Disc.black
+                              ? const Color(0xFF16181C)
+                              : const Color(0xFFF5F3EE),
+                          shape: BoxShape.circle,
+                          boxShadow: const [
+                            BoxShadow(
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
+                              color: Colors.black38,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _scorebox(String label, String val, Color color, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: TextStyle(fontSize: 10, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  String _describe() {
+    final content = switch (disc) {
+      Disc.black => 'black',
+      Disc.white => 'white',
+      null => isLegal ? 'empty, playable' : 'empty',
+    };
+
+    return 'Row ${row + 1}, column ${col + 1}, $content';
+  }
 }
