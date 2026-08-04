@@ -1,178 +1,394 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Tents — pitch one tent beside each tree.
+///
+/// Presentation only; the rules live in [TentsGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Tents: place tents adjacent to trees (one tent per tree).
-// Tents may not touch each other (even diagonally).
-// Row/col counts show number of tents in that row/col.
-
-const _n = 5;
-
-// Grid: true = tree
-const List<List<bool>> _trees = [
-  [false, true,  false, false, false],
-  [false, false, false, true,  false],
-  [true,  false, false, false, false],
-  [false, false, true,  false, false],
-  [false, false, false, false, true ],
-];
-
-// Solution tents
-
-const Set<(int, int)> _solution = {(0, 0), (0, 3), (2, 2), (3, 0), (4, 3)};
-const List<int> _rowCounts = [2, 0, 1, 1, 1];
-const List<int> _colCounts = [2, 0, 1, 2, 0];
+const _rules = GameRules(
+  objective: 'Pitch one tent beside every tree, matching the row and column '
+      'counts.',
+  rules: [
+    'Tap a square to cycle: empty → tent → grass → empty.',
+    'Each tent pairs with one tree directly above, below, left or right.',
+    'No two tents may touch, not even at a corner.',
+    'The numbers say how many tents belong in that row or column.',
+  ],
+  tips: [
+    'A row or column marked 0 can be filled with grass immediately.',
+    'A tree with only one free neighbour forces a tent there.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  Set<(int, int)> _tents = {};
-  int _bestScore = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_28_bestscore';
+
+  late TentsGame _game;
+  TentsLevel _level = TentsLevel.easy;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
 
   @override
   void initState() {
     super.initState();
+    _game = TentsGame(level: _level, random: widget.random);
     _loadBest();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestScore = p.getInt('game_28_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_28_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _tents = {};
-    _won = false;
-  }
-
-  void _toggle(int r, int c) {
-    if (_won || _trees[r][c]) { return; }
+  void _newGame([TentsLevel? level]) {
     setState(() {
-      final key = (r, c);
-      if (_tents.contains(key)) {
-        _tents.remove(key);
+      if (level != null && level != _level) {
+        _level = level;
+        _game = TentsGame(level: _level, random: widget.random);
       } else {
-        _tents.add(key);
+        _game.newGame();
       }
+      _counted = false;
     });
-    _checkWin();
   }
 
-  void _checkWin() {
-    if (_tents.length != _solution.length) { return; }
-    for (final t in _solution) {
-      if (!_tents.contains(t)) { return; }
+  void _onTap(Cell cell) {
+    if (!_game.cycle(cell)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
+  }
+
+  /// What is still wrong, ordered by what a player can act on soonest.
+  String get _status {
+    final violations = _game.violations();
+    if (violations.isEmpty) return 'Solved';
+
+    if (violations.contains(TentsViolation.tentsTouch)) {
+      return 'Two tents are touching.';
     }
-    setState(() {
-      _won = true;
-      _bestScore++;
-    });
-    _saveBest(_bestScore);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showWin());
-  }
-
-  void _showWin() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('All camped!'),
-        content: Text('Wins: $_bestScore'),
-        actions: [
-          TextButton(onPressed: () { Navigator.pop(context); setState(_newGame); }, child: const Text('Play Again')),
-        ],
-      ),
-    );
+    if (violations.contains(TentsViolation.noPairing)) {
+      return 'The tents do not pair up with the trees.';
+    }
+    if (violations.contains(TentsViolation.wrongCount)) {
+      return 'A row or column count does not match.';
+    }
+    final left = _game.treeCount - _game.tentCount;
+    return '$left more ${left == 1 ? 'tent' : 'tents'} to pitch.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tents'),
-        actions: [
-          if (_bestScore > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: Text('Wins: $_bestScore'))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    return GameScaffold(
+      title: 'Tents',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.tentCount > 0 && !_game.isSolved,
+      actions: [
+        PopupMenuButton<TentsLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in TentsLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.size}×${level.size}'),
+              ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Pitch one tent',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Tents',
+            value: '${_game.tentCount}/${_game.treeCount}',
+            highlighted: true,
+          ),
+          ScorePill(label: 'Trees', value: '${_game.treeCount}'),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Every tree has its tent',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.sm),
+        child: _Board(game: _game, onTap: _onTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+/// The grid plus its row and column counts.
+///
+/// The counts occupy one extra track on each axis, sized as a fraction of a
+/// cell rather than a fixed width, so a 10×10 board still fits a narrow
+/// phone.
+class _Board extends StatelessWidget {
+  final TentsGame game;
+  final ValueChanged<Cell> onTap;
+
+  const _Board({required this.game, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final n = game.size;
+
+    return AspectRatio(
+      // One extra track on each axis for the counts.
+      aspectRatio: 1,
+      child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Tap to place tents (⛺). One tent per tree (🌲), adjacent (not diagonal).\nTents may not touch each other. Match row/col counts.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
-            ),
-          ),
-          Center(
-            child: Column(
+          // Column counts along the top.
+          Expanded(
+            child: Row(
               children: [
-                // Col count header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(width: 46),
-                    ...List.generate(_n, (c) => SizedBox(width: 46, child: Center(child: Text('${_colCounts[c]}', style: const TextStyle(fontWeight: FontWeight.bold))))),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Column(
-                      children: List.generate(_n, (r) => SizedBox(height: 46, child: Center(child: Text('${_rowCounts[r]}', style: const TextStyle(fontWeight: FontWeight.bold))))),
+                const Spacer(),
+                for (var c = 0; c < n; c++)
+                  Expanded(
+                    flex: 2,
+                    child: _Count(
+                      value: game.colCounts[c],
+                      satisfied: game.isColumnSatisfied(c),
+                      over: game.isColumnOver(c),
+                      semanticLabel: 'Column ${c + 1} needs '
+                          '${game.colCounts[c]} tents',
                     ),
-                    SizedBox(
-                      width: 230, height: 230,
-                      child: GridView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: _n, mainAxisSpacing: 3, crossAxisSpacing: 3,
-                        ),
-                        itemCount: _n * _n,
-                        itemBuilder: (_, idx) {
-                          final r = idx ~/ _n, c = idx % _n;
-                          final isTree = _trees[r][c];
-                          final isTent = _tents.contains((r, c));
-                          return GestureDetector(
-                            onTap: () => _toggle(r, c),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isTree ? Colors.green.shade800 : Colors.blueGrey.shade700,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  isTree ? '🌲' : (isTent ? '⛺' : ''),
-                                  style: const TextStyle(fontSize: 20),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ),
+          for (var r = 0; r < n; r++)
+            Expanded(
+              flex: 2,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _Count(
+                      value: game.rowCounts[r],
+                      satisfied: game.isRowSatisfied(r),
+                      over: game.isRowOver(r),
+                      semanticLabel:
+                          'Row ${r + 1} needs ${game.rowCounts[r]} tents',
+                    ),
+                  ),
+                  for (var c = 0; c < n; c++)
+                    Expanded(
+                      flex: 2,
+                      child: _Square(
+                        game: game,
+                        cell: (r, c),
+                        onTap: onTap,
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
-        ),
     );
+  }
+}
+
+/// One row or column count.
+class _Count extends StatelessWidget {
+  final int value;
+  final bool satisfied;
+  final bool over;
+  final String semanticLabel;
+
+  const _Count({
+    required this.value,
+    required this.satisfied,
+    required this.over,
+    required this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: Text(
+              '$value',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                // Green once met and red once exceeded, so the counts
+                // double as progress.
+                color: over
+                    ? GameColors.danger
+                    : satisfied
+                        ? GameColors.success
+                        : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A single square: tree, tent, grass, or empty.
+class _Square extends StatelessWidget {
+  final TentsGame game;
+  final Cell cell;
+  final ValueChanged<Cell> onTap;
+
+  const _Square({
+    required this.game,
+    required this.cell,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+
+    final isTree = game.isTree(cell);
+    final mark = game.markAt(cell);
+    final isConflict = game.isConflictAt(cell);
+
+    return Semantics(
+      label: _describe(isTree: isTree, mark: mark, isConflict: isConflict),
+      button: !isTree,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(cell),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: isTree
+                  ? GameColors.success.withValues(alpha: 0.22)
+                  : surface.cell,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              border: Border.all(
+                color: isConflict ? GameColors.danger : surface.gridLine,
+                width: isConflict ? 2 : 0.5,
+              ),
+            ),
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: 0.7,
+                heightFactor: 0.7,
+                child: FittedBox(
+                  child: isTree
+                      ? Icon(Icons.park, color: GameColors.success)
+                      : switch (mark) {
+                          CellMark.tent => Icon(
+                              Icons.cabin,
+                              color: isConflict
+                                  ? GameColors.danger
+                                  : scheme.primary,
+                            ),
+                          // Grass is a small dot rather than an icon, so it
+                          // reads as a note rather than a placement.
+                          CellMark.grass => Icon(
+                              Icons.circle,
+                              size: 6,
+                              color: scheme.onSurfaceVariant
+                                  .withValues(alpha: 0.4),
+                            ),
+                          CellMark.none => const SizedBox.shrink(),
+                        },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _describe({
+    required bool isTree,
+    required CellMark mark,
+    required bool isConflict,
+  }) {
+    final (row, col) = cell;
+    final position = 'Row ${row + 1}, column ${col + 1}';
+
+    if (isTree) return '$position, tree';
+
+    final state = switch (mark) {
+      CellMark.none => 'empty',
+      CellMark.tent => 'tent',
+      CellMark.grass => 'grass',
+    };
+    return '$position, $state${isConflict ? ', conflict' : ''}';
   }
 }
