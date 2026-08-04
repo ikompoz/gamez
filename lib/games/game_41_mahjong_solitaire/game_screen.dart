@@ -1,323 +1,390 @@
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/design/design.dart';
+import 'layout.dart';
+import 'logic.dart';
+
+/// Mahjong Solitaire — the classic turtle, 144 tiles in five layers.
+///
+/// Presentation only; the rules live in [MahjongGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a deal plays out predictably.
+  final Random? random;
+
+  /// Injected by tests to use a small board.
+  final TurtleLayout? layout;
+
+  const GameScreen({super.key, this.random, this.layout});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _Tile {
-  final String symbol;
-  final String type;
-  bool removed;
-
-  _Tile({required this.symbol, required this.type}) : removed = false;
-}
+const _rules = GameRules(
+  objective: 'Clear all 144 tiles by taking matching pairs.',
+  rules: [
+    'A tile is free when nothing rests on it and its left or right side '
+        'is clear.',
+    'Tap two free tiles of the same kind to take them.',
+    'Any flower matches any other flower, and any season any season.',
+    'Shuffle redeals the tiles still on the board when you run out.',
+  ],
+  tips: [
+    'Every deal can be cleared, but not every legal move leads to a win.',
+    'Take tiles from the top and the ends first — they unlock the most.',
+    'Undo steps back if you strand yourself; a hint shows a pair that '
+        'still leads to a finish.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const int _cols = 8;
-  static const int _rows = 8;
+  static const _bestScoreKey = 'game_41_bestscore';
 
-  // 32 pairs = 64 tiles
-  static const List<Map<String, String>> _tileTypes = [
-    {'type': 'c1', 'symbol': '①'},
-    {'type': 'c2', 'symbol': '②'},
-    {'type': 'c3', 'symbol': '③'},
-    {'type': 'c4', 'symbol': '④'},
-    {'type': 'c5', 'symbol': '⑤'},
-    {'type': 'c6', 'symbol': '⑥'},
-    {'type': 'c7', 'symbol': '⑦'},
-    {'type': 'c8', 'symbol': '⑧'},
-    {'type': 'c9', 'symbol': '⑨'},
-    {'type': 'b1', 'symbol': '🎋'},
-    {'type': 'b2', 'symbol': '🎍'},
-    {'type': 'b3', 'symbol': '🎑'},
-    {'type': 'b4', 'symbol': '🎎'},
-    {'type': 'b5', 'symbol': '🎏'},
-    {'type': 'b6', 'symbol': '🎐'},
-    {'type': 'b7', 'symbol': '🏮'},
-    {'type': 'b8', 'symbol': '🎴'},
-    {'type': 'b9', 'symbol': '🀄'},
-    {'type': 'wE', 'symbol': '東'},
-    {'type': 'wS', 'symbol': '南'},
-    {'type': 'wW', 'symbol': '西'},
-    {'type': 'wN', 'symbol': '北'},
-    {'type': 'dR', 'symbol': '中'},
-    {'type': 'dG', 'symbol': '發'},
-    {'type': 'dW', 'symbol': '白'},
-    {'type': 'f1', 'symbol': '梅'},
-    {'type': 'f2', 'symbol': '蘭'},
-    {'type': 'f3', 'symbol': '菊'},
-    {'type': 'f4', 'symbol': '竹'},
-    {'type': 's1', 'symbol': '春'},
-    {'type': 's2', 'symbol': '夏'},
-    {'type': 's3', 'symbol': '秋'},
-  ];
+  late MahjongGame _game;
 
-  final _rng = Random();
-  // Grid: null means empty cell
-  List<_Tile?> _grid = List.filled(_cols * _rows, null);
-  int? _selectedIndex;
-  int _wins = 0;
-  bool _gameOver = false;
-  bool _won = false;
+  /// Fewest matches used to clear a board, persisted. Lower is better,
+  /// and a board can only ever be cleared in exactly half its tiles, so
+  /// the record is really "cleared without shuffling".
+  int _bestShuffles = -1;
+
+  /// The pair the hint is pointing at, cleared on the next tap.
+  (int, int)? _hinted;
 
   @override
   void initState() {
     super.initState();
-    _newGame();
-    _loadWins();
+    _game = MahjongGame(layout: widget.layout, random: widget.random);
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _wins = prefs.getInt('game_41_wins') ?? 0;
-    });
+    if (!mounted) return;
+    setState(() => _bestShuffles = prefs.getInt(_bestScoreKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_41_wins', _wins);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    // Build 64 tiles: 32 pairs from the list (one pair each)
-    final List<_Tile> tiles = [];
-    for (int i = 0; i < 32; i++) {
-      final t = _tileTypes[i];
-      tiles.add(_Tile(symbol: t['symbol']!, type: t['type']!));
-      tiles.add(_Tile(symbol: t['symbol']!, type: t['type']!));
-    }
-    tiles.shuffle(_rng);
     setState(() {
-      _grid = tiles;
-      _selectedIndex = null;
-      _gameOver = false;
-      _won = false;
+      _game = MahjongGame(layout: widget.layout, random: widget.random);
+      _hinted = null;
     });
   }
 
-  int get _remaining => _grid.where((t) => t != null).length;
+  void _onSlotTap(int slot) {
+    if (!_game.isFree(slot)) return;
 
-  bool _isFree(int index) {
-    if (_grid[index] == null) return false;
-    final int row = index ~/ _cols;
-    final int col = index % _cols;
-
-    // Check left
-    bool leftFree = true;
-    for (int c = col - 1; c >= 0; c--) {
-      if (_grid[row * _cols + c] != null) {
-        leftFree = false;
-        break;
-      }
-    }
-
-    // Check right
-    bool rightFree = true;
-    for (int c = col + 1; c < _cols; c++) {
-      if (_grid[row * _cols + c] != null) {
-        rightFree = false;
-        break;
-      }
-    }
-
-    return leftFree || rightFree;
-  }
-
-  List<int> _freeTileIndices() {
-    final List<int> free = [];
-    for (int i = 0; i < _grid.length; i++) {
-      if (_isFree(i)) free.add(i);
-    }
-    return free;
-  }
-
-  bool _hasValidMoves() {
-    final free = _freeTileIndices();
-    final Map<String, List<int>> byType = {};
-    for (final i in free) {
-      final type = _grid[i]!.type;
-      byType[type] = (byType[type] ?? [])..add(i);
-    }
-    return byType.values.any((list) => list.length >= 2);
-  }
-
-  void _onTileTap(int index) {
-    if (_gameOver || _won) return;
-    if (_grid[index] == null) return;
-    if (!_isFree(index)) return;
+    final matched = _game.tapSlot(slot);
 
     setState(() {
-      if (_selectedIndex == null) {
-        _selectedIndex = index;
-      } else if (_selectedIndex == index) {
-        _selectedIndex = null;
-      } else {
-        final sel = _selectedIndex!;
-        if (_grid[sel]!.type == _grid[index]!.type) {
-          // Match
-          _grid[sel] = null;
-          _grid[index] = null;
-          _selectedIndex = null;
-          if (_remaining == 0) {
-            _won = true;
-            _wins++;
-            _saveWins();
-          } else if (!_hasValidMoves()) {
-            _gameOver = true;
-          }
-        } else {
-          _selectedIndex = index;
-        }
-      }
+      _hinted = null;
+      if (matched && _game.isWon) _recordWin();
     });
+
+    HapticFeedback.selectionClick();
+    if (matched) HapticFeedback.lightImpact();
+  }
+
+  void _recordWin() {
+    HapticFeedback.mediumImpact();
+    final used = _game.shufflesUsed;
+    if (_bestShuffles < 0 || used < _bestShuffles) {
+      _bestShuffles = used;
+      _saveBest(used);
+    }
+  }
+
+  void _showHint() {
+    final pair = _game.hint;
+    if (pair == null) return;
+
+    setState(() => _hinted = pair);
+    HapticFeedback.selectionClick();
   }
 
   void _shuffle() {
-    final List<int> occupied = [];
-    for (int i = 0; i < _grid.length; i++) {
-      if (_grid[i] != null) occupied.add(i);
-    }
-    final List<_Tile> tiles = occupied.map((i) => _grid[i]!).toList();
-    tiles.shuffle(_rng);
     setState(() {
-      for (int j = 0; j < occupied.length; j++) {
-        _grid[occupied[j]] = tiles[j];
-      }
-      _selectedIndex = null;
-      _gameOver = false;
+      _game.shuffle();
+      _hinted = null;
     });
+    HapticFeedback.mediumImpact();
   }
 
-  Color _tileColor(String type) {
-    if (type.startsWith('c')) return const Color(0xFFB3E5FC); // circles - light blue
-    if (type.startsWith('b')) return const Color(0xFFC8E6C9); // bamboo - light green
-    if (type.startsWith('w')) return const Color(0xFFFFF9C4); // winds - yellow
-    if (type.startsWith('d')) return const Color(0xFFFFCDD2); // dragons - pink
-    if (type.startsWith('f')) return const Color(0xFFE1BEE7); // flowers - purple
-    if (type.startsWith('s')) return const Color(0xFFFFE0B2); // seasons - orange
-    return Colors.white;
+  void _undo() {
+    if (!_game.canUndo) return;
+
+    setState(() {
+      _game.undo();
+      _hinted = null;
+    });
+    HapticFeedback.selectionClick();
+  }
+
+  String get _status {
+    if (_game.isWon) return 'Board cleared.';
+    if (_game.isStuck) {
+      return _game.canUndo
+          ? 'No moves left — undo or shuffle.'
+          : 'No moves left — shuffle to carry on.';
+    }
+    return '${_game.remaining} tiles left.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mahjong Solitaire'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'New Game',
-            onPressed: _newGame,
-          ),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          const SizedBox(height: 8),
-          Text('Tiles remaining: $_remaining',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          if (_won)
-            const Text('You Win! 🎉',
-                style: TextStyle(fontSize: 22, color: Colors.green, fontWeight: FontWeight.bold)),
-          if (_gameOver && !_won)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: ElevatedButton.icon(
-                onPressed: _shuffle,
-                icon: const Icon(Icons.shuffle),
-                label: const Text('No moves! Shuffle?'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-              ),
-            ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: _cols,
-                  crossAxisSpacing: 3,
-                  mainAxisSpacing: 3,
-                  childAspectRatio: 0.75,
-                ),
-                itemCount: _cols * _rows,
-                itemBuilder: (context, index) {
-                  final tile = _grid[index];
-                  if (tile == null) {
-                    return const SizedBox.shrink();
-                  }
-                  final free = _isFree(index);
-                  final selected = _selectedIndex == index;
-                  return GestureDetector(
-                    onTap: free ? () => _onTileTap(index) : null,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.amber
-                            : free
-                                ? _tileColor(tile.type)
-                                : _tileColor(tile.type).withAlpha(140),
-                        border: Border.all(
-                          color: selected
-                              ? Colors.orange
-                              : free
-                                  ? Colors.grey.shade600
-                                  : Colors.grey.shade300,
-                          width: selected ? 2.5 : 1,
-                        ),
-                        borderRadius: BorderRadius.circular(4),
-                        boxShadow: free
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black.withAlpha(50),
-                                  blurRadius: 2,
-                                  offset: const Offset(1, 1),
-                                )
-                              ]
-                            : null,
-                      ),
-                      child: Center(
-                        child: FittedBox(
-                          child: Text(
-                            tile.symbol,
-                            style: TextStyle(
-                              fontSize: 20,
-                              color: free ? Colors.black87 : Colors.black38,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: _newGame,
-            child: const Text('New Game'),
-          ),
-          const SizedBox(height: 12),
-        ],
-      ),
+    return GameScaffold(
+      title: 'Mahjong Solitaire',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.matchesMade > 0 && !_game.isWon,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: _game.canUndo ? _undo : null,
         ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Hint',
+          onPressed: _game.isWon || _game.hint == null ? null : _showHint,
+        ),
+        IconButton(
+          icon: const Icon(Icons.shuffle),
+          tooltip: 'Shuffle',
+          onPressed: _game.isWon ? null : _shuffle,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Left',
+            value: _game.remaining,
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Pairs', value: _game.matchesMade),
+          ScorePill(
+            label: 'Shuffles',
+            value: '${_game.shufflesUsed}',
+            icon: Icons.shuffle,
+          ),
+        ],
+      ),
+      banner: _game.isWon
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: _game.shufflesUsed == 0
+                  ? 'Cleared without a shuffle'
+                  : 'Cleared in ${_game.shufflesUsed} shuffles',
+              isNewRecord: _bestShuffles == _game.shufflesUsed,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.xs),
+        child: _TableauView(
+          game: _game,
+          hinted: _hinted,
+          onTap: _onSlotTap,
+        ),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
     );
+  }
+}
+
+/// The stacked tableau.
+///
+/// Tiles are laid out by hand rather than in a grid: positions are in
+/// half-tile units and layers overlap, so a [Stack] with explicit offsets
+/// is the only thing that renders the turtle correctly.
+class _TableauView extends StatelessWidget {
+  final MahjongGame game;
+  final (int, int)? hinted;
+  final ValueChanged<int> onTap;
+
+  const _TableauView({
+    required this.game,
+    required this.hinted,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = game.layout;
+
+    // Each layer is drawn slightly up and to the right of the one below,
+    // which is what reads as height.
+    const liftPerLayer = 0.16;
+    final unitsWide = layout.width + layout.layers * liftPerLayer * 2;
+    final unitsHigh = layout.height + layout.layers * liftPerLayer * 2;
+
+    return AspectRatio(
+      aspectRatio: unitsWide / unitsHigh,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final unit = constraints.maxWidth / unitsWide;
+          final tileWidth = unit * 2;
+          final tileHeight = unit * 2;
+
+          // Painter's order: lower layers first, then top to bottom within
+          // a layer, so a tile is drawn over whatever it rests on.
+          final ordered = game.remainingTiles.toList()
+            ..sort((a, b) {
+              final pa = layout.slots[a.slot];
+              final pb = layout.slots[b.slot];
+              if (pa.layer != pb.layer) return pa.layer.compareTo(pb.layer);
+              if (pa.y != pb.y) return pa.y.compareTo(pb.y);
+              return pa.x.compareTo(pb.x);
+            });
+
+          return Stack(
+            children: [
+              for (final tile in ordered)
+                Positioned(
+                  left: (layout.slots[tile.slot].x +
+                          layout.slots[tile.slot].layer * liftPerLayer) *
+                      unit,
+                  top: (layout.slots[tile.slot].y -
+                          layout.slots[tile.slot].layer * liftPerLayer) *
+                      unit,
+                  width: tileWidth,
+                  height: tileHeight,
+                  child: _TileView(
+                    tile: tile,
+                    isFree: game.isFree(tile.slot),
+                    isSelected: game.selectedSlot == tile.slot,
+                    isHinted: hinted != null &&
+                        (hinted!.$1 == tile.slot || hinted!.$2 == tile.slot),
+                    onTap: () => onTap(tile.slot),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One tile.
+class _TileView extends StatelessWidget {
+  final Tile tile;
+  final bool isFree;
+  final bool isSelected;
+  final bool isHinted;
+  final VoidCallback onTap;
+
+  const _TileView({
+    required this.tile,
+    required this.isFree,
+    required this.isSelected,
+    required this.isHinted,
+    required this.onTap,
+  });
+
+  static const _suitColours = {
+    TileSuit.circles: Color(0xFFB3E5FC),
+    TileSuit.bamboo: Color(0xFFC8E6C9),
+    TileSuit.characters: Color(0xFFD1C4E9),
+    TileSuit.winds: Color(0xFFFFF9C4),
+    TileSuit.dragons: Color(0xFFFFCDD2),
+    TileSuit.flowers: Color(0xFFF8BBD0),
+    TileSuit.seasons: Color(0xFFFFE0B2),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final base = _suitColours[tile.kind.suit] ?? Colors.white;
+
+    // A blocked tile is dimmed so the playable ones stand out; without
+    // that a 144-tile board is very hard to read.
+    final face = isSelected
+        ? const Color(0xFFFFD54F)
+        : isHinted
+            ? GameColors.success.withValues(alpha: 0.75)
+            : isFree
+                ? base
+                : Color.alphaBlend(
+                    Colors.black.withValues(alpha: 0.28),
+                    base,
+                  );
+
+    return Semantics(
+      label: _describe(),
+      button: isFree,
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(0.5),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: face,
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(
+                color: isSelected
+                    ? const Color(0xFFF57F17)
+                    : isHinted
+                        ? GameColors.success
+                        : Colors.black.withValues(alpha: 0.35),
+                width: isSelected || isHinted ? 1.6 : 0.6,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  blurRadius: 2,
+                  offset: Offset(1.5, 1.5),
+                  color: Colors.black38,
+                ),
+              ],
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(1),
+                  child: Text(
+                    tile.kind.symbol,
+                    style: TextStyle(
+                      fontSize: 18,
+                      height: 1,
+                      color: isFree
+                          ? const Color(0xFF1B1B1B)
+                          : const Color(0xFF1B1B1B).withValues(alpha: 0.55),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _describe() {
+    final buffer = StringBuffer('Tile ${tile.slot}, ${tile.kind.id}');
+
+    buffer.write(isFree ? ', free' : ', blocked');
+    if (isSelected) buffer.write(', selected');
+    if (isHinted) buffer.write(', hinted');
+
+    return buffer.toString();
   }
 }
