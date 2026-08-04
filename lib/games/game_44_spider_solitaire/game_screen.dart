@@ -1,430 +1,556 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ── Model ─────────────────────────────────────────────────────────────────────
+import '../../core/design/design.dart';
+import 'logic.dart';
 
-const _ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-
-class _Card {
-  final int rank; // 0=A … 12=K
-  bool faceUp = false;
-
-  _Card(this.rank);
-
-  String get rankStr => _ranks[rank];
-  String get label => faceUp ? '$rankStr♠' : '🂠';
-}
-
-// ── GameScreen ────────────────────────────────────────────────────────────────
-
+/// Spider Solitaire, one suit — ten columns, five deals, eight runs to find.
+///
+/// Presentation only; the rules live in [SpiderGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a deal plays out predictably.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective:
+      'Build eight runs from King down to Ace. Each completed run leaves '
+      'the board.',
+  rules: [
+    'Move a card onto one exactly one rank higher — a 7 goes on an 8.',
+    'A descending run moves as a single unit if nothing sits on top of it.',
+    'Any card may start an empty column.',
+    'Dealing adds one card to every column, but only when no column is '
+        'empty.',
+    'Uncovering a face-down card turns it over.',
+  ],
+  tips: [
+    'Empty a column when you can — it is the only place a King will go.',
+    'Before dealing, check that every column can take the card it is about '
+        'to get; a deal you cannot use is hard to recover from.',
+    'Undo is unlimited up to your last deal, so trying a line costs nothing.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_44_wins';
+  static const _bestScoreKey = 'game_44_bestscore';
 
-  // 10 tableau columns
-  late List<List<_Card>> _tableau;
-  // Stock: groups of 10 cards dealt at a time
-  late List<List<_Card>> _stock;
-  // Number of completed K→A sequences removed
-  int _completed = 0;
+  late SpiderGame _game;
 
-  // Selection: column index of selected card (bottom of sequence)
-  int? _selectedCol;
-  int? _selectedCardIdx; // index of the tapped card in the column
+  /// Highest score reached, persisted. -1 means nothing recorded yet.
+  int _best = -1;
 
-  int _wins = 0;
-  bool _won = false;
+  /// True once a win has been recorded, so it counts only once.
+  bool _recorded = false;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = SpiderGame(random: widget.random);
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt(_prefsKey) ?? 0);
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestScoreKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_prefsKey, _wins);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    // 104 cards: 8 copies of each rank 0-12 (spades only, 1-suit Spider)
-    final deck = <_Card>[];
-    for (int d = 0; d < 8; d++) {
-      for (int r = 0; r < 13; r++) {
-        deck.add(_Card(r));
-      }
-    }
-    // Shuffle
-    deck.shuffle(Random());
-
-    // Deal: columns 0-3 get 6 cards, columns 4-9 get 5 cards
-    _tableau = List.generate(10, (_) => <_Card>[]);
-    int idx = 0;
-    for (int col = 0; col < 10; col++) {
-      final count = col < 4 ? 6 : 5;
-      for (int i = 0; i < count; i++) {
-        _tableau[col].add(deck[idx++]);
-      }
-      // Last card of each column is face up
-      _tableau[col].last.faceUp = true;
-    }
-
-    // Remaining 50 cards go into 5 stock groups of 10
-    _stock = [];
-    while (idx < deck.length) {
-      final group = <_Card>[];
-      for (int i = 0; i < 10 && idx < deck.length; i++) {
-        deck[idx++].faceUp = true;
-        group.add(deck[idx - 1]);
-      }
-      _stock.add(group);
-    }
-
-    _completed = 0;
-    _selectedCol = null;
-    _selectedCardIdx = null;
-    _won = false;
-  }
-
-  // Returns the length of the moveable sequence starting at [fromIdx] in [col].
-  // A moveable sequence is a run of face-up cards in descending rank.
-  int _sequenceLength(int col, int fromIdx) {
-    final column = _tableau[col];
-    if (fromIdx < 0 || fromIdx >= column.length) return 0;
-    if (!column[fromIdx].faceUp) return 0;
-    int len = 1;
-    for (int i = fromIdx + 1; i < column.length; i++) {
-      if (!column[i].faceUp) break;
-      if (column[i].rank != column[i - 1].rank - 1) break;
-      len++;
-    }
-    return len;
-  }
-
-  // Returns true if tapping [fromIdx] in [col] starts a valid sequence.
-  bool _isValidSequenceStart(int col, int fromIdx) {
-    final column = _tableau[col];
-    if (fromIdx < 0 || fromIdx >= column.length) return false;
-    if (!column[fromIdx].faceUp) return false;
-    // All cards from fromIdx to end must form descending sequence
-    final seqLen = _sequenceLength(col, fromIdx);
-    return seqLen == column.length - fromIdx;
-  }
-
-  void _onCardTap(int col, int cardIdx) {
     setState(() {
-      final column = _tableau[col];
-      if (cardIdx >= column.length) return;
-      final card = column[cardIdx];
+      _game.newGame();
+      _recorded = false;
+    });
+  }
 
-      if (!card.faceUp) return;
+  void _recordIfWon() {
+    if (!_game.isWon || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+    if (_game.score > _best) {
+      _best = _game.score;
+      _saveBest(_best);
+    }
+  }
 
-      // If same column tapped — deselect
-      if (_selectedCol == col) {
-        _selectedCol = null;
-        _selectedCardIdx = null;
+  void _onCardTap(int col, int index) {
+    setState(() {
+      // Holding something and this is a legal landing: play it.
+      if (_game.selectedColumn != null && _game.canDropOn(col)) {
+        _game.moveTo(col);
+        _recordIfWon();
+        HapticFeedback.lightImpact();
         return;
       }
 
-      if (_selectedCol == null) {
-        // Check if this card starts a valid moveable sequence
-        if (_isValidSequenceStart(col, cardIdx)) {
-          _selectedCol = col;
-          _selectedCardIdx = cardIdx;
-        }
-      } else {
-        // Try to move selected sequence to this column
-        _tryMove(col);
-      }
+      // Otherwise treat the tap as picking something up. select() toggles
+      // on the held run, so nothing is cleared first.
+      final grabbed = _game.selectedColumn == col
+          ? _game.select(col, index)
+          : _game.selectLongestRunAt(col, index);
+      if (grabbed) HapticFeedback.selectionClick();
     });
   }
 
   void _onColumnTap(int col) {
-    // Tap on empty column or bottom of column to receive
     setState(() {
-      if (_selectedCol == null) return;
-      _tryMove(col);
+      if (_game.selectedColumn != null && _game.canDropOn(col)) {
+        _game.moveTo(col);
+        _recordIfWon();
+        HapticFeedback.lightImpact();
+        return;
+      }
+      _game.clearSelection();
     });
   }
 
-  void _tryMove(int destCol) {
-    final srcCol = _selectedCol!;
-    final srcIdx = _selectedCardIdx!;
-    final srcColumn = _tableau[srcCol];
-    final destColumn = _tableau[destCol];
-
-    final movingCards = srcColumn.sublist(srcIdx);
-
-    // Destination: any column accepts any card (1-suit easy mode allows any rank)
-    // Actually per rules: any rank accepts any card/sequence — no restriction
-    // Move is valid as long as columns differ
-    if (srcCol == destCol) {
-      _selectedCol = null;
-      _selectedCardIdx = null;
-      return;
-    }
-
-    // Perform move
-    destColumn.addAll(movingCards);
-    srcColumn.removeRange(srcIdx, srcColumn.length);
-
-    // Flip new top card of source column if face down
-    if (srcColumn.isNotEmpty && !srcColumn.last.faceUp) {
-      srcColumn.last.faceUp = true;
-    }
-
-    _selectedCol = null;
-    _selectedCardIdx = null;
-
-    // Check for completed sequences (K down to A) on dest column
-    _checkCompletedSequences(destCol);
-
-    // Check win
-    if (_completed == 8) {
-      _won = true;
-      _wins++;
-      _saveWins();
-    }
-  }
-
-  void _checkCompletedSequences(int col) {
-    final column = _tableau[col];
-    if (column.length < 13) return;
-
-    // Check if top 13 cards form K-to-A sequence
-    final startIdx = column.length - 13;
-    bool isComplete = true;
-    for (int i = startIdx; i < column.length; i++) {
-      if (!column[i].faceUp) {
-        isComplete = false;
-        break;
-      }
-      final expectedRank = 12 - (i - startIdx); // K=12 down to A=0
-      if (column[i].rank != expectedRank) {
-        isComplete = false;
-        break;
-      }
-    }
-
-    if (isComplete) {
-      column.removeRange(startIdx, column.length);
-      _completed++;
-      // Flip new top card if needed
-      if (column.isNotEmpty && !column.last.faceUp) {
-        column.last.faceUp = true;
-      }
-    }
-  }
-
-  void _dealFromStock() {
-    if (_stock.isEmpty) return;
+  void _deal() {
     setState(() {
-      final group = _stock.removeAt(0);
-      for (int col = 0; col < 10; col++) {
-        _tableau[col].add(group[col]);
+      if (_game.deal()) {
+        _recordIfWon();
+        HapticFeedback.mediumImpact();
       }
-      // Check completed sequences on each column after deal
-      for (int col = 0; col < 10; col++) {
-        _checkCompletedSequences(col);
-      }
-      _selectedCol = null;
-      _selectedCardIdx = null;
     });
   }
 
-  // ── Build ──────────────────────────────────────────────────────────────────
+  void _undo() {
+    setState(() {
+      if (_game.undo()) HapticFeedback.selectionClick();
+    });
+  }
+
+  String get _status {
+    if (_game.isWon) return 'All eight runs complete.';
+    if (_game.selectedCount > 0) {
+      final held = _game.selectedCount;
+      return held == 1
+          ? 'Holding a card — tap where it goes.'
+          : 'Holding $held cards — tap where they go.';
+    }
+    if (_game.isStuck) return 'No moves left and nothing to undo.';
+    if (_game.isBlockedByEmptyColumn) {
+      return 'Fill the empty column before dealing.';
+    }
+    if (!_game.hasMoves) return 'No moves left — undo, or deal again.';
+    return '${_game.stockDealsLeft} '
+        '${_game.stockDealsLeft == 1 ? "deal" : "deals"} left · '
+        '${_game.hiddenCards} cards face down.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Spider Solitaire  |  Wins: $_wins'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'New Game',
-            onPressed: () => setState(_newGame),
+    return GameScaffold(
+      title: 'Spider Solitaire',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isWon,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: _game.canUndo ? _undo : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Runs',
+            value: '${_game.completedRuns}/${SpiderGame.runsToWin}',
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Score', value: _game.score),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-      backgroundColor: const Color(0xFF1B5E20),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          _buildStatusBar(),
-          Expanded(child: _buildTableau()),
-          _buildBottomBar(),
-        ],
+      banner: _game.isWon
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: 'Score ${_game.score}',
+              isNewRecord: _best == _game.score,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Deal',
+            )
+          : _game.isStuck
+              ? WinBanner(
+                  outcome: GameOutcome.lost,
+                  message: 'No moves left',
+                  detail: '${_game.completedRuns} of '
+                      '${SpiderGame.runsToWin} runs completed',
+                  onPlayAgain: _newGame,
+                  playAgainLabel: 'New Deal',
+                )
+              : null,
+      body: _Tableau(
+        game: _game,
+        onCardTap: _onCardTap,
+        onColumnTap: _onColumnTap,
       ),
-        ),
-    );
-  }
-
-  Widget _buildStatusBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Row(
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Completed: $_completed / 8',
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const Spacer(),
-          if (_selectedCol != null)
-            Text(
-              'Selected: ${_tableau[_selectedCol!].length - _selectedCardIdx!} card(s)',
-              style: const TextStyle(color: Colors.yellowAccent, fontSize: 13),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTableau() {
-    return LayoutBuilder(builder: (context, constraints) {
-      final colWidth = constraints.maxWidth / 10;
-      return SingleChildScrollView(
-        child: SizedBox(
-          width: constraints.maxWidth,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: List.generate(10, (col) => _buildColumn(col, colWidth)),
-          ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildColumn(int col, double colWidth) {
-    final column = _tableau[col];
-    const cardH = 90.0;
-    const offset = 18.0;
-    final totalHeight = column.isEmpty ? cardH : cardH + offset * (column.length - 1);
-
-    return GestureDetector(
-      onTap: column.isEmpty ? () => _onColumnTap(col) : null,
-      child: SizedBox(
-        width: colWidth,
-        height: totalHeight + 4,
-        child: Stack(
-          children: [
-            // Empty column placeholder
-            if (column.isEmpty)
-              Positioned(
-                top: 0,
-                left: 2,
-                right: 2,
-                child: _emptySlot(cardH),
-              ),
-            // Cards
-            for (int i = 0; i < column.length; i++)
-              Positioned(
-                top: i * offset,
-                left: 2,
-                right: 2,
-                child: GestureDetector(
-                  onTap: () => _onCardTap(col, i),
-                  child: _buildCard(col, i, column[i], cardH),
+          const SizedBox(height: Insets.sm),
+          // Flexible rather than fixed: at 320px the two buttons and their
+          // labels overflow the row by 25px, which hides part of Deal.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: OutlinedButton.icon(
+                  onPressed: _game.canUndo ? _undo : null,
+                  icon: const Icon(Icons.undo, size: 18),
+                  label: const Text('Undo', overflow: TextOverflow.ellipsis),
                 ),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCard(int col, int cardIdx, _Card card, double cardH) {
-    final isSelected = _selectedCol == col && cardIdx >= (_selectedCardIdx ?? -1);
-    final isInSelectedSeq = isSelected && card.faceUp;
-
-    Color bgColor;
-    if (!card.faceUp) {
-      bgColor = const Color(0xFF0D47A1);
-    } else if (isInSelectedSeq) {
-      bgColor = const Color(0xFFFFF9C4);
-    } else {
-      bgColor = Colors.white;
-    }
-
-    return Container(
-      height: cardH,
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(
-          color: isInSelectedSeq ? Colors.orange : Colors.black54,
-          width: isInSelectedSeq ? 2 : 0.5,
-        ),
-        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 2, offset: Offset(1, 1))],
-      ),
-      child: card.faceUp
-          ? Padding(
-              padding: const EdgeInsets.all(3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.rankStr,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
+              const SizedBox(width: Insets.md),
+              Flexible(
+                child: FilledButton.icon(
+                  onPressed: _game.canDeal ? _deal : null,
+                  icon: const Icon(Icons.style, size: 18),
+                  label: Text(
+                    'Deal (${_game.stockDealsLeft})',
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const Text('♠', style: TextStyle(color: Colors.black, fontSize: 11)),
-                ],
+                ),
               ),
-            )
-          : const Center(
-              child: Text('🂠', style: TextStyle(fontSize: 22)),
-            ),
-    );
-  }
-
-  Widget _emptySlot(double cardH) {
-    return Container(
-      height: cardH,
-      decoration: BoxDecoration(
-        color: Colors.white10,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: Colors.white30),
+            ],
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildBottomBar() {
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ElevatedButton.icon(
-            onPressed: _stock.isNotEmpty ? _dealFromStock : null,
-            icon: const Icon(Icons.style),
-            label: Text('Deal  (${_stock.length} left)'),
+/// The ten columns.
+///
+/// Ten columns will not fit a phone at a readable card width, so the board
+/// scrolls sideways below a threshold rather than shrinking cards until the
+/// ranks are unreadable.
+class _Tableau extends StatelessWidget {
+  final SpiderGame game;
+  final void Function(int column, int index) onCardTap;
+  final ValueChanged<int> onColumnTap;
+
+  const _Tableau({
+    required this.game,
+    required this.onCardTap,
+    required this.onColumnTap,
+  });
+
+  /// Below this a card's rank stops being legible.
+  static const double minColumnWidth = 44;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth - Insets.sm * 2;
+        final natural = available / SpiderGame.columnCount;
+        final columnWidth = max(natural, minColumnWidth);
+        final boardWidth = columnWidth * SpiderGame.columnCount;
+
+        final columns = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var col = 0; col < SpiderGame.columnCount; col++)
+              _Column(
+                game: game,
+                index: col,
+                width: columnWidth,
+                onCardTap: onCardTap,
+                onColumnTap: onColumnTap,
+              ),
+          ],
+        );
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: boardWidth,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: Insets.md),
+                child: columns,
+              ),
+            ),
           ),
-          const SizedBox(width: 16),
-          if (_won)
-            const Chip(
-              backgroundColor: Colors.amber,
-              label: Text('You Win! 🎉', style: TextStyle(fontWeight: FontWeight.bold)),
+        );
+      },
+    );
+  }
+}
+
+class _Column extends StatelessWidget {
+  final SpiderGame game;
+  final int index;
+  final double width;
+  final void Function(int column, int index) onCardTap;
+  final ValueChanged<int> onColumnTap;
+
+  const _Column({
+    required this.game,
+    required this.index,
+    required this.width,
+    required this.onCardTap,
+    required this.onColumnTap,
+  });
+
+  /// Playing cards are close to 5:7.
+  static const double aspect = 5 / 7;
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = game.column(index);
+    final cardWidth = width - Insets.xs;
+    final cardHeight = cardWidth / aspect;
+
+    // Face-down cards peek less than face-up ones: only face-up cards need
+    // to show a rank, and a tighter stack keeps long columns on screen.
+    double offsetFor(int i) => cards[i].faceUp ? cardHeight * 0.30 : cardHeight * 0.16;
+
+    final tops = <double>[];
+    var y = 0.0;
+    for (var i = 0; i < cards.length; i++) {
+      tops.add(y);
+      y += offsetFor(i);
+    }
+    final height = cards.isEmpty ? cardHeight : tops.last + cardHeight;
+
+    final isDropTarget = game.selectedColumn != null && game.canDropOn(index);
+
+    return SizedBox(
+      width: width,
+      height: height + Insets.xs,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: Insets.xs / 2,
+            width: cardWidth,
+            height: cardHeight,
+            child: Semantics(
+              label: 'Column ${index + 1}'
+                  '${cards.isEmpty ? ', empty' : ''}'
+                  '${isDropTarget ? ', can drop here' : ''}',
+              button: true,
+              excludeSemantics: true,
+              onTap: () => onColumnTap(index),
+              child: GestureDetector(
+                onTap: () => onColumnTap(index),
+                child: _EmptySlot(highlighted: isDropTarget),
+              ),
+            ),
+          ),
+          for (var i = 0; i < cards.length; i++)
+            Positioned(
+              top: tops[i],
+              left: Insets.xs / 2,
+              width: cardWidth,
+              height: cardHeight,
+              child: _CardView(
+                card: cards[i],
+                column: index,
+                indexInColumn: i,
+                selected: game.selectedColumn == index &&
+                    i >= (game.selectedIndex ?? cards.length),
+                isTop: i == cards.length - 1,
+                isDropTarget: isDropTarget && i == cards.length - 1,
+                onTap: onCardTap,
+              ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _CardView extends StatelessWidget {
+  final SpiderCard card;
+  final int column;
+  final int indexInColumn;
+  final bool selected;
+  final bool isTop;
+  final bool isDropTarget;
+  final void Function(int column, int index) onTap;
+
+  const _CardView({
+    required this.card,
+    required this.column,
+    required this.indexInColumn,
+    required this.selected,
+    required this.isTop,
+    required this.isDropTarget,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = 'Column ${column + 1} card ${indexInColumn + 1}, '
+        '${card.faceUp ? card.label : "face down"}'
+        '${selected ? ', selected' : ''}'
+        '${isDropTarget ? ', can drop here' : ''}';
+
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      onTap: () => onTap(column, indexInColumn),
+      child: GestureDetector(
+        onTap: () => onTap(column, indexInColumn),
+        child: card.faceUp
+            ? _FaceUp(card: card, selected: selected, isTop: isTop)
+            : const _FaceDown(),
+      ),
+    );
+  }
+}
+
+class _FaceUp extends StatelessWidget {
+  final SpiderCard card;
+  final bool selected;
+  final bool isTop;
+
+  const _FaceUp({
+    required this.card,
+    required this.selected,
+    required this.isTop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: Motion.instant,
+      curve: Motion.standard,
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFFFFF3C4) : Colors.white,
+        borderRadius: Corners.smAll,
+        border: Border.all(
+          color: selected ? GameColors.warning : const Color(0x33000000),
+          width: selected ? 2 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isTop ? 0.22 : 0.12),
+            blurRadius: isTop ? 4 : 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Type scales with the card so a narrow phone stays readable.
+          final size = (constraints.maxWidth * 0.36).clamp(10.0, 20.0);
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      card.label,
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontSize: size,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  '♠',
+                  style: TextStyle(
+                    color: Colors.black54,
+                    fontSize: size * 0.8,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FaceDown extends StatelessWidget {
+  const _FaceDown();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3F51B5), Color(0xFF283593)],
+        ),
+        borderRadius: Corners.smAll,
+        border: Border.all(color: const Color(0x33FFFFFF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: const Center(
+        child: Icon(Icons.grid_view_rounded, size: 14, color: Color(0x55FFFFFF)),
+      ),
+    );
+  }
+}
+
+class _EmptySlot extends StatelessWidget {
+  final bool highlighted;
+
+  const _EmptySlot({required this.highlighted});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: Motion.quick,
+      curve: Motion.standard,
+      decoration: BoxDecoration(
+        color: highlighted
+            ? GameColors.success.withValues(alpha: 0.22)
+            : Colors.white.withValues(alpha: 0.06),
+        borderRadius: Corners.smAll,
+        border: Border.all(
+          color: highlighted
+              ? GameColors.success
+              : Colors.white.withValues(alpha: 0.22),
+          width: highlighted ? 2 : 1,
+        ),
       ),
     );
   }
