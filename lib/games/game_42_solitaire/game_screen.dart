@@ -1,577 +1,720 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ---------------------------------------------------------------------------
-// Model
-// ---------------------------------------------------------------------------
+import '../../core/design/design.dart';
+import 'logic.dart';
 
-enum Suit { spades, hearts, diamonds, clubs }
-
-extension SuitExt on Suit {
-  String get symbol {
-    switch (this) {
-      case Suit.spades:
-        return '♠';
-      case Suit.hearts:
-        return '♥';
-      case Suit.diamonds:
-        return '♦';
-      case Suit.clubs:
-        return '♣';
-    }
-  }
-
-  bool get isRed => this == Suit.hearts || this == Suit.diamonds;
-}
-
-const List<String> _ranks = [
-  'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'
-];
-
-class PlayingCard {
-  final Suit suit;
-  final int rankIndex; // 0 = Ace, 12 = King
-  bool faceUp;
-
-  PlayingCard({required this.suit, required this.rankIndex, this.faceUp = false});
-
-  String get rank => _ranks[rankIndex];
-
-  PlayingCard copyWith({bool? faceUp}) =>
-      PlayingCard(suit: suit, rankIndex: rankIndex, faceUp: faceUp ?? this.faceUp);
-}
-
-// ---------------------------------------------------------------------------
-// Widget
-// ---------------------------------------------------------------------------
-
+/// Klondike Solitaire — seven columns, four foundations, a turning stock.
+///
+/// Presentation only; the rules live in [SolitaireGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a deal plays out predictably.
+  final Random? random;
+
+  /// Cards turned at once. Injected by tests.
+  final int drawCount;
+
+  const GameScreen({super.key, this.random, this.drawCount = 1});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Build all four foundations from Ace up to King.',
+  rules: [
+    'Tap a card to pick it up, then tap where it should go.',
+    'On the tableau, cards stack down in alternating colours.',
+    'Only a King may start an empty column.',
+    'A run of cards moves together only if it is already in order.',
+    'Tap the stock to turn a card; it recycles when it runs out.',
+  ],
+  tips: [
+    'Turn up the face-down cards early — a buried column is dead weight.',
+    'Sending a card to a foundation too soon can strand the one that '
+        'needed it. You can always take it back down.',
+    'Once every card is face up, finish takes over.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  // ---- game state ----
-  List<PlayingCard> _stock = [];
-  List<PlayingCard> _waste = [];
-  // foundations[0..3] correspond to Suit.values order
-  List<List<PlayingCard>> _foundations = List.generate(4, (_) => []);
-  List<List<PlayingCard>> _tableau = List.generate(7, (_) => []);
+  static const _bestScoreKey = 'game_42_bestscore';
 
-  // selection: null = nothing selected
-  // source: 'waste', 'tableau_N'
-  String? _selectedSource;
-  int? _selectedCardIndex; // index within tableau column (for multi-card moves)
+  late SolitaireGame _game;
 
-  int _wins = 0;
-  bool _won = false;
+  /// Fewest moves used to win, persisted. -1 means no win yet.
+  int _bestMoves = -1;
+
+  /// True once a win has been recorded, so it is only counted once.
+  bool _recorded = false;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = SolitaireGame(
+      drawCount: widget.drawCount,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _wins = prefs.getInt('game_42_wins') ?? 0;
-    });
+    if (!mounted) return;
+    setState(() => _bestMoves = prefs.getInt(_bestScoreKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_42_wins', _wins);
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _won = false;
-    _selectedSource = null;
-    _selectedCardIndex = null;
+    setState(() {
+      _game.newGame();
+      _recorded = false;
+    });
+  }
 
-    // Build deck
-    final deck = <PlayingCard>[];
-    for (final suit in Suit.values) {
-      for (int r = 0; r < 13; r++) {
-        deck.add(PlayingCard(suit: suit, rankIndex: r));
+  void _afterMove({bool moved = false}) {
+    setState(() {
+      if (_game.isWon && !_recorded) {
+        _recorded = true;
+        HapticFeedback.mediumImpact();
+        if (_bestMoves < 0 || _game.moves < _bestMoves) {
+          _bestMoves = _game.moves;
+          _saveBest(_bestMoves);
+        }
       }
-    }
+    });
 
-    // Shuffle
-    deck.shuffle(Random());
-
-    // Deal tableau
-    _tableau = List.generate(7, (_) => []);
-    int idx = 0;
-    for (int col = 0; col < 7; col++) {
-      for (int row = 0; row <= col; row++) {
-        final card = deck[idx++];
-        card.faceUp = (row == col);
-        _tableau[col].add(card);
-      }
-    }
-
-    // Remaining go to stock (face down)
-    _stock = deck.sublist(idx).map((c) {
-      c.faceUp = false;
-      return c;
-    }).toList();
-    _waste = [];
-    _foundations = List.generate(4, (_) => []);
-
-    setState(() {});
+    HapticFeedback.selectionClick();
+    if (moved) HapticFeedback.lightImpact();
   }
-
-  // ---------------------------------------------------------------------------
-  // Logic helpers
-  // ---------------------------------------------------------------------------
-
-  bool _canPlaceOnFoundation(PlayingCard card, int foundationIndex) {
-    final pile = _foundations[foundationIndex];
-    final suit = Suit.values[foundationIndex];
-    if (card.suit != suit) return false;
-    if (pile.isEmpty) return card.rankIndex == 0; // Ace
-    return card.rankIndex == pile.last.rankIndex + 1;
-  }
-
-  bool _canPlaceOnTableau(PlayingCard card, List<PlayingCard> column) {
-    if (column.isEmpty) return card.rankIndex == 12; // King on empty
-    final top = column.last;
-    if (!top.faceUp) return false;
-    return card.suit.isRed != top.suit.isRed && card.rankIndex == top.rankIndex - 1;
-  }
-
-  void _removeFromSource(String source, int? colIdx, int? cardIdx) {
-    if (source == 'waste') {
-      _waste.removeLast();
-    } else if (source.startsWith('tableau_')) {
-      final col = int.parse(source.split('_')[1]);
-      if (cardIdx != null) {
-        _tableau[col].removeRange(cardIdx, _tableau[col].length);
-      } else {
-        _tableau[col].removeLast();
-      }
-      // Flip top card
-      if (_tableau[col].isNotEmpty && !_tableau[col].last.faceUp) {
-        _tableau[col].last.faceUp = true;
-      }
-    }
-  }
-
-  void _checkWin() {
-    final total = _foundations.fold<int>(0, (sum, f) => sum + f.length);
-    if (total == 52) {
-      _won = true;
-      _wins++;
-      _saveWins();
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Interactions
-  // ---------------------------------------------------------------------------
 
   void _onStockTap() {
-    setState(() {
-      _selectedSource = null;
-      _selectedCardIndex = null;
-      if (_stock.isEmpty) {
-        // Reset: flip waste back to stock
-        _stock = _waste.reversed.map((c) {
-          c.faceUp = false;
-          return c;
-        }).toList();
-        _waste = [];
-      } else {
-        final card = _stock.removeLast();
-        card.faceUp = true;
-        _waste.add(card);
-      }
-    });
+    _game.drawFromStock();
+    _afterMove();
   }
 
-  void _onWasteTap() {
-    if (_waste.isEmpty) return;
-    setState(() {
-      if (_selectedSource == 'waste') {
-        // deselect
-        _selectedSource = null;
-        _selectedCardIndex = null;
-      } else {
-        _selectedSource = 'waste';
-        _selectedCardIndex = null;
-      }
-    });
-  }
-
-  void _onFoundationTap(int foundationIndex) {
-    if (_selectedSource == null) return;
-    setState(() {
-      if (_selectedSource == 'waste' && _waste.isNotEmpty) {
-        final card = _waste.last;
-        if (_canPlaceOnFoundation(card, foundationIndex)) {
-          _foundations[foundationIndex].add(card);
-          _waste.removeLast();
-          _checkWin();
-        }
-      } else if (_selectedSource != null && _selectedSource!.startsWith('tableau_')) {
-        final col = int.parse(_selectedSource!.split('_')[1]);
-        final cardIdx = _selectedCardIndex ?? (_tableau[col].length - 1);
-        // Only single card can go to foundation
-        if (cardIdx == _tableau[col].length - 1) {
-          final card = _tableau[col].last;
-          if (_canPlaceOnFoundation(card, foundationIndex)) {
-            _foundations[foundationIndex].add(card);
-            _removeFromSource(_selectedSource!, col, cardIdx);
-            _checkWin();
-          }
-        }
-      }
-      _selectedSource = null;
-      _selectedCardIndex = null;
-    });
-  }
-
-  void _onTableauTap(int col, int cardIdx) {
-    setState(() {
-      final column = _tableau[col];
-      if (cardIdx >= column.length) {
-        // Tap on empty column
-        if (_selectedSource != null) {
-          _moveSelectedToTableau(col);
-        }
-        return;
-      }
-
-      final card = column[cardIdx];
-
-      // Flip face-down card (only if it's the top card)
-      if (!card.faceUp) {
-        if (cardIdx == column.length - 1) {
-          card.faceUp = true;
-        }
-        _selectedSource = null;
-        _selectedCardIndex = null;
-        return;
-      }
-
-      // If nothing selected, select this card
-      if (_selectedSource == null) {
-        _selectedSource = 'tableau_$col';
-        _selectedCardIndex = cardIdx;
-        return;
-      }
-
-      // If this is the same selection, deselect
-      if (_selectedSource == 'tableau_$col' && _selectedCardIndex == cardIdx) {
-        _selectedSource = null;
-        _selectedCardIndex = null;
-        return;
-      }
-
-      // Try to move selected onto this column
-      _moveSelectedToTableau(col);
-    });
-  }
-
-  void _onEmptyTableauTap(int col) {
-    if (_selectedSource == null) return;
-    setState(() {
-      _moveSelectedToTableau(col);
-    });
-  }
-
-  void _moveSelectedToTableau(int destCol) {
-    if (_selectedSource == 'waste' && _waste.isNotEmpty) {
-      final card = _waste.last;
-      if (_canPlaceOnTableau(card, _tableau[destCol])) {
-        _tableau[destCol].add(card);
-        _waste.removeLast();
-      }
-    } else if (_selectedSource != null && _selectedSource!.startsWith('tableau_')) {
-      final srcCol = int.parse(_selectedSource!.split('_')[1]);
-      if (srcCol == destCol) {
-        _selectedSource = null;
-        _selectedCardIndex = null;
-        return;
-      }
-      final cardIdx = _selectedCardIndex ?? (_tableau[srcCol].length - 1);
-      final movingCards = _tableau[srcCol].sublist(cardIdx);
-      if (movingCards.isNotEmpty && _canPlaceOnTableau(movingCards.first, _tableau[destCol])) {
-        _tableau[destCol].addAll(movingCards);
-        _tableau[srcCol].removeRange(cardIdx, _tableau[srcCol].length);
-        // Flip newly exposed top card
-        if (_tableau[srcCol].isNotEmpty && !_tableau[srcCol].last.faceUp) {
-          _tableau[srcCol].last.faceUp = true;
-        }
-      }
-    }
-    _selectedSource = null;
-    _selectedCardIndex = null;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Card rendering
-  // ---------------------------------------------------------------------------
-
-  static const double _cardW = 46;
-  static const double _cardH = 64;
-  static const double _stackOffset = 18.0; // vertical offset per card in tableau
-  static const double _stackOffsetFaceDown = 10.0;
-
-  Widget _buildCardBack() {
-    return Container(
-      width: _cardW,
-      height: _cardH,
-      decoration: BoxDecoration(
-        color: Colors.blue[700],
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: Colors.white54),
-      ),
-      child: const Center(
-        child: Text('🂠', style: TextStyle(fontSize: 20, color: Colors.white70)),
-      ),
-    );
-  }
-
-  Widget _buildCardFace(PlayingCard card, {bool selected = false}) {
-    final color = card.suit.isRed ? Colors.red[700]! : Colors.black87;
-    return Container(
-      width: _cardW,
-      height: _cardH,
-      decoration: BoxDecoration(
-        color: selected ? Colors.yellow[100] : Colors.white,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: selected ? Colors.orange : Colors.black38, width: selected ? 2 : 1),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 2, offset: const Offset(1, 1))],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(card.rank, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color, height: 1)),
-            Text(card.suit.symbol, style: TextStyle(fontSize: 10, color: color, height: 1)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyPile({VoidCallback? onTap, Widget? child}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: child ??
-          Container(
-            width: _cardW,
-            height: _cardH,
-            decoration: BoxDecoration(
-              color: Colors.white12,
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(color: Colors.white30, width: 1.5),
-            ),
-          ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Build sections
-  // ---------------------------------------------------------------------------
-
-  Widget _buildStock() {
-    return GestureDetector(
-      onTap: _onStockTap,
-      child: _stock.isEmpty
-          ? _buildEmptyPile(
-              child: Container(
-                width: _cardW,
-                height: _cardH,
-                decoration: BoxDecoration(
-                  color: Colors.white12,
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(color: Colors.white30, width: 1.5),
-                ),
-                child: const Center(child: Icon(Icons.refresh, color: Colors.white54, size: 20)),
-              ),
-            )
-          : _buildCardBack(),
-    );
-  }
-
-  Widget _buildWaste() {
-    if (_waste.isEmpty) {
-      return _buildEmptyPile();
-    }
-    final card = _waste.last;
-    final isSelected = _selectedSource == 'waste';
-    return GestureDetector(
-      onTap: _onWasteTap,
-      child: _buildCardFace(card, selected: isSelected),
-    );
-  }
-
-  Widget _buildFoundation(int index) {
-    final pile = _foundations[index];
-    final suit = Suit.values[index];
-    return GestureDetector(
-      onTap: () => _onFoundationTap(index),
-      child: pile.isEmpty
-          ? Container(
-              width: _cardW,
-              height: _cardH,
-              decoration: BoxDecoration(
-                color: Colors.white12,
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(color: Colors.white30, width: 1.5),
-              ),
-              child: Center(
-                child: Text(
-                  suit.symbol,
-                  style: TextStyle(
-                    fontSize: 20,
-                    color: suit.isRed ? Colors.red[200] : Colors.white38,
-                  ),
-                ),
-              ),
-            )
-          : _buildCardFace(pile.last),
-    );
-  }
-
-  Widget _buildTableauColumn(int col) {
-    final column = _tableau[col];
-    if (column.isEmpty) {
-      return GestureDetector(
-        onTap: () => _onEmptyTableauTap(col),
-        child: Container(
-          width: _cardW,
-          height: _cardH,
-          decoration: BoxDecoration(
-            color: Colors.white10,
-            borderRadius: BorderRadius.circular(5),
-            border: Border.all(color: Colors.white24),
-          ),
-        ),
-      );
+  /// Handles a tap on any pile.
+  ///
+  /// With nothing held the tap picks a card up; with something held it
+  /// tries the move, and falls back to re-selecting so a tap never feels
+  /// like it did nothing.
+  void _onPileTap(PileRef pile, [int cardIndex = -1]) {
+    if (_game.selection == null) {
+      _game.select(pile, cardIndex);
+      _afterMove();
+      return;
     }
 
-    // Build stacked cards
-    double totalHeight = _cardH;
-    for (int i = 0; i < column.length - 1; i++) {
-      totalHeight += column[i].faceUp ? _stackOffset : _stackOffsetFaceDown;
+    if (_game.canDropOn(pile)) {
+      _game.moveTo(pile);
+      _afterMove(moved: true);
+      return;
     }
 
-    final List<Widget> positioned = [];
-    double topOffset = 0;
-    for (int i = 0; i < column.length; i++) {
-      final card = column[i];
-      final isSelected = _selectedSource == 'tableau_$col' &&
-          _selectedCardIndex != null &&
-          i >= _selectedCardIndex!;
-
-      final cardWidget = GestureDetector(
-        onTap: () => _onTableauTap(col, i),
-        child: card.faceUp ? _buildCardFace(card, selected: isSelected) : _buildCardBack(),
-      );
-
-      positioned.add(Positioned(top: topOffset, child: cardWidget));
-      if (i < column.length - 1) {
-        topOffset += card.faceUp ? _stackOffset : _stackOffsetFaceDown;
-      }
-    }
-
-    return SizedBox(
-      width: _cardW,
-      height: totalHeight,
-      child: Stack(children: positioned),
-    );
+    // Not a legal drop, so treat it as picking a different card up.
+    // select() toggles when the same card is tapped again, so clearing
+    // first would break putting a card back down.
+    _game.select(pile, cardIndex);
+    _afterMove();
   }
 
-  // ---------------------------------------------------------------------------
-  // Build
-  // ---------------------------------------------------------------------------
+  /// Double tap sends a card straight to its foundation.
+  void _onPileDoubleTap(PileRef pile, [int cardIndex = -1]) {
+    if (_game.sendToFoundation(pile, cardIndex)) {
+      _afterMove(moved: true);
+    }
+  }
+
+  void _autoComplete() {
+    _game.autoComplete();
+    _afterMove(moved: true);
+  }
+
+  String get _status {
+    if (_game.isWon) return 'All four foundations complete.';
+    if (_game.canAutoComplete) return 'Every card is up — finish it.';
+    if (_game.selection != null) return 'Tap where the card should go.';
+    return '${_game.foundationCount} of 52 home.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.green[800],
-      appBar: AppBar(
-        backgroundColor: Colors.green[900],
-        foregroundColor: Colors.white,
-        title: Text('Solitaire  |  Wins: $_wins'),
-        actions: [
-          TextButton.icon(
-            onPressed: () => setState(_newGame),
-            icon: const Icon(Icons.casino, color: Colors.white70, size: 18),
-            label: const Text('New Game', style: TextStyle(color: Colors.white70)),
+    return GameScaffold(
+      title: 'Klondike Solitaire',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isWon,
+      actions: [
+        if (_game.canAutoComplete)
+          IconButton(
+            icon: const Icon(Icons.fast_forward),
+            tooltip: 'Finish',
+            onPressed: _autoComplete,
+          ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Home',
+            value: _game.foundationCount,
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _bestMoves < 0 ? '—' : '$_bestMoves',
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: _won ? _buildWinScreen() : _buildGameBody(),
+      banner: _game.isWon
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Cleared in ${_game.moves} moves',
+              isNewRecord: _bestMoves == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Deal',
+            )
+          : null,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _TopRow(
+                game: _game,
+                onStockTap: _onStockTap,
+                onPileTap: _onPileTap,
+                onPileDoubleTap: _onPileDoubleTap,
+              ),
+              const SizedBox(height: Insets.md),
+              _Tableau(
+                game: _game,
+                onPileTap: _onPileTap,
+                onPileDoubleTap: _onPileDoubleTap,
+              ),
+              const SizedBox(height: Insets.sm),
+            ],
+          ),
         ),
-    );
-  }
-
-  Widget _buildWinScreen() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text('🎉', style: TextStyle(fontSize: 64)),
-          const SizedBox(height: 16),
-          const Text('You Win!', style: TextStyle(fontSize: 36, color: Colors.white, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Text('Total wins: $_wins', style: const TextStyle(fontSize: 20, color: Colors.white70)),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () => setState(_newGame),
-            child: const Text('Play Again'),
-          ),
-        ],
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }
+}
 
-  Widget _buildGameBody() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
+/// Stock, waste and the four foundations.
+class _TopRow extends StatelessWidget {
+  final SolitaireGame game;
+  final VoidCallback onStockTap;
+  final void Function(PileRef, [int]) onPileTap;
+  final void Function(PileRef, [int]) onPileDoubleTap;
+
+  const _TopRow({
+    required this.game,
+    required this.onStockTap,
+    required this.onPileTap,
+    required this.onPileDoubleTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Seven slots across, matching the tableau beneath.
+        final slot = constraints.maxWidth / 7;
+        final cardWidth = slot - Insets.xs;
+
+        return Row(
           children: [
-            // Top row: stock, waste, gap, 4 foundations
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildStock(),
-                _buildWaste(),
-                const SizedBox(width: 8),
-                ...List.generate(4, (i) => _buildFoundation(i)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // Tableau
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: List.generate(7, (col) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: _buildTableauColumn(col),
-                  );
-                }),
+            SizedBox(
+              width: slot,
+              child: _Slot(
+                width: cardWidth,
+                child: _StockPile(game: game, onTap: onStockTap),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(
+              width: slot,
+              child: _Slot(
+                width: cardWidth,
+                child: _WastePile(
+                  game: game,
+                  onTap: () => onPileTap(const PileRef(PileKind.waste)),
+                  onDoubleTap: () =>
+                      onPileDoubleTap(const PileRef(PileKind.waste)),
+                ),
+              ),
+            ),
+            const Spacer(),
+            for (var i = 0; i < 4; i++)
+              SizedBox(
+                width: slot,
+                child: _Slot(
+                  width: cardWidth,
+                  child: _FoundationPile(
+                    game: game,
+                    index: i,
+                    onTap: () => onPileTap(PileRef(PileKind.foundation, i)),
+                  ),
+                ),
+              ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// Sizes a card slot to the standard aspect ratio.
+class _Slot extends StatelessWidget {
+  final double width;
+  final Widget child;
+
+  const _Slot({required this.width, required this.child});
+
+  /// Playing cards are close to 5:7.
+  static const double aspect = 5 / 7;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: SizedBox(
+          width: width,
+          height: width / aspect,
+          child: child,
+        ),
+      );
+}
+
+class _StockPile extends StatelessWidget {
+  final SolitaireGame game;
+  final VoidCallback onTap;
+
+  const _StockPile({required this.game, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = game.stockCount == 0;
+
+    return Semantics(
+      label: empty
+          ? 'Stock, empty, tap to recycle'
+          : 'Stock, ${game.stockCount} cards',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: empty
+            ? const _EmptySlot(icon: Icons.refresh)
+            : const _CardBack(),
+      ),
+    );
+  }
+}
+
+class _WastePile extends StatelessWidget {
+  final SolitaireGame game;
+  final VoidCallback onTap;
+  final VoidCallback onDoubleTap;
+
+  const _WastePile({
+    required this.game,
+    required this.onTap,
+    required this.onDoubleTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final card = game.wasteTop;
+
+    if (card == null) {
+      return Semantics(
+        label: 'Waste, empty',
+        excludeSemantics: true,
+        child: const _EmptySlot(),
+      );
+    }
+
+    final selected =
+        game.selection?.from == const PileRef(PileKind.waste);
+
+    return Semantics(
+      label: 'Waste, ${_describe(card)}${selected ? ', selected' : ''}',
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        onDoubleTap: onDoubleTap,
+        child: _CardFace(card: card, selected: selected),
+      ),
+    );
+  }
+}
+
+class _FoundationPile extends StatelessWidget {
+  final SolitaireGame game;
+  final int index;
+  final VoidCallback onTap;
+
+  const _FoundationPile({
+    required this.game,
+    required this.index,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pile = game.foundation(index);
+    final suit = Suit.values[index];
+    final top = pile.isEmpty ? null : pile.last;
+
+    return Semantics(
+      label: top == null
+          ? 'Foundation ${suit.name}, empty'
+          : 'Foundation ${suit.name}, ${_describe(top)}',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: top == null
+            ? _EmptySlot(label: suit.symbol, isRed: suit.isRed)
+            : _CardFace(card: top),
+      ),
+    );
+  }
+}
+
+/// The seven columns.
+class _Tableau extends StatelessWidget {
+  final SolitaireGame game;
+  final void Function(PileRef, [int]) onPileTap;
+  final void Function(PileRef, [int]) onPileDoubleTap;
+
+  const _Tableau({
+    required this.game,
+    required this.onPileTap,
+    required this.onPileDoubleTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final slot = constraints.maxWidth / 7;
+        final cardWidth = slot - Insets.xs;
+        final cardHeight = cardWidth / _Slot.aspect;
+
+        // Face-down cards are stacked tighter, so a long column still
+        // fits without the board running off the screen.
+        final faceUpStep = cardHeight * 0.30;
+        final faceDownStep = cardHeight * 0.16;
+
+        // The column heights differ, so the row is sized to the tallest.
+        // A card contributes only its step; the last one contributes its
+        // full height, which is why cardHeight is added once at the end.
+        var tallest = cardHeight;
+        for (var col = 0; col < 7; col++) {
+          var stacked = 0.0;
+          for (final card in game.column(col)) {
+            stacked += card.faceUp ? faceUpStep : faceDownStep;
+          }
+          final total = stacked + cardHeight;
+          if (total > tallest) tallest = total;
+        }
+
+        return SizedBox(
+          height: tallest + Insets.md,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var col = 0; col < 7; col++)
+                SizedBox(
+                  width: slot,
+                  child: _Column(
+                    game: game,
+                    index: col,
+                    cardWidth: cardWidth,
+                    cardHeight: cardHeight,
+                    faceUpStep: faceUpStep,
+                    faceDownStep: faceDownStep,
+                    onPileTap: onPileTap,
+                    onPileDoubleTap: onPileDoubleTap,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Column extends StatelessWidget {
+  final SolitaireGame game;
+  final int index;
+  final double cardWidth;
+  final double cardHeight;
+  final double faceUpStep;
+  final double faceDownStep;
+  final void Function(PileRef, [int]) onPileTap;
+  final void Function(PileRef, [int]) onPileDoubleTap;
+
+  const _Column({
+    required this.game,
+    required this.index,
+    required this.cardWidth,
+    required this.cardHeight,
+    required this.faceUpStep,
+    required this.faceDownStep,
+    required this.onPileTap,
+    required this.onPileDoubleTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = game.column(index);
+    final pile = PileRef(PileKind.tableau, index);
+
+    if (cards.isEmpty) {
+      return Center(
+        child: SizedBox(
+          width: cardWidth,
+          height: cardHeight,
+          child: Semantics(
+            label: 'Column ${index + 1}, empty',
+            button: true,
+            excludeSemantics: true,
+            onTap: () => onPileTap(pile),
+            child: GestureDetector(
+              onTap: () => onPileTap(pile),
+              child: const _EmptySlot(),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final selection = game.selection;
+    final offsets = <double>[];
+    var running = 0.0;
+    for (final card in cards) {
+      offsets.add(running);
+      running += card.faceUp ? faceUpStep : faceDownStep;
+    }
+
+    return Stack(
+      children: [
+        for (var i = 0; i < cards.length; i++)
+          Positioned(
+            top: offsets[i],
+            left: Insets.xs / 2,
+            width: cardWidth,
+            height: cardHeight,
+            child: _TableauCard(
+              card: cards[i],
+              column: index,
+              position: i,
+              isSelected: selection != null &&
+                  selection.from == pile &&
+                  i >= selection.cardIndex,
+              onTap: () => onPileTap(pile, i),
+              onDoubleTap: () => onPileDoubleTap(pile, i),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TableauCard extends StatelessWidget {
+  final PlayingCard card;
+  final int column;
+  final int position;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final VoidCallback onDoubleTap;
+
+  const _TableauCard({
+    required this.card,
+    required this.column,
+    required this.position,
+    required this.isSelected,
+    required this.onTap,
+    required this.onDoubleTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Column ${column + 1} card ${position + 1}, '
+          '${card.faceUp ? _describe(card) : 'face down'}'
+          '${isSelected ? ', selected' : ''}',
+      button: card.faceUp,
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        onDoubleTap: onDoubleTap,
+        child: card.faceUp
+            ? _CardFace(card: card, selected: isSelected)
+            : const _CardBack(),
+      ),
+    );
+  }
+}
+
+String _describe(PlayingCard card) =>
+    '${card.label} of ${card.suit.name}';
+
+/// A face-up card.
+class _CardFace extends StatelessWidget {
+  final PlayingCard card;
+  final bool selected;
+
+  const _CardFace({required this.card, this.selected = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = card.isRed ? const Color(0xFFC62828) : const Color(0xFF212121);
+
+    return AnimatedContainer(
+      duration: Motion.quick,
+      curve: Motion.standard,
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFFFFF3C4) : Colors.white,
+        borderRadius: BorderRadius.circular(Corners.xs),
+        border: Border.all(
+          color: selected ? const Color(0xFFF9A825) : Colors.black26,
+          width: selected ? 2 : 1,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 2,
+            offset: Offset(0.5, 1),
+            color: Colors.black26,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topLeft,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                card.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1,
+                  fontWeight: FontWeight.bold,
+                  color: ink,
+                ),
+              ),
+              Text(
+                card.suit.symbol,
+                style: TextStyle(fontSize: 12, height: 1, color: ink),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A face-down card.
+class _CardBack extends StatelessWidget {
+  const _CardBack();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF37474F),
+        borderRadius: BorderRadius.circular(Corners.xs),
+        border: Border.all(color: Colors.white24),
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 2,
+            offset: Offset(0.5, 1),
+            color: Colors.black26,
+          ),
+        ],
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Icon(
+              Icons.grid_view,
+              size: 16,
+              color: Colors.white.withValues(alpha: 0.35),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An empty pile outline.
+class _EmptySlot extends StatelessWidget {
+  final String? label;
+  final IconData? icon;
+  final bool isRed;
+
+  const _EmptySlot({this.label, this.icon, this.isRed = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: surface.cell.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(Corners.xs),
+        border: Border.all(color: surface.gridLine, width: 1.2),
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: icon != null
+                ? Icon(icon, size: 16, color: surface.gridLine)
+                : Text(
+                    label ?? '',
+                    style: TextStyle(
+                      fontSize: 18,
+                      height: 1,
+                      color: (isRed
+                              ? GameColors.danger
+                              : Theme.of(context).colorScheme.onSurface)
+                          .withValues(alpha: 0.35),
+                    ),
+                  ),
+          ),
         ),
       ),
     );
