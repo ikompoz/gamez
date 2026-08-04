@@ -1,395 +1,494 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ── Constants ──────────────────────────────────────────────────────────────────
+import '../../core/design/design.dart';
+import 'logic.dart';
 
-const _prefsKey = 'game_45_wins';
-const _pits = 6;
-const _startStones = 4;
-
-// Indices in flat board array (14 elements):
-//   0-5  = player pits (left→right)
-//   6    = player store
-//   7-12 = AI pits (left→right, but displayed right→left on top row)
-//   13   = AI store
-const _playerStore = 6;
-const _aiStore = 13;
-
-// ── GameScreen ─────────────────────────────────────────────────────────────────
-
+/// Mancala (Kalah) — sow stones anticlockwise and fill your store.
+///
+/// Presentation only; the rules live in [MancalaGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so the opponent plays predictably.
+  final Random? random;
+
+  /// Set false in tests so the opponent replies without a timer.
+  final bool animateOpponent;
+
+  const GameScreen({super.key, this.random, this.animateOpponent = true});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Finish with more stones in your store than your opponent.',
+  rules: [
+    'Tap one of your six pits to pick up its stones.',
+    'Stones are dropped one per pit going anticlockwise, into your own '
+        'store but never your opponent’s.',
+    'If the last stone lands in your store, you play again.',
+    'If it lands in an empty pit on your side, you capture that stone and '
+        'everything in the pit opposite.',
+    'When one side runs out of stones, the other keeps what is left.',
+  ],
+  tips: [
+    'Free turns chain — look for a pit whose count reaches your store '
+        'exactly, then look again.',
+    'An empty pit on your side is a trap waiting for a capture.',
+    'Watch what a move leaves opposite your opponent’s empty pits.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  late List<int> _board;
-  bool _playerTurn = true;
-  bool _gameOver = false;
-  String _statusMessage = '';
-  int _wins = 0;
+  static const _bestScoreKey = 'game_45_bestscore';
+
+  late MancalaGame _game;
+
+  /// Highest score reached in a win, persisted. -1 means nothing yet.
+  int _best = -1;
+  bool _recorded = false;
+
+  /// Set while the opponent's reply is pending, so taps are ignored.
+  bool _thinking = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = MancalaGame(random: widget.random);
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt(_prefsKey) ?? 0);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _saveWin() async {
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_prefsKey, _wins);
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestScoreKey) ?? -1);
+  }
+
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _board = List.filled(14, _startStones);
-    _board[_playerStore] = 0;
-    _board[_aiStore] = 0;
-    _playerTurn = true;
-    _gameOver = false;
-    _statusMessage = 'Your turn';
-  }
-
-  // Returns true if last stone landed in own store (extra turn)
-  bool _sow(int pitIndex) {
-    int stones = _board[pitIndex];
-    if (stones == 0) return false;
-
-    _board[pitIndex] = 0;
-    int idx = pitIndex;
-
-    while (stones > 0) {
-      idx = (idx + 1) % 14;
-      // Skip opponent's store
-      if (_playerTurn && idx == _aiStore) continue;
-      if (!_playerTurn && idx == _playerStore) continue;
-      _board[idx]++;
-      stones--;
-    }
-
-    // Check capture: last stone in empty pit on own side
-    if (_playerTurn && idx >= 0 && idx < _pits && _board[idx] == 1) {
-      final opposite = 12 - idx; // AI pit opposite
-      if (_board[opposite] > 0) {
-        _board[_playerStore] += _board[opposite] + 1;
-        _board[opposite] = 0;
-        _board[idx] = 0;
-      }
-    } else if (!_playerTurn && idx >= 7 && idx < 13 && _board[idx] == 1) {
-      final opposite = 12 - idx; // Player pit opposite
-      if (_board[opposite] > 0) {
-        _board[_aiStore] += _board[opposite] + 1;
-        _board[opposite] = 0;
-        _board[idx] = 0;
-      }
-    }
-
-    // Extra turn if last stone in own store
-    if (_playerTurn && idx == _playerStore) return true;
-    if (!_playerTurn && idx == _aiStore) return true;
-    return false;
-  }
-
-  bool _playerSideEmpty() => _board.sublist(0, _pits).every((s) => s == 0);
-  bool _aiSideEmpty() => _board.sublist(7, 13).every((s) => s == 0);
-
-  void _checkGameOver() {
-    if (_playerSideEmpty() || _aiSideEmpty()) {
-      // Collect remaining
-      for (int i = 0; i < _pits; i++) {
-        _board[_playerStore] += _board[i];
-        _board[i] = 0;
-      }
-      for (int i = 7; i < 13; i++) {
-        _board[_aiStore] += _board[i];
-        _board[i] = 0;
-      }
-      _gameOver = true;
-      if (_board[_playerStore] > _board[_aiStore]) {
-        _wins++;
-        _saveWin();
-        _statusMessage = 'You win! 🎉 (${_board[_playerStore]} vs ${_board[_aiStore]})';
-      } else if (_board[_aiStore] > _board[_playerStore]) {
-        _statusMessage = 'AI wins! (${_board[_playerStore]} vs ${_board[_aiStore]})';
-      } else {
-        _statusMessage = 'Tie! (${_board[_playerStore]} vs ${_board[_aiStore]})';
-      }
-    }
-  }
-
-  void _onPlayerTap(int pitIndex) {
-    if (!_playerTurn || _gameOver || _board[pitIndex] == 0) return;
+    _timer?.cancel();
     setState(() {
-      final extraTurn = _sow(pitIndex);
-      _checkGameOver();
-      if (!_gameOver) {
-        if (extraTurn) {
-          _statusMessage = 'Extra turn!';
-        } else {
-          _playerTurn = false;
-          _statusMessage = 'AI thinking…';
-        }
+      _game.newGame();
+      _recorded = false;
+      _thinking = false;
+    });
+  }
+
+  void _setDifficulty(Difficulty value) {
+    setState(() => _game.difficulty = value);
+  }
+
+  void _recordIfWon() {
+    if (!_game.isGameOver || _recorded) return;
+    _recorded = true;
+    if (_game.winner == Side.south) {
+      HapticFeedback.mediumImpact();
+      if (_game.southScore > _best) {
+        _best = _game.southScore;
+        _saveBest(_best);
       }
+    }
+  }
+
+  void _onPitTap(int index) {
+    if (_thinking || !_game.canSow(index)) return;
+
+    setState(() {
+      final result = _game.sow(index)!;
+      HapticFeedback.selectionClick();
+      if (result.captured > 0) HapticFeedback.mediumImpact();
+      _recordIfWon();
     });
 
-    if (!_playerTurn && !_gameOver) {
-      Future.delayed(const Duration(milliseconds: 600), _aiMove);
-    }
+    _scheduleOpponent();
   }
 
-  void _aiMove() {
-    if (_gameOver) return;
-    final validMoves = <int>[];
-    for (int i = 7; i < 13; i++) {
-      if (_board[i] > 0) validMoves.add(i);
-    }
-    if (validMoves.isEmpty) {
-      setState(() {
-        _checkGameOver();
-        if (!_gameOver) {
-          _playerTurn = true;
-          _statusMessage = 'Your turn';
-        }
-      });
+  /// Lets the opponent reply, pausing between moves so a chain of free
+  /// turns is legible rather than resolving in one frame.
+  ///
+  /// [_thinking] is set once here and cleared in exactly one place, when
+  /// the reply is over. Clearing it at each step instead leaves it stuck on
+  /// whenever the opponent chains a free turn.
+  void _scheduleOpponent() {
+    if (_game.isGameOver || _game.turn != Side.north) return;
+
+    if (!widget.animateOpponent) {
+      while (!_game.isGameOver && _game.turn == Side.north) {
+        if (_game.playOpponent() == null) break;
+      }
+      setState(_recordIfWon);
       return;
     }
 
-    // Greedy: prefer extra-turn move
-    int? extraTurnMove;
-    int bestCaptureMove = -1;
-    int bestCapture = -1;
-
-    for (final move in validMoves) {
-      // Simulate to check if it lands in AI store
-      final sim = List<int>.from(_board);
-      int stones = sim[move];
-      sim[move] = 0;
-      int idx = move;
-      while (stones > 0) {
-        idx = (idx + 1) % 14;
-        if (idx == _playerStore) continue;
-        stones--;
-      }
-      if (idx == _aiStore) {
-        extraTurnMove = move;
-        break;
-      }
-      // Check capture value
-      if (idx >= 7 && idx < 13 && sim[idx] == 0) {
-        final opposite = 12 - idx;
-        final captured = _board[opposite];
-        if (captured > bestCapture) {
-          bestCapture = captured;
-          bestCaptureMove = move;
-        }
-      }
-    }
-
-    int chosen;
-    if (extraTurnMove != null) {
-      chosen = extraTurnMove;
-    } else if (bestCaptureMove != -1 && bestCapture > 0) {
-      chosen = bestCaptureMove;
-    } else {
-      chosen = validMoves[Random().nextInt(validMoves.length)];
-    }
-
-    setState(() {
-      final extraTurn = _sow(chosen);
-      _checkGameOver();
-      if (!_gameOver) {
-        if (extraTurn) {
-          _statusMessage = 'AI gets extra turn…';
-        } else {
-          _playerTurn = true;
-          _statusMessage = 'Your turn';
-        }
-      }
-    });
-
-    if (!_playerTurn && !_gameOver) {
-      Future.delayed(const Duration(milliseconds: 700), _aiMove);
-    }
+    setState(() => _thinking = true);
+    _playOpponentStep();
   }
 
-  // ── Build ──────────────────────────────────────────────────────────────────
+  /// Plays one opponent move after a pause, then either continues the chain
+  /// or hands the turn back.
+  void _playOpponentStep() {
+    _timer?.cancel();
+    _timer = Timer(Motion.slow, () {
+      if (!mounted) return;
+      final moved = _game.playOpponent() != null;
+      setState(_recordIfWon);
+
+      if (moved && !_game.isGameOver && _game.turn == Side.north) {
+        _playOpponentStep();
+        return;
+      }
+      setState(() => _thinking = false);
+    });
+  }
+
+  String get _status {
+    if (_game.isGameOver) {
+      return switch (_game.winner) {
+        Side.south => 'You win ${_game.southScore}–${_game.northScore}.',
+        Side.north => 'Opponent wins ${_game.northScore}–${_game.southScore}.',
+        null => 'A draw at ${_game.southScore} each.',
+      };
+    }
+    if (_thinking) return 'Opponent thinking…';
+
+    final last = _game.lastMove;
+    if (last != null && last.captured > 0) {
+      return 'Captured ${last.captured} stones.';
+    }
+    if (last != null && last.extraTurn) {
+      return _game.turn == Side.south
+          ? 'Free turn — go again.'
+          : 'Opponent earned a free turn.';
+    }
+    return 'Your turn — tap one of your pits.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mancala'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16))),
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'New Game',
-            onPressed: () => setState(_newGame),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _buildStatusBar(),
-          const SizedBox(height: 12),
-          _buildBoard(),
-          const SizedBox(height: 12),
-          _buildScoreRow(),
-        ],
-      ),
+    return GameScaffold(
+      title: 'Mancala',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.lastMove != null && !_game.isGameOver,
+      actions: [
+        PopupMenuButton<Difficulty>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          onSelected: _setDifficulty,
+          itemBuilder: (context) => [
+            for (final level in Difficulty.values)
+              CheckedPopupMenuItem(
+                value: level,
+                checked: _game.difficulty == level,
+                child: Text(level.label),
+              ),
+          ],
         ),
-    );
-  }
-
-  Widget _buildStatusBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      color: _playerTurn && !_gameOver ? Colors.blue.shade50 : Colors.orange.shade50,
-      width: double.infinity,
-      child: Text(
-        _statusMessage,
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'You',
+            value: _game.southScore,
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Opponent', value: _game.northScore),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isGameOver
+          ? WinBanner(
+              outcome: switch (_game.winner) {
+                Side.south => GameOutcome.won,
+                Side.north => GameOutcome.lost,
+                null => GameOutcome.draw,
+              },
+              message: switch (_game.winner) {
+                Side.south => 'You win ${_game.southScore}–${_game.northScore}',
+                Side.north =>
+                  'Opponent wins ${_game.northScore}–${_game.southScore}',
+                null => 'Drawn at ${_game.southScore} each',
+              },
+              detail: 'Playing ${_game.difficulty.label}',
+              isNewRecord:
+                  _game.winner == Side.south && _best == _game.southScore,
+              onPlayAgain: _newGame,
+            )
+          : null,
+      body: _Board(
+        game: _game,
+        onPitTap: _onPitTap,
+        enabled: !_thinking && !_game.isGameOver,
+      ),
+      footer: Text(
+        _status,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }
+}
 
-  Widget _buildScoreRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        _buildStoreLabel('AI Store', _board[_aiStore], Colors.orange.shade200),
-        _buildStoreLabel('Your Store', _board[_playerStore], Colors.blue.shade200),
-      ],
-    );
-  }
+/// The two rows of pits with a store at each end.
+///
+/// North's row is drawn right to left so the sowing direction reads as a
+/// single anticlockwise loop, which is how a physical board works.
+class _Board extends StatelessWidget {
+  final MancalaGame game;
+  final ValueChanged<int> onPitTap;
+  final bool enabled;
 
-  Widget _buildStoreLabel(String label, int count, Color color) {
-    return Column(
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        CircleAvatar(
-          radius: 28,
-          backgroundColor: color,
-          child: Text('$count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-        ),
-      ],
-    );
-  }
+  const _Board({
+    required this.game,
+    required this.onPitTap,
+    required this.enabled,
+  });
 
-  Widget _buildBoard() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: [
-          // AI store (left side)
-          _buildStore(_board[_aiStore], Colors.orange.shade300, label: 'AI'),
-          // Pits columns
-          Expanded(
-            child: Column(
-              children: [
-                // AI pits: displayed right-to-left (pit 5 on left, pit 0 on right)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(_pits, (i) {
-                    final pitIdx = 7 + (5 - i); // reversed
-                    return _buildPit(pitIdx, isPlayer: false);
-                  }),
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+
+    return GameBoard(
+      aspectRatio: 8 / 5,
+      innerPadding: const EdgeInsets.all(Insets.sm),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final storeWidth = constraints.maxWidth * 0.15;
+
+          return Row(
+            children: [
+              SizedBox(
+                width: storeWidth,
+                child: _Store(
+                  side: Side.north,
+                  count: game.northScore,
+                  highlighted: game.turn == Side.north && !game.isGameOver,
                 ),
-                const SizedBox(height: 8),
-                // Divider
-                Container(height: 2, color: Colors.grey.shade400),
-                const SizedBox(height: 8),
-                // Player pits: left to right
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(_pits, (i) {
-                    return _buildPit(i, isPlayer: true);
-                  }),
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          // Right to left: pit 12 first.
+                          for (var i = MancalaGame.pitsPerSide - 1;
+                              i >= 0;
+                              i--)
+                            Expanded(
+                              child: _Pit(
+                                index: MancalaGame.pitIndex(Side.north, i),
+                                label: 'Opponent pit ${i + 1}',
+                                count: game.stonesAt(
+                                    MancalaGame.pitIndex(Side.north, i)),
+                                playable: false,
+                                active: game.turn == Side.north &&
+                                    !game.isGameOver,
+                                onTap: null,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Insets.sm,
+                      ),
+                      child: Divider(
+                        height: 1,
+                        color: surface.gridLine.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < MancalaGame.pitsPerSide; i++)
+                            Expanded(
+                              child: _Pit(
+                                index: MancalaGame.pitIndex(Side.south, i),
+                                label: 'Your pit ${i + 1}',
+                                count: game.stonesAt(
+                                    MancalaGame.pitIndex(Side.south, i)),
+                                playable: enabled &&
+                                    game.canSow(
+                                        MancalaGame.pitIndex(Side.south, i)),
+                                active:
+                                    game.turn == Side.south && !game.isGameOver,
+                                onTap: () => onPitTap(
+                                    MancalaGame.pitIndex(Side.south, i)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          // Player store (right side)
-          _buildStore(_board[_playerStore], Colors.blue.shade300, label: 'You'),
-        ],
+              ),
+              SizedBox(
+                width: storeWidth,
+                child: _Store(
+                  side: Side.south,
+                  count: game.southScore,
+                  highlighted: game.turn == Side.south && !game.isGameOver,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _buildStore(int count, Color color, {required String label}) {
-    return SizedBox(
-      width: 56,
-      child: Column(
-        children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Container(
-            width: 50,
-            height: 110,
+class _Pit extends StatelessWidget {
+  final int index;
+  final String label;
+  final int count;
+
+  /// True when tapping this pit would make a move.
+  final bool playable;
+
+  /// True when this pit's owner is to move, used only for emphasis.
+  final bool active;
+
+  final VoidCallback? onTap;
+
+  const _Pit({
+    required this.index,
+    required this.label,
+    required this.count,
+    required this.playable,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final textColor = Theme.of(context).colorScheme.onSurface;
+
+    return Semantics(
+      label: '$label, $count ${count == 1 ? "stone" : "stones"}'
+          '${playable ? ", playable" : ""}',
+      button: playable,
+      excludeSemantics: true,
+      onTap: playable ? onTap : null,
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.xs / 2),
+        child: GestureDetector(
+          onTap: playable ? onTap : null,
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
             decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: Colors.grey.shade600, width: 2),
+              color: playable
+                  ? GameColors.success.withValues(alpha: 0.20)
+                  : surface.cell,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: playable
+                    ? GameColors.success
+                    : surface.gridLine.withValues(alpha: active ? 0.8 : 0.4),
+                width: playable ? 2 : 1,
+              ),
             ),
-            alignment: Alignment.center,
-            child: Text(
-              '$count',
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(Insets.xs),
+                  child: Text(
+                    '$count',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: count == 0
+                          ? textColor.withValues(alpha: 0.35)
+                          : textColor,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
+}
 
-  Widget _buildPit(int boardIdx, {required bool isPlayer}) {
-    final count = _board[boardIdx];
-    final isValid = isPlayer && _playerTurn && !_gameOver && count > 0;
-    final color = isPlayer
-        ? (isValid ? Colors.blue.shade300 : Colors.blue.shade100)
-        : Colors.orange.shade100;
+class _Store extends StatelessWidget {
+  final Side side;
+  final int count;
+  final bool highlighted;
 
-    return GestureDetector(
-      onTap: isPlayer ? () => _onPlayerTap(boardIdx) : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isValid ? Colors.blue.shade700 : Colors.grey.shade500,
-            width: isValid ? 2.5 : 1.5,
+  const _Store({
+    required this.side,
+    required this.count,
+    required this.highlighted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final name = side == Side.south ? 'Your store' : 'Opponent store';
+
+    return Semantics(
+      label: '$name, $count ${count == 1 ? "stone" : "stones"}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.xs),
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          curve: Motion.standard,
+          decoration: BoxDecoration(
+            color: highlighted
+                ? GameColors.success.withValues(alpha: 0.16)
+                : surface.cell,
+            borderRadius: Corners.pillAll,
+            border: Border.all(
+              color: highlighted
+                  ? GameColors.success
+                  : surface.gridLine.withValues(alpha: 0.5),
+              width: highlighted ? 2 : 1,
+            ),
           ),
-          boxShadow: isValid
-              ? [BoxShadow(color: Colors.blue.shade200, blurRadius: 6, spreadRadius: 1)]
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '$count',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: count == 0 ? Colors.grey.shade400 : Colors.black87,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(Insets.xs),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: textColor,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
