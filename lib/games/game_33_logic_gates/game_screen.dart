@@ -1,359 +1,505 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Logic Gates: trace bit signals through AND / OR / NOT / XOR gates.
-// Each puzzle shows a fixed circuit; the player sets input toggles
-// and must predict the output bit before revealing it.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Logic Gates — set the switches, then predict the output bit.
+///
+/// Presentation only; the rules live in [LogicGatesGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Which circuit to open on. Injected by tests; defaults to the first.
+  final int circuitIndex;
+
+  const GameScreen({super.key, this.circuitIndex = 0});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-enum _GateType { and, or, not, xor, nand }
-
-class _Gate {
-  final _GateType type;
-  final String label;
-  const _Gate(this.type, this.label);
-
-  bool eval(bool a, [bool b = false]) {
-    switch (type) {
-      case _GateType.and:  return a && b;
-      case _GateType.or:   return a || b;
-      case _GateType.not:  return !a;
-      case _GateType.xor:  return a ^ b;
-      case _GateType.nand: return !(a && b);
-    }
-  }
-
-  String get symbol {
-    switch (type) {
-      case _GateType.and:  return 'AND';
-      case _GateType.or:   return 'OR';
-      case _GateType.not:  return 'NOT';
-      case _GateType.xor:  return 'XOR';
-      case _GateType.nand: return 'NAND';
-    }
-  }
-}
-
-// A puzzle is a sequence of gate stages.
-// Stage 0: raw inputs A, B, C
-// Stage 1+: gate operations referencing prior signal indices.
-class _Step {
-  final _Gate gate;
-  final int inA;
-  final int inB; // -1 if single-input gate
-  final String name;
-  const _Step(this.gate, this.inA, this.inB, this.name);
-}
-
-class _Puzzle {
-  final String title;
-  final int inputCount; // 2 or 3
-  final List<_Step> steps;
-  final String hint;
-  const _Puzzle({required this.title, required this.inputCount, required this.steps, required this.hint});
-
-  // signals[0..inputCount-1] = inputs; signals[inputCount..] = step outputs
-  List<bool> evaluate(List<bool> inputs) {
-    final sigs = List<bool>.from(inputs);
-    for (final s in steps) {
-      final a = sigs[s.inA];
-      final b = s.inB >= 0 ? sigs[s.inB] : false;
-      sigs.add(s.gate.eval(a, b));
-    }
-    return sigs;
-  }
-
-  bool output(List<bool> inputs) => evaluate(inputs).last;
-}
-
-const _puzzles = [
-  _Puzzle(
-    title: 'A AND B',
-    inputCount: 2,
-    steps: [_Step(_Gate(_GateType.and, ''), 0, 1, 'OUT')],
-    hint: 'Output is 1 only when both inputs are 1.',
-  ),
-  _Puzzle(
-    title: 'A OR B',
-    inputCount: 2,
-    steps: [_Step(_Gate(_GateType.or, ''), 0, 1, 'OUT')],
-    hint: 'Output is 1 when at least one input is 1.',
-  ),
-  _Puzzle(
-    title: 'NOT A',
-    inputCount: 2,
-    steps: [_Step(_Gate(_GateType.not, ''), 0, -1, 'OUT')],
-    hint: 'Output is the inverse of A.',
-  ),
-  _Puzzle(
-    title: 'A XOR B',
-    inputCount: 2,
-    steps: [_Step(_Gate(_GateType.xor, ''), 0, 1, 'OUT')],
-    hint: 'Output is 1 when inputs differ.',
-  ),
-  _Puzzle(
-    title: 'NAND: NOT(A AND B)',
-    inputCount: 2,
-    steps: [_Step(_Gate(_GateType.nand, ''), 0, 1, 'OUT')],
-    hint: 'Output is 0 only when both inputs are 1.',
-  ),
-  _Puzzle(
-    title: '(A AND B) OR C',
-    inputCount: 3,
-    steps: [
-      _Step(_Gate(_GateType.and, ''), 0, 1, 'W1'),
-      _Step(_Gate(_GateType.or, ''), 3, 2, 'OUT'),
-    ],
-    hint: 'AND the first two, then OR with C.',
-  ),
-  _Puzzle(
-    title: 'A AND (B OR C)',
-    inputCount: 3,
-    steps: [
-      _Step(_Gate(_GateType.or, ''), 1, 2, 'W1'),
-      _Step(_Gate(_GateType.and, ''), 0, 3, 'OUT'),
-    ],
-    hint: 'OR the last two, then AND with A.',
-  ),
-  _Puzzle(
-    title: 'NOT A XOR B',
-    inputCount: 2,
-    steps: [
-      _Step(_Gate(_GateType.not, ''), 0, -1, 'W1'),
-      _Step(_Gate(_GateType.xor, ''), 2, 1, 'OUT'),
-    ],
-    hint: 'Invert A, then XOR with B.',
-  ),
-];
+const _rules = GameRules(
+  objective: 'Work out what the circuit outputs for the switches as you set '
+      'them.',
+  rules: [
+    'Tap a switch to flip it between 0 and 1.',
+    'Then predict the output: tap 0 or 1.',
+    'Once you answer, the wires light up and show what really happened.',
+    'Each circuit is a fixed arrangement of AND, OR, NOT, XOR, NAND and '
+        'NOR gates.',
+  ],
+  tips: [
+    'Work left to right, writing down each wire as you go.',
+    'NAND and NOR are just AND and OR with the answer flipped.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  int _puzzleIdx = 0;
-  late _Puzzle _puzzle;
-  late List<bool> _inputs;
-  bool? _guess;
-  bool _revealed = false;
-  int _score = 0;
-  int _best = 0;
+  static const _bestScoreKey = 'game_33_bestscore';
+
+  late LogicGatesGame _game;
+  late int _index;
+
+  /// Best run of correct answers, persisted across sessions.
+  int _bestStreak = 0;
+
+  /// Correct answers in a row right now.
+  int _streak = 0;
+
+  /// True while the hint is on show.
+  ///
+  /// The old screen printed it permanently, which gave the answer away
+  /// before the player had thought about it.
+  bool _hintVisible = false;
 
   @override
   void initState() {
     super.initState();
+    _index = widget.circuitIndex;
+    _game = LogicGatesGame.atIndex(_index);
     _loadBest();
-    _load(_puzzleIdx);
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_33_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_33_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _load(int idx) {
-    _puzzle = _puzzles[idx % _puzzles.length];
-    _inputs = List.filled(_puzzle.inputCount, false);
-    _guess = null;
-    _revealed = false;
-  }
-
-  void _toggleInput(int i) {
-    if (_revealed) return;
-    setState(() { _inputs[i] = !_inputs[i]; _guess = null; });
-  }
-
-  void _makeGuess(bool g) {
-    if (_revealed) return;
-    setState(() { _guess = g; });
-  }
-
-  void _reveal() {
-    if (_guess == null) return;
-    final correct = _guess == _puzzle.output(_inputs);
+  void _openCircuit(int index) {
     setState(() {
-      _revealed = true;
-      if (correct) {
-        _score++;
-        if (_score > _best) {
-          _best = _score;
-          _saveBest(_best);
+      _index = index;
+      _game = LogicGatesGame.atIndex(index);
+      _hintVisible = false;
+    });
+  }
+
+  void _nextCircuit() => _openCircuit((_index + 1) % kCircuits.length);
+
+  void _restart() {
+    setState(() {
+      _game.newGame();
+      _streak = 0;
+      _hintVisible = false;
+    });
+  }
+
+  void _onToggle(int index) {
+    if (!_game.toggleInput(index)) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _onAnswer(bool prediction) {
+    if (!_game.answer(prediction)) return;
+
+    setState(() {
+      if (_game.wasCorrect) {
+        HapticFeedback.mediumImpact();
+        _streak++;
+        if (_streak > _bestStreak) {
+          _bestStreak = _streak;
+          _saveBest(_bestStreak);
         }
       } else {
-        _score = 0;
+        HapticFeedback.heavyImpact();
+        _streak = 0;
       }
     });
   }
 
-  void _next() {
-    setState(() {
-      _puzzleIdx = (_puzzleIdx + 1) % _puzzles.length;
-      _load(_puzzleIdx);
-    });
+  void _onTryAgain() {
+    setState(_game.resetAll);
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final signals = _puzzle.evaluate(_inputs);
-    final output = signals.last;
-    final labels = ['A', 'B', 'C'].take(_puzzle.inputCount).toList();
+    final theme = Theme.of(context);
+    final circuit = _game.circuit;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Logic Gates'),
-        actions: [IconButton(icon: const Icon(Icons.skip_next), onPressed: _next)],
+    return GameScaffold(
+      title: 'Logic Gates',
+      rules: _rules,
+      onRestart: _restart,
+      confirmRestart: _streak > 0,
+      actions: [
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.list),
+          tooltip: 'Choose circuit',
+          initialValue: _index,
+          onSelected: _openCircuit,
+          // Twelve circuits with long titles overflow a short screen: the
+          // last item landed 40px below the fold on a 320x568 phone and
+          // could not be tapped. Constraining the menu makes it scroll.
+          constraints: const BoxConstraints(maxHeight: 320),
+          itemBuilder: (_) => [
+            for (var i = 0; i < kCircuits.length; i++)
+              PopupMenuItem(
+                value: i,
+                child: Text('${i + 1}. ${kCircuits[i].title}'),
+              ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Show a hint',
+          onPressed: _hintVisible
+              ? null
+              : () => setState(() => _hintVisible = true),
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Streak',
+            value: _streak,
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Score',
+            value: '${_game.correct}/${_game.attempts}',
+          ),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
+        ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      banner: _game.isRevealed
+          ? WinBanner(
+              outcome:
+                  _game.wasCorrect ? GameOutcome.won : GameOutcome.lost,
+              message: _game.wasCorrect
+                  ? 'Correct — the output is '
+                      '${_game.expectedOutput ? 1 : 0}'
+                  : 'The output is ${_game.expectedOutput ? 1 : 0}, '
+                      'not ${_game.guess! ? 1 : 0}',
+              isNewRecord: _game.wasCorrect && _streak == _bestStreak,
+              onPlayAgain: _nextCircuit,
+              playAgainLabel: 'Next Circuit',
+            )
+          : null,
+      body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Score
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('Streak', '$_score', cs),
-                _scorebox('Best', '$_best', cs),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // Puzzle title
-            Center(child: Text(_puzzle.title,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cs.primary))),
-            const SizedBox(height: 8),
-            Center(child: Text(_puzzle.hint,
-                style: TextStyle(fontSize: 12, color: cs.onSurface.withValues(alpha: 0.6)))),
-            const SizedBox(height: 20),
-            // Input toggles
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(_puzzle.inputCount, (i) {
-                return GestureDetector(
-                  onTap: () => _toggleInput(i),
-                  child: Column(
-                    children: [
-                      Text(labels[i], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                      const SizedBox(height: 4),
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: _inputs[i] ? cs.primary : cs.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: cs.outline),
-                        ),
-                        child: Center(
-                          child: Text(_inputs[i] ? '1' : '0',
-                              style: TextStyle(
-                                fontSize: 28, fontWeight: FontWeight.bold,
-                                color: _inputs[i] ? cs.onPrimary : cs.onSurface,
-                              )),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 24),
-            // Gate chain
-            ..._puzzle.steps.asMap().entries.map((e) {
-              final step = e.value;
-              final sigIdx = _puzzle.inputCount + e.key;
-              final stepOutput = _revealed ? signals[sigIdx] : null;
-              final isLast = e.key == _puzzle.steps.length - 1;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: cs.secondaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                        border: isLast ? Border.all(color: cs.primary, width: 2) : null,
-                      ),
-                      child: Text(step.gate.symbol,
-                          style: TextStyle(fontWeight: FontWeight.bold, color: cs.onSecondaryContainer)),
-                    ),
-                    const SizedBox(width: 12),
-                    Text('→ ${step.name}', style: const TextStyle(fontSize: 16)),
-                    if (stepOutput != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 36, height: 36,
-                        decoration: BoxDecoration(
-                          color: stepOutput ? cs.primary : cs.error,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Center(child: Text(stepOutput ? '1' : '0',
-                            style: TextStyle(color: stepOutput ? cs.onPrimary : cs.onError, fontWeight: FontWeight.bold))),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: 24),
-            // Guess buttons
-            if (!_revealed) ...[
-              const Center(child: Text('What is the output?', style: TextStyle(fontSize: 16))),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [0, 1].map((v) {
-                  final selected = _guess == (v == 1);
-                  return GestureDetector(
-                    onTap: () => _makeGuess(v == 1),
-                    child: Container(
-                      width: 80, height: 80,
-                      decoration: BoxDecoration(
-                        color: selected ? cs.primary : cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: selected ? cs.primary : cs.outline, width: 2),
-                      ),
-                      child: Center(child: Text('$v',
-                          style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold,
-                              color: selected ? cs.onPrimary : cs.onSurface))),
-                    ),
-                  );
-                }).toList(),
+            Text(
+              circuit.title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(onPressed: _guess != null ? _reveal : null, child: const Text('Reveal')),
-            ] else ...[
-              Center(
-                child: Text(
-                  _guess == output ? '✓ Correct!' : '✗ Wrong — output was ${output ? 1 : 0}',
-                  style: TextStyle(
-                    fontSize: 22, fontWeight: FontWeight.bold,
-                    color: _guess == output ? cs.primary : cs.error,
-                  ),
+            ),
+            const SizedBox(height: Insets.xs),
+            Text(
+              'Depth ${circuit.depth} · ${circuit.steps.length} '
+              '${circuit.steps.length == 1 ? 'gate' : 'gates'}',
+              style: theme.textTheme.bodySmall,
+            ),
+            if (_hintVisible) ...[
+              const SizedBox(height: Insets.sm),
+              Text(
+                circuit.hint,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.primary,
                 ),
               ),
-              const SizedBox(height: 12),
-              ElevatedButton(onPressed: _next, child: const Text('Next Puzzle')),
             ],
+            const SizedBox(height: Insets.lg),
+            _Switches(game: _game, onToggle: _onToggle),
+            const SizedBox(height: Insets.lg),
+            _Wiring(game: _game),
           ],
         ),
       ),
+      footer: _game.isRevealed
+          ? TextButton.icon(
+              onPressed: _onTryAgain,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try this circuit again'),
+            )
+          : _AnswerButtons(onAnswer: _onAnswer),
+    );
+  }
+}
+
+/// The input switches.
+class _Switches extends StatelessWidget {
+  final LogicGatesGame game;
+  final ValueChanged<int> onToggle;
+
+  const _Switches({required this.game, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final names = game.circuit.inputNames;
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Insets.md,
+      runSpacing: Insets.sm,
+      children: [
+        for (var i = 0; i < names.length; i++)
+          Semantics(
+            label: 'Input ${names[i]}, ${game.inputs[i] ? 1 : 0}',
+            button: true,
+            enabled: !game.isRevealed,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => onToggle(i),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(names[i], style: theme.textTheme.labelMedium),
+                  const SizedBox(height: 2),
+                  AnimatedContainer(
+                    duration: Motion.instant,
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      // A live wire reads warm, an off one stays flat —
+                      // the same colouring as the wires below, so the two
+                      // read as one circuit.
+                      color: game.inputs[i]
+                          ? GameColors.warning.withValues(alpha: 0.85)
+                          : theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(Corners.md),
+                      border: Border.all(
+                        color: game.inputs[i]
+                            ? GameColors.warning
+                            : theme.colorScheme.outlineVariant,
+                        width: 2,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        game.inputs[i] ? '1' : '0',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: game.inputs[i]
+                              ? Colors.black
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The gates, one row each, showing what feeds them.
+///
+/// Laid out as a list rather than a drawn schematic: a wire diagram that
+/// stays readable at 320px for a five-gate circuit needs more room than a
+/// phone has, and the list makes the evaluation order explicit.
+class _Wiring extends StatelessWidget {
+  final LogicGatesGame game;
+
+  const _Wiring({required this.game});
+
+  @override
+  Widget build(BuildContext context) {
+    final circuit = game.circuit;
+
+    return Column(
+      children: [
+        for (var i = 0; i < circuit.steps.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.sm),
+            child: _GateRow(
+              game: game,
+              stepIndex: i,
+              isOutput: i == circuit.steps.length - 1,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One gate: its inputs, its type, and its result.
+class _GateRow extends StatelessWidget {
+  final LogicGatesGame game;
+  final int stepIndex;
+  final bool isOutput;
+
+  const _GateRow({
+    required this.game,
+    required this.stepIndex,
+    required this.isOutput,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final circuit = game.circuit;
+    final step = circuit.steps[stepIndex];
+
+    final value = game.signalForStep(stepIndex);
+    // Wire values stay hidden until the player has committed, or the
+    // circuit would solve itself.
+    final showValue = game.isRevealed;
+
+    return Semantics(
+      label: _describe(step, value, showValue),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Insets.md,
+          vertical: Insets.sm,
         ),
+        decoration: BoxDecoration(
+          color: isOutput
+              ? theme.colorScheme.primaryContainer
+              : theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(Corners.md),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 46,
+              child: Text(
+                step.name,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                '${_signalName(step.inputA)}'
+                '${step.inputB >= 0 ? ' ${step.gate.label} '
+                    '${_signalName(step.inputB)}' : ''}',
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+            if (step.inputB < 0)
+              Padding(
+                padding: const EdgeInsets.only(right: Insets.sm),
+                child: Text(
+                  step.gate.label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            _Bit(value: value, visible: showValue),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _scorebox(String label, String val, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cs.primary)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  /// What to call a signal index: an input letter, or an earlier wire.
+  String _signalName(int index) {
+    final circuit = game.circuit;
+    if (index < circuit.inputCount) return circuit.inputNames[index];
+    return circuit.steps[index - circuit.inputCount].name;
+  }
+
+  String _describe(GateStep step, bool value, bool showValue) {
+    final inputs = step.inputB >= 0
+        ? '${_signalName(step.inputA)} and ${_signalName(step.inputB)}'
+        : _signalName(step.inputA);
+
+    return '${step.name}: ${step.gate.label} of $inputs'
+        '${showValue ? ', ${value ? 1 : 0}' : ''}';
+  }
+}
+
+/// A wire's value, shown only once the answer is out.
+class _Bit extends StatelessWidget {
+  final bool value;
+  final bool visible;
+
+  const _Bit({required this.value, required this.visible});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: !visible
+            ? theme.colorScheme.surfaceContainerHigh
+            : value
+                ? GameColors.warning.withValues(alpha: 0.85)
+                : theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(Corners.sm),
+      ),
+      child: Text(
+        visible ? (value ? '1' : '0') : '?',
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: visible && value
+              ? Colors.black
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// The 0 / 1 prediction buttons.
+class _AnswerButtons extends StatelessWidget {
+  final ValueChanged<bool> onAnswer;
+
+  const _AnswerButtons({required this.onAnswer});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'What does the circuit output?',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: Insets.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final value in [false, true])
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+                child: Semantics(
+                  label: 'Answer ${value ? 1 : 0}',
+                  button: true,
+                  excludeSemantics: true,
+                  child: FilledButton(
+                    onPressed: () => onAnswer(value),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(88, 48),
+                    ),
+                    child: Text(
+                      value ? '1' : '0',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
