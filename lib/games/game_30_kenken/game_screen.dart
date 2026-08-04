@@ -1,236 +1,456 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// KenKen — a Latin square where every cage hits its arithmetic target.
+///
+/// Presentation only; the rules live in [KenKenGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// KenKen: fill a 4×4 grid with digits 1–4.
-// Each row and column must contain each digit exactly once.
-// Cages have an arithmetic constraint (target + operator).
-
-const _n = 4;
-
-class _Cage {
-  final List<(int, int)> cells;
-  final int target;
-  final String op; // '+', '-', '*', '/', '='
-  const _Cage({required this.cells, required this.target, required this.op});
-}
-
-// Solution (row-major 4×4):
-// 2 1 4 3
-// 3 4 1 2
-// 4 3 2 1
-// 1 2 3 4
-const List<List<int>> _solution = [
-  [2, 1, 4, 3],
-  [3, 4, 1, 2],
-  [4, 3, 2, 1],
-  [1, 2, 3, 4],
-];
-
-final _cages = [
-  _Cage(cells: [(0,0),(0,1)],         target: 3,  op: '+'), // 2+1=3
-  _Cage(cells: [(0,2),(1,2)],         target: 5,  op: '+'), // 4+1=5
-  _Cage(cells: [(0,3),(1,3)],         target: 1,  op: '-'), // 3-2=1
-  _Cage(cells: [(1,0),(2,0)],         target: 12, op: '*'), // 3*4=12
-  _Cage(cells: [(1,1)],               target: 4,  op: '='), // 4
-  _Cage(cells: [(2,1),(2,2)],         target: 5,  op: '+'), // 3+2=5
-  _Cage(cells: [(2,3),(3,3)],         target: 5,  op: '+'), // 1+4=5
-  _Cage(cells: [(3,0),(3,1)],         target: 3,  op: '+'), // 1+2=3
-  _Cage(cells: [(3,2)],               target: 3,  op: '='), // 3
-];
-
-// Map each cell to cage index for rendering borders
-Map<(int,int), int> _buildCageMap() {
-  final m = <(int,int), int>{};
-  for (int i = 0; i < _cages.length; i++) {
-    for (final c in _cages[i].cells) { m[c] = i; }
-  }
-  return m;
-}
-
-final _cageMap = _buildCageMap();
+const _rules = GameRules(
+  objective: 'Fill the grid so every row and column holds each digit once, '
+      'and every cage hits its target.',
+  rules: [
+    'Tap a cell, then tap a digit to place it.',
+    'A cage is the group outlined in bold; its label gives the target and '
+        'the operator.',
+    'Subtraction and division work either way round.',
+    'A cage with a bare number simply holds that digit.',
+  ],
+  tips: [
+    'Single-cell cages are free — fill them in first.',
+    'A cage of two cells with a large product usually has few options.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  late List<List<int?>> _grid;
-  int? _selR, _selC;
-  int _bestScore = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_30_bestscore';
+
+  late KenKenGame _game;
+  KenKenLevel _level = KenKenLevel.easy;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
+
+  Cell? _selected;
 
   @override
   void initState() {
     super.initState();
+    _game = KenKenGame(level: _level, random: widget.random);
+    _selected = (0, 0);
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestScore = p.getInt('game_30_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_30_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _grid = List.generate(_n, (_) => List.filled(_n, null));
-    _selR = null; _selC = null;
-    _won = false;
-  }
-
-  void _select(int r, int c) => setState(() { _selR = r; _selC = c; });
-
-  void _enter(int digit) {
-    if (_selR == null || _selC == null || _won) { return; }
-    setState(() => _grid[_selR!][_selC!] = digit);
-    _checkWin();
-  }
-
-  void _clear() {
-    if (_selR == null || _selC == null) { return; }
-    setState(() => _grid[_selR!][_selC!] = null);
-  }
-
-  void _checkWin() {
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_grid[r][c] != _solution[r][c]) { return; }
-      }
-    }
+  void _newGame([KenKenLevel? level]) {
     setState(() {
-      _won = true;
-      _bestScore++;
+      if (level != null && level != _level) {
+        _level = level;
+        _game = KenKenGame(level: _level, random: widget.random);
+      } else {
+        _game.newGame();
+      }
+      _selected = (0, 0);
+      _counted = false;
     });
-    _saveBest(_bestScore);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showWin());
   }
 
-  void _showWin() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Solved!'),
-        content: Text('Wins: $_bestScore'),
-        actions: [
-          TextButton(onPressed: () { Navigator.pop(context); setState(_newGame); }, child: const Text('Play Again')),
-        ],
-      ),
-    );
+  void _onCellTap(Cell cell) {
+    HapticFeedback.selectionClick();
+    setState(() => _selected = cell);
   }
 
-  String _cageLabel(int cageIdx) {
-    final cage = _cages[cageIdx];
-    return '${cage.target}${cage.op}';
+  void _onDigit(int digit) {
+    final cell = _selected;
+    if (cell == null) return;
+    if (!_game.enter(cell, digit)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
   }
 
-  bool _isCageTopLeft(int r, int c, int cageIdx) {
-    final cells = _cages[cageIdx].cells;
-    final minR = cells.map((e) => e.$1).reduce((a, b) => a < b ? a : b);
-    final topCells = cells.where((e) => e.$1 == minR).toList();
-    final minC = topCells.map((e) => e.$2).reduce((a, b) => a < b ? a : b);
-    return r == minR && c == minC;
+  void _onErase() {
+    final cell = _selected;
+    if (cell == null) return;
+    if (!_game.enter(cell, null)) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('KenKen'),
-        actions: [
-          if (_bestScore > 0) Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Center(child: Text('Wins: $_bestScore'))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    final selected = _selected;
+    final cage = selected == null ? null : _game.cageAt(selected);
+
+    return GameScaffold(
+      title: 'KenKen',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.filledCount > 0 && !_game.isSolved,
+      actions: [
+        PopupMenuButton<KenKenLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in KenKenLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · ${level.size}×${level.size}'),
+              ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Fill one cell',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Filled',
+            value: '${_game.filledCount}/${_game.cellCount}',
+            highlighted: true,
+          ),
+          ScorePill(label: 'Cages', value: '${_game.cages.length}'),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Every cage adds up',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Fill 1–4 in each row & column (no repeats).\nEach cage must satisfy its arithmetic clue.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13),
-            ),
-          ),
-          Center(
-            child: SizedBox(
-              width: 260, height: 260,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: _n),
-                itemCount: _n * _n,
-                itemBuilder: (_, idx) {
-                  final r = idx ~/ _n, c = idx % _n;
-                  final isSel = _selR == r && _selC == c;
-                  final val = _grid[r][c];
-                  final wrong = val != null && val != _solution[r][c];
-                  final cageIdx = _cageMap[(r, c)]!;
-                  final showLabel = _isCageTopLeft(r, c, cageIdx);
-                  return GestureDetector(
-                    onTap: () => _select(r, c),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: isSel ? Colors.amber.shade800 : Colors.blueGrey.shade700,
-                        border: Border.all(color: Colors.white24, width: 0.5),
-                      ),
-                      child: Stack(
-                        children: [
-                          if (showLabel) Positioned(
-                            top: 2, left: 3,
-                            child: Text(_cageLabel(cageIdx), style: const TextStyle(fontSize: 9, color: Colors.white70)),
-                          ),
-                          Center(child: Text(
-                            val != null ? '$val' : '',
-                            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: wrong ? Colors.red : Colors.white),
-                          )),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+          Expanded(
+            child: GameBoard(
+              innerPadding: const EdgeInsets.all(Insets.sm),
+              child: _Grid(
+                game: _game,
+                selected: _selected,
+                onTap: _onCellTap,
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          if (cage != null) ...[
+            const SizedBox(height: Insets.sm),
+            Text(
+              cage.op == CageOp.given
+                  ? 'This cell holds ${cage.target}.'
+                  : 'This cage makes ${cage.label} from ${cage.size} cells.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ],
+      ),
+      footer: _DigitPad(
+        max: _game.size,
+        onDigit: _game.isSolved ? null : _onDigit,
+        onErase: _game.isSolved ? null : _onErase,
+      ),
+    );
+  }
+}
+
+/// The KenKen grid, with heavy borders around each cage.
+class _Grid extends StatelessWidget {
+  final KenKenGame game;
+  final Cell? selected;
+  final ValueChanged<Cell> onTap;
+
+  const _Grid({
+    required this.game,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Column(
+        children: [
+          for (var row = 0; row < game.size; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < game.size; col++)
+                    Expanded(
+                      child: _Square(
+                        game: game,
+                        cell: (row, col),
+                        isSelected: selected == (row, col),
+                        inSelectedCage: selected != null &&
+                            game.cageAt(selected!).cells.contains((row, col)),
+                        onTap: onTap,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single cell, drawing its own share of the cage outline.
+class _Square extends StatelessWidget {
+  final KenKenGame game;
+  final Cell cell;
+  final bool isSelected;
+  final bool inSelectedCage;
+  final ValueChanged<Cell> onTap;
+
+  const _Square({
+    required this.game,
+    required this.cell,
+    required this.isSelected,
+    required this.inSelectedCage,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+
+    final (row, col) = cell;
+    final cage = game.cageAt(cell);
+    final entry = game.entryAt(cell);
+    final isConflict = game.isConflictAt(cell);
+    final cageBroken = game.isCageBroken(cage);
+
+    // A cage is outlined by giving each of its cells a heavy edge wherever
+    // its neighbour belongs to a different cage.
+    BorderSide side(Cell neighbour) => game.isCageBoundary(cell, neighbour)
+        ? BorderSide(color: scheme.onSurface, width: 2)
+        : BorderSide(color: surface.gridLine, width: 0.5);
+
+    return Semantics(
+      label: _describe(entry: entry, cage: cage, isConflict: isConflict),
+      button: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(cell),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isSelected
+                ? scheme.primary.withValues(alpha: 0.3)
+                : inSelectedCage
+                    ? scheme.primary.withValues(alpha: 0.1)
+                    : surface.cell,
+            border: Border(
+              top: side((row - 1, col)),
+              bottom: side((row + 1, col)),
+              left: side((row, col - 1)),
+              right: side((row, col + 1)),
+            ),
+          ),
+          child: Stack(
             children: [
-              ...List.generate(_n, (i) {
-                final d = i + 1;
-                return GestureDetector(
-                  onTap: () => _enter(d),
-                  child: Container(
-                    width: 48, height: 48,
-                    margin: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(color: Colors.deepOrange.shade800, borderRadius: BorderRadius.circular(8)),
-                    child: Center(child: Text('$d', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+              if (game.isCageAnchor(cell))
+                Positioned(
+                  left: 3,
+                  top: 1,
+                  child: Text(
+                    cage.label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      height: 1.1,
+                      fontWeight: FontWeight.bold,
+                      // A finished cage that does not add up is flagged, so
+                      // a wrong answer is caught before it spreads.
+                      color: cageBroken
+                          ? GameColors.danger
+                          : scheme.onSurfaceVariant,
+                    ),
                   ),
-                );
-              }),
-              GestureDetector(
-                onTap: _clear,
-                child: Container(
-                  width: 48, height: 48,
-                  margin: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: Colors.blueGrey.shade600, borderRadius: BorderRadius.circular(8)),
-                  child: const Center(child: Icon(Icons.backspace, size: 20)),
+                ),
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Text(
+                      entry?.toString() ?? '',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color:
+                            isConflict ? GameColors.danger : scheme.onSurface,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-        ],
-      ),
         ),
+      ),
+    );
+  }
+
+  String _describe({
+    required int? entry,
+    required Cage cage,
+    required bool isConflict,
+  }) {
+    final (row, col) = cell;
+    final content = entry?.toString() ?? 'empty';
+    final anchor = game.isCageAnchor(cell) ? ', cage ${cage.label}' : '';
+
+    return 'Row ${row + 1}, column ${col + 1}, $content$anchor'
+        '${isConflict ? ', conflict' : ''}';
+  }
+}
+
+/// The digit pad, sized to the board.
+class _DigitPad extends StatelessWidget {
+  final int max;
+  final ValueChanged<int>? onDigit;
+  final VoidCallback? onErase;
+
+  const _DigitPad({
+    required this.max,
+    required this.onDigit,
+    required this.onErase,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Digits plus erase, sized from the available width so the pad never
+        // overflows on a narrow phone.
+        final count = max + 1;
+        const spacing = 3.0;
+        final width = ((constraints.maxWidth - spacing * count) / count)
+            .clamp(20.0, 46.0);
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var digit = 1; digit <= max; digit++)
+              _PadKey(
+                label: '$digit',
+                width: width,
+                onTap: onDigit == null ? null : () => onDigit!(digit),
+              ),
+            _PadKey(
+              label: '⌫',
+              width: width,
+              onTap: onErase,
+              semanticLabel: 'Erase',
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One pad key.
+class _PadKey extends StatelessWidget {
+  final String label;
+  final double width;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  const _PadKey({
+    required this.label,
+    required this.width,
+    required this.onTap,
+    this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Semantics(
+      label: semanticLabel ?? 'Digit $label',
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.5),
+        child: SizedBox(
+          width: width,
+          height: 46,
+          child: Material(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(Corners.sm),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              child: Center(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

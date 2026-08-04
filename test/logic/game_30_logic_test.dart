@@ -1,150 +1,506 @@
+// Tests for KenKen — exercises the REAL implementation from package:gamez.
+// See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_30_kenken/logic.dart';
 
-// --- Re-implemented logic ---
-
-const int n = 4;
-
-// The fixed solution grid
-const List<List<int>> solution = [
-  [2, 1, 4, 3],
-  [3, 4, 1, 2],
-  [4, 3, 2, 1],
-  [1, 2, 3, 4],
-];
-
-// Returns true when the grid exactly matches the solution.
-bool checkWin(List<List<int?>> grid) {
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n; c++) {
-      if (grid[r][c] != solution[r][c]) return false;
-    }
-  }
-  return true;
-}
-
-// Returns true when a value is wrong (non-null and does not match solution).
-bool isCellWrong(int? value, int row, int col) {
-  return value != null && value != solution[row][col];
-}
-
-// Returns the top-left cell of a cage: lowest row, then leftmost col in that row.
-(int, int) cageTopLeft(List<(int, int)> cells) {
-  final minR = cells.map((e) => e.$1).reduce((a, b) => a < b ? a : b);
-  final topCells = cells.where((e) => e.$1 == minR).toList();
-  final minC = topCells.map((e) => e.$2).reduce((a, b) => a < b ? a : b);
-  return (minR, minC);
-}
-
-// Validates that each row contains digits 1-4 with no repeats (ignores nulls).
-bool rowValid(List<int?> row) {
-  final seen = <int>{};
-  for (final v in row) {
-    if (v == null) continue;
-    if (seen.contains(v)) return false;
-    seen.add(v);
-  }
-  return true;
-}
+/// Fills the whole grid with the answer.
+void _solve(KenKenGame game) => game.revealSolution();
 
 void main() {
-  group('KenKen – checkWin', () {
-    test('empty grid is not a win', () {
-      final grid = List.generate(n, (_) => List<int?>.filled(n, null));
-      expect(checkWin(grid), false);
-    });
+  group('the shipped puzzle was ambiguous', () {
+    test('its board had two solutions and accepted only one', () {
+      // The game hardcoded this 4x4 with a solution beneath it and compared
+      // the player's grid against it cell by cell. The cages admit two
+      // legal Latin squares, so a player could deduce a valid answer and be
+      // told they were wrong.
+      final shipped = KenKenGame.fromBoard(
+        solution: const [
+          [2, 1, 4, 3],
+          [3, 4, 1, 2],
+          [4, 3, 2, 1],
+          [1, 2, 3, 4],
+        ],
+        cages: [
+          Cage(cells: const [(0, 0), (0, 1)], target: 3, op: CageOp.add),
+          Cage(cells: const [(0, 2), (1, 2)], target: 5, op: CageOp.add),
+          Cage(
+            cells: const [(0, 3), (1, 3)],
+            target: 1,
+            op: CageOp.subtract,
+          ),
+          Cage(
+            cells: const [(1, 0), (2, 0)],
+            target: 12,
+            op: CageOp.multiply,
+          ),
+          Cage(cells: const [(1, 1)], target: 4, op: CageOp.given),
+          Cage(cells: const [(2, 1), (2, 2)], target: 5, op: CageOp.add),
+          Cage(cells: const [(2, 3), (3, 3)], target: 5, op: CageOp.add),
+          Cage(cells: const [(3, 0), (3, 1)], target: 3, op: CageOp.add),
+          Cage(cells: const [(3, 2)], target: 3, op: CageOp.given),
+        ],
+      );
 
-    test('exactly correct grid is a win', () {
-      final grid = solution.map((r) => r.map<int?>((v) => v).toList()).toList();
-      expect(checkWin(grid), true);
-    });
-
-    test('one wrong cell is not a win', () {
-      final grid = solution.map((r) => r.map<int?>((v) => v).toList()).toList();
-      grid[0][0] = 99;
-      expect(checkWin(grid), false);
-    });
-
-    test('null cell is not a win', () {
-      final grid = solution.map((r) => r.map<int?>((v) => v).toList()).toList();
-      grid[2][3] = null;
-      expect(checkWin(grid), false);
-    });
-
-    test('all rows wrong is not a win', () {
-      final grid = List.generate(n, (_) => List<int?>.filled(n, 1));
-      expect(checkWin(grid), false);
-    });
-  });
-
-  group('KenKen – isCellWrong', () {
-    test('null value is never wrong', () {
-      expect(isCellWrong(null, 0, 0), false);
-    });
-
-    test('correct value is not wrong', () {
-      // solution[0][0] == 2
-      expect(isCellWrong(2, 0, 0), false);
-    });
-
-    test('incorrect non-null value is wrong', () {
-      // solution[0][0] == 2, so 3 is wrong
-      expect(isCellWrong(3, 0, 0), true);
-    });
-
-    test('correct value at another position', () {
-      // solution[3][3] == 4
-      expect(isCellWrong(4, 3, 3), false);
-    });
-
-    test('wrong value at last cell', () {
-      expect(isCellWrong(1, 3, 3), true);
+      expect(shipped.countSolutions(limit: 5), 2,
+          reason: 'the shipped cages do not pin down one answer');
     });
   });
 
-  group('KenKen – cageTopLeft', () {
-    test('single-cell cage returns that cell', () {
-      expect(cageTopLeft([(1, 1)]), (1, 1));
+  group('cages', () {
+    test('a given cage holds its target', () {
+      final cage = Cage(cells: const [(0, 0)], target: 3, op: CageOp.given);
+
+      expect(cage.isSatisfiedBy([3]), isTrue);
+      expect(cage.isSatisfiedBy([4]), isFalse);
     });
 
-    test('vertical cage: top cell is top-left', () {
-      // (0,2) and (1,2) → top-left is (0,2)
-      expect(cageTopLeft([(0, 2), (1, 2)]), (0, 2));
+    test('addition sums the cells', () {
+      final cage =
+          Cage(cells: const [(0, 0), (0, 1)], target: 7, op: CageOp.add);
+
+      expect(cage.isSatisfiedBy([3, 4]), isTrue);
+      expect(cage.isSatisfiedBy([2, 4]), isFalse);
     });
 
-    test('horizontal cage: leftmost is top-left', () {
-      // (3,0) and (3,1) → top-left is (3,0)
-      expect(cageTopLeft([(3, 0), (3, 1)]), (3, 0));
+    test('multiplication multiplies the cells', () {
+      final cage = Cage(
+        cells: const [(0, 0), (0, 1), (0, 2)],
+        target: 24,
+        op: CageOp.multiply,
+      );
+
+      expect(cage.isSatisfiedBy([2, 3, 4]), isTrue);
+      expect(cage.isSatisfiedBy([2, 2, 4]), isFalse);
     });
 
-    test('multi-row cage picks smallest row then smallest col', () {
-      // (1,0) and (2,0) → (1,0)
-      expect(cageTopLeft([(2, 0), (1, 0)]), (1, 0));
+    test('subtraction ignores order', () {
+      // A cage of 3 and 1 reads as 2− either way round.
+      final cage =
+          Cage(cells: const [(0, 0), (0, 1)], target: 2, op: CageOp.subtract);
+
+      expect(cage.isSatisfiedBy([3, 1]), isTrue);
+      expect(cage.isSatisfiedBy([1, 3]), isTrue);
+      expect(cage.isSatisfiedBy([3, 2]), isFalse);
     });
 
-    test('two cells same row returns leftmost', () {
-      expect(cageTopLeft([(2, 1), (2, 2)]), (2, 1));
+    test('division ignores order and must come out whole', () {
+      final cage =
+          Cage(cells: const [(0, 0), (0, 1)], target: 3, op: CageOp.divide);
+
+      expect(cage.isSatisfiedBy([6, 2]), isTrue);
+      expect(cage.isSatisfiedBy([2, 6]), isTrue);
+      expect(cage.isSatisfiedBy([5, 2]), isFalse);
+    });
+
+    test('a cage rejects the wrong number of values', () {
+      final cage =
+          Cage(cells: const [(0, 0), (0, 1)], target: 2, op: CageOp.subtract);
+
+      expect(cage.isSatisfiedBy([3]), isFalse);
+      expect(cage.isSatisfiedBy([3, 1, 2]), isFalse);
+    });
+
+    test('the label shows the target and operator', () {
+      expect(
+        Cage(cells: const [(0, 0), (0, 1)], target: 7, op: CageOp.add).label,
+        '7+',
+      );
+      expect(
+        Cage(cells: const [(0, 0)], target: 3, op: CageOp.given).label,
+        '3',
+      );
+    });
+
+    test('cells cannot be modified through the getter', () {
+      final cage = Cage(cells: const [(0, 0)], target: 3, op: CageOp.given);
+
+      expect(() => cage.cells.add((1, 1)), throwsUnsupportedError);
     });
   });
 
-  group('KenKen – rowValid', () {
-    test('empty row is valid', () {
-      expect(rowValid([null, null, null, null]), true);
+  group('generation', () {
+    test('deals a board at every level', () {
+      for (final level in KenKenLevel.values) {
+        final game = KenKenGame(level: level, random: Random(1));
+
+        expect(game.size, level.size, reason: level.label);
+        expect(game.cages, isNotEmpty, reason: level.label);
+      }
     });
 
-    test('all four distinct digits is valid', () {
-      expect(rowValid([1, 2, 3, 4]), true);
+    test('every dealt board has exactly one solution', () {
+      // The defect that shipped: a board with two answers.
+      for (final level in KenKenLevel.values) {
+        for (var seed = 0; seed < 8; seed++) {
+          final game = KenKenGame(level: level, random: Random(seed));
+
+          expect(game.countSolutions(limit: 3), 1,
+              reason: '${level.label} seed $seed is ambiguous');
+        }
+      }
     });
 
-    test('duplicate digit is invalid', () {
-      expect(rowValid([1, 2, 2, 4]), false);
+    test('the answer is a Latin square', () {
+      for (final level in KenKenLevel.values) {
+        for (var seed = 0; seed < 6; seed++) {
+          final game = KenKenGame(level: level, random: Random(seed));
+          final n = game.size;
+
+          for (var i = 0; i < n; i++) {
+            final row = {for (var j = 0; j < n; j++) game.solutionAt((i, j))};
+            final col = {for (var j = 0; j < n; j++) game.solutionAt((j, i))};
+
+            expect(row, hasLength(n),
+                reason: '${level.label} seed $seed: row $i repeats');
+            expect(col, hasLength(n),
+                reason: '${level.label} seed $seed: column $i repeats');
+          }
+        }
+      }
     });
 
-    test('row with nulls and no repeats is valid', () {
-      expect(rowValid([1, null, 3, null]), true);
+    test('every cage is satisfied by the answer', () {
+      for (final level in KenKenLevel.values) {
+        for (var seed = 0; seed < 6; seed++) {
+          final game = KenKenGame(level: level, random: Random(seed));
+
+          for (final cage in game.cages) {
+            final values = [
+              for (final cell in cage.cells) game.solutionAt(cell),
+            ];
+            expect(cage.isSatisfiedBy(values), isTrue,
+                reason: '${level.label} seed $seed: ${cage.label} is wrong');
+          }
+        }
+      }
     });
 
-    test('row with null and repeated non-null is invalid', () {
-      expect(rowValid([1, null, 1, null]), false);
+    test('every cell belongs to exactly one cage', () {
+      for (final level in KenKenLevel.values) {
+        for (var seed = 0; seed < 6; seed++) {
+          final game = KenKenGame(level: level, random: Random(seed));
+
+          final seen = <Cell>{};
+          for (final cage in game.cages) {
+            for (final cell in cage.cells) {
+              expect(seen.add(cell), isTrue,
+                  reason: '${level.label} seed $seed: $cell is in two cages');
+            }
+          }
+
+          expect(seen, hasLength(game.cellCount),
+              reason: '${level.label} seed $seed: a cell is in no cage');
+        }
+      }
+    });
+
+    test('cages are contiguous', () {
+      // A cage split across the board could not be read as one group.
+      for (final level in KenKenLevel.values) {
+        final game = KenKenGame(level: level, random: Random(2));
+
+        for (final cage in game.cages) {
+          final remaining = cage.cells.toSet();
+          final reached = <Cell>{remaining.first};
+          final stack = [remaining.first];
+
+          while (stack.isNotEmpty) {
+            final cell = stack.removeLast();
+            for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+              final next = (cell.$1 + dr, cell.$2 + dc);
+              if (remaining.contains(next) && reached.add(next)) {
+                stack.add(next);
+              }
+            }
+          }
+
+          expect(reached, hasLength(cage.cells.length),
+              reason: '${level.label}: ${cage.label} is not contiguous');
+        }
+      }
+    });
+
+    test('division cages always come out whole', () {
+      for (final level in KenKenLevel.values) {
+        for (var seed = 0; seed < 6; seed++) {
+          final game = KenKenGame(level: level, random: Random(seed));
+
+          for (final cage in game.cages) {
+            if (cage.op != CageOp.divide) continue;
+
+            final values = [
+              for (final cell in cage.cells) game.solutionAt(cell),
+            ];
+            final hi = values.reduce(max);
+            final lo = values.reduce(min);
+            expect(hi % lo, 0,
+                reason: '${level.label} seed $seed: ${cage.label}');
+          }
+        }
+      }
+    });
+
+    test('a dealt board starts empty and unsolved', () {
+      for (final level in KenKenLevel.values) {
+        final game = KenKenGame(level: level, random: Random(3));
+
+        expect(game.filledCount, 0, reason: level.label);
+        expect(game.isSolved, isFalse, reason: level.label);
+      }
+    });
+
+    test('is deterministic for a given seed', () {
+      expect(
+        KenKenGame(random: Random(4)).solution.toString(),
+        KenKenGame(random: Random(4)).solution.toString(),
+      );
+    });
+
+    test('different seeds deal different boards', () {
+      final seen = <String>{};
+      for (var seed = 0; seed < 10; seed++) {
+        seen.add(KenKenGame(random: Random(seed)).solution.toString());
+      }
+
+      expect(seen.length, greaterThan(5));
+    });
+
+    test('the grid cannot be modified through the getter', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(() => game.solution[0][0] = 9, throwsUnsupportedError);
+    });
+  });
+
+  group('cage geometry', () {
+    test('the anchor is the top-left cell of a cage', () {
+      final game = KenKenGame(random: Random(1));
+
+      for (final cage in game.cages) {
+        final anchors = cage.cells.where(game.isCageAnchor);
+        expect(anchors, hasLength(1),
+            reason: '${cage.label} should have one label position');
+      }
+    });
+
+    test('cells in the same cage are not a boundary', () {
+      final game = KenKenGame(random: Random(1));
+      final cage = game.cages.firstWhere((c) => c.size > 1);
+
+      expect(game.isCageBoundary(cage.cells[0], cage.cells[1]), isFalse);
+    });
+
+    test('off-board neighbours are always a boundary', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(game.isCageBoundary((0, 0), (-1, 0)), isTrue);
+    });
+  });
+
+  group('entering digits', () {
+    test('a digit lands in a cell', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(game.enter((0, 0), 2), isTrue);
+      expect(game.entryAt((0, 0)), 2);
+      expect(game.filledCount, 1);
+    });
+
+    test('null clears a cell', () {
+      final game = KenKenGame(random: Random(1));
+      game.enter((0, 0), 2);
+
+      expect(game.enter((0, 0), null), isTrue);
+      expect(game.entryAt((0, 0)), isNull);
+    });
+
+    test('digits outside the range are refused', () {
+      final game = KenKenGame(level: KenKenLevel.easy, random: Random(1));
+
+      expect(game.enter((0, 0), 0), isFalse);
+      expect(game.enter((0, 0), 5), isFalse,
+          reason: 'a 4x4 board takes 1 to 4');
+      expect(game.filledCount, 0);
+    });
+
+    test('out-of-bounds cells are refused', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(game.enter((-1, 0), 1), isFalse);
+      expect(game.enter((0, 99), 1), isFalse);
+    });
+
+    test('clear empties the grid', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      game.clear();
+
+      expect(game.filledCount, 0);
+    });
+  });
+
+  group('conflicts', () {
+    test('a repeated digit in a row is a conflict', () {
+      final game = KenKenGame(random: Random(1));
+
+      game.enter((0, 0), 1);
+      game.enter((0, 1), 1);
+
+      expect(game.isConflictAt((0, 0)), isTrue);
+      expect(game.isConflictAt((0, 1)), isTrue);
+    });
+
+    test('a repeated digit in a column is a conflict', () {
+      final game = KenKenGame(random: Random(1));
+
+      game.enter((0, 0), 1);
+      game.enter((1, 0), 1);
+
+      expect(game.isConflictAt((0, 0)), isTrue);
+    });
+
+    test('a lone digit is not a conflict', () {
+      final game = KenKenGame(random: Random(1));
+
+      game.enter((0, 0), 1);
+
+      expect(game.isConflictAt((0, 0)), isFalse);
+    });
+
+    test('an empty cell is never a conflict', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(game.isConflictAt((0, 0)), isFalse);
+    });
+
+    test('a part-filled cage is not broken', () {
+      // The player is still working on it; flagging it would be noise.
+      final game = KenKenGame(random: Random(1));
+      final cage = game.cages.firstWhere((c) => c.size > 1);
+
+      game.enter(cage.cells.first, 1);
+
+      expect(game.isCageBroken(cage), isFalse);
+      expect(game.isCageSatisfied(cage), isFalse);
+    });
+
+    test('a full correct cage is satisfied', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      for (final cage in game.cages) {
+        expect(game.isCageSatisfied(cage), isTrue, reason: cage.label);
+        expect(game.isCageBroken(cage), isFalse, reason: cage.label);
+      }
+    });
+
+    test('a full wrong cage is broken', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      final cage = game.cages.firstWhere((c) => c.op != CageOp.given);
+      final cell = cage.cells.first;
+      final wrong = game.solutionAt(cell) == 1 ? 2 : 1;
+      game.enter(cell, wrong);
+
+      expect(game.isCageBroken(cage), isTrue);
+    });
+  });
+
+  group('solving', () {
+    test('the answer solves the board', () {
+      for (final level in KenKenLevel.values) {
+        final game = KenKenGame(level: level, random: Random(1));
+        _solve(game);
+
+        expect(game.isSolved, isTrue, reason: level.label);
+      }
+    });
+
+    test('an empty board is not solved', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(game.isSolved, isFalse);
+    });
+
+    test('one wrong digit leaves it unsolved', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      final wrong = game.solutionAt((0, 0)) == 1 ? 2 : 1;
+      game.enter((0, 0), wrong);
+
+      expect(game.isSolved, isFalse);
+    });
+
+    test('a blank cell leaves it unsolved', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      game.enter((0, 0), null);
+
+      expect(game.isSolved, isFalse);
+    });
+  });
+
+  group('hints', () {
+    test('a hint fills a cell', () {
+      final game = KenKenGame(random: Random(1));
+
+      expect(game.applyHint(), isTrue);
+      expect(game.filledCount, 1);
+    });
+
+    test('repeated hints solve the board', () {
+      for (final level in KenKenLevel.values) {
+        final game = KenKenGame(level: level, random: Random(1));
+
+        var guard = 0;
+        while (game.applyHint() && guard++ < 200) {}
+
+        expect(game.isSolved, isTrue, reason: level.label);
+        expect(game.hint(), isNull, reason: level.label);
+      }
+    });
+
+    test('a hint corrects a wrong digit', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      const cell = (0, 0);
+      final wrong = game.solutionAt(cell) == 1 ? 2 : 1;
+      game.enter(cell, wrong);
+
+      expect(game.hint(), cell);
+      game.applyHint();
+      expect(game.entryAt(cell), game.solutionAt(cell));
+    });
+  });
+
+  group('restarting', () {
+    test('newGame clears the grid', () {
+      final game = KenKenGame(random: Random(1));
+      _solve(game);
+
+      game.newGame();
+
+      expect(game.filledCount, 0);
+      expect(game.isSolved, isFalse);
+    });
+
+    test('newGame deals a fresh board', () {
+      final game = KenKenGame(random: Random(1));
+      final seen = <String>{game.solution.toString()};
+
+      for (var i = 0; i < 6; i++) {
+        game.newGame();
+        seen.add(game.solution.toString());
+      }
+
+      expect(seen.length, greaterThan(3));
     });
   });
 }
