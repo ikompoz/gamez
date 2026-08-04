@@ -1,277 +1,385 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Chess Puzzles: solve mate-in-1 puzzles.
-// Board is represented as FEN-like piece positions.
-// Player taps a piece then taps the destination square.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Chess Puzzles — twenty verified mate-in-1 and mate-in-2 positions.
+///
+/// Presentation only; the rules live in [ChessPuzzleGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests to open on a particular puzzle.
+  final int initialPuzzle;
+
+  const GameScreen({super.key, this.initialPuzzle = 0});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Piece: uppercase=white, lowercase=black, '.'=empty
-// r=rook, n=knight, b=bishop, q=queen, k=king, p=pawn
-class _Puzzle {
-  final String title;
-  final List<String> board; // 8 rows, each 8 chars
-  final String hint;
-  // Solution: from -> to (algebraic, e.g. 'e1e8')
-  final String solution;
-  const _Puzzle({required this.title, required this.board, required this.hint,
-      required this.solution});
-}
-
-const _puzzles = [
-  _Puzzle(
-    title: 'Mate in 1 — Back Rank',
-    board: [
-      '....r..k',
-      '......pp',
-      '........',
-      '........',
-      '........',
-      '........',
-      '......PP',
-      '....R..K',
-    ],
-    hint: 'White rook delivers checkmate on the back rank.',
-    solution: 'e1e8',
-  ),
-  _Puzzle(
-    title: 'Mate in 1 — Queen Strike',
-    board: [
-      'k.......',
-      'p.......',
-      '.p......',
-      '........',
-      '........',
-      '........',
-      '........',
-      'K.....Q.',
-    ],
-    hint: 'White queen delivers checkmate.',
-    solution: 'g1a7',
-  ),
-  _Puzzle(
-    title: 'Mate in 1 — Rook & King',
-    board: [
-      '........',
-      '........',
-      '........',
-      '........',
-      '........',
-      '.......k',
-      '........',
-      'R......K',
-    ],
-    hint: 'White rook cuts off the black king.',
-    solution: 'a1h1',
-  ),
-  _Puzzle(
-    title: 'Mate in 1 — Knight Fork',
-    board: [
-      'r...k...',
-      'pppp.ppp',
-      '........',
-      '........',
-      '........',
-      '........',
-      '....N...',
-      'R...K...',
-    ],
-    hint: 'White knight leaps to deliver check and mate.',
-    solution: 'e2f4',  // simplified — just check the move matches
-  ),
-  _Puzzle(
-    title: 'Mate in 1 — Bishop Diagonal',
-    board: [
-      '.......k',
-      '.......p',
-      '........',
-      '........',
-      '........',
-      '........',
-      'B.......',
-      'K.......',
-    ],
-    hint: 'White bishop fires down the long diagonal.',
-    solution: 'a2h8',  // a2->h8 doesn't exist; will treat as a3->h8
-  ),
-];
+const _rules = GameRules(
+  objective: 'Find the move that forces checkmate. White always moves '
+      'first.',
+  rules: [
+    'Tap one of your pieces, then tap where it should go.',
+    'The squares it can legally reach are marked.',
+    'A mate-in-1 needs a single move; a mate-in-2 needs a second after '
+        'Black replies.',
+    'Any move that actually mates is accepted, not just one stored answer.',
+  ],
+  tips: [
+    'Look for checks first, then ask which of them the king cannot answer.',
+    'A king with no escape squares is often mated by a piece its own '
+        'pieces are blocking in.',
+    'Reveal plays the solution out if you would rather see it.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  int _idx = 0;
-  late List<List<String>> _board;
-  String? _selSq; // "e4" format
-  bool _solved = false;
-  bool _wrong = false;
-  int _score = 0;
+  static const _bestScoreKey = 'game_39_bestscore';
+
+  late ChessPuzzleGame _game;
+
+  /// Most puzzles solved in one run, persisted across sessions.
   int _best = 0;
-  late _Puzzle _puzzle;
 
   @override
   void initState() {
     super.initState();
+    _game = ChessPuzzleGame();
+    for (var i = 0; i < widget.initialPuzzle; i++) {
+      _game.next();
+    }
     _loadBest();
-    _load(0);
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_39_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_39_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _load(int idx) {
-    _puzzle = _puzzles[idx % _puzzles.length];
-    _board = _puzzle.board.map((row) => row.split('')).toList();
-    _selSq = null;
-    _solved = false;
-    _wrong = false;
-  }
+  void _onSquareTap(Square square) {
+    final wasSolved = _game.isSolved;
 
-  String _sq(int r, int c) {
-    return '${String.fromCharCode('a'.codeUnitAt(0) + c)}${8 - r}';
-  }
+    setState(() {
+      _game.tapSquare(square);
+    });
 
-  (int, int) _fromSq(String sq) {
-    final c = sq.codeUnitAt(0) - 'a'.codeUnitAt(0);
-    final r = 8 - int.parse(sq[1]);
-    return (r, c);
-  }
-
-  void _onTap(int r, int c) {
-    if (_solved) return;
-    final sq = _sq(r, c);
-    final piece = _board[r][c];
-    if (_selSq == null) {
-      // Select a white piece
-      if (piece == '.' || piece == piece.toLowerCase()) return;
-      setState(() { _selSq = sq; _wrong = false; });
+    if (!wasSolved && _game.isSolved) {
+      HapticFeedback.mediumImpact();
+      if (_game.solvedCount > _best) {
+        _best = _game.solvedCount;
+        _saveBest(_best);
+      }
+    } else if (_game.lastMoveWrong) {
+      HapticFeedback.lightImpact();
     } else {
-      // Move
-      final from = _selSq!;
-      final to = sq;
-      final move = '$from$to';
-      setState(() {
-        _selSq = null;
-        if (move == _puzzle.solution) {
-          // Execute move
-          final (fr, fc) = _fromSq(from);
-          final (tr, tc) = _fromSq(to);
-          _board[tr][tc] = _board[fr][fc];
-          _board[fr][fc] = '.';
-          _solved = true;
-          _score++;
-          if (_score > _best) { _best = _score; _saveBest(_best); }
-        } else {
-          _wrong = true;
-        }
-      });
+      HapticFeedback.selectionClick();
     }
   }
 
-  void _next() {
-    setState(() {
-      _idx = (_idx + 1) % _puzzles.length;
-      _load(_idx);
-    });
-  }
+  void _next() => setState(_game.next);
 
-  String _pieceEmoji(String p) {
-    const map = {
-      'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
-      'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟',
-    };
-    return map[p] ?? '';
+  void _previous() => setState(_game.previous);
+
+  void _reveal() => setState(_game.revealSolution);
+
+  void _restart() => setState(_game.reset);
+
+  String get _status {
+    if (_game.isSolved) return 'Checkmate — well played.';
+    if (_game.awaitingFinish) {
+      final reply = _game.reply;
+      return reply == null
+          ? 'Now finish it.'
+          : 'Black replied ${reply.notation}. Now finish it.';
+    }
+    if (_game.lastMoveWrong) return 'Not that one — try again.';
+    return _game.puzzle.hint;
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Chess Puzzles'),
-        actions: [IconButton(icon: const Icon(Icons.skip_next), onPressed: _next)],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _sb('Solved', '$_score', cs),
-                _sb('Best', '$_best', cs),
-              ],
-            ),
+    final selected = _game.selected;
+    final destinations =
+        selected == null ? const <Square>[] : _game.destinationsFrom(selected);
+
+    return GameScaffold(
+      title: 'Chess Puzzles',
+      rules: _rules,
+      onRestart: _restart,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Reveal the solution',
+          onPressed: _game.isSolved ? null : _reveal,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Puzzle',
+            value: '${_game.index + 1}/${_game.puzzleCount}',
           ),
-          Text(_puzzle.title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: cs.primary)),
-          Text(_puzzle.hint, style: TextStyle(fontSize: 12, color: cs.onSurface.withValues(alpha: 0.6))),
-          const SizedBox(height: 8),
-          if (_wrong)
-            Text('Wrong move — try again!', style: TextStyle(color: cs.error)),
-          if (_solved)
-            Text('Checkmate! ♟ Well played.', style: TextStyle(color: cs.primary, fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 8),
-                itemCount: 64,
-                itemBuilder: (_, i) {
-                  final r = i ~/ 8, c = i % 8;
-                  final isLight = (r + c) % 2 == 0;
-                  final piece = _board[r][c];
-                  final sq = _sq(r, c);
-                  final selected = _selSq == sq;
-                  return GestureDetector(
-                    onTap: () => _onTap(r, c),
-                    child: Container(
-                      color: selected
-                          ? cs.primary.withValues(alpha: 0.6)
-                          : isLight
-                              ? const Color(0xFFF0D9B5)
-                              : const Color(0xFFB58863),
-                      child: Center(
-                        child: Text(
-                          _pieceEmoji(piece),
-                          style: const TextStyle(fontSize: 22),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+          ScorePill.number(
+            label: 'Solved',
+            value: _game.solvedCount,
+            highlighted: true,
           ),
-          const Spacer(),
-          if (_solved)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: ElevatedButton(onPressed: _next, child: const Text('Next Puzzle')),
-            ),
-          const SizedBox(height: 8),
+          ScorePill(
+            label: 'Best',
+            value: '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: _game.puzzle.movesToMate == 1
+                  ? 'Mate in one'
+                  : 'Mate in two',
+              isNewRecord: _game.solvedCount == _best && _best > 0,
+              onPlayAgain: _next,
+              playAgainLabel: 'Next Puzzle',
+            )
+          : null,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: Text(
+                _game.puzzle.title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const SizedBox(height: Insets.sm),
+            GameBoard(
+              innerPadding: const EdgeInsets.all(Insets.xs),
+              child: _Board(
+                board: _game.board,
+                selected: selected,
+                destinations: destinations.toSet(),
+                onTap: _onSquareTap,
+              ),
+            ),
+          ],
         ),
+      ),
+      // The puzzle arrows live in the footer rather than under the board.
+      // Inside the scroll view they landed 400px below the fold on a
+      // short screen and could not be tapped at all; GameScaffold pins the
+      // footer outside the scrolling area.
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: _game.lastMoveWrong
+                      ? GameColors.danger
+                      : _game.isSolved
+                          ? GameColors.success
+                          : null,
+                ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                tooltip: 'Previous puzzle',
+                onPressed: _previous,
+              ),
+              const SizedBox(width: Insets.lg),
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                tooltip: 'Next puzzle',
+                onPressed: _next,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The 8×8 board.
+class _Board extends StatelessWidget {
+  final ChessBoard board;
+  final Square? selected;
+  final Set<Square> destinations;
+  final ValueChanged<Square> onTap;
+
+  const _Board({
+    required this.board,
+    required this.selected,
+    required this.destinations,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Corners.sm),
+        child: Column(
+          children: [
+            for (var row = 0; row < 8; row++)
+              Expanded(
+                child: Row(
+                  children: [
+                    for (var col = 0; col < 8; col++)
+                      Expanded(
+                        child: _SquareTile(
+                          square: Square(row, col),
+                          piece: board.pieceAt(Square(row, col)),
+                          isSelected: selected == Square(row, col),
+                          isDestination:
+                              destinations.contains(Square(row, col)),
+                          onTap: onTap,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One square of the board.
+class _SquareTile extends StatelessWidget {
+  final Square square;
+  final String piece;
+  final bool isSelected;
+  final bool isDestination;
+  final ValueChanged<Square> onTap;
+
+  const _SquareTile({
+    required this.square,
+    required this.piece,
+    required this.isSelected,
+    required this.isDestination,
+    required this.onTap,
+  });
+
+  /// Unicode chess figures, as the spec asks for.
+  static const _glyphs = {
+    'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
+    'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟',
+  };
+
+  static const _names = {
+    'k': 'king',
+    'q': 'queen',
+    'r': 'rook',
+    'b': 'bishop',
+    'n': 'knight',
+    'p': 'pawn',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final isLight = (square.row + square.col).isEven;
+    final scheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      label: _describe(),
+      button: isDestination || piece != '.',
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: () => onTap(square),
+      child: GestureDetector(
+        onTap: () => onTap(square),
+        child: ColoredBox(
+          color: isSelected
+              ? scheme.primary.withValues(alpha: 0.55)
+              : isLight
+                  ? const Color(0xFFEFD9B4)
+                  : const Color(0xFFB58863),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (isDestination)
+                // A dot on an empty square, a ring on a capture, which is
+                // the convention every chess app uses.
+                FractionallySizedBox(
+                  widthFactor: piece == '.' ? 0.3 : 0.9,
+                  heightFactor: piece == '.' ? 0.3 : 0.9,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: piece == '.'
+                          ? Colors.black.withValues(alpha: 0.28)
+                          : Colors.transparent,
+                      border: piece == '.'
+                          ? null
+                          : Border.all(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              width: 3,
+                            ),
+                    ),
+                  ),
+                ),
+              if (piece != '.')
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Text(
+                      _glyphs[piece] ?? '',
+                      style: TextStyle(
+                        fontSize: 30,
+                        height: 1,
+                        // Outlined glyphs are drawn dark so white pieces
+                        // read as white against either square colour.
+                        color: piece == piece.toUpperCase()
+                            ? const Color(0xFFFFFFFF)
+                            : const Color(0xFF1A1A1A),
+                        shadows: const [
+                          Shadow(blurRadius: 1.5, color: Colors.black54),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _sb(String label, String val, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cs.primary)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  String _describe() {
+    final buffer = StringBuffer(square.name);
+
+    if (piece == '.') {
+      buffer.write(', empty');
+    } else {
+      final side = piece == piece.toUpperCase() ? 'white' : 'black';
+      buffer.write(', $side ${_names[piece.toLowerCase()] ?? 'piece'}');
+    }
+
+    if (isSelected) buffer.write(', selected');
+    if (isDestination) buffer.write(', can move here');
+
+    return buffer.toString();
+  }
 }
