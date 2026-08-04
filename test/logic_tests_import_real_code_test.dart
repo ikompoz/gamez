@@ -17,8 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Remove an entry as its game is migrated. When this set is empty, delete it
 /// and this test guards all 100 games unconditionally.
 const Set<String> kPendingExtraction = {
-  'game_24_logic_test.dart',
-  'game_37_logic_test.dart',
   'game_38_logic_test.dart',
   'game_39_logic_test.dart',
   'game_40_logic_test.dart',
@@ -137,6 +135,32 @@ void main() {
       kPendingExtraction.difference(actual),
       isEmpty,
       reason: 'kPendingExtraction names files that no longer exist.',
+    );
+  });
+
+  test('the pending list has no stale entries', () {
+    // A file that already imports package:gamez has been migrated, so
+    // listing it as pending exempts it from the check above for no reason.
+    // Game 24 sat here for thirteen games after it was migrated, which
+    // meant the guardrail silently stopped covering it — exactly the kind
+    // of hole this file exists to prevent.
+    final stale = <String>[];
+
+    for (final name in kPendingExtraction) {
+      final file = File('test/logic/$name');
+      if (!file.existsSync()) continue;
+
+      if (file.readAsStringSync().contains('package:gamez/')) {
+        stale.add(name);
+      }
+    }
+
+    expect(
+      stale,
+      isEmpty,
+      reason: 'These logic tests already import real code, so they are '
+          'migrated and must be removed from kPendingExtraction:\n'
+          '${stale.join('\n')}',
     );
   });
 

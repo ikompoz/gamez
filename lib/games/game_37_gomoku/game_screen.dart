@@ -1,239 +1,453 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Gomoku: first to connect 5 in a row on a 15×15 board.
-// Player (black) vs AI (white). AI uses a simple threat-score heuristic.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Gomoku — five in a row on a 15×15 board against the computer.
+///
+/// Presentation only; the rules live in [GomokuGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a game plays out predictably.
+  final Random? random;
+
+  /// Which level to open on. Injected by tests.
+  final Difficulty difficulty;
+
+  const GameScreen({
+    super.key,
+    this.random,
+    this.difficulty = Difficulty.medium,
+  });
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Get five of your stones in a row before the computer does.',
+  rules: [
+    'You are black (●) and always move first.',
+    'Tap an intersection to place a stone.',
+    'A line of five may run across, down or diagonally.',
+    'Stones are never captured or removed.',
+  ],
+  tips: [
+    'An open three — three stones with space at both ends — becomes an '
+        'unstoppable four if it is ignored.',
+    'Watch both ends of every line you build; a run walled off on both '
+        'sides can never reach five.',
+    'Undo takes back your move and the computer’s reply together.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _n = 15;
-  // 0=empty, 1=black(player), 2=white(AI)
-  late List<List<int>> _board;
-  bool _playerTurn = true;
-  bool _over = false;
-  String _msg = '';
-  int _wins = 0, _best = 0;
+  static const _bestScoreKey = 'game_37_bestscore';
+
+  /// How long the computer appears to think, so its move is noticed.
+  static const _thinkingDelay = Duration(milliseconds: 320);
+
+  late GomokuGame _game;
+
+  /// Best run of player wins, persisted across sessions.
+  int _bestStreak = 0;
+
+  /// Player wins in a row right now.
+  int _streak = 0;
+
+  /// True while the computer's move is pending.
+  bool _thinking = false;
+
+  /// Guards a pending move against a restart landing mid-think.
+  int _runToken = 0;
 
   @override
   void initState() {
     super.initState();
+    _game = GomokuGame(
+      difficulty: widget.difficulty,
+      random: widget.random,
+    );
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    // Invalidates any in-flight computer move.
+    _runToken++;
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_37_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_37_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
   void _newGame() {
-    _board = List.generate(_n, (_) => List.filled(_n, 0));
-    _playerTurn = true;
-    _over = false;
-    _msg = 'Your turn (●)';
-  }
-
-  bool _check5(int r, int c, int player) {
-    const dirs = [(0,1),(1,0),(1,1),(1,-1)];
-    for (final (dr,dc) in dirs) {
-      int count = 1;
-      for (int i = 1; i < 5; i++) {
-        final nr = r + dr * i; final nc = c + dc * i;
-        if (nr < 0 || nr >= _n || nc < 0 || nc >= _n || _board[nr][nc] != player) break;
-        count++;
-      }
-      for (int i = 1; i < 5; i++) {
-        final nr = r - dr * i; final nc = c - dc * i;
-        if (nr < 0 || nr >= _n || nc < 0 || nc >= _n || _board[nr][nc] != player) break;
-        count++;
-      }
-      if (count >= 5) return true;
-    }
-    return false;
-  }
-
-  void _place(int r, int c) {
-    if (!_playerTurn || _over || _board[r][c] != 0) return;
+    _runToken++;
     setState(() {
-      _board[r][c] = 1;
-      if (_check5(r, c, 1)) { _endGame(1); return; }
-      _playerTurn = false;
-      _msg = 'AI thinking…';
-    });
-    Future.delayed(const Duration(milliseconds: 300), _aiMove);
-  }
-
-  // Simple heuristic: score each empty cell for both players.
-  int _scoreCell(int r, int c, int player) {
-    const dirs = [(0,1),(1,0),(1,1),(1,-1)];
-    int total = 0;
-    for (final (dr,dc) in dirs) {
-      int count = 0;
-      for (int i = 1; i < 5; i++) {
-        final nr = r + dr * i; final nc = c + dc * i;
-        if (nr < 0 || nr >= _n || nc < 0 || nc >= _n) break;
-        if (_board[nr][nc] == player) { count++; }
-        else { break; }
-      }
-      for (int i = 1; i < 5; i++) {
-        final nr = r - dr * i; final nc = c - dc * i;
-        if (nr < 0 || nr >= _n || nc < 0 || nc >= _n) break;
-        if (_board[nr][nc] == player) { count++; }
-        else { break; }
-      }
-      total += count * count;
-    }
-    return total;
-  }
-
-  void _aiMove() {
-    if (_over) return;
-    int bestScore = -1;
-    final candidates = <(int,int)>[];
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_board[r][c] != 0) continue;
-        final s = _scoreCell(r, c, 2) * 2 + _scoreCell(r, c, 1);
-        if (s > bestScore) { bestScore = s; candidates.clear(); candidates.add((r,c)); }
-        else if (s == bestScore) { candidates.add((r,c)); }
-      }
-    }
-    if (candidates.isEmpty) return;
-    final pick = candidates[Random().nextInt(min(candidates.length, 3))];
-    setState(() {
-      _board[pick.$1][pick.$2] = 2;
-      if (_check5(pick.$1, pick.$2, 2)) { _endGame(2); return; }
-      _playerTurn = true;
-      _msg = 'Your turn (●)';
+      _game.newGame();
+      _thinking = false;
     });
   }
 
-  void _endGame(int w) {
-    _over = true;
-    if (w == 1) {
-      _wins++;
-      if (_wins > _best) { _best = _wins; _saveBest(_best); }
-      _msg = 'You win! 🎉';
-    } else {
-      _wins = 0;
-      _msg = 'AI wins!';
+  void _setDifficulty(Difficulty difficulty) {
+    if (difficulty == _game.difficulty) return;
+
+    _runToken++;
+    setState(() {
+      _game.difficulty = difficulty;
+      _game.newGame();
+      _streak = 0;
+      _thinking = false;
+    });
+  }
+
+  void _onCellTap(int row, int col) {
+    if (_game.isOver || _thinking) return;
+    if (_game.turn != Stone.black) return;
+    if (!_game.play(Move(row, col))) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_game.isOver) {
+        _recordResult();
+      } else {
+        _thinking = true;
+      }
+    });
+
+    if (!_game.isOver) unawaited(_runComputerMove());
+  }
+
+  /// Plays the computer's reply after a beat.
+  Future<void> _runComputerMove() async {
+    final token = ++_runToken;
+
+    await Future<void>.delayed(_thinkingDelay);
+    if (!mounted || token != _runToken) return;
+
+    _game.playComputerMove();
+
+    setState(() {
+      _thinking = false;
+      if (_game.isOver) _recordResult();
+    });
+
+    HapticFeedback.selectionClick();
+  }
+
+  void _undo() {
+    if (_thinking) return;
+    if (!_game.undo()) return;
+
+    _runToken++;
+    setState(() {});
+    HapticFeedback.selectionClick();
+  }
+
+  void _recordResult() {
+    if (_game.winner == Stone.black) {
+      HapticFeedback.mediumImpact();
+      _streak++;
+      if (_streak > _bestStreak) {
+        _bestStreak = _streak;
+        _saveBest(_bestStreak);
+      }
+    } else if (_game.winner == Stone.white) {
+      HapticFeedback.heavyImpact();
+      _streak = 0;
     }
+  }
+
+  String get _status {
+    if (_game.isDraw) return 'The board is full — a draw.';
+    if (_game.winner == Stone.black) return 'You win!';
+    if (_game.winner == Stone.white) return 'The computer wins.';
+    if (_thinking) return 'The computer is thinking…';
+    return 'Your turn — you are black.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gomoku'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame))],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('Wins', '$_wins', cs),
-                _scorebox('Best', '$_best', cs),
-              ],
-            ),
-          ),
-          Text(_msg, style: TextStyle(fontSize: 14, color: cs.onSurface.withValues(alpha: 0.8))),
-          const SizedBox(height: 4),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: LayoutBuilder(builder: (_, box) {
-                    final cell = box.maxWidth / _n;
-                    return GestureDetector(
-                      onTapUp: (d) {
-                        final c = (d.localPosition.dx / cell).floor().clamp(0, _n - 1);
-                        final r = (d.localPosition.dy / cell).floor().clamp(0, _n - 1);
-                        _place(r, c);
-                      },
-                      child: CustomPaint(
-                        size: Size(box.maxWidth, box.maxWidth),
-                        painter: _BoardPainter(_board, _n, cs),
-                      ),
-                    );
-                  }),
-                ),
+    return GameScaffold(
+      title: 'Gomoku',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: !_game.isOver && _game.stonesPlaced > 0,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed:
+              _game.stonesPlaced > 0 && !_thinking ? _undo : null,
+        ),
+        PopupMenuButton<Difficulty>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          initialValue: _game.difficulty,
+          onSelected: _setDifficulty,
+          itemBuilder: (_) => [
+            for (final difficulty in Difficulty.values)
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(difficulty.label),
               ),
-            ),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Streak',
+            value: _streak,
+            highlighted: true,
           ),
-          if (_over)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: ElevatedButton(onPressed: () => setState(_newGame), child: const Text('Play Again')),
-            ),
-          const SizedBox(height: 8),
+          ScorePill(
+            label: 'W/L',
+            value: '${_game.playerWins}/${_game.computerWins}',
+          ),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-        ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome: _game.winner == Stone.black
+                  ? GameOutcome.won
+                  : GameOutcome.lost,
+              message: _game.isDraw
+                  ? 'Neither side could make five'
+                  : _game.winner == Stone.black
+                      ? 'Five in a row'
+                      : 'The computer got five first',
+              isNewRecord:
+                  _game.winner == Stone.black && _streak == _bestStreak,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'Play Again',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.sm),
+        child: _Board(game: _game, onTap: _onCellTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+/// The 15×15 lattice.
+///
+/// Stones sit on intersections, so the whole board is one painted surface
+/// rather than 225 widgets — at this size a widget per cell is wasteful.
+/// Semantics are still emitted per intersection so the board is reachable
+/// without sight and can be driven by tests.
+class _Board extends StatelessWidget {
+  final GomokuGame game;
+  final void Function(int row, int col) onTap;
+
+  const _Board({required this.game, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final extent = constraints.biggest.shortestSide;
+          final step = extent / GomokuGame.size;
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (details) {
+              final col = (details.localPosition.dx / step).floor();
+              final row = (details.localPosition.dy / step).floor();
+              if (row < 0 || row >= GomokuGame.size) return;
+              if (col < 0 || col >= GomokuGame.size) return;
+
+              onTap(row, col);
+            },
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _BoardPainter(
+                      game: game,
+                      gridLine: surface.gridLine,
+                      boardColor: surface.board,
+                      lastMoveColor: scheme.primary,
+                      winColor: GameColors.success,
+                    ),
+                  ),
+                ),
+                // One semantics node per intersection, laid out invisibly
+                // over the painting.
+                for (var row = 0; row < GomokuGame.size; row++)
+                  for (var col = 0; col < GomokuGame.size; col++)
+                    Positioned(
+                      left: col * step,
+                      top: row * step,
+                      width: step,
+                      height: step,
+                      child: Semantics(
+                        label: _describe(row, col),
+                        button: game.stoneAt(row, col) == null &&
+                            !game.isOver,
+                        excludeSemantics: true,
+                        onTap: () => onTap(row, col),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
-  Widget _scorebox(String label, String val, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cs.primary)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  String _describe(int row, int col) {
+    final stone = game.stoneAt(row, col);
+    final content = switch (stone) {
+      Stone.black => 'black',
+      Stone.white => 'white',
+      null => 'empty',
+    };
+
+    final winning = game.winningLine.contains(Move(row, col));
+
+    return 'Row ${row + 1}, column ${col + 1}, $content'
+        '${winning ? ', winning line' : ''}';
+  }
 }
 
 class _BoardPainter extends CustomPainter {
-  final List<List<int>> board;
-  final int n;
-  final ColorScheme cs;
-  _BoardPainter(this.board, this.n, this.cs);
+  final GomokuGame game;
+  final Color gridLine;
+  final Color boardColor;
+  final Color lastMoveColor;
+  final Color winColor;
+
+  _BoardPainter({
+    required this.game,
+    required this.gridLine,
+    required this.boardColor,
+    required this.lastMoveColor,
+    required this.winColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / n;
-    final half = cell / 2;
+    const n = GomokuGame.size;
+    final step = size.width / n;
+    final half = step / 2;
+    final radius = half * 0.82;
 
     final linePaint = Paint()
-      ..color = cs.outline.withValues(alpha: 0.5)
+      ..color = gridLine
       ..strokeWidth = 0.8;
 
-    for (int i = 0; i < n; i++) {
-      final x = i * cell + half;
-      final y = i * cell + half;
-      canvas.drawLine(Offset(x, half), Offset(x, size.height - half), linePaint);
-      canvas.drawLine(Offset(half, y), Offset(size.width - half, y), linePaint);
+    for (var i = 0; i < n; i++) {
+      final offset = i * step + half;
+      canvas.drawLine(
+        Offset(offset, half),
+        Offset(offset, size.height - half),
+        linePaint,
+      );
+      canvas.drawLine(
+        Offset(half, offset),
+        Offset(size.width - half, offset),
+        linePaint,
+      );
     }
 
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        if (board[r][c] == 0) continue;
-        final cx = c * cell + half;
-        final cy = r * cell + half;
-        final color = board[r][c] == 1 ? Colors.black : Colors.white;
-        canvas.drawCircle(Offset(cx, cy), half * 0.85,
-            Paint()..color = color);
-        canvas.drawCircle(Offset(cx, cy), half * 0.85,
-            Paint()..color = cs.outline ..style = PaintingStyle.stroke ..strokeWidth = 1);
+    // Star points, the traditional markers on a 15×15 board.
+    final starPaint = Paint()..color = gridLine;
+    for (final (row, col) in const [
+      (3, 3),
+      (3, 11),
+      (11, 3),
+      (11, 11),
+      (7, 7),
+    ]) {
+      canvas.drawCircle(
+        Offset(col * step + half, row * step + half),
+        step * 0.09,
+        starPaint,
+      );
+    }
+
+    final winning = game.winningLine.toSet();
+
+    for (var row = 0; row < n; row++) {
+      for (var col = 0; col < n; col++) {
+        final stone = game.stoneAt(row, col);
+        if (stone == null) continue;
+
+        final centre = Offset(col * step + half, row * step + half);
+
+        if (winning.contains(Move(row, col))) {
+          canvas.drawCircle(
+            centre,
+            radius * 1.25,
+            Paint()..color = winColor.withValues(alpha: 0.45),
+          );
+        }
+
+        canvas.drawCircle(
+          centre,
+          radius,
+          Paint()
+            ..color = stone == Stone.black
+                ? const Color(0xFF17181D)
+                : const Color(0xFFF3F1EC),
+        );
+        canvas.drawCircle(
+          centre,
+          radius,
+          Paint()
+            ..color = gridLine
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1,
+        );
       }
+    }
+
+    // A dot on the last stone played, so the computer's reply is easy to
+    // find on a board this size.
+    final last = game.lastMove;
+    if (last != null && !game.isOver) {
+      canvas.drawCircle(
+        Offset(last.col * step + half, last.row * step + half),
+        radius * 0.28,
+        Paint()..color = lastMoveColor,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(_BoardPainter old) => true;
+  bool shouldRepaint(_BoardPainter old) =>
+      old.game.stonesPlaced != game.stonesPlaced ||
+      old.game.winner != game.winner ||
+      old.gridLine != gridLine;
 }

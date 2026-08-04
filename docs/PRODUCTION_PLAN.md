@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (30/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (37/100 games migrated)**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **30/100 migrated** | Games 01–30 done. See §8. |
+| 2 — Logic extraction | **37/100 migrated** | Games 01–37 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -283,6 +283,25 @@ Per-game results so far:
 | 28 — Tents | 11 (copy) → 40 (real) | 20 | **Valid and uniquely solvable** — the only correct shipped puzzle in this batch; defects were the hardcoded board and stored-answer win check |
 | 29 — Picross Slice | 9 (copy) → 33 (real) | 17 | **All three strips had 3 answers each**; independent 5-cell strips cannot be a puzzle (only 6 of 32 fillings are pinned by their own clues), so they are now rows/columns of one shared grid |
 | 30 — KenKen | 12 (copy) → 44 (real) | 19 | **The board had two solutions and accepted only one** |
+| 31 — Alphametics | copy → 38 (real) | 20 | See commit `00851fb` |
+| 32 — Magic Square | copy → 38 (real) | 18 | See commit `230e312` |
+| 33 — Logic Gates | copy → 37 (real) | 20 | **The circuit menu rendered 40px below the fold on a 320×568 phone** — the last levels could not be tapped |
+| 34 — Nim | copy → 31 (real) | 16 | **Two inverted parity rules in the misère endgame**: `isWinningPosition` wrong on 7 positions, `bestMove` failed 48 of 187 winning positions |
+| 35 — Dots & Boxes | copy → 27 (real) | 18 | **The AI took the first free edge in scan order when it could not close a box**, handing over chains; a tap anywhere in a box always drew some edge |
+| 36 — Tic-Tac-Toe | copy → 31 (real) | 16 | Minimax **scored without depth**, so it had no reason to take a win now over a win later; the 5×5 Gomoku variant the spec asks for was missing entirely |
+| 37 — Gomoku | 6 (copy) → 40 (real) | 17 | **The AI opened at (0,0)** — every cell of an empty board scored 0, so a 225-way tie resolved to scan order and it played the corner; run scoring never checked whether a run still had room to reach five, so a wall-to-wall dead four scored the same as a live one; no difficulty setting and no undo |
+
+**Game 24 was left in `kPendingExtraction` after it was migrated.** The
+guardrail skips anything named in that set, so for thirteen games it was not
+checking Hitori at all — a silent hole in the mechanism whose whole job is to
+stop a test reverting to a local copy. Removing an entry is now part of the
+per-game loop rather than something done at the end, and the "pending list only
+names files that exist" test does not catch this case: the file still exists,
+it is just no longer pending. A stricter check now exists: a pending file that
+*does* import `package:gamez/` is a stale entry by definition, and
+`the pending list has no stale entries` fails on it. Verified by re-adding a
+migrated game to the set and watching the test fail.
+
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
