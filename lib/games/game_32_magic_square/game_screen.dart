@@ -1,262 +1,458 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Magic Square: arrange numbers 1–N² in an N×N grid so every row,
-// column, and both diagonals sum to the same magic constant.
-// Player selects a cell then taps a number to place it.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Magic Square — arrange the numbers so every line sums the same.
+///
+/// Presentation only; the rules live in [MagicSquareGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a board is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Arrange the numbers so every row, column and both diagonals '
+      'add up to the same total.',
+  rules: [
+    'Tap a square, then tap a number to place it.',
+    'Each number is used exactly once.',
+    'Dark squares were dealt for you and cannot be moved.',
+    'A number already on the board moves when you place it again.',
+  ],
+  tips: [
+    'The middle square of a 3×3 is always the middle number, 5.',
+    'A line that is already full and wrong will show in red.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _n = 3;
-  static const _magic = 15; // 3×3 magic constant
-  late List<int?> _grid; // length n*n, null = empty
-  int? _sel;
-  int _solved = 0;
-  int _best = 0;
-  bool _won = false;
+  static const _bestScoreKey = 'game_32_bestscore';
+
+  late MagicSquareGame _game;
+  MagicLevel _level = MagicLevel.three;
+
+  /// Boards completed, persisted across sessions.
+  int _solvedCount = 0;
+
+  /// Counted once per board, so replaying does not inflate the total.
+  bool _counted = false;
+
+  int? _selected;
 
   @override
   void initState() {
     super.initState();
+    _game = MagicSquareGame(level: _level, random: widget.random);
+    _selectFirstEmpty();
     _loadBest();
-    _newGame();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_32_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_32_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  // Generate a random valid 3×3 magic square by taking the known solution
-  // and applying a random symmetry (rotate/reflect).
-  static const _base = [2, 7, 6, 9, 5, 1, 4, 3, 8];
-
-  List<int> _randomMagicSquare() {
-    final r = Random();
-    var g = List<int>.from(_base);
-    final ops = r.nextInt(8);
-    for (int i = 0; i < (ops & 3); i++) { g = _rotate90(g); }
-    if (ops & 4 != 0) { g = _reflect(g); }
-    return g;
-  }
-
-  List<int> _rotate90(List<int> g) {
-    final r = List<int>.filled(9, 0);
-    for (int row = 0; row < _n; row++) {
-      for (int col = 0; col < _n; col++) {
-        r[col * _n + (_n - 1 - row)] = g[row * _n + col];
+  /// Puts the cursor somewhere useful so the number pad is live on open.
+  void _selectFirstEmpty() {
+    for (var i = 0; i < _game.cellCount; i++) {
+      if (!_game.isGiven(i)) {
+        _selected = i;
+        return;
       }
     }
-    return r;
+    _selected = null;
   }
 
-  List<int> _reflect(List<int> g) {
-    final r = List<int>.filled(9, 0);
-    for (int row = 0; row < _n; row++) {
-      for (int col = 0; col < _n; col++) {
-        r[row * _n + (_n - 1 - col)] = g[row * _n + col];
-      }
-    }
-    return r;
-  }
-
-  late List<int> _solution;
-  late Set<int> _given; // indices pre-filled as hints
-
-  void _newGame() {
-    _solution = _randomMagicSquare();
-    // Give 2–3 random hints
-    final r = Random();
-    _given = {};
-    final indices = List.generate(9, (i) => i)..shuffle(r);
-    for (int i = 0; i < 3; i++) { _given.add(indices[i]); }
-    _grid = List.generate(9, (i) => _given.contains(i) ? _solution[i] : null);
-    _sel = null;
-    _won = false;
-  }
-
-  void _onCellTap(int idx) {
-    if (_given.contains(idx)) return;
-    setState(() => _sel = _sel == idx ? null : idx);
-  }
-
-  void _onNumber(int n) {
-    if (_sel == null) return;
+  void _newGame([MagicLevel? level]) {
     setState(() {
-      // Remove n from any other cell
-      for (int i = 0; i < 9; i++) {
-        if (!_given.contains(i) && _grid[i] == n) _grid[i] = null;
+      if (level != null && level != _level) {
+        _level = level;
+        _game = MagicSquareGame(level: _level, random: widget.random);
+      } else {
+        _game.newGame();
       }
-      _grid[_sel!] = n;
-      _sel = null;
-      _checkWin();
+      _selectFirstEmpty();
+      _counted = false;
     });
   }
 
-  void _checkWin() {
-    if (_grid.any((v) => v == null)) return;
-    // Check all rows, cols, diagonals
-    for (int i = 0; i < _n; i++) {
-      int rs = 0, cs = 0;
-      for (int j = 0; j < _n; j++) {
-        rs += _grid[i * _n + j]!;
-        cs += _grid[j * _n + i]!;
-      }
-      if (rs != _magic || cs != _magic) return;
-    }
-    int d1 = 0, d2 = 0;
-    for (int i = 0; i < _n; i++) {
-      d1 += _grid[i * _n + i]!;
-      d2 += _grid[i * _n + (_n - 1 - i)]!;
-    }
-    if (d1 != _magic || d2 != _magic) return;
-    setState(() {
-      _won = true;
-      _solved++;
-      if (_solved > _best) {
-        _best = _solved;
-        _saveBest(_best);
-      }
-    });
+  void _onCellTap(int index) {
+    if (_game.isGiven(index)) return;
+
+    HapticFeedback.selectionClick();
+    setState(() => _selected = index);
   }
 
-  Color _cellColor(int idx, ColorScheme cs) {
-    if (_given.contains(idx)) return cs.primaryContainer;
-    if (_sel == idx) return cs.primary;
-    return cs.surfaceContainerHighest;
+  void _onNumber(int value) {
+    final index = _selected;
+    if (index == null) return;
+    if (!_game.place(index, value)) return;
+
+    HapticFeedback.selectionClick();
+    setState(_recordIfSolved);
+  }
+
+  void _onErase() {
+    final index = _selected;
+    if (index == null) return;
+    if (!_game.place(index, null)) return;
+
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _onHint() {
+    if (!_game.applyHint()) return;
+
+    HapticFeedback.lightImpact();
+    setState(_recordIfSolved);
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _counted) return;
+
+    _counted = true;
+    HapticFeedback.mediumImpact();
+    _solvedCount++;
+    _saveBest(_solvedCount);
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Magic Square'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame))],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('Solved', '$_solved', cs),
-                _scorebox('Magic Sum', '$_magic', cs),
-                _scorebox('Best', '$_best', cs),
-              ],
-            ),
-          ),
-          Text('Each row, column & diagonal must sum to $_magic',
-              style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6), fontSize: 12)),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 48),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: _n, crossAxisSpacing: 4, mainAxisSpacing: 4),
-                itemCount: 9,
-                itemBuilder: (_, idx) {
-                  final val = _grid[idx];
-                  final given = _given.contains(idx);
-                  return GestureDetector(
-                    onTap: () => _onCellTap(idx),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: _cellColor(idx, cs),
-                        borderRadius: BorderRadius.circular(8),
-                        border: _sel == idx ? Border.all(color: cs.primary, width: 2) : null,
-                      ),
-                      child: Center(
-                        child: Text(
-                          val != null ? '$val' : '',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: given
-                                ? cs.onPrimaryContainer
-                                : (_sel == idx ? cs.onPrimary : cs.onSurface),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+    return GameScaffold(
+      title: 'Magic Square',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.placedCount > _game.givens.length &&
+          !_game.isSolved,
+      actions: [
+        PopupMenuButton<MagicLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final level in MagicLevel.values)
+              PopupMenuItem(
+                value: level,
+                child: Text('${level.label} · sums to '
+                    '${level.magicConstant}'),
               ),
-            ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.lightbulb_outline),
+          tooltip: 'Fill one square',
+          onPressed: _game.isSolved ? null : _onHint,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Placed',
+            value: '${_game.placedCount}/${_game.cellCount}',
+            highlighted: true,
           ),
-          const SizedBox(height: 20),
-          // Number buttons 1–9
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: List.generate(9, (i) {
-                final n = i + 1;
-                final used = _grid.contains(n);
-                return GestureDetector(
-                  onTap: () => _onNumber(n),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: used ? cs.surfaceContainerHighest.withValues(alpha: 0.4) : cs.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text('$n', style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: used ? cs.onSurface.withValues(alpha: 0.4) : cs.onSecondaryContainer,
-                      )),
-                    ),
-                  ),
-                );
-              }),
-            ),
+          ScorePill(
+            label: 'Lines',
+            value: '${_game.satisfiedLines}/${_game.lineCount}',
           ),
-          const Spacer(),
-          if (_won)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text('Magic! All sums = $_magic 🎉',
-                      style: TextStyle(fontSize: 20, color: cs.primary, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  ElevatedButton(onPressed: () => setState(_newGame), child: const Text('New Puzzle')),
-                ],
-              ),
-            )
-          else
-            const SizedBox(height: 16),
+          ScorePill(
+            label: 'Solved',
+            value: '$_solvedCount',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Every line sums to ${_game.magicConstant}',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Board',
+            )
+          : null,
+      body: Column(
+        children: [
+          Expanded(
+            child: GameBoard(
+              innerPadding: const EdgeInsets.all(Insets.sm),
+              child: _Grid(
+                game: _game,
+                selected: _selected,
+                onTap: _onCellTap,
+              ),
+            ),
+          ),
+          const SizedBox(height: Insets.sm),
+          Text(
+            'Every line must sum to ${_game.magicConstant}.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+      footer: _NumberPad(
+        game: _game,
+        onNumber: _game.isSolved ? null : _onNumber,
+        onErase: _game.isSolved ? null : _onErase,
+      ),
+    );
+  }
+}
+
+/// The grid of squares.
+class _Grid extends StatelessWidget {
+  final MagicSquareGame game;
+  final int? selected;
+  final ValueChanged<int> onTap;
+
+  const _Grid({
+    required this.game,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final n = game.size;
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Column(
+        children: [
+          for (var row = 0; row < n; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < n; col++)
+                    Expanded(
+                      child: _Square(
+                        game: game,
+                        index: row * n + col,
+                        row: row,
+                        col: col,
+                        isSelected: selected == row * n + col,
+                        onTap: onTap,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single square.
+class _Square extends StatelessWidget {
+  final MagicSquareGame game;
+  final int index;
+  final int row;
+  final int col;
+  final bool isSelected;
+  final ValueChanged<int> onTap;
+
+  const _Square({
+    required this.game,
+    required this.index,
+    required this.row,
+    required this.col,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+
+    final value = game.valueAt(index);
+    final given = game.isGiven(index);
+
+    // A square shows red when any line through it is full and wrong, which
+    // is the earliest point a mistake can be proved.
+    final broken = game.isLineBroken(game.rowAt(row)) ||
+        game.isLineBroken(game.columnAt(col)) ||
+        (row == col && game.isLineBroken(game.mainDiagonal)) ||
+        (row + col == game.size - 1 &&
+            game.isLineBroken(game.antiDiagonal));
+
+    return Semantics(
+      label: _describe(value: value, given: given, broken: broken),
+      button: !given,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(index),
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: given
+                  ? surface.board
+                  : isSelected
+                      ? scheme.primary.withValues(alpha: 0.3)
+                      : surface.cell,
+              borderRadius: BorderRadius.circular(Corners.md),
+              border: Border.all(
+                color: broken
+                    ? GameColors.danger
+                    : isSelected
+                        ? scheme.primary
+                        : surface.gridLine,
+                width: broken || isSelected ? 2 : 0.5,
+              ),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(
+                    value?.toString() ?? '',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      // Given numbers read quieter than the player's own.
+                      color: given
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
+      ),
     );
   }
 
-  Widget _scorebox(String label, String val, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: cs.primary)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  String _describe({
+    required int? value,
+    required bool given,
+    required bool broken,
+  }) {
+    final position = 'Row ${row + 1}, column ${col + 1}';
+    final content = value?.toString() ?? 'empty';
+
+    return '$position, $content'
+        '${given ? ', given' : ''}${broken ? ', line wrong' : ''}';
+  }
+}
+
+/// The pad of numbers still to place, plus erase.
+class _NumberPad extends StatelessWidget {
+  final MagicSquareGame game;
+  final ValueChanged<int>? onNumber;
+  final VoidCallback? onErase;
+
+  const _NumberPad({
+    required this.game,
+    required this.onNumber,
+    required this.onErase,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final placed = game.grid.whereType<int>().toSet();
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Insets.xs,
+      runSpacing: Insets.xs,
+      children: [
+        for (var value = 1; value <= game.cellCount; value++)
+          _PadKey(
+            label: '$value',
+            // A number already on the board is still tappable — it moves —
+            // but it reads as placed.
+            used: placed.contains(value),
+            onTap: onNumber == null ? null : () => onNumber!(value),
+            theme: theme,
+          ),
+        _PadKey(
+          label: '⌫',
+          used: false,
+          onTap: onErase,
+          semanticLabel: 'Erase',
+          theme: theme,
+        ),
+      ],
+    );
+  }
+}
+
+/// One pad key.
+class _PadKey extends StatelessWidget {
+  final String label;
+  final bool used;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+  final ThemeData theme;
+
+  const _PadKey({
+    required this.label,
+    required this.used,
+    required this.onTap,
+    required this.theme,
+    this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel ?? 'Number $label${used ? ', placed' : ''}',
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 38,
+        height: 40,
+        child: Material(
+          color: used
+              ? theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.35)
+              : theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(Corners.sm),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(Corners.sm),
+            child: Center(
+              child: Text(
+                label,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: used
+                      ? theme.colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.5)
+                      : theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
