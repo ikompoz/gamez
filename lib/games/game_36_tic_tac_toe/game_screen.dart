@@ -1,210 +1,337 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Tic-Tac-Toe: classic 3×3, player vs AI (minimax).
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Tic-Tac-Toe — classic 3×3 against a perfect opponent, plus a 5×5
+/// Gomoku variant.
+///
+/// Presentation only; the rules live in [TicTacToeGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Which variant to open on. Injected by tests.
+  final Variant variant;
+
+  const GameScreen({super.key, this.variant = Variant.classic});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Get your marks in a line before the computer does.',
+  rules: [
+    'You are X and always move first.',
+    'Tap an empty square to place your mark.',
+    'Classic needs three in a row; Gomoku needs four on a 5×5 board.',
+    'A line may run across, down or diagonally.',
+  ],
+  tips: [
+    'The 3×3 computer plays perfectly — the best you can force is a draw.',
+    'On 3×3, taking the centre first is the strongest opening.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  // 0=empty, 1=X(player), 2=O(AI)
-  late List<int> _board;
-  bool _playerTurn = true;
-  bool _over = false;
-  String _msg = '';
-  int _wins = 0, _losses = 0, _draws = 0;
-  int _best = 0;
+  static const _bestScoreKey = 'game_36_bestscore';
+
+  /// How long the computer appears to think, so its move is noticed.
+  static const _thinkingDelay = Duration(milliseconds: 380);
+
+  late TicTacToeGame _game;
+  late Variant _variant;
+
+  /// Best run of player wins, persisted across sessions.
+  int _bestStreak = 0;
+
+  /// Player wins in a row right now.
+  int _streak = 0;
+
+  /// True while the computer's move is pending.
+  bool _thinking = false;
+
+  /// Guards the pending move against a restart landing mid-think.
+  int _runToken = 0;
 
   @override
   void initState() {
     super.initState();
+    _variant = widget.variant;
+    _game = TicTacToeGame(variant: _variant);
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    // Invalidates any in-flight computer move.
+    _runToken++;
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_36_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_36_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _board = List.filled(9, 0);
-    _playerTurn = true;
-    _over = false;
-    _msg = 'Your turn (X)';
-  }
-
-  int? _checkWinner(List<int> b) {
-    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    for (final l in lines) {
-      if (b[l[0]] != 0 && b[l[0]] == b[l[1]] && b[l[1]] == b[l[2]]) return b[l[0]];
-    }
-    return null;
-  }
-
-  bool _isFull(List<int> b) => b.every((v) => v != 0);
-
-  void _tap(int idx) {
-    if (!_playerTurn || _over || _board[idx] != 0) return;
+  void _newGame([Variant? variant]) {
+    _runToken++;
     setState(() {
-      _board[idx] = 1;
-      final w = _checkWinner(_board);
-      if (w != null || _isFull(_board)) {
-        _endGame(w);
-        return;
+      if (variant != null && variant != _variant) {
+        _variant = variant;
+        _game = TicTacToeGame(variant: _variant);
+        _streak = 0;
+      } else {
+        _game.newGame();
       }
-      _playerTurn = false;
-      _msg = 'AI thinking…';
-    });
-    Future.delayed(const Duration(milliseconds: 300), _aiMove);
-  }
-
-  void _aiMove() {
-    if (_over) return;
-    final best = _minimax(_board, false);
-    setState(() {
-      _board[best.move] = 2;
-      final w = _checkWinner(_board);
-      if (w != null || _isFull(_board)) {
-        _endGame(w);
-        return;
-      }
-      _playerTurn = true;
-      _msg = 'Your turn (X)';
+      _thinking = false;
     });
   }
 
-  void _endGame(int? w) {
-    _over = true;
-    if (w == 1) {
-      _wins++;
-      if (_wins > _best) { _best = _wins; _saveBest(_best); }
-      _msg = 'You win! 🎉';
-    } else if (w == 2) {
-      _losses++;
-      _wins = 0;
-      _msg = 'AI wins!';
-    } else {
-      _draws++;
-      _msg = 'Draw!';
-    }
-  }
+  void _onCellTap(int index) {
+    if (_game.isOver || _thinking) return;
+    if (_game.turn != Mark.x) return;
+    if (!_game.play(index)) return;
 
-  ({int score, int move}) _minimax(List<int> b, bool isMax) {
-    final w = _checkWinner(b);
-    if (w == 2) return (score: 10, move: -1);
-    if (w == 1) return (score: -10, move: -1);
-    if (_isFull(b)) return (score: 0, move: -1);
-    int bestScore = isMax ? -999 : 999;
-    int bestMove = -1;
-    for (int i = 0; i < 9; i++) {
-      if (b[i] != 0) continue;
-      final nb = List<int>.from(b)..[i] = isMax ? 2 : 1;
-      final res = _minimax(nb, !isMax);
-      if (isMax ? res.score > bestScore : res.score < bestScore) {
-        bestScore = res.score;
-        bestMove = i;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_game.isOver) {
+        _recordResult();
+      } else {
+        _thinking = true;
       }
-    }
-    return (score: bestScore, move: bestMove);
+    });
+
+    if (!_game.isOver) unawaited(_runComputerMove());
   }
 
-  List<int>? _winLine() {
-    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    for (final l in lines) {
-      if (_board[l[0]] != 0 && _board[l[0]] == _board[l[1]] && _board[l[1]] == _board[l[2]]) return l;
+  /// Plays the computer's reply after a beat.
+  Future<void> _runComputerMove() async {
+    final token = ++_runToken;
+
+    await Future<void>.delayed(_thinkingDelay);
+    if (!mounted || token != _runToken) return;
+
+    _game.playComputerMove();
+
+    setState(() {
+      _thinking = false;
+      if (_game.isOver) _recordResult();
+    });
+
+    HapticFeedback.selectionClick();
+  }
+
+  void _recordResult() {
+    if (_game.winner == Mark.x) {
+      HapticFeedback.mediumImpact();
+      _streak++;
+      if (_streak > _bestStreak) {
+        _bestStreak = _streak;
+        _saveBest(_bestStreak);
+      }
+    } else if (_game.winner == Mark.o) {
+      HapticFeedback.heavyImpact();
+      _streak = 0;
     }
-    return null;
+    // A draw leaves the streak alone — it is neither won nor lost.
+  }
+
+  String get _status {
+    if (_game.isDraw) return 'A draw.';
+    if (_game.winner == Mark.x) return 'You win!';
+    if (_game.winner == Mark.o) return 'The computer wins.';
+    if (_thinking) return 'The computer is thinking…';
+    return 'Your turn — you are X.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final winLine = _winLine();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tic-Tac-Toe'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame))],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('Wins', '$_wins', cs.primary, cs),
-                _scorebox('Draws', '$_draws', cs.secondary, cs),
-                _scorebox('Losses', '$_losses', cs.error, cs),
-                _scorebox('Best', '$_best', cs.tertiary, cs),
-              ],
-            ),
+    return GameScaffold(
+      title: _variant.label,
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart:
+          !_game.isOver && _game.availableCells.length < _game.cellCount,
+      actions: [
+        PopupMenuButton<Variant>(
+          icon: const Icon(Icons.grid_view),
+          tooltip: 'Variant',
+          initialValue: _variant,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final variant in Variant.values)
+              PopupMenuItem(value: variant, child: Text(variant.label)),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Streak',
+            value: _streak,
+            highlighted: true,
           ),
-          Text(_msg, style: TextStyle(fontSize: 16, color: cs.onSurface.withValues(alpha: 0.8))),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 48),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3, crossAxisSpacing: 6, mainAxisSpacing: 6),
-                itemCount: 9,
-                itemBuilder: (_, i) {
-                  final highlight = winLine != null && winLine.contains(i);
-                  return GestureDetector(
-                    onTap: () => _tap(i),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: highlight
-                            ? cs.primary.withValues(alpha: 0.3)
-                            : cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
+          ScorePill(
+            label: 'W/D/L',
+            value: '${_game.playerWins}/${_game.draws}/'
+                '${_game.computerWins}',
+          ),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome:
+                  _game.winner == Mark.x ? GameOutcome.won : GameOutcome.lost,
+              message: _game.isDraw
+                  ? 'Nobody could force a line'
+                  : _game.winner == Mark.x
+                      ? 'You got there first'
+                      : 'The computer got there first',
+              isNewRecord: _game.winner == Mark.x && _streak == _bestStreak,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'Play Again',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.sm),
+        child: _Grid(game: _game, onTap: _onCellTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+/// The board.
+class _Grid extends StatelessWidget {
+  final TicTacToeGame game;
+  final ValueChanged<int> onTap;
+
+  const _Grid({required this.game, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final winning = game.winningLine.toSet();
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Column(
+        children: [
+          for (var row = 0; row < game.size; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < game.size; col++)
+                    Expanded(
+                      child: _Cell(
+                        game: game,
+                        index: row * game.size + col,
+                        row: row,
+                        col: col,
+                        isWinning: winning.contains(row * game.size + col),
+                        onTap: onTap,
                       ),
-                      child: Center(
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single square.
+class _Cell extends StatelessWidget {
+  final TicTacToeGame game;
+  final int index;
+  final int row;
+  final int col;
+  final bool isWinning;
+  final ValueChanged<int> onTap;
+
+  const _Cell({
+    required this.game,
+    required this.index,
+    required this.row,
+    required this.col,
+    required this.isWinning,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final surface = GameSurface.of(context);
+    final mark = game.markAt(index);
+
+    return Semantics(
+      label: _describe(mark),
+      button: mark == null && !game.isOver,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onTap(index),
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: AnimatedContainer(
+            duration: Motion.quick,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              // The winning line lights up so the result is legible at a
+              // glance rather than needing to be read off the board.
+              color: isWinning
+                  ? GameColors.success.withValues(alpha: 0.3)
+                  : surface.cell,
+              borderRadius: BorderRadius.circular(Corners.md),
+              border: Border.all(color: surface.gridLine, width: 0.5),
+            ),
+            child: Center(
+              child: mark == null
+                  ? null
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
                         child: Text(
-                          _board[i] == 1 ? 'X' : _board[i] == 2 ? 'O' : '',
-                          style: TextStyle(
-                            fontSize: 40,
+                          mark.symbol,
+                          style: theme.textTheme.displaySmall?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: _board[i] == 1 ? cs.primary : cs.error,
+                            color: mark == Mark.x
+                                ? scheme.primary
+                                : GameColors.danger,
                           ),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
             ),
           ),
-          const Spacer(),
-          if (_over)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton(onPressed: () => setState(_newGame), child: const Text('Play Again')),
-            ),
-          const SizedBox(height: 16),
-        ],
-      ),
         ),
+      ),
     );
   }
 
-  Widget _scorebox(String label, String val, Color color, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+  String _describe(Mark? mark) {
+    final position = 'Row ${row + 1}, column ${col + 1}';
+    final content = mark?.symbol ?? 'empty';
+
+    return '$position, $content${isWinning ? ', winning line' : ''}';
+  }
 }

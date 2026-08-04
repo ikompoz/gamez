@@ -18,7 +18,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// and this test guards all 100 games unconditionally.
 const Set<String> kPendingExtraction = {
   'game_24_logic_test.dart',
-  'game_36_logic_test.dart',
   'game_37_logic_test.dart',
   'game_38_logic_test.dart',
   'game_39_logic_test.dart',
