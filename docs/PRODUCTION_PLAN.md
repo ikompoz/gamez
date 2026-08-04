@@ -1,7 +1,7 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (25/100 games migrated)**
-Last updated: 2026-08-02
+Status: **Phase 1 complete · Phase 2 in progress (30/100 games migrated)**
+Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
 "100 games shipped." It is meant to be edited as phases complete — each phase has
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **25/100 migrated** | Games 01–25 done. See §8. |
+| 2 — Logic extraction | **30/100 migrated** | Games 01–30 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -278,6 +278,11 @@ Per-game results so far:
 | 23 — Kakuro | 12 (copy) → 34 (real) | 17 | Shipped **one 4-square puzzle**; clue sums drawn on the wrong sides of the diagonal (across bottom-left, down top-right — reverse of every printed Kakuro); digit pad overflowed a narrow phone; no conflict feedback |
 | 24 — Hitori | 10 (copy) → 35 (real) | 19 | **The board had 3 legal solutions and the game accepted only the one hardcoded beneath it** — a player could deduce a valid answer and be told they were wrong; no generator at all |
 | 25 — Nurikabe | 11 (copy) → 31 (real) | 18 | **The stored answer was itself illegal** — its sea was split into two regions (8 of 15 cells reachable), so the board could not be finished correctly; the file documented "sea must be connected, no 2×2" in a comment above code that checked neither |
+| 26 — Slitherlink | 10 (copy) → 38 (real) | 20 | **The stored answer was not a loop** — it broke 7 of 8 clues and left 12 dots with one or three lines; no rule was validated at all |
+| 27 — Akari | 9 (copy) → 38 (real) | 19 | **The stored answer had four pairs of bulbs shining on each other** — the core rule; the on-screen instructions never mentioned it either |
+| 28 — Tents | 11 (copy) → 40 (real) | 20 | **Valid and uniquely solvable** — the only correct shipped puzzle in this batch; defects were the hardcoded board and stored-answer win check |
+| 29 — Picross Slice | 9 (copy) → 33 (real) | 17 | **All three strips had 3 answers each**; independent 5-cell strips cannot be a puzzle (only 6 of 32 fillings are pinned by their own clues), so they are now rows/columns of one shared grid |
+| 30 — KenKen | 12 (copy) → 44 (real) | 19 | **The board had two solutions and accepted only one** |
 
 **Batch 01–10 totals:** 105 copy-tests → 361 real tests, plus 109 widget
 tests. Suite 1441 → 1851 passing, analyzer 26 → 0 issues.
@@ -297,8 +302,8 @@ silently-unplaced words (an unfindable word that reads as the player's failure).
 None were reachable by inspection — each needed a test that actually ran the
 algorithm to completion.
 
-**The deduction batch (21–25) has one recurring defect: unverified puzzle
-data.** Every game in it shipped a hardcoded puzzle that nobody had checked
+**The deduction batch (21–30) has one recurring defect: unverified puzzle
+data.** Nine of the ten shipped a hardcoded puzzle that nobody had checked
 against the rules it claimed to enforce:
 
 | Game | What was actually wrong with the shipped data |
@@ -307,11 +312,30 @@ against the rules it claimed to enforce:
 | 23 Kakuro | Valid, but a single 4-square token puzzle |
 | 24 Hitori | 3 legal solutions; only one accepted |
 | 25 Nurikabe | The stored answer broke the connected-sea rule |
+| 26 Slitherlink | The stored answer was not a loop: 7 of 8 clues broken, 12 dots with the wrong degree |
+| 27 Akari | Four pairs of bulbs shone on each other |
+| 28 Tents | **Correct** — valid and uniquely solvable |
+| 29 Picross Slice | All three strips had 3 answers each |
+| 30 KenKen | Two solutions; only one accepted |
 
 None of these were findable by reading code — the logic was self-consistent,
 and each game's copy-test embedded the same bad data. They were found by
 running a solver against the shipped puzzle. That check is now a fixed step
-for every remaining deduction game (26–30, 49–67, 82–85).
+for every remaining deduction game (49–67, 82–85).
+
+Three distinct failure modes, worth separating because they need different
+checks:
+
+1. **The stored answer breaks the rules** (25, 26, 27). Caught by running
+   the rule checker over the shipped solution.
+2. **The puzzle is ambiguous** (24, 29, 30). Caught by counting solutions —
+   the answer is legal but so are others, and the game rejected them.
+3. **The data is nonsense** (21). Caught by validating against a dictionary.
+
+In every case the win check compared the player's work to a stored answer
+rather than judging it against the rules. That is the single change that
+fixes the whole class: **solving is now judged by the rules, so any legal
+answer counts.**
 
 A second, quieter lesson: **generating uniquely-solvable puzzles is much
 harder than it looks, and the honest answer is often "make the board
