@@ -1,175 +1,379 @@
+// Tests for Dots & Boxes — exercises the REAL implementation from
+// package:gamez. See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_35_dots_and_boxes/logic.dart';
 
-// --- Re-implemented logic ---
+/// Every edge currently drawn on [game].
+Set<Edge> _drawnOf(DotsAndBoxesGame game) =>
+    {for (final e in game.allEdges) if (game.isDrawn(e)) e};
 
-const int boxes = 4;
-const int dots = 5;
-
-// Claim completed boxes for the given player.
-// Returns the count of newly claimed boxes.
-int claimBoxes(
-  int player,
-  List<List<bool>> hEdges,
-  List<List<bool>> vEdges,
-  List<List<int>> owner,
+/// Plays [a] in the human seat against [b] in the computer seat.
+///
+/// Both sides choose through the real [DotsAndBoxesGame.bestMove], reading
+/// the shared position, so this measures the strategies against each other
+/// rather than against a stub.
+(int humanWins, int computerWins, int draws) _match(
+  Difficulty a,
+  Difficulty b,
+  int games,
 ) {
-  int count = 0;
-  for (int r = 0; r < boxes; r++) {
-    for (int c = 0; c < boxes; c++) {
-      if (owner[r][c] == 0 &&
-          hEdges[r][c] &&
-          hEdges[r + 1][c] &&
-          vEdges[r][c] &&
-          vEdges[r][c + 1]) {
-        owner[r][c] = player;
-        count++;
-      }
+  var humanWins = 0;
+  var computerWins = 0;
+  var draws = 0;
+
+  for (var g = 0; g < games; g++) {
+    final board = DotsAndBoxesGame(random: Random(g));
+
+    var guard = 0;
+    while (!board.isOver && guard++ < 200) {
+      final view = DotsAndBoxesGame.fromEdges(
+        size: board.size,
+        drawn: _drawnOf(board),
+        difficulty: board.turn == Player.human ? a : b,
+        turn: board.turn,
+        random: Random(g * 31 + guard),
+      );
+
+      final move = view.bestMove();
+      if (move == null) break;
+      board.play(move);
+    }
+
+    if (board.humanScore > board.computerScore) {
+      humanWins++;
+    } else if (board.computerScore > board.humanScore) {
+      computerWins++;
+    } else {
+      draws++;
     }
   }
-  return count;
+  return (humanWins, computerWins, draws);
 }
-
-// Check whether the game is over (all boxes owned).
-bool isGameOver(int playerScore, int aiScore) {
-  return playerScore + aiScore == boxes * boxes;
-}
-
-// Determine outcome text (1=player, 2=AI, 0=draw).
-int winner(int playerScore, int aiScore) {
-  if (playerScore > aiScore) return 1;
-  if (aiScore > playerScore) return 2;
-  return 0;
-}
-
-// Count sides present for a box.
-int sidesForBox(
-  int r,
-  int c,
-  List<List<bool>> hEdges,
-  List<List<bool>> vEdges,
-) {
-  return (hEdges[r][c] ? 1 : 0) +
-      (hEdges[r + 1][c] ? 1 : 0) +
-      (vEdges[r][c] ? 1 : 0) +
-      (vEdges[r][c + 1] ? 1 : 0);
-}
-
-List<List<bool>> _emptyH() => List.generate(dots, (_) => List.filled(boxes, false));
-List<List<bool>> _emptyV() => List.generate(boxes, (_) => List.filled(dots, false));
-List<List<int>> _emptyOwner() => List.generate(boxes, (_) => List.filled(boxes, 0));
 
 void main() {
-  group('Dots & Boxes – claimBoxes', () {
-    test('no edges set → no boxes claimed', () {
-      final h = _emptyH(), v = _emptyV(), o = _emptyOwner();
-      expect(claimBoxes(1, h, v, o), 0);
+  group('edges and boxes', () {
+    test('the lattice has the right number of edges', () {
+      final game = DotsAndBoxesGame(size: 4, random: Random(1));
+
+      // (n+1) rows of n horizontal, plus n rows of (n+1) vertical.
+      expect(game.allEdges, hasLength(2 * 4 * 5));
     });
 
-    test('all 4 sides of box (0,0) set → 1 claimed for player 1', () {
-      final h = _emptyH(), v = _emptyV(), o = _emptyOwner();
-      h[0][0] = true;
-      h[1][0] = true;
-      v[0][0] = true;
-      v[0][1] = true;
-      expect(claimBoxes(1, h, v, o), 1);
-      expect(o[0][0], 1);
+    test('a box has four sides', () {
+      final game = DotsAndBoxesGame(size: 4, random: Random(1));
+
+      expect(game.sidesOfBox(1, 1), const [
+        Edge(EdgeKind.horizontal, 1, 1),
+        Edge(EdgeKind.horizontal, 2, 1),
+        Edge(EdgeKind.vertical, 1, 1),
+        Edge(EdgeKind.vertical, 1, 2),
+      ]);
     });
 
-    test('already owned box is not re-claimed', () {
-      final h = _emptyH(), v = _emptyV(), o = _emptyOwner();
-      h[0][0] = true;
-      h[1][0] = true;
-      v[0][0] = true;
-      v[0][1] = true;
-      o[0][0] = 1; // already owned
-      expect(claimBoxes(2, h, v, o), 0);
+    test('an inner edge touches two boxes', () {
+      final game = DotsAndBoxesGame(size: 4, random: Random(1));
+
+      expect(game.boxesTouching(const Edge(EdgeKind.horizontal, 1, 1)),
+          [(0, 1), (1, 1)]);
     });
 
-    test('3 sides → box not claimed', () {
-      final h = _emptyH(), v = _emptyV(), o = _emptyOwner();
-      h[0][0] = true;
-      h[1][0] = true;
-      v[0][0] = true;
-      // v[0][1] missing
-      expect(claimBoxes(1, h, v, o), 0);
+    test('a border edge touches one box', () {
+      final game = DotsAndBoxesGame(size: 4, random: Random(1));
+
+      expect(game.boxesTouching(const Edge(EdgeKind.horizontal, 0, 0)),
+          [(0, 0)]);
+      expect(game.boxesTouching(const Edge(EdgeKind.vertical, 0, 4)),
+          [(0, 3)]);
     });
 
-    test('two complete boxes → 2 claimed', () {
-      final h = _emptyH(), v = _emptyV(), o = _emptyOwner();
-      // Box (0,0)
-      h[0][0] = true; h[1][0] = true; v[0][0] = true; v[0][1] = true;
-      // Box (0,1)
-      h[0][1] = true; h[1][1] = true; v[0][1] = true; v[0][2] = true;
-      expect(claimBoxes(1, h, v, o), 2);
-    });
-  });
+    test('off-lattice edges are rejected', () {
+      final game = DotsAndBoxesGame(size: 4, random: Random(1));
 
-  group('Dots & Boxes – isGameOver', () {
-    test('scores sum to 16 → game over', () {
-      expect(isGameOver(9, 7), true);
-    });
-
-    test('scores sum to 0 → not over', () {
-      expect(isGameOver(0, 0), false);
-    });
-
-    test('scores sum to 15 → not over', () {
-      expect(isGameOver(8, 7), false);
-    });
-
-    test('one player has all boxes', () {
-      expect(isGameOver(16, 0), true);
+      expect(game.inBounds(const Edge(EdgeKind.horizontal, -1, 0)), isFalse);
+      // A horizontal edge cannot start in the last column.
+      expect(game.inBounds(const Edge(EdgeKind.horizontal, 0, 4)), isFalse);
+      // A vertical edge cannot start in the last row.
+      expect(game.inBounds(const Edge(EdgeKind.vertical, 4, 0)), isFalse);
     });
   });
 
-  group('Dots & Boxes – winner', () {
-    test('player has more boxes → player wins (1)', () {
-      expect(winner(10, 6), 1);
+  group('playing', () {
+    test('a fresh board is empty and the human starts', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+
+      expect(game.availableEdges, hasLength(game.allEdges.length));
+      expect(game.turn, Player.human);
+      expect(game.humanScore, 0);
+      expect(game.computerScore, 0);
+      expect(game.isOver, isFalse);
     });
 
-    test('AI has more boxes → AI wins (2)', () {
-      expect(winner(5, 11), 2);
+    test('drawing an edge passes the turn', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+
+      game.play(const Edge(EdgeKind.horizontal, 0, 0));
+
+      expect(game.turn, Player.computer);
     });
 
-    test('equal scores → draw (0)', () {
-      expect(winner(8, 8), 0);
+    test('completing a box keeps the turn', () {
+      // The rule the whole game turns on.
+      final game = DotsAndBoxesGame.fromEdges(
+        size: 2,
+        drawn: {
+          Edge(EdgeKind.horizontal, 0, 0),
+          Edge(EdgeKind.vertical, 0, 0),
+          Edge(EdgeKind.vertical, 0, 1),
+        },
+      );
+
+      final claimed = game.play(const Edge(EdgeKind.horizontal, 1, 0));
+
+      expect(claimed, [(0, 0)]);
+      expect(game.turn, Player.human, reason: 'a capture keeps the turn');
+      expect(game.humanScore, 1);
     });
 
-    test('player 1-0 → player wins', () {
-      expect(winner(1, 0), 1);
+    test('an edge cannot be drawn twice', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+      const edge = Edge(EdgeKind.horizontal, 0, 0);
+
+      game.play(edge);
+
+      expect(game.play(edge), isEmpty);
+    });
+
+    test('an off-lattice edge is refused', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+
+      expect(game.play(const Edge(EdgeKind.horizontal, 99, 0)), isEmpty);
+    });
+
+    test('sidesOf counts the drawn sides of a box', () {
+      final game = DotsAndBoxesGame.fromEdges(
+        size: 2,
+        drawn: {
+          Edge(EdgeKind.horizontal, 0, 0),
+          Edge(EdgeKind.vertical, 0, 0),
+        },
+      );
+
+      expect(game.sidesOf(0, 0), 2);
+      expect(game.sidesOf(1, 1), 0);
     });
   });
 
-  group('Dots & Boxes – sidesForBox', () {
-    test('no edges → 0 sides', () {
-      final h = _emptyH(), v = _emptyV();
-      expect(sidesForBox(0, 0, h, v), 0);
+  group('finishing', () {
+    test('the game ends when every edge is drawn', () {
+      final game = DotsAndBoxesGame(size: 2, random: Random(1));
+
+      var guard = 0;
+      while (!game.isOver && guard++ < 100) {
+        game.play(game.availableEdges.first);
+      }
+
+      expect(game.isOver, isTrue);
+      expect(game.humanScore + game.computerScore, game.boxCount);
     });
 
-    test('one edge → 1 side', () {
-      final h = _emptyH(), v = _emptyV();
-      h[0][0] = true;
-      expect(sidesForBox(0, 0, h, v), 1);
+    test('the higher score wins', () {
+      final game = DotsAndBoxesGame(size: 2, random: Random(1));
+
+      var guard = 0;
+      while (!game.isOver && guard++ < 100) {
+        game.play(game.availableEdges.first);
+      }
+
+      if (game.humanScore > game.computerScore) {
+        expect(game.winner, Player.human);
+      } else if (game.computerScore > game.humanScore) {
+        expect(game.winner, Player.computer);
+      } else {
+        expect(game.isDraw, isTrue);
+        expect(game.winner, isNull);
+      }
     });
 
-    test('three edges → 3 sides', () {
-      final h = _emptyH(), v = _emptyV();
-      h[0][0] = true; h[1][0] = true; v[0][0] = true;
-      expect(sidesForBox(0, 0, h, v), 3);
+    test('there is no winner while the game runs', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+
+      expect(game.winner, isNull);
+      expect(game.isDraw, isFalse);
+    });
+  });
+
+  group('the computer', () {
+    test('plays only on its turn', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+
+      expect(game.playComputerMove(), isNull, reason: 'the human is to move');
+
+      game.play(const Edge(EdgeKind.horizontal, 0, 0));
+
+      expect(game.playComputerMove(), isNotNull);
     });
 
-    test('all four edges → 4 sides', () {
-      final h = _emptyH(), v = _emptyV();
-      h[0][0] = true; h[1][0] = true; v[0][0] = true; v[0][1] = true;
-      expect(sidesForBox(0, 0, h, v), 4);
+    test('records its last move', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+      game.play(const Edge(EdgeKind.horizontal, 0, 0));
+
+      final move = game.playComputerMove();
+
+      expect(game.lastComputerMove, move);
     });
 
-    test('edges of different box do not count', () {
-      final h = _emptyH(), v = _emptyV();
-      // Set edges for box (1,1) only
-      h[1][1] = true; h[2][1] = true; v[1][1] = true; v[1][2] = true;
-      expect(sidesForBox(0, 0, h, v), 0);
-      expect(sidesForBox(1, 1, h, v), 4);
+    test('never passes up a free box', () {
+      // Measured across full games at every difficulty. Leaving a box on
+      // the table is simply a blunder, so no difficulty excuses it.
+      var chances = 0;
+      var missed = 0;
+
+      for (final difficulty in Difficulty.values) {
+        for (var g = 0; g < 12; g++) {
+          final board = DotsAndBoxesGame(
+            difficulty: difficulty,
+            random: Random(g),
+          );
+
+          var guard = 0;
+          while (!board.isOver && guard++ < 200) {
+            final free = board.availableEdges.where((edge) {
+              for (final (r, c) in board.boxesTouching(edge)) {
+                if (board.ownerOf(r, c) == null && board.sidesOf(r, c) == 3) {
+                  return true;
+                }
+              }
+              return false;
+            }).toList();
+
+            final move = board.bestMove();
+            if (move == null) break;
+
+            if (free.isNotEmpty) {
+              chances++;
+              if (!free.contains(move)) missed++;
+            }
+            board.play(move);
+          }
+        }
+      }
+
+      expect(chances, greaterThan(100), reason: 'the check must see work');
+      expect(missed, 0);
+    });
+
+    test('takes a box that is there for the taking', () {
+      final game = DotsAndBoxesGame.fromEdges(
+        size: 2,
+        drawn: {
+          Edge(EdgeKind.horizontal, 0, 0),
+          Edge(EdgeKind.vertical, 0, 0),
+          Edge(EdgeKind.vertical, 0, 1),
+        },
+        turn: Player.computer,
+        random: Random(1),
+      );
+
+      final move = game.bestMove();
+
+      expect(move, const Edge(EdgeKind.horizontal, 1, 0));
+    });
+
+    test('medium avoids handing over a box when it can', () {
+      // A box on two sides: drawing a third gives it away. Other edges are
+      // available, so a competent AI takes one of those.
+      final game = DotsAndBoxesGame.fromEdges(
+        size: 3,
+        drawn: {
+          Edge(EdgeKind.horizontal, 0, 0),
+          Edge(EdgeKind.vertical, 0, 0),
+        },
+        difficulty: Difficulty.medium,
+        turn: Player.computer,
+        random: Random(1),
+      );
+
+      final move = game.bestMove()!;
+      game.play(move);
+
+      var threeSided = 0;
+      for (var r = 0; r < 3; r++) {
+        for (var c = 0; c < 3; c++) {
+          if (game.ownerOf(r, c) == null && game.sidesOf(r, c) == 3) {
+            threeSided++;
+          }
+        }
+      }
+      expect(threeSided, 0);
+    });
+  });
+
+  group('difficulty', () {
+    test('hard beats easy over a series', () {
+      // The shipped AI took the first free edge when it could not capture,
+      // which gives chains away constantly. These matches are what show the
+      // replacement is actually better rather than merely different.
+      final (hard, easy, _) = _match(Difficulty.hard, Difficulty.easy, 12);
+
+      expect(hard, greaterThan(easy));
+    });
+
+    test('medium beats easy over a series', () {
+      final (medium, easy, _) = _match(Difficulty.medium, Difficulty.easy, 12);
+
+      expect(medium, greaterThan(easy));
+    });
+
+    test('hard beats medium over a series', () {
+      final (hard, medium, _) = _match(Difficulty.hard, Difficulty.medium, 12);
+
+      expect(hard, greaterThan(medium));
+    });
+
+    test('every difficulty is offered', () {
+      expect(Difficulty.values, hasLength(3));
+      for (final difficulty in Difficulty.values) {
+        expect(difficulty.label, isNotEmpty);
+      }
+    });
+  });
+
+  group('scoring', () {
+    test('newGame clears the board', () {
+      final game = DotsAndBoxesGame(size: 2, random: Random(1));
+      game.play(const Edge(EdgeKind.horizontal, 0, 0));
+
+      game.newGame();
+
+      expect(game.availableEdges, hasLength(game.allEdges.length));
+      expect(game.turn, Player.human);
+    });
+
+    test('resetScore clears the streak too', () {
+      final game = DotsAndBoxesGame(random: Random(1));
+
+      game.resetScore();
+
+      expect(game.humanWins, 0);
+    });
+  });
+
+  group('board size', () {
+    test('the default is a 5x5 dot grid', () {
+      // The spec asks for 5x5 dots, which is 4x4 boxes.
+      expect(DotsAndBoxesGame.defaultSize, 4);
+
+      final game = DotsAndBoxesGame(random: Random(1));
+      expect(game.boxCount, 16);
+    });
+
+    test('other sizes work too', () {
+      final game = DotsAndBoxesGame(size: 3, random: Random(1));
+
+      expect(game.boxCount, 9);
+      expect(game.allEdges, hasLength(2 * 3 * 4));
     });
   });
 }

@@ -1,328 +1,407 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Dots & Boxes: 4×4 grid of dots. Players take turns drawing edges.
-// Completing the 4th side of a box captures it. Most boxes wins.
-// Player vs simple AI.
+import '../../core/design/design.dart';
+import 'logic.dart';
 
+/// Dots & Boxes — draw edges, close boxes, take another turn.
+///
+/// Presentation only; the rules live in [DotsAndBoxesGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Seeded deal, injected by tests so a game is reproducible.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Close more boxes than the computer.',
+  rules: [
+    'Tap between two dots to draw the edge nearest your finger.',
+    'Closing the fourth side of a box claims it — and you go again.',
+    'The game ends when every edge is drawn.',
+    'Most boxes wins.',
+  ],
+  tips: [
+    'Avoid drawing the third side of a box: it hands the box over.',
+    'Late on, opening the shortest chain gives away the fewest boxes.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _dots = 5; // dots per side → 4×4 boxes
-  static const _boxes = 4;
+  static const _bestScoreKey = 'game_35_bestscore';
 
-  // Horizontal edges: [row][col] row 0..4, col 0..3
-  late List<List<bool>> _hEdges;
-  // Vertical edges: [row][col] row 0..3, col 0..4
-  late List<List<bool>> _vEdges;
-  // Owner: 0=none, 1=player, 2=AI
-  late List<List<int>> _owner;
+  /// How long the computer appears to think, so its move is noticed.
+  static const _thinkingDelay = Duration(milliseconds: 420);
 
-  bool _playerTurn = true;
-  int _playerScore = 0;
-  int _aiScore = 0;
-  bool _over = false;
-  int _wins = 0;
-  int _best = 0;
+  late DotsAndBoxesGame _game;
+  Difficulty _difficulty = Difficulty.medium;
+
+  int _bestStreak = 0;
+
+  /// True while the computer's move is pending.
+  bool _thinking = false;
+
+  /// Guards the pending move against a restart landing mid-think.
+  int _runToken = 0;
 
   @override
   void initState() {
     super.initState();
+    _game = DotsAndBoxesGame(
+      difficulty: _difficulty,
+      random: widget.random,
+    );
     _loadBest();
-    _newGame();
+  }
+
+  @override
+  void dispose() {
+    // Invalidates any in-flight computer move.
+    _runToken++;
+    super.dispose();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt('game_35_bestscore') ?? 0);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
   }
 
-  Future<void> _saveBest(int v) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt('game_35_bestscore', v);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
-    _hEdges = List.generate(_dots, (_) => List.filled(_boxes, false));
-    _vEdges = List.generate(_boxes, (_) => List.filled(_dots, false));
-    _owner = List.generate(_boxes, (_) => List.filled(_boxes, 0));
-    _playerTurn = true;
-    _playerScore = 0;
-    _aiScore = 0;
-    _over = false;
-  }
-
-  // Returns count of newly completed boxes for the given player.
-  int _claimBoxes(int player) {
-    int count = 0;
-    for (int r = 0; r < _boxes; r++) {
-      for (int c = 0; c < _boxes; c++) {
-        if (_owner[r][c] == 0 &&
-            _hEdges[r][c] && _hEdges[r + 1][c] &&
-            _vEdges[r][c] && _vEdges[r][c + 1]) {
-          _owner[r][c] = player;
-          count++;
-        }
-      }
-    }
-    return count;
-  }
-
-  void _checkOver() {
-    if (_playerScore + _aiScore == _boxes * _boxes) {
-      _over = true;
-      if (_playerScore > _aiScore) {
-        _wins++;
-        if (_wins > _best) {
-          _best = _wins;
-          _saveBest(_best);
-        }
+  void _newGame([Difficulty? difficulty]) {
+    _runToken++;
+    setState(() {
+      if (difficulty != null && difficulty != _difficulty) {
+        _difficulty = difficulty;
+        _game = DotsAndBoxesGame(
+          difficulty: _difficulty,
+          random: widget.random,
+        );
       } else {
-        _wins = 0;
+        _game.newGame();
       }
+      _thinking = false;
+    });
+  }
+
+  void _onEdgeTap(Edge edge) {
+    if (_game.isOver || _thinking) return;
+    if (_game.turn != Player.human) return;
+    if (_game.isDrawn(edge)) return;
+
+    final claimed = _game.play(edge);
+    HapticFeedback.selectionClick();
+
+    setState(() {
+      if (_game.isOver) {
+        _recordIfWon();
+      } else if (_game.turn == Player.computer) {
+        _thinking = true;
+      }
+    });
+
+    // A capture keeps the turn, so the computer only replies when the turn
+    // actually passed.
+    if (!_game.isOver && claimed.isEmpty) {
+      unawaited(_runComputerTurn());
     }
   }
 
-  void _placeHEdge(int row, int col) {
-    if (!_playerTurn || _over || _hEdges[row][col]) return;
+  /// Plays the computer's moves until the turn comes back.
+  ///
+  /// It may capture several boxes in a row, and each capture keeps its
+  /// turn, so this loops rather than moving once.
+  Future<void> _runComputerTurn() async {
+    final token = ++_runToken;
+
+    while (true) {
+      await Future<void>.delayed(_thinkingDelay);
+      if (!mounted || token != _runToken) return;
+
+      if (_game.isOver || _game.turn != Player.computer) break;
+
+      _game.playComputerMove();
+      setState(() {});
+      HapticFeedback.selectionClick();
+    }
+
+    if (!mounted || token != _runToken) return;
+
     setState(() {
-      _hEdges[row][col] = true;
-      final gained = _claimBoxes(1);
-      _playerScore += gained;
-      _checkOver();
-      if (!_over && gained == 0) {
-        _playerTurn = false;
-        Future.delayed(const Duration(milliseconds: 400), _aiMove);
-      }
+      _thinking = false;
+      if (_game.isOver) _recordIfWon();
     });
   }
 
-  void _placeVEdge(int row, int col) {
-    if (!_playerTurn || _over || _vEdges[row][col]) return;
-    setState(() {
-      _vEdges[row][col] = true;
-      final gained = _claimBoxes(1);
-      _playerScore += gained;
-      _checkOver();
-      if (!_over && gained == 0) {
-        _playerTurn = false;
-        Future.delayed(const Duration(milliseconds: 400), _aiMove);
+  void _recordIfWon() {
+    if (_game.winner == Player.human) {
+      HapticFeedback.mediumImpact();
+      if (_game.humanWins > _bestStreak) {
+        _bestStreak = _game.humanWins;
+        _saveBest(_bestStreak);
       }
-    });
+    } else if (_game.winner == Player.computer) {
+      HapticFeedback.heavyImpact();
+    }
   }
 
-  void _aiMove() {
-    if (_over) return;
-    // Greedy: try to complete a box; else pick any free edge.
-    bool moved = false;
-    setState(() {
-      // First try completing boxes
-      for (int r = 0; r < _boxes && !moved; r++) {
-        for (int c = 0; c < _boxes && !moved; c++) {
-          if (_owner[r][c] != 0) continue;
-          final sides = (_hEdges[r][c] ? 1 : 0) + (_hEdges[r + 1][c] ? 1 : 0) +
-              (_vEdges[r][c] ? 1 : 0) + (_vEdges[r][c + 1] ? 1 : 0);
-          if (sides == 3) {
-            if (!_hEdges[r][c]) { _hEdges[r][c] = true; moved = true; }
-            else if (!_hEdges[r + 1][c]) { _hEdges[r + 1][c] = true; moved = true; }
-            else if (!_vEdges[r][c]) { _vEdges[r][c] = true; moved = true; }
-            else if (!_vEdges[r][c + 1]) { _vEdges[r][c + 1] = true; moved = true; }
-          }
-        }
-      }
-      // Else pick first free edge
-      if (!moved) {
-        outer:
-        for (int r = 0; r <= _boxes; r++) {
-          for (int c = 0; c < _boxes; c++) {
-            if (!_hEdges[r][c]) { _hEdges[r][c] = true; moved = true; break outer; }
-          }
-        }
-      }
-      if (!moved) {
-        outer2:
-        for (int r = 0; r < _boxes; r++) {
-          for (int c = 0; c <= _boxes; c++) {
-            if (!_vEdges[r][c]) { _vEdges[r][c] = true; moved = true; break outer2; }
-          }
-        }
-      }
-      final gained = _claimBoxes(2);
-      _aiScore += gained;
-      _checkOver();
-      if (!_over && gained > 0) {
-        // AI gets another turn
-        Future.delayed(const Duration(milliseconds: 400), _aiMove);
-      } else {
-        _playerTurn = true;
-      }
-    });
+  String get _status {
+    if (_game.isOver) {
+      if (_game.isDraw) return 'A draw.';
+      return _game.winner == Player.human
+          ? 'You win!'
+          : 'The computer wins.';
+    }
+    if (_thinking) return 'The computer is thinking…';
+    return 'Your turn — tap between two dots.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final status = _over
-        ? (_playerScore > _aiScore ? 'You win! 🎉' : _playerScore < _aiScore ? 'AI wins!' : 'Draw!')
-        : (_playerTurn ? 'Your turn' : 'AI thinking…');
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dots & Boxes'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame))],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _scorebox('You', '$_playerScore', cs.primary, cs),
-                _scorebox('AI', '$_aiScore', cs.error, cs),
-                _scorebox('Wins', '$_wins', cs.secondary, cs),
-              ],
-            ),
-          ),
-          Text(status, style: TextStyle(fontSize: 14, color: cs.onSurface.withValues(alpha: 0.7))),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: CustomPaint(
-                    painter: _BoardPainter(
-                      hEdges: _hEdges,
-                      vEdges: _vEdges,
-                      owner: _owner,
-                      dots: _dots,
-                      boxes: _boxes,
-                      cs: cs,
-                    ),
-                    child: GestureDetector(onTapUp: (d) => _onTap(d.localPosition, context)),
-                  ),
-                ),
+    return GameScaffold(
+      title: 'Dots & Boxes',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart:
+          !_game.isOver && _game.availableEdges.length < _game.allEdges.length,
+      actions: [
+        PopupMenuButton<Difficulty>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Difficulty',
+          initialValue: _difficulty,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final difficulty in Difficulty.values)
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(difficulty.label),
               ),
-            ),
+          ],
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'You',
+            value: _game.humanScore,
+            highlighted: true,
           ),
-          if (_over)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton(onPressed: () => setState(_newGame), child: const Text('Play Again')),
-            ),
-          const SizedBox(height: 8),
+          ScorePill.number(label: 'CPU', value: _game.computerScore),
+          ScorePill(
+            label: 'Best',
+            value: '$_bestStreak',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-        ),
+      banner: _game.isOver
+          ? WinBanner(
+              outcome: _game.winner == Player.human
+                  ? GameOutcome.won
+                  : GameOutcome.lost,
+              message: _game.isDraw
+                  ? 'Level at ${_game.humanScore} boxes each'
+                  : '${_game.humanScore}–${_game.computerScore}',
+              isNewRecord: _game.winner == Player.human &&
+                  _game.humanWins == _bestStreak,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Game',
+            )
+          : null,
+      body: GameBoard(
+        innerPadding: const EdgeInsets.all(Insets.lg),
+        child: _Board(game: _game, onEdgeTap: _onEdgeTap),
+      ),
+      footer: Text(
+        _status,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+}
+
+/// The dot lattice, drawn edges and claimed boxes.
+///
+/// Painted as one surface with a single hit-test picking the nearest edge:
+/// edges are thin, so each needs a generous tap zone, and those zones
+/// overlap.
+class _Board extends StatelessWidget {
+  final DotsAndBoxesGame game;
+  final ValueChanged<Edge> onEdgeTap;
+
+  const _Board({required this.game, required this.onEdgeTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final n = game.size;
+          final step = constraints.maxWidth / n;
+
+          Edge? edgeAt(Offset position) {
+            final col = (position.dx / step).floor().clamp(0, n - 1);
+            final row = (position.dy / step).floor().clamp(0, n - 1);
+
+            final dx = position.dx - col * step;
+            final dy = position.dy - row * step;
+
+            final distances = <Edge, double>{
+              Edge(EdgeKind.horizontal, row, col): dy,
+              Edge(EdgeKind.horizontal, row + 1, col): step - dy,
+              Edge(EdgeKind.vertical, row, col): dx,
+              Edge(EdgeKind.vertical, row, col + 1): step - dx,
+            };
+
+            var best = distances.entries.first;
+            for (final entry in distances.entries) {
+              if (entry.value < best.value) best = entry;
+            }
+
+            // A tap well inside a box hits nothing, so a stray touch does
+            // not draw an edge the player did not mean.
+            return best.value <= step * 0.34 ? best.key : null;
+          }
+
+          return GestureDetector(
+            onTapDown: (details) {
+              final edge = edgeAt(details.localPosition);
+              if (edge != null) onEdgeTap(edge);
+            },
+            child: CustomPaint(
+              painter: _BoardPainter(
+                game: game,
+                dotColor: scheme.onSurfaceVariant,
+                humanColor: scheme.primary,
+                computerColor: GameColors.danger,
+                emptyEdgeColor: scheme.outlineVariant.withValues(alpha: 0.35),
+              ),
+              child: _EdgeSemantics(game: game, onEdgeTap: onEdgeTap),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Per-edge semantics so screen readers and tests can address individual
+/// edges, which a single painted surface would otherwise hide.
+class _EdgeSemantics extends StatelessWidget {
+  final DotsAndBoxesGame game;
+  final ValueChanged<Edge> onEdgeTap;
+
+  const _EdgeSemantics({required this.game, required this.onEdgeTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        for (final edge in game.allEdges)
+          Semantics(
+            label: _describe(edge),
+            button: true,
+            excludeSemantics: true,
+            onTap: () => onEdgeTap(edge),
+            child: const SizedBox.shrink(),
+          ),
+      ],
     );
   }
 
-  void _onTap(Offset pos, BuildContext context) {
-    if (!_playerTurn || _over) return;
-    final size = (context.findRenderObject() as RenderBox).size;
-    final w = size.width - 32;
-    final cellW = w / _boxes;
-    // Determine if near h or v edge
-    final col = (pos.dx / cellW).floor().clamp(0, _boxes - 1);
-    final row = (pos.dy / cellW).floor().clamp(0, _boxes - 1);
-    final fx = pos.dx - col * cellW;
-    final fy = pos.dy - row * cellW;
-    // If closer to top/bottom edge → horizontal; left/right → vertical
-    if (fy < cellW / 2) {
-      _placeHEdge(row, col);
-    } else if (fy > cellW / 2) {
-      _placeHEdge(row + 1, col);
-    } else if (fx < cellW / 2) {
-      _placeVEdge(row, col);
-    } else {
-      _placeVEdge(row, col + 1);
-    }
-  }
+  String _describe(Edge edge) {
+    final orientation =
+        edge.kind == EdgeKind.horizontal ? 'across' : 'down';
 
-  Widget _scorebox(String label, String val, Color color, ColorScheme cs) => Column(children: [
-        Text(val, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6))),
-      ]);
+    return 'Edge $orientation from row ${edge.row + 1}, '
+        'column ${edge.col + 1}, '
+        '${game.isDrawn(edge) ? 'drawn' : 'open'}';
+  }
 }
 
+/// Draws the boxes, edges and dots.
 class _BoardPainter extends CustomPainter {
-  final List<List<bool>> hEdges;
-  final List<List<bool>> vEdges;
-  final List<List<int>> owner;
-  final int dots;
-  final int boxes;
-  final ColorScheme cs;
+  final DotsAndBoxesGame game;
+  final Color dotColor;
+  final Color humanColor;
+  final Color computerColor;
+  final Color emptyEdgeColor;
 
-  _BoardPainter({required this.hEdges, required this.vEdges, required this.owner,
-      required this.dots, required this.boxes, required this.cs});
+  const _BoardPainter({
+    required this.game,
+    required this.dotColor,
+    required this.humanColor,
+    required this.computerColor,
+    required this.emptyEdgeColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / boxes;
-    final dotR = cell * 0.07;
+    final n = game.size;
+    final step = size.width / n;
 
-    // Box fills
-    for (int r = 0; r < boxes; r++) {
-      for (int c = 0; c < boxes; c++) {
-        if (owner[r][c] != 0) {
-          final color = owner[r][c] == 1 ? cs.primary.withValues(alpha: 0.3) : cs.error.withValues(alpha: 0.3);
-          canvas.drawRect(
-            Rect.fromLTWH(c * cell, r * cell, cell, cell),
-            Paint()..color = color,
-          );
-        }
+    Offset dotAt(int row, int col) => Offset(col * step, row * step);
+
+    // Claimed boxes, tinted by owner.
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        final owner = game.ownerOf(r, c);
+        if (owner == null) continue;
+
+        canvas.drawRect(
+          Rect.fromLTWH(c * step, r * step, step, step).deflate(step * 0.06),
+          Paint()
+            ..color = (owner == Player.human ? humanColor : computerColor)
+                .withValues(alpha: 0.28),
+        );
       }
     }
 
-    // Edges
-    final activePaint = Paint()..strokeWidth = 3 ..strokeCap = StrokeCap.round;
-    final inactivePaint = Paint()..color = cs.outline.withValues(alpha: 0.3) ..strokeWidth = 1.5 ..strokeCap = StrokeCap.round ..style = PaintingStyle.stroke;
+    // Undrawn edges, faint, so the lattice reads as tappable.
+    final faint = Paint()
+      ..color = emptyEdgeColor
+      ..strokeWidth = step * 0.035
+      ..strokeCap = StrokeCap.round;
 
-    for (int r = 0; r < dots; r++) {
-      for (int c = 0; c < boxes; c++) {
-        final x1 = c * cell;
-        final x2 = (c + 1) * cell;
-        final y = r * cell;
-        if (r < dots && hEdges[r][c]) {
-          activePaint.color = cs.primary;
-          canvas.drawLine(Offset(x1, y), Offset(x2, y), activePaint);
-        } else {
-          canvas.drawLine(Offset(x1, y), Offset(x2, y), inactivePaint);
-        }
-      }
-    }
-    for (int r = 0; r < boxes; r++) {
-      for (int c = 0; c < dots; c++) {
-        final y1 = r * cell;
-        final y2 = (r + 1) * cell;
-        final x = c * cell;
-        if (vEdges[r][c]) {
-          activePaint.color = cs.secondary;
-          canvas.drawLine(Offset(x, y1), Offset(x, y2), activePaint);
-        } else {
-          canvas.drawLine(Offset(x, y1), Offset(x, y2), inactivePaint);
-        }
-      }
+    final drawn = Paint()
+      ..color = humanColor
+      ..strokeWidth = step * 0.08
+      ..strokeCap = StrokeCap.round;
+
+    for (final edge in game.allEdges) {
+      final from = dotAt(edge.row, edge.col);
+      final to = edge.kind == EdgeKind.horizontal
+          ? dotAt(edge.row, edge.col + 1)
+          : dotAt(edge.row + 1, edge.col);
+
+      canvas.drawLine(from, to, game.isDrawn(edge) ? drawn : faint);
     }
 
-    // Dots
-    final dotPaint = Paint()..color = cs.onSurface;
-    for (int r = 0; r < dots; r++) {
-      for (int c = 0; c < dots; c++) {
-        canvas.drawCircle(Offset(c * cell, r * cell), dotR, dotPaint);
+    // Dots last, so they sit on top of the lines.
+    final dot = Paint()..color = dotColor;
+    for (var r = 0; r <= n; r++) {
+      for (var c = 0; c <= n; c++) {
+        canvas.drawCircle(dotAt(r, c), step * 0.05, dot);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_BoardPainter old) => true;
+  bool shouldRepaint(_BoardPainter oldDelegate) => true;
 }
