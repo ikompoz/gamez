@@ -1,428 +1,407 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Binary Puzzle (Takuzu) — fill the grid with 0s and 1s.
+///
+/// Presentation only; the rules live in [BinaryPuzzleGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a puzzle is generated predictably.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this to skip the picker.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// -1 = empty, 0 = zero, 1 = one
+const _rules = GameRules(
+  objective: 'Fill every empty cell with a 0 or a 1 without breaking a rule.',
+  rules: [
+    'Tap a cell to cycle it: empty, 0, 1, empty again.',
+    'No three of the same digit may sit next to each other, across or '
+        'down.',
+    'Each row and each column holds as many 0s as 1s.',
+    'No two rows may be identical, and no two columns may be identical.',
+    'Given digits are shaded and cannot be changed.',
+  ],
+  tips: [
+    'A pair like 0 0 forces a 1 on both sides — that is the move to look '
+        'for first.',
+    'A gap between two matching digits, 1 _ 1, must take the other digit.',
+    'When a row already has all its 1s, every remaining cell is a 0.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_50_wins';
+  late BinaryPuzzleGame _game;
 
-  // Difficulty => grid size
-  static const _difficulties = ['Easy', 'Medium', 'Hard'];
-  static const _sizes = [6, 8, 10];
+  /// Fewest moves used to solve at this size. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
 
-  int _diffIndex = 0;
-  int get _size => _sizes[_diffIndex];
+  /// True once a hint has been used, so a best score stays honest.
+  bool _usedHint = false;
 
-  late List<List<int>> _given;  // given mask: 1 = given, 0 = player cell
-  late List<List<int>> _board; // current player board (-1, 0, 1)
-
-  bool _won = false;
-  int _wins = 0;
+  /// Set while conflicts should be shown.
+  bool _showConflicts = true;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = BinaryPuzzleGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
+  /// Best moves are kept per size — a 10×10 puzzle needs roughly three
+  /// times the entries of a 6×6, so one number would only record the
+  /// smallest grid.
+  String get _bestKey => 'game_50_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt(_prefsKey) ?? 0);
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _incrementWins() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    _wins++;
-    await prefs.setInt(_prefsKey, _wins);
-  }
-
-  // ── Board generation ──────────────────────────────────────────────────────
-
-  /// Attempt to build a valid solved board using backtracking.
-  List<List<int>>? _generateSolution(int n, Random rng) {
-    final board = List.generate(n, (_) => List.filled(n, -1));
-    if (_solveFill(board, 0, 0, n, rng)) return board;
-    return null;
-  }
-
-  bool _solveFill(List<List<int>> b, int row, int col, int n, Random rng) {
-    if (row == n) return _allColumnsValid(b, n);
-    final nextRow = col == n - 1 ? row + 1 : row;
-    final nextCol = col == n - 1 ? 0 : col + 1;
-    final vals = rng.nextBool() ? [0, 1] : [1, 0];
-    for (final v in vals) {
-      b[row][col] = v;
-      if (_cellOk(b, row, col, n)) {
-        if (_solveFill(b, nextRow, nextCol, n, rng)) return true;
-      }
-    }
-    b[row][col] = -1;
-    return false;
-  }
-
-  bool _cellOk(List<List<int>> b, int r, int c, int n) {
-    // No 3 consecutive in row
-    if (c >= 2 && b[r][c - 1] == b[r][c] && b[r][c - 2] == b[r][c]) return false;
-    // No 3 consecutive in column
-    if (r >= 2 && b[r - 1][c] == b[r][c] && b[r - 2][c] == b[r][c]) return false;
-    // Row balance: count placed cells
-    final rowVals = b[r].where((v) => v != -1).toList();
-    final ones = rowVals.where((v) => v == 1).length;
-    final zeros = rowVals.where((v) => v == 0).length;
-    if (ones > n ~/ 2 || zeros > n ~/ 2) return false;
-    // Column balance
-    int colOnes = 0, colZeros = 0;
-    for (int i = 0; i <= r; i++) {
-      if (b[i][c] == 1) colOnes++;
-      if (b[i][c] == 0) colZeros++;
-    }
-    if (colOnes > n ~/ 2 || colZeros > n ~/ 2) return false;
-    return true;
-  }
-
-  bool _allColumnsValid(List<List<int>> b, int n) {
-    // Check no duplicate rows/columns
-    final rows = <String>{};
-    for (int r = 0; r < n; r++) {
-      final key = b[r].join();
-      if (!rows.add(key)) return false;
-    }
-    final cols = <String>{};
-    for (int c = 0; c < n; c++) {
-      final key = List.generate(n, (r) => b[r][c]).join();
-      if (!cols.add(key)) return false;
-    }
-    return true;
+    await prefs.setInt(_bestKey, value);
   }
 
   void _newGame() {
-    final rng = Random();
-    final n = _size;
-    List<List<int>>? sol;
-    for (int attempt = 0; attempt < 100; attempt++) {
-      sol = _generateSolution(n, rng);
-      if (sol != null) break;
-    }
-    sol ??= _generateFallback(n);
-
-    // Remove ~40% of cells as blanks
-    final given = List.generate(n, (_) => List.filled(n, 1));
-    final cells = [for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) [r, c]]
-      ..shuffle(rng);
-    final toRemove = (n * n * 0.40).round();
-    for (int i = 0; i < toRemove; i++) {
-      given[cells[i][0]][cells[i][1]] = 0;
-    }
-
-    _given = given;
-    _board = List.generate(n, (r) => List.generate(n, (c) => given[r][c] == 1 ? sol![r][c] : -1));
-    _won = false;
-    setState(() {});
-  }
-
-  /// Deterministic fallback for small grids if backtracking fails.
-  List<List<int>> _generateFallback(int n) {
-    // Simple pattern: alternating rows shifted
-    final board = List.generate(n, (r) => List.generate(n, (c) => (r + c) % 2));
-    return board;
-  }
-
-  // ── Conflict detection ────────────────────────────────────────────────────
-
-  Set<String> _computeConflicts() {
-    final conflicts = <String>{};
-    final n = _size;
-
-    void markCell(int r, int c) => conflicts.add('$r,$c');
-
-    // Check rows
-    for (int r = 0; r < n; r++) {
-      final row = _board[r];
-      // Consecutive 3+
-      for (int c = 0; c <= n - 3; c++) {
-        if (row[c] != -1 && row[c] == row[c + 1] && row[c] == row[c + 2]) {
-          for (int k = c; k < n && row[k] == row[c]; k++) { markCell(r, k); }
-        }
-      }
-      // Balance
-      final ones = row.where((v) => v == 1).length;
-      final zeros = row.where((v) => v == 0).length;
-      if (ones > n ~/ 2 || zeros > n ~/ 2) {
-        for (int c = 0; c < n; c++) { markCell(r, c); }
-      }
-    }
-
-    // Check columns
-    for (int c = 0; c < n; c++) {
-      final col = List.generate(n, (r) => _board[r][c]);
-      // Consecutive 3+
-      for (int r = 0; r <= n - 3; r++) {
-        if (col[r] != -1 && col[r] == col[r + 1] && col[r] == col[r + 2]) {
-          for (int k = r; k < n && col[k] == col[r]; k++) { markCell(k, c); }
-        }
-      }
-      // Balance
-      final ones = col.where((v) => v == 1).length;
-      final zeros = col.where((v) => v == 0).length;
-      if (ones > n ~/ 2 || zeros > n ~/ 2) {
-        for (int r = 0; r < n; r++) { markCell(r, c); }
-      }
-    }
-
-    // Duplicate rows (only among fully filled rows)
-    final rowMap = <String, List<int>>{};
-    for (int r = 0; r < n; r++) {
-      if (_board[r].every((v) => v != -1)) {
-        final key = _board[r].join();
-        rowMap.putIfAbsent(key, () => []).add(r);
-      }
-    }
-    for (final group in rowMap.values) {
-      if (group.length > 1) {
-        for (final r in group) {
-          for (int c = 0; c < n; c++) { markCell(r, c); }
-        }
-      }
-    }
-
-    // Duplicate columns
-    final colMap = <String, List<int>>{};
-    for (int c = 0; c < n; c++) {
-      final col = List.generate(n, (r) => _board[r][c]);
-      if (col.every((v) => v != -1)) {
-        final key = col.join();
-        colMap.putIfAbsent(key, () => []).add(c);
-      }
-    }
-    for (final group in colMap.values) {
-      if (group.length > 1) {
-        for (final c in group) {
-          for (int r = 0; r < n; r++) { markCell(r, c); }
-        }
-      }
-    }
-
-    return conflicts;
-  }
-
-  bool _checkWin() {
-    if (_board.any((row) => row.any((v) => v == -1))) return false;
-    return _computeConflicts().isEmpty;
-  }
-
-  // ── Interaction ───────────────────────────────────────────────────────────
-
-  void _tapCell(int r, int c) {
-    if (_won) return;
-    if (_given[r][c] == 1) return;
     setState(() {
-      final cur = _board[r][c];
-      _board[r][c] = cur == -1 ? 0 : cur == 0 ? 1 : -1;
-      if (_checkWin()) {
-        _won = true;
-        _incrementWins();
-      }
+      _game.newGame();
+      _recorded = false;
+      _usedHint = false;
     });
   }
 
-  // ── UI ────────────────────────────────────────────────────────────────────
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
+    setState(() {
+      _game.setDifficulty(value);
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadBest();
+  }
+
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _onCellTap(int row, int col) {
+    setState(() {
+      if (!_game.cycleCell(row, col)) {
+        HapticFeedback.lightImpact();
+        return;
+      }
+      HapticFeedback.selectionClick();
+      _recordIfSolved();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      final revealed = _game.revealCell();
+      if (revealed == null) return;
+      _usedHint = true;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+
+    // A puzzle finished with hints is not a record. Without this the best
+    // score converges on the clue count for every board.
+    if (_usedHint) return;
+    if (_best < 0 || _game.moves < _best) {
+      _best = _game.moves;
+      _saveBest(_best);
+    }
+  }
+
+  String get _status {
+    if (_game.isSolved) return 'Every rule satisfied.';
+
+    final wrong = _showConflicts ? _game.conflicts().length : 0;
+    if (wrong > 0) {
+      return '$wrong ${wrong == 1 ? "cell breaks" : "cells break"} a rule.';
+    }
+
+    final left = _game.emptyCount;
+    if (left == 0) return 'The grid is full but something is wrong.';
+    return '$left ${left == 1 ? "cell" : "cells"} left to fill.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final conflicts = _won ? <String>{} : _computeConflicts();
-    final n = _size;
+    final conflicts =
+        _game.isSolved || !_showConflicts ? const <(int, int)>{} : _game.conflicts();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Binary Puzzle'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16))),
+    return GameScaffold(
+      title: 'Binary Puzzle',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: Icon(
+            _showConflicts ? Icons.visibility : Icons.visibility_off,
           ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'New Game',
-            onPressed: _newGame,
+          tooltip: _showConflicts ? 'Hide mistakes' : 'Show mistakes',
+          onPressed: () =>
+              setState(() => _showConflicts = !_showConflicts),
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my entries',
+          onPressed: _game.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Left',
+            value: '${_game.emptyCount}',
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            _buildDifficultySelector(),
-            const SizedBox(height: 12),
-            if (_won)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.check_circle, color: Colors.green),
-                    SizedBox(width: 8),
-                    Text('Puzzle solved!', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green)),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: _buildGrid(n, conflicts),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                'Tap empty cells to toggle 0 / 1',
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDifficultySelector() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(_difficulties.length, (i) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: ChoiceChip(
-            label: Text(_difficulties[i]),
-            selected: _diffIndex == i,
-            onSelected: (_) {
-              if (_diffIndex != i) {
-                setState(() => _diffIndex = i);
-                _newGame();
-              }
-            },
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildGrid(int n, Set<String> conflicts) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final cellSize = constraints.maxWidth / n;
-      return Stack(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : 'Playing ${_game.difficulty.label}',
+              isNewRecord: !_usedHint && _best == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
         children: [
-          // Grid lines background
-          CustomPaint(
-            size: Size(constraints.maxWidth, constraints.maxHeight),
-            painter: _GridPainter(n, cellSize),
+          _DifficultyPicker(
+            selected: _game.difficulty,
+            onChanged: _setDifficulty,
           ),
-          // Cells
-          for (int r = 0; r < n; r++)
-            for (int c = 0; c < n; c++)
-              Positioned(
-                left: c * cellSize,
-                top: r * cellSize,
-                width: cellSize,
-                height: cellSize,
-                child: _buildCell(r, c, cellSize, conflicts),
-              ),
-        ],
-      );
-    });
-  }
-
-  Widget _buildCell(int r, int c, double size, Set<String> conflicts) {
-    final value = _board[r][c];
-    final isGiven = _given[r][c] == 1;
-    final hasConflict = conflicts.contains('$r,$c');
-
-    Color bgColor;
-    Color textColor;
-    FontWeight fontWeight;
-
-    if (hasConflict && value != -1) {
-      bgColor = Colors.red.shade100;
-      textColor = Colors.red.shade800;
-      fontWeight = isGiven ? FontWeight.bold : FontWeight.normal;
-    } else if (isGiven) {
-      bgColor = Colors.blueGrey.shade100;
-      textColor = Colors.blueGrey.shade900;
-      fontWeight = FontWeight.bold;
-    } else {
-      bgColor = Colors.white;
-      textColor = Colors.black87;
-      fontWeight = FontWeight.normal;
-    }
-
-    final label = value == -1 ? '' : value.toString();
-
-    return GestureDetector(
-      onTap: () => _tapCell(r, c),
-      child: Container(
-        margin: const EdgeInsets.all(1),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: hasConflict && value != -1 ? Colors.red.shade400 : Colors.grey.shade400,
-            width: hasConflict && value != -1 ? 1.5 : 0.5,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: size * 0.45,
-              fontWeight: fontWeight,
-              color: textColor,
+          Expanded(
+            child: _Grid(
+              game: _game,
+              conflicts: conflicts,
+              onCellTap: _onCellTap,
             ),
           ),
-        ),
+        ],
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.sm),
+          OutlinedButton.icon(
+            onPressed: _game.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a cell'),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _GridPainter extends CustomPainter {
-  final int n;
-  final double cellSize;
+class _DifficultyPicker extends StatelessWidget {
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
 
-  _GridPainter(this.n, this.cellSize);
+  const _DifficultyPicker({required this.selected, required this.onChanged});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.grey.shade300
-      ..strokeWidth = 0.5;
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: SegmentedButton<Difficulty>(
+        segments: [
+          for (final difficulty in Difficulty.values)
+            ButtonSegment(
+              value: difficulty,
+              label: Text('${difficulty.size}×${difficulty.size}'),
+            ),
+        ],
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      ),
+    );
+  }
+}
 
-    for (int i = 0; i <= n; i++) {
-      final pos = i * cellSize;
-      canvas.drawLine(Offset(pos, 0), Offset(pos, size.height), paint);
-      canvas.drawLine(Offset(0, pos), Offset(size.width, pos), paint);
+class _Grid extends StatelessWidget {
+  final BinaryPuzzleGame game;
+  final Set<(int, int)> conflicts;
+  final void Function(int row, int col) onCellTap;
+
+  const _Grid({
+    required this.game,
+    required this.conflicts,
+    required this.onCellTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(constraints.maxWidth, constraints.maxHeight);
+
+          return Center(
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Column(
+                children: [
+                  for (var r = 0; r < game.size; r++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var c = 0; c < game.size; c++)
+                            Expanded(
+                              child: _Cell(
+                                game: game,
+                                row: r,
+                                col: c,
+                                conflicted: conflicts.contains((r, c)),
+                                onTap: () => onCellTap(r, c),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  final BinaryPuzzleGame game;
+  final int row;
+  final int col;
+  final bool conflicted;
+  final VoidCallback onTap;
+
+  const _Cell({
+    required this.game,
+    required this.row,
+    required this.col,
+    required this.conflicted,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final value = game.valueAt(row, col);
+    final fixed = game.isFixed(row, col);
+
+    final Color background;
+    if (conflicted) {
+      background = GameColors.danger.withValues(alpha: 0.28);
+    } else if (fixed) {
+      background = surface.gridLine.withValues(alpha: 0.35);
+    } else {
+      background = surface.cell;
     }
 
-    // Thicker border around entire grid
-    final borderPaint = Paint()
-      ..color = Colors.grey.shade600
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), borderPaint);
-  }
+    final text = value == kEmpty ? '' : '$value';
 
-  @override
-  bool shouldRepaint(_GridPainter oldDelegate) => false;
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, '
+          '${value == kEmpty ? "empty" : "$value"}'
+          '${fixed ? ", given" : ""}'
+          '${conflicted ? ", breaks a rule" : ""}',
+      button: !fixed,
+      excludeSemantics: true,
+      onTap: fixed ? null : onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: GestureDetector(
+          onTap: fixed ? null : onTap,
+          child: AnimatedContainer(
+            duration: Motion.instant,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: Corners.smAll,
+              border: Border.all(
+                color: conflicted
+                    ? GameColors.danger
+                    : surface.gridLine.withValues(alpha: 0.5),
+                width: conflicted ? 1.5 : 0.5,
+              ),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
+                      fontSize: 22,
+                      color: conflicted
+                          ? GameColors.danger
+                          : fixed
+                              ? scheme.onSurface
+                              : scheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
