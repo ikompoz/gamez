@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (47/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (48/100 games migrated)**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **47/100 migrated** | Games 01–47 done. See §8. |
+| 2 — Logic extraction | **48/100 migrated** | Games 01–48 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -300,6 +300,7 @@ Per-game results so far:
 | 45 — Mancala | 12 (copy) → 48 (real) | 24 | The sowing was actually correct — capture, free turn and the end-of-game sweep all worked. **The opponent was the defect**: its capture simulation copied the board and then never sowed into the copy, so `sim[idx] == 0` was true for any pit that merely started empty. Measured over 3751 opponent moves, 2857 of its "capture" choices gained one stone or fewer. Fixing only the simulation changed nothing measurable (90.3% → 89.3% against random) because the extra-turn rule fires first and was carrying it, so the opponent was rebuilt on negamax with alpha-beta. Also: no difficulty setting, no seedable `Random`, a `Future.delayed` opponent with no `dispose` or `mounted` guard, and the key `game_45_wins` rather than the specified `game_45_bestscore` |
 | 46 — Towers of Hanoi | 14 (copy) → 43 (real) | 24 | **The move rule was correct** — all 30 disc pairs judged right, and across 137 observed wins the target peg was never out of order, so it was left alone. The defects were around it. **One best-score key for every disc count**: solving 3 discs in 7 moves set a record a perfect 6-disc game (optimum 63) could never beat, and the board showed "Best: 7" while playing it. Only peg C counted as solved, so finishing on peg B — a legitimate solution — was ignored. No undo, no hint, and the key `game_46_best` rather than the specified `game_46_bestscore`. The new solver is checked against breadth-first search over every reachable position (345 across 3–5 discs, 0 mismatches); a first heuristic that aimed at whichever peg held the most discs was measurably wrong, choosing the slower target for 9 of 25 three-disc positions |
 | 47 — Maze | 15 (copy) → 43 (real) | 24 | **The generator was correct** — measured over 600 mazes across three sizes it produced a perfect maze every time: fully connected, exactly n²-1 passages, goal always reachable. I predicted a defect there and was wrong. The real bug was in the painter: `shouldRepaint` compared player position, size and won state but nothing tracking the maze, so generating a new maze of the same size — player back at the start, steps back to zero — compared equal on every field and never redrew. Comparing the game object does not fix it either, since the maze is regenerated in place and its identity never changes; a generation counter does. Also: **no BFS solve or hint at all** despite the spec asking for one, recursive carving that would overflow at larger sizes (200 frames deep at 19×19), no swipe input, and a best-score key that used a different shape for size 15 than for the others |
+| 48 — Shortest Path | 16 (copy) → 35 (real) | 24 | **Both algorithms were correct** — over 300 random grids BFS and A* agreed on path length every time, and A* expanded fewer cells in every solvable grid (89 vs 148 on average). The defect was the grid they ran on: walls were scattered at 30% density with no connectivity check, and **53% of grids had no route at all**. Measured across densities on 500 grids each, 10% leaves 98% solvable and 30% leaves 47%; rather than tune the number, walls are now placed one at a time and taken back if they cut the last route, giving 0/300 unsolvable. Also: no way to compare the two algorithms on one grid — the entire educational point — a "paths found" counter that incremented per search rather than per puzzle, and the key `game_48_solved` rather than the specified `game_48_bestscore`. The animation test was initially hollow (it checked the frame before any timer fired, so it passed against an instant reveal) and was fixed to check a mid-search frame |
 
 **Game 24 was left in `kPendingExtraction` after it was migrated.** The
 guardrail skips anything named in that set, so for thirteen games it was not
