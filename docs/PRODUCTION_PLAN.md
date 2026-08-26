@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 in progress (45/100 games migrated)**
+Status: **Phase 1 complete · Phase 2 in progress (46/100 games migrated)**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -184,7 +184,7 @@ expensive rework.
 | Phase | Status | Notes |
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
-| 2 — Logic extraction | **45/100 migrated** | Games 01–45 done. See §8. |
+| 2 — Logic extraction | **46/100 migrated** | Games 01–46 done. See §8. |
 | 3 — Game feel | Not started | — |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
@@ -298,6 +298,7 @@ Per-game results so far:
 | 43 — FreeCell | 5 (copy) → 53 (real) | 20 | **The supermove was missing entirely** — the game moved exactly one card whatever the board looked like. FreeCell's defining rule is that `(free cells + 1) × 2^(empty columns)` cards move at once; measured across 300 opening layouts, 25 legal two-card moves existed and every one was refused. No auto-play, and any card could be picked up regardless of the run beneath it |
 | 44 — Spider Solitaire | 15 (copy) → 68 (real) | 24 | **There was no tableau rule at all** — `_tryMove` checked only that source and destination differed, so a King landed on an Ace. Measured across every rank pair, all 169 were accepted where 12 are legal. Also: dealt onto empty columns (standard Spider forbids it, and it spends the most valuable thing on the board), checked for a win only inside a move so a deal completing the eighth run left the game silently unfinished, no undo, no dead-board detection, no seedable `Random`, and persisted to `game_44_wins` rather than the specified `game_44_bestscore` |
 | 45 — Mancala | 12 (copy) → 48 (real) | 24 | The sowing was actually correct — capture, free turn and the end-of-game sweep all worked. **The opponent was the defect**: its capture simulation copied the board and then never sowed into the copy, so `sim[idx] == 0` was true for any pit that merely started empty. Measured over 3751 opponent moves, 2857 of its "capture" choices gained one stone or fewer. Fixing only the simulation changed nothing measurable (90.3% → 89.3% against random) because the extra-turn rule fires first and was carrying it, so the opponent was rebuilt on negamax with alpha-beta. Also: no difficulty setting, no seedable `Random`, a `Future.delayed` opponent with no `dispose` or `mounted` guard, and the key `game_45_wins` rather than the specified `game_45_bestscore` |
+| 46 — Towers of Hanoi | 14 (copy) → 43 (real) | 24 | **The move rule was correct** — all 30 disc pairs judged right, and across 137 observed wins the target peg was never out of order, so it was left alone. The defects were around it. **One best-score key for every disc count**: solving 3 discs in 7 moves set a record a perfect 6-disc game (optimum 63) could never beat, and the board showed "Best: 7" while playing it. Only peg C counted as solved, so finishing on peg B — a legitimate solution — was ignored. No undo, no hint, and the key `game_46_best` rather than the specified `game_46_bestscore`. The new solver is checked against breadth-first search over every reachable position (345 across 3–5 discs, 0 mismatches); a first heuristic that aimed at whichever peg held the most discs was measurably wrong, choosing the slower target for 9 of 25 three-disc positions |
 
 **Game 24 was left in `kPendingExtraction` after it was migrated.** The
 guardrail skips anything named in that set, so for thirteen games it was not
