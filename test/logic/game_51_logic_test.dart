@@ -1,125 +1,571 @@
+// Tests for the real Einstein's Riddle logic in
+// lib/games/game_51_einstein_riddle.
+//
+// The shipped game stored a hardcoded answer table beside the fifteen
+// classic clues. That table **violated ten of them**, so a player who
+// reasoned correctly was told they were wrong and the only way to win was
+// to stumble onto the stored table by cycling cells. The answer is now
+// derived from the clues, and this file checks the derivation two ways:
+// that exactly one arrangement satisfies every clue, and that the shipped
+// table satisfies almost none.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_51_einstein_riddle/logic.dart';
 
-// Canonical Zebra puzzle solution (houses 1-5, zero-indexed 0-4)
-// House:        1(h0)      2(h1)      3(h2)     4(h3)      5(h4)
-// Nationality: Norwegian  Brit       Dane       Swede      German
-// Color:       Yellow     Red        Blue       Green      White
-// Drink:       Water      Tea        Milk       Coffee     Beer
-// Smoke:       Dunhill    Marlboro   Blend      Prince     BlueMaster
-// Pet:         Cat        Bird       Horse      Dog        Fish
-const List<List<int>> canonicalAnswer = [
-  [3, 0, 2, 1, 4], // Nationality option index per house
-  [3, 0, 4, 2, 1], // Color option index per house
-  [4, 0, 2, 1, 3], // Drink option index per house
-  [1, 0, 2, 4, 3], // Smoke option index per house
-  [2, 0, 3, 4, 1], // Pet option index per house
+/// The answer the shipped game hardcoded.
+const _shippedAnswer = [
+  [3, 0, 2, 1, 4],
+  [3, 0, 4, 2, 1],
+  [4, 0, 2, 1, 3],
+  [1, 0, 2, 4, 3],
+  [2, 0, 3, 4, 1],
 ];
 
-/// Cycle a cell value: increments and wraps back to -1 after reaching maxVal.
-int cycleCell(int current, {int maxVal = 4}) {
-  return current + 1 > maxVal ? -1 : current + 1;
-}
-
-/// Check if the given board matches the canonical answer exactly.
-bool checkWin(List<List<int>> board) {
-  for (int a = 0; a < 5; a++) {
-    for (int h = 0; h < 5; h++) {
-      if (board[a][h] != canonicalAnswer[a][h]) return false;
-    }
-  }
-  return true;
-}
-
-/// Creates an empty board (5 attrs x 5 houses, all -1).
-List<List<int>> emptyBoard() =>
-    List.generate(5, (_) => List.filled(5, -1));
+/// A tiny riddle with a single obvious answer, for testing the machinery.
+const _tinyRiddle = Riddle(
+  name: 'Two houses',
+  houseCount: 2,
+  question: 'Who has the cat?',
+  categories: [
+    Category(name: 'Name', values: ['Ann', 'Ben']),
+    Category(name: 'Pet', values: ['Dog', 'Cat']),
+  ],
+  clues: [
+    Clue(
+      kind: ClueKind.atHouse,
+      categoryA: 0,
+      valueA: 0,
+      categoryB: 0,
+      valueB: 0,
+      text: 'Ann lives in the first house.',
+    ),
+    Clue(
+      kind: ClueKind.same,
+      categoryA: 0,
+      valueA: 0,
+      categoryB: 1,
+      valueB: 0,
+      text: 'Ann keeps the dog.',
+    ),
+  ],
+);
 
 void main() {
-  group('Einstein Riddle – cycleCell', () {
-    test('increments from -1 to 0', () {
-      expect(cycleCell(-1), 0);
+  group('the shipped answer', () {
+    test('violated ten of the fifteen clues', () {
+      // Not a regression test — a record of why the table was removed.
+      final broken = [
+        for (final clue in kClassicZebra.clues)
+          if (!clue.isSatisfiedBy(_shippedAnswer)) clue.text,
+      ];
+
+      expect(broken.length, 10,
+          reason: 'the stored answer contradicted most of its own clues');
     });
 
-    test('increments from 0 to 1', () {
-      expect(cycleCell(0), 1);
-    });
-
-    test('increments from 3 to 4', () {
-      expect(cycleCell(3), 4);
-    });
-
-    test('wraps from 4 back to -1', () {
-      expect(cycleCell(4), -1);
-    });
-
-    test('increments from 2 to 3', () {
-      expect(cycleCell(2), 3);
-    });
-
-    test('wraps correctly at maxVal boundary', () {
-      expect(cycleCell(5, maxVal: 5), -1);
+    test('was a valid set of permutations, so nothing flagged it', () {
+      // Each row was a proper permutation, which is why the bug survived:
+      // the board looked well formed and only the clues disagreed.
+      for (final row in _shippedAnswer) {
+        expect(row.toSet().length, 5);
+      }
     });
   });
 
-  group('Einstein Riddle – checkWin', () {
-    test('empty board does not win', () {
-      expect(checkWin(emptyBoard()), isFalse);
+  group('solving the classic riddle', () {
+    test('the clues admit exactly one arrangement', () {
+      final found = kClassicZebra.solve(limit: 5);
+
+      expect(found, hasLength(1));
     });
 
-    test('canonical answer wins', () {
-      expect(checkWin(canonicalAnswer), isTrue);
-    });
+    test('the derived answer satisfies every clue', () {
+      final answer = kClassicZebra.solution;
+      expect(answer, isNotNull);
 
-    test('board with one wrong cell does not win', () {
-      final board = List.generate(5, (a) => List.of(canonicalAnswer[a]));
-      board[0][0] = 0; // wrong value
-      expect(checkWin(board), isFalse);
-    });
-
-    test('board with last cell wrong does not win', () {
-      final board = List.generate(5, (a) => List.of(canonicalAnswer[a]));
-      board[4][4] = 0; // wrong value
-      expect(checkWin(board), isFalse);
-    });
-
-    test('board with all -1 does not win', () {
-      expect(checkWin(emptyBoard()), isFalse);
-    });
-
-    test('almost-correct board (one attr row off) does not win', () {
-      final board = List.generate(5, (a) => List.of(canonicalAnswer[a]));
-      board[2] = [0, 1, 2, 3, 4]; // wrong drinks row
-      expect(checkWin(board), isFalse);
-    });
-  });
-
-  group('Einstein Riddle – newGame initialisation', () {
-    test('empty board has 5 attribute rows', () {
-      final board = emptyBoard();
-      expect(board.length, 5);
-    });
-
-    test('each attribute row has 5 house slots', () {
-      final board = emptyBoard();
-      for (final row in board) {
-        expect(row.length, 5);
+      for (final clue in kClassicZebra.clues) {
+        expect(clue.isSatisfiedBy(answer!), isTrue, reason: clue.text);
       }
     });
 
-    test('all cells start as -1', () {
-      final board = emptyBoard();
-      for (final row in board) {
-        for (final cell in row) {
-          expect(cell, -1);
+    test('every category is a permutation of its values', () {
+      final answer = kClassicZebra.solution!;
+
+      for (var c = 0; c < kClassicZebra.categories.length; c++) {
+        expect(answer[c].toSet().length, kClassicZebra.houseCount,
+            reason: kClassicZebra.categories[c].name);
+      }
+    });
+
+    test('the German owns the fish', () {
+      // The classic answer, reached from the clues rather than looked up.
+      final game = EinsteinRiddleGame();
+
+      expect(game.questionAnswer, 'German');
+    });
+
+    test('the answer places the Norwegian first and milk in the middle', () {
+      // Two clues that pin single cells, checked directly.
+      final game = EinsteinRiddleGame();
+
+      expect(game.answerAt(0, 0), 3, reason: 'Norwegian in house 1');
+      expect(game.answerAt(2, 2), 2, reason: 'milk in the centre house');
+    });
+
+    test('solving is quick enough to do at startup', () {
+      final stopwatch = Stopwatch()..start();
+      for (var i = 0; i < 5; i++) {
+        EinsteinRiddleGame();
+      }
+      stopwatch.stop();
+
+      expect(stopwatch.elapsedMilliseconds, lessThan(500));
+    });
+  });
+
+  group('clue kinds', () {
+    test('atHouse pins a value to a position', () {
+      const clue = Clue(
+        kind: ClueKind.atHouse,
+        categoryA: 0,
+        valueA: 1,
+        categoryB: 0,
+        valueB: 2,
+        text: '',
+      );
+
+      expect(clue.isSatisfiedBy([[0, 2, 1]]), isTrue);
+      expect(clue.isSatisfiedBy([[1, 0, 2]]), isFalse);
+    });
+
+    test('same puts two values in one house', () {
+      const clue = Clue(
+        kind: ClueKind.same,
+        categoryA: 0,
+        valueA: 0,
+        categoryB: 1,
+        valueB: 1,
+        text: '',
+      );
+
+      expect(clue.isSatisfiedBy([[0, 1], [1, 0]]), isTrue);
+      expect(clue.isSatisfiedBy([[0, 1], [0, 1]]), isFalse);
+    });
+
+    test('nextTo works in both directions', () {
+      const clue = Clue(
+        kind: ClueKind.nextTo,
+        categoryA: 0,
+        valueA: 0,
+        categoryB: 1,
+        valueB: 0,
+        text: '',
+      );
+
+      expect(clue.isSatisfiedBy([[0, 1, 2], [1, 0, 2]]), isTrue,
+          reason: 'B on the right');
+      expect(clue.isSatisfiedBy([[1, 0, 2], [0, 1, 2]]), isTrue,
+          reason: 'B on the left');
+      expect(clue.isSatisfiedBy([[0, 1, 2], [1, 2, 0]]), isFalse,
+          reason: 'two houses apart');
+    });
+
+    test('nextTo is not satisfied by the same house', () {
+      const clue = Clue(
+        kind: ClueKind.nextTo,
+        categoryA: 0,
+        valueA: 0,
+        categoryB: 1,
+        valueB: 0,
+        text: '',
+      );
+
+      expect(clue.isSatisfiedBy([[0, 1], [0, 1]]), isFalse);
+    });
+
+    test('immediatelyLeftOf has a direction', () {
+      const clue = Clue(
+        kind: ClueKind.immediatelyLeftOf,
+        categoryA: 0,
+        valueA: 0,
+        categoryB: 0,
+        valueB: 1,
+        text: '',
+      );
+
+      expect(clue.isSatisfiedBy([[0, 1, 2]]), isTrue);
+      expect(clue.isSatisfiedBy([[1, 0, 2]]), isFalse,
+          reason: 'right of is not left of');
+    });
+
+    test('a clue about an unplaced value is not satisfied', () {
+      const clue = Clue(
+        kind: ClueKind.same,
+        categoryA: 0,
+        valueA: 2,
+        categoryB: 1,
+        valueB: 0,
+        text: '',
+      );
+
+      expect(clue.isSatisfiedBy([[0, 1], [0, 1]]), isFalse);
+    });
+  });
+
+  group('a riddle with no single answer', () {
+    test('too few clues leave several arrangements', () {
+      const loose = Riddle(
+        name: 'Loose',
+        houseCount: 3,
+        question: '',
+        categories: [
+          Category(name: 'A', values: ['a1', 'a2', 'a3']),
+          Category(name: 'B', values: ['b1', 'b2', 'b3']),
+        ],
+        clues: [],
+      );
+
+      expect(loose.solve(limit: 3), hasLength(3));
+      expect(loose.solution, isNull);
+    });
+
+    test('contradictory clues leave none', () {
+      const impossible = Riddle(
+        name: 'Impossible',
+        houseCount: 2,
+        question: '',
+        categories: [
+          Category(name: 'A', values: ['a1', 'a2']),
+        ],
+        clues: [
+          Clue(
+            kind: ClueKind.atHouse,
+            categoryA: 0,
+            valueA: 0,
+            categoryB: 0,
+            valueB: 0,
+            text: '',
+          ),
+          Clue(
+            kind: ClueKind.atHouse,
+            categoryA: 0,
+            valueA: 0,
+            categoryB: 0,
+            valueB: 1,
+            text: '',
+          ),
+        ],
+      );
+
+      expect(impossible.solve(), isEmpty);
+      expect(impossible.solution, isNull);
+    });
+
+    test('a game refuses to start on an ambiguous riddle', () {
+      // A riddle whose clues do not pin down one answer cannot be played,
+      // and failing here beats shipping one that cannot be reasoned out.
+      const loose = Riddle(
+        name: 'Loose',
+        houseCount: 3,
+        question: '',
+        categories: [
+          Category(name: 'A', values: ['a1', 'a2', 'a3']),
+          Category(name: 'B', values: ['b1', 'b2', 'b3']),
+        ],
+        clues: [],
+      );
+
+      expect(() => EinsteinRiddleGame(riddle: loose), throwsStateError);
+    });
+
+    test('the tiny riddle has one answer', () {
+      final found = _tinyRiddle.solve(limit: 3);
+
+      expect(found, hasLength(1));
+      expect(found.single[0], [0, 1], reason: 'Ann first, Ben second');
+      expect(found.single[1], [0, 1], reason: 'Ann has the dog');
+    });
+  });
+
+  group('playing', () {
+    test('starts with an empty grid', () {
+      final game = EinsteinRiddleGame();
+
+      expect(game.emptyCount, 25);
+      expect(game.moves, 0);
+      expect(game.isSolved, isFalse);
+      expect(game.mistakes, isEmpty);
+    });
+
+    test('a cell cycles through every value and back to empty', () {
+      final game = EinsteinRiddleGame();
+
+      for (var i = 0; i < game.houseCount; i++) {
+        game.cycleCell(0, 0);
+        expect(game.valueAt(0, 0), i);
+      }
+
+      game.cycleCell(0, 0);
+      expect(game.valueAt(0, 0), EinsteinRiddleGame.kEmpty);
+    });
+
+    test('a filled cell reports its label', () {
+      final game = EinsteinRiddleGame();
+
+      expect(game.labelAt(0, 0), isNull);
+      game.setCell(0, 0, 3);
+      expect(game.labelAt(0, 0), 'Norwegian');
+    });
+
+    test('setCell refuses a value outside the range', () {
+      final game = EinsteinRiddleGame();
+
+      expect(game.setCell(0, 0, 9), isFalse);
+      expect(game.setCell(0, 0, -2), isFalse);
+      expect(game.valueAt(0, 0), EinsteinRiddleGame.kEmpty);
+    });
+
+    test('setting the value already there is not a move', () {
+      final game = EinsteinRiddleGame();
+      game.setCell(0, 0, 2);
+      final before = game.moves;
+
+      expect(game.setCell(0, 0, 2), isFalse);
+      expect(game.moves, before);
+    });
+
+    test('filling a cell lowers the empty count', () {
+      final game = EinsteinRiddleGame();
+
+      game.setCell(1, 1, 0);
+
+      expect(game.emptyCount, 24);
+      expect(game.moves, 1);
+    });
+
+    test('reset empties the grid', () {
+      final game = EinsteinRiddleGame();
+      game.setCell(0, 0, 1);
+      game.setCell(2, 3, 4);
+
+      game.reset();
+
+      expect(game.emptyCount, 25);
+      expect(game.moves, 0);
+    });
+  });
+
+  group('checking work', () {
+    test('a wrong entry is a mistake', () {
+      final game = EinsteinRiddleGame();
+      final correct = game.answerAt(0, 0);
+
+      game.setCell(0, 0, (correct + 1) % 5);
+
+      expect(game.mistakes, contains((0, 0)));
+    });
+
+    test('a correct entry is not a mistake', () {
+      final game = EinsteinRiddleGame();
+
+      game.setCell(0, 0, game.answerAt(0, 0));
+
+      expect(game.mistakes, isEmpty);
+    });
+
+    test('an empty cell is not a mistake', () {
+      // The player has not claimed anything there yet.
+      final game = EinsteinRiddleGame();
+
+      expect(game.mistakes, isEmpty);
+      expect(game.emptyCount, 25);
+    });
+
+    test('using one value twice in a category is flagged', () {
+      // Each value belongs to exactly one house, so a repeat is wrong even
+      // before the answer is known.
+      final game = EinsteinRiddleGame();
+
+      game.setCell(0, 0, 2);
+      game.setCell(0, 1, 2);
+
+      expect(game.duplicates, containsAll([(0, 0), (0, 1)]));
+    });
+
+    test('the same value in different categories is fine', () {
+      final game = EinsteinRiddleGame();
+
+      game.setCell(0, 0, 2);
+      game.setCell(1, 0, 2);
+
+      expect(game.duplicates, isEmpty);
+    });
+
+    test('a broken clue is reported once both its values are placed', () {
+      // Clue 9 puts the Norwegian in the first house.
+      final game = EinsteinRiddleGame();
+
+      game.setCell(0, 1, 3);
+
+      expect(
+        game.brokenClues.map((c) => c.text),
+        contains('The Norwegian lives in the first house.'),
+      );
+    });
+
+    test('a clue about unplaced values is not broken', () {
+      final game = EinsteinRiddleGame();
+
+      expect(game.brokenClues, isEmpty,
+          reason: 'an empty grid breaks nothing');
+    });
+
+    test('the correct answer breaks no clue', () {
+      final game = EinsteinRiddleGame();
+
+      for (var c = 0; c < game.categoryCount; c++) {
+        for (var h = 0; h < game.houseCount; h++) {
+          game.setCell(c, h, game.answerAt(c, h));
         }
       }
+
+      expect(game.brokenClues, isEmpty);
+      expect(game.mistakes, isEmpty);
+      expect(game.duplicates, isEmpty);
+    });
+  });
+
+  group('winning', () {
+    test('the derived answer wins', () {
+      // The failure this replaced: the stored answer contradicted the
+      // clues, so correct reasoning never won.
+      final game = EinsteinRiddleGame();
+
+      for (var c = 0; c < game.categoryCount; c++) {
+        for (var h = 0; h < game.houseCount; h++) {
+          game.setCell(c, h, game.answerAt(c, h));
+        }
+      }
+
+      expect(game.isSolved, isTrue);
+      expect(game.emptyCount, 0);
     });
 
-    test('canonical answer has correct dimensions', () {
-      expect(canonicalAnswer.length, 5);
-      for (final row in canonicalAnswer) {
-        expect(row.length, 5);
+    test('a nearly complete grid does not win', () {
+      final game = EinsteinRiddleGame();
+
+      for (var c = 0; c < game.categoryCount; c++) {
+        for (var h = 0; h < game.houseCount; h++) {
+          game.setCell(c, h, game.answerAt(c, h));
+        }
       }
+      game.setCell(4, 4, EinsteinRiddleGame.kEmpty);
+
+      expect(game.isSolved, isFalse);
+    });
+
+    test('one wrong cell does not win', () {
+      final game = EinsteinRiddleGame();
+
+      for (var c = 0; c < game.categoryCount; c++) {
+        for (var h = 0; h < game.houseCount; h++) {
+          game.setCell(c, h, game.answerAt(c, h));
+        }
+      }
+      game.setCell(3, 2, (game.answerAt(3, 2) + 1) % 5);
+
+      expect(game.isSolved, isFalse);
+      expect(game.mistakes, contains((3, 2)));
+    });
+
+    test('the shipped answer does not win', () {
+      // Filling in the table the old game rewarded now correctly fails.
+      final game = EinsteinRiddleGame();
+
+      for (var c = 0; c < game.categoryCount; c++) {
+        for (var h = 0; h < game.houseCount; h++) {
+          game.setCell(c, h, _shippedAnswer[c][h]);
+        }
+      }
+
+      expect(game.isSolved, isFalse);
+      expect(game.brokenClues, isNotEmpty);
+    });
+  });
+
+  group('hints', () {
+    test('revealing a cell fills it correctly', () {
+      final game = EinsteinRiddleGame();
+
+      final revealed = game.revealCell();
+
+      expect(revealed, isNotNull);
+      final (category, house) = revealed!;
+      expect(game.valueAt(category, house), game.answerAt(category, house));
+      expect(game.emptyCount, 24);
+    });
+
+    test('revealing repeatedly finishes the riddle', () {
+      final game = EinsteinRiddleGame();
+
+      var guard = 0;
+      while (game.revealCell() != null && guard++ < 100) {}
+
+      expect(game.isSolved, isTrue);
+    });
+
+    test('revealing corrects a wrong entry', () {
+      final game = EinsteinRiddleGame();
+      game.setCell(0, 0, (game.answerAt(0, 0) + 1) % 5);
+
+      var guard = 0;
+      while (game.revealCell() != null && guard++ < 100) {}
+
+      expect(game.isSolved, isTrue);
+    });
+
+    test('revealing returns null on a finished grid', () {
+      final game = EinsteinRiddleGame();
+      var guard = 0;
+      while (game.revealCell() != null && guard++ < 100) {}
+
+      expect(game.revealCell(), isNull);
+    });
+  });
+
+  group('the riddle definition', () {
+    test('has five categories of five values', () {
+      expect(kClassicZebra.categories, hasLength(5));
+      for (final category in kClassicZebra.categories) {
+        expect(category.values, hasLength(5), reason: category.name);
+      }
+    });
+
+    test('has fifteen clues, all with text', () {
+      expect(kClassicZebra.clues, hasLength(15));
+      for (final clue in kClassicZebra.clues) {
+        expect(clue.text, isNotEmpty);
+      }
+    });
+
+    test('every clue points at a real category and value', () {
+      for (final clue in kClassicZebra.clues) {
+        expect(clue.categoryA, lessThan(kClassicZebra.categories.length));
+        expect(clue.valueA,
+            lessThan(kClassicZebra.categories[clue.categoryA].values.length));
+
+        if (clue.kind == ClueKind.atHouse) {
+          expect(clue.valueB, lessThan(kClassicZebra.houseCount));
+          continue;
+        }
+        expect(clue.categoryB, lessThan(kClassicZebra.categories.length));
+        expect(clue.valueB,
+            lessThan(kClassicZebra.categories[clue.categoryB].values.length));
+      }
+    });
+
+    test('asks a question', () {
+      expect(kClassicZebra.question, 'Who owns the fish?');
+      expect(kClassicZebra.name, isNotEmpty);
     });
   });
 }
