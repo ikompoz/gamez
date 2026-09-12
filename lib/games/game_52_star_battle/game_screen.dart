@@ -1,297 +1,415 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Star Battle — two stars in every row, column and region.
+///
+/// Presentation only; the rules live in [StarBattleGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a puzzle is generated predictably.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this to skip the picker.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Star Battle: 8×8 grid divided into 8 regions. Place exactly 2 stars per row,
-// column, and region. Stars may not touch (including diagonally).
+const _rules = GameRules(
+  objective:
+      'Place two stars in every row, every column and every outlined '
+      'region.',
+  rules: [
+    'Tap a cell once for a star, again to mark it as ruled out, again to '
+        'clear it.',
+    'No two stars may touch — not even diagonally.',
+    'Every row, column and region takes exactly two stars, no more.',
+    'The dots are only your own notes; they do not affect the rules.',
+  ],
+  tips: [
+    'A region squeezed into two rows must use both of them, so every '
+        'other cell in those rows is ruled out.',
+    'Once a row has its two stars, rule out the rest of it — that usually '
+        'settles a neighbouring region.',
+    'A star rules out all eight cells around it, which is the strongest '
+        'single deduction on the board.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_52_wins';
-  static const _n = 8;
-  static const _starsPerLine = 2;
-  int _wins = 0;
+  late StarBattleGame _game;
 
-  // Region map: each cell belongs to a region 0..7
-  late List<List<int>> _regions;
-  // Player state: 0=empty, 1=star, 2=X (eliminated)
-  late List<List<int>> _board;
-  // Solution
-  late List<List<bool>> _solution;
-  bool _won = false;
-
-  final _rng = Random();
+  /// Fewest moves used to solve at this size. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
 
   @override
   void initState() {
     super.initState();
-    _newGame();
-    _loadWins();
+    _game = StarBattleGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
+  /// Best moves are kept per size — a 9×9 board needs four more stars than
+  /// an 8×8, so one number would only ever record the smaller grid.
+  String get _bestKey => 'game_52_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt(_prefsKey) ?? 0);
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _incrementWins() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    _wins++;
-    await prefs.setInt(_prefsKey, _wins);
+    await prefs.setInt(_bestKey, value);
   }
 
   void _newGame() {
-    _won = false;
-    _generatePuzzle();
-    _board = List.generate(_n, (_) => List.filled(_n, 0));
-  }
-
-  void _generatePuzzle() {
-    // Generate a valid star placement then build regions around it
-    while (true) {
-      final stars = _placeStars();
-      if (stars != null) {
-        _solution = stars;
-        _buildRegions(stars);
-        return;
-      }
-    }
-  }
-
-  List<List<bool>>? _placeStars() {
-    final grid = List.generate(_n, (_) => List.filled(_n, false));
-    final rows = List.generate(_n, (i) => i)..shuffle(_rng);
-    if (!_solveStars(grid, rows, 0, List.filled(_n, 0), List.filled(_n, 0))) {
-      return null;
-    }
-    return grid;
-  }
-
-  bool _solveStars(List<List<bool>> grid, List<int> rows, int rowIdx,
-      List<int> colCount, List<int> rowCount) {
-    if (rowIdx == _n) {
-      for (int i = 0; i < _n; i++) {
-        if (rowCount[i] != _starsPerLine || colCount[i] != _starsPerLine) return false;
-      }
-      return true;
-    }
-    final r = rows[rowIdx];
-    int placed = 0;
-    final colOrder = List.generate(_n, (i) => i)..shuffle(_rng);
-    for (final c in colOrder) {
-      if (colCount[c] < _starsPerLine && _noAdjacent(grid, r, c)) {
-        grid[r][c] = true;
-        colCount[c]++;
-        rowCount[r]++;
-        placed++;
-        if (placed == _starsPerLine) {
-          if (_solveStars(grid, rows, rowIdx + 1, colCount, rowCount)) return true;
-          break;
-        }
-      }
-    }
-    // undo
-    for (int c = 0; c < _n; c++) {
-      if (grid[r][c]) {
-        grid[r][c] = false;
-        colCount[c]--;
-        rowCount[r]--;
-      }
-    }
-    return false;
-  }
-
-  bool _noAdjacent(List<List<bool>> grid, int r, int c) {
-    for (int dr = -1; dr <= 1; dr++) {
-      for (int dc = -1; dc <= 1; dc++) {
-        if (dr == 0 && dc == 0) continue;
-        final nr = r + dr;
-        final nc = c + dc;
-        if (nr >= 0 && nr < _n && nc >= 0 && nc < _n && grid[nr][nc]) return false;
-      }
-    }
-    return true;
-  }
-
-  void _buildRegions(List<List<bool>> stars) {
-    _regions = List.generate(_n, (_) => List.filled(_n, -1));
-    // Seed one star cell per region
-    final starCells = <List<int>>[];
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (stars[r][c]) starCells.add([r, c]);
-      }
-    }
-    // We have 16 star cells, pick 8 seeds (one per region)
-    starCells.shuffle(_rng);
-    final seeds = starCells.take(_n).toList();
-    for (int i = 0; i < _n; i++) {
-      _regions[seeds[i][0]][seeds[i][1]] = i;
-    }
-    // BFS expand regions
-    final queue = List.of(seeds);
-    final unassigned = <List<int>>[];
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_regions[r][c] == -1) unassigned.add([r, c]);
-      }
-    }
-    for (int iter = 0; iter < _n * _n * 4 && unassigned.isNotEmpty; iter++) {
-      queue.shuffle(_rng);
-      for (final cell in List.of(queue)) {
-        final region = _regions[cell[0]][cell[1]];
-        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-        for (final d in dirs) {
-          final nr = cell[0] + d[0];
-          final nc = cell[1] + d[1];
-          if (nr >= 0 && nr < _n && nc >= 0 && nc < _n && _regions[nr][nc] == -1) {
-            _regions[nr][nc] = region;
-            queue.add([nr, nc]);
-            unassigned.remove([nr, nc]);
-          }
-        }
-      }
-    }
-    // Fill any remaining unassigned cells
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_regions[r][c] == -1) {
-          const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-          for (final d in dirs) {
-            final nr = r + d[0];
-            final nc = c + d[1];
-            if (nr >= 0 && nr < _n && nc >= 0 && nc < _n && _regions[nr][nc] != -1) {
-              _regions[r][c] = _regions[nr][nc];
-              break;
-            }
-          }
-          if (_regions[r][c] == -1) _regions[r][c] = 0;
-        }
-      }
-    }
-  }
-
-  void _tap(int r, int c) {
-    if (_won) return;
     setState(() {
-      _board[r][c] = (_board[r][c] + 1) % 3;
-      _checkWin();
+      _game.newGame();
+      _recorded = false;
+      _usedHint = false;
     });
   }
 
-  void _checkWin() {
-    // All solution stars must be marked as star (1) in board
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        final isStarSolution = _solution[r][c];
-        final isStarBoard = _board[r][c] == 1;
-        if (isStarSolution != isStarBoard) return;
-      }
-    }
-    _won = true;
-    _incrementWins();
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
+    setState(() {
+      _game.setDifficulty(value);
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadBest();
   }
 
-  static const _regionColors = [
-    Color(0xFFFFCDD2), Color(0xFFC8E6C9), Color(0xFFBBDEFB), Color(0xFFFFF9C4),
-    Color(0xFFE1BEE7), Color(0xFFFFCCBC), Color(0xFFB2DFDB), Color(0xFFF8BBD9),
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _onCellTap(int row, int col) {
+    setState(() {
+      _game.cycleCell(row, col);
+      HapticFeedback.selectionClick();
+      _recordIfSolved();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      if (_game.revealCell() == null) return;
+      _usedHint = true;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+
+    if (_usedHint) return;
+    if (_best < 0 || _game.moves < _best) {
+      _best = _game.moves;
+      _saveBest(_best);
+    }
+  }
+
+  String get _status {
+    if (_game.isSolved) return 'Every row, column and region has two stars.';
+
+    final wrong = _game.conflicts().length;
+    if (wrong > 0) {
+      return '$wrong ${wrong == 1 ? "star breaks" : "stars break"} a rule.';
+    }
+
+    final left = _game.totalStars - _game.starCount;
+    if (left <= 0) return 'All stars placed, but something is wrong.';
+    return '$left ${left == 1 ? "star" : "stars"} left to place.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final conflicts = _game.isSolved ? const <(int, int)>{} : _game.conflicts();
+
+    return GameScaffold(
+      title: 'Star Battle',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my marks',
+          onPressed: _game.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Stars',
+            value: '${_game.starCount}/${_game.totalStars}',
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _game.difficulty.summary,
+              isNewRecord: !_usedHint && _best == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
+        children: [
+          _DifficultyPicker(
+            selected: _game.difficulty,
+            onChanged: _setDifficulty,
+          ),
+          Expanded(
+            child: _Board(
+              game: _game,
+              conflicts: conflicts,
+              onCellTap: _onCellTap,
+            ),
+          ),
+        ],
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.sm),
+          OutlinedButton.icon(
+            onPressed: _game.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a star'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DifficultyPicker extends StatelessWidget {
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
+
+  const _DifficultyPicker({required this.selected, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: SegmentedButton<Difficulty>(
+        segments: [
+          for (final difficulty in Difficulty.values)
+            ButtonSegment(
+              value: difficulty,
+              label: Text('${difficulty.size}×${difficulty.size}'),
+            ),
+        ],
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      ),
+    );
+  }
+}
+
+class _Board extends StatelessWidget {
+  final StarBattleGame game;
+  final Set<(int, int)> conflicts;
+  final void Function(int row, int col) onCellTap;
+
+  const _Board({
+    required this.game,
+    required this.conflicts,
+    required this.onCellTap,
+  });
+
+  /// One tint per region. Regions are what the player reasons about, so
+  /// they need to be distinguishable at a glance, not merely outlined.
+  static const List<Color> regionTints = [
+    Color(0xFFEF9A9A),
+    Color(0xFFA5D6A7),
+    Color(0xFF90CAF9),
+    Color(0xFFFFF59D),
+    Color(0xFFCE93D8),
+    Color(0xFFFFAB91),
+    Color(0xFF80CBC4),
+    Color(0xFFF48FB1),
+    Color(0xFFB0BEC5),
+    Color(0xFFFFCC80),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Star Battle'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)),
-            ),
-          ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Solved! ⭐⭐',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Tap to cycle: empty → ⭐ → ✗\nPlace exactly 2 stars per row, column, and region. Stars cannot touch.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: _buildGrid(),
-                ),
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(constraints.maxWidth, constraints.maxHeight);
+
+          return Center(
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Column(
+                children: [
+                  for (var r = 0; r < game.size; r++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var c = 0; c < game.size; c++)
+                            Expanded(
+                              child: _Cell(
+                                game: game,
+                                row: r,
+                                col: c,
+                                conflicted: conflicts.contains((r, c)),
+                                onTap: () => onCellTap(r, c),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
-        ),
     );
   }
+}
 
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cellSize = constraints.maxWidth / _n;
-      return Stack(
-        children: [
-          for (int r = 0; r < _n; r++)
-            for (int c = 0; c < _n; c++)
-              Positioned(
-                left: c * cellSize,
-                top: r * cellSize,
-                width: cellSize,
-                height: cellSize,
-                child: _buildCell(r, c, cellSize),
-              ),
-        ],
-      );
-    });
+class _Cell extends StatelessWidget {
+  final StarBattleGame game;
+  final int row;
+  final int col;
+  final bool conflicted;
+  final VoidCallback onTap;
+
+  const _Cell({
+    required this.game,
+    required this.row,
+    required this.col,
+    required this.conflicted,
+    required this.onTap,
+  });
+
+  /// Whether the cell across this edge belongs to another region.
+  bool _isBorder(int dRow, int dCol) {
+    final r = row + dRow;
+    final c = col + dCol;
+    if (r < 0 || r >= game.size || c < 0 || c >= game.size) return true;
+    return game.regionAt(r, c) != game.regionAt(row, col);
   }
 
-  Widget _buildCell(int r, int c, double size) {
-    final region = _regions[r][c];
-    final val = _board[r][c];
-    final bg = _regionColors[region % _regionColors.length];
-    return GestureDetector(
-      onTap: () => _tap(r, c),
-      child: Container(
-        decoration: BoxDecoration(
-          color: bg,
-          border: Border.all(color: Colors.black38, width: 0.5),
-        ),
-        child: Center(
-          child: val == 1
-              ? const Text('⭐', style: TextStyle(fontSize: 18))
-              : val == 2
-                  ? Text('✗', style: TextStyle(fontSize: 16, color: Colors.red[700]))
-                  : null,
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final region = game.regionAt(row, col);
+    final mark = game.markAt(row, col);
+
+    final tint = _Board.regionTints[region % _Board.regionTints.length];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Region borders are drawn thick and the shared edges thin, so the
+    // shapes read without a separate outline pass.
+    final edge = BorderSide(
+      color: scheme.onSurface.withValues(alpha: 0.9),
+      width: 2,
+    );
+    final inner = BorderSide(
+      color: scheme.onSurface.withValues(alpha: 0.18),
+      width: 0.5,
+    );
+
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, region ${region + 1}, '
+          '${switch (mark) {
+        CellMark.star => 'star',
+        CellMark.excluded => 'ruled out',
+        CellMark.empty => 'empty',
+      }}'
+          '${conflicted ? ", breaks a rule" : ""}',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.instant,
+          curve: Motion.standard,
+          decoration: BoxDecoration(
+            color: conflicted
+                ? GameColors.danger.withValues(alpha: 0.55)
+                : tint.withValues(alpha: isDark ? 0.35 : 0.55),
+            border: Border(
+              top: _isBorder(-1, 0) ? edge : inner,
+              bottom: _isBorder(1, 0) ? edge : inner,
+              left: _isBorder(0, -1) ? edge : inner,
+              right: _isBorder(0, 1) ? edge : inner,
+            ),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: switch (mark) {
+                  CellMark.star => Icon(
+                      Icons.star_rounded,
+                      size: 28,
+                      color: conflicted
+                          ? Colors.white
+                          : (isDark ? Colors.white : Colors.black87),
+                    ),
+                  CellMark.excluded => Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: scheme.onSurface.withValues(alpha: 0.45),
+                    ),
+                  CellMark.empty => const SizedBox(width: 20, height: 20),
+                },
+              ),
+            ),
+          ),
         ),
       ),
     );
