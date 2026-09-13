@@ -1,13 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(*)",
-      "Bash(npm run:*)",
-      "Bash(npx ng:*)",
-      "Bash(npm install:*)",
-      "Bash(curl *)",
-      "Bash(npm init:*)",
-      "Bash(npx playwright:*)"
-    ]
+    "allow": ["Bash(*)"]
   }
 }
