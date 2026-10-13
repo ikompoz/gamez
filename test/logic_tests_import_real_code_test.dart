@@ -17,7 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Remove an entry as its game is migrated. When this set is empty, delete it
 /// and this test guards all 100 games unconditionally.
 const Set<String> kPendingExtraction = {
-  'game_57_logic_test.dart',
   'game_58_logic_test.dart',
   'game_59_logic_test.dart',
   'game_60_logic_test.dart',
