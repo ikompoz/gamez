@@ -1,233 +1,476 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Binairo — the daily binary-grid puzzle, plus free practice.
+///
+/// Presentation only. The rules live in `BinaryPuzzleGame` (shared with
+/// game 50, which is the same puzzle) and the daily scheduling lives in
+/// [BinairoGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so practice puzzles are generated predictably.
+  final Random? random;
+
+  /// Today's date, injected by tests so the daily puzzle is fixed.
+  final DateTime? today;
+
+  const GameScreen({super.key, this.random, this.today});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Binairo (Takuzu): Fill a grid with 0s and 1s.
-// Rules: no 3 consecutive same, equal count per row/col, no duplicate rows/cols.
+const _rules = GameRules(
+  objective: 'Fill every empty cell with a 0 or a 1 without breaking a rule.',
+  rules: [
+    'Tap a cell to cycle it: empty, 0, 1, empty again.',
+    'No three of the same digit may sit together, across or down.',
+    'Each row and each column holds as many 0s as 1s.',
+    'No two rows may be identical, and no two columns may be identical.',
+    'Shaded digits are given and cannot be changed.',
+  ],
+  tips: [
+    'A pair like 1 1 forces a 0 on both sides — look for those first.',
+    'A gap between matching digits, 0 _ 0, must take the other digit.',
+    'Everyone gets the same daily puzzle, so a solved one stays solved '
+        'until tomorrow.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_54_wins';
-  static const _difficulties = ['6×6', '8×8', '10×10'];
-  static const _sizes = [6, 8, 10];
-  int _diffIndex = 0;
-  int get _size => _sizes[_diffIndex];
-  int _wins = 0;
+  late BinairoGame _session;
 
-  late List<List<int>> _given;  // -1=empty, 0/1=given
-  late List<List<int>> _board;  // player's board
-  bool _won = false;
-  late List<List<int>> _solution;
+  /// Fewest moves used to solve this puzzle kind. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
 
-  final _rng = Random();
+  /// True once today's daily has been finished, loaded from storage.
+  bool _dailyDone = false;
+
+  /// Whether mistakes should be marked.
+  bool _showConflicts = true;
+
+  BinaryPuzzleGame get _puzzle => _session.puzzle;
 
   @override
   void initState() {
     super.initState();
-    _newGame();
-    _loadWins();
+    _session = BinairoGame(today: widget.today, random: widget.random);
+    _loadProgress();
   }
 
-  Future<void> _loadWins() async {
+  Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _incrementWins() async {
-    final prefs = await SharedPreferences.getInstance();
-    _wins++;
-    await prefs.setInt(_prefsKey, _wins);
-  }
-
-  void _newGame() {
-    _won = false;
-    _solution = _generateSolution(_size);
-    _given = _createPuzzle(_solution, _size);
-    _board = List.generate(_size, (r) => List.of(_given[r]));
-  }
-
-  List<List<int>> _generateSolution(int n) {
-    for (int attempt = 0; attempt < 1000; attempt++) {
-      final grid = List.generate(n, (_) => List.filled(n, -1));
-      if (_fillGrid(grid, 0, 0, n)) return grid;
-    }
-    return List.generate(n, (_) => List.filled(n, 0));
-  }
-
-  bool _fillGrid(List<List<int>> g, int r, int c, int n) {
-    if (r == n) return _allUnique(g, n);
-    final nextR = c + 1 == n ? r + 1 : r;
-    final nextC = c + 1 == n ? 0 : c + 1;
-    final vals = _rng.nextBool() ? [0, 1] : [1, 0];
-    for (final v in vals) {
-      g[r][c] = v;
-      if (_valid(g, r, c, n) && _fillGrid(g, nextR, nextC, n)) return true;
-    }
-    g[r][c] = -1;
-    return false;
-  }
-
-  bool _valid(List<List<int>> g, int r, int c, int n) {
-    // No 3 consecutive in row
-    if (c >= 2 && g[r][c] != -1 && g[r][c-1] == g[r][c] && g[r][c-2] == g[r][c]) return false;
-    // No 3 consecutive in col
-    if (r >= 2 && g[r][c] != -1 && g[r-1][c] == g[r][c] && g[r-2][c] == g[r][c]) return false;
-    // Count balance (partial check)
-    final rowOnes = g[r].where((v) => v == 1).length;
-    final rowZeros = g[r].where((v) => v == 0).length;
-    if (rowOnes > n ~/ 2 || rowZeros > n ~/ 2) return false;
-    final colOnes = [for (int i = 0; i <= r; i++) g[i][c]].where((v) => v == 1).length;
-    final colZeros = [for (int i = 0; i <= r; i++) g[i][c]].where((v) => v == 0).length;
-    if (colOnes > n ~/ 2 || colZeros > n ~/ 2) return false;
-    return true;
-  }
-
-  bool _allUnique(List<List<int>> g, int n) {
-    final rows = <String>{};
-    final cols = <String>{};
-    for (int i = 0; i < n; i++) {
-      final r = g[i].join();
-      final col = [for (int j = 0; j < n; j++) g[j][i]].join();
-      if (!rows.add(r) || !cols.add(col)) return false;
-    }
-    return true;
-  }
-
-  List<List<int>> _createPuzzle(List<List<int>> sol, int n) {
-    final puzzle = List.generate(n, (r) => List.of(sol[r]));
-    final cells = [for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) [r, c]]..shuffle(_rng);
-    final removeCount = (n * n * 0.55).round();
-    for (int i = 0; i < removeCount; i++) {
-      puzzle[cells[i][0]][cells[i][1]] = -1;
-    }
-    return puzzle;
-  }
-
-  void _tap(int r, int c) {
-    if (_won || _given[r][c] != -1) return;
+    if (!mounted) return;
+    final doneDay = prefs.getInt(_session.dailyCompletionKey);
     setState(() {
-      _board[r][c] = _board[r][c] == -1 ? 0 : _board[r][c] == 0 ? 1 : -1;
-      _checkWin();
+      _best = prefs.getInt(_session.bestScoreKey) ?? -1;
+      _dailyDone = _session.mode == PuzzleMode.daily &&
+          doneDay == _session.dayNumber;
     });
   }
 
-  void _checkWin() {
-    for (int r = 0; r < _size; r++) {
-      for (int c = 0; c < _size; c++) {
-        if (_board[r][c] != _solution[r][c]) return;
-      }
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_session.bestScoreKey, value);
+  }
+
+  Future<void> _markDailyDone() async {
+    final day = _session.dayNumber;
+    if (day == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_session.dailyCompletionKey, day);
+  }
+
+  void _setMode(PuzzleMode mode) {
+    if (mode == _session.mode) return;
+    setState(() {
+      _session.setMode(mode, today: widget.today ?? DateTime.now());
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadProgress();
+  }
+
+  void _setPracticeSize(Difficulty size) {
+    if (size == _session.practiceSize &&
+        _session.mode == PuzzleMode.practice) {
+      return;
     }
-    _won = true;
-    _incrementWins();
+    setState(() {
+      _session.newPractice(size: size);
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadProgress();
+  }
+
+  /// Restart means a new practice puzzle, or the daily back to its clues.
+  ///
+  /// A daily must not be reshuffled — everyone is meant to be playing the
+  /// same board — so restarting it clears the player's entries instead.
+  void _restart() {
+    setState(() {
+      if (_session.mode == PuzzleMode.daily) {
+        _puzzle.reset();
+      } else {
+        _session.newPractice();
+      }
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _puzzle.reset();
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _onCellTap(int row, int col) {
+    setState(() {
+      if (!_puzzle.cycleCell(row, col)) {
+        HapticFeedback.lightImpact();
+        return;
+      }
+      HapticFeedback.selectionClick();
+      _recordIfSolved();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      if (_puzzle.revealCell() == null) return;
+      _usedHint = true;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_puzzle.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+
+    if (_session.mode == PuzzleMode.daily) {
+      _dailyDone = true;
+      _markDailyDone();
+    }
+
+    if (_usedHint) return;
+    if (_best < 0 || _puzzle.moves < _best) {
+      _best = _puzzle.moves;
+      _saveBest(_best);
+    }
+  }
+
+  String get _status {
+    if (_puzzle.isSolved) {
+      return _session.mode == PuzzleMode.daily
+          ? 'Today’s puzzle is done. A new one tomorrow.'
+          : 'Every rule satisfied.';
+    }
+
+    final wrong = _showConflicts ? _puzzle.conflicts().length : 0;
+    if (wrong > 0) {
+      return '$wrong ${wrong == 1 ? "cell breaks" : "cells break"} a rule.';
+    }
+
+    final left = _puzzle.emptyCount;
+    if (left == 0) return 'The grid is full but something is wrong.';
+    return '$left ${left == 1 ? "cell" : "cells"} left to fill.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Binairo'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)),
-            ),
+    final conflicts = _puzzle.isSolved || !_showConflicts
+        ? const <(int, int)>{}
+        : _puzzle.conflicts();
+    final isDaily = _session.mode == PuzzleMode.daily;
+
+    return GameScaffold(
+      title: 'Binairo',
+      rules: _rules,
+      onRestart: _restart,
+      confirmRestart: _puzzle.moves > 0 && !_puzzle.isSolved,
+      actions: [
+        IconButton(
+          icon: Icon(_showConflicts ? Icons.visibility : Icons.visibility_off),
+          tooltip: _showConflicts ? 'Hide mistakes' : 'Show mistakes',
+          onPressed: () => setState(() => _showConflicts = !_showConflicts),
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my entries',
+          onPressed: _puzzle.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: isDaily ? 'Today' : 'Left',
+            value: isDaily
+                ? '#${_session.dayNumber}'
+                : '${_puzzle.emptyCount}',
+            highlighted: true,
           ),
-          PopupMenuButton<int>(
-            icon: const Icon(Icons.tune),
-            onSelected: (i) => setState(() { _diffIndex = i; _newGame(); }),
-            itemBuilder: (_) => [
-              for (int i = 0; i < _difficulties.length; i++)
-                PopupMenuItem(value: i, child: Text(_difficulties[i])),
-            ],
+          ScorePill.number(label: 'Moves', value: _puzzle.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
           ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _puzzle.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_puzzle.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _session.title,
+              isNewRecord: !_usedHint && _best == _puzzle.moves,
+              onPlayAgain: isDaily ? null : _restart,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Solved! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Tap to toggle 0/1. No 3 consecutive same digits. Equal 0s and 1s per row/col.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
+          _ModePicker(
+            session: _session,
+            dailyDone: _dailyDone,
+            onModeChanged: _setMode,
+            onSizeChanged: _setPracticeSize,
           ),
           Expanded(
+            child: _Grid(
+              puzzle: _puzzle,
+              conflicts: conflicts,
+              onCellTap: _onCellTap,
+            ),
+          ),
+        ],
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.sm),
+          OutlinedButton.icon(
+            onPressed: _puzzle.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a cell'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The daily / practice switch, plus the practice size picker.
+class _ModePicker extends StatelessWidget {
+  final BinairoGame session;
+  final bool dailyDone;
+  final ValueChanged<PuzzleMode> onModeChanged;
+  final ValueChanged<Difficulty> onSizeChanged;
+
+  const _ModePicker({
+    required this.session,
+    required this.dailyDone,
+    required this.onModeChanged,
+    required this.onSizeChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDaily = session.mode == PuzzleMode.daily;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: Column(
+        children: [
+          SegmentedButton<PuzzleMode>(
+            segments: [
+              for (final mode in PuzzleMode.values)
+                ButtonSegment(
+                  value: mode,
+                  label: Text(mode.label),
+                  icon: mode == PuzzleMode.daily && dailyDone
+                      ? const Icon(Icons.check, size: 16)
+                      : null,
+                ),
+            ],
+            selected: {session.mode},
+            onSelectionChanged: (values) => onModeChanged(values.first),
+            showSelectedIcon: false,
+          ),
+          if (!isDaily) ...[
+            const SizedBox(height: Insets.xs),
+            SegmentedButton<Difficulty>(
+              segments: [
+                for (final size in Difficulty.values)
+                  ButtonSegment(
+                    value: size,
+                    label: Text('${size.size}×${size.size}'),
+                  ),
+              ],
+              selected: {session.practiceSize},
+              onSelectionChanged: (values) => onSizeChanged(values.first),
+              showSelectedIcon: false,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Grid extends StatelessWidget {
+  final BinaryPuzzleGame puzzle;
+  final Set<(int, int)> conflicts;
+  final void Function(int row, int col) onCellTap;
+
+  const _Grid({
+    required this.puzzle,
+    required this.conflicts,
+    required this.onCellTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(constraints.maxWidth, constraints.maxHeight);
+
+          return Center(
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Column(
+                children: [
+                  for (var r = 0; r < puzzle.size; r++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var c = 0; c < puzzle.size; c++)
+                            Expanded(
+                              child: _Cell(
+                                puzzle: puzzle,
+                                row: r,
+                                col: c,
+                                conflicted: conflicts.contains((r, c)),
+                                onTap: () => onCellTap(r, c),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  final BinaryPuzzleGame puzzle;
+  final int row;
+  final int col;
+  final bool conflicted;
+  final VoidCallback onTap;
+
+  const _Cell({
+    required this.puzzle,
+    required this.row,
+    required this.col,
+    required this.conflicted,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final value = puzzle.valueAt(row, col);
+    final fixed = puzzle.isFixed(row, col);
+
+    final Color background;
+    if (conflicted) {
+      background = GameColors.danger.withValues(alpha: 0.28);
+    } else if (fixed) {
+      background = surface.gridLine.withValues(alpha: 0.35);
+    } else {
+      background = surface.cell;
+    }
+
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, '
+          '${value == kEmpty ? "empty" : "$value"}'
+          '${fixed ? ", given" : ""}'
+          '${conflicted ? ", breaks a rule" : ""}',
+      button: !fixed,
+      excludeSemantics: true,
+      onTap: fixed ? null : onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: GestureDetector(
+          onTap: fixed ? null : onTap,
+          child: AnimatedContainer(
+            duration: Motion.instant,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: Corners.smAll,
+              border: Border.all(
+                color: conflicted
+                    ? GameColors.danger
+                    : surface.gridLine.withValues(alpha: 0.5),
+                width: conflicted ? 1.5 : 0.5,
+              ),
+            ),
             child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: _buildGrid(),
+                  padding: const EdgeInsets.all(3),
+                  child: Text(
+                    value == kEmpty ? '' : '$value',
+                    style: TextStyle(
+                      fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
+                      fontSize: 22,
+                      color: conflicted
+                          ? GameColors.danger
+                          : fixed
+                              ? scheme.onSurface
+                              : scheme.primary,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
         ),
-    );
-  }
-
-  Widget _buildGrid() {
-    return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: _size),
-      itemCount: _size * _size,
-      itemBuilder: (_, idx) {
-        final r = idx ~/ _size;
-        final c = idx % _size;
-        final val = _board[r][c];
-        final isGiven = _given[r][c] != -1;
-        return GestureDetector(
-          onTap: () => _tap(r, c),
-          child: Container(
-            margin: const EdgeInsets.all(1),
-            decoration: BoxDecoration(
-              color: isGiven
-                  ? (val == 1 ? Colors.blue[700] : Colors.grey[800])
-                  : val == 1
-                      ? Colors.blue[200]
-                      : val == 0
-                          ? Colors.grey[300]
-                          : Colors.white,
-              border: Border.all(color: Colors.grey[400]!),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Center(
-              child: val == -1
-                  ? null
-                  : Text(
-                      '$val',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: _size <= 6 ? 20 : _size <= 8 ? 16 : 13,
-                        color: isGiven ? Colors.white : Colors.black87,
-                      ),
-                    ),
-            ),
-          ),
-        );
-      },
+      ),
     );
   }
 }
