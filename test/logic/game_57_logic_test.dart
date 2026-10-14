@@ -572,9 +572,53 @@ void main() {
       }
     });
 
-    test('there are eight directions', () {
-      expect(HidatoGame.steps, hasLength(8));
-      expect(HidatoGame.steps, isNot(contains((0, 0))));
+    test('Hidato allows all eight directions', () {
+      expect(Movement.king.steps, hasLength(8));
+      expect(Movement.king.steps, isNot(contains((0, 0))));
+    });
+
+    test('the movement mode decides what touches', () {
+      // Numbrix (game 58) is this puzzle with diagonals disallowed, and
+      // reuses this engine rather than carrying a second copy of the
+      // rules.
+      expect(Movement.rook.steps, hasLength(4));
+      expect(Movement.rook.steps, isNot(contains((-1, -1))));
+
+      const a = Cell(0, 0);
+      const diagonal = Cell(1, 1);
+      expect(a.touchesUnder(diagonal, Movement.king), isTrue);
+      expect(a.touchesUnder(diagonal, Movement.rook), isFalse);
+    });
+
+    test('a rook-movement puzzle generates a valid orthogonal chain', () {
+      final game = HidatoGame(
+        difficulty: Difficulty.easy,
+        movement: Movement.rook,
+        random: Random(1),
+      );
+
+      expect(game.solutionIsValid, isTrue);
+      expect(game.highest, 25);
+      expect(game.hasUniqueSolution, isTrue);
+
+      // Every consecutive pair is orthogonally adjacent.
+      for (var value = 1; value < game.highest; value++) {
+        final here = game.cellOf(value) ?? _findInSolution(game, value);
+        final next = game.cellOf(value + 1) ?? _findInSolution(game, value + 1);
+        final distance =
+            (here.row - next.row).abs() + (here.col - next.col).abs();
+        expect(distance, 1, reason: '\$value to \${value + 1}');
+      }
     });
   });
+}
+
+/// Where a number sits in the stored answer.
+Cell _findInSolution(HidatoGame game, int value) {
+  for (var r = 0; r < game.size; r++) {
+    for (var c = 0; c < game.size; c++) {
+      if (game.solutionAt(r, c) == value) return Cell(r, c);
+    }
+  }
+  throw StateError('\$value is not in the solution');
 }

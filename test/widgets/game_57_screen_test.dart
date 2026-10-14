@@ -49,10 +49,23 @@ Future<void> _tapCell(WidgetTester tester, int row, int col) async {
 ///
 /// The pad is a lazy horizontal list, so a number far along it is not
 /// built until scrolled to — a finder alone reports it missing.
+bool _isNumberLabel(String label, int value) {
+  // The label is "Number 5" with no comma when nothing follows, and
+  // "Number 5, already placed" when something does. Matching on
+  // "Number 5," alone finds neither; matching on "Number 5" alone would
+  // also match "Number 50".
+  const prefix = 'Number ';
+  if (!label.startsWith(prefix)) return false;
+  final rest = label.substring(prefix.length);
+  final text = '$value';
+  if (!rest.startsWith(text)) return false;
+  final after = rest.substring(text.length);
+  return after.isEmpty || after.startsWith(',');
+}
+
 Future<void> _tapNumber(WidgetTester tester, int value) async {
-  Finder finder() => find.byWidgetPredicate((w) =>
-      w is Semantics &&
-      (w.properties.label ?? '').startsWith('Number $value,'));
+  Finder finder() => find.byWidgetPredicate(
+      (w) => w is Semantics && _isNumberLabel(w.properties.label ?? '', value));
 
   if (finder().evaluate().isEmpty) {
     await tester.scrollUntilVisible(
@@ -175,7 +188,7 @@ void main() {
 
     final pad = find
         .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Number 1,'))
+            w is Semantics && _isNumberLabel(w.properties.label ?? '', 1))
         .evaluate();
     if (pad.isEmpty) return;
     expect(
@@ -220,9 +233,23 @@ void main() {
 
   testWidgets('the status line names the next number needed',
       (tester) async {
+    // Read from the board rather than assumed to be 2: which numbers are
+    // given varies with the puzzle, so the lowest missing one does too.
+    final reference = HidatoGame(
+      difficulty: Difficulty.easy,
+      random: Random(1),
+    );
+    var wanted = reference.highest;
+    for (var value = 1; value <= reference.highest; value++) {
+      if (reference.cellOf(value) == null) {
+        wanted = value;
+        break;
+      }
+    }
+
     await _pumpGame(tester);
 
-    expect(find.textContaining('next is 2'), findsOneWidget);
+    expect(find.textContaining('next is $wanted'), findsOneWidget);
   });
 
   testWidgets('a given cell cannot be selected', (tester) async {
@@ -243,6 +270,9 @@ void main() {
       difficulty: Difficulty.easy,
       random: Random(1),
     );
+    // A number the puzzle has not already placed, so entering it twice is
+    // the player's own duplicate rather than a clash with a clue.
+    final spare = _firstMissing(reference);
     // Two free cells.
     final free = <(int, int)>[];
     for (var r = 0; r < reference.size && free.length < 2; r++) {
@@ -256,9 +286,9 @@ void main() {
 
     await _pumpGame(tester);
     await _tapCell(tester, free[0].$1, free[0].$2);
-    await _tapNumber(tester, 5);
+    await _tapNumber(tester, spare);
     await _tapCell(tester, free[1].$1, free[1].$2);
-    await _tapNumber(tester, 5);
+    await _tapNumber(tester, spare);
 
     expect(_cellLabel(tester, free[0].$1, free[0].$2), contains('repeated'));
     expect(find.textContaining('more than once'), findsOneWidget);
@@ -478,8 +508,7 @@ void main() {
     expect(
       find
           .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Number 49,'))
+              w is Semantics && _isNumberLabel(w.properties.label ?? '', 49))
           .evaluate(),
       isEmpty,
       reason: 'not built until scrolled to',
@@ -487,8 +516,7 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.byWidgetPredicate((w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Number 49,')),
+          w is Semantics && _isNumberLabel(w.properties.label ?? '', 49)),
       60,
       scrollable: find.descendant(
         of: find.byType(ListView),
@@ -500,8 +528,7 @@ void main() {
     expect(
       find
           .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Number 49,'))
+              w is Semantics && _isNumberLabel(w.properties.label ?? '', 49))
           .evaluate(),
       isNotEmpty,
     );
@@ -514,4 +541,12 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+}
+
+/// The lowest number the puzzle has not already placed.
+int _firstMissing(HidatoGame game) {
+  for (var value = 1; value <= game.highest; value++) {
+    if (game.cellOf(value) == null) return value;
+  }
+  throw StateError('every number is already placed');
 }

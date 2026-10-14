@@ -28,11 +28,18 @@ class Cell {
 
   const Cell(this.row, this.col);
 
-  /// Whether this cell touches [other], diagonals included.
-  bool touches(Cell other) {
+  /// Whether this cell touches [other] under [movement].
+  bool touchesUnder(Cell other, Movement movement) {
     if (this == other) return false;
-    return (row - other.row).abs() <= 1 && (col - other.col).abs() <= 1;
+    final dRow = other.row - row;
+    final dCol = other.col - col;
+    return movement.steps.contains((dRow, dCol));
   }
+
+  /// Whether this cell touches [other], diagonals included.
+  ///
+  /// Shorthand for [Movement.king].
+  bool touches(Cell other) => touchesUnder(other, Movement.king);
 
   @override
   bool operator ==(Object other) =>
@@ -43,6 +50,35 @@ class Cell {
 
   @override
   String toString() => '($row, $col)';
+}
+
+/// Which cells count as touching.
+///
+/// Hidato counts diagonals; Numbrix (game 58) is the same puzzle with
+/// diagonals disallowed, and reuses this engine rather than carrying a
+/// second copy of the rules.
+enum Movement {
+  /// All eight neighbours, as Hidato.
+  king(steps: [
+    (-1, -1), (-1, 0), (-1, 1),
+    (0, -1), (0, 1),
+    (1, -1), (1, 0), (1, 1),
+  ]),
+
+  /// The four orthogonal neighbours, as Numbrix.
+  rook(steps: [
+    (-1, 0),
+    (0, -1), (0, 1),
+    (1, 0),
+  ]);
+
+  /// The offsets a step may take.
+  final List<(int, int)> steps;
+
+  const Movement({required this.steps});
+
+  String get label =>
+      this == Movement.king ? 'diagonals allowed' : 'no diagonals';
 }
 
 /// How large a puzzle to generate.
@@ -67,12 +103,11 @@ enum Difficulty {
 
 /// A Hidato puzzle and the numbers the player has entered.
 class HidatoGame {
-  /// The eight directions a step may take.
-  static const List<(int, int)> steps = [
-    (-1, -1), (-1, 0), (-1, 1),
-    (0, -1), (0, 1),
-    (1, -1), (1, 0), (1, 1),
-  ];
+  /// Which cells count as touching in this puzzle.
+  final Movement movement;
+
+  /// The directions a step may take, from [movement].
+  List<(int, int)> get steps => movement.steps;
 
   final Random _random;
 
@@ -87,6 +122,7 @@ class HidatoGame {
 
   HidatoGame({
     Difficulty difficulty = Difficulty.medium,
+    this.movement = Movement.king,
     Random? random,
   })  : _difficulty = difficulty,
         _random = random ?? Random() {
@@ -99,9 +135,10 @@ class HidatoGame {
   factory HidatoGame.fromSolution(
     List<List<int>> solution, {
     List<List<bool>>? given,
+    Movement movement = Movement.king,
   }) {
     final size = solution.length;
-    final game = HidatoGame(random: Random(0));
+    final game = HidatoGame(random: Random(0), movement: movement);
     game._size = size;
     game._solution = [for (final row in solution) List.of(row)];
     game._fixed = given == null
@@ -211,7 +248,7 @@ class HidatoGame {
       final here = cellOf(value);
       final next = cellOf(value + 1);
       if (here == null || next == null) continue;
-      if (!here.touches(next)) broken.add(value);
+      if (!here.touchesUnder(next, movement)) broken.add(value);
     }
     return broken;
   }
@@ -331,7 +368,7 @@ class HidatoGame {
 
       final pinned = fixedAt[value];
       if (pinned != null) {
-        if (!from.touches(pinned)) return;
+        if (!from.touchesUnder(pinned, movement)) return;
         walk(value + 1, pinned);
         return;
       }
@@ -488,13 +525,22 @@ class HidatoGame {
       return false;
     }
 
-    // A few starts, so one awkward corner does not doom the attempt.
-    for (var attempt = 0; attempt < 40; attempt++) {
+    // Only start where a tour can exist. A rook path alternates cell
+    // colours like a chessboard, so on an odd grid it must begin and end
+    // on the majority colour — on a 5×5, 12 of the 25 starts are provably
+    // impossible, and the exhaustive search explores the whole space
+    // before giving up on each one. Measured, that made generation hang.
+    final starts = <Cell>[
+      for (var r = 0; r < n; r++)
+        for (var c = 0; c < n; c++)
+          if (_canStartTour(r, c, n)) Cell(r, c),
+    ]..shuffle(_random);
+
+    for (final start in starts) {
       path.clear();
       for (final row in visited) {
         row.fillRange(0, row.length, false);
       }
-      final start = Cell(_random.nextInt(n), _random.nextInt(n));
       visited[start.row][start.col] = true;
       path.add(start);
       if (extend()) return List.of(path);
@@ -504,6 +550,18 @@ class HidatoGame {
     // backtracking search is exhaustive from each start. Handing out a
     // partial path would reproduce the very defect this replaces.
     throw StateError('no king tour of a $n×$n grid could be built');
+  }
+
+  /// Whether a tour of an n×n grid could begin at this cell.
+  ///
+  /// Only constrains rook movement, and only on an odd grid: the path
+  /// alternates colours, so with one colour in the majority both ends
+  /// must sit on it. King movement has no such parity.
+  bool _canStartTour(int row, int col, int n) {
+    if (movement != Movement.rook) return true;
+    if (n.isEven) return true;
+    // (0, 0) is the majority colour on an odd grid.
+    return (row + col).isEven;
   }
 
   /// Whether the stored path really is an unbroken chain covering the grid.
@@ -528,7 +586,7 @@ class HidatoGame {
     for (var value = 2; value <= top; value++) {
       final next = find(value);
       if (next == null) return false;
-      if (!previous!.touches(next)) return false;
+      if (!previous!.touchesUnder(next, movement)) return false;
       previous = next;
     }
     return true;

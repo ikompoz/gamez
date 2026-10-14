@@ -17,7 +17,30 @@ class GameScreen extends StatefulWidget {
   /// Starting difficulty. Tests use this to skip the picker.
   final Difficulty? difficulty;
 
-  const GameScreen({super.key, this.random, this.difficulty});
+  /// What counts as touching.
+  ///
+  /// Numbrix (game 58) is this screen with [Movement.rook], which is why
+  /// these last four are parameters rather than constants.
+  final Movement movement;
+
+  /// The name in the app bar.
+  final String title;
+
+  /// Where best scores are stored, before the size suffix.
+  final String bestScoreKeyPrefix;
+
+  /// The how-to-play content.
+  final GameRules rules;
+
+  const GameScreen({
+    super.key,
+    this.random,
+    this.difficulty,
+    this.movement = Movement.king,
+    this.title = 'Hidato',
+    this.bestScoreKeyPrefix = 'game_57_bestscore',
+    this.rules = _rules,
+  });
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -62,6 +85,7 @@ class _GameScreenState extends State<GameScreen> {
     super.initState();
     _game = HidatoGame(
       difficulty: widget.difficulty ?? Difficulty.easy,
+      movement: widget.movement,
       random: widget.random,
     );
     _loadBest();
@@ -69,7 +93,8 @@ class _GameScreenState extends State<GameScreen> {
 
   /// Best moves are kept per size — a 7×7 chain is twice the length of a
   /// 5×5, so one number would only record the smallest.
-  String get _bestKey => 'game_57_bestscore_${_game.difficulty.name}';
+  String get _bestKey =>
+      '${widget.bestScoreKeyPrefix}_${_game.difficulty.name}';
 
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
@@ -217,8 +242,8 @@ class _GameScreenState extends State<GameScreen> {
         _checkWork && !_game.isSolved ? _game.brokenLinks : const <int>{};
 
     return GameScaffold(
-      title: 'Hidato',
-      rules: _rules,
+      title: widget.title,
+      rules: widget.rules,
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
