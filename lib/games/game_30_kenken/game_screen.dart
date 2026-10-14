@@ -14,11 +14,37 @@ class GameScreen extends StatefulWidget {
   /// Seeded deal, injected by tests so a board is reproducible.
   final Random? random;
 
-  const GameScreen({super.key, this.random});
+  /// The name in the app bar.
+  ///
+  /// Calcudoku (game 59) is this screen under another name: the same
+  /// puzzle, with the cage operator written before the target rather
+  /// than after. These last four are parameters for that reason.
+  final String title;
+
+  /// Where best scores are stored.
+  final String bestScoreKey;
+
+  /// The how-to-play content.
+  final GameRules rules;
+
+  /// How a cage's requirement is written.
+  final String Function(Cage cage) cageLabel;
+
+  const GameScreen({
+    super.key,
+    this.random,
+    this.title = 'KenKen',
+    this.bestScoreKey = 'game_30_bestscore',
+    this.rules = _rules,
+    this.cageLabel = kenKenCageLabel,
+  });
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
+
+/// KenKen writes the target first, then the operator: `12+`.
+String kenKenCageLabel(Cage cage) => cage.label;
 
 const _rules = GameRules(
   objective: 'Fill the grid so every row and column holds each digit once, '
@@ -37,8 +63,6 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestScoreKey = 'game_30_bestscore';
-
   late KenKenGame _game;
   KenKenLevel _level = KenKenLevel.easy;
 
@@ -61,12 +85,12 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _solvedCount = prefs.getInt(_bestScoreKey) ?? 0);
+    setState(() => _solvedCount = prefs.getInt(widget.bestScoreKey) ?? 0);
   }
 
   Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_bestScoreKey, value);
+    await prefs.setInt(widget.bestScoreKey, value);
   }
 
   void _newGame([KenKenLevel? level]) {
@@ -127,8 +151,8 @@ class _GameScreenState extends State<GameScreen> {
     final cage = selected == null ? null : _game.cageAt(selected);
 
     return GameScaffold(
-      title: 'KenKen',
-      rules: _rules,
+      title: widget.title,
+      rules: widget.rules,
       onRestart: _newGame,
       confirmRestart: _game.filledCount > 0 && !_game.isSolved,
       actions: [
@@ -183,6 +207,7 @@ class _GameScreenState extends State<GameScreen> {
                 game: _game,
                 selected: _selected,
                 onTap: _onCellTap,
+                cageLabel: widget.cageLabel,
               ),
             ),
           ),
@@ -191,7 +216,8 @@ class _GameScreenState extends State<GameScreen> {
             Text(
               cage.op == CageOp.given
                   ? 'This cell holds ${cage.target}.'
-                  : 'This cage makes ${cage.label} from ${cage.size} cells.',
+                  : 'This cage makes ${widget.cageLabel(cage)} from '
+                      '${cage.size} cells.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -213,10 +239,15 @@ class _Grid extends StatelessWidget {
   final Cell? selected;
   final ValueChanged<Cell> onTap;
 
+  /// How a cage's requirement is written. Calcudoku puts the operator
+  /// first, KenKen last.
+  final String Function(Cage cage) cageLabel;
+
   const _Grid({
     required this.game,
     required this.selected,
     required this.onTap,
+    required this.cageLabel,
   });
 
   @override
@@ -233,6 +264,7 @@ class _Grid extends StatelessWidget {
                     Expanded(
                       child: _Square(
                         game: game,
+                        cageLabel: cageLabel,
                         cell: (row, col),
                         isSelected: selected == (row, col),
                         inSelectedCage: selected != null &&
@@ -256,6 +288,7 @@ class _Square extends StatelessWidget {
   final bool isSelected;
   final bool inSelectedCage;
   final ValueChanged<Cell> onTap;
+  final String Function(Cage cage) cageLabel;
 
   const _Square({
     required this.game,
@@ -263,6 +296,7 @@ class _Square extends StatelessWidget {
     required this.isSelected,
     required this.inSelectedCage,
     required this.onTap,
+    required this.cageLabel,
   });
 
   @override
@@ -310,7 +344,7 @@ class _Square extends StatelessWidget {
                   left: 3,
                   top: 1,
                   child: Text(
-                    cage.label,
+                    cageLabel(cage),
                     style: TextStyle(
                       fontSize: 10,
                       height: 1.1,
@@ -353,7 +387,8 @@ class _Square extends StatelessWidget {
   }) {
     final (row, col) = cell;
     final content = entry?.toString() ?? 'empty';
-    final anchor = game.isCageAnchor(cell) ? ', cage ${cage.label}' : '';
+    final anchor =
+        game.isCageAnchor(cell) ? ', cage ${cageLabel(cage)}' : '';
 
     return 'Row ${row + 1}, column ${col + 1}, $content$anchor'
         '${isConflict ? ', conflict' : ''}';

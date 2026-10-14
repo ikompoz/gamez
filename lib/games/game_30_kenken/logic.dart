@@ -314,6 +314,12 @@ class KenKenGame {
     ];
   }
 
+  /// How many single-cell cages a board may hand over.
+  ///
+  /// Two on a 4×4, three on a 6×6 — enough to give the deduction a
+  /// foothold without filling the grid in advance.
+  int get _singleCellBudget => size ~/ 2;
+
   /// Groups the cells into cages of one to four cells.
   List<Cage> _carveCages() {
     final unassigned = <Cell>{
@@ -330,7 +336,16 @@ class KenKenGame {
 
       // Bias toward pairs and triples; a board of single cells would be a
       // giveaway and one huge cage is unsolvable.
-      final wanted = 1 + _random.nextInt(3);
+      //
+      // Single-cell cages are rationed rather than drawn freely. Left to
+      // chance they made up nearly half the cages, handing the player
+      // 25-31% of the grid outright and one board 56% — a KenKen is meant
+      // to use them sparingly.
+      final singlesSoFar =
+          cages.where((cage) => cage.size == 1).length;
+      final wanted = singlesSoFar >= _singleCellBudget
+          ? 2 + _random.nextInt(2)
+          : 1 + _random.nextInt(3);
 
       while (group.length < wanted) {
         final frontier = <Cell>[
