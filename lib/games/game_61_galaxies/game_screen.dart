@@ -1,248 +1,659 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Galaxies (Tentai Show) — split the grid into symmetric regions.
+///
+/// Presentation only; the rules live in [GalaxiesGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a puzzle is generated predictably.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this to skip the picker.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Galaxies: each dot is the center of a rotationally-symmetric region.
-// Tap cells to cycle galaxy assignment. Win when board matches solution.
+const _rules = GameRules(
+  objective: 'Divide the whole grid into regions, one around each dot, '
+      'so every region looks the same after a half turn about its dot.',
+  rules: [
+    'Every cell belongs to exactly one region, and every region holds '
+        'exactly one dot.',
+    'A region must be unchanged by a 180° turn about its own dot.',
+    'A region has to be joined up — cells touching only at a corner are '
+        'not connected.',
+    'Tap a cell to give it to the nearest galaxy that can take it. Tap '
+        'again to cycle through the others, and long-press to clear it.',
+  ],
+  tips: [
+    'Each tap claims the cell and its mirror at once, so you are always '
+        'placing a symmetric pair.',
+    'Start at the corners and edges. A cell near the rim can only belong '
+        'to a dot near the same rim, so there is often just one choice.',
+    'A dot in the middle of a cell can own that cell alone; a dot on an '
+        'edge or corner always owns at least two or four.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_61_wins';
-  static const _n = 6;
-  int _wins = 0;
+  late GalaxiesGame _game;
 
-  late List<_Dot> _dots;
-  late List<List<int>> _board;
-  late List<List<int>> _solution;
-  bool _won = false;
-  final _rng = Random();
+  /// The galaxy the player is currently filling in.
+  ///
+  /// Chosen explicitly rather than cycled per cell. Cycling cannot work
+  /// here: a tap claims the cell *and its mirror*, so tapping the mirror
+  /// later reassigns it and undoes the first cell. Measured in the logic
+  /// with no widgets involved, cycling left 5 of 25 cells wrong and 10
+  /// breaking rules, and could not reach a solution at all. Selecting a
+  /// galaxy and painting into it solves every board at half a tap per
+  /// cell, because each tap places a symmetric pair.
+  int _selected = 0;
+
+  /// Fewest moves used to solve at this size. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
+
+  /// Whether mistakes should be marked.
+  bool _checkWork = true;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = GalaxiesGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  /// Best moves are kept per size — a 9×9 has more than three times the
+  /// cells of a 5×5, so one number would only record the smallest.
+  String get _bestKey => 'game_61_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
   }
 
   void _newGame() {
-    _won = false;
-    _generatePuzzle();
-  }
-
-  void _generatePuzzle() {
-    _solution = List.generate(_n, (_) => List.filled(_n, -1));
-    _dots = [];
-
-    final unassigned = [
-      for (int r = 0; r < _n; r++) for (int c = 0; c < _n; c++) [r, c]
-    ]..shuffle(_rng);
-
-    for (final cell in unassigned) {
-      final r = cell[0], c = cell[1];
-      if (_solution[r][c] != -1) continue;
-      final dotId = _dots.length;
-      _dots.add(_Dot(r: r, c: c));
-      _solution[r][c] = dotId;
-      final frontier = [[r, c]];
-      bool grew = true;
-      while (grew) {
-        grew = false;
-        final toAdd = <List<int>>[];
-        for (final fc in frontier) {
-          for (final d in const [[-1,0],[1,0],[0,-1],[0,1]]) {
-            final nr = fc[0] + d[0], nc = fc[1] + d[1];
-            if (nr < 0 || nr >= _n || nc < 0 || nc >= _n) continue;
-            if (_solution[nr][nc] != -1) continue;
-            final mr = 2 * r - nr, mc = 2 * c - nc;
-            if (mr < 0 || mr >= _n || mc < 0 || mc >= _n) continue;
-            if (_solution[mr][mc] != -1 && _solution[mr][mc] != dotId) continue;
-            toAdd.add([nr, nc]);
-          }
-        }
-        toAdd.shuffle(_rng);
-        for (final cell2 in toAdd.take(2)) {
-          final nr = cell2[0], nc = cell2[1];
-          if (_solution[nr][nc] != -1) continue;
-          final mr = 2 * r - nr, mc = 2 * c - nc;
-          if (mr < 0 || mr >= _n || mc < 0 || mc >= _n) continue;
-          if (_solution[mr][mc] != -1 && _solution[mr][mc] != dotId) continue;
-          _solution[nr][nc] = dotId;
-          if (mr != nr || mc != nc) _solution[mr][mc] = dotId;
-          frontier.add([nr, nc]);
-          grew = true;
-        }
-      }
-    }
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_solution[r][c] != -1) continue;
-        int best = 0;
-        double bestD = double.infinity;
-        for (int i = 0; i < _dots.length; i++) {
-          final d = ((_dots[i].r - r).abs() + (_dots[i].c - c).abs()).toDouble();
-          if (d < bestD) { bestD = d; best = i; }
-        }
-        _solution[r][c] = best;
-      }
-    }
-    _board = List.generate(_n, (_) => List.filled(_n, -1));
-  }
-
-  void _tapCell(int r, int c) {
-    if (_won) return;
     setState(() {
-      final cur = _board[r][c];
-      _board[r][c] = cur < _dots.length - 1 ? cur + 1 : -1;
-      _checkWin();
+      _game.newGame();
+      _selected = 0;
+      _recorded = false;
+      _usedHint = false;
     });
   }
 
-  void _checkWin() {
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_board[r][c] != _solution[r][c]) return;
-      }
-    }
-    _won = true;
-    _wins++;
-    _saveWins();
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
+    setState(() {
+      _game.setDifficulty(value);
+      _selected = 0;
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadBest();
   }
 
-  static const _palette = [
-    Color(0xFFEF9A9A), Color(0xFFA5D6A7), Color(0xFF90CAF9), Color(0xFFFFF176),
-    Color(0xFFCE93D8), Color(0xFFFFCC80), Color(0xFF80DEEA), Color(0xFFF48FB1),
-    Color(0xFFBCAAA4), Color(0xFFB0BEC5),
-  ];
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _selected = 0;
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  /// Picks the galaxy that later taps will fill in.
+  void _selectGalaxy(int galaxy) {
+    setState(() {
+      _selected = galaxy;
+      HapticFeedback.selectionClick();
+    });
+  }
+
+  /// Gives a cell to the selected galaxy.
+  ///
+  /// Each tap claims the cell and its mirror, so a solve costs about half
+  /// a tap per cell. The screen this replaces cycled one cell through
+  /// every galaxy on the board instead: a full solve took a median of
+  /// 142 taps and as many as 240 on a 36-cell grid.
+  void _tapCell(int row, int col) {
+    if (_game.isDotCell(row, col)) {
+      HapticFeedback.lightImpact();
+      return;
+    }
+
+    setState(() {
+      if (!_game.claim(row, col, _selected)) {
+        // The selected galaxy cannot reach this cell: its mirror would
+        // fall off the grid.
+        HapticFeedback.lightImpact();
+      } else {
+        HapticFeedback.selectionClick();
+      }
+
+      // Checked whether or not that claim changed anything, because a
+      // claim also takes the cell's mirror: a tap on a cell that a
+      // mirror already filled is still the move that completes the
+      // board. Under the earlier cycling interaction this was a live
+      // bug — the grid finished correct with no banner. With an
+      // explicit galaxy selection the last tap always changes
+      // something, so reverting this no longer fails a test; it stays
+      // because the invariant it protects is the same.
+      _recordIfSolved();
+    });
+  }
+
+  void _clearCell(int row, int col) {
+    if (_game.isDotCell(row, col)) return;
+    setState(() {
+      if (!_game.unclaim(row, col)) return;
+      _selected = 0;
+      HapticFeedback.selectionClick();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      if (_game.revealCell() == null) return;
+      _usedHint = true;
+      _selected = 0;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+
+    if (_usedHint) return;
+    if (_best < 0 || _game.moves < _best) {
+      _best = _game.moves;
+      _saveBest(_best);
+    }
+  }
+
+  String get _status {
+    if (_game.isSolved) return 'Every galaxy is whole and symmetric.';
+
+    if (_checkWork) {
+      final broken = _game.disconnectedGalaxies.length;
+      if (broken > 0) {
+        return '$broken ${broken == 1 ? "galaxy is" : "galaxies are"} not '
+            'joined up.';
+      }
+      final lopsided = _game.asymmetricCells.length;
+      if (lopsided > 0) {
+        return '$lopsided ${lopsided == 1 ? "cell has" : "cells have"} no '
+            'mirror in their galaxy.';
+      }
+    }
+
+    final left = _game.unclaimedCount;
+    if (left == 0) return 'Every cell is claimed — check the shapes.';
+    return '$left ${left == 1 ? "cell" : "cells"} left to claim. '
+        'Filling galaxy ${_selected + 1}.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Galaxies'),
-        actions: [
-          Center(child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    final showMistakes = _checkWork && !_game.isSolved;
+    final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
+
+    return GameScaffold(
+      title: 'Galaxies',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
+          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          onPressed: () => setState(() => _checkWork = !_checkWork),
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my claims',
+          onPressed: _game.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Left',
+            value: '${_game.unclaimedCount}',
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : '${_game.difficulty.summary} · '
+                      '${_game.galaxyCount} galaxies',
+              isNewRecord: !_usedHint && _best == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(color: Colors.green, width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                child: const Text('Solved! 🎉', textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Tap cells to assign them to a galaxy. Each galaxy must be 180° symmetric around its dot.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
+          _DifficultyPicker(
+            selected: _game.difficulty,
+            onChanged: _setDifficulty,
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: _buildGrid(),
-                ),
-              ),
+            child: _Board(
+              game: _game,
+              selected: _selected,
+              mistakes: mistakes,
+              onCellTap: _tapCell,
+              onCellClear: _clearCell,
             ),
           ),
-          _buildLegend(),
-          const SizedBox(height: 8),
         ],
       ),
-        ),
-    );
-  }
-
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cell = constraints.maxWidth / _n;
-      return GestureDetector(
-        onTapUp: (d) {
-          final c = (d.localPosition.dx / cell).floor().clamp(0, _n - 1);
-          final r = (d.localPosition.dy / cell).floor().clamp(0, _n - 1);
-          _tapCell(r, c);
-        },
-        child: CustomPaint(
-          size: Size(constraints.maxWidth, constraints.maxWidth),
-          painter: _GalaxyPainter(
-            n: _n, board: _board, dots: _dots, palette: _palette,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildLegend() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Wrap(
-        spacing: 8,
-        children: List.generate(_dots.length, (i) => Chip(
-          backgroundColor: _palette[i % _palette.length],
-          label: Text('G${i + 1}', style: const TextStyle(fontSize: 12)),
-        )),
+          const SizedBox(height: Insets.sm),
+          _GalaxyPicker(
+            count: _game.galaxyCount,
+            selected: _selected,
+            enabled: !_game.isSolved,
+            onSelect: _selectGalaxy,
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: _game.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a cell'),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _Dot { final int r, c; const _Dot({required this.r, required this.c}); }
+class _DifficultyPicker extends StatelessWidget {
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
 
-class _GalaxyPainter extends CustomPainter {
-  final int n;
-  final List<List<int>> board;
-  final List<_Dot> dots;
-  final List<Color> palette;
-
-  _GalaxyPainter({required this.n, required this.board, required this.dots, required this.palette});
+  const _DifficultyPicker({required this.selected, required this.onChanged});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final cell = size.width / n;
-    final paint = Paint();
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        final idx = board[r][c];
-        paint.color = idx >= 0 ? palette[idx % palette.length].withValues(alpha: 0.7) : Colors.grey[200]!;
-        canvas.drawRect(Rect.fromLTWH(c * cell, r * cell, cell, cell), paint);
-      }
-    }
-    paint..color = Colors.grey[400]!..strokeWidth = 0.5..style = PaintingStyle.stroke;
-    for (int i = 0; i <= n; i++) {
-      canvas.drawLine(Offset(i * cell, 0), Offset(i * cell, size.height), paint);
-      canvas.drawLine(Offset(0, i * cell), Offset(size.width, i * cell), paint);
-    }
-    paint..color = Colors.black..style = PaintingStyle.fill;
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: SegmentedButton<Difficulty>(
+        segments: [
+          for (final difficulty in Difficulty.values)
+            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+        ],
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      ),
+    );
+  }
+}
+
+/// The galaxy the player is filling in.
+///
+/// Explicit selection rather than per-cell cycling. A tap claims a cell
+/// and its mirror, so cycling a cell through candidates undoes earlier
+/// work: measured in the logic alone it left 5 of 25 cells wrong and
+/// could not reach a solution. Choosing the galaxy first makes every
+/// tap additive.
+class _GalaxyPicker extends StatelessWidget {
+  final int count;
+  final int selected;
+  final bool enabled;
+  final ValueChanged<int> onSelect;
+
+  const _GalaxyPicker({
+    required this.count,
+    required this.selected,
+    required this.enabled,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+        itemCount: count,
+        separatorBuilder: (_, _) => const SizedBox(width: Insets.xs),
+        itemBuilder: (context, index) {
+          final isSelected = index == selected;
+          final tint = _Cell.tintFor(index);
+
+          return Semantics(
+            label: 'Galaxy ${index + 1}${isSelected ? ", selected" : ""}',
+            button: true,
+            selected: isSelected,
+            excludeSemantics: true,
+            child: SizedBox(
+              width: 48,
+              child: OutlinedButton(
+                onPressed: enabled ? () => onSelect(index) : null,
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  backgroundColor: tint,
+                  side: BorderSide(
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context)
+                            .colorScheme
+                            .outline
+                            .withValues(alpha: 0.4),
+                    width: isSelected ? 2.5 : 1,
+                  ),
+                  shape: RoundedRectangleBorder(borderRadius: Corners.smAll),
+                ),
+                child: Text(
+                  '${index + 1}',
+                  style: TextStyle(
+                    fontWeight:
+                        isSelected ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Board extends StatelessWidget {
+  final GalaxiesGame game;
+  final int selected;
+  final Set<(int, int)> mistakes;
+  final void Function(int row, int col) onCellTap;
+  final void Function(int row, int col) onCellClear;
+
+  const _Board({
+    required this.game,
+    required this.selected,
+    required this.mistakes,
+    required this.onCellTap,
+    required this.onCellClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(constraints.maxWidth, constraints.maxHeight);
+
+          return Center(
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Stack(
+                children: [
+                  Column(
+                    children: [
+                      for (var r = 0; r < game.size; r++)
+                        Expanded(
+                          child: Row(
+                            children: [
+                              for (var c = 0; c < game.size; c++)
+                                Expanded(
+                                  child: _Cell(
+                                    game: game,
+                                    row: r,
+                                    col: c,
+                                    selected: selected,
+                                    wrong: mistakes.contains((r, c)),
+                                    onTap: () => onCellTap(r, c),
+                                    onClear: () => onCellClear(r, c),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  // Dots sit on top, because a dot may fall on the line
+                  // between cells rather than inside one.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _DotPainter(
+                          size: game.size,
+                          dots: game.dots,
+                          colour: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Draws the galaxy centres.
+///
+/// Separate from the cells because a centre can sit on an edge or a
+/// corner, so it belongs to no single cell's box.
+class _DotPainter extends CustomPainter {
+  final int size;
+  final List<Dot> dots;
+  final Color colour;
+
+  const _DotPainter({
+    required this.size,
+    required this.dots,
+    required this.colour,
+  });
+
+  @override
+  void paint(Canvas canvas, Size canvasSize) {
+    final cell = canvasSize.width / size;
+    final radius = cell * 0.16;
+
+    final fill = Paint()..color = colour;
+    final ring = Paint()
+      ..color = colour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
     for (final dot in dots) {
-      canvas.drawCircle(Offset((dot.c + 0.5) * cell, (dot.r + 0.5) * cell), cell * 0.15, paint);
+      // halfRow counts half-cells, so the centre in pixels is
+      // halfRow/2 * cell.
+      final centre = Offset(
+        dot.halfCol / 2 * cell,
+        dot.halfRow / 2 * cell,
+      );
+      canvas.drawCircle(centre, radius, fill);
+      canvas.drawCircle(centre, radius + 2.5, ring);
     }
   }
 
   @override
-  bool shouldRepaint(_GalaxyPainter old) => true;
+  bool shouldRepaint(_DotPainter old) =>
+      old.size != size || old.colour != colour || !_sameDots(old.dots, dots);
+
+  static bool _sameDots(List<Dot> a, List<Dot> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
+/// A single cell.
+///
+/// Claimed cells take their galaxy's tint, and the border is drawn heavy
+/// where two galaxies meet — the region outlines are what the player is
+/// really working with.
+class _Cell extends StatelessWidget {
+  final GalaxiesGame game;
+  final int row;
+  final int col;
+
+  /// The galaxy the player is filling in, so a cell it cannot reach can
+  /// be shown as unavailable rather than silently refusing a tap.
+  final int selected;
+
+  final bool wrong;
+  final VoidCallback onTap;
+  final VoidCallback onClear;
+
+  const _Cell({
+    required this.game,
+    required this.row,
+    required this.col,
+    required this.selected,
+    required this.wrong,
+    required this.onTap,
+    required this.onClear,
+  });
+
+  /// Tints for galaxy fills, cycled by galaxy id.
+  static const List<Color> _tints = [
+    Color(0x333F51B5),
+    Color(0x3300897B),
+    Color(0x33F4511E),
+    Color(0x338E24AA),
+    Color(0x3339842A),
+    Color(0x33F9A825),
+    Color(0x330277BD),
+    Color(0x33C2185B),
+    Color(0x335D4037),
+    Color(0x33546E7A),
+  ];
+
+  /// The tint for a galaxy id, shared with the picker so the colours
+  /// match what the board shows.
+  static Color tintFor(int galaxy) => _tints[galaxy % _tints.length];
+
+  bool _sameGalaxy(int r, int c) {
+    if (r < 0 || r >= game.size || c < 0 || c >= game.size) return false;
+    final mine = game.claimAt(row, col);
+    if (mine == kUnclaimed) return false;
+    return game.claimAt(r, c) == mine;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final galaxy = game.claimAt(row, col);
+    final isDot = game.isDotCell(row, col);
+
+    final Color background;
+    if (wrong) {
+      background = GameColors.danger.withValues(alpha: 0.30);
+    } else if (galaxy == kUnclaimed) {
+      background = surface.cell;
+    } else {
+      background = _tints[galaxy % _tints.length];
+    }
+
+    BorderSide edge(bool continues) => continues
+        ? BorderSide(
+            color: surface.gridLine.withValues(alpha: 0.30),
+            width: 0.5,
+          )
+        : BorderSide(
+            color: galaxy == kUnclaimed
+                ? surface.gridLine.withValues(alpha: 0.5)
+                : scheme.onSurface.withValues(alpha: 0.70),
+            width: galaxy == kUnclaimed ? 0.5 : 2,
+          );
+
+    final candidates = game.candidatesFor(row, col);
+    final reachable = candidates.contains(selected);
+
+    // A cell the selected galaxy cannot reach is washed out, so a tap
+    // that will be refused looks refused before it is made.
+    final outOfReach = !isDot && !reachable;
+
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, '
+          '${galaxy == kUnclaimed ? "unclaimed" : "galaxy ${galaxy + 1}"}'
+          '${isDot ? ", dot" : ""}'
+          '${wrong ? ", breaks a rule" : ""}'
+          '${!isDot && !reachable ? ", out of reach for galaxy ${selected + 1}" : ""}'
+          ', ${candidates.length} '
+          '${candidates.length == 1 ? "option" : "options"}',
+      button: !isDot,
+      excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onClear,
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onClear,
+        child: AnimatedContainer(
+          duration: Motion.instant,
+          curve: Motion.standard,
+          foregroundDecoration: outOfReach
+              ? BoxDecoration(
+                  color: scheme.surface.withValues(alpha: 0.45),
+                )
+              : null,
+          decoration: BoxDecoration(
+            color: background,
+            border: Border(
+              top: edge(_sameGalaxy(row - 1, col)),
+              bottom: edge(_sameGalaxy(row + 1, col)),
+              left: edge(_sameGalaxy(row, col - 1)),
+              right: edge(_sameGalaxy(row, col + 1)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
