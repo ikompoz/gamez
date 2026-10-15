@@ -1,352 +1,613 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Suguru — fill each region of K cells with 1 to K.
+///
+/// Presentation only; the rules live in [SuguruGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a puzzle is generated predictably.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this to skip the picker.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Suguru: divide a grid into regions. Fill each region of size K with 1..K.
-// No two adjacent cells (including diagonally) may share the same digit.
+const _rules = GameRules(
+  objective: 'Fill every region with the numbers 1 up to its size, so no '
+      'two touching cells hold the same number.',
+  rules: [
+    'A region of three cells holds 1, 2 and 3 — each exactly once.',
+    'Touching includes diagonals, so a number has up to eight neighbours '
+        'it may not repeat in.',
+    'Tap a cell, then a number. Tap the same number again to clear it.',
+    'Given numbers are printed in bold and cannot be changed.',
+  ],
+  tips: [
+    'Start with the smallest regions. A two-cell region only has two '
+        'arrangements.',
+    'A 1 rules out 1 in all eight cells around it, which often settles a '
+        'neighbouring region at once.',
+    'Where a large region wraps around a small one, the small one usually '
+        'resolves first.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_60_wins';
-  static const _n = 6;
-  int _wins = 0;
+  late SuguruGame _game;
 
-  late List<List<int>> _regions; // region id per cell
-  late List<int> _regionSizes;   // size of each region
-  late List<List<int>> _solution;
-  late List<List<int>> _given;
-  late List<List<int>> _board;
-  bool _won = false;
-  int? _selR, _selC;
+  int? _selectedRow;
+  int? _selectedCol;
 
-  final _rng = Random();
+  /// Fewest moves used to solve at this size. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
+
+  /// Whether mistakes should be marked.
+  bool _checkWork = true;
 
   @override
   void initState() {
     super.initState();
-    _newGame();
-    _loadWins();
+    _game = SuguruGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
+  /// Best moves are kept per size — a 7×7 has twice the cells of a 5×5,
+  /// so one number would only ever record the smallest grid.
+  String get _bestKey => 'game_60_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _wins = prefs.getInt(_prefsKey) ?? 0);
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _incrementWins() async {
+  Future<void> _saveBest(int value) async {
     final prefs = await SharedPreferences.getInstance();
-    _wins++;
-    await prefs.setInt(_prefsKey, _wins);
+    await prefs.setInt(_bestKey, value);
   }
 
   void _newGame() {
-    _won = false;
-    _selR = null;
-    _selC = null;
-    _generatePuzzle();
-  }
-
-  void _generatePuzzle() {
-    _buildRegions();
-    _buildSolution();
-    _buildGiven();
-    _board = List.generate(_n, (r) => List.of(_given[r]));
-  }
-
-  void _buildRegions() {
-    _regions = List.generate(_n, (_) => List.filled(_n, -1));
-    int regionId = 0;
-    final cells = [for (int r = 0; r < _n; r++) for (int c = 0; c < _n; c++) [r, c]]..shuffle(_rng);
-    for (final start in cells) {
-      if (_regions[start[0]][start[1]] != -1) continue;
-      final size = 2 + _rng.nextInt(3); // regions of size 2-4
-      final region = [start];
-      _regions[start[0]][start[1]] = regionId;
-      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-      for (int i = 1; i < size; i++) {
-        final candidates = <List<int>>[];
-        for (final cell in region) {
-          for (final d in dirs) {
-            final nr = cell[0] + d[0], nc = cell[1] + d[1];
-            if (nr >= 0 && nr < _n && nc >= 0 && nc < _n && _regions[nr][nc] == -1) {
-              candidates.add([nr, nc]);
-            }
-          }
-        }
-        if (candidates.isEmpty) break;
-        candidates.shuffle(_rng);
-        final next = candidates.first;
-        _regions[next[0]][next[1]] = regionId;
-        region.add(next);
-      }
-      regionId++;
-    }
-    // Fill any remaining unassigned cells
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_regions[r][c] == -1) {
-          const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-          for (final d in dirs) {
-            final nr = r + d[0], nc = c + d[1];
-            if (nr >= 0 && nr < _n && nc >= 0 && nc < _n && _regions[nr][nc] != -1) {
-              _regions[r][c] = _regions[nr][nc];
-              break;
-            }
-          }
-          if (_regions[r][c] == -1) {
-            _regions[r][c] = regionId++;
-          }
-        }
-      }
-    }
-    // Compute region sizes
-    final maxId = _regions.expand((row) => row).reduce(max) + 1;
-    _regionSizes = List.filled(maxId, 0);
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        _regionSizes[_regions[r][c]]++;
-      }
-    }
-  }
-
-  void _buildSolution() {
-    _solution = List.generate(_n, (_) => List.filled(_n, 0));
-    // Track which numbers used per region
-    final maxId = _regionSizes.length;
-    final usedInRegion = List.generate(maxId, (i) => <int>{});
-    final cells = [for (int r = 0; r < _n; r++) for (int c = 0; c < _n; c++) [r, c]];
-    _fillSuguru(_solution, cells, 0, usedInRegion);
-  }
-
-  bool _fillSuguru(List<List<int>> sol, List<List<int>> cells, int idx,
-      List<Set<int>> usedInRegion) {
-    if (idx == cells.length) return true;
-    final r = cells[idx][0], c = cells[idx][1];
-    final reg = _regions[r][c];
-    final size = _regionSizes[reg];
-    final nums = List.generate(size, (i) => i + 1)..shuffle(_rng);
-    for (final v in nums) {
-      if (usedInRegion[reg].contains(v)) continue;
-      if (!_noAdjacentSame(sol, r, c, v)) continue;
-      sol[r][c] = v;
-      usedInRegion[reg].add(v);
-      if (_fillSuguru(sol, cells, idx + 1, usedInRegion)) return true;
-      sol[r][c] = 0;
-      usedInRegion[reg].remove(v);
-    }
-    return false;
-  }
-
-  bool _noAdjacentSame(List<List<int>> sol, int r, int c, int v) {
-    for (int dr = -1; dr <= 1; dr++) {
-      for (int dc = -1; dc <= 1; dc++) {
-        if (dr == 0 && dc == 0) continue;
-        final nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < _n && nc >= 0 && nc < _n && sol[nr][nc] == v) return false;
-      }
-    }
-    return true;
-  }
-
-  void _buildGiven() {
-    _given = List.generate(_n, (r) => List.generate(_n, (c) => 0));
-    final cells = [for (int r = 0; r < _n; r++) for (int c = 0; c < _n; c++) [r, c]]..shuffle(_rng);
-    final revealCount = max(8, (_n * _n * 0.3).round());
-    for (int i = 0; i < revealCount; i++) {
-      _given[cells[i][0]][cells[i][1]] = _solution[cells[i][0]][cells[i][1]];
-    }
-  }
-
-  void _selectCell(int r, int c) {
-    if (_won || _given[r][c] != 0) return;
-    setState(() { _selR = r; _selC = c; });
-  }
-
-  void _placeNumber(int v) {
-    if (_selR == null || _won) return;
     setState(() {
-      _board[_selR!][_selC!] = v == _board[_selR!][_selC!] ? 0 : v;
-      _checkWin();
+      _game.newGame();
+      _selectedRow = null;
+      _selectedCol = null;
+      _recorded = false;
+      _usedHint = false;
     });
   }
 
-  void _checkWin() {
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_board[r][c] != _solution[r][c]) return;
-      }
-    }
-    _won = true;
-    _incrementWins();
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
+    setState(() {
+      _game.setDifficulty(value);
+      _selectedRow = null;
+      _selectedCol = null;
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadBest();
   }
 
-  static const _regionColors = [
-    Color(0xFFFFCDD2), Color(0xFFC8E6C9), Color(0xFFBBDEFB), Color(0xFFFFF9C4),
-    Color(0xFFE1BEE7), Color(0xFFFFCCBC), Color(0xFFB2DFDB), Color(0xFFF8BBD9),
-    Color(0xFFD7CCC8), Color(0xFFB2EBF2), Color(0xFFDCEDC8), Color(0xFFFFE082),
-    Color(0xFFCFD8DC), Color(0xFFF0F4C3), Color(0xFFE8EAF6), Color(0xFFFBE9E7),
-  ];
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _selectedRow = null;
+      _selectedCol = null;
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _selectCell(int row, int col) {
+    if (_game.isFixed(row, col)) {
+      HapticFeedback.lightImpact();
+      return;
+    }
+    setState(() {
+      if (_selectedRow == row && _selectedCol == col) {
+        _selectedRow = null;
+        _selectedCol = null;
+      } else {
+        _selectedRow = row;
+        _selectedCol = col;
+      }
+      HapticFeedback.selectionClick();
+    });
+  }
+
+  void _enterValue(int value) {
+    final row = _selectedRow;
+    final col = _selectedCol;
+    if (row == null || col == null) return;
+
+    setState(() {
+      if (!_game.toggleValue(row, col, value)) return;
+      HapticFeedback.selectionClick();
+      _recordIfSolved();
+    });
+  }
+
+  void _clearSelected() {
+    final row = _selectedRow;
+    final col = _selectedCol;
+    if (row == null || col == null) return;
+    setState(() => _game.setValue(row, col, kEmpty));
+  }
+
+  void _hint() {
+    setState(() {
+      if (_game.revealCell() == null) return;
+      _usedHint = true;
+      _selectedRow = null;
+      _selectedCol = null;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    _selectedRow = null;
+    _selectedCol = null;
+    HapticFeedback.mediumImpact();
+
+    if (_usedHint) return;
+    if (_best < 0 || _game.moves < _best) {
+      _best = _game.moves;
+      _saveBest(_best);
+    }
+  }
+
+  /// The largest number any region on this board holds.
+  ///
+  /// The pad is sized to this, with buttons above the selected cell's own
+  /// region size disabled rather than hidden, so it does not reflow on
+  /// every tap.
+  int get _padHighest {
+    var highest = SuguruGame.minRegionSize;
+    for (var region = 0; region < _game.regionCount; region++) {
+      highest = max(highest, _game.sizeOfRegion(region));
+    }
+    return highest;
+  }
+
+  /// How many numbers the selected cell may hold, or null if none is
+  /// selected.
+  int? get _selectedHighest {
+    final row = _selectedRow;
+    final col = _selectedCol;
+    if (row == null || col == null) return null;
+    return _game.highestFor(row, col);
+  }
+
+  String get _status {
+    if (_game.isSolved) return 'Every region is filled correctly.';
+
+    if (_checkWork) {
+      final repeats = _game.regionRepeats.length;
+      if (repeats > 0) {
+        return 'A number is repeated inside a region.';
+      }
+      final touching = _game.touchingRepeats.length;
+      if (touching > 0) {
+        return '${touching ~/ 2 + touching % 2} '
+            '${touching <= 2 ? "pair" : "pairs"} of touching cells share a '
+            'number.';
+      }
+    }
+
+    final row = _selectedRow;
+    if (row != null) {
+      final highest = _selectedHighest!;
+      return 'That region holds 1 to $highest — choose one.';
+    }
+
+    final left = _game.emptyCount;
+    return '$left ${left == 1 ? "cell" : "cells"} left.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Suguru'),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)),
-            ),
+    final showMistakes = _checkWork && !_game.isSolved;
+    final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
+
+    return GameScaffold(
+      title: 'Suguru',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
+          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          onPressed: () => setState(() => _checkWork = !_checkWork),
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my entries',
+          onPressed: _game.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Left',
+            value: '${_game.emptyCount}',
+            highlighted: true,
           ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _game.difficulty.summary,
+              isNewRecord: !_usedHint && _best == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Solved! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Fill each region (size K) with 1–K. No same digit may be adjacent (including diagonally).',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
+          _DifficultyPicker(
+            selected: _game.difficulty,
+            onChanged: _setDifficulty,
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: _buildGrid(),
-                ),
-              ),
+            child: _Board(
+              game: _game,
+              selectedRow: _selectedRow,
+              selectedCol: _selectedCol,
+              mistakes: mistakes,
+              onCellTap: _selectCell,
             ),
           ),
-          _buildNumPad(),
-          const SizedBox(height: 8),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.sm),
+          _NumberPad(
+            highest: _padHighest,
+            allowedUpTo: _selectedHighest,
+            enabled: _selectedRow != null && !_game.isSolved,
+            onValue: _enterValue,
+            onClear: _clearSelected,
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: _game.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a cell'),
+          ),
+        ],
+      ),
     );
   }
+}
 
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cell = constraints.maxWidth / _n;
-      return Stack(
-        children: [
-          for (int r = 0; r < _n; r++)
-            for (int c = 0; c < _n; c++)
-              Positioned(
-                left: c * cell,
-                top: r * cell,
-                width: cell,
-                height: cell,
-                child: _buildCell(r, c, cell),
-              ),
+class _DifficultyPicker extends StatelessWidget {
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
+
+  const _DifficultyPicker({required this.selected, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: SegmentedButton<Difficulty>(
+        segments: [
+          for (final difficulty in Difficulty.values)
+            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
         ],
-      );
-    });
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      ),
+    );
   }
+}
 
-  Widget _buildCell(int r, int c, double size) {
-    final reg = _regions[r][c];
-    final val = _board[r][c];
-    final isGiven = _given[r][c] != 0;
-    final isSelected = r == _selR && c == _selC;
-    final isWrong = val != 0 && val != _solution[r][c];
-    final bg = _regionColors[reg % _regionColors.length];
+/// The number pad.
+///
+/// Sized to the largest region on the board. Numbers above the selected
+/// cell's own region size are disabled rather than removed, so the pad
+/// keeps its shape as the selection moves between regions.
+class _NumberPad extends StatelessWidget {
+  final int highest;
+  final int? allowedUpTo;
+  final bool enabled;
+  final ValueChanged<int> onValue;
+  final VoidCallback onClear;
 
-    return GestureDetector(
-      onTap: () => _selectCell(r, c),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.purple[100] : bg,
-          border: Border(
-            top: _borderSide(r, c, r - 1, c),
-            bottom: _borderSide(r, c, r + 1, c),
-            left: _borderSide(r, c, r, c - 1),
-            right: _borderSide(r, c, r, c + 1),
+  const _NumberPad({
+    required this.highest,
+    required this.allowedUpTo,
+    required this.enabled,
+    required this.onValue,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final limit = allowedUpTo ?? highest;
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Insets.xs,
+      runSpacing: Insets.xs,
+      children: [
+        for (var value = 1; value <= highest; value++)
+          _PadButton(
+            label: '$value',
+            semanticLabel: 'Number $value'
+                '${value > limit ? ", too large for this region" : ""}',
+            onPressed: enabled && value <= limit ? () => onValue(value) : null,
           ),
+        _PadButton(
+          icon: Icons.backspace_outlined,
+          semanticLabel: 'Clear this cell',
+          onPressed: enabled ? onClear : null,
         ),
-        child: Center(
-          child: val == 0
-              ? null
+      ],
+    );
+  }
+}
+
+class _PadButton extends StatelessWidget {
+  final String? label;
+  final IconData? icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  const _PadButton({
+    this.label,
+    this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      label: semanticLabel,
+      button: true,
+      enabled: onPressed != null,
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 48,
+        height: 44,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(borderRadius: Corners.smAll),
+          ),
+          child: icon != null
+              ? Icon(icon, size: 18)
               : Text(
-                  '$val',
+                  label!,
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: size * 0.45,
-                    color: isWrong ? Colors.red : isGiven ? Colors.black : Colors.purple[800],
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: onPressed == null
+                        ? scheme.onSurface.withValues(alpha: 0.38)
+                        : null,
                   ),
                 ),
         ),
       ),
     );
   }
+}
 
-  BorderSide _borderSide(int r, int c, int nr, int nc) {
-    if (nr < 0 || nr >= _n || nc < 0 || nc >= _n) {
-      return const BorderSide(color: Colors.black, width: 2.5);
-    }
-    if (_regions[r][c] != _regions[nr][nc]) {
-      return const BorderSide(color: Colors.black, width: 2.5);
-    }
-    return const BorderSide(color: Colors.grey, width: 0.5);
+class _Board extends StatelessWidget {
+  final SuguruGame game;
+  final int? selectedRow;
+  final int? selectedCol;
+  final Set<(int, int)> mistakes;
+  final void Function(int row, int col) onCellTap;
+
+  const _Board({
+    required this.game,
+    required this.selectedRow,
+    required this.selectedCol,
+    required this.mistakes,
+    required this.onCellTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(constraints.maxWidth, constraints.maxHeight);
+
+          return Center(
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Column(
+                children: [
+                  for (var r = 0; r < game.size; r++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var c = 0; c < game.size; c++)
+                            Expanded(
+                              child: _Cell(
+                                game: game,
+                                row: r,
+                                col: c,
+                                selected:
+                                    selectedRow == r && selectedCol == c,
+                                wrong: mistakes.contains((r, c)),
+                                onTap: () => onCellTap(r, c),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A single cell.
+///
+/// Region shape carries much of a Suguru's information, so each region
+/// gets a tint and the borders between regions are drawn heavier than
+/// those inside one.
+class _Cell extends StatelessWidget {
+  final SuguruGame game;
+  final int row;
+  final int col;
+  final bool selected;
+  final bool wrong;
+  final VoidCallback onTap;
+
+  const _Cell({
+    required this.game,
+    required this.row,
+    required this.col,
+    required this.selected,
+    required this.wrong,
+    required this.onTap,
+  });
+
+  /// Tints for region fills, cycled by region id.
+  ///
+  /// Low opacity so the numbers stay legible in either theme, and chosen
+  /// to stay distinguishable where several regions meet.
+  static const List<Color> _tints = [
+    Color(0x223F51B5),
+    Color(0x2200897B),
+    Color(0x22F4511E),
+    Color(0x228E24AA),
+    Color(0x2239842A),
+    Color(0x22F9A825),
+    Color(0x220277BD),
+    Color(0x22C2185B),
+  ];
+
+  bool _sameRegion(int r, int c) {
+    if (r < 0 || r >= game.size || c < 0 || c >= game.size) return false;
+    return game.regionAt(r, c) == game.regionAt(row, col);
   }
 
-  Widget _buildNumPad() {
-    final maxK = _regionSizes.isEmpty ? 4 : _regionSizes.reduce(max);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (int v = 1; v <= maxK; v++)
-            Padding(
-              padding: const EdgeInsets.all(4),
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: ElevatedButton(
-                  onPressed: () => _placeNumber(v),
-                  style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-                  child: Text('$v', style: const TextStyle(fontSize: 18)),
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final value = game.valueAt(row, col);
+    final fixed = game.isFixed(row, col);
+    final region = game.regionAt(row, col);
+
+    final Color background;
+    if (wrong) {
+      background = GameColors.danger.withValues(alpha: 0.28);
+    } else if (selected) {
+      background = GameColors.warning.withValues(alpha: 0.30);
+    } else {
+      background = _tints[region % _tints.length];
+    }
+
+    // Heavy where the region ends, light where it continues.
+    BorderSide edge(bool continues) => continues
+        ? BorderSide(
+            color: surface.gridLine.withValues(alpha: 0.35),
+            width: 0.5,
+          )
+        : BorderSide(color: scheme.onSurface.withValues(alpha: 0.75), width: 2);
+
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, region ${region + 1} of '
+          '${game.sizeOfRegion(region)} cells, '
+          '${value == kEmpty ? "empty" : "number $value"}'
+          '${fixed ? ", given" : ""}'
+          '${selected ? ", selected" : ""}'
+          '${wrong ? ", breaks a rule" : ""}',
+      button: !fixed,
+      selected: selected,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.instant,
+          curve: Motion.standard,
+          decoration: BoxDecoration(
+            color: background,
+            border: Border(
+              top: edge(_sameRegion(row - 1, col)),
+              bottom: edge(_sameRegion(row + 1, col)),
+              left: edge(_sameRegion(row, col - 1)),
+              right: edge(_sameRegion(row, col + 1)),
+            ),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: Text(
+                  value == kEmpty ? '' : '$value',
+                  style: TextStyle(
+                    fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
+                    fontSize: 20,
+                    color: wrong
+                        ? GameColors.danger
+                        : fixed
+                            ? scheme.onSurface
+                            : scheme.primary,
+                  ),
                 ),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.all(4),
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: ElevatedButton(
-                onPressed: () => _placeNumber(0),
-                style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.zero, backgroundColor: Colors.grey),
-                child: const Icon(Icons.backspace, size: 18, color: Colors.white),
-              ),
-            ),
           ),
-        ],
+        ),
       ),
     );
   }
