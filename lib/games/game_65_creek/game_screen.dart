@@ -1,240 +1,502 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Creek — shade cells to match the corner clues, keeping the creek whole.
+///
+/// Presentation only; the rules live in [CreekGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a puzzle is generated predictably.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this to skip the picker.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Creek: shade some cells. Clues sit on grid corners (intersections).
-// A corner clue N means exactly N of the 4 adjacent cells are shaded.
-// All unshaded cells must form a single connected region.
+const _rules = GameRules(
+  objective: 'Shade some cells so every numbered corner has exactly that '
+      'many shaded cells touching it, and all the unshaded cells stay '
+      'joined up.',
+  rules: [
+    'A number sits on a corner, not in a cell, and counts the cells '
+        'around that corner — four inside the grid, two along an edge, '
+        'one in a grid corner.',
+    'The unshaded cells form the creek, and it must be one piece: cells '
+        'joined edge to edge, never only at a corner.',
+    'Tap a cell to cycle it: blank, shaded, clear, blank.',
+    'Marking a cell clear is a note to yourself, and the creek is '
+        'judged on them.',
+  ],
+  tips: [
+    'A 0 settles every cell around it at once, and a 4 does the same.',
+    'A corner of the grid touches one cell, so its number is the answer '
+        'for that cell outright.',
+    'Watch for a shaded diagonal: two cells meeting only at a corner do '
+        'not join the creek, so a diagonal cuts it in two.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_65_wins';
-  static const _n = 6;
-  int _wins = 0;
+  late CreekGame _game;
 
-  // clues[r][c] = clue at corner (r,c), -1 if no clue. Corners are (n+1)×(n+1).
-  late List<List<int>> _clues;
-  late List<List<int>> _board;    // -1=empty, 0=unshaded, 1=shaded
-  bool _won = false;
-  final _rng = Random();
+  /// Fewest moves used to solve at this size. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
+
+  /// Whether mistakes should be marked.
+  bool _checkWork = true;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = CreekGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  /// Best moves are kept per size — a 9×9 has three times the cells of a
+  /// 5×5, so one number would only ever record the smallest.
+  String get _bestKey => 'game_65_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
   }
 
   void _newGame() {
-    _won = false;
-    _generatePuzzle();
-  }
-
-  bool _isConnected(List<List<int>> grid, int value) {
-    int sr = -1, sc = -1, count = 0;
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (grid[r][c] == value) {
-          count++;
-          if (sr == -1) { sr = r; sc = c; }
-        }
-      }
-    }
-    if (count == 0) return true;
-    final vis = List.generate(_n, (_) => List.filled(_n, false));
-    final q = [[sr, sc]];
-    vis[sr][sc] = true;
-    int found = 1;
-    while (q.isNotEmpty) {
-      final cur = q.removeLast();
-      for (final d in const [[-1,0],[1,0],[0,-1],[0,1]]) {
-        final nr = cur[0]+d[0], nc = cur[1]+d[1];
-        if (nr<0||nr>=_n||nc<0||nc>=_n||vis[nr][nc]||grid[nr][nc]!=value) continue;
-        vis[nr][nc] = true; found++; q.add([nr, nc]);
-      }
-    }
-    return found == count;
-  }
-
-  void _generatePuzzle() {
-    List<List<int>> solution = List.generate(_n, (_) => List.filled(_n, 0));
-
-    for (int attempt = 0; attempt < 50; attempt++) {
-      final grid = List.generate(_n, (_) => List.generate(_n, (_) => _rng.nextBool() ? 1 : 0));
-      if (_isConnected(grid, 0)) { solution = grid; break; }
-    }
-
-    // Compute corner clues
-    _clues = List.generate(_n + 1, (_) => List.filled(_n + 1, -1));
-    for (int r = 0; r <= _n; r++) {
-      for (int c = 0; c <= _n; c++) {
-        int count = 0;
-        for (final dr in [-1, 0]) {
-          for (final dc in [-1, 0]) {
-            final cr = r + dr, cc = c + dc;
-            if (cr >= 0 && cr < _n && cc >= 0 && cc < _n && solution[cr][cc] == 1) count++;
-          }
-        }
-        if (_rng.nextDouble() < 0.4) _clues[r][c] = count;
-      }
-    }
-    _board = List.generate(_n, (_) => List.filled(_n, -1));
-  }
-
-  void _tapCell(int r, int c) {
-    if (_won) return;
     setState(() {
-      final cur = _board[r][c];
-      _board[r][c] = cur == -1 ? 1 : cur == 1 ? 0 : -1;
-      _checkWin();
+      _game.newGame();
+      _recorded = false;
+      _usedHint = false;
     });
   }
 
-  void _checkWin() {
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_board[r][c] == -1) return;
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
+    setState(() {
+      _game.setDifficulty(value);
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadBest();
+  }
+
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _tapCell(int row, int col) {
+    setState(() {
+      if (_game.cycle(row, col)) HapticFeedback.selectionClick();
+      _recordIfSolved();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      if (_game.revealCell() == null) return;
+      _usedHint = true;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+
+    if (_usedHint) return;
+    if (_best < 0 || _game.moves < _best) {
+      _best = _game.moves;
+      _saveBest(_best);
+    }
+  }
+
+  String get _status {
+    if (_game.isSolved) {
+      return 'Every corner matches and the creek is whole.';
+    }
+
+    if (_checkWork) {
+      final broken = _game.brokenClues.length;
+      if (broken > 0) {
+        return '$broken ${broken == 1 ? "corner cannot" : "corners cannot"} '
+            'be satisfied now.';
+      }
+
+      // Only once the grid is full: a half-marked creek is split by
+      // definition, so saying so during play would be noise.
+      if (_game.undecidedCount == 0 && !_game.creekIsConnected) {
+        return 'The creek is in more than one piece.';
       }
     }
-    for (int r = 0; r <= _n; r++) {
-      for (int c = 0; c <= _n; c++) {
-        if (_clues[r][c] == -1) continue;
-        int count = 0;
-        for (final dr in [-1, 0]) {
-          for (final dc in [-1, 0]) {
-            final cr = r + dr, cc = c + dc;
-            if (cr >= 0 && cr < _n && cc >= 0 && cc < _n && _board[cr][cc] == 1) count++;
-          }
-        }
-        if (count != _clues[r][c]) return;
-      }
-    }
-    if (!_isConnected(_board, 0)) return;
-    _won = true;
-    _wins++;
-    _saveWins();
+
+    final left = _game.undecidedCount;
+    if (left == 0) return 'Every cell is decided — check the corners.';
+    return '$left ${left == 1 ? "cell" : "cells"} left to decide.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Creek'),
-        actions: [
-          Center(child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    final showMistakes = _checkWork && !_game.isSolved;
+
+    return GameScaffold(
+      title: 'Creek',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
+          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          onPressed: () => setState(() => _checkWork = !_checkWork),
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my shading',
+          onPressed: _game.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Left',
+            value: '${_game.undecidedCount}',
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _game.difficulty.summary,
+              isNewRecord: !_usedHint && _best == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(color: Colors.green, width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                child: const Text('Solved! 🎉', textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Tap to shade/unshade cells. Corner numbers = shaded adjacent cells. Unshaded cells must stay connected.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
+          _DifficultyPicker(
+            selected: _game.difficulty,
+            onChanged: _setDifficulty,
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(padding: const EdgeInsets.all(16), child: _buildGrid()),
-              ),
+            child: _Board(
+              game: _game,
+              showMistakes: showMistakes,
+              onCellTap: _tapCell,
             ),
           ),
-          const SizedBox(height: 8),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: _game.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a cell'),
+          ),
+        ],
+      ),
     );
-  }
-
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cell = constraints.maxWidth / _n;
-      return GestureDetector(
-        onTapUp: (d) {
-          final c = (d.localPosition.dx / cell).floor().clamp(0, _n - 1);
-          final r = (d.localPosition.dy / cell).floor().clamp(0, _n - 1);
-          _tapCell(r, c);
-        },
-        child: CustomPaint(
-          size: Size(constraints.maxWidth, constraints.maxWidth),
-          painter: _CreekPainter(n: _n, board: _board, clues: _clues),
-        ),
-      );
-    });
   }
 }
 
-class _CreekPainter extends CustomPainter {
-  final int n;
-  final List<List<int>> board, clues;
-  _CreekPainter({required this.n, required this.board, required this.clues});
+class _DifficultyPicker extends StatelessWidget {
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
+
+  const _DifficultyPicker({required this.selected, required this.onChanged});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final cell = size.width / n;
-    final paint = Paint();
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        paint
-          ..color = board[r][c] == 1 ? Colors.blueGrey[700]! : board[r][c] == 0 ? Colors.white : Colors.grey[200]!
-          ..style = PaintingStyle.fill;
-        canvas.drawRect(Rect.fromLTWH(c*cell, r*cell, cell, cell), paint);
-      }
-    }
-    paint..color = Colors.grey[400]!..strokeWidth = 1..style = PaintingStyle.stroke;
-    for (int i = 0; i <= n; i++) {
-      canvas.drawLine(Offset(i*cell, 0), Offset(i*cell, size.height), paint);
-      canvas.drawLine(Offset(0, i*cell), Offset(size.width, i*cell), paint);
-    }
-    for (int r = 0; r <= n; r++) {
-      for (int c = 0; c <= n; c++) {
-        if (clues[r][c] == -1) continue;
-        final x = c * cell, y = r * cell;
-        paint..color = Colors.white..style = PaintingStyle.fill;
-        canvas.drawCircle(Offset(x, y), cell * 0.18, paint);
-        paint..color = Colors.black..strokeWidth = 1..style = PaintingStyle.stroke;
-        canvas.drawCircle(Offset(x, y), cell * 0.18, paint);
-        tp.text = TextSpan(
-          text: '${clues[r][c]}',
-          style: TextStyle(fontSize: cell * 0.22, color: Colors.black, fontWeight: FontWeight.bold),
-        );
-        tp.layout();
-        tp.paint(canvas, Offset(x - tp.width/2, y - tp.height/2));
-      }
-    }
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: SegmentedButton<Difficulty>(
+        segments: [
+          for (final difficulty in Difficulty.values)
+            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+        ],
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      ),
+    );
   }
+}
+
+/// The board: cells to tap, with clue discs sitting on the corners
+/// between them.
+///
+/// The clues belong to the lattice rather than to any cell, so the grid
+/// is inset by half a cell on every side to leave room for the discs
+/// along its edges.
+class _Board extends StatelessWidget {
+  final CreekGame game;
+  final bool showMistakes;
+  final void Function(int row, int col) onCellTap;
+
+  const _Board({
+    required this.game,
+    required this.showMistakes,
+    required this.onCellTap,
+  });
 
   @override
-  bool shouldRepaint(_CreekPainter old) => true;
+  Widget build(BuildContext context) {
+    final broken = showMistakes ? game.brokenClues : const <(int, int)>{};
+    final satisfied = game.satisfiedClues;
+
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.sm),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Half a cell of margin on each side, so the edge clues fit.
+          final step = min(
+            constraints.maxWidth / (game.size + 1),
+            constraints.maxHeight / (game.size + 1),
+          );
+          final board = step * game.size;
+          final inset = step / 2;
+
+          return Center(
+            child: SizedBox(
+              width: board + step,
+              height: board + step,
+              child: Stack(
+                children: [
+                  // The cells.
+                  for (var r = 0; r < game.size; r++)
+                    for (var c = 0; c < game.size; c++)
+                      Positioned(
+                        left: inset + c * step,
+                        top: inset + r * step,
+                        width: step,
+                        height: step,
+                        child: _Cell(
+                          game: game,
+                          row: r,
+                          col: c,
+                          wrong: showMistakes &&
+                              game.mistakes.contains((r, c)),
+                          onTap: () => onCellTap(r, c),
+                        ),
+                      ),
+
+                  // The clue discs, over the cell borders.
+                  for (var r = 0; r < game.cornerSize; r++)
+                    for (var c = 0; c < game.cornerSize; c++)
+                      if (game.clueAt(r, c) != kNoClue)
+                        Positioned(
+                          left: inset + c * step - step * 0.30,
+                          top: inset + r * step - step * 0.30,
+                          width: step * 0.60,
+                          height: step * 0.60,
+                          child: _ClueDisc(
+                            value: game.clueAt(r, c),
+                            row: r,
+                            col: c,
+                            broken: broken.contains((r, c)),
+                            satisfied: satisfied.contains((r, c)),
+                          ),
+                        ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A clue on a corner.
+class _ClueDisc extends StatelessWidget {
+  final int value;
+  final int row;
+  final int col;
+  final bool broken;
+  final bool satisfied;
+
+  const _ClueDisc({
+    required this.value,
+    required this.row,
+    required this.col,
+    required this.broken,
+    required this.satisfied,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    final Color background;
+    final Color foreground;
+    if (broken) {
+      background = GameColors.danger;
+      foreground = Colors.white;
+    } else if (satisfied) {
+      background = scheme.primary;
+      foreground = scheme.onPrimary;
+    } else {
+      background = scheme.surfaceContainerHighest;
+      foreground = scheme.onSurface;
+    }
+
+    return Semantics(
+      label: 'Corner ${row + 1}, ${col + 1}: $value'
+          '${broken ? ", cannot be satisfied" : ""}'
+          '${satisfied ? ", satisfied" : ""}',
+      excludeSemantics: true,
+      child: IgnorePointer(
+        child: AnimatedContainer(
+          duration: Motion.instant,
+          curve: Motion.standard,
+          decoration: BoxDecoration(
+            color: background,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: scheme.onSurface.withValues(alpha: 0.55),
+              width: 1,
+            ),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Text(
+                  '$value',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: foreground,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A single cell: blank, shaded, or marked clear.
+class _Cell extends StatelessWidget {
+  final CreekGame game;
+  final int row;
+  final int col;
+  final bool wrong;
+  final VoidCallback onTap;
+
+  const _Cell({
+    required this.game,
+    required this.row,
+    required this.col,
+    required this.wrong,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final state = game.stateAt(row, col);
+
+    final Color background = switch (state) {
+      kShaded => scheme.onSurface.withValues(alpha: 0.82),
+      kClear => surface.cell,
+      _ => surface.cell.withValues(alpha: 0.45),
+    };
+
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, '
+          '${switch (state) {
+        kShaded => 'shaded',
+        kClear => 'clear',
+        _ => 'blank',
+      }}'
+          '${wrong ? ", beside a corner that cannot be satisfied" : ""}',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(0.5),
+          child: AnimatedContainer(
+            duration: Motion.instant,
+            curve: Motion.standard,
+            decoration: BoxDecoration(
+              color: background,
+              border: Border.all(
+                color: wrong
+                    ? GameColors.danger
+                    : surface.gridLine.withValues(alpha: 0.6),
+                width: wrong ? 2 : 0.5,
+              ),
+            ),
+            // A cell marked clear carries a small dot, so it reads as a
+            // decision rather than as an untouched cell.
+            child: state == kClear
+                ? Center(
+                    child: Container(
+                      width: 4,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: scheme.onSurface.withValues(alpha: 0.35),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  )
+                : const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+  }
 }
