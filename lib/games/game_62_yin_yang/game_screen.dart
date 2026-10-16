@@ -1,240 +1,422 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Yin-Yang — two connected regions, no 2×2 block of one colour.
+///
+/// Presentation only; the rules live in [YinYangGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so a puzzle is generated predictably.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this to skip the picker.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Yin-Yang: color every cell black or white so that:
-//   1. Both colors form a single connected region (orthogonally).
-//   2. No 2×2 square is all the same color.
-// Some cells are pre-filled as clues.
+const _rules = GameRules(
+  objective: 'Colour every cell light or dark so that each colour forms '
+      'one connected region, and no 2×2 square is all one colour.',
+  rules: [
+    'Connected means joined edge to edge — touching at a corner does not '
+        'count.',
+    'Every cell ends up one colour or the other; none is left blank.',
+    'Tap a cell to cycle it: blank, light, dark, blank.',
+    'Given cells are marked and cannot be changed.',
+  ],
+  tips: [
+    'Look for a cell where one colour would make a 2×2 block. The other '
+        'colour is then forced.',
+    'A colour cannot be walled off. If colouring a cell would cut a '
+        'region in two, it must be the other colour.',
+    'Corners are a good start: a corner and its two neighbours often '
+        'settle each other.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_62_wins';
-  static const _n = 6;
-  int _wins = 0;
+  late YinYangGame _game;
 
-  late List<List<int>> _given;   // 0=white, 1=black, -1=empty
-  late List<List<int>> _board;
-  bool _won = false;
-  final _rng = Random();
+  /// Fewest moves used to solve at this size. -1 means none yet.
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
+
+  /// Whether mistakes should be marked.
+  bool _checkWork = true;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = YinYangGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  /// Best moves are kept per size — a 10×10 has nearly three times the
+  /// cells of a 6×6, so one number would only record the smallest.
+  String get _bestKey => 'game_62_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
   }
 
   void _newGame() {
-    _won = false;
-    _generatePuzzle();
-  }
-
-  bool _isConnected(List<List<int>> grid, int color) {
-    int sr = -1, sc = -1;
-    int count = 0;
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (grid[r][c] == color) {
-          count++;
-          if (sr == -1) { sr = r; sc = c; }
-        }
-      }
-    }
-    if (count == 0) return true;
-    final visited = List.generate(_n, (_) => List.filled(_n, false));
-    final queue = [[sr, sc]];
-    visited[sr][sc] = true;
-    int found = 1;
-    while (queue.isNotEmpty) {
-      final cur = queue.removeLast();
-      for (final d in const [[-1,0],[1,0],[0,-1],[0,1]]) {
-        final nr = cur[0]+d[0], nc = cur[1]+d[1];
-        if (nr<0||nr>=_n||nc<0||nc>=_n||visited[nr][nc]||grid[nr][nc]!=color) continue;
-        visited[nr][nc] = true;
-        found++;
-        queue.add([nr, nc]);
-      }
-    }
-    return found == count;
-  }
-
-  bool _noTwoByTwo(List<List<int>> grid) {
-    for (int r = 0; r < _n - 1; r++) {
-      for (int c = 0; c < _n - 1; c++) {
-        final v = grid[r][c];
-        if (v >= 0 && grid[r+1][c] == v && grid[r][c+1] == v && grid[r+1][c+1] == v) return false;
-      }
-    }
-    return true;
-  }
-
-  bool _isValid(List<List<int>> grid) =>
-      _isConnected(grid, 0) && _isConnected(grid, 1) && _noTwoByTwo(grid);
-
-  void _generatePuzzle() {
-    List<List<int>> solution = List.generate(_n, (r) => List.generate(_n, (c) => (r+c) % 2));
-
-    for (int attempt = 0; attempt < 100; attempt++) {
-      final grid = List.generate(_n, (_) => List.generate(_n, (_) => _rng.nextBool() ? 1 : 0));
-      for (int iter = 0; iter < 200; iter++) {
-        bool ok = true;
-        for (int r = 0; r < _n - 1; r++) {
-          for (int c = 0; c < _n - 1; c++) {
-            final v = grid[r][c];
-            if (grid[r+1][c]==v && grid[r][c+1]==v && grid[r+1][c+1]==v) {
-              final pick = _rng.nextInt(4);
-              if (pick == 0) { grid[r][c] = 1 - v; }
-              else if (pick == 1) { grid[r+1][c] = 1 - v; }
-              else if (pick == 2) { grid[r][c+1] = 1 - v; }
-              else { grid[r+1][c+1] = 1 - v; }
-              ok = false;
-            }
-          }
-        }
-        if (ok) break;
-      }
-      if (_isValid(grid)) { solution = grid; break; }
-    }
-
-    _given = List.generate(_n, (_) => List.filled(_n, -1));
-    final cells = [for (int r=0;r<_n;r++) for (int c=0;c<_n;c++) [r,c]]..shuffle(_rng);
-    final reveal = max(8, (_n * _n * 0.3).round());
-    for (int i = 0; i < reveal; i++) {
-      _given[cells[i][0]][cells[i][1]] = solution[cells[i][0]][cells[i][1]];
-    }
-    _board = List.generate(_n, (r) => List.of(_given[r]));
-  }
-
-  void _tapCell(int r, int c) {
-    if (_won || _given[r][c] != -1) return;
     setState(() {
-      final cur = _board[r][c];
-      _board[r][c] = cur == -1 ? 0 : cur == 0 ? 1 : -1;
-      _checkWin();
+      _game.newGame();
+      _recorded = false;
+      _usedHint = false;
     });
   }
 
-  void _checkWin() {
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_board[r][c] == -1) return;
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
+    setState(() {
+      _game.setDifficulty(value);
+      _recorded = false;
+      _usedHint = false;
+      _best = -1;
+    });
+    _loadBest();
+  }
+
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _tapCell(int row, int col) {
+    if (_game.isGiven(row, col)) {
+      HapticFeedback.lightImpact();
+      return;
+    }
+    setState(() {
+      if (_game.cycle(row, col)) HapticFeedback.selectionClick();
+      _recordIfSolved();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      if (_game.revealCell() == null) return;
+      _usedHint = true;
+      HapticFeedback.mediumImpact();
+      _recordIfSolved();
+    });
+  }
+
+  void _recordIfSolved() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+
+    if (_usedHint) return;
+    if (_best < 0 || _game.moves < _best) {
+      _best = _game.moves;
+      _saveBest(_best);
+    }
+  }
+
+  String get _status {
+    if (_game.isSolved) return 'Both regions are whole, with no 2×2 block.';
+
+    if (_checkWork) {
+      final blocks = _game.squareBlocks.length;
+      if (blocks > 0) {
+        return '$blocks 2×2 ${blocks == 1 ? "square is" : "squares are"} all '
+            'one colour.';
+      }
+
+      // Only worth reporting once the board is full: a half-coloured
+      // region is split by definition, which is not yet a mistake.
+      if (_game.emptyCount == 0) {
+        final split = _game.splitColours;
+        if (split.isNotEmpty) {
+          final names = split
+              .map((colour) => colour == kWhite ? 'light' : 'dark')
+              .join(' and ');
+          return 'The $names ${split.length == 1 ? "region is" : "regions are"} '
+              'in more than one piece.';
+        }
       }
     }
-    if (!_isValid(_board)) return;
-    _won = true;
-    _wins++;
-    _saveWins();
+
+    final left = _game.emptyCount;
+    return '$left ${left == 1 ? "cell" : "cells"} left to colour.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Yin-Yang'),
-        actions: [
-          Center(child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    final showMistakes = _checkWork && !_game.isSolved;
+    final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
+
+    return GameScaffold(
+      title: 'Yin-Yang',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
+          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          onPressed: () => setState(() => _checkWork = !_checkWork),
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my colours',
+          onPressed: _game.moves > 0 ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Left',
+            value: '${_game.emptyCount}',
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _game.difficulty.summary,
+              isNewRecord: !_usedHint && _best == _game.moves,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Puzzle',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(color: Colors.green, width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                child: const Text('Solved! 🎉', textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Tap to cycle: empty → white → black → empty. Both colors must be connected; no 2×2 block of one color.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
+          _DifficultyPicker(
+            selected: _game.difficulty,
+            onChanged: _setDifficulty,
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(padding: const EdgeInsets.all(16), child: _buildGrid()),
-              ),
+            child: _Board(
+              game: _game,
+              mistakes: mistakes,
+              onCellTap: _tapCell,
             ),
           ),
-          const SizedBox(height: 8),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: _game.isSolved ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Reveal a cell'),
+          ),
+        ],
+      ),
     );
-  }
-
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cell = constraints.maxWidth / _n;
-      return GestureDetector(
-        onTapUp: (d) {
-          final c = (d.localPosition.dx / cell).floor().clamp(0, _n - 1);
-          final r = (d.localPosition.dy / cell).floor().clamp(0, _n - 1);
-          _tapCell(r, c);
-        },
-        child: CustomPaint(
-          size: Size(constraints.maxWidth, constraints.maxWidth),
-          painter: _YinYangPainter(n: _n, board: _board, given: _given),
-        ),
-      );
-    });
   }
 }
 
-class _YinYangPainter extends CustomPainter {
-  final int n;
-  final List<List<int>> board, given;
-  _YinYangPainter({required this.n, required this.board, required this.given});
+class _DifficultyPicker extends StatelessWidget {
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
+
+  const _DifficultyPicker({required this.selected, required this.onChanged});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final cell = size.width / n;
-    final paint = Paint();
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        final v = board[r][c];
-        final isGiven = given[r][c] != -1;
-        paint
-          ..color = v == 1 ? Colors.black : v == 0 ? Colors.white : Colors.grey[300]!
-          ..style = PaintingStyle.fill;
-        canvas.drawRect(Rect.fromLTWH(c*cell, r*cell, cell, cell), paint);
-        if (isGiven) {
-          paint.color = Colors.blue.withValues(alpha: 0.25);
-          canvas.drawRect(Rect.fromLTWH(c*cell+2, r*cell+2, cell-4, cell-4), paint);
-        }
-      }
-    }
-    paint..color = Colors.grey[500]!..strokeWidth = 1..style = PaintingStyle.stroke;
-    for (int i = 0; i <= n; i++) {
-      canvas.drawLine(Offset(i*cell, 0), Offset(i*cell, size.height), paint);
-      canvas.drawLine(Offset(0, i*cell), Offset(size.width, i*cell), paint);
-    }
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+      child: SegmentedButton<Difficulty>(
+        segments: [
+          for (final difficulty in Difficulty.values)
+            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+        ],
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      ),
+    );
   }
+}
+
+class _Board extends StatelessWidget {
+  final YinYangGame game;
+  final Set<(int, int)> mistakes;
+  final void Function(int row, int col) onCellTap;
+
+  const _Board({
+    required this.game,
+    required this.mistakes,
+    required this.onCellTap,
+  });
 
   @override
-  bool shouldRepaint(_YinYangPainter old) => true;
+  Widget build(BuildContext context) {
+    return GameBoard(
+      innerPadding: const EdgeInsets.all(Insets.xs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = min(constraints.maxWidth, constraints.maxHeight);
+
+          return Center(
+            child: SizedBox(
+              width: side,
+              height: side,
+              child: Column(
+                children: [
+                  for (var r = 0; r < game.size; r++)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var c = 0; c < game.size; c++)
+                            Expanded(
+                              child: _Cell(
+                                game: game,
+                                row: r,
+                                col: c,
+                                wrong: mistakes.contains((r, c)),
+                                onTap: () => onCellTap(r, c),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A single cell.
+///
+/// Drawn as a disc rather than a filled square, which is how Yin-Yang is
+/// usually printed: the grid stays visible underneath and a 2×2 block of
+/// one colour is easy to spot.
+class _Cell extends StatelessWidget {
+  final YinYangGame game;
+  final int row;
+  final int col;
+  final bool wrong;
+  final VoidCallback onTap;
+
+  const _Cell({
+    required this.game,
+    required this.row,
+    required this.col,
+    required this.wrong,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    final colour = game.colourAt(row, col);
+    final given = game.isGiven(row, col);
+
+    // Light and dark are named rather than literally white and black, so
+    // both read correctly against either theme's background.
+    final Color? disc = switch (colour) {
+      kWhite => scheme.surfaceContainerLowest,
+      kBlack => scheme.onSurface,
+      _ => null,
+    };
+
+    return Semantics(
+      label: 'Row ${row + 1} column ${col + 1}, '
+          '${switch (colour) {
+        kWhite => 'light',
+        kBlack => 'dark',
+        _ => 'blank',
+      }}'
+          '${given ? ", given" : ""}'
+          '${wrong ? ", in a 2 by 2 square of one colour" : ""}',
+      button: !given,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: wrong
+                ? GameColors.danger.withValues(alpha: 0.22)
+                : surface.cell,
+            border: Border.all(
+              color: wrong
+                  ? GameColors.danger
+                  : surface.gridLine.withValues(alpha: 0.55),
+              width: wrong ? 2 : 0.5,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: disc == null
+                ? const SizedBox.expand()
+                : AnimatedContainer(
+                    duration: Motion.instant,
+                    curve: Motion.standard,
+                    decoration: BoxDecoration(
+                      color: disc,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: scheme.onSurface.withValues(alpha: 0.55),
+                        width: 1,
+                      ),
+                      // A given cell carries a ring, so it is
+                      // distinguishable from one the player placed
+                      // without relying on colour alone.
+                      boxShadow: given
+                          ? [
+                              BoxShadow(
+                                color: scheme.primary.withValues(alpha: 0.9),
+                                spreadRadius: 1.5,
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
 }
