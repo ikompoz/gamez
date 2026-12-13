@@ -1,143 +1,219 @@
+// Logic tests for Logic Jigsaw.
+//
+// The shipped game left placement out of the puzzle: every piece began in
+// its correct square and only needed turning — over 2000 deals, 27.5% of
+// pieces were already right at the start — though the brief is to rotate
+// *and place*. Nor did it have flat border edges, so nothing told a corner
+// from a middle piece. These tests drive the real engine.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_79_logic_jigsaw/logic.dart';
 
-// Re-implemented logic from game_79_logic_jigsaw
+/// A solved 2×2: flat outside, shaped edges where pieces meet.
+List<Edges> _solved2() => [
+  [kFlat, 0, 1, kFlat],
+  [kFlat, kFlat, 2, 0],
+  [1, 3, kFlat, kFlat],
+  [2, kFlat, kFlat, 3],
+];
 
-// Tile edges: [N, E, S, W]
-
-List<int> rotateTile(List<int> tile, int times) {
-  var t = List<int>.from(tile);
-  for (int i = 0; i < times; i++) {
-    t = [t[3], t[0], t[1], t[2]];
-  }
-  return t;
-}
-
-/// Returns true when all adjacent tile edges match.
-/// Horizontal neighbors: tile[r][c] East == tile[r][c+1] West
-/// Vertical neighbors: tile[r][c] South == tile[r+1][c] North
-bool checkWin79(List<List<List<int>>> tiles) {
-  final n = tiles.length;
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n; c++) {
-      if (c + 1 < n && tiles[r][c][1] != tiles[r][c + 1][3]) return false;
-      if (r + 1 < n && tiles[r][c][2] != tiles[r + 1][c][0]) return false;
-    }
-  }
-  return true;
-}
-
-/// Counts how many adjacent edge pairs are mismatched.
-int mismatchCount79(List<List<List<int>>> tiles) {
-  final n = tiles.length;
-  int count = 0;
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n; c++) {
-      if (c + 1 < n && tiles[r][c][1] != tiles[r][c + 1][3]) count++;
-      if (r + 1 < n && tiles[r][c][2] != tiles[r + 1][c][0]) count++;
-    }
-  }
-  return count;
+/// The same pieces with the first and last swapped: not solved.
+List<Edges> _unsolved2() {
+  final p = _solved2();
+  return [p[3], p[1], p[2], p[0]];
 }
 
 void main() {
-  group('LogicJigsaw – rotateTile', () {
-    test('rotate 0 times returns same tile', () {
-      expect(rotateTile([0, 1, 2, 3], 0), [0, 1, 2, 3]);
-    });
-
-    test('rotate 1 time: W becomes N', () {
-      // [N,E,S,W] → [W,N,E,S]
-      expect(rotateTile([0, 1, 2, 3], 1), [3, 0, 1, 2]);
-    });
-
-    test('rotate 2 times: N→S, E→W', () {
-      expect(rotateTile([0, 1, 2, 3], 2), [2, 3, 0, 1]);
-    });
-
-    test('rotate 3 times: E becomes N', () {
-      expect(rotateTile([0, 1, 2, 3], 3), [1, 2, 3, 0]);
-    });
-
-    test('rotate 4 times returns original', () {
-      expect(rotateTile([0, 1, 2, 3], 4), [0, 1, 2, 3]);
-    });
-
-    test('rotate with repeated same values', () {
-      expect(rotateTile([2, 2, 2, 2], 1), [2, 2, 2, 2]);
+  group('turning', () {
+    test('a quarter turn moves west to north', () {
+      expect(turned([0, 1, 2, 3], 1), [3, 0, 1, 2]);
+      expect(turned([0, 1, 2, 3], 4), [0, 1, 2, 3]);
     });
   });
 
-  group('LogicJigsaw – checkWin79', () {
-    test('1x1 grid always wins', () {
-      expect(checkWin79([[[ 0, 1, 2, 3]]]), true);
+  group('judging', () {
+    test('a matching square with a flat outside is solved', () {
+      final game = JigsawGame.fromPieces(2, _solved2());
+
+      expect(game.mismatches, isEmpty);
+      expect(game.roughBorder, isEmpty);
+      expect(game.isSolved, isTrue);
     });
 
-    test('2x2 perfectly matched grid wins', () {
-      // Build a consistent 2x2 grid manually
-      // tile[0][0]: N=0, E=1, S=2, W=3
-      // tile[0][1]: N=0, E=1, S=2, W=1  (West must match [0][0]'s East=1)
-      // tile[1][0]: N=2, E=1, S=0, W=3  (North must match [0][0]'s South=2)
-      // tile[1][1]: N=2, E=1, S=0, W=1
-      final tiles = [
-        [[0, 1, 2, 3], [0, 1, 2, 1]],
-        [[2, 1, 0, 3], [2, 1, 0, 1]],
-      ];
-      expect(checkWin79(tiles), true);
+    test('a mismatched edge is reported where it is', () {
+      final pieces = _solved2()..[1] = [kFlat, kFlat, 2, 3];
+      final game = JigsawGame.fromPieces(2, pieces);
+
+      expect(game.mismatches, {(0, 0, 1)});
+      expect(game.isSolved, isFalse);
     });
 
-    test('2x2 mismatched horizontal edge does not win', () {
-      final tiles = [
-        [[0, 1, 2, 3], [0, 2, 2, 0]], // [0][0].E=1 vs [0][1].W=0 → mismatch
-        [[2, 1, 0, 3], [2, 1, 0, 1]],
-      ];
-      expect(checkWin79(tiles), false);
+    test('a shaped edge on the border is reported', () {
+      final pieces = _solved2()..[0] = turned(_solved2()[0], 1);
+      final game = JigsawGame.fromPieces(2, pieces);
+
+      expect(game.roughBorder, isNotEmpty);
+      expect(game.isSolved, isFalse);
     });
 
-    test('2x2 mismatched vertical edge does not win', () {
-      final tiles = [
-        [[0, 1, 2, 3], [0, 1, 2, 1]],
-        [[3, 1, 0, 3], [3, 1, 0, 1]], // [0][0].S=2 vs [1][0].N=3 → mismatch
+    test('matching alone is not enough: the outside must be flat', () {
+      // One piece has no neighbours to mismatch, so only the border rule
+      // can say it is wrong.
+      final game = JigsawGame.fromPieces(1, [
+        [0, 1, 2, 3],
+      ]);
+
+      expect(game.mismatches, isEmpty);
+      expect(game.isSolved, isFalse);
+      expect(JigsawGame.fromPieces(1, [
+        [kFlat, kFlat, kFlat, kFlat],
+      ]).isSolved, isTrue);
+    });
+
+    test('the whole square turned a quarter also wins', () {
+      // Judged by the rules: any arrangement that matches is a solution.
+      final pieces = _solved2();
+      // Turn the square clockwise: each piece moves round and turns once.
+      final turnedPieces = [
+        turned(pieces[2], 1),
+        turned(pieces[0], 1),
+        turned(pieces[3], 1),
+        turned(pieces[1], 1),
       ];
-      expect(checkWin79(tiles), false);
+      expect(JigsawGame.fromPieces(2, turnedPieces).isSolved, isTrue);
     });
   });
 
-  group('LogicJigsaw – mismatchCount79', () {
-    test('perfectly matched grid has 0 mismatches', () {
-      final tiles = [
-        [[0, 1, 2, 3], [0, 1, 2, 1]],
-        [[2, 1, 0, 3], [2, 1, 0, 1]],
-      ];
-      expect(mismatchCount79(tiles), 0);
+  group('moving', () {
+    test('a tap turns a piece and counts a move', () {
+      final game = JigsawGame.fromPieces(2, _unsolved2());
+      final before = game.edgesAt(0, 1);
+      game.rotate(0, 1);
+
+      expect(game.edgesAt(0, 1), turned(before, 1));
+      expect(game.moves, 1);
     });
 
-    test('all mismatched 2x2 grid counts correctly', () {
-      // Force every horizontal and vertical neighbor to mismatch
-      final tiles = [
-        [[0, 0, 0, 0], [1, 1, 1, 1]],
-        [[2, 2, 2, 2], [3, 3, 3, 3]],
-      ];
-      // H: [0][0].E=0 vs [0][1].W=1 mismatch; [1][0].E=2 vs [1][1].W=3 mismatch
-      // V: [0][0].S=0 vs [1][0].N=2 mismatch; [0][1].S=1 vs [1][1].N=3 mismatch
-      expect(mismatchCount79(tiles), 4);
+    test('a swap moves two pieces, each keeping its turn', () {
+      final game = JigsawGame.fromPieces(2, _unsolved2());
+      game.rotate(0, 0);
+      final a = game.at(0, 0);
+      final b = game.at(1, 1);
+
+      expect(game.swap((0, 0), (1, 1)), isTrue);
+      expect(game.at(0, 0), b);
+      expect(game.at(1, 1), a);
+      expect(game.swap((0, 1), (0, 1)), isFalse);
     });
 
-    test('1x1 grid has 0 mismatches', () {
-      expect(mismatchCount79([[[0, 1, 2, 3]]]), 0);
+    test('swapping the right pieces back solves it', () {
+      final game = JigsawGame.fromPieces(2, _unsolved2());
+
+      expect(game.isSolved, isFalse);
+      game.swap((0, 0), (1, 1));
+      expect(game.isSolved, isTrue);
     });
 
-    test('fixing an edge reduces mismatch count', () {
-      // 2x2 grid where [0][0].E=1 but [0][1].W=0 → horizontal mismatch
-      final tiles = [
-        [[0, 1, 0, 0], [0, 0, 0, 0]],
-        [[0, 0, 0, 0], [0, 0, 0, 0]],
+    test('nothing moves once solved', () {
+      final game = JigsawGame.fromPieces(2, _solved2());
+
+      expect(game.rotate(0, 0), isFalse);
+      expect(game.swap((0, 0), (1, 1)), isFalse);
+    });
+  });
+
+  group('dealing', () {
+    test('each size deals its square of pieces', () {
+      for (final d in Difficulty.values) {
+        final game = JigsawGame(difficulty: d, random: Random(1));
+        expect(game.size, d.size);
+        expect(game.pieces.length, d.size * d.size);
+      }
+    });
+
+    test('the deal can be solved, and does not start solved', () {
+      for (final d in Difficulty.values) {
+        for (var seed = 0; seed < 10; seed++) {
+          final game = JigsawGame(difficulty: d, random: Random(seed));
+          expect(game.solutionIsValid, isTrue, reason: '$d $seed');
+          expect(game.isSolved, isFalse, reason: '$d $seed');
+        }
+      }
+    });
+
+    test('pieces really are moved, not only turned', () {
+      // The shipped deal left every piece in its own square.
+      var moved = 0;
+      for (var seed = 0; seed < 20; seed++) {
+        final game = JigsawGame(random: Random(seed));
+        for (var r = 0; r < 4; r++) {
+          for (var c = 0; c < 4; c++) {
+            if (game.at(r, c).$1 != r * 4 + c) moved++;
+          }
+        }
+      }
+      expect(moved / (20 * 16), greaterThan(0.8));
+    });
+
+    test('corners have two flat edges, sides one, the middle none', () {
+      final game = JigsawGame(random: Random(3));
+      final flats = [
+        for (final p in game.pieces) p.where((e) => e == kFlat).length,
+      ]..sort();
+      expect(flats.where((f) => f == 2).length, 4);
+      expect(flats.where((f) => f == 1).length, 8);
+      expect(flats.where((f) => f == 0).length, 4);
+    });
+
+    test('every piece is used exactly once', () {
+      final game = JigsawGame(random: Random(4));
+      final used = {
+        for (var r = 0; r < 4; r++)
+          for (var c = 0; c < 4; c++) game.at(r, c).$1,
+      };
+      expect(used.length, 16);
+    });
+  });
+
+  group('hints and restarting', () {
+    test('hints place pieces one at a time until solved', () {
+      for (final d in Difficulty.values) {
+        final game = JigsawGame(difficulty: d, random: Random(5));
+        var hints = 0;
+        while (!game.isSolved && hints < d.size * d.size) {
+          expect(game.hint(), isNotNull);
+          hints++;
+        }
+        expect(game.isSolved, isTrue, reason: '$d');
+        expect(game.hint(), isNull);
+      }
+    });
+
+    test('restart returns to the deal', () {
+      final game = JigsawGame(random: Random(6));
+      final start = [
+        for (var r = 0; r < 4; r++)
+          for (var c = 0; c < 4; c++) game.at(r, c),
       ];
-      // [0][0].E=1 vs [0][1].W=0 mismatch; also vertical mismatches
-      final before = mismatchCount79(tiles);
-      expect(before, greaterThan(0));
-      // Fix [0][1].W to match [0][0].E=1
-      tiles[0][1][3] = 1;
-      expect(mismatchCount79(tiles), lessThan(before));
+      game.rotate(0, 0);
+      game.swap((1, 1), (2, 2));
+      game.restart();
+
+      expect([
+        for (var r = 0; r < 4; r++)
+          for (var c = 0; c < 4; c++) game.at(r, c),
+      ], start);
+      expect(game.moves, 0);
+    });
+
+    test('a fixture must have one piece per square', () {
+      expect(
+        () => JigsawGame.fromPieces(2, [
+          [0, 0, 0, 0],
+        ]),
+        throwsArgumentError,
+      );
     });
   });
 }
