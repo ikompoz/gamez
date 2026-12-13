@@ -13,7 +13,10 @@ class GameScreen extends StatefulWidget {
   /// Seeded fleet placement, injected by tests so a game is reproducible.
   final Random? random;
 
-  const GameScreen({super.key, this.random});
+  /// How the computer aims at first. Tests use this.
+  final AiLevel aiLevel;
+
+  const GameScreen({super.key, this.random, this.aiLevel = AiLevel.normal});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -25,7 +28,9 @@ const _rules = GameRules(
     'Tap a square on the enemy grid to fire.',
     'A red square is a hit, a pale dot is a miss.',
     'Ships are 5, 4, 3, 3 and 2 squares long.',
-    'The computer fires back after every shot you take.',
+    'The computer fires back after every shot you take. Choose how well '
+        'it aims from the menu: Easy fires at random, Normal hunts around '
+        'a hit, Hard aims where your ships could still be.',
   ],
   tips: [
     'Sweep in a diagonal lattice — no ship can hide from it.',
@@ -37,6 +42,7 @@ class _GameScreenState extends State<GameScreen> {
   static const _bestScoreKey = 'game_18_bestscore';
 
   late BattleshipGame _game;
+  late AiLevel _level = widget.aiLevel;
   int _wins = 0;
 
   /// The most recent event, shown so the player knows what just happened.
@@ -45,7 +51,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = BattleshipGame(random: widget.random);
+    _game = BattleshipGame(aiLevel: _level, random: widget.random);
     _loadBest();
   }
 
@@ -60,9 +66,14 @@ class _GameScreenState extends State<GameScreen> {
     await prefs.setInt(_bestScoreKey, value);
   }
 
-  void _newGame() {
+  void _newGame([AiLevel? level]) {
     setState(() {
-      _game.newGame();
+      if (level != null && level != _level) {
+        _level = level;
+        _game = BattleshipGame(aiLevel: level, random: widget.random);
+      } else {
+        _game.newGame();
+      }
       _lastEvent = 'Take your first shot.';
     });
   }
@@ -124,6 +135,25 @@ class _GameScreenState extends State<GameScreen> {
       rules: _rules,
       onRestart: _newGame,
       confirmRestart: _game.shotsFired > 0 && !_game.isOver,
+      actions: [
+        PopupMenuButton<AiLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Opponent',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final l in AiLevel.values)
+              PopupMenuItem(
+                value: l,
+                child: Text(switch (l) {
+                  AiLevel.easy => 'Easy — fires at random',
+                  AiLevel.normal => 'Normal — hunts after a hit',
+                  AiLevel.hard => 'Hard — aims where ships fit',
+                }),
+              ),
+          ],
+        ),
+      ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(

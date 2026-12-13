@@ -21,9 +21,7 @@ Cell get _shipCell => _enemyShips.first.cells.first;
 
 /// A cell holding no enemy ship.
 Cell get _waterCell {
-  final occupied = {
-    for (final ship in _enemyShips) ...ship.cells,
-  };
+  final occupied = {for (final ship in _enemyShips) ...ship.cells};
   for (var r = 0; r < BattleshipGame.defaultSize; r++) {
     for (var c = 0; c < BattleshipGame.defaultSize; c++) {
       if (!occupied.contains((r, c))) return (r, c);
@@ -33,9 +31,7 @@ Cell get _waterCell {
 }
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -60,8 +56,9 @@ Finder _enemyCell(Cell cell) {
         matching: find.byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              (w.properties.label ?? '')
-                  .startsWith('Row ${row + 1}, column ${col + 1},'),
+              (w.properties.label ?? '').startsWith(
+                'Row ${row + 1}, column ${col + 1},',
+              ),
         ),
       )
       .first;
@@ -117,8 +114,11 @@ void main() {
   testWidgets('enemy cells start unknown', (tester) async {
     await _pumpGame(tester);
 
-    expect(_labelAt(tester, _shipCell), endsWith('unknown'),
-        reason: 'enemy ships must not be visible');
+    expect(
+      _labelAt(tester, _shipCell),
+      endsWith('unknown'),
+      reason: 'enemy ships must not be visible',
+    );
   });
 
   testWidgets('firing at water is a miss', (tester) async {
@@ -167,8 +167,11 @@ void main() {
     await _fireAt(tester, water);
     await _fireAt(tester, water);
 
-    expect(_pillValue(tester, 'SHOTS'), '1',
-        reason: 'a repeat tap must not hand the computer a free turn');
+    expect(
+      _pillValue(tester, 'SHOTS'),
+      '1',
+      reason: 'a repeat tap must not hand the computer a free turn',
+    );
   });
 
   testWidgets('sinking a ship is announced', (tester) async {
@@ -254,8 +257,9 @@ void main() {
     expect(_pillValue(tester, 'WINS'), '4');
   });
 
-  testWidgets('both boards are reachable by scrolling on a small screen',
-      (tester) async {
+  testWidgets('both boards are reachable by scrolling on a small screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -273,12 +277,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the win count',
-      (tester) async {
+  testWidgets('survives disposal while loading the win count', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the opponent menu starts a game at the chosen level', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: GameScreen()));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Opponent'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Easy — fires at random'), findsOneWidget);
+    await tester.tap(find.textContaining('Hard — aims where ships fit'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Opponent'));
+    await tester.pumpAndSettle();
+    final hard = tester.widget<PopupMenuItem<AiLevel>>(
+      find.ancestor(
+        of: find.textContaining('Hard — aims'),
+        matching: find.byType(PopupMenuItem<AiLevel>),
+      ),
+    );
+    expect(hard.value, AiLevel.hard);
+    expect(
+      tester
+          .widget<PopupMenuButton<AiLevel>>(
+            find.byType(PopupMenuButton<AiLevel>),
+          )
+          .initialValue,
+      AiLevel.hard,
+    );
   });
 }

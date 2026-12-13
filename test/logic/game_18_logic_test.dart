@@ -7,14 +7,14 @@ import 'package:gamez/games/game_18_battleship/logic.dart';
 
 /// A board with one two-cell ship at (0,0)-(0,1).
 Board _tinyBoard({int size = 3}) => Board(
-      size: size,
-      ships: [
-        Ship(
-          type: const ShipType(name: 'Destroyer', length: 2),
-          cells: const [(0, 0), (0, 1)],
-        ),
-      ],
-    );
+  size: size,
+  ships: [
+    Ship(
+      type: const ShipType(name: 'Destroyer', length: 2),
+      cells: const [(0, 0), (0, 1)],
+    ),
+  ],
+);
 
 /// Sinks every enemy ship by firing at each of its cells.
 void _sinkAll(BattleshipGame game) {
@@ -146,10 +146,16 @@ void main() {
       for (var seed = 0; seed < 20; seed++) {
         final game = BattleshipGame(random: Random(seed));
 
-        expect(game.enemyBoard.ships, hasLength(kFleet.length),
-            reason: 'seed $seed');
-        expect(game.playerBoard.ships, hasLength(kFleet.length),
-            reason: 'seed $seed');
+        expect(
+          game.enemyBoard.ships,
+          hasLength(kFleet.length),
+          reason: 'seed $seed',
+        );
+        expect(
+          game.playerBoard.ships,
+          hasLength(kFleet.length),
+          reason: 'seed $seed',
+        );
       }
     });
 
@@ -158,8 +164,11 @@ void main() {
         final game = BattleshipGame(random: Random(seed));
 
         for (final ship in game.enemyBoard.ships) {
-          expect(ship.cells, hasLength(ship.length),
-              reason: 'seed $seed, ${ship.name}');
+          expect(
+            ship.cells,
+            hasLength(ship.length),
+            reason: 'seed $seed, ${ship.name}',
+          );
         }
       }
     });
@@ -172,8 +181,11 @@ void main() {
           final occupied = <Cell>{};
           for (final ship in board.ships) {
             for (final cell in ship.cells) {
-              expect(occupied.add(cell), isTrue,
-                  reason: 'seed $seed: $cell is double-booked');
+              expect(
+                occupied.add(cell),
+                isTrue,
+                reason: 'seed $seed: $cell is double-booked',
+              );
             }
           }
         }
@@ -186,8 +198,11 @@ void main() {
 
         for (final ship in game.enemyBoard.ships) {
           for (final cell in ship.cells) {
-            expect(game.enemyBoard.inBounds(cell), isTrue,
-                reason: 'seed $seed: $cell is off the board');
+            expect(
+              game.enemyBoard.inBounds(cell),
+              isTrue,
+              reason: 'seed $seed: $cell is off the board',
+            );
           }
         }
       }
@@ -202,15 +217,21 @@ void main() {
           final cols = ship.cells.map((c) => c.$2).toSet();
 
           // Straight: fixed on one axis.
-          expect(rows.length == 1 || cols.length == 1, isTrue,
-              reason: 'seed $seed: ${ship.name} is bent');
+          expect(
+            rows.length == 1 || cols.length == 1,
+            isTrue,
+            reason: 'seed $seed: ${ship.name} is bent',
+          );
 
           // Contiguous: the span equals the length.
           final span = rows.length == 1
               ? cols.reduce(max) - cols.reduce(min)
               : rows.reduce(max) - rows.reduce(min);
-          expect(span, ship.length - 1,
-              reason: 'seed $seed: ${ship.name} has a gap');
+          expect(
+            span,
+            ship.length - 1,
+            reason: 'seed $seed: ${ship.name} has a gap',
+          );
         }
       }
     });
@@ -224,11 +245,9 @@ void main() {
     });
 
     test('is deterministic for a given seed', () {
-      String layout(int seed) => BattleshipGame(random: Random(seed))
-          .enemyBoard
-          .ships
-          .map((s) => s.cells)
-          .toString();
+      String layout(int seed) => BattleshipGame(
+        random: Random(seed),
+      ).enemyBoard.ships.map((s) => s.cells).toString();
 
       expect(layout(42), layout(42));
     });
@@ -237,11 +256,9 @@ void main() {
       final layouts = <String>{};
       for (var seed = 0; seed < 10; seed++) {
         layouts.add(
-          BattleshipGame(random: Random(seed))
-              .enemyBoard
-              .ships
-              .map((s) => s.cells)
-              .toString(),
+          BattleshipGame(
+            random: Random(seed),
+          ).enemyBoard.ships.map((s) => s.cells).toString(),
         );
       }
 
@@ -325,8 +342,11 @@ void main() {
         while (!game.isOver && guard++ < 500) {
           final before = game.playerBoard.shots.length;
           game.aiTurn();
-          expect(game.playerBoard.shots.length, before + 1,
-              reason: 'seed $seed repeated a shot');
+          expect(
+            game.playerBoard.shots.length,
+            before + 1,
+            reason: 'seed $seed repeated a shot',
+          );
         }
       }
     });
@@ -335,12 +355,15 @@ void main() {
       // The original fired at random and retried until it found an unshot
       // cell, which never terminates once the board fills up. This drains
       // the whole board to prove the replacement always makes progress.
-      final board = Board(size: 4, ships: [
-        Ship(
-          type: const ShipType(name: 'Destroyer', length: 2),
-          cells: const [(0, 0), (0, 1)],
-        ),
-      ]);
+      final board = Board(
+        size: 4,
+        ships: [
+          Ship(
+            type: const ShipType(name: 'Destroyer', length: 2),
+            cells: const [(0, 0), (0, 1)],
+          ),
+        ],
+      );
       final game = BattleshipGame.fromBoards(
         playerBoard: board,
         enemyBoard: _tinyBoard(size: 4),
@@ -359,12 +382,15 @@ void main() {
     test('hunts adjacent cells after a hit', () {
       // A ship laid across the middle: once the AI strikes it, the next
       // shot should be next to that hit rather than anywhere at random.
-      final board = Board(size: 5, ships: [
-        Ship(
-          type: const ShipType(name: 'Cruiser', length: 3),
-          cells: const [(2, 1), (2, 2), (2, 3)],
-        ),
-      ]);
+      final board = Board(
+        size: 5,
+        ships: [
+          Ship(
+            type: const ShipType(name: 'Cruiser', length: 3),
+            cells: const [(2, 1), (2, 2), (2, 3)],
+          ),
+        ],
+      );
       final game = BattleshipGame.fromBoards(
         playerBoard: board,
         enemyBoard: _tinyBoard(size: 5),
@@ -383,19 +409,25 @@ void main() {
 
       final isAdjacent =
           (next.$1 - hitCell.$1).abs() + (next.$2 - hitCell.$2).abs() == 1;
-      expect(isAdjacent, isTrue,
-          reason: 'the AI wandered off after wounding a ship');
+      expect(
+        isAdjacent,
+        isTrue,
+        reason: 'the AI wandered off after wounding a ship',
+      );
     });
 
     test('sinks a wounded ship in a reasonable number of shots', () {
       // Hunting should beat firing blind: a 3-cell ship on a 5x5 board
       // must not take anywhere near all 25 cells.
-      final board = Board(size: 5, ships: [
-        Ship(
-          type: const ShipType(name: 'Cruiser', length: 3),
-          cells: const [(2, 1), (2, 2), (2, 3)],
-        ),
-      ]);
+      final board = Board(
+        size: 5,
+        ships: [
+          Ship(
+            type: const ShipType(name: 'Cruiser', length: 3),
+            cells: const [(2, 1), (2, 2), (2, 3)],
+          ),
+        ],
+      );
       final game = BattleshipGame.fromBoards(
         playerBoard: board,
         enemyBoard: _tinyBoard(size: 5),
@@ -412,12 +444,15 @@ void main() {
     });
 
     test('does not keep probing around a ship it has already sunk', () {
-      final board = Board(size: 5, ships: [
-        Ship(
-          type: const ShipType(name: 'Destroyer', length: 2),
-          cells: const [(2, 2), (2, 3)],
-        ),
-      ]);
+      final board = Board(
+        size: 5,
+        ships: [
+          Ship(
+            type: const ShipType(name: 'Destroyer', length: 2),
+            cells: const [(2, 2), (2, 3)],
+          ),
+        ],
+      );
       final game = BattleshipGame.fromBoards(
         playerBoard: board,
         enemyBoard: _tinyBoard(size: 5),
@@ -489,6 +524,70 @@ void main() {
       expect(game.playerBoard.shots, isEmpty);
       game.aiTurn();
       expect(game.playerBoard.shots, hasLength(1));
+    });
+  });
+
+  group('opponent levels', () {
+    int shotsToSink(AiLevel level, int seed) {
+      final g = BattleshipGame(aiLevel: level, random: Random(seed));
+      var n = 0;
+      while (!g.playerBoard.allSunk && n < 100) {
+        g.aiTurn();
+        n++;
+      }
+      return n;
+    }
+
+    double median(AiLevel level) {
+      final shots = [for (var s = 0; s < 41; s++) shotsToSink(level, s)]
+        ..sort();
+      return shots[20].toDouble();
+    }
+
+    test('each level sinks the fleet faster than the one below', () {
+      // Measured over 200 fleets: medians 97, 63 and 43 shots.
+      final easy = median(AiLevel.easy);
+      final normal = median(AiLevel.normal);
+      final hard = median(AiLevel.hard);
+      expect(normal, lessThan(easy - 15));
+      expect(hard, lessThan(normal - 10));
+    });
+
+    test('every level only fires at untried squares and always finishes', () {
+      for (final level in AiLevel.values) {
+        final g = BattleshipGame(aiLevel: level, random: Random(9));
+        final seen = <Cell>{};
+        while (!g.playerBoard.allSunk) {
+          final before = g.playerBoard.shots;
+          expect(g.aiTurn(), isNot(ShotResult.invalid));
+          final fresh = g.playerBoard.shots.difference(before);
+          expect(fresh.length, 1);
+          expect(seen.add(fresh.single), isTrue);
+        }
+        expect(seen.length, lessThanOrEqualTo(100));
+      }
+    });
+
+    test('hard finishes a wounded ship before hunting elsewhere', () {
+      final g = BattleshipGame(aiLevel: AiLevel.hard, random: Random(3));
+      // Fire until the first hit, then the next shot must touch the hit's
+      // line of squares.
+      while (true) {
+        final before = g.playerBoard.shots;
+        final r = g.aiTurn();
+        if (r == ShotResult.hit) {
+          final hit = g.playerBoard.shots.difference(before).single;
+          final before2 = g.playerBoard.shots;
+          g.aiTurn();
+          final next = g.playerBoard.shots.difference(before2).single;
+          expect(
+            (next.$1 - hit.$1).abs() + (next.$2 - hit.$2).abs(),
+            1,
+            reason: 'probes beside the hit',
+          );
+          break;
+        }
+      }
     });
   });
 }

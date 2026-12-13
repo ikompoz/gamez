@@ -123,10 +123,28 @@ class Board {
 enum BattleshipPhase { playing, won, lost }
 
 /// A game of Battleship against the computer.
+/// How the computer aims.
+enum AiLevel {
+  /// Fires at random, even after a hit.
+  easy('Easy'),
+
+  /// Fires at random until it hits, then probes the squares around.
+  normal('Normal'),
+
+  /// Fires where the remaining ships could most often be, counting every
+  /// placement that fits the misses and sunk ships, and heavily favouring
+  /// those through a hit it has not yet sunk.
+  hard('Hard');
+
+  final String label;
+  const AiLevel(this.label);
+}
+
 class BattleshipGame {
   static const int defaultSize = 10;
 
   final int size;
+  final AiLevel aiLevel;
   final Random _random;
 
   late Board playerBoard;
@@ -138,8 +156,11 @@ class BattleshipGame {
   /// Cells the AI wants to try next, from hunting a ship it has wounded.
   final List<Cell> _aiTargets = [];
 
-  BattleshipGame({this.size = defaultSize, Random? random})
-    : _random = random ?? Random() {
+  BattleshipGame({
+    this.size = defaultSize,
+    this.aiLevel = AiLevel.normal,
+    Random? random,
+  }) : _random = random ?? Random() {
     newGame();
   }
 
@@ -147,6 +168,7 @@ class BattleshipGame {
   BattleshipGame.fromBoards({
     required this.playerBoard,
     required this.enemyBoard,
+    this.aiLevel = AiLevel.normal,
     Random? random,
   }) : size = playerBoard.size,
        _random = random ?? Random();
@@ -227,22 +249,81 @@ class BattleshipGame {
 
   /// Picks the AI's next cell, or null when the board is exhausted.
   Cell? _chooseAiTarget() {
+    switch (aiLevel) {
+      case AiLevel.easy:
+        _aiTargets.clear();
+        return _randomUntried();
+      case AiLevel.hard:
+        return _densest();
+      case AiLevel.normal:
+        break;
+    }
     // Work through the hunt queue first, skipping anything already tried.
     while (_aiTargets.isNotEmpty) {
       final candidate = _aiTargets.removeAt(0);
       if (!playerBoard.wasShotAt(candidate)) return candidate;
     }
 
-    // Enumerate the untried cells rather than guessing repeatedly, so a
-    // nearly-full board cannot spin.
+    return _randomUntried();
+  }
+
+  /// Any untried cell. Enumerated rather than guessed repeatedly, so a
+  /// nearly full board cannot spin.
+  Cell? _randomUntried() {
     final available = <Cell>[
       for (var r = 0; r < size; r++)
         for (var c = 0; c < size; c++)
           if (!playerBoard.wasShotAt((r, c))) (r, c),
     ];
     if (available.isEmpty) return null;
-
     return available[_random.nextInt(available.length)];
+  }
+
+  /// The untried cell the most possible placements of the ships still
+  /// afloat would cover. A placement may not cross a miss or a sunk ship;
+  /// one through a hit not yet sunk counts many times over, so a wounded
+  /// ship is finished off before hunting resumes.
+  Cell? _densest() {
+    final board = playerBoard;
+    final sunkCells = {
+      for (final ship in board.ships)
+        if (ship.isSunk) ...ship.cells,
+    };
+    bool blocked(Cell c) =>
+        sunkCells.contains(c) || (board.wasShotAt(c) && !board.isHitAt(c));
+    final openHits = {
+      for (final c in board.shots)
+        if (board.isHitAt(c) && !sunkCells.contains(c)) c,
+    };
+    final score = <Cell, int>{};
+    for (final ship in board.ships) {
+      if (ship.isSunk) continue;
+      final len = ship.type.length;
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          for (final (dr, dc) in const [(0, 1), (1, 0)]) {
+            final cells = [
+              for (var k = 0; k < len; k++) (r + dr * k, c + dc * k),
+            ];
+            if (!board.inBounds(cells.last) || cells.any(blocked)) continue;
+            final through = cells.where(openHits.contains).length;
+            final weight = 1 + 50 * through;
+            for (final cell in cells) {
+              if (!board.wasShotAt(cell)) {
+                score[cell] = (score[cell] ?? 0) + weight;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (score.isEmpty) return _randomUntried();
+    final best = score.values.reduce(max);
+    final top = [
+      for (final e in score.entries)
+        if (e.value == best) e.key,
+    ];
+    return top[_random.nextInt(top.length)];
   }
 
   Iterable<Cell> _orthogonalNeighbours(Cell cell) sync* {
