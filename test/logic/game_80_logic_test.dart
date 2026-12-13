@@ -1,158 +1,290 @@
+// Logic tests for Mirror Maze.
+//
+// The shipped game had nothing to work out: unlimited mirrors and one
+// target, so its two puzzles needed one and two mirrors respectively; and
+// it won only when the target was the *last* square the beam crossed, so
+// a beam passing through the target did not count. These tests drive the
+// real engine, check the solver against brute force, and rebuild every
+// level.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_80_mirror_maze/logic.dart';
 
-// Re-implemented logic from game_80_mirror_maze
+/// A level from a picture: `.` empty, `#` wall, `o` target, `/` and `\`
+/// fixed mirrors. The laser enters at the left of row [row], heading right.
+MirrorLevel _level(List<String> rows, {int row = 0, int mirrors = 9}) {
+  Cell cellOf(String ch) => switch (ch) {
+    '#' => Cell.wall,
+    'o' => Cell.target,
+    '/' => Cell.slash,
+    r'\' => Cell.backslash,
+    _ => Cell.empty,
+  };
+  return MirrorLevel(
+    grid: [
+      for (final line in rows) [for (final ch in line.split('')) cellOf(ch)],
+    ],
+    source: (row, 0),
+    heading: (0, 1),
+    mirrors: mirrors,
+  );
+}
 
-// Cell states: 0=empty, 1=/ mirror, 2=\ mirror, 3=fixed / mirror, 4=fixed \ mirror
-
-const int gridN80 = 6;
-
-/// Traces laser from entry row, moving right initially.
-/// Returns list of [r, c] cells visited.
-List<List<int>> traceLaser80(List<List<int>> grid, int entryRow) {
-  final path = <List<int>>[];
-  int r = entryRow, c = 0;
-  int dr = 0, dc = 1;
-  final visited = <String>{};
-  while (r >= 0 && r < gridN80 && c >= 0 && c < gridN80) {
-    final key = '$r,$c,$dr,$dc';
-    if (visited.contains(key)) break;
-    visited.add(key);
-    path.add([r, c]);
-    final cell = grid[r][c];
-    if (cell == 1 || cell == 3) {
-      // / mirror: (dr,dc) → (-dc,-dr)
-      final tmp = dr; dr = -dc; dc = -tmp;
-    } else if (cell == 2 || cell == 4) {
-      // \ mirror: (dr,dc) → (dc,dr)
-      final tmp = dr; dr = dc; dc = tmp;
+/// The fewest mirrors by trying every placement. Only for tiny grids.
+int? _brute(MirrorLevel level, int limit) {
+  final free = [
+    for (var r = 0; r < level.size; r++)
+      for (var c = 0; c < level.size; c++)
+        if (level.grid[r][c] == Cell.empty) (r, c),
+  ];
+  for (var k = 0; k <= limit; k++) {
+    bool tryFrom(int start, MirrorGame game, int left) {
+      if (game.isSolved) return true;
+      if (left == 0) return false;
+      for (var i = start; i < free.length; i++) {
+        final (r, c) = free[i];
+        for (final m in const [Cell.slash, Cell.backslash]) {
+          game.place(r, c, m);
+          if (tryFrom(i + 1, game, left - 1)) return true;
+          game.place(r, c, null);
+        }
+      }
+      return false;
     }
-    r += dr;
-    c += dc;
+
+    final game = MirrorGame(
+      MirrorLevel(
+        grid: level.grid,
+        source: level.source,
+        heading: level.heading,
+        mirrors: k,
+      ),
+    );
+    if (tryFrom(0, game, k)) return k;
   }
-  return path;
-}
-
-bool checkWin80(List<List<int>> grid, int entryRow, List<int> target) {
-  final path = traceLaser80(grid, entryRow);
-  if (path.isEmpty) return false;
-  final last = path.last;
-  return last[0] == target[0] && last[1] == target[1];
-}
-
-/// Toggle a user-placeable cell: 0→1→2→0
-int toggleCell80(int currentValue) {
-  if (currentValue == 3 || currentValue == 4) return currentValue; // fixed
-  return (currentValue + 1) % 3;
+  return null;
 }
 
 void main() {
-  group('MirrorMaze – traceLaser80', () {
-    test('laser travels straight right on empty row', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      final path = traceLaser80(grid, 0);
-      // Should visit (0,0) through (0,5)
-      expect(path.length, gridN80);
-      for (int c = 0; c < gridN80; c++) {
-        expect(path[c], [0, c]);
+  group('mirrors', () {
+    test('/ turns a rightward beam up, \\ turns it down', () {
+      expect(reflect(Cell.slash, (0, 1)), (-1, 0));
+      expect(reflect(Cell.backslash, (0, 1)), (1, 0));
+      expect(reflect(Cell.slash, (1, 0)), (0, -1));
+      expect(reflect(Cell.empty, (1, 0)), (1, 0));
+    });
+  });
+
+  group('the beam', () {
+    test('runs straight to the edge through empty squares and targets', () {
+      final game = MirrorGame(_level(const ['..o.', '....', '....', '....']));
+
+      expect(game.beam, [(0, 0), (0, 1), (0, 2), (0, 3)]);
+    });
+
+    test('stops at a wall', () {
+      final game = MirrorGame(_level(const ['.#o.', '....', '....', '....']));
+
+      expect(game.beam, [(0, 0)]);
+    });
+
+    test('turns at a mirror', () {
+      final game = MirrorGame(_level(const [r'.\..', '....', '.o..', '....']));
+
+      expect(game.beam, [(0, 0), (0, 1), (1, 1), (2, 1), (3, 1)]);
+      expect(game.litTargets, {(2, 1)});
+    });
+
+    test('a beam that loops back on itself stops', () {
+      final game = MirrorGame(
+        _level(const [r'.\/.', '....', r'.\/.', '....'], row: 0),
+      );
+      // Fixed mirrors make a closed square the beam would circle forever.
+      expect(game.beam.length, lessThan(40));
+    });
+  });
+
+  group('winning', () {
+    test('a beam passing through every target wins', () {
+      // The shipped check wanted the target to be the beam's last square;
+      // here it is in the middle of the beam, which must count.
+      final game = MirrorGame(_level(const ['.o..', '....', '....', '....']));
+
+      expect(game.beam.last, isNot((0, 1)));
+      expect(game.isSolved, isTrue);
+    });
+
+    test('every target must be lit, not just one', () {
+      final game = MirrorGame(_level(const ['.o..', '....', '..o.', '....']));
+
+      expect(game.litTargets.length, 1);
+      expect(game.isSolved, isFalse);
+    });
+  });
+
+  group('placing', () {
+    test('a free square cycles empty, /, \\, empty', () {
+      // (3, 3) is off the beam, so no step solves the level part-way.
+      final game = MirrorGame(_level(const ['....', '....', '..o.', '....']));
+
+      game.cycle(3, 3);
+      expect(game.cellAt(3, 3), Cell.slash);
+      game.cycle(3, 3);
+      expect(game.cellAt(3, 3), Cell.backslash);
+      game.cycle(3, 3);
+      expect(game.cellAt(3, 3), Cell.empty);
+      expect(game.moves, 3);
+    });
+
+    test('walls, targets and fixed mirrors cannot take a mirror', () {
+      final game = MirrorGame(_level(const ['#o/.', '....', '....', '....']));
+
+      expect(game.cycle(0, 0), isFalse);
+      expect(game.cycle(0, 1), isFalse);
+      expect(game.cycle(0, 2), isFalse);
+    });
+
+    test('no more mirrors than the level allows', () {
+      final game = MirrorGame(
+        _level(const ['....', '....', '..o.', '....'], mirrors: 1),
+      );
+
+      expect(game.cycle(1, 1), isTrue);
+      expect(game.mirrorsLeft, 0);
+      expect(game.cycle(1, 2), isFalse);
+      expect(game.cycle(1, 1), isTrue, reason: 'turning one is fine');
+    });
+
+    test('reset clears placed mirrors', () {
+      final game = MirrorGame(_level(const ['....', '....', '..o.', '....']));
+      game.cycle(0, 2);
+      game.reset();
+
+      expect(game.mirrorsPlaced, 0);
+      expect(game.moves, 0);
+    });
+  });
+
+  group('the solver', () {
+    test('finds the fewest mirrors, agreeing with brute force', () {
+      final random = Random(7);
+      var checked = 0;
+      for (var trial = 0; trial < 600 && checked < 60; trial++) {
+        final rows = [
+          for (var r = 0; r < 4; r++)
+            [
+              for (var c = 0; c < 4; c++)
+                // Fixed mirrors make the beam come back across squares
+                // it has already crossed — the case where a mirror may
+                // not be placed after all.
+                switch (random.nextInt(12)) {
+                  0 => '#',
+                  1 || 2 => 'o',
+                  3 => '/',
+                  4 => r'\',
+                  _ => '.',
+                },
+            ].join(),
+        ];
+        if (rows[0][0] != '.') continue;
+        final level = _level(rows);
+        if (MirrorGame(level).targets.isEmpty) continue;
+        final fast = MirrorGame.solve(level, limit: 3)?.$1;
+        final slow = _brute(level, 3);
+        expect(fast, slow, reason: rows.join('/'));
+        checked++;
+      }
+      expect(checked, 60);
+    });
+
+    test('a square the beam crossed straight cannot take a mirror later', () {
+      // Found by search: allowing it, the solver claimed two mirrors would
+      // do here — but a mirror on a square the beam already crossed would
+      // also turn the beam on that first pass, so no two mirrors work.
+      final level = _level(const [
+        r'.\#./',
+        r'..\..',
+        r'o//\.',
+        '.o...',
+        r'o\.//',
+      ], row: 1);
+
+      expect(_brute(level, 2), isNull);
+      expect(MirrorGame.solve(level, limit: 2), isNull);
+    });
+
+    test('its placement really solves the level', () {
+      final level = levelAt(9);
+      final (count, placement) = MirrorGame.solve(level)!;
+      final game = MirrorGame(level);
+      for (final MapEntry(:key, :value) in placement.entries) {
+        game.place(key.$1, key.$2, value);
+      }
+
+      expect(game.mirrorsPlaced, count);
+      expect(game.isSolved, isTrue);
+    });
+  });
+
+  group('the levels', () {
+    test('there are twenty, each needing exactly its mirrors', () {
+      // The shipped puzzles needed one and two mirrors, with no limit.
+      expect(kMirrorLevels.length, 20);
+      for (var i = 0; i < kMirrorLevels.length; i++) {
+        final level = levelAt(i);
+        final (spec, _) = kMirrorLevels[i];
+        expect(level.mirrors, spec.turns, reason: 'level ${i + 1}');
+        expect(
+          MirrorGame.solve(level)!.$1,
+          level.mirrors,
+          reason: 'no shortcut with fewer',
+        );
       }
     });
 
-    test('/ mirror deflects laser upward', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      grid[2][2] = 1; // / mirror at (2,2)
-      final path = traceLaser80(grid, 2);
-      // Goes right from (2,0), hits / at (2,2), deflects up
-      // Next cells: (1,2), (0,2), then exits
-      final coords = path.map((p) => '${p[0]},${p[1]}').toList();
-      expect(coords.contains('2,2'), true);
-      expect(coords.contains('1,2'), true);
-      expect(coords.contains('0,2'), true);
+    test('they grow and differ', () {
+      final mirrors = [for (var i = 0; i < 20; i++) levelAt(i).mirrors];
+      for (var i = 1; i < 20; i++) {
+        expect(mirrors[i], greaterThanOrEqualTo(mirrors[i - 1]));
+      }
+      expect(mirrors.first, 1);
+      expect(mirrors.last, 7);
+      final pictures = {
+        for (var i = 0; i < 20; i++)
+          levelAt(i).grid.map((r) => r.join()).join(),
+      };
+      expect(pictures.length, 20);
     });
 
-    test('backslash mirror deflects laser downward', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      grid[0][2] = 2; // \ mirror at (0,2)
-      final path = traceLaser80(grid, 0);
-      // Goes right from (0,0), hits \ at (0,2), deflects down
-      final coords = path.map((p) => '${p[0]},${p[1]}').toList();
-      expect(coords.contains('0,2'), true);
-      expect(coords.contains('1,2'), true);
+    test('no level starts solved', () {
+      for (var i = 0; i < 20; i++) {
+        expect(MirrorGame(levelAt(i)).isSolved, isFalse, reason: '$i');
+      }
     });
 
-    test('fixed mirrors behave like regular mirrors', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      grid[0][2] = 4; // fixed \ mirror
-      final path = traceLaser80(grid, 0);
-      final coords = path.map((p) => '${p[0]},${p[1]}').toList();
-      expect(coords.contains('0,2'), true);
-      expect(coords.contains('1,2'), true);
+    test('hints solve a level within its mirrors', () {
+      final game = MirrorGame(levelAt(14));
+      for (var i = 0; i < 20 && !game.isSolved; i++) {
+        expect(game.hint(), isNotNull);
+      }
+      expect(game.isSolved, isTrue);
+      expect(game.mirrorsLeft, 0);
     });
 
-    test('loop detection prevents infinite path', () {
-      // Two mirrors that bounce laser in a loop
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      grid[1][1] = 1; // /
-      grid[1][3] = 2; // backslash
-      // laser enters at row 1, will bounce back and forth
-      final path = traceLaser80(grid, 1);
-      // Should not be extremely long — visited set breaks the loop
-      expect(path.length, lessThan(gridN80 * gridN80 * 4 + 1));
-    });
-  });
+    test('a hint takes away a wrong mirror first', () {
+      final game = MirrorGame(levelAt(5));
+      final (_, answer) = MirrorGame.solve(levelAt(5))!;
+      // A mirror somewhere the answer has none.
+      final wrong = [
+        for (var r = 0; r < game.size; r++)
+          for (var c = 0; c < game.size; c++)
+            if (game.isFree(r, c) && !answer.containsKey((r, c))) (r, c),
+      ].first;
+      game.place(wrong.$1, wrong.$2, Cell.slash);
 
-  group('MirrorMaze – toggleCell80', () {
-    test('0 toggles to 1', () {
-      expect(toggleCell80(0), 1);
-    });
-
-    test('1 toggles to 2', () {
-      expect(toggleCell80(1), 2);
-    });
-
-    test('2 toggles to 0', () {
-      expect(toggleCell80(2), 0);
-    });
-
-    test('fixed mirror 3 is not toggled', () {
-      expect(toggleCell80(3), 3);
-    });
-
-    test('fixed mirror 4 is not toggled', () {
-      expect(toggleCell80(4), 4);
-    });
-  });
-
-  group('MirrorMaze – checkWin80', () {
-    test('laser reaching target cell wins', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      // Empty grid: laser from row 0 travels to (0,5)
-      expect(checkWin80(grid, 0, [0, 5]), true);
-    });
-
-    test('laser not reaching target does not win', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      expect(checkWin80(grid, 0, [5, 5]), false);
-    });
-
-    test('mirror redirects laser to target', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      grid[0][2] = 2; // \ deflects down from row 0 col 2
-      // laser goes (0,0)→(0,1)→(0,2) then down: (1,2)→(2,2)→(3,2)→(4,2)→(5,2)
-      expect(checkWin80(grid, 0, [5, 2]), true);
-    });
-
-    test('wrong target fails', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      expect(checkWin80(grid, 0, [3, 3]), false);
-    });
-
-    test('two mirrors can direct laser to arbitrary target', () {
-      final grid = List.generate(gridN80, (_) => List.filled(gridN80, 0));
-      // Enter row 2, / at (2,2) deflects up, / at (0,2) deflects right
-      // path: (2,0)(2,1)(2,2)→up→(1,2)(0,2)→right→(0,3)(0,4)(0,5)
-      grid[2][2] = 1; // /
-      grid[0][2] = 1; // /
-      expect(checkWin80(grid, 2, [0, 5]), true);
+      expect(game.hint(), wrong);
+      expect(game.isPlaced(wrong.$1, wrong.$2), isFalse);
     });
   });
 }
