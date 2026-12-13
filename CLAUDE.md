@@ -117,9 +117,9 @@ Each agent implementing a game should read its entry here to understand scope an
 | 87 | `knight_tour` | **Knight's Tour** | Graph | Move a knight to every square exactly once on a chessboard (5×5 or 6×6). Tap destination squares. |
 | 88 | `map_coloring` | **Map Coloring** | Graph | Color a map (generated planar graph) with 4 colors so no adjacent regions share a color. |
 | 89 | `graph_puzzle` | **Graph Traversal** | Graph | Euler path puzzle: draw a path through all edges exactly once without lifting the pen. |
-| 90 | `set_game` | **SET** | Pattern | Deal 12 cards each with 4 attributes (shape/color/fill/count); find SETs of 3 where each attribute is all-same or all-different. |
+| 90 | `set_game` | **Triples** | Pattern | Deal 12 cards each with 4 attributes (shape/color/fill/count); find SETs of 3 where each attribute is all-same or all-different. |
 | 91 | `math_24` | **24 Game** | Math | Given 4 numbers (1–13), use +−×÷ and parentheses to reach 24. Show solution if stuck. Endless random deals. |
-| 92 | `countdown_numbers` | **Countdown Numbers** | Math | 6 numbers; use arithmetic to reach a 3-digit target. Classic TV game show. |
+| 92 | `countdown_numbers` | **Target Numbers** | Math | 6 numbers; use arithmetic to reach a 3-digit target. |
 | 93 | `sequence_guess` | **Sequence Guess** | Pattern | Show first 5 terms of a number sequence; player guesses the 6th. 50 sequence types. |
 | 94 | `odd_one_out` | **Odd One Out** | Pattern | Show 5 items (shapes/numbers/words); tap the one that doesn't belong. 100 rounds. |
 | 95 | `pattern_lock` | **Pattern Lock** | Memory | Show a pattern drawn on a 3×3 dot grid briefly; reproduce it from memory. Increasing lengths. |
