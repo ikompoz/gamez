@@ -1,99 +1,94 @@
-// Tests for Reaction Time game logic.
+// Logic tests for Reaction Time.
+//
+// The shipped game ran five rounds, silently restarted on an early tap
+// and timed from asking for green rather than showing it. These tests
+// drive the real module: rounds, false starts and the summary.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_98_reaction_time/logic.dart';
 
-int average(List<int> times) {
-  if (times.isEmpty) { return 0; }
-  return times.reduce((a, b) => a + b) ~/ times.length;
-}
-
-int? bestAvg(int current, int newAvg) {
-  if (current == 0) { return newAvg; }
-  return newAvg < current ? newAvg : current;
-}
-
-bool isSessionComplete(List<int> times) => times.length >= 5;
-
-String ratingLabel(int ms) {
-  if (ms < 200) { return 'Excellent'; }
-  if (ms < 300) { return 'Good'; }
-  if (ms < 400) { return 'Average'; }
-  return 'Slow';
+/// Plays one clean round reacting in [ms].
+void _round(ReactionSession s, int ms, {int at = 0}) {
+  s.tap(at); // begin
+  s.go(at + 2000);
+  s.tap(at + 2000 + ms);
 }
 
 void main() {
-  group('ReactionTime – average', () {
-    test('average of identical values', () {
-      expect(average([200, 200, 200]), 200);
-    });
+  test('the first tap starts the wait', () {
+    final s = ReactionSession();
 
-    test('average of varied values', () {
-      expect(average([100, 200, 300, 400, 500]), 300);
-    });
-
-    test('empty list returns 0', () {
-      expect(average([]), 0);
-    });
-
-    test('single value average is itself', () {
-      expect(average([250]), 250);
-    });
-
-    test('integer truncation', () {
-      expect(average([100, 101]), 100); // 201 ~/ 2
-    });
+    expect(s.phase, ReactionPhase.idle);
+    expect(s.tap(0), ReactionPhase.waiting);
   });
 
-  group('ReactionTime – bestAvg', () {
-    test('first session always saved', () {
-      expect(bestAvg(0, 250), 250);
-    });
+  test('a tap after green records the time', () {
+    final s = ReactionSession()..tap(0);
+    s.go(3000);
 
-    test('better avg replaces current best', () {
-      expect(bestAvg(300, 200), 200);
-    });
-
-    test('worse avg keeps current best', () {
-      expect(bestAvg(200, 350), 200);
-    });
-
-    test('equal avg keeps current best', () {
-      expect(bestAvg(250, 250), 250);
-    });
+    expect(s.tap(3245), ReactionPhase.result);
+    expect(s.times, [245]);
+    expect(s.last, 245);
   });
 
-  group('ReactionTime – isSessionComplete', () {
-    test('5 times is complete', () {
-      expect(isSessionComplete([1, 2, 3, 4, 5]), true);
-    });
+  test('a tap before green is a false start, and the round runs again', () {
+    final s = ReactionSession()..tap(0);
 
-    test('4 times is not complete', () {
-      expect(isSessionComplete([1, 2, 3, 4]), false);
-    });
-
-    test('more than 5 times is complete', () {
-      expect(isSessionComplete([1, 2, 3, 4, 5, 6]), true);
-    });
-
-    test('empty is not complete', () {
-      expect(isSessionComplete([]), false);
-    });
+    expect(s.tap(800), ReactionPhase.tooSoon);
+    expect(s.falseStarts, 1);
+    expect(s.times, isEmpty);
+    expect(s.tap(900), ReactionPhase.waiting);
   });
 
-  group('ReactionTime – ratingLabel', () {
-    test('under 200ms is Excellent', () {
-      expect(ratingLabel(150), 'Excellent');
-    });
+  test('a tap too quick to be a reaction is a false start', () {
+    final s = ReactionSession()..tap(0);
+    s.go(2000);
 
-    test('200-299ms is Good', () {
-      expect(ratingLabel(250), 'Good');
-    });
+    expect(s.tap(2000 + ReactionSession.minHumanMs - 1), ReactionPhase.tooSoon);
+    expect(s.times, isEmpty);
+    s.tap(3000);
+    s.go(5000);
+    expect(s.tap(5000 + ReactionSession.minHumanMs), ReactionPhase.result);
+  });
 
-    test('300-399ms is Average', () {
-      expect(ratingLabel(350), 'Average');
-    });
+  test('green only counts while waiting', () {
+    final s = ReactionSession();
 
-    test('400ms+ is Slow', () {
-      expect(ratingLabel(500), 'Slow');
-    });
+    s.go(100);
+    expect(s.phase, ReactionPhase.idle);
+  });
+
+  test('ten rounds, then done', () {
+    final s = ReactionSession();
+    for (var k = 0; k < 9; k++) {
+      _round(s, 200 + 10 * k, at: k * 10000);
+      expect(s.phase, ReactionPhase.result);
+    }
+    _round(s, 300, at: 90000);
+
+    expect(s.phase, ReactionPhase.done);
+    expect(s.times.length, ReactionSession.rounds);
+    expect(s.tap(200000), ReactionPhase.done);
+  });
+
+  test('average, fastest and slowest', () {
+    final s = ReactionSession();
+    for (final ms in [200, 250, 300]) {
+      _round(s, ms, at: ms * 100);
+    }
+
+    expect(s.average, 250);
+    expect(s.fastest, 200);
+    expect(s.slowest, 300);
+    expect(ReactionSession().average, isNull);
+  });
+
+  test('waits are random and within bounds', () {
+    final r = Random(1);
+    final waits = [for (var t = 0; t < 500; t++) ReactionSession.delay(r)];
+
+    expect(waits.every((w) => w >= 1500 && w <= 4500), isTrue);
+    expect(waits.toSet().length, greaterThan(300));
   });
 }

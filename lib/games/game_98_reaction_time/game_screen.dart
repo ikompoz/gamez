@@ -1,178 +1,287 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Reaction Time — tap the moment the screen turns green.
+///
+/// Presentation only; the rules live in [ReactionSession].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Fixes the waits. Tests use this.
+  final Random? random;
+
+  /// Milliseconds since some fixed point. Tests pass a fake clock.
+  final int Function()? now;
+
+  const GameScreen({super.key, this.random, this.now});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-enum _Phase { waiting, ready, result, summary }
+const _rules = GameRules(
+  objective: 'Tap as soon as the panel turns green.',
+  rules: [
+    'Tap the panel to begin. Wait while it is dark — the wait is random.',
+    'When it turns green, tap as fast as you can.',
+    'Tapping before green, or within ${ReactionSession.minHumanMs} ms of it '
+        '(faster than anyone can react, so a guess), is a false start: the '
+        'round is run again.',
+    'Ten rounds; your score is the average.',
+  ],
+  tips: [
+    'Rest a finger just above the panel.',
+    'Watch the panel, not the finger.',
+  ],
+);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_98_best';
-  final _rng = Random();
-  int _bestMs = 0;
-  _Phase _phase = _Phase.waiting;
-  final List<int> _times = [];
-  int _currentMs = 0;
-  Timer? _delayTimer;
-  DateTime? _flashTime;
+  static const _bestKey = 'game_98_bestscore';
+
+  late final Random _random = widget.random ?? Random();
+  final Stopwatch _stopwatch = Stopwatch()..start();
+  late final int Function() _now =
+      widget.now ?? () => _stopwatch.elapsedMilliseconds;
+  ReactionSession _session = ReactionSession();
+
+  /// Best average in milliseconds; lower is better.
+  int? _best;
+  bool _green = false;
+  Timer? _wait;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    _startWaiting();
-  }
-
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestMs = p.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _save(int avg) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, avg);
-  }
-
-  void _startWaiting() {
-    _delayTimer?.cancel();
-    final delay = 1500 + _rng.nextInt(2500);
-    setState(() => _phase = _Phase.waiting);
-    _delayTimer = Timer(Duration(milliseconds: delay), () {
-      if (!mounted) return;
-      setState(() {
-        _phase = _Phase.ready;
-        _flashTime = DateTime.now();
-      });
-    });
-  }
-
-  void _onTap() {
-    if (_phase == _Phase.waiting) {
-      _delayTimer?.cancel();
-      _startWaiting();
-      return;
-    }
-    if (_phase == _Phase.ready) {
-      final elapsed = DateTime.now().difference(_flashTime!).inMilliseconds;
-      setState(() {
-        _currentMs = elapsed;
-        _times.add(elapsed);
-        _phase = _Phase.result;
-      });
-      return;
-    }
-    if (_phase == _Phase.result) {
-      if (_times.length >= 5) {
-        final avg = _times.reduce((a, b) => a + b) ~/ _times.length;
-        if (_bestMs == 0 || avg < _bestMs) {
-          _bestMs = avg;
-          _save(avg);
-        }
-        setState(() => _phase = _Phase.summary);
-      } else {
-        _startWaiting();
-      }
-      return;
-    }
-    if (_phase == _Phase.summary) {
-      setState(() => _times.clear());
-      _startWaiting();
-    }
+    _loadBest();
   }
 
   @override
   void dispose() {
-    _delayTimer?.cancel();
+    _wait?.cancel();
     super.dispose();
+  }
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey));
+  }
+
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
+  }
+
+  void _armWait() {
+    _wait?.cancel();
+    _green = false;
+    _wait = Timer(Duration(milliseconds: ReactionSession.delay(_random)), () {
+      if (!mounted) return;
+      setState(() => _green = true);
+      // Time from the frame that shows green, not from asking for it.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _session.go(_now());
+      });
+    });
+  }
+
+  void _tap() {
+    final t = _now();
+    setState(() {
+      final phase = _session.tap(t);
+      switch (phase) {
+        case ReactionPhase.waiting:
+          _armWait();
+        case ReactionPhase.tooSoon:
+          _wait?.cancel();
+          _green = false;
+          HapticFeedback.heavyImpact();
+        case ReactionPhase.result:
+          _green = false;
+          HapticFeedback.selectionClick();
+        case ReactionPhase.done:
+          _green = false;
+          HapticFeedback.mediumImpact();
+          final avg = _session.average!;
+          if (_best == null || avg < _best!) {
+            _best = avg;
+            _saveBest(avg);
+          }
+        case ReactionPhase.idle || ReactionPhase.go:
+          break;
+      }
+    });
+  }
+
+  void _restart() {
+    _wait?.cancel();
+    setState(() {
+      _session = ReactionSession();
+      _green = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _onTap,
-      child: Scaffold(
-        backgroundColor: _phase == _Phase.ready ? Colors.green[700] : Colors.grey[900],
-        appBar: AppBar(
-          backgroundColor: Colors.grey[850],
-          title: const Text('Reaction Time', style: TextStyle(color: Colors.white)),
-          iconTheme: const IconThemeData(color: Colors.white),
-        ),
-        body: SafeArea(
-          bottom: true,
-          top: false,
-          child: _buildBody(),
-          ),
+    final s = _session;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final done = s.phase == ReactionPhase.done;
+    final round = min(s.times.length + 1, ReactionSession.rounds);
+
+    final (Color panel, String title, String sub) = switch (s.phase) {
+      ReactionPhase.idle => (
+        scheme.primaryContainer,
+        'Tap to start',
+        '${ReactionSession.rounds} rounds',
       ),
+      ReactionPhase.waiting ||
+      ReactionPhase.go when _green => (GameColors.success, 'TAP!', ''),
+      ReactionPhase.waiting => (
+        GameSurface.of(context).board,
+        'Wait for green…',
+        'Round $round of ${ReactionSession.rounds}',
+      ),
+      ReactionPhase.go => (GameColors.success, 'TAP!', ''),
+      ReactionPhase.tooSoon => (
+        GameColors.warning,
+        'Too soon!',
+        'Tap to try round $round again',
+      ),
+      ReactionPhase.result => (
+        scheme.primaryContainer,
+        '${s.last} ms',
+        'Tap for round $round',
+      ),
+      ReactionPhase.done => (
+        scheme.primaryContainer,
+        '${s.average} ms',
+        'Average of ${ReactionSession.rounds}',
+      ),
+    };
+
+    return GameScaffold(
+      title: 'Reaction Time',
+      rules: _rules,
+      onRestart: _restart,
+      confirmRestart: s.times.isNotEmpty && !done,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Avg ms',
+            value: s.average == null ? '—' : '${s.average}',
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Round',
+            value: '${s.times.length}/${ReactionSession.rounds}',
+          ),
+          ScorePill(
+            label: 'Best ms',
+            value: _best == null ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
+        ],
+      ),
+      banner: done
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Average ${s.average} ms',
+              detail:
+                  'Fastest ${s.fastest} ms, slowest ${s.slowest} ms, '
+                  '${s.falseStarts} false '
+                  '${s.falseStarts == 1 ? "start" : "starts"}',
+              isNewRecord: _best == s.average,
+              onPlayAgain: _restart,
+            )
+          : null,
+      body: Padding(
+        padding: const EdgeInsets.all(Insets.md),
+        child: Semantics(
+          label: '$title. $sub',
+          button: !done,
+          liveRegion: true,
+          excludeSemantics: true,
+          onTap: done ? null : _tap,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: done ? null : (_) => _tap(),
+            child: AnimatedContainer(
+              // Green must appear at once; other changes may ease.
+              duration: _green ? Duration.zero : Motion.quick,
+              decoration: BoxDecoration(
+                color: panel,
+                borderRadius: Corners.lgAll,
+              ),
+              padding: const EdgeInsets.all(Insets.sm),
+              // Scales down when the summary banner leaves little room.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: _green ? Colors.white : scheme.onSurface,
+                      ),
+                    ),
+                    if (sub.isNotEmpty) ...[
+                      const SizedBox(height: Insets.sm),
+                      Text(sub, style: theme.textTheme.bodyLarge),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      footer: SizedBox(height: 64, child: _Bars(times: s.times)),
     );
   }
+}
 
-  Widget _buildBody() {
-    final w = MediaQuery.sizeOf(context).width;
-    switch (_phase) {
-      case _Phase.waiting:
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Round ${_times.length + 1} / 5',
-                  style: const TextStyle(color: Colors.white54, fontSize: 16)),
-              const SizedBox(height: 24),
-              Text('Get ready…',
-                  style: TextStyle(color: Colors.white70, fontSize: (w * 0.08).clamp(20.0, 32.0), fontWeight: FontWeight.w300)),
-              const SizedBox(height: 12),
-              const Text('(tap too early = restart round)',
-                  style: TextStyle(color: Colors.white30, fontSize: 13)),
-            ],
+/// One bar per round, taller for slower.
+class _Bars extends StatelessWidget {
+  final List<int> times;
+
+  const _Bars({required this.times});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final top = times.isEmpty ? 1 : max(400, times.reduce(max));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < ReactionSession.rounds; i++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: i < times.length
+                  ? Tooltip(
+                      message: '${times[i]} ms',
+                      child: Container(
+                        height: 8 + 52 * times[i] / top,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          borderRadius: Corners.smAll,
+                        ),
+                      ),
+                    )
+                  : Container(height: 4, color: scheme.outlineVariant),
+            ),
           ),
-        );
-      case _Phase.ready:
-        return Center(
-          child: Text('TAP!',
-              style: TextStyle(color: Colors.white, fontSize: (w * 0.18).clamp(40.0, 72.0), fontWeight: FontWeight.bold)),
-        );
-      case _Phase.result:
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('$_currentMs ms',
-                  style: TextStyle(color: Colors.white, fontSize: (w * 0.14).clamp(32.0, 56.0), fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              Text('Round ${_times.length} / 5',
-                  style: const TextStyle(color: Colors.white54, fontSize: 16)),
-              const SizedBox(height: 32),
-              const Text('Tap to continue', style: TextStyle(color: Colors.white38, fontSize: 14)),
-            ],
-          ),
-        );
-      case _Phase.summary:
-        final avg = _times.reduce((a, b) => a + b) ~/ _times.length;
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text('Results', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 20),
-              ..._times.asMap().entries.map((e) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text('Round ${e.key + 1}: ${e.value} ms',
-                        style: const TextStyle(color: Colors.white70, fontSize: 18)),
-                  )),
-              const Divider(color: Colors.white24, height: 32),
-              Text('Average: $avg ms',
-                  style: const TextStyle(color: Colors.cyanAccent, fontSize: 22, fontWeight: FontWeight.bold)),
-              Text('Best avg: $_bestMs ms',
-                  style: const TextStyle(color: Colors.amberAccent, fontSize: 18)),
-              const SizedBox(height: 32),
-              const Text('Tap to play again', style: TextStyle(color: Colors.white38, fontSize: 14)),
-            ],
-          ),
-        );
-    }
+      ],
+    );
   }
 }
