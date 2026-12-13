@@ -1,117 +1,70 @@
-// Tests for Killer Sudoku logic.
+// Logic tests for Killer Sudoku.
+//
+// The shipped screen's two puzzles could not be solved: no grid met their
+// cages (one two-square cage added up to 1), and their stored "solutions"
+// broke 17 and 22 rules. The engine is tested with game 83; these tests
+// pin the old breakage and what killer puzzles must be.
 import 'package:flutter_test/flutter_test.dart';
-
-const _n = 6;
-
-bool canPlace(List<List<int>> g, int r, int c, int v) {
-  for (int i = 0; i < _n; i++) {
-    if (g[r][i] == v || g[i][c] == v) return false;
-  }
-  return true;
-}
-
-bool cageSumOk(List<List<int>> board, List<List<int>> cells, int target) {
-  int sum = 0;
-  for (final cell in cells) {
-    final v = board[cell[0]][cell[1]];
-    if (v == 0) return true; // unfilled, skip check
-    sum += v;
-  }
-  return sum == target;
-}
-
-bool cageNoDuplicates(List<List<int>> board, List<List<int>> cells) {
-  final vals = <int>[];
-  for (final cell in cells) {
-    final v = board[cell[0]][cell[1]];
-    if (v == 0) continue;
-    if (vals.contains(v)) return false;
-    vals.add(v);
-  }
-  return true;
-}
-
-bool boardMatchesSolution(List<List<int>> board, List<List<int>> solution) {
-  for (int r = 0; r < _n; r++) {
-    for (int c = 0; c < _n; c++) {
-      if (board[r][c] != solution[r][c]) return false;
-    }
-  }
-  return true;
-}
+import 'package:gamez/games/game_85_killer_sudoku/logic.dart';
 
 void main() {
-  // Solution from source puzzle 1
-  final solution = [
-    [1, 2, 3, 4, 5, 6],
-    [4, 5, 6, 1, 2, 3],
-    [2, 3, 4, 5, 6, 1],
-    [5, 6, 1, 2, 3, 4],
-    [3, 4, 5, 6, 1, 2],
-    [6, 1, 2, 3, 4, 5],
-  ];
+  test('the shipped puzzle had no answer', () {
+    // The second shipped puzzle: its last-but-two cage of two squares
+    // adds up to 1, which no two digits can.
+    final rules = VariantRules(
+      n: 6,
+      regions: VariantRules.boxes(6),
+      cages: const [
+        Cage([(0, 0), (0, 1)], 3),
+        Cage([(0, 2), (0, 3)], 7),
+        Cage([(0, 4), (0, 5)], 11),
+        Cage([(1, 0), (1, 1), (1, 2)], 9),
+        Cage([(1, 3), (1, 4)], 3),
+        Cage([(1, 5), (2, 5)], 4),
+        Cage([(2, 0), (2, 1)], 5),
+        Cage([(2, 2), (2, 3), (2, 4)], 9),
+        Cage([(3, 0), (3, 1), (3, 2)], 11),
+        Cage([(3, 3), (3, 4), (3, 5)], 5),
+        Cage([(4, 0), (4, 1)], 7),
+        Cage([(4, 2), (4, 3), (4, 4)], 11),
+        Cage([(4, 5), (5, 5)], 1),
+        Cage([(5, 0), (5, 1), (5, 2)], 9),
+        Cage([(5, 3), (5, 4)], 7),
+      ],
+    );
+    final empty = List.generate(6, (_) => List.filled(6, 0));
 
-  group('KillerSudoku – canPlace', () {
-    test('can place in empty grid', () {
-      final g = List.generate(_n, (_) => List.filled(_n, 0));
-      expect(canPlace(g, 0, 0, 1), true);
-    });
-
-    test('row conflict blocks placement', () {
-      final g = List.generate(_n, (_) => List.filled(_n, 0));
-      g[0][3] = 4;
-      expect(canPlace(g, 0, 1, 4), false);
-    });
-
-    test('column conflict blocks placement', () {
-      final g = List.generate(_n, (_) => List.filled(_n, 0));
-      g[4][2] = 6;
-      expect(canPlace(g, 0, 2, 6), false);
-    });
+    expect(VariantSolver(rules).count(empty), 0);
   });
 
-  group('KillerSudoku – cageSumOk', () {
-    test('cage sum matches target', () {
-      expect(cageSumOk(solution, [[0,0],[0,1]], 3), true); // 1+2=3
-    });
-
-    test('cage sum does not match', () {
-      expect(cageSumOk(solution, [[0,0],[0,1]], 5), false);
-    });
-
-    test('unfilled cage cell skips check', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      expect(cageSumOk(board, [[0,0],[0,1]], 999), true);
-    });
+  test('cages cover the grid, add up, and never hold one square', () {
+    for (final d in [VariantDifficulty.easy, VariantDifficulty.medium]) {
+      final p = makeVariant(VariantKind.killer, d, 4);
+      final covered = [for (final cage in p.rules.cages) ...cage.cells];
+      expect(covered.toSet().length, p.n * p.n);
+      expect(covered.length, p.n * p.n);
+      for (final cage in p.rules.cages) {
+        expect(
+          cage.cells.length,
+          greaterThan(1),
+          reason: 'a one-square cage is a given in disguise',
+        );
+        final digits = [for (final (r, c) in cage.cells) p.solution[r][c]];
+        expect(digits.toSet().length, digits.length);
+        expect(digits.fold(0, (a, b) => a + b), cage.sum);
+      }
+    }
   });
 
-  group('KillerSudoku – cageNoDuplicates', () {
-    test('no duplicates in cage', () {
-      expect(cageNoDuplicates(solution, [[0,0],[0,1],[0,2]]), true);
-    });
-
-    test('duplicate in cage fails', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      board[0][0] = 3;
-      board[0][1] = 3;
-      expect(cageNoDuplicates(board, [[0,0],[0,1]]), false);
-    });
-
-    test('zeros are ignored in duplicate check', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      board[0][0] = 2;
-      expect(cageNoDuplicates(board, [[0,0],[0,1]]), true);
-    });
-  });
-
-  group('KillerSudoku – boardMatchesSolution', () {
-    test('solution matches itself', () {
-      expect(boardMatchesSolution(solution, solution), true);
-    });
-
-    test('empty board does not match', () {
-      final empty = List.generate(_n, (_) => List.filled(_n, 0));
-      expect(boardMatchesSolution(empty, solution), false);
-    });
+  test('killer puzzles have one answer with few or no givens', () {
+    for (var seed = 0; seed < 3; seed++) {
+      final p = makeVariant(VariantKind.killer, VariantDifficulty.easy, seed);
+      expect(VariantSolver(p.rules).count(p.givens, limit: 2), 1);
+      final givens = p.givens.fold(
+        0,
+        (a, r) => a + r.where((v) => v != 0).length,
+      );
+      expect(givens, lessThan(6), reason: 'the cages carry the puzzle');
+    }
   });
 }

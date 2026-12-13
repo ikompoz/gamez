@@ -403,7 +403,7 @@ List<List<int>> jigsawRegions(int n, Random random, {int swaps = 400}) {
   return regions;
 }
 
-/// Cages over [solution]: random connected groups of 1–[maxSize] squares
+/// Cages over [solution]: random connected groups of 2–[maxSize] squares
 /// with no digit twice, covering the grid.
 List<Cage> makeCages(
   List<List<int>> solution,
@@ -422,7 +422,9 @@ List<Cage> makeCages(
     final cells = [start];
     final digits = {solution[start.$1][start.$2]};
     owner[start.$1][start.$2] = cages.length;
-    final size = 1 + random.nextInt(maxSize);
+    // Two squares at least: a cage of one is only a given in disguise.
+    // It stays one square only when nothing next to it can join.
+    final size = 2 + random.nextInt(maxSize - 1);
     while (cells.length < size) {
       final options = <(int, int)>[
         for (final (r, c) in cells)
@@ -443,7 +445,31 @@ List<Cage> makeCages(
     }
     cages.add(Cage(cells, cells.fold(0, (a, s) => a + solution[s.$1][s.$2])));
   }
-  return cages;
+  // A square left on its own once its neighbours were taken joins a
+  // neighbouring cage that lacks its digit. Measured, about one cage in
+  // five was otherwise a single square.
+  final merged = [for (final cage in cages) List.of(cage.cells)];
+  for (var k = 0; k < merged.length; k++) {
+    if (merged[k].length != 1) continue;
+    final (r, c) = merged[k].single;
+    final digit = solution[r][c];
+    for (final (dr, dc) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+      final nr = r + dr, nc = c + dc;
+      if (nr < 0 || nc < 0 || nr >= n || nc >= n) continue;
+      final other = owner[nr][nc];
+      if (other == k || merged[other].isEmpty) continue;
+      if (merged[other].any((s) => solution[s.$1][s.$2] == digit)) continue;
+      merged[other].add((r, c));
+      owner[r][c] = other;
+      merged[k] = [];
+      break;
+    }
+  }
+  return [
+    for (final cells in merged)
+      if (cells.isNotEmpty)
+        Cage(cells, cells.fold(0, (a, s) => a + solution[s.$1][s.$2])),
+  ];
 }
 
 /// Arrows over [solution]: a circle, and a shaft of 1–3 squares running
