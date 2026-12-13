@@ -5,33 +5,15 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_10_lights_out/logic.dart';
 
-const _blank = [
-  '.....',
-  '.....',
-  '.....',
-  '.....',
-  '.....',
-];
+const _blank = ['.....', '.....', '.....', '.....', '.....'];
 
 /// A board with one light on in the far corner, so presses elsewhere are
 /// still accepted. A fully blank board is already solved, and solved boards
 /// correctly refuse further presses.
-const _oneCorner = [
-  '....#',
-  '.....',
-  '.....',
-  '.....',
-  '.....',
-];
+const _oneCorner = ['....#', '.....', '.....', '.....', '.....'];
 
 /// A board with a single plus of lights, cleared by one press at (2,2).
-const _onePress = [
-  '.....',
-  '..#..',
-  '.###.',
-  '..#..',
-  '.....',
-];
+const _onePress = ['.....', '..#..', '.###.', '..#..', '.....'];
 
 void main() {
   group('pressing', () {
@@ -243,8 +225,11 @@ void main() {
 
     test('never deals an already solved board', () {
       for (var seed = 0; seed < 30; seed++) {
-        expect(LightsOutGame(random: Random(seed)).isSolved, isFalse,
-            reason: 'seed $seed');
+        expect(
+          LightsOutGame(random: Random(seed)).isSolved,
+          isFalse,
+          reason: 'seed $seed',
+        );
       }
     });
 
@@ -307,5 +292,22 @@ void main() {
       final game = LightsOutGame.fromRows(const ['...', '...', '...']);
       expect(game.size, 3);
     });
+  });
+
+  group('other sizes', () {
+    for (final n in [3, 7]) {
+      test('$n×$n boards are dealt solvable and not already solved', () {
+        for (var seed = 0; seed < 20; seed++) {
+          final g = LightsOutGame(size: n, random: Random(seed));
+          expect(g.isSolved, isFalse);
+          final presses = g.solve();
+          expect(presses, isNotNull);
+          for (final (r, c) in presses!) {
+            g.press(r, c);
+          }
+          expect(g.isSolved, isTrue, reason: 'seed $seed');
+        }
+      });
+    }
   });
 }

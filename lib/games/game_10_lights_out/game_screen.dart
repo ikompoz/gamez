@@ -29,7 +29,14 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestScoreKey = 'game_10_bestscore';
+  /// Board sizes offered; 5×5 is the classic.
+  static const _sizes = [3, 5, 7];
+
+  int _size = 5;
+
+  /// 5×5 keeps the key it always had.
+  String get _bestScoreKey =>
+      _size == 5 ? 'game_10_bestscore' : 'game_10_bestscore_$_size';
 
   late LightsOutGame _game;
   int? _bestMoves;
@@ -45,9 +52,10 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _loadBest() async {
+    final key = _bestScoreKey;
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    final stored = prefs.getInt(_bestScoreKey);
+    if (!mounted || key != _bestScoreKey) return;
+    final stored = prefs.getInt(key);
     setState(
       () => _bestMoves = (stored == null || stored == 0) ? null : stored,
     );
@@ -63,6 +71,17 @@ class _GameScreenState extends State<GameScreen> {
       _game.newGame();
       _hint = null;
     });
+  }
+
+  void _setSize(int size) {
+    if (size == _size) return;
+    setState(() {
+      _size = size;
+      _game = LightsOutGame(size: size);
+      _hint = null;
+      _bestMoves = null;
+    });
+    _loadBest();
   }
 
   void _restart() {
@@ -108,6 +127,25 @@ class _GameScreenState extends State<GameScreen> {
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Board size',
+          initialValue: _size,
+          onSelected: _setSize,
+          itemBuilder: (_) => [
+            for (final n in _sizes)
+              PopupMenuItem(
+                value: n,
+                child: Text(
+                  '$n×$n${n == 3
+                      ? " — easier"
+                      : n == 7
+                      ? " — harder"
+                      : ""}',
+                ),
+              ),
+          ],
+        ),
         IconButton(
           icon: const Icon(Icons.replay),
           tooltip: 'Retry this puzzle',

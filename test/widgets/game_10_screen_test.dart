@@ -47,8 +47,9 @@ void main() {
     expect(_pillValue(tester, 'BEST'), '—');
   });
 
-  testWidgets('tapping a light counts a move and changes the board',
-      (tester) async {
+  testWidgets('tapping a light counts a move and changes the board', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final litBefore = _pillValue(tester, 'LIT');
@@ -144,12 +145,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the best score',
-      (tester) async {
+  testWidgets('survives disposal while loading the best score', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a 7×7 board fits a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: GameScreen()));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Board size'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('7×7'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final cells = find.byWidgetPredicate(
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row 7'),
+    );
+    expect(cells, findsWidgets);
+    expect(tester.getRect(cells.last).bottom, lessThan(568));
   });
 }
