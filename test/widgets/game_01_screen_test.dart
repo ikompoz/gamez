@@ -117,4 +117,18 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the board size menu switches to 5×5 with its own best', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'game_01_bestscore_5': 9000});
+    await _pumpGame(tester);
+
+    await tester.tap(find.byTooltip('Board size'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('5×5 to 4096'));
+    await tester.pumpAndSettle();
+
+    expect(_pillValue(tester, 'BEST'), 9000);
+  });
 }

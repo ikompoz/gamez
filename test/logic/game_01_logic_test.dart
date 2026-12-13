@@ -291,18 +291,25 @@ void main() {
   group('new game', () {
     test('starts with exactly two tiles', () {
       final game = Game2048(random: Random(7));
-      final occupied =
-          game.grid.expand((row) => row).where((v) => v != 0).length;
+      final occupied = game.grid
+          .expand((row) => row)
+          .where((v) => v != 0)
+          .length;
       expect(occupied, 2);
     });
 
     test('starting tiles are only 2 or 4', () {
       for (var seed = 0; seed < 30; seed++) {
         final game = Game2048(random: Random(seed));
-        final values =
-            game.grid.expand((row) => row).where((v) => v != 0).toList();
-        expect(values.every((v) => v == 2 || v == 4), isTrue,
-            reason: 'seed $seed produced $values');
+        final values = game.grid
+            .expand((row) => row)
+            .where((v) => v != 0)
+            .toList();
+        expect(
+          values.every((v) => v == 2 || v == 4),
+          isTrue,
+          reason: 'seed $seed produced $values',
+        );
       }
     });
 
@@ -314,12 +321,16 @@ void main() {
     });
 
     test('reset clears score and win state', () {
-      final game = Game2048.fromGrid([
-        [1024, 1024, 0, 0],
-        [0, 0, 0, 0],
-        [0, 0, 0, 0],
-        [0, 0, 0, 0],
-      ], score: 500, random: Random(1));
+      final game = Game2048.fromGrid(
+        [
+          [1024, 1024, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+        ],
+        score: 500,
+        random: Random(1),
+      );
 
       game.applyMove(Move.left);
       expect(game.hasWon, isTrue);
@@ -354,8 +365,11 @@ void main() {
 
       source[0][0] = 999;
 
-      expect(game.grid[0][0], 2,
-          reason: 'mutating the source must not affect the game');
+      expect(
+        game.grid[0][0],
+        2,
+        reason: 'mutating the source must not affect the game',
+      );
     });
 
     test('maxTile reports the highest value present', () {
@@ -382,6 +396,34 @@ void main() {
       final game = Game2048(size: 5, random: Random(1));
       expect(game.grid.length, 5);
       expect(game.grid[0].length, 5);
+    });
+  });
+
+  group('other boards', () {
+    test('a 3×3 board aiming for 512 wins when 512 is made', () {
+      final game = Game2048.fromGrid(
+        [
+          [256, 256, 0],
+          [0, 0, 0],
+          [0, 0, 0],
+        ],
+        winningTile: 512,
+        random: Random(1),
+      );
+      expect(game.hasWon, isFalse);
+
+      game.applyMove(Move.left);
+      expect(game.grid[0][0], 512);
+      expect(game.hasWon, isTrue);
+    });
+
+    test('new 3×3 and 5×5 games start with two tiles on the right board', () {
+      for (final n in [3, 5]) {
+        final game = Game2048(size: n, random: Random(n));
+        expect(game.grid.length, n);
+        expect(game.grid.every((r) => r.length == n), isTrue);
+        expect(game.grid.expand((r) => r).where((v) => v > 0).length, 2);
+      }
     });
   });
 }

@@ -36,7 +36,14 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestScoreKey = 'game_01_bestscore';
+  /// Board sizes and the tile each aims for; 4×4 to 2048 is the classic.
+  static const _boards = [(3, 512), (4, 2048), (5, 4096)];
+
+  int _size = 4;
+
+  /// 4×4 keeps the key it always had.
+  String get _bestScoreKey =>
+      _size == 4 ? 'game_01_bestscore' : 'game_01_bestscore_$_size';
 
   late Game2048 _game;
   final FocusNode _focusNode = FocusNode();
@@ -60,10 +67,23 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _loadBest() async {
+    final key = _bestScoreKey;
     final prefs = await SharedPreferences.getInstance();
     // The widget can be disposed before this resolves.
-    if (!mounted) return;
-    setState(() => _best = prefs.getInt(_bestScoreKey) ?? 0);
+    if (!mounted || key != _bestScoreKey) return;
+    setState(() => _best = prefs.getInt(key) ?? 0);
+  }
+
+  void _setSize(int size) {
+    if (size == _size) return;
+    final (_, target) = _boards.firstWhere((b) => b.$1 == size);
+    setState(() {
+      _size = size;
+      _game = Game2048(size: size, winningTile: target, random: widget.random);
+      _justMerged = {};
+      _best = 0;
+    });
+    _loadBest();
   }
 
   Future<void> _saveBest(int value) async {
@@ -152,6 +172,27 @@ class _GameScreenState extends State<GameScreen> {
         rules: _rules,
         onRestart: _newGame,
         confirmRestart: _game.score > 0 && !_game.isGameOver,
+        actions: [
+          PopupMenuButton<int>(
+            icon: const Icon(Icons.tune),
+            tooltip: 'Board size',
+            initialValue: _size,
+            onSelected: _setSize,
+            itemBuilder: (_) => [
+              for (final (n, target) in _boards)
+                PopupMenuItem(
+                  value: n,
+                  child: Text(
+                    '$n×$n to $target${n == 3
+                        ? " — harder"
+                        : n == 5
+                        ? " — roomier"
+                        : ""}',
+                  ),
+                ),
+            ],
+          ),
+        ],
         statusBar: ScoreBar(
           pills: [
             ScorePill.number(
@@ -171,7 +212,10 @@ class _GameScreenState extends State<GameScreen> {
           onHorizontalDragEnd: _handleSwipe,
           onVerticalDragEnd: _handleSwipe,
           child: GameBoard(
+            // A new key per size, so a resized board is built afresh
+            // rather than reusing tiles laid out for another grid.
             child: _TileGrid(
+              key: ValueKey(_game.size),
               grid: _game.grid,
               size: _game.size,
               justMerged: _justMerged,
@@ -195,6 +239,7 @@ class _TileGrid extends StatelessWidget {
   final Set<Cell> justMerged;
 
   const _TileGrid({
+    super.key,
     required this.grid,
     required this.size,
     required this.justMerged,
