@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phases 1–3 complete · Phase 4 next**
+Status: **Phases 1–4 complete · Phase 5 next**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -186,7 +186,7 @@ expensive rework.
 | 1 — Design foundation | **Complete** | See §7. |
 | 2 — Logic extraction | **Complete** | All 100 games migrated; logic coverage 98.4%, `lib/` 96.9%. See §8. |
 | 3 — Game feel | **Complete** | Shared feel layer, motion in all 100 games, 0 dropped frames on the heavy boards. See §10. |
-| 4 — Content | Not started | — |
+| 4 — Content | **Complete** | 16 fixed-content games triaged; generators for Einstein's Riddle and Logic Gates; difficulty in 9 more games. See §11. |
 | 5 — Polish 1→100 | Not started | — |
 | 6 — Release | Not started | — |
 
@@ -551,3 +551,48 @@ migrate; if it becomes painful, shard by directory rather than skipping.
 No frame missed its budget. **Caveat:** a desktop is much faster than a phone. Mahjong's worst build of 10 ms is the one to recheck on a low-end phone before release (Phase 6). Profile mode does not run on emulators, and no test phone was used. Running this needed the `network.client` entitlement in `DebugProfile.entitlements` (debug and profile only; release is unchanged), because the app reads its own frame timings over a local connection. Driving Snake with simulated arrow keys does not work on macOS, so the test swipes instead.
 
 Full suite at completion: **5,138 tests green**.
+
+---
+
+## 11. Phase 4 outcome (completed 2026-12-13)
+
+**Where it started.** The baseline counted 39 games with no `Random` (§2.2). Phase 2 had already given most of them generators, so the Phase 4 audit (no `Random` anywhere in a game or the engine it shares) found **16**.
+
+**Triage of the 16.**
+
+| Decision | Games | Why |
+|---|---|---|
+| Legitimately fixed | Towers of Hanoi, N-Queens, Knight's Tour, Pentomino, Peg Solitaire | Classic single puzzles; the brief asks for exactly these. Variety comes from sizes, disc counts and starts already offered. |
+| Curated ladder (kept) | Sokoban, Chess Puzzles, Tangram, Hi-Q, Rush Hour, Unblock Me, Parking Jam | The brief asks for curated level sets. Every level is solver-verified (Phase 2). |
+| Curated ladder (kept, not grown) | Mini Crossword (7 grids), Alphametics (9 puzzles) | Both exceed their briefs (one grid; five puzzles). Growing them needs an offline word search: the repo's common-word lists are 343 and 171 words, and finding word sums with a unique answer runs to millions of solver calls. Left for a content pass with a proper dictionary. |
+| **Now generated** | **Einstein's Riddle**, **Logic Gates** | See below. |
+
+**Einstein's Riddle** had exactly one riddle. Easy (3 houses), Medium (4) and Hard (5) are now dealt fresh. Candidate clues are every true statement about a random arrangement; they are added until one answer remains, then pared so no clue is redundant, with at most two clues that place a value outright. The old solver needed 1.8 s on average (9.7 s worst) to prove a 5-house riddle unique. It is now constraint propagation over bit masks, taking about 2 ms, and a test checks it against brute force on 40 random clue sets. The classic riddle remains as Classic.
+
+**Logic Gates** let the player set the input bits, so they could pick easy ones. Each round now deals the bits, never the same set twice running. After the 13 hand-made circuits, a Random circuit level generates one per round: 3 inputs, 5 gates, at least 3 deep, never constant, every input able to change the output. A check for that last property flagged one hand-made circuit, NOT A, whose second input is unwired. Its hint says so, so it is a deliberate decoy and the test names it as the only exception.
+
+**Generators tested for solvability.** Each logic test was scored for solvability and well-formedness checks. The only games with none are those whose randomness is not a puzzle generator (2048's tile spawns, AI move choice in the board games, Simon, Stroop and Reaction Time stimuli). Minesweeper, the closest to a generator among them, has mine-count, safe-first-tap and determinism tests.
+
+**Difficulty where meaningful.** 72 games already had difficulty, sizes or a level ladder. Added in this phase:
+
+| Game | Now offers |
+|---|---|
+| Battleship | Opponent Easy / Normal / Hard. The computer needs a median of 97 / 63 / 43 shots to sink a fleet (200 fleets). Hard scores squares by remaining ship placements, weighting unsunk hits. |
+| Word Search | Easy 10×10, 8 words, forwards only; Normal 12×12 (the brief); Hard 14×14, 14 words. All words placed in 200 of 200 seeds. |
+| Klondike | Draw three (the logic had it; the screen never offered it). |
+| Chess Puzzles | Filter to 14 mates in one or 6 mates in two. |
+| Wordle | Hard mode: revealed hints must be used; a refused guess names the hint. |
+| Lights Out | 3×3, 5×5, 7×7. |
+| Hangman | Word length: Easy 8+ letters (119 words), Medium 7 (116), Hard ≤6 (147). |
+| 2048 | 3×3 to 512, 4×4 to 2048, 5×5 to 4096. |
+| Einstein's Riddle | The three generated sizes above. |
+
+Each new choice keeps its own best. The original setting keeps the key it always had, so no one's record is lost. The games still without a choice either ramp up as you play (Snake, Tetris, Simon, the timed cognitive games, Odd One Out, Pattern Lock) or are endless by design (Block Puzzle, Triples, Target Numbers).
+
+**Not done, on purpose.** Kakuro keeps its 16 boards (12 at 6×6, 4 at 7×7). A size choice would leave only four large boards, and an offline search for more found 0 unique fills in 106 random attempts, because Phase 2's fill strategy was not kept. `KakuroGame.fromRows` was added so a future search can load candidates. Mahjong keeps its one turtle layout. No daily-puzzle mode was built: the generators are all seeded, so a date-derived seed is a small Phase 5 or 6 addition.
+
+**Caught on the way.**
+- Word Search mapped its solve haptic to `GameFeel.error()` in Phase 3, so finishing shook the board. Every other `error()` call was re-read and is a real mistake or loss; a test now guards the solve.
+- Switching 2048 to another board size tripped a semantics assertion, because the tile grid was reused for a grid of a different shape. It is now keyed by size.
+
+Full suite at completion: **5,188 tests green**.
