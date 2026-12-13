@@ -533,7 +533,7 @@ class _Lot extends StatelessWidget {
                 horizontal: v.horizontal,
                 facing: v.facing,
                 selected: selected == i,
-                blocks: blocks && !isTarget,
+                blocks: blocks,
               ),
             ),
           ),
