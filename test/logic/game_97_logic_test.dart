@@ -1,85 +1,119 @@
-// Tests for Stroop Test game logic.
+// Logic tests for the Stroop Challenge.
+//
+// The shipped game answered with colour swatches, printed every word in
+// a different ink, and gave ten fresh seconds per question. These tests
+// drive the real module: the trial mix, the session clock and penalty,
+// and the measured Stroop effect.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
-
-// Stroop test: word displayed in a color (ink). Player must tap the ink color,
-// NOT the word meaning. Correct answer = correctColorIndex (index of ink color).
-
-const words = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE'];
-
-// Generate a question: wordIdx != colorIdx (mismatch is the challenge)
-Map<String, int> makeQuestion(int wordIdx, int colorIdx) {
-  assert(wordIdx != colorIdx, 'Stroop requires word != ink color');
-  return {'word': wordIdx, 'correctColor': colorIdx};
-}
-
-bool isCorrect(int tapped, int correctColor) => tapped == correctColor;
-
-int newScore(int current, bool correct) => correct ? current + 1 : current;
+import 'package:gamez/games/game_97_stroop_test/logic.dart';
 
 void main() {
-  group('StroopTest – makeQuestion', () {
-    test('word and color indices differ', () {
-      final q = makeQuestion(0, 2);
-      expect(q['word'] != q['correctColor'], true);
-    });
-
-    test('word index maps to a word', () {
-      final q = makeQuestion(1, 3);
-      expect(words[q['word']!], 'BLUE');
-    });
-
-    test('correct color index stored', () {
-      final q = makeQuestion(2, 4);
-      expect(q['correctColor'], 4);
-    });
-  });
-
-  group('StroopTest – isCorrect', () {
-    test('tapping correct color passes', () {
-      expect(isCorrect(2, 2), true);
-    });
-
-    test('tapping wrong color fails', () {
-      expect(isCorrect(1, 2), false);
-    });
-
-    test('tapping the word index (not ink) fails', () {
-      // word=0 (RED), ink=2 (GREEN) — tapping 0 is wrong
-      expect(isCorrect(0, 2), false);
-    });
-  });
-
-  group('StroopTest – score', () {
-    test('correct answer increments score', () {
-      expect(newScore(5, true), 6);
-    });
-
-    test('wrong answer keeps score same', () {
-      expect(newScore(5, false), 5);
-    });
-
-    test('score starts at 0', () {
-      expect(newScore(0, true), 1);
-    });
-
-    test('multiple correct answers accumulate', () {
-      int score = 0;
-      for (int i = 0; i < 10; i++) {
-        score = newScore(score, true);
+  group('trials', () {
+    test('about a quarter match their ink', () {
+      final r = Random(1);
+      var matched = 0;
+      StroopTrial? last;
+      for (var t = 0; t < 4000; t++) {
+        last = nextTrial(r, last);
+        if (last.congruent) matched++;
       }
-      expect(score, 10);
+      // Rejecting repeats shifts the share a little; it stays near 25%.
+      expect(matched / 4000, closeTo(kCongruentShare, 0.06));
+    });
+
+    test('so the word\'s own colour cannot be ruled out', () {
+      final r = Random(2);
+      final kinds = {for (var t = 0; t < 200; t++) nextTrial(r).congruent};
+      expect(kinds, {true, false});
+    });
+
+    test('never the same word or ink twice running', () {
+      final r = Random(3);
+      var last = nextTrial(r);
+      for (var t = 0; t < 500; t++) {
+        final next = nextTrial(r, last);
+        expect(next.word, isNot(last.word));
+        expect(next.ink, isNot(last.ink));
+        last = next;
+      }
+    });
+
+    test('every word and ink turns up', () {
+      final r = Random(4);
+      final trials = [for (var t = 0; t < 200; t++) nextTrial(r)];
+      expect(trials.map((t) => t.word).toSet(), InkColour.values.toSet());
+      expect(trials.map((t) => t.ink).toSet(), InkColour.values.toSet());
     });
   });
 
-  group('StroopTest – words list', () {
-    test('5 words available', () {
-      expect(words.length, 5);
+  group('a session', () {
+    test('the ink is the right answer, not the word', () {
+      final s = StroopSession(random: Random(5));
+      for (var k = 0; s.trial.congruent; k++) {
+        expect(k, lessThan(100));
+        s.answer(s.trial.ink);
+      }
+      final word = s.trial.word;
+      final before = s.score;
+
+      expect(s.answer(word), isFalse);
+      expect(s.score, before);
+      expect(s.mistakes, 1);
+      expect(s.answer(s.trial.ink), isTrue);
     });
 
-    test('words are uppercase strings', () {
-      for (final w in words) {
-        expect(w, w.toUpperCase());
+    test('right answers build a streak; a wrong one ends it', () {
+      final s = StroopSession(random: Random(6));
+      for (var k = 0; k < 4; k++) {
+        s.answer(s.trial.ink);
       }
+      expect(s.streak, 4);
+      final wrong = InkColour.values.firstWhere((i) => i != s.trial.ink);
+      s.answer(wrong);
+
+      expect(s.streak, 0);
+      expect(s.bestStreak, 4);
+      expect(s.score, 4);
+    });
+
+    test('a wrong answer costs two seconds', () {
+      final s = StroopSession(random: Random(7));
+      final wrong = InkColour.values.firstWhere((i) => i != s.trial.ink);
+
+      s.answer(wrong);
+      expect(s.msLeft, (StroopSession.seconds - StroopSession.penalty) * 1000);
+    });
+
+    test('the session ends when time runs out', () {
+      final s = StroopSession(random: Random(8));
+
+      s.elapse(StroopSession.seconds * 1000 - 100);
+      expect(s.isOver, isFalse);
+      s.elapse(500);
+      expect(s.isOver, isTrue);
+      expect(s.msLeft, 0);
+      expect(s.answer(s.trial.ink), isNull);
+    });
+
+    test('the Stroop effect compares matched and mismatched times', () {
+      final s = StroopSession(random: Random(9));
+      // Answer matched words in 400ms and mismatched ones in 700ms.
+      var guard = 0;
+      while (s.congruentTimes.length < 3 || s.incongruentTimes.length < 3) {
+        expect(++guard, lessThan(200), reason: 'both kinds should appear');
+        s.elapse(s.trial.congruent ? 400 : 700);
+        s.answer(s.trial.ink);
+      }
+
+      expect(s.congruentTimes.every((t) => t == 400), isTrue);
+      expect(s.incongruentTimes.every((t) => t == 700), isTrue);
+      expect(s.stroopEffect, 300);
+    });
+
+    test('no effect without both kinds of answer', () {
+      expect(StroopSession(random: Random(10)).stroopEffect, isNull);
     });
   });
 }

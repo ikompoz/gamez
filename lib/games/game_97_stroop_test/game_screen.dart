@@ -1,98 +1,68 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Stroop Challenge — name the ink, not the word.
+///
+/// Presentation only; the rules live in [StroopSession].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Fixes the trials. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-enum _Phase { playing, gameOver }
+const _rules = GameRules(
+  objective:
+      'Tap the name of the colour the word is printed in — not the word '
+      'itself.',
+  rules: [
+    'BLUE printed in red ink: tap RED.',
+    'Sometimes the word matches its ink, so you cannot just avoid it.',
+    'You have ${StroopSession.seconds} seconds. Each wrong answer costs '
+        '${StroopSession.penalty} of them and ends your streak.',
+    'At the end you see your own Stroop effect: how much longer you took '
+        'when the word and ink disagreed.',
+  ],
+  tips: [
+    'Look at the colour, not the letters — blur your eyes slightly.',
+    'Accuracy matters: a mistake costs more time than a careful answer.',
+  ],
+);
 
-const _words = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE'];
-const _colors = [Colors.red, Colors.blue, Colors.green, Colors.yellow, Colors.purple];
+const Map<InkColour, Color> _inkColours = {
+  InkColour.red: Color(0xFFD1495B),
+  InkColour.blue: Color(0xFF4A7FE0),
+  InkColour.green: Color(0xFF2E9E6B),
+  InkColour.yellow: Color(0xFFE8C21A),
+};
+
+/// The clock ticks this often.
+const int _tickMs = 100;
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_97_best';
-  final _rng = Random();
+  static const _bestKey = 'game_97_bestscore';
+
+  late final Random _random = widget.random ?? Random();
+  late StroopSession _session = StroopSession(random: _random);
+  bool _started = false;
   int _best = 0;
-  int _score = 0;
-  late String _word;
-  late Color _inkColor;
-  late int _correctColorIndex;
-  _Phase _phase = _Phase.playing;
-  int _timeLeft = 10;
+  bool? _last;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    _nextQuestion();
-  }
-
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _best = p.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _best);
-  }
-
-  void _nextQuestion() {
-    _timer?.cancel();
-    final wordIdx = _rng.nextInt(_words.length);
-    _correctColorIndex = _rng.nextInt(_colors.length);
-    while (_correctColorIndex == wordIdx) {
-      _correctColorIndex = _rng.nextInt(_colors.length);
-    }
-    setState(() {
-      _word = _words[wordIdx];
-      _inkColor = _colors[_correctColorIndex];
-      _timeLeft = 10;
-    });
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) {
-        t.cancel();
-        return;
-      }
-      setState(() => _timeLeft--);
-      if (_timeLeft <= 0) {
-        t.cancel();
-        _endGame();
-      }
-    });
-  }
-
-  void _onTap(int colorIdx) {
-    if (_phase == _Phase.gameOver) return;
-    if (colorIdx == _correctColorIndex) {
-      _score++;
-      if (_score > _best) {
-        _best = _score;
-        _save();
-      }
-      _nextQuestion();
-    } else {
-      _endGame();
-    }
-  }
-
-  void _endGame() {
-    _timer?.cancel();
-    setState(() => _phase = _Phase.gameOver);
-  }
-
-  void _restart() {
-    setState(() {
-      _score = 0;
-      _phase = _Phase.playing;
-    });
-    _nextQuestion();
+    _loadBest();
   }
 
   @override
@@ -101,104 +71,191 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = max(_best, prefs.getInt(_bestKey) ?? 0));
+  }
+
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
+  }
+
+  void _start() {
+    _timer?.cancel();
+    setState(() {
+      _session = StroopSession(random: _random);
+      _started = true;
+      _last = null;
+    });
+    _timer = Timer.periodic(const Duration(milliseconds: _tickMs), (_) {
+      setState(() => _session.elapse(_tickMs));
+      if (_session.isOver) _finish();
+    });
+  }
+
+  void _finish() {
+    _timer?.cancel();
+    HapticFeedback.mediumImpact();
+    if (_session.score > _best) {
+      _best = _session.score;
+      _saveBest(_best);
+    }
+  }
+
+  void _answer(InkColour ink) {
+    if (!_started || _session.isOver) return;
+    setState(() {
+      _last = _session.answer(ink);
+      if (_last == true) {
+        HapticFeedback.selectionClick();
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+    });
+    if (_session.isOver) _finish();
+  }
+
+  String _effectText(StroopSession s) {
+    final e = s.stroopEffect;
+    if (e == null) {
+      return '${s.mistakes} mistakes, best streak ${s.bestStreak}.';
+    }
+    final ms = e.round();
+    final effect = ms >= 0
+        ? 'Mismatched words slowed you by $ms ms'
+        : 'You were ${-ms} ms faster on mismatched words';
+    return '$effect. ${s.mistakes} mistakes, best streak ${s.bestStreak}.';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[900],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[850],
-        title: const Text('Stroop Challenge', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: _phase == _Phase.gameOver ? _buildGameOver() : _buildPlaying(),
-        ),
-    );
-  }
+    final s = _session;
+    final theme = Theme.of(context);
+    final over = _started && s.isOver;
+    final secondsLeft = (s.msLeft / 1000).ceil();
 
-  Widget _buildPlaying() {
-    final wordFontSize = (MediaQuery.sizeOf(context).width * 0.15).clamp(32.0, 64.0);
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _chip('Score', '$_score'),
-              _chip('Best', '$_best'),
-              _chip('Time', '$_timeLeft'),
-            ],
-          ),
-        ),
-        const Spacer(),
-        Text(
-          _word,
-          style: TextStyle(
-            color: _inkColor,
-            fontSize: wordFontSize,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text('Tap the INK COLOR', style: TextStyle(color: Colors.white54, fontSize: 14)),
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(_colors.length, (i) {
-              return GestureDetector(
-                onTap: () => _onTap(i),
-                child: Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: _colors[i],
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white24, width: 2),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGameOver() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text('Game Over!', style: TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 20),
-          _chip('Score', '$_score'),
-          const SizedBox(height: 8),
-          _chip('Best', '$_best'),
-          const SizedBox(height: 32),
-          ElevatedButton(
-            onPressed: _restart,
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.blueGrey, padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16)),
-            child: const Text('Play Again', style: TextStyle(fontSize: 18)),
+    return GameScaffold(
+      title: 'Stroop Challenge',
+      rules: _rules,
+      onRestart: _start,
+      confirmRestart: _started && !over && s.score > 0,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(label: 'Time', value: '${secondsLeft}s', highlighted: true),
+          ScorePill.number(label: 'Score', value: s.score),
+          ScorePill.number(
+            label: 'Best',
+            value: _best,
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-    );
-  }
-
-  Widget _chip(String label, String val) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(color: Colors.grey[850], borderRadius: BorderRadius.circular(10)),
-      child: Column(
+      banner: over
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: '${s.score} right',
+              detail: _effectText(s),
+              isNewRecord: s.score == _best && s.score > 0,
+              onPlayAgain: _start,
+              playAgainLabel: 'Play Again',
+            )
+          : null,
+      body: Column(
         children: [
-          Text(val, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          SizedBox(
+            width: 280,
+            child: LinearProgressIndicator(
+              value: s.msLeft / (StroopSession.seconds * 1000),
+              color: secondsLeft <= 10 ? GameColors.danger : null,
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: !_started
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Name the INK colour,\nnot the word.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: Insets.lg),
+                        FilledButton.icon(
+                          onPressed: _start,
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('Start'),
+                        ),
+                      ],
+                    )
+                  : Semantics(
+                      label:
+                          'The word ${s.trial.word.word} in '
+                          '${s.trial.ink.word.toLowerCase()} ink',
+                      excludeSemantics: true,
+                      child: FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(Insets.lg),
+                          child: Text(
+                            s.trial.word.word,
+                            style: TextStyle(
+                              fontSize: 64,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 4,
+                              color: _inkColours[s.trial.ink],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 22,
+            child: _last == null || over
+                ? null
+                : Text(
+                    _last!
+                        ? 'Right — streak ${s.streak}'
+                        : 'Wrong — −${StroopSession.penalty}s',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: _last! ? GameColors.success : GameColors.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+          ),
+          const SizedBox(height: Insets.xs),
+          // Colour names in plain ink, always in the same places.
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Insets.sm,
+            runSpacing: Insets.sm,
+            children: [
+              for (final ink in InkColour.values)
+                SizedBox(
+                  width: 140,
+                  height: 52,
+                  child: OutlinedButton(
+                    onPressed: _started && !over ? () => _answer(ink) : null,
+                    child: Text(
+                      ink.word,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
