@@ -1,279 +1,373 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Mental Rotation — pick the option that is the shape turned, not
+/// flipped.
+///
+/// Presentation only; the rules live in [RotationRun].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Fixes the shapes. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-typedef _Shape = List<List<bool>>;
+const _rules = GameRules(
+  objective: 'Find the option that is the shape turned — not flipped.',
+  rules: [
+    'One option is the shape turned a quarter, half or three quarters. '
+        'The others are its mirror image, or a shape with one square '
+        'moved.',
+    'Each round has ${RotationRun.seconds} seconds. A right pick scores 10 '
+        'plus a point for each second left.',
+    'A run is ${RotationRun.rounds} rounds; the shapes grow as it goes.',
+  ],
+  tips: [
+    'Pick one end of the shape and follow it round.',
+    'A mirror image can never be turned to match — look for the side the '
+        'bump is on.',
+  ],
+);
 
-_Shape _rotate90(_Shape s) {
-  final n = s.length;
-  return List.generate(n, (r) => List.generate(n, (c) => s[n - 1 - c][r]));
-}
-
-_Shape _mirror(_Shape s) {
-  return s.map((row) => row.reversed.toList()).toList();
-}
-
-final List<_Shape> _baseShapes = [
-  [
-    [true, false, false, false],
-    [true, false, false, false],
-    [true, true, false, false],
-    [false, false, false, false],
-  ],
-  [
-    [false, true, false, false],
-    [true, true, false, false],
-    [false, true, false, false],
-    [false, false, false, false],
-  ],
-  [
-    [true, true, false, false],
-    [true, false, false, false],
-    [true, false, false, false],
-    [false, false, false, false],
-  ],
-  [
-    [false, false, false, false],
-    [true, true, true, false],
-    [false, true, false, false],
-    [false, false, false, false],
-  ],
-  [
-    [true, false, false, false],
-    [true, true, false, false],
-    [false, true, false, false],
-    [false, false, false, false],
-  ],
-];
+const Color _shapeColour = Color(0xFF4A7FE0);
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_96_streak';
-  final _rng = Random();
-  int _streak = 0;
-  int _bestStreak = 0;
-  late _Shape _reference;
-  late List<_Shape> _options;
-  late int _correctIndex;
-  int _selected = -1;
-  bool _answered = false;
+  static const _bestKey = 'game_96_bestscore';
+
+  late final Random _random = widget.random ?? Random();
+  late RotationRun _run = RotationRun(random: _random);
+  int _best = 0;
+  int _left = RotationRun.seconds;
+  int? _lastPoints;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    _newRound();
+    _loadBest();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestStreak = p.getInt(_prefsKey) ?? 0);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _bestStreak);
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = max(_best, prefs.getInt(_bestKey) ?? 0));
   }
 
-  void _newRound() {
-    final base = _baseShapes[_rng.nextInt(_baseShapes.length)];
-    int refRot = _rng.nextInt(4);
-    _reference = base;
-    for (int i = 0; i < refRot; i++) {
-      _reference = _rotate90(_reference);
-    }
-    _correctIndex = _rng.nextInt(4);
-    int correctRot = _rng.nextInt(3) + 1;
-    _Shape correct = _reference;
-    for (int i = 0; i < correctRot; i++) {
-      correct = _rotate90(correct);
-    }
-    _options = [];
-    for (int i = 0; i < 4; i++) {
-      if (i == _correctIndex) {
-        _options.add(correct);
-      } else {
-        _Shape wrong;
-        if (_rng.nextBool()) {
-          wrong = _mirror(_baseShapes[_rng.nextInt(_baseShapes.length)]);
-        } else {
-          final other = _baseShapes[_rng.nextInt(_baseShapes.length)];
-          wrong = other;
-          int rot = _rng.nextInt(4);
-          for (int r = 0; r < rot; r++) {
-            wrong = _rotate90(wrong);
-          }
-        }
-        _options.add(wrong);
-      }
-    }
-    _selected = -1;
-    _answered = false;
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
   }
 
-  void _onTap(int idx) {
-    if (_answered) return;
+  void _tick() {
+    if (_run.answered) return;
     setState(() {
-      _selected = idx;
-      _answered = true;
-      if (idx == _correctIndex) {
-        _streak++;
-        if (_streak > _bestStreak) {
-          _bestStreak = _streak;
-          _save();
-        }
-      } else {
-        _streak = 0;
+      _left--;
+      if (_left <= 0) {
+        _left = 0;
+        _run.timeOut();
+        _lastPoints = 0;
+        HapticFeedback.heavyImpact();
+        _after();
       }
     });
   }
 
-  void _next() {
-    setState(() => _newRound());
+  void _after() {
+    if (_run.isOver && _run.score > _best) {
+      _best = _run.score;
+      _saveBest(_best);
+    }
+  }
+
+  void _pick(int i) {
+    setState(() {
+      final points = _run.pick(i, _left);
+      if (points == null) return;
+      _lastPoints = points;
+      if (points > 0) {
+        HapticFeedback.mediumImpact();
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+      _after();
+    });
+  }
+
+  void _next() => setState(() {
+    _run.next();
+    _left = RotationRun.seconds;
+    _lastPoints = null;
+  });
+
+  void _newRun() => setState(() {
+    _run = RotationRun(random: _random);
+    _left = RotationRun.seconds;
+    _lastPoints = null;
+  });
+
+  String get _result {
+    final r = _run.current;
+    final turn = switch (r.quarters) {
+      1 => 'a quarter turn clockwise',
+      2 => 'a half turn',
+      _ => 'a quarter turn anticlockwise',
+    };
+    if (_run.picked == -1) return 'Time! Option ${r.answer + 1} was $turn.';
+    if (_lastPoints != null && _lastPoints! > 0) {
+      return 'Right — $turn. +$_lastPoints';
+    }
+    return 'Not that one. Option ${r.answer + 1} was $turn.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[900],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[850],
-        title: const Text('Mental Rotation', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
+    final run = _run;
+    final round = run.current;
+    final theme = Theme.of(context);
+    final shapes = [round.reference, ...round.options];
+    final extent = shapes
+        .expand((s) => s.map((c) => max(c.$1, c.$2) + 1))
+        .reduce(max);
+
+    return GameScaffold(
+      title: 'Mental Rotation',
+      rules: _rules,
+      onRestart: _newRun,
+      confirmRestart: run.index > 0 && !run.isOver,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Round',
+            value: '${run.index + 1}/${RotationRun.rounds}',
+          ),
+          ScorePill.number(label: 'Score', value: run.score, highlighted: true),
+          ScorePill.number(
+            label: 'Best',
+            value: _best,
+            icon: Icons.emoji_events,
+          ),
+        ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      banner: run.isOver
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: '${run.score} points',
+              detail: '${run.right} of ${RotationRun.rounds} right',
+              isNewRecord: run.score == _best && run.score > 0,
+              onPlayAgain: _newRun,
+              playAgainLabel: 'New Run',
+            )
+          : null,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          // The shape on top, then the four options two by two.
+          final unit = min(
+            (constraints.maxWidth - 3 * Insets.md) / 2,
+            (constraints.maxHeight - 90) / 2.8,
+          );
+          return Column(
+            children: [
+              Semantics(
+                label: 'Shape: ${_describe(round.reference)}',
+                excludeSemantics: true,
+                child: SizedBox.square(
+                  dimension: unit * 0.75,
+                  child: _ShapeBox(
+                    cells: round.reference,
+                    extent: extent,
+                    highlight: null,
+                  ),
+                ),
+              ),
+              const SizedBox(height: Insets.xs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+                child: Text(
+                  'Which is it turned, not flipped?',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              const SizedBox(height: Insets.xs),
+              SizedBox(
+                width: unit * 2 + Insets.md,
+                child: LinearProgressIndicator(
+                  value: _left / RotationRun.seconds,
+                  color: _left <= 3 ? GameColors.danger : null,
+                  semanticsLabel: 'Time left, $_left seconds',
+                ),
+              ),
+              const SizedBox(height: Insets.sm),
+              SizedBox(
+                width: unit * 2 + Insets.md,
+                height: unit * 2 + Insets.md,
+                child: GridView.count(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: Insets.md,
+                  crossAxisSpacing: Insets.md,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      Semantics(
+                        label:
+                            'Option ${i + 1}, ${_describe(round.options[i])}'
+                            '${run.answered && i == round.answer ? ", the turned shape" : ""}'
+                            '${run.answered && i == run.picked && i != round.answer ? ", your pick" : ""}',
+                        button: !run.answered,
+                        excludeSemantics: true,
+                        onTap: () => _pick(i),
+                        child: GestureDetector(
+                          onTap: () => _pick(i),
+                          child: _ShapeBox(
+                            cells: round.options[i],
+                            extent: extent,
+                            highlight: !run.answered
+                                ? null
+                                : i == round.answer
+                                ? GameColors.success
+                                : i == run.picked
+                                ? GameColors.danger
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      footer: run.answered
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _statChip('Streak', '$_streak'),
-                _statChip('Best', '$_bestStreak'),
-              ],
-            ),
-          ),
-          const Text('Reference shape:', style: TextStyle(color: Colors.white70, fontSize: 14)),
-          const SizedBox(height: 8),
-          Center(
-            child: SizedBox(
-              width: 100,
-              height: 100,
-              child: CustomPaint(painter: _ShapePainter(_reference, Colors.cyanAccent)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text('Which option is a ROTATION (not flipped)?',
-              style: TextStyle(color: Colors.white70, fontSize: 13)),
-          const SizedBox(height: 12),
-          Expanded(
-            child: GridView.count(
-              crossAxisCount: 2,
-              padding: const EdgeInsets.all(16),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              children: List.generate(4, (i) {
-                Color border = Colors.grey[700]!;
-                if (_answered) {
-                  if (i == _correctIndex) {
-                    border = Colors.green;
-                  } else if (i == _selected) {
-                    border = Colors.red;
-                  }
-                }
-                return GestureDetector(
-                  onTap: () => _onTap(i),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey[850],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: border, width: 2),
-                    ),
-                    padding: const EdgeInsets.all(12),
-                    child: CustomPaint(painter: _ShapePainter(_options[i], Colors.orangeAccent)),
+                Text(
+                  _result,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: (_lastPoints ?? 0) > 0
+                        ? GameColors.success
+                        : GameColors.danger,
                   ),
-                );
-              }),
-            ),
-          ),
-          if (_answered)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: Column(
-                children: [
-                  Text(
-                    _selected == _correctIndex ? 'Correct!' : 'Wrong!',
-                    style: TextStyle(
-                      color: _selected == _correctIndex ? Colors.greenAccent : Colors.redAccent,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ElevatedButton(
+                ),
+                if (!run.isOver) ...[
+                  const SizedBox(height: Insets.sm),
+                  FilledButton.icon(
                     onPressed: _next,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blueGrey),
-                    child: const Text('Next Round'),
+                    icon: const Icon(Icons.arrow_forward, size: 18),
+                    label: const Text('Next Round'),
                   ),
                 ],
+              ],
+            )
+          : Text(
+              '$_left seconds',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: _left <= 3 ? GameColors.danger : null,
               ),
             ),
-        ],
-      ),
-        ),
     );
   }
+}
 
-  Widget _statChip(String label, String val) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+/// A shape in words, row by row, for screen readers.
+String _describe(Cells cells) {
+  final rows = cells.map((c) => c.$1).reduce(max) + 1;
+  final cols = cells.map((c) => c.$2).reduce(max) + 1;
+  return [
+    for (var r = 0; r < rows; r++)
+      [
+        for (var c = 0; c < cols; c++) cells.contains((r, c)) ? 'X' : 'o',
+      ].join(),
+  ].join(' / ');
+}
+
+class _ShapeBox extends StatelessWidget {
+  final Cells cells;
+  final int extent;
+  final Color? highlight;
+
+  const _ShapeBox({
+    required this.cells,
+    required this.extent,
+    required this.highlight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    return AnimatedContainer(
+      duration: Motion.quick,
+      padding: const EdgeInsets.all(Insets.sm),
       decoration: BoxDecoration(
-        color: Colors.grey[850],
-        borderRadius: BorderRadius.circular(12),
+        color: highlight?.withValues(alpha: 0.15) ?? surface.cell,
+        borderRadius: Corners.mdAll,
+        border: Border.all(
+          color: highlight ?? surface.gridLine,
+          width: highlight == null ? 1.5 : 3,
+        ),
       ),
-      child: Column(
-        children: [
-          Text(val, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
-        ],
+      child: SizedBox.expand(
+        child: CustomPaint(painter: _ShapePainter(cells, extent)),
       ),
     );
   }
 }
 
+/// Draws the shape centred, with the same square size for every shape in
+/// a round, so sizes cannot give the answer away.
 class _ShapePainter extends CustomPainter {
-  final _Shape shape;
-  final Color color;
-  const _ShapePainter(this.shape, this.color);
+  final Cells cells;
+  final int extent;
+
+  const _ShapePainter(this.cells, this.extent);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final n = shape.length;
-    final cell = size.width / n;
-    final paint = Paint()..color = color;
-    final borderPaint = Paint()
-      ..color = Colors.white12
+    final cell = min(size.width, size.height) / extent;
+    final rows = cells.map((c) => c.$1).reduce(max) + 1;
+    final cols = cells.map((c) => c.$2).reduce(max) + 1;
+    final origin = Offset(
+      (size.width - cols * cell) / 2,
+      (size.height - rows * cell) / 2,
+    );
+    final fill = Paint()..color = _shapeColour;
+    final edge = Paint()
+      ..color = Colors.black.withValues(alpha: 0.35)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.5;
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        final rect = Rect.fromLTWH(c * cell, r * cell, cell, cell);
-        if (shape[r][c]) {
-          canvas.drawRect(rect.deflate(1), paint);
-        }
-        canvas.drawRect(rect, borderPaint);
-      }
+      ..strokeWidth = 1;
+    for (final (r, c) in cells) {
+      final rect = Rect.fromLTWH(
+        origin.dx + c * cell,
+        origin.dy + r * cell,
+        cell,
+        cell,
+      ).deflate(0.5);
+      canvas.drawRect(rect, fill);
+      canvas.drawRect(rect, edge);
     }
   }
 
   @override
-  bool shouldRepaint(_ShapePainter old) => old.shape != shape;
+  bool shouldRepaint(_ShapePainter old) =>
+      old.extent != extent || keyOf(old.cells) != keyOf(cells);
 }
