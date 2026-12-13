@@ -1,60 +1,68 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Sliding Maze — tilt the board to roll the ball into the goal, past the
+/// holes.
+///
+/// Presentation only; the rules live in [SlideGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// The level to open on (from 0). Tests use this.
+  final int? level;
+
+  const GameScreen({super.key, this.level});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _gridSize = 7;
+const _rules = GameRules(
+  objective: 'Roll the ball into the goal without falling into a hole.',
+  rules: [
+    'Swipe, use the arrows or the arrow keys to tilt the board. The ball '
+        'rolls until a wall stops it.',
+    'Rolling over the goal drops the ball in: level cleared.',
+    'Rolling over a hole drops it in too — and it goes back to the start.',
+    'Each level shows its par, the fewest moves it can be done in. Clear a '
+        'level to open the next; there are $kLevels.',
+  ],
+  tips: [
+    'Think backwards: which walls could stop the ball in line with the '
+        'goal?',
+    'Hint shows the first move of a shortest way from where the ball is.',
+  ],
+);
 
-class _MazeLayout {
-  final String name;
-  final Set<String> walls;
-  const _MazeLayout(this.name, this.walls);
-}
-
-String _w(int r, int c, String dir) => '$r,$c,$dir';
-
-final List<_MazeLayout> _mazes = [
-  _MazeLayout('Maze 1', {
-    _w(0, 0, 'R'), _w(0, 1, 'D'), _w(0, 2, 'R'), _w(0, 3, 'D'), _w(0, 4, 'R'), _w(0, 5, 'D'),
-    _w(1, 0, 'D'), _w(1, 1, 'R'), _w(1, 2, 'D'), _w(1, 3, 'R'), _w(1, 4, 'D'), _w(1, 5, 'R'),
-    _w(2, 0, 'R'), _w(2, 2, 'R'), _w(2, 3, 'D'), _w(2, 4, 'R'), _w(2, 5, 'D'),
-    _w(3, 0, 'D'), _w(3, 1, 'R'), _w(3, 2, 'D'), _w(3, 4, 'D'), _w(3, 5, 'R'),
-    _w(4, 0, 'R'), _w(4, 1, 'D'), _w(4, 2, 'R'), _w(4, 3, 'D'), _w(4, 5, 'D'),
-    _w(5, 0, 'D'), _w(5, 1, 'R'), _w(5, 3, 'R'), _w(5, 4, 'D'), _w(5, 5, 'R'),
-  }),
-  _MazeLayout('Maze 2', {
-    _w(0, 1, 'D'), _w(0, 3, 'R'), _w(0, 4, 'D'),
-    _w(1, 0, 'R'), _w(1, 2, 'D'), _w(1, 4, 'R'), _w(1, 5, 'D'),
-    _w(2, 1, 'R'), _w(2, 2, 'D'), _w(2, 3, 'R'), _w(2, 5, 'R'),
-    _w(3, 0, 'D'), _w(3, 2, 'R'), _w(3, 4, 'D'), _w(3, 5, 'D'),
-    _w(4, 1, 'D'), _w(4, 2, 'R'), _w(4, 3, 'D'), _w(4, 4, 'R'),
-    _w(5, 0, 'R'), _w(5, 1, 'D'), _w(5, 3, 'D'), _w(5, 5, 'R'),
-  }),
-  _MazeLayout('Maze 3', {
-    _w(0, 0, 'D'), _w(0, 2, 'R'), _w(0, 3, 'D'), _w(0, 5, 'R'),
-    _w(1, 1, 'R'), _w(1, 2, 'D'), _w(1, 4, 'D'), _w(1, 5, 'D'),
-    _w(2, 0, 'R'), _w(2, 2, 'R'), _w(2, 3, 'D'), _w(2, 5, 'R'),
-    _w(3, 1, 'D'), _w(3, 2, 'D'), _w(3, 4, 'R'), _w(3, 5, 'D'),
-    _w(4, 0, 'D'), _w(4, 1, 'R'), _w(4, 3, 'D'), _w(4, 4, 'D'),
-    _w(5, 0, 'R'), _w(5, 2, 'D'), _w(5, 3, 'R'), _w(5, 5, 'R'),
-  }),
-];
-
-bool _hasWall(Set<String> walls, int r, int c, String dir) {
-  return walls.contains(_w(r, c, dir));
-}
+/// How long the ball takes to roll one cell.
+const int _msPerCell = 70;
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_100_wins';
-  int _wins = 0;
-  int _mazeIdx = 0;
-  int _ballRow = 0;
-  int _ballCol = 0;
-  bool _won = false;
+  static const _clearedKey = 'game_100_bestscore';
+  String _movesKey(int level) => 'game_100_bestscore_moves_$level';
+
+  late int _level = widget.level ?? 0;
+  late SlideGame _game = SlideGame(makeLevel(_level));
+
+  /// Levels cleared so far; the next one is open.
+  int _cleared = 0;
+  final Map<int, int> _bestMoves = {};
+
+  /// Where the ball is drawn, which trails the game during a roll.
+  late Cell _shown = _game.ball;
+  int _rollMs = 0;
+  bool _falling = false;
+  bool _busy = false;
+  String? _notice;
+  Dir? _hinted;
+  Offset _drag = Offset.zero;
+  Timer? _after;
 
   @override
   void initState() {
@@ -62,269 +70,440 @@ class _GameScreenState extends State<GameScreen> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _after?.cancel();
+    super.dispose();
+  }
+
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
-
-  void _reset() {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _ballRow = 0;
-      _ballCol = 0;
-      _won = false;
-    });
-  }
-
-  void _nextMaze() {
-    setState(() {
-      _mazeIdx = (_mazeIdx + 1) % _mazes.length;
-      _ballRow = 0;
-      _ballCol = 0;
-      _won = false;
-    });
-  }
-
-  void _move(String dir) {
-    if (_won) return;
-    final walls = _mazes[_mazeIdx].walls;
-    int r = _ballRow;
-    int c = _ballCol;
-    while (true) {
-      int nr = r, nc = c;
-      if (dir == 'U') nr = r - 1;
-      if (dir == 'D') nr = r + 1;
-      if (dir == 'L') nc = c - 1;
-      if (dir == 'R') nc = c + 1;
-      if (nr < 0 || nr >= _gridSize || nc < 0 || nc >= _gridSize) break;
-      bool blocked = false;
-      if (dir == 'R' && _hasWall(walls, r, c, 'R')) blocked = true;
-      if (dir == 'L' && _hasWall(walls, r, nc, 'R')) blocked = true;
-      if (dir == 'D' && _hasWall(walls, r, c, 'D')) blocked = true;
-      if (dir == 'U' && _hasWall(walls, nr, c, 'D')) blocked = true;
-      if (blocked) break;
-      r = nr;
-      c = nc;
-    }
-    setState(() {
-      _ballRow = r;
-      _ballCol = c;
-      if (_ballRow == _gridSize - 1 && _ballCol == _gridSize - 1) {
-        _won = true;
-        _wins++;
-        _save();
+      _cleared = max(_cleared, prefs.getInt(_clearedKey) ?? 0);
+      for (var l = 0; l < kLevels; l++) {
+        final v = prefs.getInt(_movesKey(l));
+        if (v != null) _bestMoves[l] = v;
       }
     });
   }
 
-  void _onPanEnd(DragEndDetails d) {
-    final dx = d.velocity.pixelsPerSecond.dx;
-    final dy = d.velocity.pixelsPerSecond.dy;
-    if (dx.abs() > dy.abs()) {
-      _move(dx > 0 ? 'R' : 'L');
-    } else {
-      _move(dy > 0 ? 'D' : 'U');
+  Future<void> _save(int level, int moves) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_clearedKey, _cleared);
+    await prefs.setInt(_movesKey(level), _bestMoves[level]!);
+  }
+
+  void _open(int level) {
+    _after?.cancel();
+    setState(() {
+      _level = level;
+      _game = SlideGame(makeLevel(level));
+      _shown = _game.ball;
+      _rollMs = 0;
+      _falling = false;
+      _busy = false;
+      _notice = null;
+      _hinted = null;
+    });
+  }
+
+  void _move(Dir d) {
+    if (_busy || _game.won) return;
+    final r = _game.move(d);
+    if (r.outcome == SlideOutcome.blocked) {
+      HapticFeedback.lightImpact();
+      return;
     }
+    HapticFeedback.selectionClick();
+    final ms = (r.path.length - 1) * _msPerCell;
+    setState(() {
+      _notice = null;
+      _hinted = null;
+      _shown = r.end;
+      _rollMs = ms;
+      _busy = true;
+    });
+    _after?.cancel();
+    _after = Timer(Duration(milliseconds: ms), () {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        switch (r.outcome) {
+          case SlideOutcome.hole:
+            _notice = 'Into a hole — back to the start.';
+            _falling = true;
+            _busy = true;
+            HapticFeedback.heavyImpact();
+            _after = Timer(const Duration(milliseconds: 350), () {
+              if (!mounted) return;
+              setState(() {
+                _falling = false;
+                _busy = false;
+                _rollMs = 0;
+                _shown = _game.ball;
+              });
+            });
+          case SlideOutcome.goal:
+            _falling = true;
+            _won();
+          case SlideOutcome.stopped || SlideOutcome.blocked:
+            break;
+        }
+      });
+    });
+  }
+
+  void _won() {
+    HapticFeedback.mediumImpact();
+    final best = _bestMoves[_level];
+    if (best == null || _game.moves < best) _bestMoves[_level] = _game.moves;
+    _cleared = max(_cleared, _level + 1);
+    _save(_level, _game.moves);
+  }
+
+  void _undo() {
+    if (_busy) return;
+    setState(() {
+      if (_game.undo()) {
+        _rollMs = 0;
+        _shown = _game.ball;
+        _notice = null;
+      }
+    });
+  }
+
+  void _reset() {
+    _after?.cancel();
+    setState(() {
+      _game.reset();
+      _rollMs = 0;
+      _shown = _game.ball;
+      _falling = false;
+      _busy = false;
+      _notice = null;
+      _hinted = null;
+    });
+  }
+
+  void _hint() => setState(() => _hinted = _game.hint());
+
+  void _swipe() {
+    final d = _drag;
+    _drag = Offset.zero;
+    if (d.distance < 16) return;
+    _move(
+      d.dx.abs() > d.dy.abs()
+          ? (d.dx > 0 ? Dir.right : Dir.left)
+          : (d.dy > 0 ? Dir.down : Dir.up),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[900],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[850],
-        title: const Text('Sliding Maze', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          TextButton(
-            onPressed: _reset,
-            child: const Text('Reset', style: TextStyle(color: Colors.white70)),
-          ),
-          TextButton(
-            onPressed: _nextMaze,
-            child: const Text('Next', style: TextStyle(color: Colors.white70)),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _chip('Wins', '$_wins'),
-                _chip('Maze', '${_mazeIdx + 1}/${_mazes.length}'),
-              ],
+    final game = _game;
+    final m = game.maze;
+    final theme = Theme.of(context);
+    final best = _bestMoves[_level];
+    final won = game.won && !_busy;
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () => _move(Dir.up),
+        const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+            _move(Dir.down),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+            _move(Dir.left),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+            _move(Dir.right),
+      },
+      child: Focus(
+        autofocus: true,
+        child: GameScaffold(
+          title: 'Sliding Maze',
+          rules: _rules,
+          onRestart: _reset,
+          confirmRestart: false,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.undo),
+              tooltip: 'Undo',
+              onPressed: game.canUndo && !_busy ? _undo : null,
             ),
-          ),
-          if (_won)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.green[800], borderRadius: BorderRadius.circular(12)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('You Win!', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  ElevatedButton(
-                    onPressed: _nextMaze,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green[600]),
-                    child: const Text('Next Maze'),
-                  ),
-                ],
+          ],
+          statusBar: ScoreBar(
+            pills: [
+              ScorePill.number(
+                label: 'Moves',
+                value: game.moves,
+                highlighted: true,
               ),
-            ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Center(
-              child: GestureDetector(
-                onPanEnd: _onPanEnd,
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: CustomPaint(
-                      painter: _MazePainter(
-                        walls: _mazes[_mazeIdx].walls,
-                        ballRow: _ballRow,
-                        ballCol: _ballCol,
-                        gridSize: _gridSize,
+              ScorePill.number(label: 'Par', value: game.par),
+              ScorePill(
+                label: 'Best',
+                value: best == null ? '—' : '$best',
+                icon: Icons.emoji_events,
+              ),
+            ],
+          ),
+          banner: won
+              ? WinBanner(
+                  outcome: GameOutcome.won,
+                  message: 'Level ${_level + 1} in ${game.moves} moves',
+                  detail: game.moves <= game.par
+                      ? 'That is par!'
+                      : 'Par is ${game.par}.',
+                  isNewRecord: best == game.moves,
+                  onPlayAgain: _level + 1 < kLevels
+                      ? () => _open(_level + 1)
+                      : _reset,
+                  playAgainLabel: _level + 1 < kLevels
+                      ? 'Next Level'
+                      : 'Play Again',
+                )
+              : null,
+          body: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: 'Previous level',
+                    onPressed: _level > 0 ? () => _open(_level - 1) : null,
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Level ${_level + 1}/$kLevels · ${m.size}×${m.size} · '
+                        '${m.holes.length} '
+                        '${m.holes.length == 1 ? "hole" : "holes"}',
+                        style: theme.textTheme.bodyMedium,
                       ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: 'Next level',
+                    onPressed: _level < min(_cleared, kLevels - 1)
+                        ? () => _open(_level + 1)
+                        : null,
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: GameBoard(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final side = min(
+                        constraints.maxWidth,
+                        constraints.maxHeight,
+                      );
+                      final cell = side / m.size;
+                      return Center(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          dragStartBehavior: DragStartBehavior.down,
+                          onPanStart: (_) => _drag = Offset.zero,
+                          onPanUpdate: (d) => _drag += d.delta,
+                          onPanEnd: (_) => _swipe(),
+                          child: SizedBox.square(
+                            dimension: side,
+                            child: Stack(
+                              children: [
+                                SizedBox.expand(
+                                  child: CustomPaint(
+                                    painter: _MazePainter(
+                                      maze: m,
+                                      ink: theme.colorScheme.onSurface,
+                                      floor: GameSurface.of(context).cell,
+                                    ),
+                                  ),
+                                ),
+                                AnimatedPositioned(
+                                  duration: Duration(milliseconds: _rollMs),
+                                  curve: Curves.easeOut,
+                                  left: _shown.$2 * cell,
+                                  top: _shown.$1 * cell,
+                                  width: cell,
+                                  height: cell,
+                                  child: AnimatedScale(
+                                    duration: const Duration(milliseconds: 300),
+                                    scale: _falling ? 0.1 : 1,
+                                    child: Semantics(
+                                      label:
+                                          'Ball at row ${_shown.$1 + 1}, '
+                                          'column ${_shown.$2 + 1}; goal at '
+                                          'row ${m.goal.$1 + 1}, column '
+                                          '${m.goal.$2 + 1}',
+                                      child: Padding(
+                                        padding: EdgeInsets.all(cell * 0.18),
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: RadialGradient(
+                                              center: const Alignment(
+                                                -0.4,
+                                                -0.4,
+                                              ),
+                                              colors: [
+                                                Colors.white,
+                                                theme.colorScheme.primary,
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _arrowBtn(Icons.arrow_upward, () => _move('U')),
-                  ],
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _notice ??
+                    (_hinted != null
+                        ? 'Try ${_hinted!.name}.'
+                        : 'Swipe to tilt the board.'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: _notice != null ? GameColors.danger : null,
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _arrowBtn(Icons.arrow_back, () => _move('L')),
-                    const SizedBox(width: 8),
-                    _arrowBtn(Icons.arrow_downward, () => _move('D')),
-                    const SizedBox(width: 8),
-                    _arrowBtn(Icons.arrow_forward, () => _move('R')),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: Insets.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final (d, icon) in [
+                    (Dir.left, Icons.arrow_back),
+                    (Dir.up, Icons.arrow_upward),
+                    (Dir.down, Icons.arrow_downward),
+                    (Dir.right, Icons.arrow_forward),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: IconButton.outlined(
+                        tooltip: 'Tilt ${d.name}',
+                        isSelected: _hinted == d,
+                        onPressed: game.won ? null : () => _move(d),
+                        icon: Icon(icon),
+                      ),
+                    ),
+                  const SizedBox(width: Insets.sm),
+                  IconButton.outlined(
+                    tooltip: 'Hint',
+                    onPressed: game.won ? null : _hint,
+                    icon: const Icon(Icons.lightbulb_outline),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      ),
         ),
-    );
-  }
-
-  Widget _arrowBtn(IconData icon, VoidCallback cb) {
-    return IconButton(
-      onPressed: cb,
-      icon: Icon(icon, color: Colors.white70, size: 32),
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.grey[800],
-        padding: const EdgeInsets.all(12),
-      ),
-    );
-  }
-
-  Widget _chip(String label, String val) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(color: Colors.grey[850], borderRadius: BorderRadius.circular(10)),
-      child: Column(
-        children: [
-          Text(val, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-        ],
       ),
     );
   }
 }
 
 class _MazePainter extends CustomPainter {
-  final Set<String> walls;
-  final int ballRow;
-  final int ballCol;
-  final int gridSize;
+  final SlideMaze maze;
+  final Color ink;
+  final Color floor;
 
   const _MazePainter({
-    required this.walls,
-    required this.ballRow,
-    required this.ballCol,
-    required this.gridSize,
+    required this.maze,
+    required this.ink,
+    required this.floor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / gridSize;
-    final wallPaint = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke;
-    final borderPaint = Paint()
-      ..color = Colors.white24
-      ..strokeWidth = 0.5
-      ..style = PaintingStyle.stroke;
-    final goalPaint = Paint()..color = Colors.green.withValues(alpha: 0.4);
-    final ballPaint = Paint()..color = Colors.cyanAccent;
-
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), Paint()..color = const Color(0xFF212121));
-
-    canvas.drawRect(
-      Rect.fromLTWH((gridSize - 1) * cell, (gridSize - 1) * cell, cell, cell),
-      goalPaint,
+    final n = maze.size;
+    final cell = size.width / n;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(6)),
+      Paint()..color = floor,
     );
-
-    for (int r = 0; r < gridSize; r++) {
-      for (int c = 0; c < gridSize; c++) {
-        final rect = Rect.fromLTWH(c * cell, r * cell, cell, cell);
-        canvas.drawRect(rect, borderPaint);
-        if (walls.contains('$r,$c,R') && c < gridSize - 1) {
-          canvas.drawLine(
-            Offset((c + 1) * cell, r * cell),
-            Offset((c + 1) * cell, (r + 1) * cell),
-            wallPaint,
-          );
-        }
-        if (walls.contains('$r,$c,D') && r < gridSize - 1) {
-          canvas.drawLine(
-            Offset(c * cell, (r + 1) * cell),
-            Offset((c + 1) * cell, (r + 1) * cell),
-            wallPaint,
-          );
-        }
-      }
+    final grid = Paint()
+      ..color = ink.withValues(alpha: 0.08)
+      ..strokeWidth = 1;
+    for (var i = 1; i < n; i++) {
+      canvas.drawLine(Offset(i * cell, 0), Offset(i * cell, size.height), grid);
+      canvas.drawLine(Offset(0, i * cell), Offset(size.width, i * cell), grid);
     }
 
-    final outerPaint = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), outerPaint);
+    Offset centre(Cell c) => Offset((c.$2 + 0.5) * cell, (c.$1 + 0.5) * cell);
 
-    final bx = (ballCol + 0.5) * cell;
-    final by = (ballRow + 0.5) * cell;
-    canvas.drawCircle(Offset(bx, by), cell * 0.35, ballPaint);
+    // The goal: a ringed hole.
+    canvas.drawCircle(
+      centre(maze.goal),
+      cell * 0.36,
+      Paint()..color = GameColors.success,
+    );
+    canvas.drawCircle(
+      centre(maze.goal),
+      cell * 0.22,
+      Paint()..color = Colors.black.withValues(alpha: 0.55),
+    );
+    // Holes: dark pits.
+    for (final h in maze.holes) {
+      canvas.drawCircle(
+        centre(h),
+        cell * 0.33,
+        Paint()..color = Colors.black.withValues(alpha: 0.75),
+      );
+      canvas.drawCircle(
+        centre(h),
+        cell * 0.33,
+        Paint()
+          ..color = GameColors.danger
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    // The start, faintly.
+    canvas.drawCircle(
+      centre(maze.start),
+      cell * 0.12,
+      Paint()..color = ink.withValues(alpha: 0.25),
+    );
+
+    final wall = Paint()
+      ..color = ink
+      ..strokeWidth = max(3, cell * 0.08)
+      ..strokeCap = StrokeCap.round;
+    for (final (r, c) in maze.wallRight) {
+      canvas.drawLine(
+        Offset((c + 1) * cell, r * cell),
+        Offset((c + 1) * cell, (r + 1) * cell),
+        wall,
+      );
+    }
+    for (final (r, c) in maze.wallDown) {
+      canvas.drawLine(
+        Offset(c * cell, (r + 1) * cell),
+        Offset((c + 1) * cell, (r + 1) * cell),
+        wall,
+      );
+    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(6)),
+      wall..style = PaintingStyle.stroke,
+    );
   }
 
   @override
   bool shouldRepaint(_MazePainter old) =>
-      old.ballRow != ballRow || old.ballCol != ballCol || old.walls != walls;
+      old.maze != maze || old.ink != ink || old.floor != floor;
 }

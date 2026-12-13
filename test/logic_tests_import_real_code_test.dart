@@ -2,118 +2,91 @@
 //
 // Every file in test/logic/ once re-implemented its game's rules inside the
 // test itself, so 1340 tests passed while exercising a *copy* of the logic that
-// could drift from the shipped code without any failure. Phase 2 migrates those
-// files to import the real implementation from package:gamez.
+// could drift from the shipped code without any failure. Phase 2 migrated all
+// 100 files to import the real implementation from package:gamez.
 //
-// This test fails if a migrated file regresses, or if a new logic test is added
-// that tests a local copy instead of real code. It is the mechanism that keeps
-// the suite honest.
+// This test fails if a logic test regresses to testing a local copy, if a game
+// loses its pure logic file, or if a game has no logic test at all. With the
+// migration finished there is no pending list: every game is guarded.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Games whose logic has not yet been extracted (Phase 2 pending).
-///
-/// Remove an entry as its game is migrated. When this set is empty, delete it
-/// and this test guards all 100 games unconditionally.
-const Set<String> kPendingExtraction = {
-  'game_100_logic_test.dart',
-};
-
 void main() {
   final logicDir = Directory('test/logic');
+  final gamesDir = Directory('lib/games');
 
-  test('test/logic exists and is populated', () {
-    expect(logicDir.existsSync(), isTrue,
-        reason: 'Expected test/logic/ to exist.');
-    expect(
-      logicDir.listSync().whereType<File>().where(
-            (f) => f.path.endsWith('_test.dart'),
-          ),
-      isNotEmpty,
-    );
-  });
+  List<File> logicTests() => logicDir
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('_test.dart'))
+      .toList();
 
-  test('migrated logic tests import real app code, not a local copy', () {
-    final offenders = <String>[];
+  /// Game folders, game_01_… to game_100_…, by number.
+  Map<int, Directory> games() => {
+    for (final d in gamesDir.listSync().whereType<Directory>())
+      if (RegExp(
+            r'game_(\d+)_',
+          ).firstMatch(d.uri.pathSegments[d.uri.pathSegments.length - 2])
+          case final m?)
+        int.parse(m[1]!): d,
+  };
 
-    for (final entity in logicDir.listSync().whereType<File>()) {
-      if (!entity.path.endsWith('_test.dart')) continue;
-      final name = entity.uri.pathSegments.last;
-      if (kPendingExtraction.contains(name)) continue;
-
-      final source = entity.readAsStringSync();
-      if (!source.contains('package:gamez/')) {
-        offenders.add(name);
-      }
-    }
+  test('every logic test imports real app code, not a local copy', () {
+    final offenders = [
+      for (final f in logicTests())
+        if (!f.readAsStringSync().contains('package:gamez/'))
+          f.uri.pathSegments.last,
+    ];
 
     expect(
       offenders,
       isEmpty,
-      reason: 'These logic tests do not import package:gamez, so they test a '
+      reason:
+          'These logic tests do not import package:gamez, so they test a '
           'copy of the logic rather than the shipped implementation:\n'
           '${offenders.join('\n')}\n'
-          'Extract the game logic into lib/games/<game>/logic.dart and import '
-          'it, or add the file to kPendingExtraction if it is not migrated yet.',
+          'Import the game\'s lib/games/<game>/logic.dart instead.',
     );
   });
 
-  test('the pending list only names files that exist', () {
-    // Stops the list from silently protecting a file that has been renamed or
-    // deleted, which would hide a real regression.
-    final actual = logicDir
-        .listSync()
-        .whereType<File>()
-        .map((f) => f.uri.pathSegments.last)
-        .where((name) => name.endsWith('_test.dart'))
-        .toSet();
+  test('all 100 games have a pure logic file', () {
+    final all = games();
+    expect(all.keys.toSet(), {for (var n = 1; n <= 100; n++) n});
 
-    expect(
-      kPendingExtraction.difference(actual),
-      isEmpty,
-      reason: 'kPendingExtraction names files that no longer exist.',
-    );
+    final missing = [
+      for (final e in all.entries)
+        if (!File('${e.value.path}/logic.dart').existsSync() &&
+            !e.value.listSync().whereType<File>().any(
+              (f) => f.path.endsWith('logic.dart'),
+            ))
+          e.key,
+    ];
+    expect(missing, isEmpty, reason: 'Games without a logic file: $missing');
   });
 
-  test('the pending list has no stale entries', () {
-    // A file that already imports package:gamez has been migrated, so
-    // listing it as pending exempts it from the check above for no reason.
-    // Game 24 sat here for thirteen games after it was migrated, which
-    // meant the guardrail silently stopped covering it — exactly the kind
-    // of hole this file exists to prevent.
-    final stale = <String>[];
-
-    for (final name in kPendingExtraction) {
-      final file = File('test/logic/$name');
-      if (!file.existsSync()) continue;
-
-      if (file.readAsStringSync().contains('package:gamez/')) {
-        stale.add(name);
+  test('pure logic files do not import Flutter', () {
+    final offenders = <String>[];
+    for (final d in games().values) {
+      for (final f in d.listSync().whereType<File>()) {
+        if (!f.path.endsWith('logic.dart')) continue;
+        if (f.readAsStringSync().contains('package:flutter/')) {
+          offenders.add(f.path);
+        }
       }
     }
-
-    expect(
-      stale,
-      isEmpty,
-      reason: 'These logic tests already import real code, so they are '
-          'migrated and must be removed from kPendingExtraction:\n'
-          '${stale.join('\n')}',
-    );
+    expect(offenders, isEmpty, reason: 'Logic must stay pure: $offenders');
   });
 
-  test('migration progress is reported', () {
-    final total = logicDir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('_test.dart'))
-        .length;
-    final migrated = total - kPendingExtraction.length;
-
-    // Not an assertion about a target — this surfaces progress in test output
-    // so Phase 2 completion is visible without reading the plan.
-    // ignore: avoid_print
-    print('Phase 2 logic extraction: $migrated/$total games migrated.');
-    expect(migrated, greaterThanOrEqualTo(0));
+  test('every game has a logic test', () {
+    final names = logicTests().map((f) => f.uri.pathSegments.last).toSet();
+    final missing = [
+      for (var n = 1; n <= 100; n++)
+        if (!names.contains(
+          'game_${n.toString().padLeft(2, '0')}_logic_test.dart',
+        ))
+          n,
+    ];
+    expect(missing, isEmpty, reason: 'Games without a logic test: $missing');
   });
 }
