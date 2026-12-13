@@ -475,6 +475,20 @@ void main() {
       expect(game.stockCount, 1);
     });
 
+    test('drawing three leaves only the last card turned playable', () {
+      // The stock's top is its last card, so 4S, 3S, 2S turn in that order.
+      final game = SolitaireGame.fromLayout(
+        stock: ['AS', '2S', '3S', '4S'],
+        foundations: [[], [], [], []],
+        drawCount: 3,
+      );
+
+      game.drawFromStock();
+
+      expect(game.wasteTop!.id, '2S');
+      expect(game.waste.map((c) => c.id), ['4S', '3S', '2S']);
+    });
+
     test('the waste top can be played', () {
       final game = SolitaireGame.fromLayout(
         stock: ['KH'],

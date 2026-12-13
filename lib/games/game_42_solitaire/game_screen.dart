@@ -29,7 +29,9 @@ const _rules = GameRules(
     'On the tableau, cards stack down in alternating colours.',
     'Only a King may start an empty column.',
     'A run of cards moves together only if it is already in order.',
-    'Tap the stock to turn a card; it recycles when it runs out.',
+    'Tap the stock to turn a card — or three at a time, with only the '
+        'top one playable, if you pick Draw three from the menu. The stock '
+        'recycles when it runs out.',
   ],
   tips: [
     'Turn up the face-down cards early — a buried column is dead weight.',
@@ -40,7 +42,12 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestScoreKey = 'game_42_bestscore';
+  late int _drawCount = widget.drawCount;
+
+  /// Draw one keeps the key it always had; draw three is a harder game
+  /// and gets its own best.
+  String get _bestScoreKey =>
+      _drawCount == 1 ? 'game_42_bestscore' : 'game_42_bestscore_draw3';
 
   late SolitaireGame _game;
 
@@ -53,14 +60,15 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = SolitaireGame(drawCount: widget.drawCount, random: widget.random);
+    _game = SolitaireGame(drawCount: _drawCount, random: widget.random);
     _loadBest();
   }
 
   Future<void> _loadBest() async {
+    final key = _bestScoreKey;
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => _bestMoves = prefs.getInt(_bestScoreKey) ?? -1);
+    if (!mounted || key != _bestScoreKey) return;
+    setState(() => _bestMoves = prefs.getInt(key) ?? -1);
   }
 
   Future<void> _saveBest(int value) async {
@@ -73,6 +81,18 @@ class _GameScreenState extends State<GameScreen> {
       _game.newGame();
       _recorded = false;
     });
+  }
+
+  /// Switches between turning one card and three, with a fresh deal.
+  void _setDraw(int count) {
+    if (count == _drawCount) return;
+    setState(() {
+      _drawCount = count;
+      _game = SolitaireGame(drawCount: count, random: widget.random);
+      _recorded = false;
+      _bestMoves = -1;
+    });
+    _loadBest();
   }
 
   void _afterMove({bool moved = false}) {
@@ -148,6 +168,16 @@ class _GameScreenState extends State<GameScreen> {
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
       actions: [
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Draw',
+          initialValue: _drawCount,
+          onSelected: _setDraw,
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 1, child: Text('Draw one card')),
+            PopupMenuItem(value: 3, child: Text('Draw three — harder')),
+          ],
+        ),
         if (_game.canAutoComplete)
           IconButton(
             icon: const Icon(Icons.fast_forward),

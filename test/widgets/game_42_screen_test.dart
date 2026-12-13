@@ -13,9 +13,7 @@ import 'package:gamez/games/game_42_solitaire/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester, {int seed = 1}) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(seed))));
   await tester.pump();
 }
 
@@ -37,8 +35,7 @@ List<String> _labels() => find
 
 Finder _byLabelPrefix(String prefix) => find
     .byWidgetPredicate(
-      (w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith(prefix),
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith(prefix),
     )
     .first;
 
@@ -71,15 +68,15 @@ void main() {
     expect(_pillValue(tester, 'BEST'), '—');
   });
 
-  testWidgets('deals seven columns with one card face up each',
-      (tester) async {
+  testWidgets('deals seven columns with one card face up each', (tester) async {
     await _pumpGame(tester);
 
     for (var col = 1; col <= 7; col++) {
       final faceUp = _labels()
-          .where((l) =>
-              l.startsWith('Column $col card ') &&
-              !l.contains('face down'))
+          .where(
+            (l) =>
+                l.startsWith('Column $col card ') && !l.contains('face down'),
+          )
           .toList();
 
       expect(faceUp, hasLength(1), reason: 'column $col');
@@ -101,8 +98,7 @@ void main() {
     }
   });
 
-  testWidgets('tapping the stock turns a card onto the waste',
-      (tester) async {
+  testWidgets('tapping the stock turns a card onto the waste', (tester) async {
     await _pumpGame(tester);
 
     await _tapLabel(tester, 'Stock');
@@ -144,8 +140,9 @@ void main() {
     expect(_label(tester, 'Column 1 card 1'), isNot(contains('selected')));
   });
 
-  testWidgets('a face-down card cannot be selected or revealed',
-      (tester) async {
+  testWidgets('a face-down card cannot be selected or revealed', (
+    tester,
+  ) async {
     // The shipped version turned a face-down card up when tapped, which
     // let the player reveal a column for free.
     await _pumpGame(tester);
@@ -191,8 +188,7 @@ void main() {
     final target = to!;
     final topIndex = reference.column(source).length;
 
-    final movingLabel =
-        _label(tester, 'Column ${source + 1} card $topIndex');
+    final movingLabel = _label(tester, 'Column ${source + 1} card $topIndex');
     final card = movingLabel.split(', ')[1];
 
     await _tapLabel(tester, 'Column ${source + 1} card $topIndex');
@@ -223,8 +219,7 @@ void main() {
     expect(_pillValue(tester, 'HOME'), '0');
   });
 
-  testWidgets('finish is hidden until every card is face up',
-      (tester) async {
+  testWidgets('finish is hidden until every card is face up', (tester) async {
     await _pumpGame(tester);
 
     expect(find.byIcon(Icons.fast_forward), findsNothing);
@@ -298,5 +293,28 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('draw three can be chosen, with its own best', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'game_42_bestscore': 120,
+      'game_42_bestscore_draw3': 200,
+    });
+    await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(1))));
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Draw'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Draw three — harder'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('200'), findsWidgets);
+    expect(
+      tester
+          .widget<PopupMenuButton<int>>(find.byType(PopupMenuButton<int>))
+          .initialValue,
+      3,
+    );
   });
 }
