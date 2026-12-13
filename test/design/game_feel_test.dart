@@ -230,6 +230,82 @@ void main() {
     });
   });
 
+  group('turn in', () {
+    double turns(WidgetTester tester) => tester
+        .widget<RotationTransition>(
+          find.descendant(
+            of: find.byType(TurnIn<int>),
+            matching: find.byType(RotationTransition),
+          ),
+        )
+        .turns
+        .value;
+
+    Widget turnIn(int v, {bool reduce = false}) => _app(
+      TurnIn<int>(
+        value: v,
+        isClockwiseTurn: (a, b) => b == (a + 1) % 4,
+        child: const Text('tile'),
+      ),
+      reduce: reduce,
+    );
+
+    testWidgets('turns the last quarter after a clockwise change', (
+      tester,
+    ) async {
+      await tester.pumpWidget(turnIn(0));
+      expect(turns(tester), 0);
+
+      await tester.pumpWidget(turnIn(1));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(turns(tester), lessThan(0));
+      await tester.pumpAndSettle();
+      expect(turns(tester), 0);
+    });
+
+    testWidgets('stays put for any other change, or with reduced motion', (
+      tester,
+    ) async {
+      await tester.pumpWidget(turnIn(0));
+      await tester.pumpWidget(turnIn(2));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(turns(tester), 0);
+
+      await tester.pumpWidget(turnIn(0, reduce: true));
+      await tester.pumpWidget(turnIn(1, reduce: true));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(turns(tester), 0);
+    });
+  });
+
+  group('fresh builder', () {
+    testWidgets('reports what is new and how far it has come', (tester) async {
+      final seen = <(Set<int>, double)>[];
+      Widget build(Set<int> items) => _app(
+        FreshBuilder<int>(
+          items: items,
+          builder: (context, fresh, t, _) {
+            seen.add((fresh, t));
+            return const SizedBox();
+          },
+        ),
+      );
+
+      await tester.pumpWidget(build({1}));
+      expect(seen.last.$1, isEmpty, reason: 'nothing is new at first');
+      expect(seen.last.$2, 1);
+
+      await tester.pumpWidget(build({1, 2}));
+      expect(seen.last.$1, {2});
+      expect(seen.last.$2, 0);
+      await tester.pumpAndSettle();
+      expect(seen.last.$2, 1);
+
+      await tester.pumpWidget(build({1}));
+      expect(seen.last.$1, isEmpty, reason: 'a removal is not new');
+    });
+  });
+
   group('the game scaffold', () {
     Widget scaffold({Widget? banner}) => MaterialApp(
       home: GameScaffold(title: 'T', body: const Text('board'), banner: banner),

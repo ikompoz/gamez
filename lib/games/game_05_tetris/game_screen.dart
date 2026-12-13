@@ -312,13 +312,21 @@ class _PlayArea extends StatelessWidget {
                             color: GameSurface.of(context).board,
                             borderRadius: Corners.mdAll,
                           ),
-                          child: CustomPaint(
-                            painter: _BoardPainter(
-                              game: game,
-                              clearingRows: clearingRows,
-                              gridColor: GameSurface.of(
-                                context,
-                              ).gridLine.withValues(alpha: 0.2),
+                          // Cleared rows flash and fade.
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey(clearingRows),
+                            tween: Tween(begin: 1, end: 0),
+                            duration: motion(context, Motion.quick),
+                            builder: (context, flash, child) => CustomPaint(
+                              painter: _BoardPainter(
+                                game: game,
+                                clearingRows: clearingRows,
+                                flash: flash,
+                                gridColor: GameSurface.of(
+                                  context,
+                                ).gridLine.withValues(alpha: 0.2),
+                              ),
+                              child: child,
                             ),
                             child: const SizedBox.expand(),
                           ),
@@ -492,11 +500,15 @@ class _ControlButton extends StatelessWidget {
 class _BoardPainter extends CustomPainter {
   final TetrisGame game;
   final List<int> clearingRows;
+
+  /// How bright the cleared rows still are, fading 1 to 0.
+  final double flash;
   final Color gridColor;
 
   const _BoardPainter({
     required this.game,
     required this.clearingRows,
+    this.flash = 1,
     required this.gridColor,
   });
 
@@ -550,7 +562,7 @@ class _BoardPainter extends CustomPainter {
     for (final row in clearingRows) {
       canvas.drawRect(
         Rect.fromLTWH(0, row * cellHeight, size.width, cellHeight),
-        Paint()..color = Colors.white.withValues(alpha: 0.7),
+        Paint()..color = Colors.white.withValues(alpha: 0.7 * flash),
       );
     }
 

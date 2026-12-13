@@ -415,18 +415,33 @@ class _GameScreenState extends State<GameScreen> {
                           onPanStart: _panStart,
                           onPanUpdate: _panUpdate,
                           onPanEnd: _panEnd,
-                          child: CustomPaint(
-                            size: Size.square(side),
-                            painter: _BoardPainter(
-                              game: _game,
-                              stack: List.of(_stack),
-                              selected: selected,
-                              dragging: _dragging,
-                              dragTarget: _dragTarget,
-                              incoming: _incoming,
-                              surface: GameSurface.of(context),
-                              scheme: Theme.of(context).colorScheme,
-                              version: _game.moves,
+                          // A piece dropped, moved or turned settles into
+                          // place from slightly larger.
+                          child: FreshBuilder<String>(
+                            items: {
+                              for (var p = 0; p < 7; p++)
+                                if (_game.isPlaced(p))
+                                  '$p:${_game.cornersOfPiece(p)}',
+                            },
+                            duration: Motion.quick,
+                            builder: (context, fresh, t, _) => CustomPaint(
+                              size: Size.square(side),
+                              painter: _BoardPainter(
+                                game: _game,
+                                settling: {
+                                  for (final k in fresh)
+                                    int.parse(k.split(':').first),
+                                },
+                                settle: t,
+                                stack: List.of(_stack),
+                                selected: selected,
+                                dragging: _dragging,
+                                dragTarget: _dragTarget,
+                                incoming: _incoming,
+                                surface: GameSurface.of(context),
+                                scheme: Theme.of(context).colorScheme,
+                                version: _game.moves,
+                              ),
                             ),
                           ),
                         ),
@@ -546,6 +561,11 @@ Path _piecePath(
 }
 
 class _BoardPainter extends CustomPainter {
+  /// Pieces just placed or moved, drawn shrinking into place as [settle]
+  /// goes from 0 to 1.
+  final Set<int> settling;
+  final double settle;
+
   final TangramGame game;
   final List<int> stack;
   final int? selected;
@@ -560,6 +580,8 @@ class _BoardPainter extends CustomPainter {
 
   _BoardPainter({
     required this.game,
+    this.settling = const {},
+    this.settle = 1,
     required this.stack,
     required this.selected,
     required this.dragging,
@@ -621,6 +643,20 @@ class _BoardPainter extends CustomPainter {
         final (nt, nl) = dragTarget!;
         corners = [for (final (x, y) in corners) (x + nl - left, y + nt - top)];
       }
+      final growing = settling.contains(piece) && settle < 1;
+      if (growing) {
+        // Scale about the piece's middle.
+        final xs = corners.map((c) => c.$1), ys = corners.map((c) => c.$2);
+        final mid = Offset(
+          (xs.reduce(min) + xs.reduce(max)) / 2 * cell,
+          (ys.reduce(min) + ys.reduce(max)) / 2 * cell,
+        );
+        final k = 1 + 0.12 * (1 - settle);
+        canvas.save();
+        canvas.translate(mid.dx, mid.dy);
+        canvas.scale(k);
+        canvas.translate(-mid.dx, -mid.dy);
+      }
       _drawPiece(
         canvas,
         cell,
@@ -629,6 +665,7 @@ class _BoardPainter extends CustomPainter {
         selected: piece == selected,
         wrong: wrong.contains(piece),
       );
+      if (growing) canvas.restore();
     }
 
     // A tray piece hovering over the board.
@@ -674,6 +711,7 @@ class _BoardPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BoardPainter old) =>
       old.version != version ||
+      old.settle != settle ||
       old.selected != selected ||
       old.dragging != dragging ||
       old.dragTarget != dragTarget ||

@@ -3,6 +3,8 @@
 // The logic itself is covered in test/logic/game_01_logic_test.dart; these
 // tests verify the screen is correctly wired to it — that swipes reach the
 // board, the score renders, and the design-system shell is in place.
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/design/design.dart';
@@ -10,7 +12,9 @@ import 'package:gamez/games/game_01_twenty_forty_eight/game_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(const MaterialApp(home: GameScreen()));
+  // Seeded: about 1 random board in 90 scores nothing in the swipe test
+  // below, which made it fail now and then.
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(2))));
   await tester.pumpAndSettle();
 }
 
@@ -102,8 +106,9 @@ void main() {
     expect(_pillValue(tester, 'BEST'), 4820);
   });
 
-  testWidgets('survives being disposed while loading the best score',
-      (tester) async {
+  testWidgets('survives being disposed while loading the best score', (
+    tester,
+  ) async {
     // Guards the mounted check in _loadBest: navigating away before
     // SharedPreferences resolves must not throw.
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));

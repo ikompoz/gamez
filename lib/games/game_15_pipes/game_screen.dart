@@ -229,18 +229,23 @@ class _PipeTile extends StatelessWidget {
               color: surface.cell.withValues(alpha: isFilled ? 0.85 : 0.4),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: CustomPaint(
-              painter: _PipePainter(
-                mask: mask,
-                // Fed pipes glow; dry ones stay muted, so progress spreading
-                // outward from the source is visible at a glance.
-                color: isFilled
-                    ? scheme.primary
-                    : scheme.onSurface.withValues(alpha: 0.35),
-                sourceColor: GameColors.warning,
-                isSource: isSource,
+            child: TurnIn<int>(
+              value: mask,
+              // A tap turns the tile a quarter clockwise.
+              isClockwiseTurn: (a, b) => a != b && Dir.rotate(a) == b,
+              child: CustomPaint(
+                painter: _PipePainter(
+                  mask: mask,
+                  // Fed pipes glow; dry ones stay muted, so progress spreading
+                  // outward from the source is visible at a glance.
+                  color: isFilled
+                      ? scheme.primary
+                      : scheme.onSurface.withValues(alpha: 0.35),
+                  sourceColor: GameColors.warning,
+                  isSource: isSource,
+                ),
+                child: const SizedBox.expand(),
               ),
-              child: const SizedBox.expand(),
             ),
           ),
         ),

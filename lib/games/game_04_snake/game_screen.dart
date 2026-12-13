@@ -222,14 +222,21 @@ class _GameScreenState extends State<GameScreen> {
             children: [
               GameBoard(
                 innerPadding: const EdgeInsets.all(Insets.xs),
-                child: CustomPaint(
-                  painter: _SnakePainter(
-                    game: _game,
-                    bodyColor: Theme.of(context).colorScheme.primary,
-                    foodColor: GameColors.warning,
-                    gridColor: GameSurface.of(
-                      context,
-                    ).gridLine.withValues(alpha: 0.25),
+                // New food grows in where it lands.
+                child: FreshBuilder<Point>(
+                  items: {_game.food},
+                  duration: Motion.quick,
+                  builder: (context, fresh, t, child) => CustomPaint(
+                    painter: _SnakePainter(
+                      game: _game,
+                      foodGrowth: fresh.isEmpty ? 1 : t,
+                      bodyColor: Theme.of(context).colorScheme.primary,
+                      foodColor: GameColors.warning,
+                      gridColor: GameSurface.of(
+                        context,
+                      ).gridLine.withValues(alpha: 0.25),
+                    ),
+                    child: child,
                   ),
                   child: const SizedBox.expand(),
                 ),
@@ -273,12 +280,16 @@ class _StartOverlay extends StatelessWidget {
 /// Painted rather than built from widgets: at 20×20 that would be 400 widgets
 /// rebuilt several times a second.
 class _SnakePainter extends CustomPainter {
+  /// How far the food has grown in, 0 to 1.
+  final double foodGrowth;
+
   final SnakeGame game;
   final Color bodyColor;
   final Color foodColor;
   final Color gridColor;
 
   const _SnakePainter({
+    this.foodGrowth = 1,
     required this.game,
     required this.bodyColor,
     required this.foodColor,
@@ -316,7 +327,7 @@ class _SnakePainter extends CustomPainter {
     // Food is a circle so it reads differently from the square body.
     canvas.drawCircle(
       cellRect(game.food).center,
-      (cellWidth < cellHeight ? cellWidth : cellHeight) / 2 - 2,
+      ((cellWidth < cellHeight ? cellWidth : cellHeight) / 2 - 2) * foodGrowth,
       Paint()..color = foodColor,
     );
 

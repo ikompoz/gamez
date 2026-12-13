@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,7 +12,10 @@ import 'logic.dart';
 /// This widget is presentation only: all rules live in [Game2048] so they can
 /// be tested directly.
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Fixes the tiles. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -44,7 +49,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = Game2048();
+    _game = Game2048(random: widget.random);
     _loadBest();
   }
 

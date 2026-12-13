@@ -239,6 +239,10 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final drawnEdges = {
+      for (final e in game.allEdges)
+        if (game.isDrawn(e)) e,
+    };
 
     return AspectRatio(
       aspectRatio: 1,
@@ -276,13 +280,20 @@ class _Board extends StatelessWidget {
               final edge = edgeAt(details.localPosition);
               if (edge != null) onEdgeTap(edge);
             },
-            child: CustomPaint(
-              painter: _BoardPainter(
-                game: game,
-                dotColor: scheme.onSurfaceVariant,
-                humanColor: scheme.primary,
-                computerColor: GameColors.danger,
-                emptyEdgeColor: scheme.outlineVariant.withValues(alpha: 0.35),
+            // The player's line and the computer's replies grow in.
+            child: FreshBuilder<Edge>(
+              items: drawnEdges,
+              builder: (context, fresh, t, child) => CustomPaint(
+                painter: _BoardPainter(
+                  game: game,
+                  fresh: fresh,
+                  grow: t,
+                  dotColor: scheme.onSurfaceVariant,
+                  humanColor: scheme.primary,
+                  computerColor: GameColors.danger,
+                  emptyEdgeColor: scheme.outlineVariant.withValues(alpha: 0.35),
+                ),
+                child: child,
               ),
               child: _EdgeSemantics(game: game, onEdgeTap: onEdgeTap),
             ),
@@ -329,6 +340,10 @@ class _EdgeSemantics extends StatelessWidget {
 /// Draws the boxes, edges and dots.
 class _BoardPainter extends CustomPainter {
   final DotsAndBoxesGame game;
+
+  /// Edges just drawn, shown [grow] of the way from their first dot.
+  final Set<Edge> fresh;
+  final double grow;
   final Color dotColor;
   final Color humanColor;
   final Color computerColor;
@@ -336,6 +351,8 @@ class _BoardPainter extends CustomPainter {
 
   const _BoardPainter({
     required this.game,
+    this.fresh = const {},
+    this.grow = 1,
     required this.dotColor,
     required this.humanColor,
     required this.computerColor,
@@ -381,7 +398,14 @@ class _BoardPainter extends CustomPainter {
           ? dotAt(edge.row, edge.col + 1)
           : dotAt(edge.row + 1, edge.col);
 
-      canvas.drawLine(from, to, game.isDrawn(edge) ? drawn : faint);
+      if (!game.isDrawn(edge)) {
+        canvas.drawLine(from, to, faint);
+      } else if (fresh.contains(edge)) {
+        canvas.drawLine(from, to, faint);
+        canvas.drawLine(from, Offset.lerp(from, to, grow)!, drawn);
+      } else {
+        canvas.drawLine(from, to, drawn);
+      }
     }
 
     // Dots last, so they sit on top of the lines.

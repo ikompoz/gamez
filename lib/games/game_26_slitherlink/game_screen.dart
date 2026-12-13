@@ -234,16 +234,26 @@ class _Lattice extends StatelessWidget {
               final edge = edgeAt(details.localPosition);
               if (edge != null) onEdgeTap(edge);
             },
-            child: CustomPaint(
-              painter: _LatticePainter(
-                game: game,
-                dotColor: scheme.onSurfaceVariant,
-                lineColor: scheme.primary,
-                crossColor: scheme.onSurfaceVariant.withValues(alpha: 0.5),
-                clueColor: scheme.onSurface,
-                satisfiedColor: GameColors.success,
-                brokenColor: GameColors.danger,
-                textDirection: Directionality.of(context),
+            // A line just drawn grows from its first dot.
+            child: FreshBuilder<Edge>(
+              items: {
+                for (final e in game.allEdges)
+                  if (game.markAt(e) == EdgeMark.line) e,
+              },
+              builder: (context, fresh, t, child) => CustomPaint(
+                painter: _LatticePainter(
+                  game: game,
+                  fresh: fresh,
+                  grow: t,
+                  dotColor: scheme.onSurfaceVariant,
+                  lineColor: scheme.primary,
+                  crossColor: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+                  clueColor: scheme.onSurface,
+                  satisfiedColor: GameColors.success,
+                  brokenColor: GameColors.danger,
+                  textDirection: Directionality.of(context),
+                ),
+                child: child,
               ),
               child: _EdgeSemantics(game: game, onEdgeTap: onEdgeTap),
             ),
@@ -293,6 +303,10 @@ class _EdgeSemantics extends StatelessWidget {
 
 /// Draws the dots, clues, lines and crosses.
 class _LatticePainter extends CustomPainter {
+  /// Lines just drawn, shown [grow] of the way from their first dot.
+  final Set<Edge> fresh;
+  final double grow;
+
   final SlitherlinkGame game;
   final Color dotColor;
   final Color lineColor;
@@ -303,6 +317,8 @@ class _LatticePainter extends CustomPainter {
   final TextDirection textDirection;
 
   const _LatticePainter({
+    this.fresh = const {},
+    this.grow = 1,
     required this.game,
     required this.dotColor,
     required this.lineColor,
@@ -363,9 +379,11 @@ class _LatticePainter extends CustomPainter {
     for (final edge in game.allEdges) {
       if (game.markAt(edge) != EdgeMark.line) continue;
 
+      final from = dotAt(edge.from.$1, edge.from.$2);
+      final to = dotAt(edge.to.$1, edge.to.$2);
       canvas.drawLine(
-        dotAt(edge.from.$1, edge.from.$2),
-        dotAt(edge.to.$1, edge.to.$2),
+        from,
+        fresh.contains(edge) ? Offset.lerp(from, to, grow)! : to,
         linePaint,
       );
     }

@@ -406,22 +406,36 @@ class _MazeView extends StatelessWidget {
             child: SizedBox(
               width: side,
               height: side,
-              child: CustomPaint(
-                painter: _MazePainter(
-                  game: game,
-                  shownPath: shownPath,
-                  // The painter is handed values it can actually compare.
-                  // The game is mutated in place, so its identity never
-                  // changes and comparing that tells the painter nothing.
-                  generation: game.generation,
-                  player: game.player,
-                  visitedCount: game.visited.length,
-                  wallColor: scheme.onSurface,
-                  trailColor: scheme.primary.withValues(alpha: 0.16),
-                  pathColor: GameColors.info,
-                  playerColor: scheme.primary,
-                  goalColor: GameColors.success,
-                  cellColor: surface.cell,
+              // The player slides from cell to cell; a new maze starts
+              // still.
+              child: TweenAnimationBuilder<Offset>(
+                key: ValueKey(game.generation),
+                tween: Tween(
+                  end: Offset(
+                    game.player.col.toDouble(),
+                    game.player.row.toDouble(),
+                  ),
+                ),
+                duration: motion(context, Motion.instant),
+                curve: Motion.standard,
+                builder: (context, at, _) => CustomPaint(
+                  painter: _MazePainter(
+                    game: game,
+                    playerAt: at,
+                    shownPath: shownPath,
+                    // The painter is handed values it can actually compare.
+                    // The game is mutated in place, so its identity never
+                    // changes and comparing that tells the painter nothing.
+                    generation: game.generation,
+                    player: game.player,
+                    visitedCount: game.visited.length,
+                    wallColor: scheme.onSurface,
+                    trailColor: scheme.primary.withValues(alpha: 0.16),
+                    pathColor: GameColors.info,
+                    playerColor: scheme.primary,
+                    goalColor: GameColors.success,
+                    cellColor: surface.cell,
+                  ),
                 ),
               ),
             ),
@@ -437,6 +451,9 @@ class _MazePainter extends CustomPainter {
   final List<Point> shownPath;
   final int generation;
   final Point player;
+
+  /// Where the player is drawn, in cells — between two while sliding.
+  final Offset playerAt;
   final int visitedCount;
   final Color wallColor;
   final Color trailColor;
@@ -450,6 +467,7 @@ class _MazePainter extends CustomPainter {
     required this.shownPath,
     required this.generation,
     required this.player,
+    required this.playerAt,
     required this.visitedCount,
     required this.wallColor,
     required this.trailColor,
@@ -542,12 +560,12 @@ class _MazePainter extends CustomPainter {
     }
 
     // The player last, so nothing draws over them.
-    canvas.drawCircle(
-      centre(player),
-      cell * 0.30,
-      Paint()..color = playerColor,
+    final at = Offset(
+      playerAt.dx * cell + cell / 2,
+      playerAt.dy * cell + cell / 2,
     );
-    canvas.drawCircle(centre(player), cell * 0.11, Paint()..color = cellColor);
+    canvas.drawCircle(at, cell * 0.30, Paint()..color = playerColor);
+    canvas.drawCircle(at, cell * 0.11, Paint()..color = cellColor);
   }
 
   @override
@@ -560,6 +578,7 @@ class _MazePainter extends CustomPainter {
       // regenerated in place, so its identity never changes.
       old.generation != generation ||
       old.player != player ||
+      old.playerAt != playerAt ||
       old.visitedCount != visitedCount ||
       old.shownPath.length != shownPath.length ||
       old.wallColor != wallColor ||

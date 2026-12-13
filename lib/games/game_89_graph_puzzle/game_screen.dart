@@ -315,13 +315,19 @@ class _Drawing extends StatelessWidget {
       child: Stack(
         children: [
           SizedBox.expand(
-            child: CustomPaint(
-              painter: _DrawingPainter(
-                game: game,
-                unit: unit,
-                drawn: game.drawn.length,
-                ink: scheme.onSurface,
-                trace: scheme.primary,
+            // The line just drawn grows from the dot the pen left.
+            child: FreshBuilder<int>(
+              items: game.drawn.toSet(),
+              duration: Motion.quick,
+              builder: (context, fresh, t, _) => CustomPaint(
+                painter: _DrawingPainter(
+                  game: game,
+                  unit: unit,
+                  drawn: game.drawn.length,
+                  grow: fresh.isEmpty ? 1 : t,
+                  ink: scheme.onSurface,
+                  trace: scheme.primary,
+                ),
               ),
             ),
           ),
@@ -355,6 +361,9 @@ class _DrawingPainter extends CustomPainter {
 
   /// How many lines are drawn, so a repaint follows each move.
   final int drawn;
+
+  /// How far the newest line is drawn, 0 to 1.
+  final double grow;
   final Color ink;
   final Color trace;
 
@@ -362,6 +371,7 @@ class _DrawingPainter extends CustomPainter {
     required this.game,
     required this.unit,
     required this.drawn,
+    this.grow = 1,
     required this.ink,
     required this.trace,
   });
@@ -387,8 +397,19 @@ class _DrawingPainter extends CustomPainter {
       if (game.isUsed(i)) continue;
       canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), open);
     }
-    for (final i in game.drawn) {
-      canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), done);
+    final order = game.drawn;
+    final trail = game.trail;
+    for (var k = 0; k < order.length; k++) {
+      final i = order[k];
+      if (k == order.length - 1 && grow < 1) {
+        // Drawn from the dot the pen left towards where it is now.
+        final from = _at(trail[trail.length - 2]);
+        final to = _at(trail.last);
+        canvas.drawLine(from, to, open);
+        canvas.drawLine(from, Offset.lerp(from, to, grow)!, done);
+      } else {
+        canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), done);
+      }
     }
 
     final reach = game.reachable.toSet();

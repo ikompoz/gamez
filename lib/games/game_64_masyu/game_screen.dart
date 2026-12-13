@@ -324,17 +324,23 @@ class _Board extends StatelessWidget {
                 children: [
                   // The drawn loop and the circles.
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: _MasyuPainter(
-                        game: game,
-                        drawn: game.drawn,
-                        brokenClues: broken,
-                        branchingCells: branching,
-                        lineColour: scheme.primary,
-                        clueOutline: scheme.onSurface,
-                        clueFill: scheme.surface,
-                        dotColour: surface.gridLine,
-                        dangerColour: GameColors.danger,
+                    // A segment just drawn grows from its first cell.
+                    child: FreshBuilder<Edge>(
+                      items: game.drawn.toSet(),
+                      builder: (context, fresh, t, _) => CustomPaint(
+                        painter: _MasyuPainter(
+                          game: game,
+                          drawn: game.drawn,
+                          fresh: fresh,
+                          grow: t,
+                          brokenClues: broken,
+                          branchingCells: branching,
+                          lineColour: scheme.primary,
+                          clueOutline: scheme.onSurface,
+                          clueFill: scheme.surface,
+                          dotColour: surface.gridLine,
+                          dangerColour: GameColors.danger,
+                        ),
                       ),
                     ),
                   ),
@@ -414,6 +420,10 @@ class _EdgeTarget extends StatelessWidget {
 class _MasyuPainter extends CustomPainter {
   final MasyuGame game;
   final Set<Edge> drawn;
+
+  /// Segments just drawn, shown [grow] of the way.
+  final Set<Edge> fresh;
+  final double grow;
   final Set<(int, int)> brokenClues;
   final Set<(int, int)> branchingCells;
   final Color lineColour;
@@ -425,6 +435,8 @@ class _MasyuPainter extends CustomPainter {
   const _MasyuPainter({
     required this.game,
     required this.drawn,
+    this.fresh = const {},
+    this.grow = 1,
     required this.brokenClues,
     required this.branchingCells,
     required this.lineColour,
@@ -456,7 +468,12 @@ class _MasyuPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     for (final edge in drawn) {
       final ((r1, c1), (r2, c2)) = edge.ends;
-      canvas.drawLine(centre(r1, c1), centre(r2, c2), line);
+      final a = centre(r1, c1), b = centre(r2, c2);
+      canvas.drawLine(
+        a,
+        fresh.contains(edge) ? Offset.lerp(a, b, grow)! : b,
+        line,
+      );
     }
 
     // A cell where the line branches gets a warning ring, since the
@@ -499,6 +516,7 @@ class _MasyuPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MasyuPainter old) =>
       old.game != game ||
+      old.grow != grow ||
       !_sameEdges(old.drawn, drawn) ||
       !_sameCells(old.brokenClues, brokenClues) ||
       !_sameCells(old.branchingCells, branchingCells) ||

@@ -222,11 +222,22 @@ class _Board extends StatelessWidget {
             },
             onPanEnd: (_) => onDragEnd(),
             onPanCancel: onDragEnd,
-            child: CustomPaint(
-              painter: _FlowPainter(
-                game: game,
-                gridColor: GameSurface.of(context).gridLine,
-                cellColor: GameSurface.of(context).cell,
+            // A flow that has just joined rings out from both its ends.
+            child: FreshBuilder<int>(
+              items: {
+                for (var c = 0; c < game.colorCount; c++)
+                  if (game.paths[c].isNotEmpty) c,
+              },
+              duration: Motion.slow,
+              builder: (context, fresh, t, child) => CustomPaint(
+                painter: _FlowPainter(
+                  game: game,
+                  joined: fresh,
+                  pulse: t,
+                  gridColor: GameSurface.of(context).gridLine,
+                  cellColor: GameSurface.of(context).cell,
+                ),
+                child: child,
               ),
               child: const SizedBox.expand(),
             ),
@@ -239,11 +250,17 @@ class _Board extends StatelessWidget {
 
 /// Draws the grid, the pipes, and the endpoint dots.
 class _FlowPainter extends CustomPainter {
+  /// Colours that have just joined, ringed as [pulse] goes 0 to 1.
+  final Set<int> joined;
+  final double pulse;
+
   final FlowFreeGame game;
   final Color gridColor;
   final Color cellColor;
 
   const _FlowPainter({
+    this.joined = const {},
+    this.pulse = 1,
     required this.game,
     required this.gridColor,
     required this.cellColor,
@@ -304,6 +321,18 @@ class _FlowPainter extends CustomPainter {
       for (final dot in [a, b]) {
         canvas.drawCircle(centerOf(dot), cell * 0.32, fill);
         canvas.drawCircle(centerOf(dot), cell * 0.32, ring);
+        if (joined.contains(color) && pulse < 1) {
+          canvas.drawCircle(
+            centerOf(dot),
+            cell * 0.32 * (1 + 0.8 * pulse),
+            Paint()
+              ..color = GameColors.paletteAt(
+                color,
+              ).withValues(alpha: 0.6 * (1 - pulse))
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3,
+          );
+        }
       }
     }
   }

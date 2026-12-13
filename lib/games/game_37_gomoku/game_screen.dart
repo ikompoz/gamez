@@ -278,13 +278,21 @@ class _Board extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: CustomPaint(
-                    painter: _BoardPainter(
-                      game: game,
-                      gridLine: surface.gridLine,
-                      boardColor: surface.board,
-                      lastMoveColor: scheme.primary,
-                      winColor: GameColors.success,
+                  // The newest stone grows onto the board.
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(game.stonesPlaced),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: motion(context, Motion.normal),
+                    curve: Motion.emphasized,
+                    builder: (context, grow, _) => CustomPaint(
+                      painter: _BoardPainter(
+                        game: game,
+                        grow: grow,
+                        gridLine: surface.gridLine,
+                        boardColor: surface.board,
+                        lastMoveColor: scheme.primary,
+                        winColor: GameColors.success,
+                      ),
                     ),
                   ),
                 ),
@@ -330,6 +338,9 @@ class _Board extends StatelessWidget {
 
 class _BoardPainter extends CustomPainter {
   final GomokuGame game;
+
+  /// How far the newest stone has grown, 0 to about 1.
+  final double grow;
   final Color gridLine;
   final Color boardColor;
   final Color lastMoveColor;
@@ -340,6 +351,7 @@ class _BoardPainter extends CustomPainter {
     required this.gridLine,
     required this.boardColor,
     required this.lastMoveColor,
+    this.grow = 1,
     required this.winColor,
   });
 
@@ -401,9 +413,10 @@ class _BoardPainter extends CustomPainter {
           );
         }
 
+        final r = Move(row, col) == game.lastMove ? radius * grow : radius;
         canvas.drawCircle(
           centre,
-          radius,
+          r,
           Paint()
             ..color = stone == Stone.black
                 ? const Color(0xFF17181D)
@@ -411,7 +424,7 @@ class _BoardPainter extends CustomPainter {
         );
         canvas.drawCircle(
           centre,
-          radius,
+          r,
           Paint()
             ..color = gridLine
             ..style = PaintingStyle.stroke
@@ -435,6 +448,7 @@ class _BoardPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BoardPainter old) =>
       old.game.stonesPlaced != game.stonesPlaced ||
+      old.grow != grow ||
       old.game.winner != game.winner ||
       old.gridLine != gridLine;
 }
