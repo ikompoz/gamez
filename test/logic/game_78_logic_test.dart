@@ -1,172 +1,71 @@
+// Logic tests for Parking Jam.
+//
+// The shipped screen had nothing to solve: every car lay flat, alone in
+// its row, and could drive straight out — both levels took exactly one
+// move per car. Cars also left only to the right. The clear-the-lot rules
+// are the shared engine's, tested with game 76; these tests pin what
+// makes this a puzzle, and the twenty levels.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_78_parking_jam/logic.dart';
 
-// Re-implemented logic from game_78_parking_jam
-
-const int gridSize78 = 6;
-
-List<List<int>> buildGrid78(List<Map<String, dynamic>> cars) {
-  final grid = List.generate(gridSize78, (_) => List.filled(gridSize78, -1));
-  for (int i = 0; i < cars.length; i++) {
-    final car = cars[i];
-    if (car['exited'] == true) continue;
-    final r = car['row'] as int;
-    final c = car['col'] as int;
-    final len = car['length'] as int;
-    for (int j = 0; j < len; j++) {
-      if (c + j < gridSize78) grid[r][c + j] = i;
-    }
-  }
-  return grid;
-}
-
-bool checkWin78(List<Map<String, dynamic>> cars) {
-  return cars.every((c) => c['exited'] == true);
-}
-
-/// Tries to move car cid to target column tc (horizontal cars only).
-/// Marks car as exited if it slides to the right edge.
-/// Returns true if move succeeded.
-bool tryMove78(List<Map<String, dynamic>> cars, List<List<int>> grid, int cid, int tr, int tc) {
-  final car = cars[cid];
-  final cr = car['row'] as int;
-  final cc = car['col'] as int;
-  final len = car['length'] as int;
-  if (tr != cr) return false;
-  final destC = tc < cc ? tc : tc - len + 1;
-  if (destC < 0 || destC + len > gridSize78) return false;
-  bool ok = true;
-  if (destC < cc) {
-    for (int i = destC; i < cc; i++) {
-      if (grid[cr][i] != -1) { ok = false; break; }
-    }
-  } else {
-    for (int i = cc + len; i < destC + len; i++) {
-      if (grid[cr][i] != -1) { ok = false; break; }
-    }
-  }
-  if (!ok) return false;
-  car['col'] = destC;
-  if ((car['col'] as int) + len == gridSize78) {
-    car['exited'] = true;
-  }
-  return true;
-}
-
-/// Whether a car exits after reaching the right edge.
-bool carExitsAfterMove78(Map<String, dynamic> car) {
-  return (car['col'] as int) + (car['length'] as int) == gridSize78;
-}
+TrafficGame _game(List<String> rows) =>
+    TrafficGame(TrafficPuzzle.parse(rows, TrafficGoal.clearAll));
 
 void main() {
-  group('ParkingJam – buildGrid78', () {
-    test('car fills correct horizontal cells', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': false},
-      ];
-      final grid = buildGrid78(cars);
-      expect(grid[0][0], 0);
-      expect(grid[0][1], 0);
-      expect(grid[0][2], -1);
-    });
+  test('the shipped levels took one move per car', () {
+    // Its first level, redrawn with each car facing right.
+    final shipped = _game(const [
+      'Aa....',
+      '...BBb',
+      '.Cc...',
+      'DDd...',
+      '..Ee..',
+      '....Ff',
+    ]);
 
-    test('exited car not shown on grid', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': true},
-      ];
-      final grid = buildGrid78(cars);
-      expect(grid[0][0], -1);
-      expect(grid[0][1], -1);
-    });
-
-    test('multiple cars on different rows', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': false},
-        {'row': 1, 'col': 3, 'length': 3, 'exited': false},
-      ];
-      final grid = buildGrid78(cars);
-      expect(grid[0][0], 0);
-      expect(grid[1][3], 1);
-      expect(grid[1][5], 1);
-    });
+    expect(shipped.solve()!.length, shipped.vehicleCount);
   });
 
-  group('ParkingJam – checkWin78', () {
-    test('all cars exited wins', () {
-      final cars = [
-        {'row': 0, 'col': 4, 'length': 2, 'exited': true},
-        {'row': 1, 'col': 4, 'length': 2, 'exited': true},
-      ];
-      expect(checkWin78(cars), true);
-    });
-
-    test('one car not exited does not win', () {
-      final cars = [
-        {'row': 0, 'col': 4, 'length': 2, 'exited': true},
-        {'row': 1, 'col': 2, 'length': 2, 'exited': false},
-      ];
-      expect(checkWin78(cars), false);
-    });
-
-    test('no cars vacuously wins', () {
-      expect(checkWin78([]), true);
-    });
+  test('there are twenty levels, each needing exactly its par', () {
+    expect(kParkingLevels.length, 20);
+    for (final (par, rows) in kParkingLevels) {
+      expect(_game(rows).solve()!.length, par, reason: rows.join('/'));
+    }
   });
 
-  group('ParkingJam – carExitsAfterMove78', () {
-    test('car at col 4 with length 2 exits (4+2=6)', () {
-      final car = {'row': 0, 'col': 4, 'length': 2, 'exited': false};
-      expect(carExitsAfterMove78(car), true);
-    });
-
-    test('car at col 3 with length 2 does not exit', () {
-      final car = {'row': 0, 'col': 3, 'length': 2, 'exited': false};
-      expect(carExitsAfterMove78(car), false);
-    });
-
-    test('car at col 3 with length 3 exits (3+3=6)', () {
-      final car = {'row': 0, 'col': 3, 'length': 3, 'exited': false};
-      expect(carExitsAfterMove78(car), true);
-    });
+  test('every level needs at least one car to back up', () {
+    for (final (par, rows) in kParkingLevels) {
+      expect(
+        par,
+        greaterThan(_game(rows).vehicleCount),
+        reason: rows.join('/'),
+      );
+    }
   });
 
-  group('ParkingJam – tryMove78', () {
-    test('car slides right to empty space', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': false},
-      ];
-      final grid = buildGrid78(cars);
-      final ok = tryMove78(cars, grid, 0, 0, 3);
-      expect(ok, true);
-      expect(cars[0]['col'], 2); // tc=3, len=2 → destC = 3-2+1 = 2
-    });
+  test('back-ups needed never fall as the levels go on', () {
+    final extra = [
+      for (final (par, rows) in kParkingLevels) par - _game(rows).vehicleCount,
+    ];
+    for (var i = 1; i < extra.length; i++) {
+      expect(extra[i], greaterThanOrEqualTo(extra[i - 1]));
+    }
+    expect(extra.last, greaterThan(extra.first));
+  });
 
-    test('car exits when reaching right edge', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': false},
-      ];
-      final grid = buildGrid78(cars);
-      tryMove78(cars, grid, 0, 0, 5);
-      expect(cars[0]['col'], 4); // 4+2=6=gridSize → exited
-      expect(cars[0]['exited'], true);
-    });
+  test('cars face every way, not just right', () {
+    final facings = <(bool, int)>{};
+    for (final (_, rows) in kParkingLevels) {
+      final game = _game(rows);
+      for (var i = 0; i < game.vehicleCount; i++) {
+        final v = game.vehicle(i)!;
+        facings.add((v.horizontal, v.facing));
+      }
+    }
+    expect(facings, {(true, 1), (true, -1), (false, 1), (false, -1)});
+  });
 
-    test('car blocked by neighbor cannot move', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': false},
-        {'row': 0, 'col': 3, 'length': 2, 'exited': false},
-      ];
-      final grid = buildGrid78(cars);
-      final ok = tryMove78(cars, grid, 0, 0, 5);
-      expect(ok, false);
-    });
-
-    test('wrong row returns false', () {
-      final cars = [
-        {'row': 0, 'col': 0, 'length': 2, 'exited': false},
-      ];
-      final grid = buildGrid78(cars);
-      final ok = tryMove78(cars, grid, 0, 1, 3);
-      expect(ok, false);
-    });
+  test('every level is different', () {
+    expect(kParkingLevels.map((l) => l.$2.join()).toSet().length, 20);
   });
 }
