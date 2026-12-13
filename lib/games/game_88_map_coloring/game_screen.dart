@@ -1,315 +1,541 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Map Coloring — colour every country so no two neighbours match.
+///
+/// Presentation only; the rules live in [MapColoringGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final MapDifficulty difficulty;
+
+  /// Fixes the deals. Tests use this.
+  final Random? random;
+
+  const GameScreen({
+    super.key,
+    this.difficulty = MapDifficulty.easy,
+    this.random,
+  });
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective:
+      'Colour every country so that no two countries sharing a border '
+      'have the same colour.',
+  rules: [
+    'Pick a colour below, then tap a country to fill it. Tap it again '
+        'with the same colour, or use the eraser, to clear it.',
+    'Countries that meet only at a corner do not share a border.',
+    'Countries with a dot came coloured in and cannot change. They allow '
+        'exactly one answer.',
+    'A border between two countries of the same colour turns red.',
+  ],
+  tips: [
+    'Look for a country whose neighbours already show three colours: it '
+        'must take the fourth.',
+    'Each colour has its own mark, so colours can be told apart without '
+        'seeing them.',
+  ],
+);
+
+/// The four colours, their names and the mark drawn on each.
+const List<Color> _colours = [
+  Color(0xFF4A7FE0),
+  Color(0xFFE8A317),
+  Color(0xFF2E9E6B),
+  Color(0xFFD1495B),
+];
+const List<String> _names = ['blue', 'amber', 'green', 'red'];
+
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_88_wins';
-  int _wins = 0;
-  int _puzzleIdx = 0;
+  late final Random _random = widget.random ?? Random();
+  late MapDifficulty _difficulty = widget.difficulty;
+  late MapColoringGame _game = _deal();
+  final Map<MapDifficulty, int> _bests = {};
 
-  // Each puzzle: list of regions with polygon points (normalized 0-1),
-  // adjacency list, and a label
-  static const _puzzles = [
-    {
-      'regions': [
-        {'label': 'A', 'cx': 0.20, 'cy': 0.25},
-        {'label': 'B', 'cx': 0.55, 'cy': 0.20},
-        {'label': 'C', 'cx': 0.80, 'cy': 0.35},
-        {'label': 'D', 'cx': 0.20, 'cy': 0.60},
-        {'label': 'E', 'cx': 0.55, 'cy': 0.60},
-        {'label': 'F', 'cx': 0.80, 'cy': 0.70},
-        {'label': 'G', 'cx': 0.40, 'cy': 0.85},
-      ],
-      'adjacency': [
-        [0, 1], [1, 2], [0, 3], [1, 3], [1, 4], [2, 4], [2, 5],
-        [3, 4], [4, 5], [3, 6], [4, 6], [5, 6],
-      ],
-    },
-    {
-      'regions': [
-        {'label': '1', 'cx': 0.15, 'cy': 0.20},
-        {'label': '2', 'cx': 0.45, 'cy': 0.15},
-        {'label': '3', 'cx': 0.75, 'cy': 0.20},
-        {'label': '4', 'cx': 0.15, 'cy': 0.50},
-        {'label': '5', 'cx': 0.45, 'cy': 0.50},
-        {'label': '6', 'cx': 0.75, 'cy': 0.50},
-        {'label': '7', 'cx': 0.15, 'cy': 0.80},
-        {'label': '8', 'cx': 0.45, 'cy': 0.80},
-        {'label': '9', 'cx': 0.75, 'cy': 0.80},
-      ],
-      'adjacency': [
-        [0, 1], [1, 2], [0, 3], [1, 3], [1, 4], [1, 5], [2, 5],
-        [3, 4], [4, 5], [3, 6], [4, 6], [4, 7], [5, 7], [5, 8],
-        [6, 7], [7, 8],
-      ],
-    },
-    {
-      'regions': [
-        {'label': 'N', 'cx': 0.50, 'cy': 0.15},
-        {'label': 'W', 'cx': 0.20, 'cy': 0.45},
-        {'label': 'C', 'cx': 0.50, 'cy': 0.45},
-        {'label': 'E', 'cx': 0.80, 'cy': 0.45},
-        {'label': 'SW', 'cx': 0.25, 'cy': 0.75},
-        {'label': 'SE', 'cx': 0.70, 'cy': 0.75},
-      ],
-      'adjacency': [
-        [0, 1], [0, 2], [0, 3],
-        [1, 2], [2, 3],
-        [1, 4], [2, 4], [2, 5], [3, 5],
-        [4, 5],
-      ],
-    },
-  ];
-
-  static const _palette = [
-    Colors.red,
-    Colors.blue,
-    Colors.green,
-    Colors.yellow,
-  ];
-  late List<int> _colors; // -1 = uncolored
-  late List<List<int>> _adjacency;
-  late List<Map<String, dynamic>> _regions;
-  int _selectedColor = 0;
-  bool _won = false;
+  /// The colour being painted; -1 is the eraser.
+  int _brush = 0;
+  int _seconds = 0;
+  bool _recorded = false;
+  bool _usedHint = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
-  }
-
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
-
-  void _newGame() {
-    _won = false;
-    _selectedColor = 0;
-    final puzzle = _puzzles[_puzzleIdx % _puzzles.length];
-    _regions = (puzzle['regions'] as List)
-        .map((r) => Map<String, dynamic>.from(r as Map))
-        .toList();
-    _adjacency = (puzzle['adjacency'] as List)
-        .map((a) => List<int>.from(a as List))
-        .toList();
-    _colors = List.filled(_regions.length, -1);
-  }
-
-  void _onRegionTap(int idx) {
-    if (_won) return;
-    setState(() {
-      _colors[idx] = _selectedColor;
-      _checkWin();
+    _loadBests();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_game.isSolved || _game.moves == 0) return;
+      setState(() => _seconds++);
     });
   }
 
-  bool _hasConflict(int idx) {
-    if (_colors[idx] < 0) return false;
-    for (final edge in _adjacency) {
-      if (edge[0] == idx && _colors[edge[1]] == _colors[idx]) return true;
-      if (edge[1] == idx && _colors[edge[0]] == _colors[idx]) return true;
-    }
-    return false;
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  void _checkWin() {
-    if (_colors.any((c) => c < 0)) return;
-    for (int i = 0; i < _regions.length; i++) {
-      if (_hasConflict(i)) return;
-    }
-    _won = true;
-    _wins++;
-    _saveWins();
+  String _bestKey(MapDifficulty d) => 'game_88_besttime_${d.name}';
+
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      for (final d in MapDifficulty.values) {
+        final v = prefs.getInt(_bestKey(d));
+        if (v != null) _bests[d] = v;
+      }
+    });
   }
+
+  Future<void> _saveBest(MapDifficulty d, int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(d), value);
+  }
+
+  MapColoringGame _deal() => MapColoringGame(
+    makeMap(_difficulty, _random.nextInt(1 << 30)),
+    random: _random,
+  );
+
+  void _clear() {
+    _seconds = 0;
+    _recorded = false;
+    _usedHint = false;
+  }
+
+  void _newMap() => setState(() {
+    _game = _deal();
+    _clear();
+  });
+
+  void _restart() => setState(() {
+    _game.restart();
+    _clear();
+  });
+
+  void _setDifficulty(MapDifficulty d) {
+    if (d == _difficulty) return;
+    _difficulty = d;
+    _newMap();
+  }
+
+  void _after() {
+    HapticFeedback.selectionClick();
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) return;
+    final best = _bests[_difficulty];
+    if (best == null || _seconds < best) {
+      _bests[_difficulty] = _seconds;
+      _saveBest(_difficulty, _seconds);
+    }
+  }
+
+  void _paint(int region) {
+    if (_game.isSolved) return;
+    setState(() {
+      if (_game.paint(region, _brush)) {
+        _after();
+      } else if (_game.isGiven(region)) {
+        HapticFeedback.lightImpact();
+      }
+    });
+  }
+
+  void _hint() => setState(() {
+    if (_game.hint() == null) return;
+    _usedHint = true;
+    _after();
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Map Coloring'),
-        actions: [
-          Center(
-              child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text('Wins: $_wins',
-                      style: const TextStyle(fontSize: 16)))),
-          IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() {
-                    _puzzleIdx++;
-                    _newGame();
-                  })),
+    final game = _game;
+    final best = _bests[_difficulty];
+    final clashes = game.clashes.length;
+
+    return GameScaffold(
+      title: 'Map Coloring',
+      rules: _rules,
+      onRestart: _newMap,
+      confirmRestart: game.moves > 0 && !game.isSolved,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my colours',
+          onPressed: game.moves > 0 ? _restart : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
+          ScorePill.number(label: 'Left', value: game.emptyCount),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : _clock(best),
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Coloured in ${_clock(_seconds)}',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : '${_difficulty.label}, ${_difficulty.summary}',
+              isNewRecord: !_usedHint && best == _seconds,
+              onPlayAgain: _newMap,
+              playAgainLabel: 'New Map',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Map colored! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text(
-                'Color the map so no two adjacent regions share a color. Use at most 4 colors.',
-                textAlign: TextAlign.center),
-          ),
-          // Color picker
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_palette.length, (i) {
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedColor = i),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: _palette[i],
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: _selectedColor == i
-                              ? Colors.white
-                              : Colors.transparent,
-                          width: 3),
-                    ),
-                  ),
-                );
-              }),
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+            child: SegmentedButton<MapDifficulty>(
+              segments: [
+                for (final d in MapDifficulty.values)
+                  ButtonSegment(value: d, label: Text(d.label)),
+              ],
+              selected: {_difficulty},
+              onSelectionChanged: (v) => _setDifficulty(v.first),
+              showSelectedIcon: false,
             ),
           ),
           Expanded(
-            child: LayoutBuilder(builder: (context, constraints) {
-              final size = constraints.biggest;
-              return GestureDetector(
-                onTapUp: (details) {
-                  // Find which region was tapped
-                  final pos = details.localPosition;
-                  final nx = pos.dx / size.width;
-                  final ny = pos.dy / size.height;
-                  double best = double.infinity;
-                  int bestIdx = -1;
-                  for (int i = 0; i < _regions.length; i++) {
-                    final cx = _regions[i]['cx'] as double;
-                    final cy = _regions[i]['cy'] as double;
-                    final d = (nx - cx) * (nx - cx) + (ny - cy) * (ny - cy);
-                    if (d < best) {
-                      best = d;
-                      bestIdx = i;
-                    }
-                  }
-                  if (bestIdx >= 0) _onRegionTap(bestIdx);
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final cell = min(
+                    constraints.maxWidth / game.puzzle.cols,
+                    constraints.maxHeight / game.puzzle.rows,
+                  );
+                  return Center(
+                    child: SizedBox(
+                      width: cell * game.puzzle.cols,
+                      height: cell * game.puzzle.rows,
+                      child: _Map(game: game, cell: cell, onTap: _paint),
+                    ),
+                  );
                 },
-                child: CustomPaint(
-                  size: size,
-                  painter: _MapPainter(
-                      regions: _regions,
-                      adjacency: _adjacency,
-                      colors: _colors,
-                      palette: _palette,
-                      conflicts: List.generate(
-                          _regions.length, (i) => _hasConflict(i))),
-                ),
-              );
-            }),
+              ),
+            ),
           ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            game.isSolved
+                ? 'Every country coloured!'
+                : clashes > 0
+                ? '$clashes countries clash with a neighbour.'
+                : 'Pick a colour, then tap a country.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Insets.xs,
+            runSpacing: Insets.xs,
+            children: [
+              for (var k = 0; k < kColours; k++)
+                _Swatch(
+                  colour: k,
+                  selected: _brush == k,
+                  onTap: () => setState(() => _brush = k),
+                ),
+              _Swatch(
+                colour: -1,
+                selected: _brush == -1,
+                onTap: () => setState(() => _brush = -1),
+              ),
+              IconButton.outlined(
+                tooltip: 'Hint',
+                onPressed: game.isSolved ? null : _hint,
+                icon: const Icon(Icons.lightbulb_outline),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
+/// A colour to paint with, or the eraser when [colour] is -1.
+class _Swatch extends StatelessWidget {
+  final int colour;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _Swatch({
+    required this.colour,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final eraser = colour < 0;
+    return Semantics(
+      label: eraser ? 'Eraser' : 'Paint ${_names[colour]}',
+      selected: selected,
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          curve: Motion.standard,
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: eraser ? scheme.surfaceContainerHighest : _colours[colour],
+            border: Border.all(
+              color: selected ? scheme.onSurface : Colors.transparent,
+              width: 3,
+            ),
+          ),
+          child: eraser
+              ? Icon(Icons.auto_fix_off, size: 20, color: scheme.onSurface)
+              : SizedBox.expand(
+                  child: CustomPaint(
+                    painter: _MarkPainter(colour, Colors.white, solid: false),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Map extends StatelessWidget {
+  final MapColoringGame game;
+  final double cell;
+  final void Function(int region) onTap;
+
+  const _Map({required this.game, required this.cell, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = game.puzzle;
+    final surface = GameSurface.of(context);
+    final ink = Theme.of(context).colorScheme.onSurface;
+    final clashes = game.clashes;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapUp: (d) {
+        final r = (d.localPosition.dy / cell).floor();
+        final c = (d.localPosition.dx / cell).floor();
+        if (r < 0 || c < 0 || r >= p.rows || c >= p.cols) return;
+        onTap(game.regionAt(r, c));
+      },
+      child: Stack(
+        children: [
+          SizedBox.expand(
+            child: CustomPaint(
+              painter: _MapPainter(
+                game: game,
+                colours: [for (var i = 0; i < p.count; i++) game.colourOf(i)],
+                empty: surface.cell,
+                ink: ink,
+              ),
+            ),
+          ),
+          // One node per country for screen readers, on its deepest square.
+          for (var i = 0; i < p.count; i++)
+            Positioned(
+              left: p.anchors[i].$2 * cell,
+              top: p.anchors[i].$1 * cell,
+              width: cell,
+              height: cell,
+              child: Semantics(
+                label:
+                    'Country ${i + 1}, '
+                    '${game.colourOf(i) < 0 ? "uncoloured" : _names[game.colourOf(i)]}'
+                    '${game.isGiven(i) ? ", given" : ""}'
+                    ', borders ${p.neighbours[i].length} countries'
+                    '${clashes.contains(i) ? ", same colour as a neighbour" : ""}',
+                button: !game.isGiven(i),
+                excludeSemantics: true,
+                onTap: () => onTap(i),
+                child: const SizedBox.expand(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The countries, their borders, red borders where neighbours clash, and
+/// each colour's mark on the country's deepest square.
 class _MapPainter extends CustomPainter {
-  final List<Map<String, dynamic>> regions;
-  final List<List<int>> adjacency;
-  final List<int> colors;
-  final List<Color> palette;
-  final List<bool> conflicts;
+  final MapColoringGame game;
+  final List<int> colours;
+  final Color empty;
+  final Color ink;
 
   _MapPainter({
-    required this.regions,
-    required this.adjacency,
-    required this.colors,
-    required this.palette,
-    required this.conflicts,
+    required this.game,
+    required this.colours,
+    required this.empty,
+    required this.ink,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final edgePaint = Paint()
-      ..color = Colors.white30
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-
-    // Draw edges
-    for (final edge in adjacency) {
-      final a = regions[edge[0]];
-      final b = regions[edge[1]];
-      final p1 = Offset((a['cx'] as double) * size.width,
-          (a['cy'] as double) * size.height);
-      final p2 = Offset((b['cx'] as double) * size.width,
-          (b['cy'] as double) * size.height);
-      canvas.drawLine(p1, p2, edgePaint);
+    final p = game.puzzle;
+    final cell = size.width / p.cols;
+    for (var r = 0; r < p.rows; r++) {
+      for (var c = 0; c < p.cols; c++) {
+        final k = colours[p.owner[r][c]];
+        canvas.drawRect(
+          Rect.fromLTWH(c * cell, r * cell, cell + 0.5, cell + 0.5),
+          Paint()..color = k < 0 ? empty : _colours[k],
+        );
+      }
     }
 
-    // Draw region circles
-    for (int i = 0; i < regions.length; i++) {
-      final r = regions[i];
-      final center = Offset(
-          (r['cx'] as double) * size.width, (r['cy'] as double) * size.height);
-      final fillPaint = Paint()
-        ..color = colors[i] >= 0
-            ? palette[colors[i]]
-            : Colors.grey[700]!
-        ..style = PaintingStyle.fill;
-      final borderPaint = Paint()
-        ..color = conflicts[i] ? Colors.red : Colors.white
-        ..strokeWidth = conflicts[i] ? 3 : 1.5
-        ..style = PaintingStyle.stroke;
+    final border = Paint()
+      ..color = ink.withValues(alpha: 0.85)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final clash = Paint()
+      ..color = GameColors.danger
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    final clashes = <(Offset, Offset)>[];
+    for (var r = 0; r < p.rows; r++) {
+      for (var c = 0; c < p.cols; c++) {
+        final a = p.owner[r][c];
+        if (c + 1 < p.cols && p.owner[r][c + 1] != a) {
+          final line = (
+            Offset((c + 1) * cell, r * cell),
+            Offset((c + 1) * cell, (r + 1) * cell),
+          );
+          canvas.drawLine(line.$1, line.$2, border);
+          if (game.clashBetween(a, p.owner[r][c + 1])) clashes.add(line);
+        }
+        if (r + 1 < p.rows && p.owner[r + 1][c] != a) {
+          final line = (
+            Offset(c * cell, (r + 1) * cell),
+            Offset((c + 1) * cell, (r + 1) * cell),
+          );
+          canvas.drawLine(line.$1, line.$2, border);
+          if (game.clashBetween(a, p.owner[r + 1][c])) clashes.add(line);
+        }
+      }
+    }
+    for (final (a, b) in clashes) {
+      canvas.drawLine(a, b, clash);
+    }
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = ink.withValues(alpha: 0.85)
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
 
-      canvas.drawCircle(center, 28, fillPaint);
-      canvas.drawCircle(center, 28, borderPaint);
-
-      final tp = TextPainter(
-        text: TextSpan(
-            text: r['label'] as String,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas,
-          center - Offset(tp.width / 2, tp.height / 2));
+    for (var i = 0; i < p.count; i++) {
+      final (r, c) = p.anchors[i];
+      final box = Rect.fromLTWH(c * cell, r * cell, cell, cell);
+      if (colours[i] >= 0) {
+        canvas.save();
+        canvas.translate(box.left, box.top);
+        _MarkPainter(
+          colours[i],
+          Colors.white,
+          solid: game.isGiven(i),
+        ).paint(canvas, box.size);
+        canvas.restore();
+      }
+      if (game.isGiven(i)) {
+        canvas.drawCircle(
+          box.center,
+          cell * 0.09,
+          Paint()..color = Colors.black.withValues(alpha: 0.6),
+        );
+      }
     }
   }
 
   @override
   bool shouldRepaint(_MapPainter old) => true;
+}
+
+/// Each colour's own shape — circle, triangle, square, diamond — so
+/// colours can be told apart without seeing them.
+class _MarkPainter extends CustomPainter {
+  final int colour;
+  final Color color;
+  final bool solid;
+
+  const _MarkPainter(this.colour, this.color, {required this.solid});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = min(size.width, size.height) * 0.27;
+    final o = size.center(Offset.zero);
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.9)
+      ..style = solid ? PaintingStyle.fill : PaintingStyle.stroke
+      ..strokeWidth = max(1.5, s * 0.22)
+      ..strokeJoin = StrokeJoin.round;
+    switch (colour) {
+      case 0:
+        canvas.drawCircle(o, s, paint);
+      case 1:
+        canvas.drawPath(
+          Path()
+            ..moveTo(o.dx, o.dy - s)
+            ..lineTo(o.dx + s, o.dy + s * 0.8)
+            ..lineTo(o.dx - s, o.dy + s * 0.8)
+            ..close(),
+          paint,
+        );
+      case 2:
+        canvas.drawRect(
+          Rect.fromCenter(center: o, width: s * 1.7, height: s * 1.7),
+          paint,
+        );
+      default:
+        canvas.drawPath(
+          Path()
+            ..moveTo(o.dx, o.dy - s)
+            ..lineTo(o.dx + s, o.dy)
+            ..lineTo(o.dx, o.dy + s)
+            ..lineTo(o.dx - s, o.dy)
+            ..close(),
+          paint,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) =>
+      old.colour != colour || old.color != color || old.solid != solid;
 }
