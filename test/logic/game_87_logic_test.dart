@@ -1,104 +1,117 @@
-// Tests for Knight's Tour logic.
+// Logic tests for Knight's Tour.
+//
+// The shipped game had the rules right but only a 6×6 board, always from
+// the corner, with no undo — one wrong move ended the tour for good — and
+// no hint. These tests drive the real module.
 import 'package:flutter_test/flutter_test.dart';
-
-const _n = 6;
-
-const knightMoves = [
-  [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-  [1, -2], [1, 2], [2, -1], [2, 1],
-];
-
-bool isValidMove(List<List<int>> board, int r, int c) {
-  return r >= 0 && r < _n && c >= 0 && c < _n && board[r][c] == -1;
-}
-
-bool canReach(int fromR, int fromC, int toR, int toC) {
-  for (final m in knightMoves) {
-    if (fromR + m[0] == toR && fromC + m[1] == toC) return true;
-  }
-  return false;
-}
-
-List<List<int>> validMoves(List<List<int>> board, int r, int c) {
-  final moves = <List<int>>[];
-  for (final m in knightMoves) {
-    final nr = r + m[0], nc = c + m[1];
-    if (isValidMove(board, nr, nc)) moves.add([nr, nc]);
-  }
-  return moves;
-}
-
-List<List<int>> emptyBoard() => List.generate(_n, (_) => List.filled(_n, -1));
+import 'package:gamez/games/game_87_knight_tour/logic.dart';
 
 void main() {
-  group('KnightTour – canReach', () {
-    test('L-shape up-right is valid', () {
-      expect(canReach(4, 4, 2, 5), true);
+  group('moving', () {
+    test('a knight jumps two one way and one the other', () {
+      final tour = KnightTour(5)..start(2, 2);
+
+      expect(tour.reachable.toSet(), {
+        (0, 1), (0, 3), (1, 0), (1, 4), (3, 0), (3, 4), (4, 1), (4, 3), //
+      });
+      expect(tour.move(3, 3), isFalse, reason: 'a diagonal step');
+      expect(tour.move(0, 1), isTrue);
+      expect(tour.orderOf(0, 1), 2);
     });
 
-    test('L-shape down-left is valid', () {
-      expect(canReach(2, 2, 4, 1), true);
+    test('a visited square cannot be landed on again', () {
+      final tour = KnightTour(5)
+        ..start(0, 0)
+        ..move(1, 2);
+
+      expect(tour.move(0, 0), isFalse);
     });
 
-    test('one step right is not a knight move', () {
-      expect(canReach(0, 0, 0, 1), false);
+    test('undo takes back a move, and then the start', () {
+      final tour = KnightTour(6)
+        ..start(0, 0)
+        ..move(1, 2);
+
+      expect(tour.undo(), isTrue);
+      expect(tour.knight, (0, 0));
+      expect(tour.undo(), isTrue);
+      expect(tour.started, isFalse);
+      expect(tour.undo(), isFalse);
     });
 
-    test('two steps diagonal is not a knight move', () {
-      expect(canReach(0, 0, 2, 2), false);
-    });
-
-    test('all 8 knight moves are reachable', () {
-      int count = 0;
-      for (final m in knightMoves) {
-        if (canReach(3, 3, 3 + m[0], 3 + m[1])) count++;
+    test('a knight with nowhere to go is stuck', () {
+      // On a 5×5, (0,0) → (1,2) → (2,0) → ... a short run into a corner.
+      final tour = KnightTour(5)..start(0, 0);
+      while (tour.reachable.isNotEmpty) {
+        // Always the last option: a poor strategy that soon sticks.
+        final next = tour.reachable.last;
+        tour.move(next.$1, next.$2);
       }
-      expect(count, 8);
+      expect(tour.isComplete || tour.isStuck, isTrue);
+      expect(tour.isStuck, isTrue, reason: 'this run does not complete');
     });
   });
 
-  group('KnightTour – isValidMove', () {
-    test('unvisited cell in bounds is valid', () {
-      final board = emptyBoard();
-      expect(isValidMove(board, 2, 3), true);
+  group('where a tour can start', () {
+    test('the colour rule matches a search on every square', () {
+      for (final n in kTourSizes) {
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            final tour = KnightTour(n);
+            expect(
+              tour.canStartOn(r, c),
+              tour.tourExistsFrom(r, c),
+              reason: '$n×$n ($r,$c)',
+            );
+          }
+        }
+      }
     });
 
-    test('already visited cell is invalid', () {
-      final board = emptyBoard();
-      board[1][1] = 0;
-      expect(isValidMove(board, 1, 1), false);
+    test('a 5×5 has 13 starting squares; a 6×6 all 36', () {
+      int starts(int n) => [
+        for (var r = 0; r < n; r++)
+          for (var c = 0; c < n; c++)
+            if (KnightTour(n).canStartOn(r, c)) 1,
+      ].length;
+      expect(starts(5), 13);
+      expect(starts(6), 36);
     });
 
-    test('out-of-bounds cell is invalid', () {
-      final board = emptyBoard();
-      expect(isValidMove(board, -1, 0), false);
-      expect(isValidMove(board, 0, _n), false);
-    });
-  });
-
-  group('KnightTour – validMoves', () {
-    test('corner cell has 2 moves on empty board', () {
-      final board = emptyBoard();
-      expect(validMoves(board, 0, 0).length, 2);
-    });
-
-    test('central cell has 8 moves on empty board', () {
-      final board = emptyBoard();
-      expect(validMoves(board, 3, 3).length, 8);
-    });
-
-    test('no valid moves when all neighbours visited', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      // All cells visited - no valid moves anywhere
-      expect(validMoves(board, 3, 3).length, 0);
+    test('a start on a square with no tour is refused', () {
+      expect(KnightTour(5).start(0, 1), isFalse);
+      expect(KnightTour(6).start(0, 1), isTrue);
     });
   });
 
-  group('KnightTour – win condition', () {
-    test('tour complete when all cells visited', () {
-      final board = List.generate(_n, (r) => List.generate(_n, (c) => r * _n + c));
-      final allVisited = board.every((row) => row.every((v) => v >= 0));
-      expect(allVisited, true);
+  group('hints', () {
+    test('hints alone complete a tour on both sizes', () {
+      for (final n in kTourSizes) {
+        final tour = KnightTour(n)..start(0, 0);
+        while (!tour.isComplete) {
+          expect(tour.hint(), isNotNull, reason: '$n at ${tour.visited}');
+        }
+        expect(tour.visited, n * n);
+      }
+    });
+
+    test('a hint takes the moves already made into account', () {
+      final tour = KnightTour(6)
+        ..start(0, 0)
+        ..move(2, 1);
+      final next = tour.hint()!;
+
+      expect(tour.path.take(2), [(0, 0), (2, 1)]);
+      expect(tour.knight, next);
+    });
+
+    test('no hint when the tour cannot be finished from here', () {
+      final tour = KnightTour(5)..start(0, 0);
+      while (tour.reachable.isNotEmpty) {
+        final next = tour.reachable.last;
+        tour.move(next.$1, next.$2);
+      }
+      expect(tour.hint(), isNull);
     });
   });
 }

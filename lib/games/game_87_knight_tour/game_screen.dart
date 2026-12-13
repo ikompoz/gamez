@@ -1,212 +1,402 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Knight's Tour — land a knight on every square exactly once.
+///
+/// Presentation only; the rules live in [KnightTour].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Starting board size. Tests use this.
+  final int size;
+
+  const GameScreen({super.key, this.size = 5});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective:
+      'Move the knight so it lands on every square of the board '
+      'exactly once.',
+  rules: [
+    'Tap a square to put the knight there to start. On a 5×5 only the '
+        'marked squares can begin a tour.',
+    'Then tap a highlighted square: a knight moves two squares one way '
+        'and one square the other.',
+    'Undo takes back a move. A number shows when each square was visited.',
+  ],
+  tips: [
+    'Visit squares with few ways out first — corners and edges.',
+    'Always moving to the square with the fewest onward moves almost '
+        'always finds a tour.',
+  ],
+);
+
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_87_wins';
-  static const _n = 6;
-  int _wins = 0;
-
-  // -1 = unvisited, 0+ = move order
-  late List<List<int>> _board;
-  int _knightR = 0, _knightC = 0;
-  int _moveCount = 0;
-  bool _won = false;
-  bool _stuck = false;
-
-  static const _knightMoves = [
-    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-    [1, -2], [1, 2], [2, -1], [2, 1],
-  ];
+  late KnightTour _tour = KnightTour(widget.size);
+  final Map<int, int> _bests = {};
+  bool _recorded = false;
+  bool _usedHint = false;
+  String? _notice;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _loadBests();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
-  }
+  String _bestKey(int n) => 'game_87_bestscore_$n';
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
-
-  void _newGame() {
-    _won = false;
-    _stuck = false;
-    _moveCount = 0;
-    _knightR = 0;
-    _knightC = 0;
-    _board = List.generate(_n, (_) => List.filled(_n, -1));
-    _board[0][0] = 0;
-  }
-
-  bool _isValidMove(int r, int c) {
-    return r >= 0 && r < _n && c >= 0 && c < _n && _board[r][c] == -1;
-  }
-
-  List<List<int>> _validMoves(int r, int c) {
-    final moves = <List<int>>[];
-    for (final m in _knightMoves) {
-      final nr = r + m[0], nc = c + m[1];
-      if (_isValidMove(nr, nc)) moves.add([nr, nc]);
-    }
-    return moves;
-  }
-
-  bool _canReach(int r, int c) {
-    for (final m in _knightMoves) {
-      final pr = r + m[0], pc = c + m[1];
-      if (pr == _knightR && pc == _knightC) return true;
-    }
-    return false;
-  }
-
-  void _onTap(int r, int c) {
-    if (_won || _stuck) return;
-    if (!_canReach(r, c) || _board[r][c] != -1) return;
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _moveCount++;
-      _knightR = r;
-      _knightC = c;
-      _board[r][c] = _moveCount;
-      if (_moveCount == _n * _n - 1) {
-        _won = true;
-        _wins++;
-        _saveWins();
-      } else if (_validMoves(r, c).isEmpty) {
-        _stuck = true;
+      for (final n in kTourSizes) {
+        final v = prefs.getInt(_bestKey(n));
+        if (v != null) _bests[n] = v;
       }
     });
   }
 
+  Future<void> _saveBest(int n, int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(n), value);
+  }
+
+  void _setSize(int n) {
+    if (n == _tour.n) return;
+    setState(() {
+      _tour = KnightTour(n);
+      _clear();
+    });
+  }
+
+  void _clear() {
+    _recorded = false;
+    _usedHint = false;
+    _notice = null;
+  }
+
+  void _reset() => setState(() {
+    _tour.reset();
+    _clear();
+  });
+
+  void _undo() => setState(() {
+    _tour.undo();
+    _recorded = false;
+    _notice = null;
+  });
+
+  /// Records the furthest the knight got, once the tour ends.
+  void _after() {
+    HapticFeedback.selectionClick();
+    if (!(_tour.isComplete || _tour.isStuck) || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) return;
+    final best = _bests[_tour.n] ?? 0;
+    if (_tour.visited > best) {
+      _bests[_tour.n] = _tour.visited;
+      _saveBest(_tour.n, _tour.visited);
+    }
+  }
+
+  void _tap(int r, int c) {
+    if (_tour.isComplete) return;
+    setState(() {
+      _notice = null;
+      if (!_tour.started) {
+        if (_tour.start(r, c)) {
+          _after();
+        } else {
+          _notice = 'No tour can start there — pick a marked square.';
+          HapticFeedback.lightImpact();
+        }
+        return;
+      }
+      if (_tour.move(r, c)) {
+        _after();
+      } else {
+        _notice =
+            'A knight moves two squares one way and one the other, '
+            'to a square not yet visited.';
+        HapticFeedback.lightImpact();
+      }
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      if (!_tour.started) {
+        _notice = 'Tap a marked square to start.';
+        return;
+      }
+      if (_tour.hint() == null) {
+        _notice = _tour.lastSearchExhausted
+            ? 'No tour found quickly from here — try undoing.'
+            : 'No tour can be finished from here — undo some moves.';
+        return;
+      }
+      _usedHint = true;
+      _notice = null;
+      _after();
+    });
+  }
+
+  String get _status {
+    if (_tour.isComplete) return 'Every square visited!';
+    if (_notice != null) return _notice!;
+    if (!_tour.started) return 'Tap a square to place the knight.';
+    if (_tour.isStuck) {
+      return 'No moves left after ${_tour.visited} squares — undo to try '
+          'another way.';
+    }
+    return '${_tour.n * _tour.n - _tour.visited} squares left.';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Knight's Tour"),
-        actions: [
-          Center(
-              child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text('Wins: $_wins',
-                      style: const TextStyle(fontSize: 16)))),
-          IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(_newGame)),
+    final n = _tour.n;
+    final best = _bests[n];
+    final reach = _tour.reachable.toSet();
+    final over = _tour.isComplete || _tour.isStuck;
+
+    return GameScaffold(
+      title: "Knight's Tour",
+      rules: _rules,
+      onRestart: _reset,
+      confirmRestart: _tour.visited > 1 && !over,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: _tour.started && !_tour.isComplete ? _undo : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Visited',
+            value: '${_tour.visited}/${n * n}',
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : '$best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: over
+          ? WinBanner(
+              outcome: _tour.isComplete ? GameOutcome.won : GameOutcome.lost,
+              message: _tour.isComplete
+                  ? 'A full tour!'
+                  : 'Stuck after ${_tour.visited} squares',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _tour.isComplete
+                  ? 'All ${n * n} squares, each once.'
+                  : 'Undo to find another way.',
+              isNewRecord: !_usedHint && best == _tour.visited,
+              onPlayAgain: _reset,
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Tour complete! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
-            ),
-          if (_stuck && !_won)
-            Container(
-              color: Colors.red[700],
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('No more moves! Tap refresh to try again.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 16)),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text(
-                'Move the knight (♞) to every square exactly once. Tap a reachable square.',
-                textAlign: TextAlign.center),
-          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text('Moves: $_moveCount / ${_n * _n - 1}',
-                style: const TextStyle(fontSize: 14, color: Colors.white70)),
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+            child: SegmentedButton<int>(
+              segments: [
+                for (final s in kTourSizes)
+                  ButtonSegment(value: s, label: Text('$s×$s')),
+              ],
+              selected: {n},
+              onSelectionChanged: (v) => _setSize(v.first),
+              showSelectedIcon: false,
+            ),
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: _n),
-                    itemCount: _n * _n,
-                    itemBuilder: (_, i) {
-                      final r = i ~/ _n, c = i % _n;
-                      final isKnight = r == _knightR && c == _knightC;
-                      final visited = _board[r][c] >= 0;
-                      final reachable = !visited &&
-                          !isKnight &&
-                          _canReach(r, c) &&
-                          _board[r][c] == -1;
-                      final isLight = (r + c) % 2 == 0;
-
-                      Color bg;
-                      if (isKnight) {
-                        bg = Colors.amber[700]!;
-                      } else if (visited) {
-                        bg = isLight ? Colors.blueGrey[300]! : Colors.blueGrey[600]!;
-                      } else if (reachable) {
-                        bg = isLight ? Colors.green[300]! : Colors.green[600]!;
-                      } else {
-                        bg = isLight ? Colors.brown[200]! : Colors.brown[700]!;
-                      }
-
-                      return GestureDetector(
-                        onTap: () => _onTap(r, c),
-                        child: Container(
-                          color: bg,
-                          child: Center(
-                            child: isKnight
-                                ? const Text('♞',
-                                    style: TextStyle(fontSize: 26, color: Colors.black))
-                                : visited
-                                    ? Text('${_board[r][c]}',
-                                        style: const TextStyle(
-                                            fontSize: 14,
-                                            color: Colors.white70))
-                                    : reachable
-                                        ? const Text('·',
-                                            style: TextStyle(
-                                                fontSize: 24,
-                                                color: Colors.white))
-                                        : null,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final side = min(constraints.maxWidth, constraints.maxHeight);
+                  return Center(
+                    child: SizedBox.square(
+                      dimension: side,
+                      child: Column(
+                        children: [
+                          for (var r = 0; r < n; r++)
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (var c = 0; c < n; c++)
+                                    Expanded(
+                                      child: _Square(
+                                        row: r,
+                                        col: c,
+                                        order: _tour.orderOf(r, c),
+                                        knight: _tour.knight == (r, c),
+                                        reachable: reach.contains((r, c)),
+                                        startable:
+                                            !_tour.started &&
+                                            _tour.canStartOn(r, c),
+                                        onTap: () => _tap(r, c),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: over ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Hint'),
+          ),
+        ],
+      ),
     );
   }
+}
+
+class _Square extends StatelessWidget {
+  final int row;
+  final int col;
+  final int order;
+  final bool knight;
+  final bool reachable;
+  final bool startable;
+  final VoidCallback onTap;
+
+  const _Square({
+    required this.row,
+    required this.col,
+    required this.order,
+    required this.knight,
+    required this.reachable,
+    required this.startable,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final light = (row + col).isEven;
+    final base = light ? const Color(0xFFE9DCC3) : const Color(0xFFA8865E);
+    final visited = order > 0;
+    final color = visited && !knight
+        ? Color.lerp(base, scheme.primary, 0.45)!
+        : reachable
+        ? Color.lerp(base, const Color(0xFF66BB6A), 0.6)!
+        : base;
+
+    return Semantics(
+      label:
+          'Row ${row + 1} column ${col + 1}, '
+          '${knight
+              ? "knight, move $order"
+              : visited
+              ? "visited on move $order"
+              : "not visited"}'
+          '${reachable ? ", knight can jump here" : ""}'
+          '${startable ? ", a tour can start here" : ""}',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          color: color,
+          alignment: Alignment.center,
+          child: knight
+              ? SizedBox.expand(
+                  child: CustomPaint(painter: _KnightPainter(scheme.primary)),
+                )
+              : visited
+              ? FittedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Text(
+                      '$order',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                )
+              : startable
+              ? Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.black.withValues(alpha: 0.35),
+                  ),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// A knight: a horse's head in profile.
+class _KnightPainter extends CustomPainter {
+  final Color color;
+
+  const _KnightPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final path = Path()
+      ..moveTo(w * 0.28, h * 0.85)
+      ..lineTo(w * 0.72, h * 0.85)
+      ..lineTo(w * 0.68, h * 0.55)
+      ..quadraticBezierTo(w * 0.72, h * 0.25, w * 0.45, h * 0.15)
+      ..lineTo(w * 0.4, h * 0.22)
+      ..quadraticBezierTo(w * 0.25, h * 0.32, w * 0.22, h * 0.48)
+      ..lineTo(w * 0.3, h * 0.55)
+      ..lineTo(w * 0.45, h * 0.45)
+      ..lineTo(w * 0.36, h * 0.68)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 0.3),
+      w * 0.035,
+      Paint()..color = Colors.black54,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_KnightPainter old) => old.color != color;
 }
