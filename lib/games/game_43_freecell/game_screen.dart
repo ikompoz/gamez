@@ -23,6 +23,7 @@ const _rules = GameRules(
   objective: 'Build all four foundations from Ace up to King.',
   rules: [
     'Every card is face up from the start — nothing is hidden.',
+    'Undo takes back a move; it counts as a move itself.',
     'On the tableau, cards stack down in alternating colours.',
     'Any card may start an empty column.',
     'A free cell holds one card.',
@@ -138,6 +139,15 @@ class _GameScreenState extends State<GameScreen> {
       rules: _rules,
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: _game.canUndo && !_game.isWon
+              ? () => setState(() => _game.undo())
+              : null,
+        ),
+      ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(

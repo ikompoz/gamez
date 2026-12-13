@@ -9,20 +9,16 @@ import 'package:gamez/games/game_43_freecell/logic.dart';
 ///
 /// An empty column doubles the supermove limit, which quietly makes a
 /// fixture measure something other than what it says.
-List<List<String>> _filled({
-  List<String>? first,
-  List<String>? second,
-}) =>
-    [
-      first ?? ['KS'],
-      second ?? ['KH'],
-      ['KD'],
-      ['KC'],
-      ['QS'],
-      ['QH'],
-      ['QD'],
-      ['QC'],
-    ];
+List<List<String>> _filled({List<String>? first, List<String>? second}) => [
+  first ?? ['KS'],
+  second ?? ['KH'],
+  ['KD'],
+  ['KC'],
+  ['QS'],
+  ['QH'],
+  ['QD'],
+  ['QC'],
+];
 
 void main() {
   group('the deal', () {
@@ -81,8 +77,10 @@ void main() {
       final a = FreeCellGame(random: Random(1));
       final b = FreeCellGame(random: Random(2));
 
-      expect(a.column(0).map((c) => c.id).toList(),
-          isNot(b.column(0).map((c) => c.id).toList()));
+      expect(
+        a.column(0).map((c) => c.id).toList(),
+        isNot(b.column(0).map((c) => c.id).toList()),
+      );
     });
 
     test('the piles cannot be modified through the getters', () {
@@ -119,10 +117,7 @@ void main() {
           for (var i = 0; i < 4; i++) i < used ? fillers[i] : null,
         ];
 
-        final game = FreeCellGame.fromLayout(
-          tableau: _filled(),
-          cells: cells,
-        );
+        final game = FreeCellGame.fromLayout(tableau: _filled(), cells: cells);
 
         expect(game.maxMoveSize, 4 - used + 1, reason: '$used cells used');
       }
@@ -180,16 +175,16 @@ void main() {
       );
 
       expect(game.maxMoveSize, 20, reason: '2 empty columns');
-      expect(game.maxMoveSizeTo(const PileRef(PileKind.tableau, 1)), 10,
-          reason: 'only the other empty column helps');
+      expect(
+        game.maxMoveSizeTo(const PileRef(PileKind.tableau, 1)),
+        10,
+        reason: 'only the other empty column helps',
+      );
     });
 
     test('a run within the limit moves', () {
       final game = FreeCellGame.fromLayout(
-        tableau: _filled(
-          first: ['8S', '7H', '6S'],
-          second: ['9H'],
-        ),
+        tableau: _filled(first: ['8S', '7H', '6S'], second: ['9H']),
       );
 
       expect(game.runLength(0), 3);
@@ -217,8 +212,11 @@ void main() {
 
       game.select(const PileRef(PileKind.tableau, 0));
 
-      expect(game.canDropOn(const PileRef(PileKind.tableau, 1)), isFalse,
-          reason: 'the run does not fit through one free cell');
+      expect(
+        game.canDropOn(const PileRef(PileKind.tableau, 1)),
+        isFalse,
+        reason: 'the run does not fit through one free cell',
+      );
       expect(game.moveTo(const PileRef(PileKind.tableau, 1)), isFalse);
     });
 
@@ -229,20 +227,14 @@ void main() {
       }
 
       final blocked = FreeCellGame.fromLayout(
-        tableau: _filled(
-          first: ['8S', '7H', '6S'],
-          second: ['9H'],
-        ),
+        tableau: _filled(first: ['8S', '7H', '6S'], second: ['9H']),
         cells: cells(3),
       );
       blocked.select(const PileRef(PileKind.tableau, 0));
       expect(blocked.canDropOn(const PileRef(PileKind.tableau, 1)), isFalse);
 
       final allowed = FreeCellGame.fromLayout(
-        tableau: _filled(
-          first: ['8S', '7H', '6S'],
-          second: ['9H'],
-        ),
+        tableau: _filled(first: ['8S', '7H', '6S'], second: ['9H']),
         cells: cells(2),
       );
       allowed.select(const PileRef(PileKind.tableau, 0));
@@ -291,11 +283,7 @@ void main() {
     });
 
     test('an empty column has no run', () {
-      final game = FreeCellGame.fromLayout(
-        tableau: [
-          [],
-        ],
-      );
+      final game = FreeCellGame.fromLayout(tableau: [[]]);
 
       expect(game.runLength(0), 0);
     });
@@ -310,10 +298,16 @@ void main() {
       // 8S is black, so either red seven fits.
       expect(game.canPlaceOnColumn(FreeCellGame.parseCard('7H'), 1), isTrue);
       expect(game.canPlaceOnColumn(FreeCellGame.parseCard('7D'), 1), isTrue);
-      expect(game.canPlaceOnColumn(FreeCellGame.parseCard('7C'), 1), isFalse,
-          reason: 'black may not sit on black');
-      expect(game.canPlaceOnColumn(FreeCellGame.parseCard('6H'), 1), isFalse,
-          reason: 'wrong rank');
+      expect(
+        game.canPlaceOnColumn(FreeCellGame.parseCard('7C'), 1),
+        isFalse,
+        reason: 'black may not sit on black',
+      );
+      expect(
+        game.canPlaceOnColumn(FreeCellGame.parseCard('6H'), 1),
+        isFalse,
+        reason: 'wrong rank',
+      );
     });
 
     test('any card may start an empty column', () {
@@ -364,7 +358,9 @@ void main() {
 
       expect(game.runLength(0), 2);
       expect(
-          game.select(const PileRef(PileKind.tableau, 0), count: 3), isFalse);
+        game.select(const PileRef(PileKind.tableau, 0), count: 3),
+        isFalse,
+      );
       expect(game.selection, isNull);
     });
   });
@@ -434,8 +430,7 @@ void main() {
         cells: ['AS', '2S', '3S', '4S'],
       );
 
-      expect(
-          game.sendToFreeCell(const PileRef(PileKind.tableau, 0)), isFalse);
+      expect(game.sendToFreeCell(const PileRef(PileKind.tableau, 0)), isFalse);
     });
   });
 
@@ -463,8 +458,11 @@ void main() {
 
       game.select(const PileRef(PileKind.tableau, 0));
 
-      expect(game.canDropOn(const PileRef(PileKind.foundation, 0)), isTrue,
-          reason: 'spades is index 0');
+      expect(
+        game.canDropOn(const PileRef(PileKind.foundation, 0)),
+        isTrue,
+        reason: 'spades is index 0',
+      );
       expect(game.canDropOn(const PileRef(PileKind.foundation, 1)), isFalse);
     });
 
@@ -483,8 +481,7 @@ void main() {
     test('sendToFoundation moves a fitting card', () {
       final game = FreeCellGame.fromLayout(tableau: _filled(first: ['AS']));
 
-      expect(
-          game.sendToFoundation(const PileRef(PileKind.tableau, 0)), isTrue);
+      expect(game.sendToFoundation(const PileRef(PileKind.tableau, 0)), isTrue);
       expect(game.foundationTop(Suit.spades), 0);
       expect(game.foundationCount, 1);
     });
@@ -493,7 +490,9 @@ void main() {
       final game = FreeCellGame.fromLayout(tableau: _filled(first: ['5S']));
 
       expect(
-          game.sendToFoundation(const PileRef(PileKind.tableau, 0)), isFalse);
+        game.sendToFoundation(const PileRef(PileKind.tableau, 0)),
+        isFalse,
+      );
     });
 
     test('works from a free cell too', () {
@@ -503,7 +502,9 @@ void main() {
       );
 
       expect(
-          game.sendToFoundation(const PileRef(PileKind.freeCell, 0)), isTrue);
+        game.sendToFoundation(const PileRef(PileKind.freeCell, 0)),
+        isTrue,
+      );
       expect(game.foundationTop(Suit.hearts), 0);
       expect(game.cell(0), isNull);
     });
@@ -527,10 +528,16 @@ void main() {
         foundations: {'H': 1},
       );
 
-      expect(game.canPlaceOnFoundation(FreeCellGame.parseCard('3H')), isTrue,
-          reason: 'the move is legal');
-      expect(game.autoPlay(), 0,
-          reason: 'but it is not safe while a black 2 is out');
+      expect(
+        game.canPlaceOnFoundation(FreeCellGame.parseCard('3H')),
+        isTrue,
+        reason: 'the move is legal',
+      );
+      expect(
+        game.autoPlay(),
+        0,
+        reason: 'but it is not safe while a black 2 is out',
+      );
       expect(game.column(0).single.id, '3H');
     });
 
@@ -684,8 +691,57 @@ void main() {
 
     test('cards compare by value', () {
       expect(FreeCellGame.parseCard('AS'), FreeCellGame.parseCard('AS'));
-      expect(
-          FreeCellGame.parseCard('AS'), isNot(FreeCellGame.parseCard('AH')));
+      expect(FreeCellGame.parseCard('AS'), isNot(FreeCellGame.parseCard('AH')));
+    });
+  });
+
+  group('undo', () {
+    test('takes back a move to a free cell', () {
+      final game = FreeCellGame.fromLayout(
+        tableau: [
+          ['KS', '5H'],
+        ],
+      );
+      game.select(const PileRef(PileKind.tableau, 0));
+      game.moveTo(const PileRef(PileKind.freeCell, 0));
+      expect(game.cell(0)?.id, '5H');
+
+      expect(game.undo(), isTrue);
+      expect(game.cell(0), isNull);
+      expect(game.column(0).map((c) => c.id), ['KS', '5H']);
+      expect(game.canUndo, isFalse);
+    });
+
+    test('takes back a move to a foundation', () {
+      final game = FreeCellGame.fromLayout(
+        tableau: [
+          ['AS'],
+        ],
+      );
+      game.select(const PileRef(PileKind.tableau, 0));
+      game.moveTo(PileRef(PileKind.foundation, Suit.spades.index));
+      expect(game.foundationTop(Suit.spades), 0);
+
+      game.undo();
+      expect(game.foundationTop(Suit.spades), -1);
+      expect(game.column(0).single.id, 'AS');
+    });
+
+    test('an undo counts as a move, and a new deal forgets the history', () {
+      final game = FreeCellGame.fromLayout(
+        tableau: [
+          ['KS', '5H'],
+        ],
+      );
+      game.select(const PileRef(PileKind.tableau, 0));
+      game.moveTo(const PileRef(PileKind.freeCell, 1));
+      game.undo();
+      expect(game.moves, 2);
+
+      game.select(const PileRef(PileKind.tableau, 0));
+      game.moveTo(const PileRef(PileKind.freeCell, 1));
+      game.newGame();
+      expect(game.canUndo, isFalse);
     });
   });
 }

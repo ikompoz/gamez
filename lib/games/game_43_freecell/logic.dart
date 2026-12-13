@@ -122,6 +122,29 @@ class FreeCellGame {
 
   int _moves = 0;
 
+  /// Columns, free cells and foundations before each move, for [undo].
+  final List<(List<List<PlayingCard>>, List<PlayingCard?>, List<int>)>
+  _history = [];
+
+  bool get canUndo => _history.isNotEmpty;
+
+  /// Takes back the last move. Undoing counts as a move, so it cannot be
+  /// used to lower a best.
+  bool undo() {
+    if (_history.isEmpty) return false;
+    final (tableau, cells, foundations) = _history.removeLast();
+    for (var i = 0; i < _tableau.length; i++) {
+      _tableau[i]
+        ..clear()
+        ..addAll(tableau[i]);
+    }
+    _cells.setAll(0, cells);
+    _foundations.setAll(0, foundations);
+    _selection = null;
+    _moves++;
+    return true;
+  }
+
   FreeCellGame({Random? random}) : _random = random ?? Random() {
     newGame();
   }
@@ -351,6 +374,11 @@ class FreeCellGame {
     final selection = _selection;
     if (selection == null) return false;
     if (!canDropOn(target)) return false;
+    _history.add((
+      [for (final c in _tableau) List.of(c)],
+      List.of(_cells),
+      List.of(_foundations),
+    ));
 
     final cards = cardsFor(selection);
     _removeFrom(selection);
@@ -512,6 +540,7 @@ class FreeCellGame {
 
   /// Deals a fresh game: all 52 cards face up across eight columns.
   void newGame() {
+    _history.clear();
     for (final pile in _tableau) {
       pile.clear();
     }
