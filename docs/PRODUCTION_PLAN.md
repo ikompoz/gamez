@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phases 1–4 complete · Phase 5 next**
+Status: **Phases 1–5 complete · Phase 6 (release) next**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -187,7 +187,7 @@ expensive rework.
 | 2 — Logic extraction | **Complete** | All 100 games migrated; logic coverage 98.4%, `lib/` 96.9%. See §8. |
 | 3 — Game feel | **Complete** | Shared feel layer, motion in all 100 games, 0 dropped frames on the heavy boards. See §10. |
 | 4 — Content | **Complete** | 16 fixed-content games triaged; generators for Einstein's Riddle and Logic Gates; difficulty in 9 more games. See §11. |
-| 5 — Polish 1→100 | Not started | — |
+| 5 — Polish 1→100 | **Complete** | All 100 pass the checklist; the machine-checkable parts run on every game in `test/checklist_test.dart`. See §12. |
 | 6 — Release | Not started | — |
 
 ---
@@ -596,3 +596,32 @@ Each new choice keeps its own best. The original setting keeps the key it always
 - Switching 2048 to another board size tripped a semantics assertion, because the tile grid was reused for a grid of a different shape. It is now keyed by size.
 
 Full suite at completion: **5,188 tests green**.
+
+---
+
+## 12. Phase 5 outcome (completed 2026-12-13)
+
+**Approach.** The per-game checklist (§3) was made executable wherever a machine can judge it, so it covers all 100 games now and any game added later. `test/checklist_test.dart` runs 500 checks: five per game. The judgement items were decided game by game and are recorded here.
+
+| Checklist item | How it is held | Result |
+|---|---|---|
+| Design kit applied | Test: every game renders a `GameScaffold`. | 100/100 |
+| How-to-play | Test: every game's help button opens the rules sheet. | 100/100 |
+| No overflow at 320 px | Test: every game opens cleanly at 320×568 and 390×844. Per-game widget tests also check a small phone mid-game (99 had one; 2048's was added). | 100/100 |
+| Screen-reader labels | Test: Flutter's `labeledTapTargetGuideline` on every game. | Failed 7 at first, now 100/100 |
+| Persistence | Test: every game saves a best under its own `game_XX_` keys and no other game's. | 100/100 |
+| Win / lose / empty states | Audit: 98 games end on a `WinBanner`. Shortest Path is a visualiser with no win, and Sequence Guess shows its result inline after every answer. Loading states exist where dealing is slow (83–85, 92). | Decided |
+| Difficulty | Phase 4 (§11). | Decided |
+| Undo | Audit, below. | Decided |
+
+**Labels.** The first run failed seven games. Five canvas boards (Slitherlink, Dots & Boxes, Gomoku, Map Coloring, Euler Path) laid an unlabelled board-wide tap over their labelled squares and edges; those detectors are now excluded from semantics. Tetris's playing field and its hold and next boxes, and Wordle's delete key, had no label and now have one.
+
+**Undo.** 26 games had it. Added to **Klondike** and **FreeCell**, where a misplaced card could not be taken back and undo is standard. Each move snapshots every pile (Klondike also records each card's face, so undo turns a revealed card back down). An undo counts as a move, so it cannot lower a best. Deliberately without undo:
+- where it would be cheating or would break the game: chance, hidden information and play against the computer (Minesweeper, Battleship, Memory Match, Hangman, Mastermind, Connect Four and the other AI games, the quiz and timed games), and real-time play (Snake, Tetris, Block Puzzle);
+- where a move is already its own undo: cell-marking puzzles (tap the cell again), sliding puzzles and Maze (move back), Tangram and Pentomino (pick the piece up).
+
+**Beyond the checklist: tap-target size and contrast.** Flutter's `textContrastGuideline` passes on all 100 games. `androidTapTargetGuideline` (48×48) fails on 22. Two of those were ordinary controls and were enlarged: Sudoku's digit keys (now 52 px tall; nine across cannot be 48 wide) and Sequence Guess's keypad (now 48 px tall). The other 20 fall short only where the board fixes the size: 15×15 Gomoku points, Mahjong tiles, chess and draughts squares, cards, Mancala pits, peg holes, island circles, and the 10-key QWERTY rows of Wordle and Cipher Decoder. These are recorded rather than "fixed", since larger targets there mean a board that no longer fits.
+
+**A lesson about the mutation checks themselves.** Klondike's undo mutation first appeared to survive. The formatter had dropped a trailing comma, so the text replacement never applied, and the test never ran against broken code. Mutation edits now assert that their target text exists. The two earlier mutations recorded as equivalent (Mental Rotation's single-answer guard, Reaction Time's stale-wait cancel) were re-run with that assertion; both genuinely apply and genuinely survive.
+
+Full suite at completion: **5,697 tests green**, including the 500 checklist checks.
