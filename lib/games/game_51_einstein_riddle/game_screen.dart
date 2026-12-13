@@ -1,14 +1,24 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
+import 'generator.dart';
 import 'logic.dart';
 
-/// Einstein's Riddle — deduce the whole arrangement from fifteen clues.
+/// Einstein's Riddle — deduce the whole arrangement from the clues.
 ///
-/// Presentation only; the rules live in [EinsteinRiddleGame].
+/// Presentation only; the rules live in [EinsteinRiddleGame]. The classic
+/// riddle is always the same; Easy, Medium and Hard are dealt fresh.
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// The size to open on; null is the classic riddle.
+  final RiddleSize? size;
+
+  /// Fixes the dealt riddles. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.size, this.random});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -16,10 +26,12 @@ class GameScreen extends StatefulWidget {
 
 const _rules = GameRules(
   objective:
-      'Work out which house holds each nationality, colour, drink, smoke '
-      'and pet — then answer the question.',
+      'Work out which house holds each value of every category — then '
+      'answer the question.',
   rules: [
-    'Five houses stand in a row, numbered 1 to 5 from the left.',
+    'The houses stand in a row, numbered from 1 on the left.',
+    'Classic is the famous five-house riddle. Easy, Medium and Hard deal a '
+        'new riddle of 3, 4 or 5 houses each time.',
     'Every value appears in exactly one house, so no value repeats in a '
         'row of the grid.',
     'Tap a cell to cycle through that category’s values.',
@@ -35,9 +47,11 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestKey = 'game_51_bestscore';
+  late final Random _random = widget.random ?? Random();
 
-  late final EinsteinRiddleGame _game;
+  /// The riddle being played: null is the classic one.
+  late RiddleSize? _size = widget.size;
+  late EinsteinRiddleGame _game = _deal();
 
   /// Fewest moves used to solve. -1 means none yet.
   int _best = -1;
@@ -53,14 +67,22 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = EinsteinRiddleGame();
     _loadBest();
   }
 
+  /// The classic riddle keeps the key it always had.
+  String get _bestKey =>
+      _size == null ? 'game_51_bestscore' : 'game_51_bestscore_${_size!.name}';
+
+  EinsteinRiddleGame _deal() => EinsteinRiddleGame(
+    riddle: _size == null ? null : makeRiddle(_size!, _random.nextInt(1 << 30)),
+  );
+
   Future<void> _loadBest() async {
+    final key = _bestKey;
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
+    if (!mounted || key != _bestKey) return;
+    setState(() => _best = prefs.getInt(key) ?? -1);
   }
 
   Future<void> _saveBest(int value) async {
@@ -68,12 +90,30 @@ class _GameScreenState extends State<GameScreen> {
     await prefs.setInt(_bestKey, value);
   }
 
+  /// A fresh riddle: the classic one starts over, the others are dealt
+  /// anew.
   void _newGame() {
+    setState(() {
+      _game = _deal();
+      _recorded = false;
+      _usedHint = false;
+    });
+  }
+
+  void _clearGrid() {
     setState(() {
       _game.reset();
       _recorded = false;
       _usedHint = false;
     });
+  }
+
+  void _setSize(RiddleSize? size) {
+    if (size == _size) return;
+    _size = size;
+    _best = -1;
+    _newGame();
+    _loadBest();
   }
 
   void _onCellTap(int category, int house) {
@@ -134,15 +174,31 @@ class _GameScreenState extends State<GameScreen> {
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
+        // 0 is the classic riddle; 1 to 3 the dealt sizes. (A null value
+        // would read as a cancelled menu.)
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Riddle',
+          initialValue: _size == null ? 0 : _size!.index + 1,
+          onSelected: (i) => _setSize(i == 0 ? null : RiddleSize.values[i - 1]),
+          itemBuilder: (_) => [
+            const PopupMenuItem(value: 0, child: Text('Classic (5 houses)')),
+            for (final s in RiddleSize.values)
+              PopupMenuItem(
+                value: s.index + 1,
+                child: Text('${s.label} (${s.houses} houses, new each time)'),
+              ),
+          ],
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear the grid',
+          onPressed: _game.moves > 0 && !_game.isSolved ? _clearGrid : null,
+        ),
         IconButton(
           icon: Icon(_checkWork ? Icons.spellcheck : Icons.check_box_outlined),
           tooltip: _checkWork ? 'Stop checking' : 'Check my work',
           onPressed: () => setState(() => _checkWork = !_checkWork),
-        ),
-        IconButton(
-          icon: Icon(_showingClues ? Icons.grid_on : Icons.list_alt),
-          tooltip: _showingClues ? 'Show the grid' : 'Show the clues',
-          onPressed: () => setState(() => _showingClues = !_showingClues),
         ),
       ],
       statusBar: ScoreBar(
@@ -163,18 +219,35 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '${_game.questionAnswer} owns the fish',
+              message: '${_game.riddle.question} ${_game.questionAnswer}.',
               detail: _usedHint
                   ? 'Not recorded — you used a hint'
                   : 'Solved in ${_game.moves} moves',
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'Start Over',
+              playAgainLabel: _size == null ? 'Start Over' : 'New Riddle',
             )
           : null,
-      body: _showingClues
-          ? _ClueList(game: _game, broken: broken)
-          : _Grid(game: _game, showMistakes: _checkWork, onCellTap: _onCellTap),
+      body: Column(
+        children: [
+          Text(
+            _size == null
+                ? 'Classic riddle · 5 houses'
+                : '${_size!.label} riddle · ${_size!.houses} houses',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: Insets.xs),
+          Expanded(
+            child: _showingClues
+                ? _ClueList(game: _game, broken: broken)
+                : _Grid(
+                    game: _game,
+                    showMistakes: _checkWork,
+                    onCellTap: _onCellTap,
+                  ),
+          ),
+        ],
+      ),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

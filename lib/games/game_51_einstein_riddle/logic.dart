@@ -110,41 +110,121 @@ class Riddle {
 
   /// Every arrangement satisfying every clue, stopping at [limit].
   ///
-  /// Categories are filled one at a time and each clue is tested as soon
-  /// as both its values are placed, which is what keeps a five-category
-  /// search from enumerating 120^5 arrangements.
+  /// Each value keeps the set of houses it could still be in, as a bit
+  /// mask. Clues and the rule that every house holds one value of each
+  /// category narrow those sets until nothing changes; then the search
+  /// picks the value with the fewest houses left and tries each. This
+  /// proves a five-house riddle unique in milliseconds, where filling
+  /// whole categories by permutation took seconds.
   List<List<List<int>>> solve({int limit = 2}) {
-    final orders = _permutations(houseCount);
+    final n = houseCount;
+    final cats = categories.length;
+    final full = (1 << n) - 1;
     final found = <List<List<int>>>[];
-    final working = <List<int>>[];
 
-    bool cluesHoldSoFar() {
-      final filled = working.length;
-      for (final clue in clues) {
-        if (clue.categoryA >= filled) continue;
-        if (clue.kind != ClueKind.atHouse && clue.categoryB >= filled) {
-          continue;
+    int bits(int m) {
+      var c = 0;
+      for (; m != 0; m &= m - 1) {
+        c++;
+      }
+      return c;
+    }
+
+    /// Narrows [d] in place; false on a contradiction.
+    bool settle(List<List<int>> d) {
+      var changed = true;
+      while (changed) {
+        changed = false;
+        bool narrow(int c, int v, int mask) {
+          final next = d[c][v] & mask;
+          if (next == d[c][v]) return true;
+          d[c][v] = next;
+          changed = true;
+          return next != 0;
         }
-        if (!clue.isSatisfiedBy(working)) return false;
+
+        for (final clue in clues) {
+          final a = clue.categoryA, va = clue.valueA;
+          switch (clue.kind) {
+            case ClueKind.atHouse:
+              if (!narrow(a, va, 1 << clue.valueB)) return false;
+            case ClueKind.same:
+              final m = d[a][va] & d[clue.categoryB][clue.valueB];
+              if (!narrow(a, va, m)) return false;
+              if (!narrow(clue.categoryB, clue.valueB, m)) return false;
+            case ClueKind.nextTo:
+              final b = clue.categoryB, vb = clue.valueB;
+              final nb = ((d[b][vb] << 1) | (d[b][vb] >> 1)) & full;
+              if (!narrow(a, va, nb)) return false;
+              final na = ((d[a][va] << 1) | (d[a][va] >> 1)) & full;
+              if (!narrow(b, vb, na)) return false;
+            case ClueKind.immediatelyLeftOf:
+              final b = clue.categoryB, vb = clue.valueB;
+              if (!narrow(a, va, d[b][vb] >> 1)) return false;
+              if (!narrow(b, vb, (d[a][va] << 1) & full)) return false;
+          }
+        }
+
+        // One value per house in each category.
+        for (var c = 0; c < cats; c++) {
+          for (var v = 0; v < n; v++) {
+            final m = d[c][v];
+            if (m == 0) return false;
+            if (bits(m) != 1) continue;
+            for (var w = 0; w < n; w++) {
+              if (w != v && !narrow(c, w, ~m & full)) return false;
+            }
+          }
+          for (var h = 0; h < n; h++) {
+            final bit = 1 << h;
+            final holders = [
+              for (var v = 0; v < n; v++)
+                if (d[c][v] & bit != 0) v,
+            ];
+            if (holders.isEmpty) return false;
+            if (holders.length == 1 && !narrow(c, holders.single, bit)) {
+              return false;
+            }
+          }
+        }
       }
       return true;
     }
 
-    void place(int category) {
-      if (found.length >= limit) return;
-      if (category == categories.length) {
-        found.add([for (final row in working) List.of(row)]);
+    void search(List<List<int>> d) {
+      if (found.length >= limit || !settle(d)) return;
+      var bestC = -1, bestV = -1, bestBits = n + 1;
+      for (var c = 0; c < cats; c++) {
+        for (var v = 0; v < n; v++) {
+          final k = bits(d[c][v]);
+          if (k > 1 && k < bestBits) {
+            bestBits = k;
+            bestC = c;
+            bestV = v;
+          }
+        }
+      }
+      if (bestC < 0) {
+        // Every value placed: read off the arrangement.
+        final arrangement = List.generate(cats, (_) => List.filled(n, 0));
+        for (var c = 0; c < cats; c++) {
+          for (var v = 0; v < n; v++) {
+            arrangement[c][d[c][v].bitLength - 1] = v;
+          }
+        }
+        found.add(arrangement);
         return;
       }
-      for (final order in orders) {
-        working.add(order);
-        if (cluesHoldSoFar()) place(category + 1);
-        working.removeLast();
+      for (var h = 0; h < n; h++) {
+        if (d[bestC][bestV] & (1 << h) == 0) continue;
+        final copy = [for (final row in d) List.of(row)];
+        copy[bestC][bestV] = 1 << h;
+        search(copy);
         if (found.length >= limit) return;
       }
     }
 
-    place(0);
+    search([for (var c = 0; c < cats; c++) List.filled(n, full)]);
     return found;
   }
 
@@ -153,30 +233,6 @@ class Riddle {
   List<List<int>>? get solution {
     final found = solve();
     return found.length == 1 ? found.single : null;
-  }
-
-  static List<List<int>> _permutations(int n) {
-    final result = <List<int>>[];
-    final current = <int>[];
-    final used = List.filled(n, false);
-
-    void build() {
-      if (current.length == n) {
-        result.add(List.of(current));
-        return;
-      }
-      for (var i = 0; i < n; i++) {
-        if (used[i]) continue;
-        used[i] = true;
-        current.add(i);
-        build();
-        current.removeLast();
-        used[i] = false;
-      }
-    }
-
-    build();
-    return result;
   }
 }
 

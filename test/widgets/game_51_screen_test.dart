@@ -1,9 +1,12 @@
 // Widget tests for the Einstein's Riddle screen — verifies wiring to
 // EinsteinRiddleGame.
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/design/design.dart';
 import 'package:gamez/games/game_51_einstein_riddle/game_screen.dart';
+import 'package:gamez/games/game_51_einstein_riddle/generator.dart';
 import 'package:gamez/games/game_51_einstein_riddle/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,11 +34,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(EinsteinRiddleGame reference, int category, int house) {
-  final prefix = '${reference.riddle.categories[category].name}, '
+  final prefix =
+      '${reference.riddle.categories[category].name}, '
       'house ${house + 1},';
   return find
-      .byWidgetPredicate((w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith(prefix))
+      .byWidgetPredicate(
+        (w) => w is Semantics && (w.properties.label ?? '').startsWith(prefix),
+      )
       .first;
 }
 
@@ -145,8 +150,11 @@ void main() {
 
     for (var c = 0; c < reference.categoryCount; c++) {
       for (var h = 0; h < reference.houseCount; h++) {
-        expect(_cellLabel(tester, reference, c, h), isNotEmpty,
-            reason: 'category $c house $h');
+        expect(
+          _cellLabel(tester, reference, c, h),
+          isNotEmpty,
+          reason: 'category $c house $h',
+        );
       }
     }
   });
@@ -201,12 +209,16 @@ void main() {
 
     // The first clues are built immediately; later ones need scrolling
     // because the list is lazy.
-    expect(find.textContaining('The Brit lives in the red house.'),
-        findsOneWidget);
+    expect(
+      find.textContaining('The Brit lives in the red house.'),
+      findsOneWidget,
+    );
 
     await _scrollToClue(tester, 'The Norwegian lives in the first house.');
-    expect(find.textContaining('The Norwegian lives in the first house.'),
-        findsOneWidget);
+    expect(
+      find.textContaining('The Norwegian lives in the first house.'),
+      findsOneWidget,
+    );
 
     await _scrollToClue(tester, 'The German smokes Prince.');
     expect(find.textContaining('The German smokes Prince.'), findsOneWidget);
@@ -225,9 +237,11 @@ void main() {
     await _scrollToClue(tester, 'The Norwegian lives in the first house.');
 
     final flagged = find
-        .byWidgetPredicate((w) =>
-            w is Semantics &&
-            (w.properties.label ?? '').contains('Your grid contradicts this'))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').contains('Your grid contradicts this'),
+        )
         .evaluate();
     expect(flagged, isNotEmpty);
   });
@@ -242,12 +256,11 @@ void main() {
 
     expect(find.byType(WinBanner), findsOneWidget);
     expect(_pillValue(tester, 'LEFT'), '0');
-    expect(find.textContaining('German owns the fish'), findsWidgets);
+    expect(find.textContaining('Who owns the fish? German.'), findsWidgets);
     expect(_pillValue(tester, 'BEST'), isNot('—'));
   });
 
-  testWidgets('the answer the shipped game rewarded now loses',
-      (tester) async {
+  testWidgets('the answer the shipped game rewarded now loses', (tester) async {
     final reference = EinsteinRiddleGame();
     await _pumpGame(tester);
 
@@ -343,7 +356,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.help_outline));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Five houses'), findsWidgets);
+    expect(find.textContaining('numbered from 1 on the left'), findsWidgets);
   });
 
   testWidgets('does not overflow on a small screen', (tester) async {
@@ -379,8 +392,11 @@ void main() {
 
     for (var c = 0; c < reference.categoryCount; c++) {
       for (var h = 0; h < reference.houseCount; h++) {
-        expect(_cellLabel(tester, reference, c, h), isNotEmpty,
-            reason: 'category $c house $h');
+        expect(
+          _cellLabel(tester, reference, c, h),
+          isNotEmpty,
+          reason: 'category $c house $h',
+        );
       }
     }
     expect(find.byType(Scrollable), findsWidgets);
@@ -395,8 +411,10 @@ void main() {
     await _showClues(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('The Brit lives in the red house.'),
-        findsOneWidget);
+    expect(
+      find.textContaining('The Brit lives in the red house.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('survives disposal while loading the best', (tester) async {
@@ -405,5 +423,80 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('dealt riddles', () {
+    Future<void> pumpSize(WidgetTester tester, RiddleSize size) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GameScreen(key: ValueKey(size), size: size, random: Random(5)),
+        ),
+      );
+      await tester.pump();
+    }
+
+    /// The riddle the screen deals first for [size].
+    Riddle dealt(RiddleSize size) =>
+        makeRiddle(size, Random(5).nextInt(1 << 30));
+
+    testWidgets('a dealt riddle shows its own size and clues', (tester) async {
+      await pumpSize(tester, RiddleSize.easy);
+      final r = dealt(RiddleSize.easy);
+
+      expect(find.text('Easy riddle · 3 houses'), findsOneWidget);
+      expect(_pillValue(tester, 'Left'), '9');
+      await tester.tap(find.text('Clues'));
+      await tester.pump();
+      expect(find.textContaining(r.clues.first.text), findsOneWidget);
+    });
+
+    testWidgets('solving it wins and keeps a best for that size', (
+      tester,
+    ) async {
+      await pumpSize(tester, RiddleSize.easy);
+      final game = EinsteinRiddleGame(riddle: dealt(RiddleSize.easy));
+
+      for (var c = 0; c < game.categoryCount; c++) {
+        for (var h = 0; h < game.houseCount; h++) {
+          for (var k = 0; k <= game.answerAt(c, h); k++) {
+            await _tapCell(tester, game, c, h);
+          }
+        }
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(WinBanner), findsOneWidget);
+      expect(find.text('New Riddle'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt('game_51_bestscore_easy'), isNotNull);
+      expect(prefs.getInt('game_51_bestscore'), isNull);
+    });
+
+    testWidgets('a new game deals a different riddle', (tester) async {
+      await pumpSize(tester, RiddleSize.medium);
+      await tester.tap(find.text('Clues'));
+      await tester.pump();
+      final first = dealt(RiddleSize.medium).clues.first.text;
+      expect(find.textContaining(first), findsOneWidget);
+
+      await tester.tap(find.byTooltip('New game'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining(first), findsNothing);
+    });
+
+    testWidgets('the menu switches between classic and dealt sizes', (
+      tester,
+    ) async {
+      await _pumpGame(tester);
+      expect(find.text('Classic riddle · 5 houses'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Riddle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Hard (5 houses').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hard riddle · 5 houses'), findsOneWidget);
+    });
   });
 }

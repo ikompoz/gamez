@@ -8,7 +8,10 @@
 // derived from the clues, and this file checks the derivation two ways:
 // that exactly one arrangement satisfies every clue, and that the shipped
 // table satisfies almost none.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_51_einstein_riddle/generator.dart';
 import 'package:gamez/games/game_51_einstein_riddle/logic.dart';
 
 /// The answer the shipped game hardcoded.
@@ -58,8 +61,11 @@ void main() {
           if (!clue.isSatisfiedBy(_shippedAnswer)) clue.text,
       ];
 
-      expect(broken.length, 10,
-          reason: 'the stored answer contradicted most of its own clues');
+      expect(
+        broken.length,
+        10,
+        reason: 'the stored answer contradicted most of its own clues',
+      );
     });
 
     test('was a valid set of permutations, so nothing flagged it', () {
@@ -91,8 +97,11 @@ void main() {
       final answer = kClassicZebra.solution!;
 
       for (var c = 0; c < kClassicZebra.categories.length; c++) {
-        expect(answer[c].toSet().length, kClassicZebra.houseCount,
-            reason: kClassicZebra.categories[c].name);
+        expect(
+          answer[c].toSet().length,
+          kClassicZebra.houseCount,
+          reason: kClassicZebra.categories[c].name,
+        );
       }
     });
 
@@ -133,8 +142,18 @@ void main() {
         text: '',
       );
 
-      expect(clue.isSatisfiedBy([[0, 2, 1]]), isTrue);
-      expect(clue.isSatisfiedBy([[1, 0, 2]]), isFalse);
+      expect(
+        clue.isSatisfiedBy([
+          [0, 2, 1],
+        ]),
+        isTrue,
+      );
+      expect(
+        clue.isSatisfiedBy([
+          [1, 0, 2],
+        ]),
+        isFalse,
+      );
     });
 
     test('same puts two values in one house', () {
@@ -147,8 +166,20 @@ void main() {
         text: '',
       );
 
-      expect(clue.isSatisfiedBy([[0, 1], [1, 0]]), isTrue);
-      expect(clue.isSatisfiedBy([[0, 1], [0, 1]]), isFalse);
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1],
+          [1, 0],
+        ]),
+        isTrue,
+      );
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1],
+          [0, 1],
+        ]),
+        isFalse,
+      );
     });
 
     test('nextTo works in both directions', () {
@@ -161,12 +192,30 @@ void main() {
         text: '',
       );
 
-      expect(clue.isSatisfiedBy([[0, 1, 2], [1, 0, 2]]), isTrue,
-          reason: 'B on the right');
-      expect(clue.isSatisfiedBy([[1, 0, 2], [0, 1, 2]]), isTrue,
-          reason: 'B on the left');
-      expect(clue.isSatisfiedBy([[0, 1, 2], [1, 2, 0]]), isFalse,
-          reason: 'two houses apart');
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1, 2],
+          [1, 0, 2],
+        ]),
+        isTrue,
+        reason: 'B on the right',
+      );
+      expect(
+        clue.isSatisfiedBy([
+          [1, 0, 2],
+          [0, 1, 2],
+        ]),
+        isTrue,
+        reason: 'B on the left',
+      );
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1, 2],
+          [1, 2, 0],
+        ]),
+        isFalse,
+        reason: 'two houses apart',
+      );
     });
 
     test('nextTo is not satisfied by the same house', () {
@@ -179,7 +228,13 @@ void main() {
         text: '',
       );
 
-      expect(clue.isSatisfiedBy([[0, 1], [0, 1]]), isFalse);
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1],
+          [0, 1],
+        ]),
+        isFalse,
+      );
     });
 
     test('immediatelyLeftOf has a direction', () {
@@ -192,9 +247,19 @@ void main() {
         text: '',
       );
 
-      expect(clue.isSatisfiedBy([[0, 1, 2]]), isTrue);
-      expect(clue.isSatisfiedBy([[1, 0, 2]]), isFalse,
-          reason: 'right of is not left of');
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1, 2],
+        ]),
+        isTrue,
+      );
+      expect(
+        clue.isSatisfiedBy([
+          [1, 0, 2],
+        ]),
+        isFalse,
+        reason: 'right of is not left of',
+      );
     });
 
     test('a clue about an unplaced value is not satisfied', () {
@@ -207,7 +272,13 @@ void main() {
         text: '',
       );
 
-      expect(clue.isSatisfiedBy([[0, 1], [0, 1]]), isFalse);
+      expect(
+        clue.isSatisfiedBy([
+          [0, 1],
+          [0, 1],
+        ]),
+        isFalse,
+      );
     });
   });
 
@@ -415,8 +486,7 @@ void main() {
     test('a clue about unplaced values is not broken', () {
       final game = EinsteinRiddleGame();
 
-      expect(game.brokenClues, isEmpty,
-          reason: 'an empty grid breaks nothing');
+      expect(game.brokenClues, isEmpty, reason: 'an empty grid breaks nothing');
     });
 
     test('the correct answer breaks no clue', () {
@@ -550,22 +620,158 @@ void main() {
     test('every clue points at a real category and value', () {
       for (final clue in kClassicZebra.clues) {
         expect(clue.categoryA, lessThan(kClassicZebra.categories.length));
-        expect(clue.valueA,
-            lessThan(kClassicZebra.categories[clue.categoryA].values.length));
+        expect(
+          clue.valueA,
+          lessThan(kClassicZebra.categories[clue.categoryA].values.length),
+        );
 
         if (clue.kind == ClueKind.atHouse) {
           expect(clue.valueB, lessThan(kClassicZebra.houseCount));
           continue;
         }
         expect(clue.categoryB, lessThan(kClassicZebra.categories.length));
-        expect(clue.valueB,
-            lessThan(kClassicZebra.categories[clue.categoryB].values.length));
+        expect(
+          clue.valueB,
+          lessThan(kClassicZebra.categories[clue.categoryB].values.length),
+        );
       }
     });
 
     test('asks a question', () {
       expect(kClassicZebra.question, 'Who owns the fish?');
       expect(kClassicZebra.name, isNotEmpty);
+    });
+  });
+
+  group('the solver', () {
+    // Every arrangement, the slow way, to check the fast solver against.
+    int bruteForce(Riddle r) {
+      final n = r.houseCount;
+      List<List<int>> perms(List<int> rest) => rest.isEmpty
+          ? [[]]
+          : [
+              for (final x in rest)
+                for (final p in perms([...rest]..remove(x))) [x, ...p],
+            ];
+      final orders = perms(List.generate(n, (i) => i));
+      var count = 0;
+      void build(List<List<int>> rows) {
+        if (rows.length == r.categories.length) {
+          if (r.clues.every((c) => c.isSatisfiedBy(rows))) count++;
+          return;
+        }
+        for (final o in orders) {
+          build([...rows, o]);
+        }
+      }
+
+      build([]);
+      return count;
+    }
+
+    test('agrees with brute force on random clue sets', () {
+      final rng = Random(4);
+      for (var t = 0; t < 40; t++) {
+        final full = makeRiddle(
+          t.isEven ? RiddleSize.easy : RiddleSize.medium,
+          t,
+        );
+        // A random subset of the clues: often several answers, sometimes
+        // none of the dropped ones mattered.
+        final some = [
+          for (final c in full.clues)
+            if (rng.nextDouble() < 0.6) c,
+        ];
+        final r = Riddle(
+          name: 'subset',
+          houseCount: full.houseCount,
+          categories: full.categories,
+          clues: some,
+          question: full.question,
+        );
+        final fast = r.solve(limit: 1 << 30);
+        expect(fast.length, bruteForce(r), reason: 'subset $t');
+        for (final a in fast) {
+          expect(some.every((c) => c.isSatisfiedBy(a)), isTrue);
+        }
+      }
+    });
+  });
+
+  group('dealt riddles', () {
+    for (final size in RiddleSize.values) {
+      test('${size.label}: ${size.houses} houses, exactly one answer', () {
+        for (var seed = 0; seed < 15; seed++) {
+          final r = makeRiddle(size, seed);
+          expect(r.houseCount, size.houses);
+          expect(r.categories.length, size.categories);
+          expect(r.categories.first.name, 'Nationality');
+          expect(r.solve().length, 1, reason: 'seed $seed');
+          final game = EinsteinRiddleGame(riddle: r);
+          for (final c in r.clues) {
+            expect(c.isSatisfiedBy(game.answer), isTrue);
+            expect(c.text, endsWith('.'));
+          }
+        }
+      });
+    }
+
+    test('no clue is wasted: dropping any one leaves several answers', () {
+      for (final size in RiddleSize.values) {
+        final r = makeRiddle(size, 7);
+        for (final c in r.clues) {
+          final fewer = Riddle(
+            name: r.name,
+            houseCount: r.houseCount,
+            categories: r.categories,
+            clues: [...r.clues]..remove(c),
+            question: r.question,
+          );
+          expect(fewer.solve().length, greaterThan(1), reason: c.text);
+        }
+      }
+    });
+
+    test('at most two clues place a value outright', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final r = makeRiddle(RiddleSize.hard, seed);
+        expect(
+          r.clues.where((c) => c.kind == ClueKind.atHouse).length,
+          lessThanOrEqualTo(2),
+        );
+      }
+    });
+
+    test('the question asks about the value the answer reports', () {
+      for (var seed = 0; seed < 10; seed++) {
+        final r = makeRiddle(RiddleSize.medium, seed);
+        final last = r.categories.last;
+        final asked = last.values.last.toLowerCase();
+        expect(r.question.toLowerCase(), contains(asked.substring(0, 3)));
+        final game = EinsteinRiddleGame(riddle: r);
+        expect(r.categories.first.values, contains(game.questionAnswer));
+      }
+    });
+
+    test('the same seed deals the same riddle; others differ', () {
+      String key(Riddle r) => r.clues.map((c) => c.text).join('|');
+      expect(
+        key(makeRiddle(RiddleSize.hard, 5)),
+        key(makeRiddle(RiddleSize.hard, 5)),
+      );
+      final keys = {
+        for (var s = 0; s < 10; s++) key(makeRiddle(RiddleSize.hard, s)),
+      };
+      expect(keys.length, 10);
+    });
+
+    test('a hard riddle is proven unique quickly', () {
+      final sw = Stopwatch()..start();
+      for (var seed = 0; seed < 10; seed++) {
+        makeRiddle(RiddleSize.hard, seed);
+      }
+      // About 2ms each measured; the old solver took 1.8s on average.
+      expect(sw.elapsedMilliseconds, lessThan(5000));
     });
   });
 }
