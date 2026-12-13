@@ -1,210 +1,377 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// N-Queens — place N queens so none attacks another, and collect every
+/// answer.
+///
+/// Presentation only; the rules live in [QueensGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Starting board size. Tests use this.
+  final int size;
+
+  const GameScreen({super.key, this.size = 8});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_86_wins';
-  int _wins = 0;
-  int _n = 6;
+const _rules = GameRules(
+  objective:
+      'Place N queens on an N×N board so that no two share a row, '
+      'a column or a diagonal — then find all the other ways.',
+  rules: [
+    'Tap a square to place a queen; tap it again to take it away.',
+    'Queens that attack each other turn red. Shaded squares are under '
+        'attack.',
+    'Each size has a fixed number of answers: 2 on a 4×4, 92 on an 8×8. '
+        'Every answer you find is kept.',
+  ],
+  tips: [
+    'One queen per row and per column — start from the top row and work '
+        'down.',
+    'A queen in a corner blocks a whole diagonal.',
+  ],
+);
 
-  late List<List<int>> _board; // 0=empty, 1=queen, 2=attacked (X)
-  bool _won = false;
+class _GameScreenState extends State<GameScreen> {
+  late QueensGame _game = QueensGame(widget.size);
+
+  /// Answers found so far, by size.
+  final Map<int, Set<String>> _found = {};
+  bool _showAttacked = true;
+  bool _usedHint = false;
+  bool _handled = false;
+  String? _notice;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _load();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
-  }
+  String _listKey(int n) => 'game_86_solutions_$n';
+  String _bestKey(int n) => 'game_86_bestscore_$n';
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
-
-  void _newGame() {
-    _won = false;
-    _board = List.generate(_n, (_) => List.filled(_n, 0));
-  }
-
-  int _queenCount() {
-    int count = 0;
-    for (final row in _board) {
-      for (final cell in row) {
-        if (cell == 1) count++;
-      }
-    }
-    return count;
-  }
-
-  bool _conflicts(int r, int c) {
-    for (int i = 0; i < _n; i++) {
-      if (i != c && _board[r][i] == 1) return true;
-      if (i != r && _board[i][c] == 1) return true;
-    }
-    for (int dr = -_n; dr <= _n; dr++) {
-      final nr = r + dr, nc = c + dr;
-      if (dr != 0 && nr >= 0 && nr < _n && nc >= 0 && nc < _n && _board[nr][nc] == 1) return true;
-      final nr2 = r + dr, nc2 = c - dr;
-      if (dr != 0 && nr2 >= 0 && nr2 < _n && nc2 >= 0 && nc2 < _n && _board[nr2][nc2] == 1) return true;
-    }
-    return false;
-  }
-
-  void _onTap(int r, int c) {
-    if (_won) return;
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      if (_board[r][c] == 1) {
-        _board[r][c] = 0;
-      } else {
-        _board[r][c] = 1;
-        _checkWin();
+      for (final n in kQueenSizes) {
+        _found[n] = {...?prefs.getStringList(_listKey(n))};
       }
     });
   }
 
-  void _checkWin() {
-    if (_queenCount() != _n) return;
-    // Check no conflicts
-    for (int r = 0; r < _n; r++) {
-      for (int c = 0; c < _n; c++) {
-        if (_board[r][c] == 1 && _conflicts(r, c)) return;
-      }
-    }
-    _won = true;
-    _wins++;
-    _saveWins();
+  Future<void> _save(int n) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = _found[n]!.toList()..sort();
+    await prefs.setStringList(_listKey(n), list);
+    await prefs.setInt(_bestKey(n), list.length);
   }
 
-  bool _isAttacked(int r, int c) {
-    if (_board[r][c] == 1) return false;
-    // Check if attacked by any queen
-    for (int qr = 0; qr < _n; qr++) {
-      for (int qc = 0; qc < _n; qc++) {
-        if (_board[qr][qc] == 1) {
-          if (qr == r || qc == c || (qr - r).abs() == (qc - c).abs()) return true;
-        }
-      }
+  Set<String> get _foundHere => _found[_game.n] ??= {};
+
+  void _setSize(int n) {
+    if (n == _game.n) return;
+    setState(() {
+      _game = QueensGame(n);
+      _usedHint = false;
+      _handled = false;
+      _notice = null;
+    });
+  }
+
+  void _clear() => setState(() {
+    _game.clear();
+    _usedHint = false;
+    _handled = false;
+    _notice = null;
+  });
+
+  void _after() {
+    HapticFeedback.selectionClick();
+    final key = _game.solutionKey;
+    if (key == null) {
+      _handled = false;
+      return;
     }
-    return false;
+    if (_handled) return;
+    _handled = true;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) {
+      _notice = 'Solved with a hint — not added to your collection.';
+    } else if (_foundHere.add(key)) {
+      _notice = null;
+      _save(_game.n);
+    } else {
+      _notice =
+          'You have found this one before. Clear the board and try '
+          'another.';
+    }
+  }
+
+  void _tap(int r, int c) {
+    if (_game.isSolved && !_game.hasQueen(r, c)) return;
+    setState(() {
+      _notice = null;
+      if (_game.toggle(r, c)) _after();
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      final placed = _game.hint(avoid: _foundHere);
+      if (placed == null) {
+        _notice = 'No answer keeps these queens — take one away.';
+        return;
+      }
+      _usedHint = true;
+      _notice = null;
+      _after();
+    });
+  }
+
+  String get _status {
+    if (_notice != null) return _notice!;
+    if (_game.isSolved) return 'No queen attacks another.';
+    final wrong = _game.conflicts.length;
+    if (wrong > 0) {
+      return '$wrong ${wrong == 1 ? "queen is" : "queens are"} under attack.';
+    }
+    final left = _game.n - _game.queenCount;
+    return '$left ${left == 1 ? "queen" : "queens"} left to place.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('N-Queens ($_n×$_n)'),
-        actions: [
-          Center(
-              child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text('Wins: $_wins',
-                      style: const TextStyle(fontSize: 16)))),
-          PopupMenuButton<int>(
-            icon: const Icon(Icons.tune),
-            onSelected: (v) => setState(() {
-              _n = v;
-              _newGame();
-            }),
-            itemBuilder: (_) => [6, 7, 8]
-                .map((v) => PopupMenuItem(value: v, child: Text('$v×$v')))
-                .toList(),
+    final n = _game.n;
+    final found = _foundHere.length;
+    final total = _game.solutionCount;
+    final conflicts = _game.conflicts;
+    final key = _game.solutionKey;
+    final newOne = key != null && !_usedHint && _notice == null;
+
+    return GameScaffold(
+      title: 'N-Queens',
+      rules: _rules,
+      onRestart: _clear,
+      confirmRestart: false,
+      actions: [
+        IconButton(
+          icon: Icon(_showAttacked ? Icons.visibility : Icons.visibility_off),
+          tooltip: _showAttacked
+              ? 'Hide attacked squares'
+              : 'Show attacked squares',
+          onPressed: () => setState(() => _showAttacked = !_showAttacked),
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Queens',
+            value: '${_game.queenCount}/$n',
+            highlighted: true,
           ),
-          IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(_newGame)),
+          ScorePill(
+            label: 'Found',
+            value: '$found/$total',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: newOne
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'A new answer!',
+              detail: found == total
+                  ? 'You have found all $total for $n×$n.'
+                  : '$found of $total found for $n×$n.',
+              isNewRecord: true,
+              onPlayAgain: _clear,
+              playAgainLabel: 'Find Another',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('All queens placed safely! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+            child: SegmentedButton<int>(
+              segments: [
+                for (final s in kQueenSizes)
+                  ButtonSegment(value: s, label: Text('$s')),
+              ],
+              selected: {n},
+              onSelectionChanged: (v) => _setSize(v.first),
+              showSelectedIcon: false,
             ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-                'Place $_n queens so none attack each other. Queens attack in rows, columns, and diagonals.',
-                textAlign: TextAlign.center),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text('Queens placed: ${_queenCount()} / $_n',
-                style: const TextStyle(fontSize: 14, color: Colors.white70)),
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: _n),
-                    itemCount: _n * _n,
-                    itemBuilder: (_, i) {
-                      final r = i ~/ _n, c = i % _n;
-                      final hasQueen = _board[r][c] == 1;
-                      final attacked = !hasQueen && _isAttacked(r, c);
-                      final isLight = (r + c) % 2 == 0;
-                      Color bg;
-                      if (hasQueen) {
-                        bg = _conflicts(r, c) ? Colors.red[700]! : Colors.green[700]!;
-                      } else if (attacked) {
-                        bg = isLight ? Colors.red[200]! : Colors.red[300]!;
-                      } else {
-                        bg = isLight ? Colors.brown[200]! : Colors.brown[700]!;
-                      }
-                      return GestureDetector(
-                        onTap: () => _onTap(r, c),
-                        child: Container(
-                          color: bg,
-                          child: Center(
-                            child: hasQueen
-                                ? const Text('♛',
-                                    style: TextStyle(
-                                        fontSize: 28, color: Colors.white))
-                                : attacked
-                                    ? const Text('×',
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            color: Colors.red,
-                                            fontWeight: FontWeight.bold))
-                                    : null,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final side = min(constraints.maxWidth, constraints.maxHeight);
+                  return Center(
+                    child: SizedBox.square(
+                      dimension: side,
+                      child: Column(
+                        children: [
+                          for (var r = 0; r < n; r++)
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  for (var c = 0; c < n; c++)
+                                    Expanded(
+                                      child: _Square(
+                                        row: r,
+                                        col: c,
+                                        queen: _game.hasQueen(r, c),
+                                        attacked:
+                                            _showAttacked &&
+                                            _game.isAttacked(r, c),
+                                        wrong: conflicts.contains((r, c)),
+                                        onTap: () => _tap(r, c),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Insets.sm,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _game.isSolved ? null : _hint,
+                icon: const Icon(Icons.lightbulb_outline, size: 18),
+                label: const Text('Hint'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _game.queenCount == 0 ? null : _clear,
+                icon: const Icon(Icons.clear_all, size: 18),
+                label: const Text('Clear'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
+}
+
+class _Square extends StatelessWidget {
+  final int row;
+  final int col;
+  final bool queen;
+  final bool attacked;
+  final bool wrong;
+  final VoidCallback onTap;
+
+  const _Square({
+    required this.row,
+    required this.col,
+    required this.queen,
+    required this.attacked,
+    required this.wrong,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final light = (row + col).isEven;
+    final base = light ? const Color(0xFFE9DCC3) : const Color(0xFFA8865E);
+    return Semantics(
+      label:
+          'Row ${row + 1} column ${col + 1}, '
+          '${queen ? "queen" : "empty"}'
+          '${wrong ? ", under attack" : ""}'
+          '${!queen && attacked ? ", attacked" : ""}',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          color: attacked ? Color.lerp(base, Colors.black, 0.35) : base,
+          // The drawing must fill the square: a CustomPaint with no child
+          // takes no height of its own in a Row, which collapsed every
+          // queen's square to a line until the render check showed it.
+          child: queen
+              ? SizedBox.expand(
+                  child: CustomPaint(
+                    painter: _QueenPainter(
+                      wrong ? GameColors.danger : scheme.primary,
+                    ),
+                  ),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// A queen: a crown of five points on a band.
+class _QueenPainter extends CustomPainter {
+  final Color color;
+
+  const _QueenPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final path = Path()
+      ..moveTo(w * 0.2, h * 0.75)
+      ..lineTo(w * 0.15, h * 0.35)
+      ..lineTo(w * 0.33, h * 0.55)
+      ..lineTo(w * 0.5, h * 0.25)
+      ..lineTo(w * 0.67, h * 0.55)
+      ..lineTo(w * 0.85, h * 0.35)
+      ..lineTo(w * 0.8, h * 0.75)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(w * 0.18, h * 0.76, w * 0.82, h * 0.85),
+        const Radius.circular(2),
+      ),
+      Paint()..color = color,
+    );
+    final ball = Paint()..color = color;
+    for (final x in [0.15, 0.5, 0.85]) {
+      canvas.drawCircle(
+        Offset(w * x, h * (x == 0.5 ? 0.22 : 0.32)),
+        w * 0.06,
+        ball,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_QueenPainter old) => old.color != color;
 }
