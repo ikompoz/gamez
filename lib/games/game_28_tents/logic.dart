@@ -71,10 +71,8 @@ class TentsGame {
 
   final Map<Cell, CellMark> _marks = {};
 
-  TentsGame({
-    this.level = TentsLevel.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  TentsGame({this.level = TentsLevel.easy, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -129,9 +127,9 @@ class TentsGame {
 
   /// Tents the player has pitched.
   Set<Cell> get tents => {
-        for (final entry in _marks.entries)
-          if (entry.value == CellMark.tent) entry.key,
-      };
+    for (final entry in _marks.entries)
+      if (entry.value == CellMark.tent) entry.key,
+  };
 
   int get tentCount => tents.length;
 
@@ -192,8 +190,7 @@ class TentsGame {
     final cell = hint();
     if (cell == null) return false;
 
-    _marks[cell] =
-        _solution.contains(cell) ? CellMark.tent : CellMark.none;
+    _marks[cell] = _solution.contains(cell) ? CellMark.tent : CellMark.none;
     return true;
   }
 
@@ -217,8 +214,7 @@ class TentsGame {
     }
 
     for (var i = 0; i < size; i++) {
-      if (tentsInRow(i) != _rowCounts[i] ||
-          tentsInColumn(i) != _colCounts[i]) {
+      if (tentsInRow(i) != _rowCounts[i] || tentsInColumn(i) != _colCounts[i]) {
         result.add(TentsViolation.wrongCount);
         break;
       }
@@ -294,8 +290,7 @@ class TentsGame {
 
     for (final other in tents) {
       if (other == cell) continue;
-      if ((cell.$1 - other.$1).abs() <= 1 &&
-          (cell.$2 - other.$2).abs() <= 1) {
+      if ((cell.$1 - other.$1).abs() <= 1 && (cell.$2 - other.$2).abs() <= 1) {
         return true;
       }
     }
@@ -352,26 +347,31 @@ class TentsGame {
       if (tents.length >= target) break;
 
       // Tents may not touch each other, even diagonally.
-      final touches = tents.any((t) =>
-          (t.$1 - cell.$1).abs() <= 1 && (t.$2 - cell.$2).abs() <= 1);
+      final touches = tents.any(
+        (t) => (t.$1 - cell.$1).abs() <= 1 && (t.$2 - cell.$2).abs() <= 1,
+      );
       if (touches) continue;
       if (trees.contains(cell)) continue;
 
       // Give it a tree on a free orthogonal neighbour.
-      final spots = <Cell>[
-        for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)])
-          (cell.$1 + dr, cell.$2 + dc),
-      ]
-          .where((p) =>
-              inBounds(p) &&
-              !tents.contains(p) &&
-              !trees.contains(p) &&
-              // A tree beside an existing tent could let that tent claim it
-              // instead, which changes the puzzle.
-              !tents.any((t) =>
-                  (t.$1 - p.$1).abs() + (t.$2 - p.$2).abs() == 1))
-          .toList()
-        ..shuffle(_random);
+      final spots =
+          <Cell>[
+                for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)])
+                  (cell.$1 + dr, cell.$2 + dc),
+              ]
+              .where(
+                (p) =>
+                    inBounds(p) &&
+                    !tents.contains(p) &&
+                    !trees.contains(p) &&
+                    // A tree beside an existing tent could let that tent claim it
+                    // instead, which changes the puzzle.
+                    !tents.any(
+                      (t) => (t.$1 - p.$1).abs() + (t.$2 - p.$2).abs() == 1,
+                    ),
+              )
+              .toList()
+            ..shuffle(_random);
 
       if (spots.isEmpty) continue;
 
@@ -384,12 +384,10 @@ class TentsGame {
     _trees = trees;
     _solution = tents;
     _rowCounts = [
-      for (var r = 0; r < size; r++)
-        tents.where((cell) => cell.$1 == r).length,
+      for (var r = 0; r < size; r++) tents.where((cell) => cell.$1 == r).length,
     ];
     _colCounts = [
-      for (var c = 0; c < size; c++)
-        tents.where((cell) => cell.$2 == c).length,
+      for (var c = 0; c < size; c++) tents.where((cell) => cell.$2 == c).length,
     ];
 
     // A Tents puzzle with two answers cannot be deduced, only guessed at.
@@ -408,12 +406,7 @@ class TentsGame {
         for (var c = 0; c < size; c++)
           if (!isTree((r, c)) &&
               [
-                for (final (dr, dc) in const [
-                  (-1, 0),
-                  (1, 0),
-                  (0, -1),
-                  (0, 1)
-                ])
+                for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)])
                   (r + dr, c + dc),
               ].any(_trees.contains))
             (r, c),
@@ -470,8 +463,9 @@ class TentsGame {
       final cell = candidates[index];
 
       // Pitch a tent here, unless it would touch one already placed.
-      final touches = placed.any((t) =>
-          (t.$1 - cell.$1).abs() <= 1 && (t.$2 - cell.$2).abs() <= 1);
+      final touches = placed.any(
+        (t) => (t.$1 - cell.$1).abs() <= 1 && (t.$2 - cell.$2).abs() <= 1,
+      );
 
       if (!touches) {
         placed.add(cell);

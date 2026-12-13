@@ -53,12 +53,9 @@ class Game2048 {
   /// is not shown again every subsequent move.
   bool _winAcknowledged = false;
 
-  Game2048({
-    this.size = 4,
-    this.winningTile = 2048,
-    Random? random,
-  })  : assert(size >= 2, 'A 2048 board must be at least 2×2'),
-        _random = random ?? Random() {
+  Game2048({this.size = 4, this.winningTile = 2048, Random? random})
+    : assert(size >= 2, 'A 2048 board must be at least 2×2'),
+      _random = random ?? Random() {
     reset();
   }
 
@@ -69,19 +66,16 @@ class Game2048 {
     int score = 0,
     this.winningTile = 2048,
     Random? random,
-  })  : size = grid.length,
-        _random = random ?? Random() {
-    _grid = [
-      for (final row in grid) List<int>.from(row),
-    ];
+  }) : size = grid.length,
+       _random = random ?? Random() {
+    _grid = [for (final row in grid) List<int>.from(row)];
     _score = score;
     _won = _grid.any((row) => row.any((v) => v >= winningTile));
   }
 
   /// Current board, as an unmodifiable view. Row-major: `grid[row][col]`.
-  List<List<int>> get grid => List.unmodifiable(
-        _grid.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get grid =>
+      List.unmodifiable(_grid.map(List<int>.unmodifiable));
 
   int get score => _score;
 
@@ -168,11 +162,9 @@ class Game2048 {
   List<Cell> _lineCells(Move move, int index) {
     return switch (move) {
       Move.left => [for (var c = 0; c < size; c++) (row: index, col: c)],
-      Move.right =>
-        [for (var c = size - 1; c >= 0; c--) (row: index, col: c)],
+      Move.right => [for (var c = size - 1; c >= 0; c--) (row: index, col: c)],
       Move.up => [for (var r = 0; r < size; r++) (row: r, col: index)],
-      Move.down =>
-        [for (var r = size - 1; r >= 0; r--) (row: r, col: index)],
+      Move.down => [for (var r = size - 1; r >= 0; r--) (row: r, col: index)],
     };
   }
 

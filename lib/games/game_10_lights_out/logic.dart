@@ -19,11 +19,9 @@ class LightsOutGame {
 
   int _moves = 0;
 
-  LightsOutGame({
-    this.size = 5,
-    Random? random,
-  })  : assert(size >= 2, 'the board must be at least 2x2'),
-        _random = random ?? Random() {
+  LightsOutGame({this.size = 5, Random? random})
+    : assert(size >= 2, 'the board must be at least 2x2'),
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -41,15 +39,13 @@ class LightsOutGame {
   }
 
   /// True where a light is on.
-  List<List<bool>> get grid => List.unmodifiable(
-        _grid.map(List<bool>.unmodifiable),
-      );
+  List<List<bool>> get grid =>
+      List.unmodifiable(_grid.map(List<bool>.unmodifiable));
 
   int get moves => _moves;
 
   /// Lights still on.
-  int get litCount =>
-      _grid.expand((row) => row).where((lit) => lit).length;
+  int get litCount => _grid.expand((row) => row).where((lit) => lit).length;
 
   /// True when every light is off.
   bool get isSolved => litCount == 0;

@@ -31,11 +31,7 @@ HidatoGame newNumbrixGame({
   Difficulty difficulty = Difficulty.easy,
   Random? random,
 }) =>
-    HidatoGame(
-      difficulty: difficulty,
-      movement: Movement.rook,
-      random: random,
-    );
+    HidatoGame(difficulty: difficulty, movement: Movement.rook, random: random);
 
 /// The movement rule every Numbrix puzzle uses.
 const Movement kNumbrixMovement = Movement.rook;

@@ -103,8 +103,7 @@ abstract final class GameColors {
 
   /// Returns a stable palette color for [index], wrapping when it exceeds the
   /// palette length.
-  static Color paletteAt(int index) =>
-      palette[index.abs() % palette.length];
+  static Color paletteAt(int index) => palette[index.abs() % palette.length];
 }
 
 /// Board colors resolved for the current brightness.

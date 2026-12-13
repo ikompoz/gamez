@@ -66,12 +66,9 @@ class SnakeGame {
   bool _isOver = false;
   bool _hasWon = false;
 
-  SnakeGame({
-    this.rows = 20,
-    this.cols = 20,
-    Random? random,
-  })  : assert(rows >= 5 && cols >= 5, 'board must be at least 5x5'),
-        _random = random ?? Random() {
+  SnakeGame({this.rows = 20, this.cols = 20, Random? random})
+    : assert(rows >= 5 && cols >= 5, 'board must be at least 5x5'),
+      _random = random ?? Random() {
     reset();
   }
 
@@ -119,11 +116,7 @@ class SnakeGame {
   void reset() {
     final midRow = rows ~/ 2;
     final midCol = cols ~/ 2;
-    _snake = [
-      (midRow, midCol),
-      (midRow, midCol - 1),
-      (midRow, midCol - 2),
-    ];
+    _snake = [(midRow, midCol), (midRow, midCol - 1), (midRow, midCol - 2)];
     _direction = Direction.right;
     _pending.clear();
     _score = 0;
@@ -171,9 +164,7 @@ class SnakeGame {
 
     // The tail vacates its cell on this same tick, so moving into it is legal
     // — unless the snake is growing, in which case the tail stays put.
-    final body = eating
-        ? _snake
-        : _snake.sublist(0, _snake.length - 1);
+    final body = eating ? _snake : _snake.sublist(0, _snake.length - 1);
     if (body.contains(next)) {
       _isOver = true;
       return TickResult.died;

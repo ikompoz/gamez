@@ -195,15 +195,15 @@ class EinsteinRiddleGame {
   /// A cell not yet filled in.
   static const int kEmpty = -1;
 
-  EinsteinRiddleGame({Riddle? riddle})
-      : riddle = riddle ?? kClassicZebra {
+  EinsteinRiddleGame({Riddle? riddle}) : riddle = riddle ?? kClassicZebra {
     final derived = this.riddle.solution;
     if (derived == null) {
       // A riddle whose clues do not pin down exactly one arrangement is
       // not a riddle. Failing loudly here beats shipping a puzzle that
       // cannot be reasoned to a single answer.
       throw StateError(
-          '${this.riddle.name} does not have exactly one solution');
+        '${this.riddle.name} does not have exactly one solution',
+      );
     }
     answer = derived;
     _board = List.generate(
@@ -286,9 +286,9 @@ class EinsteinRiddleGame {
   /// Only clues whose values are all placed can be broken; a clue about
   /// cells the player has not filled in yet is simply unanswered.
   List<Clue> get brokenClues => [
-        for (final clue in riddle.clues)
-          if (_isFullyPlaced(clue) && !clue.isSatisfiedBy(_board)) clue,
-      ];
+    for (final clue in riddle.clues)
+      if (_isFullyPlaced(clue) && !clue.isSatisfiedBy(_board)) clue,
+  ];
 
   bool _isFullyPlaced(Clue clue) {
     if (!_board[clue.categoryA].contains(clue.valueA)) return false;
@@ -377,18 +377,12 @@ const Riddle kClassicZebra = Riddle(
       name: 'Colour',
       values: ['Red', 'Green', 'White', 'Yellow', 'Blue'],
     ),
-    Category(
-      name: 'Drink',
-      values: ['Tea', 'Coffee', 'Milk', 'Beer', 'Water'],
-    ),
+    Category(name: 'Drink', values: ['Tea', 'Coffee', 'Milk', 'Beer', 'Water']),
     Category(
       name: 'Smoke',
       values: ['Marlboro', 'Dunhill', 'Blend', 'BlueMaster', 'Prince'],
     ),
-    Category(
-      name: 'Pet',
-      values: ['Dog', 'Bird', 'Cat', 'Horse', 'Fish'],
-    ),
+    Category(name: 'Pet', values: ['Dog', 'Bird', 'Cat', 'Horse', 'Fish']),
   ],
   clues: [
     Clue(

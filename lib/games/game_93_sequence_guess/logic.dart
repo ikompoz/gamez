@@ -256,7 +256,10 @@ final List<_Family> _families = [
   }),
   _Family('n × (n + 1)', SeqLevel.medium, () sync* {
     for (final s in _range(1, 8)) {
-      yield (_from(s, (n) => n * (n + 1)), 'n × (n + 1): 1 × 2, 2 × 3, 3 × 4, and so on.');
+      yield (
+        _from(s, (n) => n * (n + 1)),
+        'n × (n + 1): 1 × 2, 2 × 3, 3 × 4, and so on.',
+      );
     }
   }),
   _Family('Step doubles', SeqLevel.medium, () sync* {
@@ -315,7 +318,10 @@ final List<_Family> _families = [
   }),
   _Family('Powers of two minus one', SeqLevel.medium, () sync* {
     for (final s in _range(1, 4)) {
-      yield (_from(s, (n) => _pow(2, n) - 1), 'One less than 2, 4, 8, 16, and so on.');
+      yield (
+        _from(s, (n) => _pow(2, n) - 1),
+        'One less than 2, 4, 8, 16, and so on.',
+      );
     }
   }),
   _Family('Double and add, in turn', SeqLevel.medium, () sync* {

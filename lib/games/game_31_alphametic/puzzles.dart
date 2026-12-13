@@ -35,8 +35,8 @@ class Alphametic {
 
   /// Letters that begin a word, which may not be zero.
   Set<String> get leadingLetters => {
-        for (final word in [...addends, sum]) word[0],
-      };
+    for (final word in [...addends, sum]) word[0],
+  };
 }
 
 /// The puzzle set, easiest first — measured by how few letters each has.

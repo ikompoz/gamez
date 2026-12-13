@@ -88,11 +88,11 @@ class ChessBoard {
   final List<String> _squares;
 
   ChessBoard(List<String> rows)
-      : _squares = [
-          for (var r = 0; r < 8; r++)
-            for (var c = 0; c < 8; c++)
-              r < rows.length && c < rows[r].length ? rows[r][c] : '.',
-        ];
+    : _squares = [
+        for (var r = 0; r < 8; r++)
+          for (var c = 0; c < 8; c++)
+            r < rows.length && c < rows[r].length ? rows[r][c] : '.',
+      ];
 
   ChessBoard._raw(this._squares);
 
@@ -103,9 +103,9 @@ class ChessBoard {
 
   /// Rows as strings, rank 8 first.
   List<String> get rows => [
-        for (var r = 0; r < 8; r++)
-          [for (var c = 0; c < 8; c++) _squares[r * 8 + c]].join(),
-      ];
+    for (var r = 0; r < 8; r++)
+      [for (var c = 0; c < 8; c++) _squares[r * 8 + c]].join(),
+  ];
 
   static bool isEmpty(String piece) => piece == '.';
 
@@ -126,8 +126,14 @@ class ChessBoard {
   static const _rookDirections = [(0, 1), (0, -1), (1, 0), (-1, 0)];
   static const _bishopDirections = [(1, 1), (1, -1), (-1, 1), (-1, -1)];
   static const _knightHops = [
-    (1, 2), (2, 1), (-1, 2), (-2, 1),
-    (1, -2), (2, -1), (-1, -2), (-2, -1),
+    (1, 2),
+    (2, 1),
+    (-1, 2),
+    (-2, 1),
+    (1, -2),
+    (2, -1),
+    (-1, -2),
+    (-2, -1),
   ];
 
   /// Moves [side] could make ignoring whether the king is left in check.
@@ -150,10 +156,7 @@ class ChessBoard {
         case 'n':
           _step(moves, from, side, _knightHops);
         case 'k':
-          _step(moves, from, side, [
-            ..._rookDirections,
-            ..._bishopDirections,
-          ]);
+          _step(moves, from, side, [..._rookDirections, ..._bishopDirections]);
         case 'p':
           _pawnMoves(moves, from, side);
       }
@@ -274,25 +277,23 @@ class ChessBoard {
 
   /// Moves [side] may legally make.
   List<ChessMove> legalMoves(Side side) => [
-        for (final move in pseudoMoves(side))
-          if (!afterMove(move).isInCheck(side)) move,
-      ];
+    for (final move in pseudoMoves(side))
+      if (!afterMove(move).isInCheck(side)) move,
+  ];
 
   bool isLegal(ChessMove move, Side side) => legalMoves(side).contains(move);
 
   /// Whether [side] is checkmated: in check with no legal move.
-  bool isCheckmate(Side side) =>
-      isInCheck(side) && legalMoves(side).isEmpty;
+  bool isCheckmate(Side side) => isInCheck(side) && legalMoves(side).isEmpty;
 
   /// Whether [side] is stalemated: not in check but with no legal move.
-  bool isStalemate(Side side) =>
-      !isInCheck(side) && legalMoves(side).isEmpty;
+  bool isStalemate(Side side) => !isInCheck(side) && legalMoves(side).isEmpty;
 
   /// Every white move that mates immediately.
   List<ChessMove> matingMoves() => [
-        for (final move in legalMoves(Side.white))
-          if (afterMove(move).isCheckmate(Side.black)) move,
-      ];
+    for (final move in legalMoves(Side.white))
+      if (afterMove(move).isCheckmate(Side.black)) move,
+  ];
 
   /// Whether [move] forces mate on white's next turn whatever black does.
   bool forcesMateInTwo(ChessMove move) {
@@ -347,7 +348,7 @@ class ChessPuzzleGame {
   int _attempts = 0;
 
   ChessPuzzleGame({List<ChessPuzzle>? puzzles})
-      : _puzzles = puzzles ?? kChessPuzzles {
+    : _puzzles = puzzles ?? kChessPuzzles {
     _load(0);
   }
 

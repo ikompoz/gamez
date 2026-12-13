@@ -103,10 +103,8 @@ class SlitherlinkGame {
 
   final Map<Edge, EdgeMark> _marks = {};
 
-  SlitherlinkGame({
-    this.level = SlitherLevel.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  SlitherlinkGame({this.level = SlitherLevel.easy, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -134,19 +132,19 @@ class SlitherlinkGame {
 
   /// Every edge on the lattice.
   List<Edge> get allEdges => [
-        for (var r = 0; r <= size; r++)
-          for (var c = 0; c < size; c++) Edge(EdgeKind.horizontal, (r, c)),
-        for (var r = 0; r < size; r++)
-          for (var c = 0; c <= size; c++) Edge(EdgeKind.vertical, (r, c)),
-      ];
+    for (var r = 0; r <= size; r++)
+      for (var c = 0; c < size; c++) Edge(EdgeKind.horizontal, (r, c)),
+    for (var r = 0; r < size; r++)
+      for (var c = 0; c <= size; c++) Edge(EdgeKind.vertical, (r, c)),
+  ];
 
   EdgeMark markAt(Edge edge) => _marks[edge] ?? EdgeMark.none;
 
   /// Edges the player has drawn.
   Set<Edge> get drawnEdges => {
-        for (final entry in _marks.entries)
-          if (entry.value == EdgeMark.line) entry.key,
-      };
+    for (final entry in _marks.entries)
+      if (entry.value == EdgeMark.line) entry.key,
+  };
 
   int get drawnCount => drawnEdges.length;
 
@@ -156,11 +154,11 @@ class SlitherlinkGame {
   ///
   /// Top and bottom are horizontal edges; left and right vertical.
   List<Edge> sidesOf(int row, int col) => [
-        Edge(EdgeKind.horizontal, (row, col)),
-        Edge(EdgeKind.horizontal, (row + 1, col)),
-        Edge(EdgeKind.vertical, (row, col)),
-        Edge(EdgeKind.vertical, (row, col + 1)),
-      ];
+    Edge(EdgeKind.horizontal, (row, col)),
+    Edge(EdgeKind.horizontal, (row + 1, col)),
+    Edge(EdgeKind.vertical, (row, col)),
+    Edge(EdgeKind.vertical, (row, col + 1)),
+  ];
 
   /// How many sides of a cell the player has drawn.
   int drawnSidesOf(int row, int col) =>
@@ -224,8 +222,7 @@ class SlitherlinkGame {
     final edge = hint();
     if (edge == null) return false;
 
-    _marks[edge] =
-        _solution.contains(edge) ? EdgeMark.line : EdgeMark.none;
+    _marks[edge] = _solution.contains(edge) ? EdgeMark.line : EdgeMark.none;
     return true;
   }
 
@@ -413,8 +410,10 @@ class SlitherlinkGame {
     final start = (_random.nextInt(size), _random.nextInt(size));
     final region = <(int, int)>{start};
 
-    final target = max(2, (size * size * (0.25 + _random.nextDouble() * 0.3)))
-        .round();
+    final target = max(
+      2,
+      (size * size * (0.25 + _random.nextDouble() * 0.3)),
+    ).round();
 
     while (region.length < target) {
       final frontier = <(int, int)>[
@@ -480,7 +479,8 @@ class SlitherlinkGame {
           for (final p in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
             final nr = r + p.$1;
             final nc = c + p.$2;
-            final neighbourInside = nr >= 0 &&
+            final neighbourInside =
+                nr >= 0 &&
                 nr < size &&
                 nc >= 0 &&
                 nc < size &&

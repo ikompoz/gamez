@@ -92,9 +92,14 @@ class ReversiGame {
   ];
 
   static const List<(int, int)> _directions = [
-    (-1, -1), (-1, 0), (-1, 1),
-    (0, -1), (0, 1),
-    (1, -1), (1, 0), (1, 1),
+    (-1, -1),
+    (-1, 0),
+    (-1, 1),
+    (0, -1),
+    (0, 1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
   ];
 
   final Random _random;
@@ -111,10 +116,8 @@ class ReversiGame {
   int _computerWins = 0;
   int _draws = 0;
 
-  ReversiGame({
-    this.difficulty = Difficulty.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  ReversiGame({this.difficulty = Difficulty.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 

@@ -51,7 +51,7 @@ class CrosswordGame {
   bool _checked = false;
 
   CrosswordGame({CrosswordPuzzle? puzzle})
-      : puzzle = puzzle ?? kCrosswordPuzzles.first {
+    : puzzle = puzzle ?? kCrosswordPuzzles.first {
     _slots = _buildSlots();
     _cursor = _slots.first.start;
     _direction = _slots.first.direction;
@@ -59,8 +59,8 @@ class CrosswordGame {
 
   /// Builds a game on a given puzzle index, wrapping out-of-range values.
   factory CrosswordGame.atIndex(int index) => CrosswordGame(
-        puzzle: kCrosswordPuzzles[index % kCrosswordPuzzles.length],
-      );
+    puzzle: kCrosswordPuzzles[index % kCrosswordPuzzles.length],
+  );
 
   int get size => puzzle.size;
 
@@ -178,8 +178,9 @@ class CrosswordGame {
 
   /// Switches typing direction without moving.
   void toggleDirection() {
-    _direction =
-        _direction == Direction.across ? Direction.down : Direction.across;
+    _direction = _direction == Direction.across
+        ? Direction.down
+        : Direction.across;
   }
 
   /// Types [letter] at the cursor and advances.
@@ -246,8 +247,7 @@ class CrosswordGame {
   /// The cell [delta] steps along the current direction, skipping black
   /// squares and stopping at the edge.
   Cell? _step(int delta) {
-    final (dr, dc) =
-        _direction == Direction.across ? (0, delta) : (delta, 0);
+    final (dr, dc) = _direction == Direction.across ? (0, delta) : (delta, 0);
 
     var cell = (_cursor.$1 + dr, _cursor.$2 + dc);
     while (inBounds(cell)) {

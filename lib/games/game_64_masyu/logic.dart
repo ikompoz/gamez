@@ -43,10 +43,10 @@ enum Clue {
   black;
 
   String get label => switch (this) {
-        Clue.none => 'empty',
-        Clue.white => 'white circle',
-        Clue.black => 'black circle',
-      };
+    Clue.none => 'empty',
+    Clue.white => 'white circle',
+    Clue.black => 'black circle',
+  };
 }
 
 /// A horizontal or vertical segment between two neighbouring cells.
@@ -61,9 +61,8 @@ class Edge {
   const Edge(this.row, this.col, {required this.horizontal});
 
   /// The two cells this segment joins.
-  ((int, int), (int, int)) get ends => horizontal
-      ? ((row, col), (row, col + 1))
-      : ((row, col), (row + 1, col));
+  ((int, int), (int, int)) get ends =>
+      horizontal ? ((row, col), (row, col + 1)) : ((row, col), (row + 1, col));
 
   @override
   bool operator ==(Object other) =>
@@ -76,8 +75,7 @@ class Edge {
   int get hashCode => Object.hash(row, col, horizontal);
 
   @override
-  String toString() =>
-      '${horizontal ? "H" : "V"}($row,$col)';
+  String toString() => '${horizontal ? "H" : "V"}($row,$col)';
 }
 
 /// How large a puzzle to generate.
@@ -91,10 +89,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -117,19 +115,14 @@ class MasyuGame {
 
   int _moves = 0;
 
-  MasyuGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  MasyuGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
   /// Builds a game from explicit clues and a loop. For tests.
-  factory MasyuGame.fromClues(
-    List<List<Clue>> clues,
-    Set<Edge> solution,
-  ) {
+  factory MasyuGame.fromClues(List<List<Clue>> clues, Set<Edge> solution) {
     final size = clues.length;
     if (clues.any((row) => row.length != size)) {
       throw ArgumentError.value(clues, 'clues', 'must be square');
@@ -141,9 +134,7 @@ class MasyuGame {
       .._solution = {...solution};
   }
 
-  MasyuGame._bare()
-      : _difficulty = Difficulty.easy,
-        _random = Random(0);
+  MasyuGame._bare() : _difficulty = Difficulty.easy, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -186,12 +177,12 @@ class MasyuGame {
 
   /// Every segment the grid allows.
   List<Edge> get allEdges => [
-        for (var r = 0; r < _size; r++)
-          for (var c = 0; c < _size; c++) ...[
-            if (c + 1 < _size) Edge(r, c, horizontal: true),
-            if (r + 1 < _size) Edge(r, c, horizontal: false),
-          ],
-      ];
+    for (var r = 0; r < _size; r++)
+      for (var c = 0; c < _size; c++) ...[
+        if (c + 1 < _size) Edge(r, c, horizontal: true),
+        if (r + 1 < _size) Edge(r, c, horizontal: false),
+      ],
+  ];
 
   // ── Playing ────────────────────────────────────────────────────────────
 
@@ -232,9 +223,9 @@ class MasyuGame {
 
   /// The segments touching a cell, among [edges].
   List<Edge> edgesAt(int row, int col, Set<Edge> edges) => [
-        for (final edge in edges)
-          if (_touches(edge, row, col)) edge,
-      ];
+    for (final edge in edges)
+      if (_touches(edge, row, col)) edge,
+  ];
 
   bool _touches(Edge edge, int row, int col) {
     final (a, b) = edge.ends;
@@ -246,17 +237,17 @@ class MasyuGame {
 
   /// Cells where more than two segments meet, which no loop allows.
   Set<(int, int)> get branchingCells => {
-        for (var r = 0; r < _size; r++)
-          for (var c = 0; c < _size; c++)
-            if (degreeAt(r, c) > 2) (r, c),
-      };
+    for (var r = 0; r < _size; r++)
+      for (var c = 0; c < _size; c++)
+        if (degreeAt(r, c) > 2) (r, c),
+  };
 
   /// Cells with exactly one segment, so the line stops dead.
   Set<(int, int)> get looseEnds => {
-        for (var r = 0; r < _size; r++)
-          for (var c = 0; c < _size; c++)
-            if (degreeAt(r, c) == 1) (r, c),
-      };
+    for (var r = 0; r < _size; r++)
+      for (var c = 0; c < _size; c++)
+        if (degreeAt(r, c) == 1) (r, c),
+  };
 
   /// Which way the loop runs through a cell, among [edges].
   ///
@@ -348,10 +339,7 @@ class MasyuGame {
   }
 
   /// Every cell currently breaking a rule.
-  Set<(int, int)> get mistakes => {
-        ...branchingCells,
-        ...brokenClues,
-      };
+  Set<(int, int)> get mistakes => {...branchingCells, ...brokenClues};
 
   /// Whether a set of segments forms exactly one closed loop.
   ///
@@ -565,8 +553,7 @@ class MasyuGame {
             edges.remove(edge);
             edges.add(Edge(nr, edge.col, horizontal: true));
             edges.add(Edge(min(edge.row, nr), edge.col, horizontal: false));
-            edges.add(
-                Edge(min(edge.row, nr), edge.col + 1, horizontal: false));
+            edges.add(Edge(min(edge.row, nr), edge.col + 1, horizontal: false));
             bulged = true;
             break;
           }
@@ -580,8 +567,7 @@ class MasyuGame {
           edges.remove(edge);
           edges.add(Edge(edge.row, nc, horizontal: false));
           edges.add(Edge(edge.row, min(edge.col, nc), horizontal: true));
-          edges.add(
-              Edge(edge.row + 1, min(edge.col, nc), horizontal: true));
+          edges.add(Edge(edge.row + 1, min(edge.col, nc), horizontal: true));
           bulged = true;
           break;
         }

@@ -49,10 +49,10 @@ enum Difficulty {
   const Difficulty({required this.size, required this.shadeFraction});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -75,11 +75,9 @@ class CreekGame {
 
   int _moves = 0;
 
-  CreekGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  CreekGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -96,7 +94,10 @@ class CreekGame {
         (clueMask.length != size + 1 ||
             clueMask.any((row) => row.length != size + 1))) {
       throw ArgumentError.value(
-          clueMask, 'clueMask', 'must be ${size + 1}×${size + 1}');
+        clueMask,
+        'clueMask',
+        'must be ${size + 1}×${size + 1}',
+      );
     }
 
     final game = CreekGame._bare()
@@ -114,9 +115,7 @@ class CreekGame {
     return game;
   }
 
-  CreekGame._bare()
-      : _difficulty = Difficulty.easy,
-        _random = Random(0);
+  CreekGame._bare() : _difficulty = Difficulty.easy, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -172,10 +171,10 @@ class CreekGame {
 
   /// The cells touching a corner: four inside the grid, fewer at an edge.
   List<(int, int)> cellsAroundCorner(int row, int col) => [
-        for (final dr in const [-1, 0])
-          for (final dc in const [-1, 0])
-            if (_inside(row + dr, col + dc)) (row + dr, col + dc),
-      ];
+    for (final dr in const [-1, 0])
+      for (final dc in const [-1, 0])
+        if (_inside(row + dr, col + dc)) (row + dr, col + dc),
+  ];
 
   int _shadedAround(int row, int col, List<List<int>> grid) {
     var total = 0;
@@ -186,8 +185,7 @@ class CreekGame {
   }
 
   /// How many cells around a corner the player has shaded.
-  int shadedAroundCorner(int row, int col) =>
-      _shadedAround(row, col, _board);
+  int shadedAroundCorner(int row, int col) => _shadedAround(row, col, _board);
 
   /// How many cells around a corner the player has not decided.
   int undecidedAroundCorner(int row, int col) {
@@ -361,18 +359,11 @@ class CreekGame {
   /// Cells are filled in reading order, and each corner clue is checked
   /// as soon as its last cell is decided. Checking only at the leaves
   /// made a 6×6 board take 2^36 steps, which did not finish.
-  int countSolutions({
-    int limit = 2,
-    int maxSteps = 400000,
-    Duration? within,
-  }) {
+  int countSolutions({int limit = 2, int maxSteps = 400000, Duration? within}) {
     final working = List.generate(_size, (_) => List.filled(_size, kUnknown));
 
     // For each cell, the corners that become decidable once it is set.
-    final closing = List.generate(
-      _size * _size,
-      (_) => <(int, int)>[],
-    );
+    final closing = List.generate(_size * _size, (_) => <(int, int)>[]);
     for (var r = 0; r < cornerSize; r++) {
       for (var c = 0; c < cornerSize; c++) {
         if (_clues[r][c] == kNoClue) continue;

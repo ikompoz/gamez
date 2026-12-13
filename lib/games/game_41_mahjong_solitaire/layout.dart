@@ -19,11 +19,7 @@ class SlotPosition {
   /// 0 is the table; higher layers rest on top.
   final int layer;
 
-  const SlotPosition({
-    required this.x,
-    required this.y,
-    required this.layer,
-  });
+  const SlotPosition({required this.x, required this.y, required this.layer});
 
   @override
   String toString() => '($x,$y,L$layer)';
@@ -67,9 +63,9 @@ class TurtleLayout {
 
 /// Builds a row of tiles at [y] on [layer], starting at [startX].
 List<SlotPosition> _row(int startX, int y, int layer, int count) => [
-      for (var i = 0; i < count; i++)
-        SlotPosition(x: startX + i * 2, y: y, layer: layer),
-    ];
+  for (var i = 0; i < count; i++)
+    SlotPosition(x: startX + i * 2, y: y, layer: layer),
+];
 
 /// The classic turtle (also called the dragon): 144 tiles, five layers.
 ///

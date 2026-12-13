@@ -27,26 +27,25 @@ class Piece {
   final int width;
 
   Piece(this.family, this.cells)
-      : height = cells.map((c) => c.$1).reduce(max) + 1,
-        width = cells.map((c) => c.$2).reduce(max) + 1;
+    : height = cells.map((c) => c.$1).reduce(max) + 1,
+      width = cells.map((c) => c.$2).reduce(max) + 1;
 
   /// Builds a piece from rows of `#` and `.`.
   factory Piece.parse(int family, List<String> rows) => Piece(family, [
-        for (var r = 0; r < rows.length; r++)
-          for (var c = 0; c < rows[r].length; c++)
-            if (rows[r][c] == '#') (r, c),
-      ]);
+    for (var r = 0; r < rows.length; r++)
+      for (var c = 0; c < rows[r].length; c++)
+        if (rows[r][c] == '#') (r, c),
+  ]);
 
   int get size => cells.length;
 
   /// Rows of `#` and `.`, for tests and debugging.
   List<String> get rows => [
-        for (var r = 0; r < height; r++)
-          [
-            for (var c = 0; c < width; c++)
-              cells.contains((r, c)) ? '#' : '.',
-          ].join(),
-      ];
+    for (var r = 0; r < height; r++)
+      [
+        for (var c = 0; c < width; c++) cells.contains((r, c)) ? '#' : '.',
+      ].join(),
+  ];
 
   @override
   String toString() => rows.join('/');
@@ -174,7 +173,7 @@ class BlockPuzzleGame {
   bool _gameOver = false;
 
   BlockPuzzleGame({Random? random, this.redraws = 20})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     reset();
   }
 
@@ -235,8 +234,7 @@ class BlockPuzzleGame {
   // ── Placing ────────────────────────────────────────────────────────────
 
   /// Whether [piece] fits with its top-left at ([row], [col]).
-  bool canPlace(Piece piece, int row, int col) =>
-      _fits(_grid, piece, row, col);
+  bool canPlace(Piece piece, int row, int col) => _fits(_grid, piece, row, col);
 
   static bool _fits(List<List<int>> grid, Piece piece, int row, int col) {
     for (final (r, c) in piece.cells) {
@@ -290,8 +288,10 @@ class BlockPuzzleGame {
     ];
     final cols = [
       for (var c = 0; c < boardSize; c++)
-        if (List.generate(boardSize, (r) => _grid[r][c])
-            .every((v) => v != kEmptyCell))
+        if (List.generate(
+          boardSize,
+          (r) => _grid[r][c],
+        ).every((v) => v != kEmptyCell))
           c,
     ];
     for (final r in rows) {
@@ -333,10 +333,14 @@ class BlockPuzzleGame {
   /// A finger covers the middle of a piece, not its corner, and a piece
   /// pressed against an edge should land against it rather than refuse.
   static (int, int) originFor(Piece piece, int row, int col) {
-    final top = (row - (piece.height - 1) ~/ 2)
-        .clamp(0, boardSize - piece.height);
-    final left = (col - (piece.width - 1) ~/ 2)
-        .clamp(0, boardSize - piece.width);
+    final top = (row - (piece.height - 1) ~/ 2).clamp(
+      0,
+      boardSize - piece.height,
+    );
+    final left = (col - (piece.width - 1) ~/ 2).clamp(
+      0,
+      boardSize - piece.width,
+    );
     return (top, left);
   }
 

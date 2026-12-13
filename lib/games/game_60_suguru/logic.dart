@@ -61,10 +61,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -140,11 +140,9 @@ class SuguruGame {
 
   int _moves = 0;
 
-  SuguruGame({
-    Difficulty difficulty = Difficulty.medium,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  SuguruGame({Difficulty difficulty = Difficulty.medium, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -161,14 +159,19 @@ class SuguruGame {
     for (final row in regions) {
       if (row.length != size) {
         throw ArgumentError.value(
-            regions, 'regions', 'must be square, got a row of ${row.length} '
-                'in a $size-row grid');
+          regions,
+          'regions',
+          'must be square, got a row of ${row.length} '
+              'in a $size-row grid',
+        );
       }
     }
-    if (solution.length != size ||
-        solution.any((row) => row.length != size)) {
+    if (solution.length != size || solution.any((row) => row.length != size)) {
       throw ArgumentError.value(
-          solution, 'solution', 'must be $size×$size to match the regions');
+        solution,
+        'solution',
+        'must be $size×$size to match the regions',
+      );
     }
 
     final game = SuguruGame._bare()
@@ -188,9 +191,7 @@ class SuguruGame {
   ///
   /// Without this the fixture constructor generated a whole random board
   /// and threw it away.
-  SuguruGame._bare()
-      : _difficulty = Difficulty.medium,
-        _random = Random(0);
+  SuguruGame._bare() : _difficulty = Difficulty.medium, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -304,8 +305,11 @@ class SuguruGame {
   }
 
   /// Every cell breaking a rule.
-  Set<(int, int)> get mistakes =>
-      {...regionRepeats, ...touchingRepeats, ...outOfRange};
+  Set<(int, int)> get mistakes => {
+    ...regionRepeats,
+    ...touchingRepeats,
+    ...outOfRange,
+  };
 
   /// Whether the grid is full and every rule is met.
   ///
@@ -632,8 +636,8 @@ class SuguruGame {
       final group = <Cell>[start];
       owner[start.row][start.col] = id;
 
-      final wanted = minRegionSize +
-          _random.nextInt(maxRegionSize - minRegionSize + 1);
+      final wanted =
+          minRegionSize + _random.nextInt(maxRegionSize - minRegionSize + 1);
 
       while (group.length < wanted) {
         final frontier = <Cell>[];
@@ -695,8 +699,7 @@ class SuguruGame {
     final renumbered = List.generate(n, (_) => List.filled(n, -1));
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
-        renumbered[r][c] =
-            labels.putIfAbsent(owner[r][c], () => labels.length);
+        renumbered[r][c] = labels.putIfAbsent(owner[r][c], () => labels.length);
       }
     }
     return renumbered;
@@ -766,8 +769,7 @@ class SuguruGame {
       if (cell == null) return true;
 
       final highest = _regionCells[_regionOf[cell.row][cell.col]].length;
-      final values = [for (var v = 1; v <= highest; v++) v]
-        ..shuffle(_random);
+      final values = [for (var v = 1; v <= highest; v++) v]..shuffle(_random);
 
       for (final value in values) {
         if (!canPlace(cell.row, cell.col, value)) continue;
@@ -816,9 +818,7 @@ class SuguruGame {
   bool get solutionIsValid {
     for (var region = 0; region < regionCount; region++) {
       final cells = cellsOf(region);
-      final values = [
-        for (final cell in cells) _solution[cell.row][cell.col],
-      ];
+      final values = [for (final cell in cells) _solution[cell.row][cell.col]];
       if (values.toSet().length != cells.length) return false;
       if (values.any((v) => v < 1 || v > cells.length)) return false;
     }

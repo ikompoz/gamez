@@ -62,10 +62,10 @@ enum Difficulty {
   const Difficulty({required this.searchDepth});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 }
 
 /// Mancala, Kalah rules.
@@ -98,7 +98,7 @@ class MancalaGame {
   MoveResult? _lastMove;
 
   MancalaGame({Random? random, this.difficulty = Difficulty.medium})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -110,10 +110,14 @@ class MancalaGame {
     Random? random,
   }) {
     assert(board.length == boardSize, 'a Kalah board has 14 positions');
-    final game = MancalaGame(random: random ?? Random(0), difficulty: difficulty);
+    final game = MancalaGame(
+      random: random ?? Random(0),
+      difficulty: difficulty,
+    );
     game._board = List.of(board);
     game._turn = turn;
-    game._gameOver = _sideEmpty(game._board, Side.south) ||
+    game._gameOver =
+        _sideEmpty(game._board, Side.south) ||
         _sideEmpty(game._board, Side.north);
     game._lastMove = null;
     return game;
@@ -148,12 +152,10 @@ class MancalaGame {
   int get northScore => _board[northStore];
 
   /// The store belonging to [side].
-  static int storeOf(Side side) =>
-      side == Side.south ? southStore : northStore;
+  static int storeOf(Side side) => side == Side.south ? southStore : northStore;
 
   /// The board index of [pit] (0-5) on [side].
-  static int pitIndex(Side side, int pit) =>
-      side == Side.south ? pit : pit + 7;
+  static int pitIndex(Side side, int pit) => side == Side.south ? pit : pit + 7;
 
   /// The pit directly across from [index], which a capture takes.
   static int oppositePit(int index) => 12 - index;
@@ -300,9 +302,20 @@ class MancalaGame {
       final (landing, _) = _sowInto(next, move, mover);
       final again = landing == storeOf(mover);
       final score = again
-          ? _negamax(next, mover, difficulty.searchDepth - 1, -(1 << 30), 1 << 30)
-          : -_negamax(next, mover.opponent, difficulty.searchDepth - 1,
-              -(1 << 30), 1 << 30);
+          ? _negamax(
+              next,
+              mover,
+              difficulty.searchDepth - 1,
+              -(1 << 30),
+              1 << 30,
+            )
+          : -_negamax(
+              next,
+              mover.opponent,
+              difficulty.searchDepth - 1,
+              -(1 << 30),
+              1 << 30,
+            );
       if (score > best) {
         best = score;
         tied

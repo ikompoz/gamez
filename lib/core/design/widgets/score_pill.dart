@@ -37,13 +37,13 @@ class ScorePill extends StatelessWidget {
 
   /// A copy of this pill with [compact] applied.
   ScorePill asCompact() => ScorePill(
-        key: key,
-        label: label,
-        value: value,
-        highlighted: highlighted,
-        icon: icon,
-        compact: true,
-      );
+    key: key,
+    label: label,
+    value: value,
+    highlighted: highlighted,
+    icon: icon,
+    compact: true,
+  );
 
   /// Convenience for integer values.
   factory ScorePill.number({
@@ -98,10 +98,12 @@ class ScorePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final background =
-        highlighted ? scheme.primaryContainer : scheme.surfaceContainerHighest;
-    final foreground =
-        highlighted ? scheme.onPrimaryContainer : scheme.onSurface;
+    final background = highlighted
+        ? scheme.primaryContainer
+        : scheme.surfaceContainerHighest;
+    final foreground = highlighted
+        ? scheme.onPrimaryContainer
+        : scheme.onSurface;
     final labelColor = foreground.withValues(alpha: 0.7);
 
     return Semantics(
@@ -130,10 +132,9 @@ class ScorePill extends StatelessWidget {
                 ],
                 Text(
                   label.toUpperCase(),
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: labelColor),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: labelColor),
                 ),
               ],
             ),

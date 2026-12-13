@@ -38,8 +38,7 @@ enum Algorithm {
   /// Expands the cell with the lowest estimated total cost first.
   aStar;
 
-  String get label =>
-      this == Algorithm.breadthFirst ? 'BFS' : 'A*';
+  String get label => this == Algorithm.breadthFirst ? 'BFS' : 'A*';
 
   String get description => this == Algorithm.breadthFirst
       ? 'Explores evenly in all directions.'
@@ -232,14 +231,14 @@ class PathFinderGame {
 
   /// Runs a specific algorithm, leaving the selection alone.
   SearchResult searchWith(Algorithm which) => switch (which) {
-        Algorithm.breadthFirst => _breadthFirst(),
-        Algorithm.aStar => _aStar(),
-      };
+    Algorithm.breadthFirst => _breadthFirst(),
+    Algorithm.aStar => _aStar(),
+  };
 
   /// Runs both, so the player can see the difference on one grid.
   Map<Algorithm, SearchResult> compare() => {
-        for (final which in Algorithm.values) which: searchWith(which),
-      };
+    for (final which in Algorithm.values) which: searchWith(which),
+  };
 
   SearchResult _breadthFirst() {
     final expansion = <Cell>[];

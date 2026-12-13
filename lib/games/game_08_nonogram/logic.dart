@@ -50,10 +50,8 @@ class NonogramGame {
 
   int _mistakes = 0;
 
-  NonogramGame({
-    this.level = NonogramLevel.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  NonogramGame({this.level = NonogramLevel.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -70,22 +68,18 @@ class NonogramGame {
 
   int get size => _solution.length;
 
-  List<List<CellMark>> get marks => List.unmodifiable(
-        _marks.map(List<CellMark>.unmodifiable),
-      );
+  List<List<CellMark>> get marks =>
+      List.unmodifiable(_marks.map(List<CellMark>.unmodifiable));
 
-  List<List<int>> get rowClues => List.unmodifiable(
-        _rowClues.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get rowClues =>
+      List.unmodifiable(_rowClues.map(List<int>.unmodifiable));
 
-  List<List<int>> get colClues => List.unmodifiable(
-        _colClues.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get colClues =>
+      List.unmodifiable(_colClues.map(List<int>.unmodifiable));
 
   /// The hidden picture. Exposed so a finished board can be revealed.
-  List<List<bool>> get solution => List.unmodifiable(
-        _solution.map(List<bool>.unmodifiable),
-      );
+  List<List<bool>> get solution =>
+      List.unmodifiable(_solution.map(List<bool>.unmodifiable));
 
   int get mistakes => _mistakes;
 
@@ -134,12 +128,10 @@ class NonogramGame {
   }
 
   List<List<bool>> _randomSolution() => List.generate(
-        level.size,
-        (_) => List.generate(
-          level.size,
-          (_) => _random.nextDouble() < level.density,
-        ),
-      );
+    level.size,
+    (_) =>
+        List.generate(level.size, (_) => _random.nextDouble() < level.density),
+  );
 
   /// True when the board is empty, full, or nearly so — technically valid but
   /// not worth playing.
@@ -195,9 +187,11 @@ class NonogramGame {
           .skip(clueIndex + 1)
           .fold(0, (sum, value) => sum + value + 1);
 
-      for (var offset = start;
-          offset + run + remainingNeeded <= length;
-          offset++) {
+      for (
+        var offset = start;
+        offset + run + remainingNeeded <= length;
+        offset++
+      ) {
         final next = List<bool>.from(current);
         for (var i = 0; i < run; i++) {
           next[offset + i] = true;

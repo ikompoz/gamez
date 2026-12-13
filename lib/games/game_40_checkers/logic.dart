@@ -103,8 +103,7 @@ class Move {
   int get hashCode => Object.hash(from, to, captured);
 
   @override
-  String toString() =>
-      '$from->$to${captured != null ? ' x$captured' : ''}';
+  String toString() => '$from->$to${captured != null ? ' x$captured' : ''}';
 }
 
 /// A game of checkers against the computer.
@@ -140,10 +139,8 @@ class CheckersGame {
   int _playerWins = 0;
   int _computerWins = 0;
 
-  CheckersGame({
-    this.difficulty = Difficulty.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  CheckersGame({this.difficulty = Difficulty.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -188,12 +185,10 @@ class CheckersGame {
   Piece? pieceAt(Square square) =>
       square.isValid ? _board[square.row * size + square.col] : null;
 
-  int countOf(Side side) =>
-      _board.where((piece) => piece?.side == side).length;
+  int countOf(Side side) => _board.where((piece) => piece?.side == side).length;
 
-  int kingsOf(Side side) => _board
-      .where((piece) => piece?.side == side && piece!.isKing)
-      .length;
+  int kingsOf(Side side) =>
+      _board.where((piece) => piece?.side == side && piece!.isKing).length;
 
   int get redCount => countOf(Side.red);
 
@@ -333,7 +328,8 @@ class CheckersGame {
     }
 
     // Crowning happens on arrival at the far rank.
-    final crowns = !piece.isKing &&
+    final crowns =
+        !piece.isKing &&
         ((piece.side == Side.red && move.to.row == 0) ||
             (piece.side == Side.black && move.to.row == size - 1));
     final landed = crowns ? piece.crowned : piece;
@@ -400,8 +396,12 @@ class CheckersGame {
     for (final move in moves) {
       final undo = _snapshot();
       play(move);
-      final score = -_negamax(difficulty.searchDepth - 1, -(1 << 40),
-          1 << 40, me.other);
+      final score = -_negamax(
+        difficulty.searchDepth - 1,
+        -(1 << 40),
+        1 << 40,
+        me.other,
+      );
       _restore(undo);
 
       if (score > bestScore) {
@@ -467,8 +467,7 @@ class CheckersGame {
         if (!piece.isKing) {
           final advanced = piece.side == Side.red ? (7 - r) : r;
           value += advanced;
-          final onHomeRank =
-              piece.side == Side.red ? r == 7 : r == 0;
+          final onHomeRank = piece.side == Side.red ? r == 7 : r == 0;
           if (onHomeRank) value += 4;
         }
 

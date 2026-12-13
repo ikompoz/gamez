@@ -71,16 +71,15 @@ class WordSearchGame {
     required List<List<String>> grid,
     required List<PlacedWord> words,
     Random? random,
-  })  : size = grid.length,
-        _random = random ?? Random() {
+  }) : size = grid.length,
+       _random = random ?? Random() {
     _grid = [for (final row in grid) List<String>.from(row)];
     _words = words;
   }
 
   /// The letter grid.
-  List<List<String>> get grid => List.unmodifiable(
-        _grid.map(List<String>.unmodifiable),
-      );
+  List<List<String>> get grid =>
+      List.unmodifiable(_grid.map(List<String>.unmodifiable));
 
   /// The words to find.
   List<PlacedWord> get words => List.unmodifiable(_words);
@@ -91,9 +90,9 @@ class WordSearchGame {
 
   /// Every cell belonging to a word that has been found.
   Set<Cell> get foundCells => {
-        for (final word in _words)
-          if (word.found) ...word.cells,
-      };
+    for (final word in _words)
+      if (word.found) ...word.cells,
+  };
 
   String letterAt(Cell cell) => _grid[cell.$1][cell.$2];
 

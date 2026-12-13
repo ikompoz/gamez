@@ -10,10 +10,7 @@ enum NimPlayer { human, computer }
 /// How the last object is scored.
 enum NimRule {
   /// Take the last object to win. The standard game.
-  normal(
-    label: 'Last one wins',
-    description: 'Take the final object to win.',
-  ),
+  normal(label: 'Last one wins', description: 'Take the final object to win.'),
 
   /// Take the last object and you lose. Also called misère Nim.
   misere(
@@ -65,10 +62,8 @@ class NimGame {
 
   int _humanWins = 0;
 
-  NimGame({
-    this.rule = NimRule.normal,
-    Random? random,
-  }) : _random = random ?? Random() {
+  NimGame({this.rule = NimRule.normal, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -114,10 +109,9 @@ class NimGame {
 
   /// Every legal move from the current position.
   List<NimMove> get legalMoves => [
-        for (var pile = 0; pile < _piles.length; pile++)
-          for (var count = 1; count <= _piles[pile]; count++)
-            NimMove(pile, count),
-      ];
+    for (var pile = 0; pile < _piles.length; pile++)
+      for (var count = 1; count <= _piles[pile]; count++) NimMove(pile, count),
+  ];
 
   /// True when [move] can be played now.
   bool isLegal(NimMove move) {
@@ -138,8 +132,9 @@ class NimGame {
       // Whoever just took the last object wins under the normal rule and
       // loses under misère.
       final mover = _turn;
-      final other =
-          mover == NimPlayer.human ? NimPlayer.computer : NimPlayer.human;
+      final other = mover == NimPlayer.human
+          ? NimPlayer.computer
+          : NimPlayer.human;
 
       _winner = rule == NimRule.normal ? mover : other;
 
@@ -151,8 +146,7 @@ class NimGame {
       return true;
     }
 
-    _turn =
-        _turn == NimPlayer.human ? NimPlayer.computer : NimPlayer.human;
+    _turn = _turn == NimPlayer.human ? NimPlayer.computer : NimPlayer.human;
     return true;
   }
 
@@ -260,9 +254,7 @@ class NimGame {
   void newGame() {
     // Piles of 3 to 7 give a game long enough to think about without
     // dragging, and a starting position that is usually winnable.
-    _piles = [
-      for (var i = 0; i < pileCount; i++) 3 + _random.nextInt(5),
-    ];
+    _piles = [for (var i = 0; i < pileCount; i++) 3 + _random.nextInt(5)];
 
     _turn = NimPlayer.human;
     _winner = null;

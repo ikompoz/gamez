@@ -117,9 +117,9 @@ class TicTacToeGame {
 
   /// Cells not yet played.
   List<int> get availableCells => [
-        for (var i = 0; i < cellCount; i++)
-          if (_board[i] == null) i,
-      ];
+    for (var i = 0; i < cellCount; i++)
+      if (_board[i] == null) i,
+  ];
 
   /// Plays [index] for whoever is to move.
   bool play(int index) {
@@ -154,9 +154,7 @@ class TicTacToeGame {
     final options = availableCells;
     if (options.isEmpty) return null;
 
-    return variant == Variant.classic
-        ? _minimaxMove()
-        : _heuristicMove();
+    return variant == Variant.classic ? _minimaxMove() : _heuristicMove();
   }
 
   /// Perfect play for the 3×3 board by full minimax.

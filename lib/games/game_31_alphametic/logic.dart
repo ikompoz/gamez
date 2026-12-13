@@ -24,13 +24,11 @@ class AlphameticGame {
   Map<String, int>? _cachedSolution;
   bool _solved = false;
 
-  AlphameticGame({Alphametic? puzzle})
-      : puzzle = puzzle ?? kAlphametics.first;
+  AlphameticGame({Alphametic? puzzle}) : puzzle = puzzle ?? kAlphametics.first;
 
   /// Builds a game on a given puzzle index, wrapping out-of-range values.
-  factory AlphameticGame.atIndex(int index) => AlphameticGame(
-        puzzle: kAlphametics[index % kAlphametics.length],
-      );
+  factory AlphameticGame.atIndex(int index) =>
+      AlphameticGame(puzzle: kAlphametics[index % kAlphametics.length]);
 
   List<String> get letters => puzzle.letters;
 

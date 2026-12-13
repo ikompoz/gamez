@@ -38,11 +38,8 @@ class LineClue {
   /// Lengths of the filled runs, in order.
   final List<int> runs;
 
-  LineClue({
-    required this.axis,
-    required this.index,
-    required List<int> runs,
-  }) : runs = List.unmodifiable(runs);
+  LineClue({required this.axis, required this.index, required List<int> runs})
+    : runs = List.unmodifiable(runs);
 
   /// Total filled cells this line must hold.
   int get total => runs.fold(0, (a, b) => a + b);
@@ -86,10 +83,8 @@ class SliceGame {
 
   final Map<Cell, CellMark> _marks = {};
 
-  SliceGame({
-    this.level = SliceLevel.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  SliceGame({this.level = SliceLevel.medium, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -120,9 +115,9 @@ class SliceGame {
 
   /// Cells the player has kept.
   Set<Cell> get filledCells => {
-        for (final entry in _marks.entries)
-          if (entry.value == CellMark.filled) entry.key,
-      };
+    for (final entry in _marks.entries)
+      if (entry.value == CellMark.filled) entry.key,
+  };
 
   int get filledCount => filledCells.length;
 
@@ -146,28 +141,28 @@ class SliceGame {
   /// Derived rather than stored, so a clue can never disagree with the shape
   /// it describes.
   LineClue clueFor(LineAxis axis, int index) => LineClue(
-        axis: axis,
-        index: index,
-        runs: _runsOf(_solutionLine(axis, index)),
-      );
+    axis: axis,
+    index: index,
+    runs: _runsOf(_solutionLine(axis, index)),
+  );
 
   /// Every clue on the board: one per row, then one per column.
   List<LineClue> get clues => [
-        for (var r = 0; r < size; r++) clueFor(LineAxis.row, r),
-        for (var c = 0; c < size; c++) clueFor(LineAxis.column, c),
-      ];
+    for (var r = 0; r < size; r++) clueFor(LineAxis.row, r),
+    for (var c = 0; c < size; c++) clueFor(LineAxis.column, c),
+  ];
 
   /// The answer's values along a line.
   List<bool> _solutionLine(LineAxis axis, int index) => [
-        for (var i = 0; i < size; i++)
-          axis == LineAxis.row ? _solution[index][i] : _solution[i][index],
-      ];
+    for (var i = 0; i < size; i++)
+      axis == LineAxis.row ? _solution[index][i] : _solution[i][index],
+  ];
 
   /// What the player has filled along a line.
   List<bool> _playerLine(LineAxis axis, int index) => [
-        for (var i = 0; i < size; i++)
-          isFilled(axis == LineAxis.row ? (index, i) : (i, index)),
-      ];
+    for (var i = 0; i < size; i++)
+      isFilled(axis == LineAxis.row ? (index, i) : (i, index)),
+  ];
 
   /// Run lengths in a line of booleans.
   static List<int> _runsOf(List<bool> line) {
@@ -233,8 +228,7 @@ class SliceGame {
     _marks.clear();
     for (var r = 0; r < size; r++) {
       for (var c = 0; c < size; c++) {
-        _marks[(r, c)] =
-            _solution[r][c] ? CellMark.filled : CellMark.empty;
+        _marks[(r, c)] = _solution[r][c] ? CellMark.filled : CellMark.empty;
       }
     }
   }
@@ -243,8 +237,7 @@ class SliceGame {
   Cell? hint() {
     for (var r = 0; r < size; r++) {
       for (var c = 0; c < size; c++) {
-        final wanted =
-            _solution[r][c] ? CellMark.filled : CellMark.empty;
+        final wanted = _solution[r][c] ? CellMark.filled : CellMark.empty;
         if (markAt((r, c)) != wanted) return (r, c);
       }
     }
@@ -256,8 +249,7 @@ class SliceGame {
     final cell = hint();
     if (cell == null) return false;
 
-    _marks[cell] =
-        solutionAt(cell) ? CellMark.filled : CellMark.empty;
+    _marks[cell] = solutionAt(cell) ? CellMark.filled : CellMark.empty;
     return true;
   }
 
@@ -406,7 +398,8 @@ class SliceGame {
 
       final length = runs[runIndex];
       // Leave room for this run and a gap before each one that follows.
-      final remaining = runs.skip(runIndex + 1).fold(0, (a, b) => a + b) +
+      final remaining =
+          runs.skip(runIndex + 1).fold(0, (a, b) => a + b) +
           (runs.length - runIndex - 1);
 
       for (var i = start; i + length + remaining <= size; i++) {

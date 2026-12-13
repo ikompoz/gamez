@@ -22,11 +22,7 @@ class Island {
   /// Bridge ends this island must finish with.
   final int required;
 
-  const Island({
-    required this.row,
-    required this.col,
-    required this.required,
-  });
+  const Island({required this.row, required this.col, required this.required});
 
   @override
   bool operator ==(Object other) =>
@@ -50,9 +46,7 @@ class Span {
   /// The higher island index.
   final int b;
 
-  Span(int i, int j)
-      : a = i < j ? i : j,
-        b = i < j ? j : i;
+  Span(int i, int j) : a = i < j ? i : j, b = i < j ? j : i;
 
   bool touches(int island) => a == island || b == island;
 
@@ -82,10 +76,10 @@ enum Difficulty {
   const Difficulty({required this.gridSize, required this.islandCount});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 }
 
 /// A Hashiwokakero puzzle and the bridges built on it so far.
@@ -118,8 +112,8 @@ class BridgesGame {
   int _moves = 0;
 
   BridgesGame({Difficulty difficulty = Difficulty.easy, Random? random})
-      : _difficulty = difficulty,
-        _random = random ?? Random() {
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -127,8 +121,8 @@ class BridgesGame {
   factory BridgesGame.fromIslands(List<Island> islands, {int? gridSize}) {
     final game = BridgesGame(random: Random(0));
     game._islands = List.of(islands);
-    game._gridSize = gridSize ??
-        (islands.fold(0, (m, i) => max(m, max(i.row, i.col))) + 1);
+    game._gridSize =
+        gridSize ?? (islands.fold(0, (m, i) => max(m, max(i.row, i.col))) + 1);
     game._indexSpans();
     game._built.clear();
     game._selected = null;
@@ -167,15 +161,13 @@ class BridgesGame {
   }
 
   /// Whether [island] has exactly the bridges it asked for.
-  bool isSatisfied(int island) =>
-      degreeOf(island) == _islands[island].required;
+  bool isSatisfied(int island) => degreeOf(island) == _islands[island].required;
 
   /// Whether [island] has more bridges than it asked for.
   ///
   /// The build rules prevent this, but the screen colours islands by it
   /// and a test needs to be able to say it never happens.
-  bool isOverloaded(int island) =>
-      degreeOf(island) > _islands[island].required;
+  bool isOverloaded(int island) => degreeOf(island) > _islands[island].required;
 
   /// Islands still needing bridges.
   int get unsatisfiedCount {
@@ -252,8 +244,7 @@ class BridgesGame {
     return true;
   }
 
-  bool _isHorizontal(Span span) =>
-      _islands[span.a].row == _islands[span.b].row;
+  bool _isHorizontal(Span span) => _islands[span.a].row == _islands[span.b].row;
 
   /// Whether two spans intersect. Only a horizontal and a vertical can.
   bool _spansCross(Span first, Span second) {
@@ -725,8 +716,8 @@ class BridgesGame {
 
   static _Link _spanKey((int, int) a, (int, int) b) =>
       (a.$1 < b.$1 || (a.$1 == b.$1 && a.$2 <= b.$2))
-          ? _Link(a, b)
-          : _Link(b, a);
+      ? _Link(a, b)
+      : _Link(b, a);
 
   /// Whether a cell orthogonally touches an existing island.
   static bool _hasNeighbourAt(Set<(int, int)> taken, (int, int) cell) {

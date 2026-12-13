@@ -20,13 +20,13 @@ enum GateType {
 
   /// Applies the gate. [b] is ignored by one-input gates.
   bool apply(bool a, [bool b = false]) => switch (this) {
-        GateType.and => a && b,
-        GateType.or => a || b,
-        GateType.not => !a,
-        GateType.xor => a != b,
-        GateType.nand => !(a && b),
-        GateType.nor => !(a || b),
-      };
+    GateType.and => a && b,
+    GateType.or => a || b,
+    GateType.not => !a,
+    GateType.xor => a != b,
+    GateType.nand => !(a && b),
+    GateType.nor => !(a || b),
+  };
 }
 
 /// One gate in a circuit, wired to earlier signals.
@@ -76,9 +76,9 @@ class Circuit {
 
   /// Names of the input switches: A, B, C…
   List<String> get inputNames => [
-        for (var i = 0; i < inputCount; i++)
-          String.fromCharCode('A'.codeUnitAt(0) + i),
-      ];
+    for (var i = 0; i < inputCount; i++)
+      String.fromCharCode('A'.codeUnitAt(0) + i),
+  ];
 
   /// How many gates deep the circuit is.
   ///
@@ -154,15 +154,13 @@ class LogicGatesGame {
   int _correct = 0;
   int _attempts = 0;
 
-  LogicGatesGame({Circuit? circuit})
-      : circuit = circuit ?? kCircuits.first {
+  LogicGatesGame({Circuit? circuit}) : circuit = circuit ?? kCircuits.first {
     _inputs = List<bool>.filled(this.circuit.inputCount, false);
   }
 
   /// Builds a game on a given circuit index, wrapping out-of-range values.
-  factory LogicGatesGame.atIndex(int index) => LogicGatesGame(
-        circuit: kCircuits[index % kCircuits.length],
-      );
+  factory LogicGatesGame.atIndex(int index) =>
+      LogicGatesGame(circuit: kCircuits[index % kCircuits.length]);
 
   List<bool> get inputs => List.unmodifiable(_inputs);
 
@@ -183,8 +181,7 @@ class LogicGatesGame {
   List<bool> get signals => circuit.evaluate(_inputs);
 
   /// The value on the wire a gate produces.
-  bool signalForStep(int stepIndex) =>
-      signals[circuit.inputCount + stepIndex];
+  bool signalForStep(int stepIndex) => signals[circuit.inputCount + stepIndex];
 
   /// True when the player answered and was right.
   bool get wasCorrect => _revealed && _guess == expectedOutput;
@@ -278,9 +275,7 @@ const List<Circuit> kCircuits = [
   Circuit(
     title: 'A NAND B',
     inputCount: 2,
-    steps: [
-      GateStep(gate: GateType.nand, inputA: 0, inputB: 1, name: 'OUT'),
-    ],
+    steps: [GateStep(gate: GateType.nand, inputA: 0, inputB: 1, name: 'OUT')],
     hint: 'Output is 0 only when both inputs are 1.',
   ),
   Circuit(

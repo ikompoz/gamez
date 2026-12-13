@@ -31,9 +31,9 @@ enum PuzzleMode {
   practice;
 
   String get label => switch (this) {
-        PuzzleMode.daily => 'Daily',
-        PuzzleMode.practice => 'Practice',
-      };
+    PuzzleMode.daily => 'Daily',
+    PuzzleMode.practice => 'Practice',
+  };
 }
 
 /// A Binairo session: a daily puzzle, or free practice.
@@ -62,9 +62,9 @@ class BinairoGame {
     DateTime? today,
     Difficulty practiceSize = Difficulty.easy,
     Random? random,
-  })  : _mode = mode,
-        _practiceSize = practiceSize,
-        _practiceRandom = random {
+  }) : _mode = mode,
+       _practiceSize = practiceSize,
+       _practiceRandom = random {
     if (mode == PuzzleMode.daily) {
       loadDaily(today ?? DateTime.now());
     } else {
@@ -152,9 +152,9 @@ class BinairoGame {
 
   /// A short label for the loaded puzzle, e.g. "Daily #912" or "6×6".
   String get title => switch (_mode) {
-        PuzzleMode.daily => 'Daily #${dayNumber ?? 0}',
-        PuzzleMode.practice => '${_practiceSize.size}×${_practiceSize.size}',
-      };
+    PuzzleMode.daily => 'Daily #${dayNumber ?? 0}',
+    PuzzleMode.practice => '${_practiceSize.size}×${_practiceSize.size}',
+  };
 
   /// The key a screen should persist a best score under.
   ///
@@ -162,9 +162,9 @@ class BinairoGame {
   /// size: a 6×6 board and a 10×10 are not comparable, so one number
   /// would only ever record the smallest.
   String get bestScoreKey => switch (_mode) {
-        PuzzleMode.daily => 'game_54_bestscore_daily',
-        PuzzleMode.practice => 'game_54_bestscore_${_practiceSize.name}',
-      };
+    PuzzleMode.daily => 'game_54_bestscore_daily',
+    PuzzleMode.practice => 'game_54_bestscore_${_practiceSize.name}',
+  };
 
   /// The key under which a finished daily puzzle is remembered.
   String get dailyCompletionKey => 'game_54_daily_done';

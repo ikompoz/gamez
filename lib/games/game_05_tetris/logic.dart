@@ -82,11 +82,11 @@ class Piece {
   }
 
   Piece copyWith({int? rotation, int? row, int? col}) => Piece(
-        type: type,
-        rotation: rotation ?? this.rotation,
-        row: row ?? this.row,
-        col: col ?? this.col,
-      );
+    type: type,
+    rotation: rotation ?? this.rotation,
+    row: row ?? this.row,
+    col: col ?? this.col,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -148,11 +148,8 @@ class TetrisGame {
   int _lines = 0;
   bool _isOver = false;
 
-  TetrisGame({
-    this.rows = defaultRows,
-    this.cols = defaultCols,
-    Random? random,
-  }) : _random = random ?? Random() {
+  TetrisGame({this.rows = defaultRows, this.cols = defaultCols, Random? random})
+    : _random = random ?? Random() {
     reset();
   }
 
@@ -186,9 +183,8 @@ class TetrisGame {
     _current = current ?? _spawn(_takeFromBag());
   }
 
-  List<List<int>> get board => List.unmodifiable(
-        _board.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get board =>
+      List.unmodifiable(_board.map(List<int>.unmodifiable));
 
   Piece get current => _current;
   Piece? get held => _held;
@@ -236,12 +232,8 @@ class TetrisGame {
   }
 
   /// Spawns [type] centred at the top of the board.
-  Piece _spawn(PieceType type) => Piece(
-        type: type,
-        rotation: 0,
-        row: 0,
-        col: (cols ~/ 2) - 2,
-      );
+  Piece _spawn(PieceType type) =>
+      Piece(type: type, rotation: 0, row: 0, col: (cols ~/ 2) - 2);
 
   /// True when every cell of [piece] is inside the board and unoccupied.
   bool isValid(Piece piece) {

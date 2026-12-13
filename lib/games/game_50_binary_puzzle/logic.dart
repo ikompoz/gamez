@@ -29,10 +29,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 }
 
 /// A Binary Puzzle and the player's progress through it.
@@ -52,11 +52,9 @@ class BinaryPuzzleGame {
 
   int _moves = 0;
 
-  BinaryPuzzleGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  BinaryPuzzleGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -538,8 +536,11 @@ class BinaryPuzzleGame {
       }
       for (final value in const [0, 1]) {
         current[index] = value;
-        build(index + 1, ones + (value == 1 ? 1 : 0),
-            zeros + (value == 0 ? 1 : 0));
+        build(
+          index + 1,
+          ones + (value == 1 ? 1 : 0),
+          zeros + (value == 0 ? 1 : 0),
+        );
       }
     }
 

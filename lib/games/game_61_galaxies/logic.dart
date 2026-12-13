@@ -44,7 +44,9 @@ class Dot {
   const Dot(this.halfRow, this.halfCol);
 
   /// A dot at the middle of a single cell.
-  const Dot.inCell(int row, int col) : halfRow = row * 2 + 1, halfCol = col * 2 + 1;
+  const Dot.inCell(int row, int col)
+    : halfRow = row * 2 + 1,
+      halfCol = col * 2 + 1;
 
   /// The cell opposite [row], [col] through this centre.
   ///
@@ -104,10 +106,10 @@ enum Difficulty {
   const Difficulty({required this.size, required this.targetGalaxies});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -129,11 +131,9 @@ class GalaxiesGame {
 
   int _moves = 0;
 
-  GalaxiesGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  GalaxiesGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -143,10 +143,8 @@ class GalaxiesGame {
     List<Dot> dots,
     List<List<int>> solution,
   ) {
-    if (solution.length != size ||
-        solution.any((row) => row.length != size)) {
-      throw ArgumentError.value(
-          solution, 'solution', 'must be $size×$size');
+    if (solution.length != size || solution.any((row) => row.length != size)) {
+      throw ArgumentError.value(solution, 'solution', 'must be $size×$size');
     }
 
     final game = GalaxiesGame._bare()
@@ -157,9 +155,7 @@ class GalaxiesGame {
     return game;
   }
 
-  GalaxiesGame._bare()
-      : _difficulty = Difficulty.easy,
-        _random = Random(0);
+  GalaxiesGame._bare() : _difficulty = Difficulty.easy, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -193,10 +189,10 @@ class GalaxiesGame {
 
   /// The cells a galaxy holds in the player's current arrangement.
   List<(int, int)> cellsOf(int galaxy) => [
-        for (var r = 0; r < _size; r++)
-          for (var c = 0; c < _size; c++)
-            if (_board[r][c] == galaxy) (r, c),
-      ];
+    for (var r = 0; r < _size; r++)
+      for (var c = 0; c < _size; c++)
+        if (_board[r][c] == galaxy) (r, c),
+  ];
 
   bool _inside(int row, int col) =>
       row >= 0 && row < _size && col >= 0 && col < _size;
@@ -252,13 +248,13 @@ class GalaxiesGame {
   /// of a dozen. Offering those rather than all of them is what makes a
   /// tap meaningful.
   List<int> candidatesFor(int row, int col) => [
-        for (var galaxy = 0; galaxy < _dots.length; galaxy++)
-          if (_inside(
-            _dots[galaxy].opposite(row, col).$1,
-            _dots[galaxy].opposite(row, col).$2,
-          ))
-            galaxy,
-      ];
+    for (var galaxy = 0; galaxy < _dots.length; galaxy++)
+      if (_inside(
+        _dots[galaxy].opposite(row, col).$1,
+        _dots[galaxy].opposite(row, col).$2,
+      ))
+        galaxy,
+  ];
 
   /// Clears every claim.
   void reset() {
@@ -336,8 +332,7 @@ class GalaxiesGame {
       final own = cellsOf(galaxy);
       if (own.isEmpty) continue;
 
-      final start = _dots[galaxy]
-          .cells
+      final start = _dots[galaxy].cells
           .where((cell) => _inside(cell.$1, cell.$2))
           .where((cell) => _board[cell.$1][cell.$2] == galaxy)
           .toList();
@@ -426,8 +421,7 @@ class GalaxiesGame {
         ];
         if (own.isEmpty) return false;
 
-        final start = _dots[galaxy]
-            .cells
+        final start = _dots[galaxy].cells
             .where((cell) => _inside(cell.$1, cell.$2))
             .toList();
         final seen = <(int, int)>{...start};
@@ -480,8 +474,9 @@ class GalaxiesGame {
         place(index + 1);
 
         working[row][col] = kUnclaimed;
-        working[mirrorRow][mirrorCol] =
-            (mirrorRow == row && mirrorCol == col) ? kUnclaimed : had;
+        working[mirrorRow][mirrorCol] = (mirrorRow == row && mirrorCol == col)
+            ? kUnclaimed
+            : had;
 
         if (found >= limit) return;
       }
@@ -695,10 +690,9 @@ class GalaxiesGame {
         }
       }
 
-      final small = members.entries
-          .where((entry) => entry.value.length <= 2)
-          .toList()
-        ..sort((a, b) => a.value.length.compareTo(b.value.length));
+      final small =
+          members.entries.where((entry) => entry.value.length <= 2).toList()
+            ..sort((a, b) => a.value.length.compareTo(b.value.length));
 
       for (final entry in small) {
         final id = entry.key;

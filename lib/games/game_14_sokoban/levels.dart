@@ -26,54 +26,22 @@ class SokobanLevel {
 ///
 /// CLAUDE.md asks for 10+; the game shipped with four.
 const List<SokobanLevel> kSokobanLevels = [
-  SokobanLevel(
-    name: 'First Steps',
-    rows: [
-      '#####',
-      '#@\$.#',
-      '#####',
-    ],
-  ),
+  SokobanLevel(name: 'First Steps', rows: ['#####', '#@\$.#', '#####']),
   SokobanLevel(
     name: 'Two Boxes',
-    rows: [
-      '######',
-      '#@ \$.#',
-      '#  \$.#',
-      '######',
-    ],
+    rows: ['######', '#@ \$.#', '#  \$.#', '######'],
   ),
   SokobanLevel(
     name: 'Corner Store',
-    rows: [
-      '######',
-      '#.   #',
-      '# \$  #',
-      '#  @ #',
-      '#    #',
-      '######',
-    ],
+    rows: ['######', '#.   #', '# \$  #', '#  @ #', '#    #', '######'],
   ),
   SokobanLevel(
     name: 'Side by Side',
-    rows: [
-      '#######',
-      '#     #',
-      '# \$\$  #',
-      '# ..  #',
-      '#  @  #',
-      '#######',
-    ],
+    rows: ['#######', '#     #', '# \$\$  #', '# ..  #', '#  @  #', '#######'],
   ),
   SokobanLevel(
     name: 'The Corridor',
-    rows: [
-      '#######',
-      '#.    #',
-      '#.\$\$ @#',
-      '#     #',
-      '#######',
-    ],
+    rows: ['#######', '#.    #', '#.\$\$ @#', '#     #', '#######'],
   ),
   SokobanLevel(
     name: 'Crossing',
@@ -101,14 +69,7 @@ const List<SokobanLevel> kSokobanLevels = [
   ),
   SokobanLevel(
     name: 'Around the Block',
-    rows: [
-      '#######',
-      '#.    #',
-      '# \$## #',
-      '# \$  .#',
-      '#  @  #',
-      '#######',
-    ],
+    rows: ['#######', '#.    #', '# \$## #', '# \$  .#', '#  @  #', '#######'],
   ),
   SokobanLevel(
     name: 'The Pantry',

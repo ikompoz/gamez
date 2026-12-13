@@ -22,7 +22,19 @@ enum Suit {
 
 /// Rank labels, indexed from Ace at 0 to King at 12.
 const List<String> kRankLabels = [
-  'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K',
+  'A',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '10',
+  'J',
+  'Q',
+  'K',
 ];
 
 /// A playing card. In FreeCell every card is face up all game.
@@ -97,8 +109,10 @@ class FreeCellGame {
 
   final Random _random;
 
-  final List<List<PlayingCard>> _tableau =
-      List.generate(columnCount, (_) => <PlayingCard>[]);
+  final List<List<PlayingCard>> _tableau = List.generate(
+    columnCount,
+    (_) => <PlayingCard>[],
+  );
   final List<PlayingCard?> _cells = List.filled(cellCount, null);
 
   /// Highest rank on each foundation, -1 when empty. Indexed by suit.
@@ -134,12 +148,12 @@ class FreeCellGame {
   }
 
   static Suit _suitOf(String letter) => switch (letter.toUpperCase()) {
-        'S' => Suit.spades,
-        'H' => Suit.hearts,
-        'D' => Suit.diamonds,
-        'C' => Suit.clubs,
-        _ => throw ArgumentError('bad suit "$letter"'),
-      };
+    'S' => Suit.spades,
+    'H' => Suit.hearts,
+    'D' => Suit.diamonds,
+    'C' => Suit.clubs,
+    _ => throw ArgumentError('bad suit "$letter"'),
+  };
 
   /// Parses a card such as `10H`.
   static PlayingCard parseCard(String text) {
@@ -164,8 +178,7 @@ class FreeCellGame {
 
   int get moves => _moves;
 
-  List<PlayingCard> column(int index) =>
-      List.unmodifiable(_tableau[index]);
+  List<PlayingCard> column(int index) => List.unmodifiable(_tableau[index]);
 
   PlayingCard? cell(int index) => _cells[index];
 
@@ -176,8 +189,7 @@ class FreeCellGame {
   int get emptyColumnCount => _tableau.where((c) => c.isEmpty).length;
 
   /// Cards home on the foundations, 52 when won.
-  int get foundationCount =>
-      _foundations.fold(0, (sum, top) => sum + top + 1);
+  int get foundationCount => _foundations.fold(0, (sum, top) => sum + top + 1);
 
   bool get isWon => _foundations.every((top) => top == 12);
 

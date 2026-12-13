@@ -48,11 +48,8 @@ class HangmanGame {
   }
 
   /// Builds a round on a known word, for tests.
-  HangmanGame.withWord(
-    String word, {
-    String category = 'Test',
-    Random? random,
-  })  : _random = random ?? Random() {
+  HangmanGame.withWord(String word, {String category = 'Test', Random? random})
+    : _random = random ?? Random() {
     _word = word.toLowerCase();
     _category = category;
   }
@@ -95,12 +92,9 @@ class HangmanGame {
   /// Once the round is lost the whole word is revealed, so the player learns
   /// the answer rather than being left wondering.
   List<String?> get display => [
-        for (final letter in _word.split(''))
-          if (_guessed.contains(letter) || (_isOver && !_hasWon))
-            letter
-          else
-            null,
-      ];
+    for (final letter in _word.split(''))
+      if (_guessed.contains(letter) || (_isOver && !_hasWon)) letter else null,
+  ];
 
   /// True when [letter] has already been tried.
   bool wasGuessed(String letter) => _guessed.contains(letter.toLowerCase());

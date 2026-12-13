@@ -50,10 +50,10 @@ enum Difficulty {
   int get cols => maxPip + 2;
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '0–$maxPip';
 }
@@ -99,11 +99,9 @@ class DominosaGame {
   int _nextPairId = 0;
   int _moves = 0;
 
-  DominosaGame({
-    Difficulty difficulty = Difficulty.medium,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  DominosaGame({Difficulty difficulty = Difficulty.medium, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -121,7 +119,10 @@ class DominosaGame {
     if (solutionId.length != rows ||
         solutionId.any((row) => row.length != cols)) {
       throw ArgumentError.value(
-          solutionId, 'solutionId', 'must match the grid shape');
+        solutionId,
+        'solutionId',
+        'must match the grid shape',
+      );
     }
 
     final game = DominosaGame._bare()
@@ -134,9 +135,7 @@ class DominosaGame {
     return game;
   }
 
-  DominosaGame._bare()
-      : _difficulty = Difficulty.medium,
-        _random = Random(0);
+  DominosaGame._bare() : _difficulty = Difficulty.medium, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -159,9 +158,9 @@ class DominosaGame {
 
   /// Every domino in the set, which is what the player must account for.
   List<Domino> get fullSet => [
-        for (var a = 0; a <= _difficulty.maxPip; a++)
-          for (var b = a; b <= _difficulty.maxPip; b++) Domino(a, b),
-      ];
+    for (var a = 0; a <= _difficulty.maxPip; a++)
+      for (var b = a; b <= _difficulty.maxPip; b++) Domino(a, b),
+  ];
 
   /// Cells not yet part of a domino.
   int get unpairedCount {
@@ -182,8 +181,7 @@ class DominosaGame {
 
   /// Whether two cells share an edge.
   bool areAdjacent(int r1, int c1, int r2, int c2) =>
-      (r1 == r2 && (c1 - c2).abs() == 1) ||
-      (c1 == c2 && (r1 - r2).abs() == 1);
+      (r1 == r2 && (c1 - c2).abs() == 1) || (c1 == c2 && (r1 - r2).abs() == 1);
 
   /// The cells of each domino the player has placed, by id.
   Map<int, List<(int, int)>> get _pairGroups {
@@ -270,8 +268,7 @@ class DominosaGame {
     for (final id in _pairGroups.keys) {
       final cells = _pairGroups[id]!;
       if (cells.length != 2) return false;
-      if (!areAdjacent(
-          cells[0].$1, cells[0].$2, cells[1].$1, cells[1].$2)) {
+      if (!areAdjacent(cells[0].$1, cells[0].$2, cells[1].$1, cells[1].$2)) {
         return false;
       }
       final domino = dominoOf(id)!;
@@ -409,8 +406,7 @@ class DominosaGame {
         final nc = firstCol + dc;
         if (!_inside(nr, nc) || covered[nr][nc]) continue;
 
-        final domino =
-            Domino(_grid[firstRow][firstCol], _grid[nr][nc]);
+        final domino = Domino(_grid[firstRow][firstCol], _grid[nr][nc]);
         if (!used.add(domino)) continue;
 
         covered[firstRow][firstCol] = true;
@@ -512,10 +508,7 @@ class DominosaGame {
             // orientations of one would only duplicate work.
             final orientations = domino.isDouble
                 ? [(domino.low, domino.high)]
-                : [
-                    (domino.low, domino.high),
-                    (domino.high, domino.low),
-                  ];
+                : [(domino.low, domino.high), (domino.high, domino.low)];
 
             for (final (first, second) in orientations) {
               _grid[r][c] = first;
@@ -556,8 +549,7 @@ class DominosaGame {
     final seen = <Domino>{};
     for (final cells in groups.values) {
       if (cells.length != 2) return false;
-      if (!areAdjacent(
-          cells[0].$1, cells[0].$2, cells[1].$1, cells[1].$2)) {
+      if (!areAdjacent(cells[0].$1, cells[0].$2, cells[1].$1, cells[1].$2)) {
         return false;
       }
       final domino = Domino(

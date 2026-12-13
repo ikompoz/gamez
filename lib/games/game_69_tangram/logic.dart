@@ -45,7 +45,9 @@ enum TanKind {
   small(name: 'Small triangle', corners: [(0, 0), (1, 0), (0, 1)]),
   square(name: 'Square', corners: [(0, 0), (1, 0), (1, 1), (0, 1)]),
   parallelogram(
-      name: 'Parallelogram', corners: [(0, 0), (1, 0), (2, 1), (1, 1)]);
+    name: 'Parallelogram',
+    corners: [(0, 0), (1, 0), (2, 1), (1, 1)],
+  );
 
   final String name;
 
@@ -75,9 +77,9 @@ class Orientation {
   final int height;
 
   Orientation(this.corners)
-      : width = corners.map((p) => p.$1).reduce(max),
-        height = corners.map((p) => p.$2).reduce(max),
-        quarters = quartersOf(corners);
+    : width = corners.map((p) => p.$1).reduce(max),
+      height = corners.map((p) => p.$2).reduce(max),
+      quarters = quartersOf(corners);
 }
 
 /// The centre of a quarter, as (x, y). Never on a grid line or diagonal.
@@ -97,8 +99,7 @@ bool pointInPolygon(double x, double y, List<(int, int)> polygon) {
   for (var i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     final (xi, yi) = polygon[i];
     final (xj, yj) = polygon[j];
-    if ((yi > y) != (yj > y) &&
-        x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
+    if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
       inside = !inside;
     }
   }
@@ -140,9 +141,9 @@ List<Orientation> orientationsOf(TanKind kind) {
       }
       final minX = points.map((p) => p.$1).reduce(min);
       final minY = points.map((p) => p.$2).reduce(min);
-      result.add(Orientation([
-        for (final (x, y) in points) (x - minX, y - minY),
-      ]));
+      result.add(
+        Orientation([for (final (x, y) in points) (x - minX, y - minY)]),
+      );
     }
   }
   return result;
@@ -159,11 +160,13 @@ List<Orientation> distinctOrientations(TanKind kind) {
 
 String _shapeKey(Set<Quarter> quarters) {
   final sorted = quarters.toList()
-    ..sort((a, b) => a.$1 != b.$1
-        ? a.$1 - b.$1
-        : a.$2 != b.$2
-            ? a.$2 - b.$2
-            : a.$3 - b.$3);
+    ..sort(
+      (a, b) => a.$1 != b.$1
+          ? a.$1 - b.$1
+          : a.$2 != b.$2
+          ? a.$2 - b.$2
+          : a.$3 - b.$3,
+    );
   return sorted.join();
 }
 
@@ -268,8 +271,8 @@ class TangramGame {
   List<Placement>? _solution;
 
   TangramGame({List<TangramPuzzle>? puzzles, int index = 0})
-      : puzzles = puzzles ?? kPuzzles,
-        _index = index {
+    : puzzles = puzzles ?? kPuzzles,
+      _index = index {
     _load();
   }
 
@@ -330,15 +333,15 @@ class TangramGame {
 
   /// Quarters covered by more than one piece.
   Set<Quarter> get overlaps => {
-        for (final MapEntry(:key, :value) in coverage.entries)
-          if (value > 1) key,
-      };
+    for (final MapEntry(:key, :value) in coverage.entries)
+      if (value > 1) key,
+  };
 
   /// Covered quarters outside the silhouette.
   Set<Quarter> get spill => {
-        for (final q in coverage.keys)
-          if (!_target.contains(q)) q,
-      };
+    for (final q in coverage.keys)
+      if (!_target.contains(q)) q,
+  };
 
   /// Silhouette quarters nothing covers yet.
   int get uncovered => _target.where((q) => !coverage.containsKey(q)).length;
@@ -348,8 +351,9 @@ class TangramGame {
     final count = coverage;
     return {
       for (var i = 0; i < kTans.length; i++)
-        if (quartersOfPiece(i)
-            .any((q) => (count[q] ?? 0) > 1 || !_target.contains(q)))
+        if (quartersOfPiece(
+          i,
+        ).any((q) => (count[q] ?? 0) > 1 || !_target.contains(q)))
           i,
     };
   }
@@ -531,11 +535,13 @@ class TangramGame {
   /// target or overlapping. Identical pieces are tried once per kind.
   static List<Placement>? solve(Set<Quarter> target) {
     final ordered = target.toList()
-      ..sort((a, b) => a.$1 != b.$1
-          ? a.$1 - b.$1
-          : a.$2 != b.$2
-              ? a.$2 - b.$2
-              : a.$3 - b.$3);
+      ..sort(
+        (a, b) => a.$1 != b.$1
+            ? a.$1 - b.$1
+            : a.$2 != b.$2
+            ? a.$2 - b.$2
+            : a.$3 - b.$3,
+      );
     final covered = <Quarter>{};
     final used = List.filled(kTans.length, false);
     final answer = List<Placement?>.filled(kTans.length, null);
@@ -546,15 +552,20 @@ class TangramGame {
       for (final kind in TanKind.values)
         kind: [
           for (final o in distinctOrientations(kind))
-            (_orientations[kind]!.indexWhere(
-                    (full) => _shapeKey(full.quarters) == _shapeKey(o.quarters)),
-                o),
+            (
+              _orientations[kind]!.indexWhere(
+                (full) => _shapeKey(full.quarters) == _shapeKey(o.quarters),
+              ),
+              o,
+            ),
         ],
     };
 
     bool search() {
-      final next = ordered.firstWhere((q) => !covered.contains(q),
-          orElse: () => (-1, -1, -1));
+      final next = ordered.firstWhere(
+        (q) => !covered.contains(q),
+        orElse: () => (-1, -1, -1),
+      );
       if (next.$1 < 0) return used.every((u) => u);
 
       final tried = <TanKind>{};

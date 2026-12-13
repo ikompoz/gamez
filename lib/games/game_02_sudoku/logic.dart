@@ -35,10 +35,8 @@ class SudokuGame {
   /// Difficulty of the current puzzle.
   Difficulty difficulty;
 
-  SudokuGame({
-    this.difficulty = Difficulty.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  SudokuGame({this.difficulty = Difficulty.easy, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -58,23 +56,19 @@ class SudokuGame {
   }
 
   /// The player's current board. 0 means empty.
-  List<List<int>> get board => List.unmodifiable(
-        _board.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get board =>
+      List.unmodifiable(_board.map(List<int>.unmodifiable));
 
   /// The completed solution.
-  List<List<int>> get solution => List.unmodifiable(
-        _solution.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get solution =>
+      List.unmodifiable(_solution.map(List<int>.unmodifiable));
 
   /// True where the cell was a starting clue and cannot be edited.
-  List<List<bool>> get given => List.unmodifiable(
-        _given.map(List<bool>.unmodifiable),
-      );
+  List<List<bool>> get given =>
+      List.unmodifiable(_given.map(List<bool>.unmodifiable));
 
   /// Number of cells still empty.
-  int get emptyCount =>
-      _board.expand((row) => row).where((v) => v == 0).length;
+  int get emptyCount => _board.expand((row) => row).where((v) => v == 0).length;
 
   /// True when every cell matches the solution.
   bool get isSolved {

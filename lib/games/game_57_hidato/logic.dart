@@ -59,18 +59,21 @@ class Cell {
 /// second copy of the rules.
 enum Movement {
   /// All eight neighbours, as Hidato.
-  king(steps: [
-    (-1, -1), (-1, 0), (-1, 1),
-    (0, -1), (0, 1),
-    (1, -1), (1, 0), (1, 1),
-  ]),
+  king(
+    steps: [
+      (-1, -1),
+      (-1, 0),
+      (-1, 1),
+      (0, -1),
+      (0, 1),
+      (1, -1),
+      (1, 0),
+      (1, 1),
+    ],
+  ),
 
   /// The four orthogonal neighbours, as Numbrix.
-  rook(steps: [
-    (-1, 0),
-    (0, -1), (0, 1),
-    (1, 0),
-  ]);
+  rook(steps: [(-1, 0), (0, -1), (0, 1), (1, 0)]);
 
   /// The offsets a step may take.
   final List<(int, int)> steps;
@@ -93,10 +96,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -124,8 +127,8 @@ class HidatoGame {
     Difficulty difficulty = Difficulty.medium,
     this.movement = Movement.king,
     Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  }) : _difficulty = difficulty,
+       _random = random ?? Random() {
     newGame();
   }
 
@@ -335,8 +338,8 @@ class HidatoGame {
             isBlocked(r, c)
                 ? kBlocked
                 : _fixed[r][c]
-                    ? _solution[r][c]
-                    : kEmpty,
+                ? _solution[r][c]
+                : kEmpty,
         ],
     ];
 
@@ -459,8 +462,8 @@ class HidatoGame {
             isBlocked(r, c)
                 ? kBlocked
                 : _fixed[r][c]
-                    ? _solution[r][c]
-                    : kEmpty,
+                ? _solution[r][c]
+                : kEmpty,
         ],
     ];
   }

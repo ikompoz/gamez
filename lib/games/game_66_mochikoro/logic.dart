@@ -64,10 +64,10 @@ enum Difficulty {
   const Difficulty({required this.size, required this.maxIslandArea});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -107,9 +107,9 @@ class Island {
       right + 1 >= other.left;
 
   List<(int, int)> get cells => [
-        for (var r = top; r <= bottom; r++)
-          for (var c = left; c <= right; c++) (r, c),
-      ];
+    for (var r = top; r <= bottom; r++)
+      for (var c = left; c <= right; c++) (r, c),
+  ];
 
   @override
   String toString() => '($top,$left ${height}x$width)';
@@ -129,11 +129,9 @@ class MochikoroGame {
 
   int _moves = 0;
 
-  MochikoroGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  MochikoroGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -160,9 +158,7 @@ class MochikoroGame {
     return game;
   }
 
-  MochikoroGame._bare()
-      : _difficulty = Difficulty.easy,
-        _random = Random(0);
+  MochikoroGame._bare() : _difficulty = Difficulty.easy, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -242,10 +238,7 @@ class MochikoroGame {
   void _resetBoard() {
     _board = List.generate(
       _size,
-      (r) => List.generate(
-        _size,
-        (c) => isClue(r, c) ? kIsland : kUnknown,
-      ),
+      (r) => List.generate(_size, (c) => isClue(r, c) ? kIsland : kUnknown),
     );
   }
 
@@ -468,11 +461,7 @@ class MochikoroGame {
   /// Searches over which rectangle each number claims, rather than over
   /// every cell: a number's island must be a rectangle containing it and
   /// no other number, which is a far smaller space than 2^(n²).
-  int countSolutions({
-    int limit = 2,
-    int maxSteps = 200000,
-    Duration? within,
-  }) {
+  int countSolutions({int limit = 2, int maxSteps = 200000, Duration? within}) {
     final numbers = <((int, int), int)>[];
     for (var r = 0; r < _size; r++) {
       for (var c = 0; c < _size; c++) {
@@ -493,7 +482,11 @@ class MochikoroGame {
             if (top + height > _size || left + width > _size) continue;
 
             final island = Island(
-                top: top, left: left, height: height, width: width);
+              top: top,
+              left: left,
+              height: height,
+              width: width,
+            );
 
             // It must hold this number and no other.
             var otherNumber = false;
@@ -691,14 +684,16 @@ class MochikoroGame {
 
       if ((!canCutRows && !canCutCols) ||
           (!mustCut && _random.nextDouble() < _stopChance)) {
-        islands.add(Island(
-            top: top, left: left, height: height - 1, width: width - 1));
+        islands.add(
+          Island(top: top, left: left, height: height - 1, width: width - 1),
+        );
         return;
       }
 
       // Favour cutting across the longer side, so islands stay squat
       // rather than turning into long thin strips.
-      final cutRows = canCutRows &&
+      final cutRows =
+          canCutRows &&
           (!canCutCols || _random.nextInt(height + width) < height);
       if (cutRows) {
         final at = 2 + _random.nextInt(height - 3);

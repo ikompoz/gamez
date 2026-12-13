@@ -90,10 +90,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -121,11 +121,9 @@ class ThermometersGame {
 
   int _moves = 0;
 
-  ThermometersGame({
-    Difficulty difficulty = Difficulty.medium,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  ThermometersGame({Difficulty difficulty = Difficulty.medium, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -201,29 +199,29 @@ class ThermometersGame {
 
   /// Rows whose count does not match its clue.
   Set<int> get wrongRows => {
-        for (var r = 0; r < _size; r++)
-          if (filledInRow(r) != _rowClues[r]) r,
-      };
+    for (var r = 0; r < _size; r++)
+      if (filledInRow(r) != _rowClues[r]) r,
+  };
 
   /// Columns whose count does not match its clue.
   Set<int> get wrongColumns => {
-        for (var c = 0; c < _size; c++)
-          if (filledInColumn(c) != _colClues[c]) c,
-      };
+    for (var c = 0; c < _size; c++)
+      if (filledInColumn(c) != _colClues[c]) c,
+  };
 
   /// Rows and columns already holding more than their clue allows.
   ///
   /// Too few is not yet a mistake — the player has not finished. Too many
   /// is wrong on sight.
   Set<int> get overfilledRows => {
-        for (var r = 0; r < _size; r++)
-          if (filledInRow(r) > _rowClues[r]) r,
-      };
+    for (var r = 0; r < _size; r++)
+      if (filledInRow(r) > _rowClues[r]) r,
+  };
 
   Set<int> get overfilledColumns => {
-        for (var c = 0; c < _size; c++)
-          if (filledInColumn(c) > _colClues[c]) c,
-      };
+    for (var c = 0; c < _size; c++)
+      if (filledInColumn(c) > _colClues[c]) c,
+  };
 
   /// Whether every row and column matches its clue.
   ///
@@ -476,9 +474,7 @@ class ThermometersGame {
         }
       }
 
-      _solution = [
-        for (final tube in tubes) _random.nextInt(tube.length + 1),
-      ];
+      _solution = [for (final tube in tubes) _random.nextInt(tube.length + 1)];
       _computeClues();
       _filled = List.filled(tubes.length, 0);
       _moves = 0;

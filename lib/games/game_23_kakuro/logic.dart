@@ -39,7 +39,7 @@ class Run {
   final bool isAcross;
 
   Run({required this.sum, required List<Cell> cells, required this.isAcross})
-      : cells = List.unmodifiable(cells);
+    : cells = List.unmodifiable(cells);
 
   int get length => cells.length;
 }
@@ -71,8 +71,7 @@ class KakuroGame {
   /// Index into [kKakuroBoards], or null to deal at random.
   final int? boardIndex;
 
-  KakuroGame({this.boardIndex, Random? random})
-      : _random = random ?? Random() {
+  KakuroGame({this.boardIndex, Random? random}) : _random = random ?? Random() {
     newGame();
   }
 
@@ -82,8 +81,8 @@ class KakuroGame {
     required Map<Cell, ClueValues> clues,
     required Map<Cell, int> solution,
     Random? random,
-  })  : boardIndex = null,
-        _random = random ?? Random() {
+  }) : boardIndex = null,
+       _random = random ?? Random() {
     rows = kinds.length;
     cols = kinds.first.length;
     _kinds = [for (final row in kinds) List<CellKind>.from(row)];
@@ -194,8 +193,8 @@ class KakuroGame {
   /// derived from the digits here, so a sum can never disagree with the
   /// answer it describes.
   void newGame() {
-    final board = kKakuroBoards[
-        boardIndex?.clamp(0, kKakuroBoards.length - 1) ??
+    final board =
+        kKakuroBoards[boardIndex?.clamp(0, kKakuroBoards.length - 1) ??
             _random.nextInt(kKakuroBoards.length)];
 
     rows = board.length;
@@ -264,17 +263,17 @@ class KakuroGame {
 
   /// Promotes blank squares that carry a sum to clue squares.
   List<List<CellKind>> _markClueSquares() => [
-        for (var r = 0; r < rows; r++)
-          [
-            for (var c = 0; c < cols; c++)
-              if (_kinds[r][c] == CellKind.entry)
-                CellKind.entry
-              else if (_clues.containsKey((r, c)))
-                CellKind.clue
-              else
-                CellKind.blank,
-          ],
-      ];
+    for (var r = 0; r < rows; r++)
+      [
+        for (var c = 0; c < cols; c++)
+          if (_kinds[r][c] == CellKind.entry)
+            CellKind.entry
+          else if (_clues.containsKey((r, c)))
+            CellKind.clue
+          else
+            CellKind.blank,
+      ],
+  ];
 
   /// Collects the runs from the grid and clue map.
   List<Run> _buildRuns() {
@@ -286,9 +285,11 @@ class KakuroGame {
 
       if (values.across != null) {
         final cells = <Cell>[];
-        for (var c = col + 1;
-            c < cols && _kinds[row][c] == CellKind.entry;
-            c++) {
+        for (
+          var c = col + 1;
+          c < cols && _kinds[row][c] == CellKind.entry;
+          c++
+        ) {
           cells.add((row, c));
         }
         if (cells.isNotEmpty) {
@@ -298,9 +299,11 @@ class KakuroGame {
 
       if (values.down != null) {
         final cells = <Cell>[];
-        for (var r = row + 1;
-            r < rows && _kinds[r][col] == CellKind.entry;
-            r++) {
+        for (
+          var r = row + 1;
+          r < rows && _kinds[r][col] == CellKind.entry;
+          r++
+        ) {
           cells.add((r, col));
         }
         if (cells.isNotEmpty) {
@@ -380,5 +383,4 @@ class KakuroGame {
     search(0);
     return found;
   }
-
 }

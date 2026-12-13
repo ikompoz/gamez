@@ -42,9 +42,9 @@ class Shape {
   final int width;
 
   Shape(List<Cell> cells)
-      : cells = List.unmodifiable(cells..sort(_readingOrder)),
-        height = cells.map((c) => c.$1).reduce(max) + 1,
-        width = cells.map((c) => c.$2).reduce(max) + 1;
+    : cells = List.unmodifiable(cells..sort(_readingOrder)),
+      height = cells.map((c) => c.$1).reduce(max) + 1,
+      width = cells.map((c) => c.$2).reduce(max) + 1;
 
   String get key => cells.join();
 
@@ -73,13 +73,15 @@ List<Shape> orientationsOf(String letter) {
   return [
     for (var flip = 0; flip < 2; flip++)
       for (var turn = 0; turn < 4; turn++)
-        _normalise(base.map((cell) {
-          var (r, c) = flip == 1 ? (cell.$1, -cell.$2) : cell;
-          for (var t = 0; t < turn; t++) {
-            (r, c) = (c, -r); // a quarter turn clockwise
-          }
-          return (r, c);
-        })),
+        _normalise(
+          base.map((cell) {
+            var (r, c) = flip == 1 ? (cell.$1, -cell.$2) : cell;
+            for (var t = 0; t < turn; t++) {
+              (r, c) = (c, -r); // a quarter turn clockwise
+            }
+            return (r, c);
+          }),
+        ),
   ];
 }
 
@@ -321,7 +323,8 @@ class PentominoGame {
     // its first square in that order, so it can be laid with that square
     // on the first empty one.
     Cell firstDown(Shape shape) => shape.cells.reduce(
-        (a, b) => (a.$2 < b.$2 || (a.$2 == b.$2 && a.$1 < b.$1)) ? a : b);
+      (a, b) => (a.$2 < b.$2 || (a.$2 == b.$2 && a.$1 < b.$1)) ? a : b,
+    );
     final options = [
       for (final letter in kPentominoes)
         [

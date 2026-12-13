@@ -49,10 +49,8 @@ class MinesweeperGame {
   /// The mine the player detonated, so the UI can highlight it.
   int? _detonatedIndex;
 
-  MinesweeperGame({
-    this.level = MinesweeperLevel.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  MinesweeperGame({this.level = MinesweeperLevel.easy, Random? random})
+    : _random = random ?? Random() {
     reset();
   }
 

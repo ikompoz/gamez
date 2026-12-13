@@ -87,9 +87,8 @@ class ConnectFourGame {
     return game;
   }
 
-  List<List<Disc>> get board => List.unmodifiable(
-        _board.map(List<Disc>.unmodifiable),
-      );
+  List<List<Disc>> get board =>
+      List.unmodifiable(_board.map(List<Disc>.unmodifiable));
 
   bool get isPlayerTurn => _playerTurn;
   ConnectFourResult? get result => _result;
@@ -117,8 +116,10 @@ class ConnectFourGame {
   bool canDrop(int col) => !isOver && lowestEmptyRow(col) != -1;
 
   /// Columns that still have room.
-  List<int> get availableColumns =>
-      [for (var c = 0; c < cols; c++) if (lowestEmptyRow(c) != -1) c];
+  List<int> get availableColumns => [
+    for (var c = 0; c < cols; c++)
+      if (lowestEmptyRow(c) != -1) c,
+  ];
 
   /// True when no cell is empty.
   bool get isFull => availableColumns.isEmpty;

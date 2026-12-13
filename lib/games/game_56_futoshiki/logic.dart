@@ -68,9 +68,7 @@ class Inequality {
 
   @override
   bool operator ==(Object other) =>
-      other is Inequality &&
-      other.smaller == smaller &&
-      other.larger == larger;
+      other is Inequality && other.smaller == smaller && other.larger == larger;
 
   @override
   int get hashCode => Object.hash(smaller, larger);
@@ -91,10 +89,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -113,11 +111,9 @@ class FutoshikiGame {
 
   int _moves = 0;
 
-  FutoshikiGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  FutoshikiGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -233,9 +229,9 @@ class FutoshikiGame {
   ///
   /// A sign with an empty cell on either side is unanswered, not broken.
   List<Inequality> get brokenInequalities => [
-        for (final sign in _inequalities)
-          if (!sign.holdsIn(_board)) sign,
-      ];
+    for (final sign in _inequalities)
+      if (!sign.holdsIn(_board)) sign,
+  ];
 
   /// Whether the grid is full, has no repeats, and every sign holds.
   ///

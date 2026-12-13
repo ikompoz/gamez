@@ -36,8 +36,7 @@ class Edge {
   int get hashCode => Object.hash(kind, row, col);
 
   @override
-  String toString() =>
-      '${kind == EdgeKind.horizontal ? 'h' : 'v'}($row,$col)';
+  String toString() => '${kind == EdgeKind.horizontal ? 'h' : 'v'}($row,$col)';
 }
 
 /// Who owns a box, or who is to move.
@@ -170,15 +169,14 @@ class DotsAndBoxesGame {
 
   /// Every edge of the lattice.
   List<Edge> get allEdges => [
-        for (var r = 0; r <= size; r++)
-          for (var c = 0; c < size; c++) Edge(EdgeKind.horizontal, r, c),
-        for (var r = 0; r < size; r++)
-          for (var c = 0; c <= size; c++) Edge(EdgeKind.vertical, r, c),
-      ];
+    for (var r = 0; r <= size; r++)
+      for (var c = 0; c < size; c++) Edge(EdgeKind.horizontal, r, c),
+    for (var r = 0; r < size; r++)
+      for (var c = 0; c <= size; c++) Edge(EdgeKind.vertical, r, c),
+  ];
 
   /// Edges not yet drawn.
-  List<Edge> get availableEdges =>
-      allEdges.where((e) => !isDrawn(e)).toList();
+  List<Edge> get availableEdges => allEdges.where((e) => !isDrawn(e)).toList();
 
   bool get isOver => availableEdges.isEmpty;
 
@@ -194,15 +192,14 @@ class DotsAndBoxesGame {
 
   /// The four sides of a box.
   List<Edge> sidesOfBox(int row, int col) => [
-        Edge(EdgeKind.horizontal, row, col),
-        Edge(EdgeKind.horizontal, row + 1, col),
-        Edge(EdgeKind.vertical, row, col),
-        Edge(EdgeKind.vertical, row, col + 1),
-      ];
+    Edge(EdgeKind.horizontal, row, col),
+    Edge(EdgeKind.horizontal, row + 1, col),
+    Edge(EdgeKind.vertical, row, col),
+    Edge(EdgeKind.vertical, row, col + 1),
+  ];
 
   /// How many sides of a box are drawn.
-  int sidesOf(int row, int col) =>
-      sidesOfBox(row, col).where(isDrawn).length;
+  int sidesOf(int row, int col) => sidesOfBox(row, col).where(isDrawn).length;
 
   /// The boxes an edge belongs to — one along the border, two inside.
   List<(int, int)> boxesTouching(Edge edge) {
@@ -379,7 +376,10 @@ class DotsAndBoxesGame {
   }
 
   void _reset() {
-    _horizontal = List.generate(size + 1, (_) => List<bool>.filled(size, false));
+    _horizontal = List.generate(
+      size + 1,
+      (_) => List<bool>.filled(size, false),
+    );
     _vertical = List.generate(size, (_) => List<bool>.filled(size + 1, false));
     _owners = List.generate(size, (_) => List<Player?>.filled(size, null));
   }

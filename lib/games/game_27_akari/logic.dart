@@ -83,10 +83,8 @@ class AkariGame {
 
   final Map<Cell, CellMark> _marks = {};
 
-  AkariGame({
-    this.level = AkariLevel.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  AkariGame({this.level = AkariLevel.easy, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -149,9 +147,9 @@ class AkariGame {
 
   /// Bulbs the player has placed.
   Set<Cell> get bulbs => {
-        for (final entry in _marks.entries)
-          if (entry.value == CellMark.bulb) entry.key,
-      };
+    for (final entry in _marks.entries)
+      if (entry.value == CellMark.bulb) entry.key,
+  };
 
   int get bulbCount => bulbs.length;
 
@@ -257,8 +255,7 @@ class AkariGame {
     final cell = hint();
     if (cell == null) return false;
 
-    _marks[cell] =
-        _solution.contains(cell) ? CellMark.bulb : CellMark.none;
+    _marks[cell] = _solution.contains(cell) ? CellMark.bulb : CellMark.none;
     return true;
   }
 
@@ -424,11 +421,7 @@ class AkariGame {
   /// it can see, and two bulbs may not see each other. The only difference
   /// between "is this square lit" and "does this square see a bulb" is
   /// whether the square itself counts, hence [includingSelf].
-  bool _seesBulbIn(
-    Set<Cell> bulbs,
-    Cell cell, {
-    bool includingSelf = false,
-  }) {
+  bool _seesBulbIn(Set<Cell> bulbs, Cell cell, {bool includingSelf = false}) {
     if (includingSelf && bulbs.contains(cell)) return true;
 
     for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {

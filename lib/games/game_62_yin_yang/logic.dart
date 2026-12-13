@@ -46,10 +46,10 @@ enum Difficulty {
   const Difficulty({required this.size, required this.clueFraction});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -72,11 +72,9 @@ class YinYangGame {
 
   int _moves = 0;
 
-  YinYangGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  YinYangGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -104,9 +102,7 @@ class YinYangGame {
     return game;
   }
 
-  YinYangGame._bare()
-      : _difficulty = Difficulty.easy,
-        _random = Random(0);
+  YinYangGame._bare() : _difficulty = Difficulty.easy, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -259,9 +255,9 @@ class YinYangGame {
 
   /// Colours that are currently in more than one piece.
   Set<int> get splitColours => {
-        for (final colour in const [kWhite, kBlack])
-          if (!isConnected(colour)) colour,
-      };
+    for (final colour in const [kWhite, kBlack])
+      if (!isConnected(colour)) colour,
+  };
 
   /// Every cell currently breaking a rule.
   ///
@@ -283,11 +279,7 @@ class YinYangGame {
   // ── Solving ────────────────────────────────────────────────────────────
 
   /// Counts valid completions of the clues, up to [limit].
-  int countSolutions({
-    int limit = 2,
-    int maxSteps = 400000,
-    Duration? within,
-  }) {
+  int countSolutions({int limit = 2, int maxSteps = 400000, Duration? within}) {
     final working = [for (final row in _given) List.of(row)];
 
     // Fill in a boustrophedon sweep — left to right, then right to left —
@@ -384,8 +376,7 @@ class YinYangGame {
         return;
       }
       if (index == empties.length) {
-        if (isConnectedOn(working, kWhite) &&
-            isConnectedOn(working, kBlack)) {
+        if (isConnectedOn(working, kWhite) && isConnectedOn(working, kBlack)) {
           found++;
         }
         return;
@@ -593,8 +584,7 @@ class YinYangGame {
       }
     }
 
-    return isConnectedOn(_solution, kWhite) &&
-        isConnectedOn(_solution, kBlack);
+    return isConnectedOn(_solution, kWhite) && isConnectedOn(_solution, kBlack);
   }
 
   /// Fills the board with the stored solution. For tests.

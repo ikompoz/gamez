@@ -34,11 +34,8 @@ class Cage {
   final int target;
   final CageOp op;
 
-  Cage({
-    required List<Cell> cells,
-    required this.target,
-    required this.op,
-  }) : cells = List.unmodifiable(cells);
+  Cage({required List<Cell> cells, required this.target, required this.op})
+    : cells = List.unmodifiable(cells);
 
   int get size => cells.length;
 
@@ -105,10 +102,8 @@ class KenKenGame {
 
   final Map<Cell, int> _entries = {};
 
-  KenKenGame({
-    this.level = KenKenLevel.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  KenKenGame({this.level = KenKenLevel.easy, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -341,8 +336,7 @@ class KenKenGame {
       // chance they made up nearly half the cages, handing the player
       // 25-31% of the grid outright and one board 56% — a KenKen is meant
       // to use them sparingly.
-      final singlesSoFar =
-          cages.where((cage) => cage.size == 1).length;
+      final singlesSoFar = cages.where((cage) => cage.size == 1).length;
       final wanted = singlesSoFar >= _singleCellBudget
           ? 2 + _random.nextInt(2)
           : 1 + _random.nextInt(3);
@@ -392,8 +386,7 @@ class KenKenGame {
       CageOp.add => values.fold(0, (a, b) => a + b),
       CageOp.multiply => values.fold(1, (a, b) => a * b),
       CageOp.subtract => (values[0] - values[1]).abs(),
-      CageOp.divide =>
-        max(values[0], values[1]) ~/ min(values[0], values[1]),
+      CageOp.divide => max(values[0], values[1]) ~/ min(values[0], values[1]),
       CageOp.given => values.first,
     };
 
@@ -401,9 +394,9 @@ class KenKenGame {
   }
 
   Map<Cell, int> _buildCageMap() => {
-        for (var i = 0; i < _cages.length; i++)
-          for (final cell in _cages[i].cells) cell: i,
-      };
+    for (var i = 0; i < _cages.length; i++)
+      for (final cell in _cages[i].cells) cell: i,
+  };
 
   /// Counts legal fillings, stopping at [limit].
   ///

@@ -78,10 +78,8 @@ class HitoriGame {
 
   final Map<Cell, CellMark> _marks = {};
 
-  HitoriGame({
-    this.level = HitoriLevel.easy,
-    Random? random,
-  }) : _random = random ?? Random() {
+  HitoriGame({this.level = HitoriLevel.easy, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -116,14 +114,13 @@ class HitoriGame {
 
   /// Squares the player has shaded.
   Set<Cell> get shadedCells => {
-        for (var r = 0; r < size; r++)
-          for (var c = 0; c < size; c++)
-            if (isShaded((r, c))) (r, c),
-      };
+    for (var r = 0; r < size; r++)
+      for (var c = 0; c < size; c++)
+        if (isShaded((r, c))) (r, c),
+  };
 
   /// How many of the required shadings are in place.
-  int get correctShadings =>
-      shadedCells.where(_solution.contains).length;
+  int get correctShadings => shadedCells.where(_solution.contains).length;
 
   int get requiredShadings => _solution.length;
 

@@ -32,7 +32,7 @@ class Ship {
   final Set<Cell> _hits = {};
 
   Ship({required this.type, required List<Cell> cells})
-      : cells = List.unmodifiable(cells);
+    : cells = List.unmodifiable(cells);
 
   String get name => type.name;
 
@@ -139,7 +139,7 @@ class BattleshipGame {
   final List<Cell> _aiTargets = [];
 
   BattleshipGame({this.size = defaultSize, Random? random})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -148,8 +148,8 @@ class BattleshipGame {
     required this.playerBoard,
     required this.enemyBoard,
     Random? random,
-  })  : size = playerBoard.size,
-        _random = random ?? Random();
+  }) : size = playerBoard.size,
+       _random = random ?? Random();
 
   BattleshipPhase get phase => _phase;
 

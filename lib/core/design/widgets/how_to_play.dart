@@ -28,11 +28,7 @@ class HowToPlaySheet extends StatelessWidget {
   final String title;
   final GameRules rules;
 
-  const HowToPlaySheet({
-    super.key,
-    required this.title,
-    required this.rules,
-  });
+  const HowToPlaySheet({super.key, required this.title, required this.rules});
 
   /// Presents the sheet. Returns when it is dismissed.
   static Future<void> show(
@@ -74,10 +70,7 @@ class HowToPlaySheet extends StatelessWidget {
               _Section(
                 icon: Icons.flag_outlined,
                 heading: 'Objective',
-                child: Text(
-                  rules.objective,
-                  style: theme.textTheme.bodyLarge,
-                ),
+                child: Text(rules.objective, style: theme.textTheme.bodyLarge),
               ),
               if (rules.rules.isNotEmpty) ...[
                 const SizedBox(height: Insets.xl),

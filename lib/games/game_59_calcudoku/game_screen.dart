@@ -30,7 +30,8 @@ class GameScreen extends StatelessWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Fill the grid so every row and column holds each digit once, '
+  objective:
+      'Fill the grid so every row and column holds each digit once, '
       'and every cage hits its target.',
   rules: [
     'Tap a cell, then tap a digit to place it.',

@@ -68,10 +68,8 @@ class MastermindGame {
   late List<int> _draft;
   bool _won = false;
 
-  MastermindGame({
-    this.level = MastermindLevel.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  MastermindGame({this.level = MastermindLevel.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -89,9 +87,8 @@ class MastermindGame {
   List<int> get secret => List.unmodifiable(_secret);
 
   /// Submitted guesses, oldest first.
-  List<List<int>> get guesses => List.unmodifiable(
-        _guesses.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get guesses =>
+      List.unmodifiable(_guesses.map(List<int>.unmodifiable));
 
   /// PegFeedback for each submitted guess.
   List<PegFeedback> get feedback => List.unmodifiable(_feedback);

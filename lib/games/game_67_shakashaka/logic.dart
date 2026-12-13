@@ -65,12 +65,12 @@ bool isTriangle(int state) => state >= kTriNE && state <= kTriNW;
 
 /// The white quarters of a non-wall cell in [state].
 int whiteQuarters(int state) => switch (state) {
-      kTriNE => _s | _w,
-      kTriSE => _n | _w,
-      kTriSW => _n | _e,
-      kTriNW => _e | _s,
-      _ => _n | _e | _s | _w,
-    };
+  kTriNE => _s | _w,
+  kTriSE => _n | _w,
+  kTriSW => _n | _e,
+  kTriNW => _e | _s,
+  _ => _n | _e | _s | _w,
+};
 
 /// How large a puzzle to generate.
 enum Difficulty {
@@ -83,10 +83,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -106,11 +106,9 @@ class ShakashakaGame {
 
   int _moves = 0;
 
-  ShakashakaGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  ShakashakaGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -162,9 +160,7 @@ class ShakashakaGame {
     return game;
   }
 
-  ShakashakaGame._bare()
-      : _difficulty = Difficulty.easy,
-        _random = Random(0);
+  ShakashakaGame._bare() : _difficulty = Difficulty.easy, _random = Random(0);
 
   // ── Reading the board ──────────────────────────────────────────────────
 
@@ -232,8 +228,7 @@ class ShakashakaGame {
   /// tapping the same corner again is the natural way to take it off.
   bool toggle(int row, int col, int state) {
     if (!_inside(row, col) || _walls[row][col]) return false;
-    return setState(
-        row, col, _board[row][col] == state ? kEmpty : state);
+    return setState(row, col, _board[row][col] == state ? kEmpty : state);
   }
 
   /// Steps a cell through every state: empty, the four triangles
@@ -288,7 +283,11 @@ class ShakashakaGame {
 
   /// White quarters of a cell on [grid], treating off-grid as wall.
   static int _quarters(
-      List<List<bool>> walls, List<List<int>> grid, int row, int col) {
+    List<List<bool>> walls,
+    List<List<int>> grid,
+    int row,
+    int col,
+  ) {
     final size = walls.length;
     if (row < 0 || row >= size || col < 0 || col >= size) return 0;
     if (walls[row][col]) return 0;
@@ -302,7 +301,11 @@ class ShakashakaGame {
   /// north and west, the south-west cell's east and north, and the
   /// north-west cell's south and east.
   static bool pointIsLegal(
-      List<List<bool>> walls, List<List<int>> grid, int row, int col) {
+    List<List<bool>> walls,
+    List<List<int>> grid,
+    int row,
+    int col,
+  ) {
     final ne = _quarters(walls, grid, row - 1, col);
     final se = _quarters(walls, grid, row, col);
     final sw = _quarters(walls, grid, row, col - 1);
@@ -391,10 +394,10 @@ class ShakashakaGame {
 
   /// Numbers with exactly as many triangles as they ask for.
   Set<(int, int)> get satisfiedClues => {
-        for (var r = 0; r < _size; r++)
-          for (var c = 0; c < _size; c++)
-            if (hasClue(r, c) && trianglesAround(r, c) == _clues[r][c]) (r, c),
-      };
+    for (var r = 0; r < _size; r++)
+      for (var c = 0; c < _size; c++)
+        if (hasClue(r, c) && trianglesAround(r, c) == _clues[r][c]) (r, c),
+  };
 
   /// Grid points whose shape is wrong whatever goes in the open cells.
   ///
@@ -732,7 +735,11 @@ class ShakashakaGame {
   /// The cells of a 45° rectangle and what each holds. See
   /// [_tiltedRectangle].
   static List<(int, int, int)> tiltedRectangleCells(
-      int y, int x, int a, int b) {
+    int y,
+    int x,
+    int a,
+    int b,
+  ) {
     bool inside(double py, double px) {
       final dx = px - x;
       final dy = py - y;

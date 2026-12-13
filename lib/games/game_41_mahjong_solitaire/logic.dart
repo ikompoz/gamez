@@ -10,15 +10,7 @@ import 'dart:math';
 import 'layout.dart';
 
 /// The suit a tile belongs to, used for colour and grouping.
-enum TileSuit {
-  circles,
-  bamboo,
-  characters,
-  winds,
-  dragons,
-  flowers,
-  seasons,
-}
+enum TileSuit { circles, bamboo, characters, winds, dragons, flowers, seasons }
 
 /// One kind of tile.
 ///
@@ -31,11 +23,7 @@ class TileKind {
   final String symbol;
   final TileSuit suit;
 
-  const TileKind({
-    required this.id,
-    required this.symbol,
-    required this.suit,
-  });
+  const TileKind({required this.id, required this.symbol, required this.suit});
 
   /// Whether a tile of this kind may be paired with [other].
   bool matches(TileKind other) {
@@ -106,16 +94,15 @@ class MahjongGame {
   final List<(Tile, Tile)> _history = [];
 
   MahjongGame({TurtleLayout? layout, Random? random})
-      : layout = layout ?? kTurtleLayout,
-        _random = random ?? Random() {
+    : layout = layout ?? kTurtleLayout,
+      _random = random ?? Random() {
     newGame();
   }
 
   List<Tile> get tiles => List.unmodifiable(_tiles);
 
   /// Tiles still on the board.
-  Iterable<Tile> get remainingTiles =>
-      _tiles.where((tile) => !tile.removed);
+  Iterable<Tile> get remainingTiles => _tiles.where((tile) => !tile.removed);
 
   int get remaining => remainingTiles.length;
 
@@ -192,9 +179,9 @@ class MahjongGame {
 
   /// Slots holding a tile that can be taken right now.
   List<int> get freeSlots => [
-        for (final tile in _bySlot.values)
-          if (isFree(tile.slot)) tile.slot,
-      ]..sort();
+    for (final tile in _bySlot.values)
+      if (isFree(tile.slot)) tile.slot,
+  ]..sort();
 
   /// Pairs of free slots that may be matched.
   List<(int, int)> get availablePairs {
@@ -308,8 +295,9 @@ class MahjongGame {
     if (slots.isEmpty) return;
 
     final kinds = slots.map((slot) => _bySlot[slot]!.kind).toList();
-    final removed =
-        _tiles.where((tile) => tile.removed).toList(growable: false);
+    final removed = _tiles
+        .where((tile) => tile.removed)
+        .toList(growable: false);
 
     _shuffles++;
 
@@ -367,10 +355,7 @@ class MahjongGame {
   /// The shipped version dealt at random. Measured over 500 deals, only
   /// 25 could be finished — the other 475 stranded a median of 58 of the
   /// 64 tiles.
-  List<TileKind> _solvableArrangement(
-    List<int> slots,
-    List<TileKind> kinds,
-  ) {
+  List<TileKind> _solvableArrangement(List<int> slots, List<TileKind> kinds) {
     final pairs = _pairUp(kinds);
     final assignment = List<TileKind?>.filled(slots.length, null);
 
@@ -418,9 +403,7 @@ class MahjongGame {
       order.add(chosenB);
     }
 
-    final indexOfSlot = {
-      for (var i = 0; i < slots.length; i++) slots[i]: i,
-    };
+    final indexOfSlot = {for (var i = 0; i < slots.length; i++) slots[i]: i};
 
     // Any slots the peel could not reach keep their existing kinds.
     if (order.length < slots.length) {
@@ -500,8 +483,7 @@ class MahjongGame {
     final first = layout.slots[a];
     final second = layout.slots[b];
 
-    if ((first.layer - second.layer).abs() == 1 &&
-        _overlaps(first, second)) {
+    if ((first.layer - second.layer).abs() == 1 && _overlaps(first, second)) {
       return true;
     }
 

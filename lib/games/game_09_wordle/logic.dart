@@ -70,9 +70,9 @@ class WordleGame {
     Random? random,
     List<String>? answers,
     Set<String>? allowedGuesses,
-  })  : _random = random ?? Random(),
-        answers = answers ?? kWordleAnswers,
-        allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
+  }) : _random = random ?? Random(),
+       answers = answers ?? kWordleAnswers,
+       allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
     newGame();
   }
 
@@ -82,9 +82,9 @@ class WordleGame {
     Random? random,
     List<String>? answers,
     Set<String>? allowedGuesses,
-  })  : _random = random ?? Random(),
-        answers = answers ?? kWordleAnswers,
-        allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
+  }) : _random = random ?? Random(),
+       answers = answers ?? kWordleAnswers,
+       allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
     _target = target.toUpperCase();
   }
 

@@ -82,7 +82,8 @@ class SokobanGame {
   int get rows => _walls.length;
   int get cols => _walls.first.length;
 
-  String get levelName => kSokobanLevels[levelIndex % kSokobanLevels.length].name;
+  String get levelName =>
+      kSokobanLevels[levelIndex % kSokobanLevels.length].name;
   int get levelCount => kSokobanLevels.length;
 
   Cell get player => _player;
@@ -153,8 +154,7 @@ class SokobanGame {
     return row >= 0 && row < rows && col >= 0 && col < cols;
   }
 
-  bool isWall(Cell cell) =>
-      !inBounds(cell) || _walls[cell.$1][cell.$2];
+  bool isWall(Cell cell) => !inBounds(cell) || _walls[cell.$1][cell.$2];
 
   bool isGoal(Cell cell) => _goals.contains(cell);
 
@@ -164,10 +164,7 @@ class SokobanGame {
   MoveOutcome move(Move direction) {
     if (isSolved) return MoveOutcome.blocked;
 
-    final target = (
-      _player.$1 + direction.dRow,
-      _player.$2 + direction.dCol,
-    );
+    final target = (_player.$1 + direction.dRow, _player.$2 + direction.dCol);
 
     if (isWall(target)) return MoveOutcome.blocked;
 
@@ -195,11 +192,9 @@ class SokobanGame {
   }
 
   void _pushHistory() {
-    _history.addLast(_Snapshot(
-      player: _player,
-      boxes: Set.of(_boxes),
-      pushes: _pushes,
-    ));
+    _history.addLast(
+      _Snapshot(player: _player, boxes: Set.of(_boxes), pushes: _pushes),
+    );
     if (_history.length > maxUndo) _history.removeFirst();
   }
 

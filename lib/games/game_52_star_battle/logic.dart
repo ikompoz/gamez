@@ -53,9 +53,9 @@ enum Difficulty {
   const Difficulty({required this.size, required this.starsPerLine});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Classic',
-        Difficulty.hard => 'Large',
-      };
+    Difficulty.easy => 'Classic',
+    Difficulty.hard => 'Large',
+  };
 
   /// How the puzzle describes itself, e.g. "8×8, 2 stars".
   String get summary =>
@@ -78,11 +78,9 @@ class StarBattleGame {
 
   int _moves = 0;
 
-  StarBattleGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  StarBattleGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     _starsPerLine = difficulty.starsPerLine;
     newGame();
   }
@@ -98,8 +96,7 @@ class StarBattleGame {
     game._starsPerLine = starsPerLine;
     game._regions = [for (final row in regions) List.of(row)];
     game._solution = [for (final row in solution) List.of(row)];
-    game._marks =
-        List.generate(size, (_) => List.filled(size, CellMark.empty));
+    game._marks = List.generate(size, (_) => List.filled(size, CellMark.empty));
     game._moves = 0;
     return game;
   }

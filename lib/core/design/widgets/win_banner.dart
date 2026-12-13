@@ -48,10 +48,10 @@ class WinBanner extends StatelessWidget {
   });
 
   Color get _accent => switch (outcome) {
-        GameOutcome.won => GameColors.success,
-        GameOutcome.lost => GameColors.danger,
-        GameOutcome.draw => GameColors.info,
-      };
+    GameOutcome.won => GameColors.success,
+    GameOutcome.lost => GameColors.danger,
+    GameOutcome.draw => GameColors.info,
+  };
 
   IconData get _icon {
     if (isNewRecord) return Icons.emoji_events;

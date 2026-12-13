@@ -16,21 +16,16 @@ class SlidingPuzzle {
   late List<int> _tiles;
   int _moves = 0;
 
-  SlidingPuzzle({
-    this.size = 4,
-    Random? random,
-  })  : assert(size >= 2, 'a sliding puzzle must be at least 2x2'),
-        _random = random ?? Random() {
+  SlidingPuzzle({this.size = 4, Random? random})
+    : assert(size >= 2, 'a sliding puzzle must be at least 2x2'),
+      _random = random ?? Random() {
     newGame();
   }
 
   /// Builds a puzzle from an explicit layout, for tests and saved games.
-  SlidingPuzzle.fromTiles(
-    List<int> tiles, {
-    int moves = 0,
-    Random? random,
-  })  : size = sqrt(tiles.length).round(),
-        _random = random ?? Random() {
+  SlidingPuzzle.fromTiles(List<int> tiles, {int moves = 0, Random? random})
+    : size = sqrt(tiles.length).round(),
+      _random = random ?? Random() {
     _tiles = List<int>.from(tiles);
     _moves = moves;
   }

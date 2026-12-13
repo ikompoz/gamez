@@ -22,18 +22,18 @@ enum Dir {
   const Dir({required this.dRow, required this.dCol});
 
   Dir get opposite => switch (this) {
-        Dir.north => Dir.south,
-        Dir.south => Dir.north,
-        Dir.east => Dir.west,
-        Dir.west => Dir.east,
-      };
+    Dir.north => Dir.south,
+    Dir.south => Dir.north,
+    Dir.east => Dir.west,
+    Dir.west => Dir.east,
+  };
 
   String get label => switch (this) {
-        Dir.north => 'up',
-        Dir.south => 'down',
-        Dir.east => 'right',
-        Dir.west => 'left',
-      };
+    Dir.north => 'up',
+    Dir.south => 'down',
+    Dir.east => 'right',
+    Dir.west => 'left',
+  };
 }
 
 /// A position on the grid.
@@ -43,7 +43,8 @@ class Point {
 
   const Point(this.row, this.col);
 
-  Point step(Dir direction) => Point(row + direction.dRow, col + direction.dCol);
+  Point step(Dir direction) =>
+      Point(row + direction.dRow, col + direction.dCol);
 
   @override
   bool operator ==(Object other) =>
@@ -85,8 +86,8 @@ class MazeGame {
   int _generation = 0;
 
   MazeGame({int size = 15, Random? random})
-      : _size = size,
-        _random = random ?? Random() {
+    : _size = size,
+      _random = random ?? Random() {
     assert(sizeOptions.contains(size), 'unsupported maze size');
     newGame();
   }

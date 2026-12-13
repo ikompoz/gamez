@@ -24,11 +24,7 @@ class Clue {
   /// The clue text.
   final String text;
 
-  const Clue({
-    required this.number,
-    required this.answer,
-    required this.text,
-  });
+  const Clue({required this.number, required this.answer, required this.text});
 
   int get length => answer.length;
 }

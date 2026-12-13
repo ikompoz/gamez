@@ -39,10 +39,8 @@ class FloodFillGame {
 
   int _moves = 0;
 
-  FloodFillGame({
-    this.level = FloodLevel.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  FloodFillGame({this.level = FloodLevel.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -69,9 +67,8 @@ class FloodFillGame {
   int get colorCount => level.colors;
   int get maxMoves => level.maxMoves;
 
-  List<List<int>> get grid => List.unmodifiable(
-        _grid.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get grid =>
+      List.unmodifiable(_grid.map(List<int>.unmodifiable));
 
   int get moves => _moves;
   int get movesLeft => maxMoves - _moves;

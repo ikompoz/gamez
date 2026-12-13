@@ -24,7 +24,19 @@ enum Suit {
 
 /// Rank labels, indexed from Ace at 0 to King at 12.
 const List<String> kRankLabels = [
-  'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K',
+  'A',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '10',
+  'J',
+  'Q',
+  'K',
 ];
 
 /// A playing card.
@@ -36,11 +48,7 @@ class PlayingCard {
 
   bool faceUp;
 
-  PlayingCard({
-    required this.suit,
-    required this.rank,
-    this.faceUp = false,
-  });
+  PlayingCard({required this.suit, required this.rank, this.faceUp = false});
 
   String get label => kRankLabels[rank];
 
@@ -88,9 +96,7 @@ class Selection {
 
   @override
   bool operator ==(Object other) =>
-      other is Selection &&
-      other.from == from &&
-      other.cardIndex == cardIndex;
+      other is Selection && other.from == from && other.cardIndex == cardIndex;
 
   @override
   int get hashCode => Object.hash(from, cardIndex);
@@ -105,10 +111,14 @@ class SolitaireGame {
 
   final List<PlayingCard> _stock = [];
   final List<PlayingCard> _waste = [];
-  final List<List<PlayingCard>> _foundations =
-      List.generate(4, (_) => <PlayingCard>[]);
-  final List<List<PlayingCard>> _tableau =
-      List.generate(7, (_) => <PlayingCard>[]);
+  final List<List<PlayingCard>> _foundations = List.generate(
+    4,
+    (_) => <PlayingCard>[],
+  );
+  final List<List<PlayingCard>> _tableau = List.generate(
+    7,
+    (_) => <PlayingCard>[],
+  );
 
   Selection? _selection;
 
@@ -118,7 +128,7 @@ class SolitaireGame {
   int _recycles = 0;
 
   SolitaireGame({this.drawCount = 1, Random? random})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -197,8 +207,7 @@ class SolitaireGame {
   List<PlayingCard> foundation(int index) =>
       List.unmodifiable(_foundations[index]);
 
-  List<PlayingCard> column(int index) =>
-      List.unmodifiable(_tableau[index]);
+  List<PlayingCard> column(int index) => List.unmodifiable(_tableau[index]);
 
   /// Cards on the foundations, 52 when the game is won.
   int get foundationCount =>
@@ -286,10 +295,12 @@ class SolitaireGame {
       if (_waste.isEmpty) return false;
 
       // The waste goes back face down in the order it was turned.
-      _stock.addAll(_waste.reversed.map((card) {
-        card.faceUp = false;
-        return card;
-      }));
+      _stock.addAll(
+        _waste.reversed.map((card) {
+          card.faceUp = false;
+          return card;
+        }),
+      );
       _waste.clear();
       _recycles++;
       _moves++;

@@ -38,10 +38,8 @@ class FlowFreeGame {
 
   int _moves = 0;
 
-  FlowFreeGame({
-    this.level = FlowLevel.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  FlowFreeGame({this.level = FlowLevel.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -65,8 +63,7 @@ class FlowFreeGame {
       List.unmodifiable(_paths.map(List<Cell>.unmodifiable));
 
   /// Colours whose two dots are joined by a path.
-  int get connectedCount =>
-      _paths.where((path) => path.isNotEmpty).length;
+  int get connectedCount => _paths.where((path) => path.isNotEmpty).length;
 
   /// Cells covered by any path.
   int get filledCount {
@@ -188,7 +185,8 @@ class FlowFreeGame {
     }
 
     final (a, b) = _endpoints[color];
-    final joinsBoth = (path.first == a && path.last == b) ||
+    final joinsBoth =
+        (path.first == a && path.last == b) ||
         (path.first == b && path.last == a);
 
     if (joinsBoth) {
@@ -223,15 +221,12 @@ class FlowFreeGame {
       final regions = _carveRegions();
       if (regions == null) continue;
 
-      return [
-        for (final region in regions) (region.first, region.last),
-      ];
+      return [for (final region in regions) (region.first, region.last)];
     }
 
     // Fall back to a trivially valid layout rather than looping forever.
     return [
-      for (var i = 0; i < level.pairs && i < size; i++)
-        ((i, 0), (i, size - 1)),
+      for (var i = 0; i < level.pairs && i < size; i++) ((i, 0), (i, size - 1)),
     ];
   }
 
@@ -314,13 +309,16 @@ class FlowFreeGame {
 
       // Prefer neighbours that would otherwise become isolated, so the walk
       // does not strand single cells behind it.
-      options.sort((a, b) =>
-          _freeNeighbours(a, available).length -
-          _freeNeighbours(b, available).length);
+      options.sort(
+        (a, b) =>
+            _freeNeighbours(a, available).length -
+            _freeNeighbours(b, available).length,
+      );
 
       final fewest = _freeNeighbours(options.first, available).length;
-      final tied =
-          options.where((o) => _freeNeighbours(o, available).length == fewest);
+      final tied = options.where(
+        (o) => _freeNeighbours(o, available).length == fewest,
+      );
       final next = tied.elementAt(_random.nextInt(tied.length));
 
       region.add(next);

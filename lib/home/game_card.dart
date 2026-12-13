@@ -11,9 +11,9 @@ class GameCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => game.builder()),
-        ),
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => game.builder())),
         child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -34,8 +34,10 @@ class GameCard extends StatelessWidget {
                   Icon(game.icon, size: 28, color: Colors.white),
                   const Spacer(),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black26,
                       borderRadius: BorderRadius.circular(8),
@@ -43,7 +45,9 @@ class GameCard extends StatelessWidget {
                     child: Text(
                       '#${game.id.toString().padLeft(2, '0')}',
                       style: const TextStyle(
-                          fontSize: 11, color: Colors.white70),
+                        fontSize: 11,
+                        color: Colors.white70,
+                      ),
                     ),
                   ),
                 ],
@@ -52,9 +56,10 @@ class GameCard extends StatelessWidget {
               Text(
                 game.name,
                 style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

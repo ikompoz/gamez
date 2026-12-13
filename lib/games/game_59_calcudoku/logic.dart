@@ -26,8 +26,7 @@ export '../game_30_kenken/logic.dart'
 KenKenGame newCalcudokuGame({
   KenKenLevel level = KenKenLevel.easy,
   Random? random,
-}) =>
-    KenKenGame(level: level, random: random);
+}) => KenKenGame(level: level, random: random);
 
 /// How Calcudoku writes a cage's requirement.
 ///

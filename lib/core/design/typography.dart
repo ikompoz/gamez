@@ -55,11 +55,7 @@ abstract final class AppTypography {
         fontWeight: FontWeight.w600,
         color: scheme.onSurface,
       ),
-      bodyLarge: TextStyle(
-        fontSize: 15,
-        height: 1.45,
-        color: scheme.onSurface,
-      ),
+      bodyLarge: TextStyle(fontSize: 15, height: 1.45, color: scheme.onSurface),
       bodyMedium: TextStyle(
         fontSize: 14,
         height: 1.45,

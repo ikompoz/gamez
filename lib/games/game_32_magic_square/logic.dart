@@ -41,10 +41,8 @@ class MagicSquareGame {
   /// What the player has placed, by cell index. Null where empty.
   late List<int?> _grid;
 
-  MagicSquareGame({
-    this.level = MagicLevel.three,
-    Random? random,
-  }) : _random = random ?? Random() {
+  MagicSquareGame({this.level = MagicLevel.three, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -147,20 +145,24 @@ class MagicSquareGame {
   }
 
   /// The numbers along a row.
-  List<int?> rowAt(int row) =>
-      [for (var c = 0; c < size; c++) _grid[row * size + c]];
+  List<int?> rowAt(int row) => [
+    for (var c = 0; c < size; c++) _grid[row * size + c],
+  ];
 
   /// The numbers down a column.
-  List<int?> columnAt(int col) =>
-      [for (var r = 0; r < size; r++) _grid[r * size + col]];
+  List<int?> columnAt(int col) => [
+    for (var r = 0; r < size; r++) _grid[r * size + col],
+  ];
 
   /// Top-left to bottom-right.
-  List<int?> get mainDiagonal =>
-      [for (var i = 0; i < size; i++) _grid[i * size + i]];
+  List<int?> get mainDiagonal => [
+    for (var i = 0; i < size; i++) _grid[i * size + i],
+  ];
 
   /// Top-right to bottom-left.
-  List<int?> get antiDiagonal =>
-      [for (var i = 0; i < size; i++) _grid[i * size + (size - 1 - i)]];
+  List<int?> get antiDiagonal => [
+    for (var i = 0; i < size; i++) _grid[i * size + (size - 1 - i)],
+  ];
 
   /// The sum of a line, or null when some cell is still empty.
   int? sumOf(List<int?> line) {
@@ -224,8 +226,7 @@ class MagicSquareGame {
     // Enough cells are given that the board is a puzzle rather than a blank
     // grid, but few enough that most of the work is the player's.
     final count = size == 3 ? 3 : 5;
-    final indices = [for (var i = 0; i < cellCount; i++) i]
-      ..shuffle(_random);
+    final indices = [for (var i = 0; i < cellCount; i++) i]..shuffle(_random);
 
     _givens = indices.take(count).toSet();
     _grid = [
@@ -235,8 +236,7 @@ class MagicSquareGame {
   }
 
   /// A random magic square of the right size.
-  List<int> _randomSquare() =>
-      size == 3 ? _randomThree() : _randomFour();
+  List<int> _randomSquare() => size == 3 ? _randomThree() : _randomFour();
 
   /// One of the eight 3×3 magic squares.
   ///

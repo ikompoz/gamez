@@ -13,7 +13,19 @@ import 'dart:math';
 
 /// Rank labels, indexed from Ace at 0 to King at 12.
 const List<String> kRankLabels = [
-  'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K',
+  'A',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '10',
+  'J',
+  'Q',
+  'K',
 ];
 
 /// Ranks per suit.
@@ -309,13 +321,15 @@ class SpiderGame {
     _moves++;
 
     final completed = _collectRun(target);
-    _history.add(_Undo(
-      fromColumn: from,
-      toColumn: target,
-      count: count,
-      flipped: flipped,
-      completedRun: completed,
-    ));
+    _history.add(
+      _Undo(
+        fromColumn: from,
+        toColumn: target,
+        count: count,
+        flipped: flipped,
+        completedRun: completed,
+      ),
+    );
     return true;
   }
 
@@ -357,8 +371,7 @@ class SpiderGame {
   /// land face up with nothing under them and the empty column — the most
   /// valuable thing on the board — would be spent for nothing. The shipped
   /// version dealt unconditionally.
-  bool get canDeal =>
-      _stock.isNotEmpty && !_tableau.any((col) => col.isEmpty);
+  bool get canDeal => _stock.isNotEmpty && !_tableau.any((col) => col.isEmpty);
 
   /// True when the stock is gone but an empty column is blocking the deal.
   bool get isBlockedByEmptyColumn =>

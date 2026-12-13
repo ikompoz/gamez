@@ -100,9 +100,9 @@ abstract final class EightPuzzleSolver {
   /// A move slides one tile into the blank, so the cell the player taps is
   /// exactly where the blank ends up.
   static List<int> _statesToTaps(List<int> states) => [
-        for (var i = 0; i + 1 < states.length; i++)
-          _decode(states[i + 1]).indexOf(0),
-      ];
+    for (var i = 0; i + 1 < states.length; i++)
+      _decode(states[i + 1]).indexOf(0),
+  ];
 
   /// Packs a layout into a single int, base 9, for cheap map keys.
   static int _encode(List<int> tiles) {

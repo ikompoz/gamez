@@ -33,19 +33,19 @@ abstract final class Dir {
 
   /// Row/column delta for a direction.
   static (int, int) delta(int dir) => switch (dir) {
-        north => (-1, 0),
-        east => (0, 1),
-        south => (1, 0),
-        _ => (0, -1),
-      };
+    north => (-1, 0),
+    east => (0, 1),
+    south => (1, 0),
+    _ => (0, -1),
+  };
 
   /// The direction facing back the other way.
   static int opposite(int dir) => switch (dir) {
-        north => south,
-        south => north,
-        east => west,
-        _ => east,
-      };
+    north => south,
+    south => north,
+    east => west,
+    _ => east,
+  };
 
   /// Rotates a mask one quarter-turn clockwise.
   ///
@@ -73,10 +73,8 @@ class PipesGame {
 
   int _rotations = 0;
 
-  PipesGame({
-    this.level = PipesLevel.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  PipesGame({this.level = PipesLevel.medium, Random? random})
+    : _random = random ?? Random() {
     size = level.size;
     newGame();
   }
@@ -95,9 +93,8 @@ class PipesGame {
   int get rotations => _rotations;
 
   /// Open sides of every tile.
-  List<List<int>> get tiles => List.unmodifiable(
-        _tiles.map(List<int>.unmodifiable),
-      );
+  List<List<int>> get tiles =>
+      List.unmodifiable(_tiles.map(List<int>.unmodifiable));
 
   /// The source tile, from which water flows.
   Cell get source => (0, 0);

@@ -98,10 +98,8 @@ class GomokuGame {
   int _playerWins = 0;
   int _computerWins = 0;
 
-  GomokuGame({
-    this.difficulty = Difficulty.medium,
-    Random? random,
-  }) : _random = random ?? Random() {
+  GomokuGame({this.difficulty = Difficulty.medium, Random? random})
+    : _random = random ?? Random() {
     newGame();
   }
 
@@ -168,10 +166,10 @@ class GomokuGame {
 
   /// Cells not yet played.
   List<Move> get availableCells => [
-        for (var r = 0; r < size; r++)
-          for (var c = 0; c < size; c++)
-            if (_board[r * size + c] == null) Move(r, c),
-      ];
+    for (var r = 0; r < size; r++)
+      for (var c = 0; c < size; c++)
+        if (_board[r * size + c] == null) Move(r, c),
+  ];
 
   /// Plays [move] for whoever is to move.
   bool play(Move move) {
@@ -453,12 +451,7 @@ class GomokuGame {
     return false;
   }
 
-  static const List<(int, int)> _directions = [
-    (0, 1),
-    (1, 0),
-    (1, 1),
-    (1, -1),
-  ];
+  static const List<(int, int)> _directions = [(0, 1), (1, 0), (1, 1), (1, -1)];
 
   /// The winning line through [move] for [stone], or null.
   List<Move>? _lineThrough(Move move, Stone stone) {
@@ -479,9 +472,10 @@ class GomokuGame {
       }
 
       if (line.length >= inARow) {
-        line.sort((a, b) => a.row != b.row
-            ? a.row.compareTo(b.row)
-            : a.col.compareTo(b.col));
+        line.sort(
+          (a, b) =>
+              a.row != b.row ? a.row.compareTo(b.row) : a.col.compareTo(b.col),
+        );
         return line;
       }
     }

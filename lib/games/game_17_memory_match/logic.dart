@@ -69,7 +69,7 @@ class MemoryGame {
   int _pairsFound = 0;
 
   MemoryGame({this.level = MemoryLevel.easy, Random? random})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     _deal();
   }
 

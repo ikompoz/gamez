@@ -27,11 +27,11 @@ enum Edge {
   right;
 
   String get label => switch (this) {
-        Edge.top => 'top',
-        Edge.bottom => 'bottom',
-        Edge.left => 'left',
-        Edge.right => 'right',
-      };
+    Edge.top => 'top',
+    Edge.bottom => 'bottom',
+    Edge.left => 'left',
+    Edge.right => 'right',
+  };
 }
 
 /// How large a puzzle to generate.
@@ -46,10 +46,10 @@ enum Difficulty {
   const Difficulty({required this.size});
 
   String get label => switch (this) {
-        Difficulty.easy => 'Easy',
-        Difficulty.medium => 'Medium',
-        Difficulty.hard => 'Hard',
-      };
+    Difficulty.easy => 'Easy',
+    Difficulty.medium => 'Medium',
+    Difficulty.hard => 'Hard',
+  };
 
   String get summary => '$size×$size';
 }
@@ -72,11 +72,9 @@ class SkyscrapersGame {
 
   int _moves = 0;
 
-  SkyscrapersGame({
-    Difficulty difficulty = Difficulty.easy,
-    Random? random,
-  })  : _difficulty = difficulty,
-        _random = random ?? Random() {
+  SkyscrapersGame({Difficulty difficulty = Difficulty.easy, Random? random})
+    : _difficulty = difficulty,
+      _random = random ?? Random() {
     newGame();
   }
 
@@ -130,11 +128,11 @@ class SkyscrapersGame {
 
   /// The clue on an edge at a given index.
   int clueAt(Edge edge, int index) => switch (edge) {
-        Edge.top => _topClues[index],
-        Edge.bottom => _bottomClues[index],
-        Edge.left => _leftClues[index],
-        Edge.right => _rightClues[index],
-      };
+    Edge.top => _topClues[index],
+    Edge.bottom => _bottomClues[index],
+    Edge.left => _leftClues[index],
+    Edge.right => _rightClues[index],
+  };
 
   /// Cells still empty.
   int get emptyCount {
@@ -180,16 +178,14 @@ class SkyscrapersGame {
 
   /// The heights along a line, from the edge inwards.
   List<int> lineFrom(Edge edge, int index) => switch (edge) {
-        Edge.top => [for (var r = 0; r < _size; r++) _board[r][index]],
-        Edge.bottom =>
-          [for (var r = _size - 1; r >= 0; r--) _board[r][index]],
-        Edge.left => List.of(_board[index]),
-        Edge.right => _board[index].reversed.toList(),
-      };
+    Edge.top => [for (var r = 0; r < _size; r++) _board[r][index]],
+    Edge.bottom => [for (var r = _size - 1; r >= 0; r--) _board[r][index]],
+    Edge.left => List.of(_board[index]),
+    Edge.right => _board[index].reversed.toList(),
+  };
 
   /// How many buildings the player's grid currently shows from an edge.
-  int visibleFrom(Edge edge, int index) =>
-      visibleCount(lineFrom(edge, index));
+  int visibleFrom(Edge edge, int index) => visibleCount(lineFrom(edge, index));
 
   /// Whether a line is completely filled in.
   bool isLineComplete(Edge edge, int index) =>
@@ -273,11 +269,7 @@ class SkyscrapersGame {
   /// Sets a height, or clears the cell when it already holds that height.
   bool toggleHeight(int row, int col, int height) {
     if (_fixed[row][col]) return false;
-    return setHeight(
-      row,
-      col,
-      _board[row][col] == height ? kEmpty : height,
-    );
+    return setHeight(row, col, _board[row][col] == height ? kEmpty : height);
   }
 
   /// Clears every cell the player filled in.
@@ -312,7 +304,10 @@ class SkyscrapersGame {
   int countSolutions({int limit = 2}) {
     final working = [
       for (var r = 0; r < _size; r++)
-        [for (var c = 0; c < _size; c++) _fixed[r][c] ? _solution[r][c] : kEmpty],
+        [
+          for (var c = 0; c < _size; c++)
+            _fixed[r][c] ? _solution[r][c] : kEmpty,
+        ],
     ];
     var found = 0;
 
@@ -400,10 +395,7 @@ class SkyscrapersGame {
       _fixed = keep;
       _board = [
         for (var r = 0; r < n; r++)
-          [
-            for (var c = 0; c < n; c++)
-              keep[r][c] ? _solution[r][c] : kEmpty,
-          ],
+          [for (var c = 0; c < n; c++) keep[r][c] ? _solution[r][c] : kEmpty],
       ];
       if (!hasUniqueSolution) keep[row][col] = true;
     }
@@ -465,8 +457,7 @@ class SkyscrapersGame {
     ];
     _leftClues = [for (var r = 0; r < n; r++) visibleCount(_solution[r])];
     _rightClues = [
-      for (var r = 0; r < n; r++)
-        visibleCount(_solution[r].reversed.toList()),
+      for (var r = 0; r < n; r++) visibleCount(_solution[r].reversed.toList()),
     ];
   }
 
