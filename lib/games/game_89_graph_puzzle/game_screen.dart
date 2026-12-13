@@ -1,335 +1,437 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Euler Path — trace every line once without lifting the pen.
+///
+/// Presentation only; the rules live in [EulerGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final EulerDifficulty difficulty;
+
+  /// Fixes the deals. Tests use this.
+  final Random? random;
+
+  const GameScreen({
+    super.key,
+    this.difficulty = EulerDifficulty.easy,
+    this.random,
+  });
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective: 'Draw over every line exactly once without lifting the pen.',
+  rules: [
+    'Touch a dot to put the pen down, then drag along the lines — or tap '
+        'one ringed dot after another.',
+    'A line can be drawn only once. Undo takes back the last line.',
+    'If the lines left can no longer all be drawn, you are told at once.',
+  ],
+  tips: [
+    'Count the lines at each dot. If two dots have an odd number, start '
+        'at one of them — the drawing ends at the other.',
+    'Avoid crossing a line that is the only way back to lines you have '
+        'not drawn yet.',
+  ],
+);
+
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_89_wins';
-  int _wins = 0;
-  int _puzzleIdx = 0;
+  late final Random _random = widget.random ?? Random();
+  late EulerDifficulty _difficulty = widget.difficulty;
+  late EulerGame _game = _deal();
+  final Map<EulerDifficulty, int> _bests = {};
 
-  // Euler path: trace all edges exactly once
-  // nodes: list of [x, y] (normalized 0-1)
-  // edges: list of [from, to]
-  static const _puzzles = [
-    {
-      'nodes': [
-        [0.20, 0.25], [0.80, 0.25],
-        [0.20, 0.75], [0.80, 0.75],
-        [0.50, 0.50],
-      ],
-      'edges': [
-        [0, 1], [0, 2], [0, 4],
-        [1, 3], [1, 4],
-        [2, 3], [2, 4],
-        [3, 4],
-      ],
-    },
-    {
-      'nodes': [
-        [0.50, 0.15],
-        [0.15, 0.50], [0.85, 0.50],
-        [0.30, 0.85], [0.70, 0.85],
-      ],
-      'edges': [
-        [0, 1], [0, 2],
-        [1, 2], [1, 3], [1, 4],
-        [2, 3], [2, 4],
-        [3, 4],
-      ],
-    },
-    {
-      'nodes': [
-        [0.20, 0.20], [0.80, 0.20],
-        [0.50, 0.50],
-        [0.20, 0.80], [0.80, 0.80],
-      ],
-      'edges': [
-        [0, 1], [0, 2], [0, 3],
-        [1, 2], [1, 4],
-        [2, 3], [2, 4],
-        [3, 4],
-      ],
-    },
-  ];
-
-  late List<List<double>> _nodes;
-  late List<List<int>> _edges;
-  late List<bool> _edgeUsed;
-  late List<int> _path; // sequence of node indices
-  int? _lastNode;
-  bool _won = false;
-  bool _stuck = false;
+  int _seconds = 0;
+  bool _recorded = false;
+  bool _usedHint = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _loadBests();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_game.isComplete || !_game.started) return;
+      setState(() => _seconds++);
+    });
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
+  String _bestKey(EulerDifficulty d) => 'game_89_besttime_${d.name}';
 
-  void _newGame() {
-    _won = false;
-    _stuck = false;
-    _lastNode = null;
-    _path = [];
-    final puzzle = _puzzles[_puzzleIdx % _puzzles.length];
-    _nodes = (puzzle['nodes'] as List)
-        .map((n) => List<double>.from((n as List).map((v) => (v as num).toDouble())))
-        .toList();
-    _edges = (puzzle['edges'] as List)
-        .map((e) => List<int>.from(e as List))
-        .toList();
-    _edgeUsed = List.filled(_edges.length, false);
-  }
-
-  List<int> _availableEdges(int node) {
-    final result = <int>[];
-    for (int i = 0; i < _edges.length; i++) {
-      if (!_edgeUsed[i] &&
-          (_edges[i][0] == node || _edges[i][1] == node)) {
-        result.add(i);
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      for (final d in EulerDifficulty.values) {
+        final v = prefs.getInt(_bestKey(d));
+        if (v != null) _bests[d] = v;
       }
+    });
+  }
+
+  Future<void> _saveBest(EulerDifficulty d, int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(d), value);
+  }
+
+  EulerGame _deal() => EulerGame(
+    makeDrawing(_difficulty, _random.nextInt(1 << 30)),
+    random: _random,
+  );
+
+  void _clear() {
+    _seconds = 0;
+    _recorded = false;
+    _usedHint = false;
+  }
+
+  void _newDrawing() => setState(() {
+    _game = _deal();
+    _clear();
+  });
+
+  /// Lifts the pen and wipes the lines, keeping the clock.
+  void _reset() => setState(() => _game.reset());
+
+  void _setDifficulty(EulerDifficulty d) {
+    if (d == _difficulty) return;
+    _difficulty = d;
+    _newDrawing();
+  }
+
+  void _undo() => setState(() => _game.undo());
+
+  void _after() {
+    HapticFeedback.selectionClick();
+    if (!_game.isComplete || _recorded) return;
+    _recorded = true;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) return;
+    final best = _bests[_difficulty];
+    if (best == null || _seconds < best) {
+      _bests[_difficulty] = _seconds;
+      _saveBest(_difficulty, _seconds);
     }
-    return result;
   }
 
-  void _onNodeTap(int nodeIdx) {
-    if (_won || _stuck) return;
-    setState(() {
-      if (_lastNode == null) {
-        // Start
-        _lastNode = nodeIdx;
-        _path = [nodeIdx];
-      } else if (_lastNode == nodeIdx) {
-        // Deselect if no edges used yet
-        if (_path.length == 1) {
-          _lastNode = null;
-          _path = [];
-        }
-      } else {
-        // Find edge between _lastNode and nodeIdx
-        int? edgeIdx;
-        for (int i = 0; i < _edges.length; i++) {
-          if (!_edgeUsed[i] &&
-              ((_edges[i][0] == _lastNode && _edges[i][1] == nodeIdx) ||
-                  (_edges[i][1] == _lastNode && _edges[i][0] == nodeIdx))) {
-            edgeIdx = i;
-            break;
-          }
-        }
-        if (edgeIdx == null) return; // no edge
-        _edgeUsed[edgeIdx] = true;
-        _path.add(nodeIdx);
-        _lastNode = nodeIdx;
-
-        if (_edgeUsed.every((u) => u)) {
-          _won = true;
-          _wins++;
-          _saveWins();
-        } else if (_availableEdges(nodeIdx).isEmpty) {
-          _stuck = true;
-        }
-      }
-    });
+  /// A dot touched by a tap or a drag. Returns whether anything happened.
+  bool _touch(int dot) {
+    if (_game.isComplete) return false;
+    final changed = !_game.started ? _game.start(dot) : _game.move(dot);
+    if (changed) setState(_after);
+    return changed;
   }
 
-  void _undoLast() {
-    if (_path.length <= 1 || _won) return;
-    setState(() {
-      _stuck = false;
-      _path.removeLast();
-      _lastNode = _path.last;
-      // Re-enable last used edge
-      final prev = _path.last;
-      final cur = _lastNode!;
-      for (int i = _edges.length - 1; i >= 0; i--) {
-        if (_edgeUsed[i] &&
-            ((_edges[i][0] == prev && _edges[i][1] == cur) ||
-                (_edges[i][1] == prev && _edges[i][0] == cur))) {
-          _edgeUsed[i] = false;
-          break;
-        }
-      }
-    });
+  void _hint() => setState(() {
+    if (_game.hint() == null) return;
+    _usedHint = true;
+    _after();
+  });
+
+  String get _status {
+    final g = _game;
+    if (g.isComplete) return 'Every line drawn!';
+    if (!g.started) return 'Touch a dot to put the pen down.';
+    if (g.isStuck) return 'No line left from this dot — undo.';
+    if (!g.canFinish) {
+      return 'The lines left can no longer all be drawn — undo.';
+    }
+    return '${g.linesLeft} lines left.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final usedCount = _edgeUsed.where((u) => u).length;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Euler Path'),
-        actions: [
-          Center(
-              child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text('Wins: $_wins',
-                      style: const TextStyle(fontSize: 16)))),
-          IconButton(
-              icon: const Icon(Icons.undo),
-              onPressed: _path.length > 1 ? _undoLast : null),
-          IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() {
-                    _puzzleIdx++;
-                    _newGame();
-                  })),
+    final game = _game;
+    final best = _bests[_difficulty];
+    final total = game.graph.lines.length;
+    final trouble = game.started && !game.isComplete && !game.canFinish;
+
+    return GameScaffold(
+      title: 'Euler Path',
+      rules: _rules,
+      onRestart: _newDrawing,
+      confirmRestart: game.drawn.isNotEmpty && !game.isComplete,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: game.started && !game.isComplete ? _undo : null,
+        ),
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Start this drawing again',
+          onPressed: game.started && !game.isComplete ? _reset : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
+          ScorePill(label: 'Lines', value: '${game.drawn.length}/$total'),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : _clock(best),
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: game.isComplete
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Drawn in ${_clock(_seconds)}',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : '${_difficulty.label}, ${_difficulty.summary}',
+              isNewRecord: !_usedHint && best == _seconds,
+              onPlayAgain: _newDrawing,
+              playAgainLabel: 'New Drawing',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('All edges traced! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
-            ),
-          if (_stuck && !_won)
-            Container(
-              color: Colors.red[700],
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Stuck! Undo or restart.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 16)),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text(
-                'Tap a starting node, then tap connected nodes to trace all edges exactly once.',
-                textAlign: TextAlign.center),
-          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text('Edges traced: $usedCount / ${_edges.length}',
-                style: const TextStyle(fontSize: 14, color: Colors.white70)),
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+            child: SegmentedButton<EulerDifficulty>(
+              segments: [
+                for (final d in EulerDifficulty.values)
+                  ButtonSegment(value: d, label: Text(d.label)),
+              ],
+              selected: {_difficulty},
+              onSelectionChanged: (v) => _setDifficulty(v.first),
+              showSelectedIcon: false,
+            ),
           ),
           Expanded(
-            child: LayoutBuilder(builder: (context, constraints) {
-              final size = constraints.biggest;
-              return GestureDetector(
-                onTapUp: (details) {
-                  final pos = details.localPosition;
-                  final nx = pos.dx / size.width;
-                  final ny = pos.dy / size.height;
-                  double best = double.infinity;
-                  int bestIdx = -1;
-                  for (int i = 0; i < _nodes.length; i++) {
-                    final dx = nx - _nodes[i][0];
-                    final dy = ny - _nodes[i][1];
-                    final d = dx * dx + dy * dy;
-                    if (d < best) {
-                      best = d;
-                      bestIdx = i;
-                    }
-                  }
-                  if (bestIdx >= 0 && best < 0.02) _onNodeTap(bestIdx);
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final g = game.graph;
+                  final unit = min(
+                    constraints.maxWidth / g.cols,
+                    constraints.maxHeight / g.rows,
+                  );
+                  return Center(
+                    child: SizedBox(
+                      width: unit * g.cols,
+                      height: unit * g.rows,
+                      child: _Drawing(game: game, unit: unit, onTouch: _touch),
+                    ),
+                  );
                 },
-                child: CustomPaint(
-                  size: size,
-                  painter: _GraphPainter(
-                    nodes: _nodes,
-                    edges: _edges,
-                    edgeUsed: _edgeUsed,
-                    path: _path,
-                    lastNode: _lastNode,
-                  ),
-                ),
-              );
-            }),
+              ),
+            ),
           ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: trouble || game.isStuck ? GameColors.danger : null,
+            ),
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: game.isComplete || trouble ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Hint'),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _GraphPainter extends CustomPainter {
-  final List<List<double>> nodes;
-  final List<List<int>> edges;
-  final List<bool> edgeUsed;
-  final List<int> path;
-  final int? lastNode;
+class _Drawing extends StatelessWidget {
+  final EulerGame game;
+  final double unit;
+  final bool Function(int dot) onTouch;
 
-  _GraphPainter({
-    required this.nodes,
-    required this.edges,
-    required this.edgeUsed,
-    required this.path,
-    required this.lastNode,
+  const _Drawing({
+    required this.game,
+    required this.unit,
+    required this.onTouch,
   });
 
-  Offset _pos(int i, Size size) =>
-      Offset(nodes[i][0] * size.width, nodes[i][1] * size.height);
+  Offset _at(int dot) {
+    final (x, y) = game.graph.dots[dot];
+    return Offset((x + 0.5) * unit, (y + 0.5) * unit);
+  }
+
+  /// The dot under [p], within [reach] lattice units.
+  int? _dotAt(Offset p, double reach) {
+    int? best;
+    var bestD = reach * unit;
+    for (var i = 0; i < game.graph.dots.length; i++) {
+      final d = (_at(i) - p).distance;
+      if (d <= bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final reach = game.reachable.toSet();
+    final g = game.graph;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      dragStartBehavior: DragStartBehavior.down,
+      onTapUp: (d) {
+        final dot = _dotAt(d.localPosition, 0.45);
+        if (dot != null) onTouch(dot);
+      },
+      onPanStart: (d) {
+        final dot = _dotAt(d.localPosition, 0.45);
+        if (dot != null && dot != game.pen) onTouch(dot);
+      },
+      // While dragging, a dot counts once the finger is well inside it, so
+      // passing near a dot on the way to another does not draw to it.
+      onPanUpdate: (d) {
+        final dot = _dotAt(d.localPosition, 0.3);
+        if (dot != null && dot != game.pen) onTouch(dot);
+      },
+      child: Stack(
+        children: [
+          SizedBox.expand(
+            child: CustomPaint(
+              painter: _DrawingPainter(
+                game: game,
+                unit: unit,
+                drawn: game.drawn.length,
+                ink: scheme.onSurface,
+                trace: scheme.primary,
+              ),
+            ),
+          ),
+          for (var i = 0; i < g.dots.length; i++)
+            Positioned(
+              left: _at(i).dx - unit * 0.3,
+              top: _at(i).dy - unit * 0.3,
+              width: unit * 0.6,
+              height: unit * 0.6,
+              child: Semantics(
+                label:
+                    'Dot ${i + 1}, ${game.linesLeftAt(i)} of '
+                    '${g.degree[i]} lines left'
+                    '${game.pen == i ? ", pen here" : ""}'
+                    '${reach.contains(i) ? ", can draw to" : ""}',
+                button: true,
+                excludeSemantics: true,
+                onTap: () => onTouch(i),
+                child: const SizedBox.expand(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DrawingPainter extends CustomPainter {
+  final EulerGame game;
+  final double unit;
+
+  /// How many lines are drawn, so a repaint follows each move.
+  final int drawn;
+  final Color ink;
+  final Color trace;
+
+  _DrawingPainter({
+    required this.game,
+    required this.unit,
+    required this.drawn,
+    required this.ink,
+    required this.trace,
+  });
+
+  Offset _at(int dot) {
+    final (x, y) = game.graph.dots[dot];
+    return Offset((x + 0.5) * unit, (y + 0.5) * unit);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Draw unused edges
-    final unusedPaint = Paint()
-      ..color = Colors.white38
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-    final usedPaint = Paint()
-      ..color = Colors.tealAccent
-      ..strokeWidth
-      = 4
-      ..style = PaintingStyle.stroke;
+    final g = game.graph;
+    final open = Paint()
+      ..color = ink.withValues(alpha: 0.35)
+      ..strokeWidth = max(2.0, unit * 0.05)
+      ..strokeCap = StrokeCap.round;
+    final done = Paint()
+      ..color = trace
+      ..strokeWidth = max(4.0, unit * 0.11)
+      ..strokeCap = StrokeCap.round;
 
-    for (int i = 0; i < edges.length; i++) {
-      final p1 = _pos(edges[i][0], size);
-      final p2 = _pos(edges[i][1], size);
-      canvas.drawLine(p1, p2, edgeUsed[i] ? usedPaint : unusedPaint);
+    for (var i = 0; i < g.lines.length; i++) {
+      if (game.isUsed(i)) continue;
+      canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), open);
+    }
+    for (final i in game.drawn) {
+      canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), done);
     }
 
-    // Draw nodes
-    for (int i = 0; i < nodes.length; i++) {
-      final center = _pos(i, size);
-      final isLast = lastNode == i;
-      final fillPaint = Paint()
-        ..color = isLast ? Colors.amber : Colors.blueGrey[600]!
-        ..style = PaintingStyle.fill;
-      final borderPaint = Paint()
-        ..color = Colors.white
-        ..strokeWidth = 2
-        ..style = PaintingStyle.stroke;
-      canvas.drawCircle(center, 20, fillPaint);
-      canvas.drawCircle(center, 20, borderPaint);
-
-      final tp = TextPainter(
-        text: TextSpan(
-            text: '${i + 1}',
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    final reach = game.reachable.toSet();
+    final r = unit * 0.14;
+    for (var i = 0; i < g.dots.length; i++) {
+      final c = _at(i);
+      final finished = game.linesLeftAt(i) == 0;
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()..color = finished ? trace : ink.withValues(alpha: 0.85),
+      );
+      if (reach.contains(i)) {
+        canvas.drawCircle(
+          c,
+          r * 1.7,
+          Paint()
+            ..color = GameColors.successLight
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
+      }
+    }
+    final pen = game.pen;
+    if (pen != null) {
+      final c = _at(pen);
+      canvas.drawCircle(c, r * 1.6, Paint()..color = trace);
+      canvas.drawCircle(c, r * 0.7, Paint()..color = Colors.white);
+    }
+    if (game.trail.isNotEmpty && game.trail.first != pen) {
+      // The start, so a closed drawing shows where it must end.
+      canvas.drawCircle(
+        _at(game.trail.first),
+        r * 1.5,
+        Paint()
+          ..color = trace
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(_GraphPainter old) => true;
+  bool shouldRepaint(_DrawingPainter old) => true;
 }
