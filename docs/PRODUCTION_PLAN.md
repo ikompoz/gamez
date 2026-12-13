@@ -1,6 +1,6 @@
 # Gamez — Production Readiness Plan
 
-Status: **Phase 1 complete · Phase 2 complete (100/100 games migrated)**
+Status: **Phases 1–3 complete · Phase 4 next**
 Last updated: 2026-08-04
 
 This document is the working plan for taking Gamez from "100 games that run" to
@@ -185,7 +185,7 @@ expensive rework.
 |---|---|---|
 | 1 — Design foundation | **Complete** | See §7. |
 | 2 — Logic extraction | **Complete** | All 100 games migrated; logic coverage 98.4%, `lib/` 96.9%. See §8. |
-| 3 — Game feel | Not started | — |
+| 3 — Game feel | **Complete** | Shared feel layer, motion in all 100 games, 0 dropped frames on the heavy boards. See §10. |
 | 4 — Content | Not started | — |
 | 5 — Polish 1→100 | Not started | — |
 | 6 — Release | Not started | — |
@@ -524,3 +524,30 @@ rather than calling a function), and each migrated game adds 12–20 of them.
 `tool/check_batch.sh` therefore needs an explicit timeout well above the
 2-minute default. Expect this to keep growing as the remaining 80 games
 migrate; if it becomes painful, shard by directory rather than skipping.
+
+---
+
+## 10. Phase 3 outcome (completed 2026-12-13)
+
+**Shared layer (`lib/core/feel/`, exported through `design.dart`).**
+
+- `GameFeel` replaces every direct `HapticFeedback` call: 319 calls in 91 games, mapped by meaning (`tick`, `tap`, `success`, `impact`, `error`). A **Vibration** switch on the home screen's settings sheet turns them all off and is saved under `settings_haptics`. `GameFeel.error()` also signals a mistake.
+- `GameScaffold` **shakes the board** on every `GameFeel.error()` and sets off a **confetti `Celebration`** whenever its banner is a won `WinBanner`, so all 100 games get both with no per-game code.
+- Motion helpers: `Shake`, `Pop`, `FlipCard`, `TurnIn` (a tile turning the last quarter into place) and `FreshBuilder` (hands a painter the items new since the last change, and how far they have come, so lines and pieces drawn on a canvas can grow in).
+- **Reduce motion.** Every helper does nothing under the system setting, and every implicit-animation duration in every game goes through `motion(context, …)`, which is zero then. `test/design/reduce_motion_test.dart` opens all 100 games with the setting on and fails on any game animation that would still run (mutation-checked).
+
+**Per game.** 36 games had no animation at all. Each now animates in place or through the engine screen it shares. Cells ease between states and placed pieces pop in (Nonogram, the Sudoku variants, KenKen, N-Queens, Knight's Tour, Cipher Decoder and others). New lines grow from their first dot (Dots & Boxes, Slitherlink, Masyu, Euler Path). Pipes tiles and Logic Jigsaw pieces visibly turn. The maze player slides. Tangram pieces settle. Joined Flow Free colours ring out. Snake food grows in, and Tetris line clears fade. Hangman's newest body part draws itself in.
+
+**Caught on the way.** `FreshBuilder` first initialised its memory lazily. The first read happened inside `didUpdateWidget`, after the widget had changed, so nothing ever looked new and every animation built on it stayed still. The game tests passed regardless; only a direct test of the helper found it, and mid-animation goldens of Dots & Boxes and Gomoku confirmed the fix. Separately, the 2048 swipe test was flaky: 222 of 20,000 random boards score nothing in its 24 swipes, so it failed about 1 run in 90. It is now seeded.
+
+**Exit check: frames in profile mode.** `integration_test/perf_test.dart` plays Tetris (60 random inputs), Snake (24 swipes) and Mahjong (60 tile taps and hints) under `watchPerformance`. Run it with `flutter drive --profile -d macos --driver=test_driver/perf_driver.dart --target=integration_test/perf_test.dart`; it writes `build/perf/*.json`. On the macOS desktop (Apple Silicon, 60 Hz budget 16.7 ms):
+
+| Game | Frames | Build avg / 99th / worst | Raster avg / 99th / worst | Missed frames |
+|---|---|---|---|---|
+| Tetris | 412 | 0.8 / 3.5 / 4.2 ms | 1.2 / 2.3 / 5.7 ms | 0 |
+| Snake | 656 | 0.4 / 2.1 / 2.4 ms | 1.1 / 1.8 / 4.3 ms | 0 |
+| Mahjong | 536 | 2.2 / 7.4 / 10.0 ms | 1.9 / 2.5 / 6.7 ms | 0 |
+
+No frame missed its budget. **Caveat:** a desktop is much faster than a phone. Mahjong's worst build of 10 ms is the one to recheck on a low-end phone before release (Phase 6). Profile mode does not run on emulators, and no test phone was used. Running this needed the `network.client` entitlement in `DebugProfile.entitlements` (debug and profile only; release is unchanged), because the app reads its own frame timings over a local connection. Driving Snake with simulated arrow keys does not work on macOS, so the test swipes instead.
+
+Full suite at completion: **5,138 tests green**.
