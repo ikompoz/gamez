@@ -1,289 +1,794 @@
 import 'dart:math';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Tangram — fill the silhouette with the seven classic pieces.
+///
+/// Presentation only; the rules live in [TangramGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Which puzzle to open. Tests use this.
+  final int? puzzle;
+
+  const GameScreen({super.key, this.puzzle});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Tangram: place 7 classic tangram pieces to fill a silhouette.
-// Simplified: pieces snap to a grid. Tap a piece then tap destination.
+const _rules = GameRules(
+  objective: 'Fill the dark silhouette exactly with all seven pieces: two '
+      'large triangles, a medium triangle, two small triangles, a square '
+      'and a parallelogram.',
+  rules: [
+    'Drag a piece from the tray onto the board, or tap it and then tap '
+        'the board.',
+    'Drag a piece on the board to move it. Tap it to select it.',
+    'Turn the selected piece a quarter turn, flip it over, or send it back '
+        'to the tray with the buttons below the board.',
+    'Pieces may not overlap or stick out. Any arrangement that fills the '
+        'shape counts.',
+  ],
+  tips: [
+    'Place the two large triangles first — they settle most of the shape.',
+    'Only the parallelogram changes when flipped.',
+    'The figure is drawn turned 45° from the usual picture, so the classic '
+        'square stands on its corner.',
+  ],
+);
+
+/// Colours for the pieces, in [kTans] order.
+const _pieceColors = [
+  Color(0xFFEF5350),
+  Color(0xFF42A5F5),
+  Color(0xFF66BB6A),
+  Color(0xFFFFCA28),
+  Color(0xFFAB47BC),
+  Color(0xFFFF7043),
+  Color(0xFF26C6DA),
+];
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_69_wins';
-  int _wins = 0;
+  late TangramGame _game;
 
-  // Grid is 8×8. Pieces are defined as sets of (r,c) cells.
-  static const _pieceShapes = [
-    // 0: large triangle 1 (4 cells diagonal)
-    [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[3,0]], // 7 cells approx
-    // Actually use simpler shapes:
-    [[0,0],[0,1],[1,0]], // small triangle
-    [[0,0],[0,1],[1,1]], // small triangle 2
-    [[0,0],[0,1],[0,2],[1,1]], // T-ish
-    [[0,0],[1,0],[1,1],[2,1]], // S-ish
-    [[0,1],[1,0],[1,1],[2,0]], // Z-ish
-    [[0,0],[0,1],[1,0],[1,1]], // square
-  ];
+  /// Fewest moves per puzzle, by index; missing means not yet solved.
+  final Map<int, int> _bests = {};
 
-  static const _colors = [
-    Color(0xFFE53935), Color(0xFF43A047), Color(0xFF1E88E5),
-    Color(0xFFFB8C00), Color(0xFF8E24AA), Color(0xFF00ACC1), Color(0xFFFFD600),
-  ];
+  bool _recorded = false;
+  bool _usedHint = false;
 
-  static const _gridSize = 8;
-  late List<List<int>> _board; // -1=empty, 0-6=piece index
-  late List<_PiecePlacement> _placements;
-  late List<List<int>> _solution;
-  int? _selectedPiece;
-  bool _won = false;
-  final _rng = Random();
+  int? _selected;
+
+  /// Pieces in drawing order, last on top.
+  final List<int> _stack = [];
+
+  /// A piece being dragged on the board, and where it would land.
+  int? _dragging;
+  Offset _dragDelta = Offset.zero;
+  (int, int)? _dragFrom;
+
+  /// A tray piece being dragged over the board, and where it would land.
+  (int, int, int)? _incoming;
+
+  final _boardKey = GlobalKey();
+  double _cell = 30;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = TangramGame(index: widget.puzzle ?? 0);
+    _loadBests();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
-  }
+  String _bestKey(int index) => 'game_69_bestscore_${index + 1}';
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
-
-  void _newGame() {
-    _won = false;
-    _selectedPiece = null;
-    _generatePuzzle();
-  }
-
-  void _generatePuzzle() {
-    _board = List.generate(_gridSize, (_) => List.filled(_gridSize, -1));
-    _solution = List.generate(_gridSize, (_) => List.filled(_gridSize, -1));
-    _placements = List.generate(7, (i) => _PiecePlacement(pieceIdx: i, r: 0, c: 0, placed: false));
-
-    // Place pieces randomly on the solution board
-    final cells = [for (int r=0;r<_gridSize;r++) for (int c=0;c<_gridSize;c++) [r,c]]..shuffle(_rng);
-    for (int i = 0; i < _pieceShapes.length; i++) {
-      for (final origin in cells) {
-        final or_ = origin[0], oc = origin[1];
-        final shape = _pieceShapes[i];
-        bool fits = true;
-        for (final cell in shape) {
-          final nr = or_+cell[0], nc = oc+cell[1];
-          if (nr>=_gridSize||nc>=_gridSize||_solution[nr][nc]!=-1) { fits=false; break; }
-        }
-        if (fits) {
-          for (final cell in shape) { _solution[or_+cell[0]][oc+cell[1]] = i; }
-          break;
-        }
-      }
-    }
-  }
-
-  void _tapBoard(int r, int c) {
-    if (_won || _selectedPiece == null) return;
-    final pi = _selectedPiece!;
-    final shape = _pieceShapes[pi];
-    // Check fit
-    bool fits = true;
-    for (final cell in shape) {
-      final nr = r+cell[0], nc = c+cell[1];
-      if (nr>=_gridSize||nc>=_gridSize||_board[nr][nc]!=-1) { fits=false; break; }
-    }
-    if (!fits) return;
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      for (final cell in shape) { _board[r+cell[0]][c+cell[1]] = pi; }
-      _placements[pi] = _PiecePlacement(pieceIdx: pi, r: r, c: c, placed: true);
-      _selectedPiece = null;
-      _checkWin();
+      for (var i = 0; i < _game.puzzles.length; i++) {
+        final value = prefs.getInt(_bestKey(i));
+        if (value != null) _bests[i] = value;
+      }
     });
   }
 
-  void _checkWin() {
-    for (int r = 0; r < _gridSize; r++) {
-      for (int c = 0; c < _gridSize; c++) {
-        if (_solution[r][c] != -1 && _board[r][c] != _solution[r][c]) return;
-      }
+  Future<void> _saveBest(int index, int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(index), value);
+  }
+
+  void _clearRound() {
+    _recorded = false;
+    _usedHint = false;
+    _selected = null;
+    _stack.clear();
+    _dragging = null;
+    _incoming = null;
+  }
+
+  void _selectPuzzle(int index) {
+    if (index < 0 || index >= _game.puzzles.length) return;
+    setState(() {
+      _game.selectPuzzle(index);
+      _clearRound();
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _game.reset();
+      _clearRound();
+    });
+  }
+
+  void _raise(int piece) {
+    _stack
+      ..remove(piece)
+      ..add(piece);
+  }
+
+  void _select(int piece) {
+    if (_game.isSolved) return;
+    setState(() => _selected = _selected == piece ? null : piece);
+  }
+
+  void _afterMove() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    _selected = null;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) return;
+    final index = _game.index;
+    final best = _bests[index];
+    if (best == null || _game.moves < best) {
+      _bests[index] = _game.moves;
+      _saveBest(index, _game.moves);
     }
-    // Check all pieces placed
-    if (_placements.any((p) => !p.placed)) return;
-    _won = true;
-    _wins++;
-    _saveWins();
+  }
+
+  void _place(int piece, int top, int left) {
+    final shape = _game.shapeOf(piece);
+    final t = top.clamp(0, TangramGame.boardSize - shape.height);
+    final l = left.clamp(0, TangramGame.boardSize - shape.width);
+    setState(() {
+      if (_game.place(piece, t, l)) HapticFeedback.selectionClick();
+      _raise(piece);
+      _selected = piece;
+      _afterMove();
+    });
+  }
+
+  void _rotate() {
+    final piece = _selected;
+    if (piece == null) return;
+    setState(() {
+      _game.rotate(piece);
+      _afterMove();
+    });
+  }
+
+  void _flip() {
+    final piece = _selected;
+    if (piece == null) return;
+    setState(() {
+      _game.flip(piece);
+      _afterMove();
+    });
+  }
+
+  void _returnToTray() {
+    final piece = _selected;
+    if (piece == null) return;
+    setState(() {
+      _game.remove(piece);
+      _stack.remove(piece);
+      _selected = null;
+    });
+  }
+
+  void _hint() {
+    setState(() {
+      final piece = _game.hint();
+      if (piece == null) return;
+      _usedHint = true;
+      for (var i = 0; i < kTans.length; i++) {
+        if (!_game.isPlaced(i)) _stack.remove(i);
+      }
+      _raise(piece);
+      _selected = piece;
+      HapticFeedback.mediumImpact();
+      _afterMove();
+    });
+  }
+
+  // ── Board gestures ─────────────────────────────────────────────────────
+
+  /// The topmost placed piece covering board point [p], in grid units.
+  int? _pieceAt(Offset p) {
+    final r = p.dy.floor();
+    final c = p.dx.floor();
+    final dx = p.dx - c - 0.5;
+    final dy = p.dy - r - 0.5;
+    final k = dy.abs() > dx.abs() ? (dy < 0 ? 0 : 2) : (dx > 0 ? 1 : 3);
+    for (final piece in _stack.reversed) {
+      if (_game.quartersOfPiece(piece).contains((r, c, k))) return piece;
+    }
+    return null;
+  }
+
+  Offset _toGrid(Offset local) => local / _cell;
+
+  void _tapBoard(Offset local) {
+    if (_game.isSolved) return;
+    final p = _toGrid(local);
+    final hit = _pieceAt(p);
+    if (hit != null) {
+      setState(() {
+        _selected = hit;
+        _raise(hit);
+      });
+      return;
+    }
+    final piece = _selected;
+    if (piece == null) return;
+    // Centre the selected piece on the tap.
+    final shape = _game.shapeOf(piece);
+    _place(piece, (p.dy - shape.height / 2).round(),
+        (p.dx - shape.width / 2).round());
+  }
+
+  void _panStart(DragStartDetails details) {
+    if (_game.isSolved) return;
+    final hit = _pieceAt(_toGrid(details.localPosition));
+    if (hit == null) return;
+    setState(() {
+      _dragging = hit;
+      _dragFrom = _game.positionOf(hit);
+      _dragDelta = Offset.zero;
+      _selected = hit;
+      _raise(hit);
+    });
+  }
+
+  (int, int)? get _dragTarget {
+    final piece = _dragging;
+    final from = _dragFrom;
+    if (piece == null || from == null) return null;
+    final shape = _game.shapeOf(piece);
+    final step = _dragDelta / _cell;
+    return (
+      (from.$1 + step.dy.round()).clamp(0, TangramGame.boardSize - shape.height),
+      (from.$2 + step.dx.round()).clamp(0, TangramGame.boardSize - shape.width),
+    );
+  }
+
+  void _panUpdate(DragUpdateDetails details) {
+    if (_dragging == null) return;
+    setState(() => _dragDelta += details.delta);
+  }
+
+  void _panEnd(DragEndDetails details) {
+    final piece = _dragging;
+    final target = _dragTarget;
+    setState(() {
+      _dragging = null;
+      _dragFrom = null;
+    });
+    if (piece != null && target != null) _place(piece, target.$1, target.$2);
+  }
+
+  (int, int)? _originForDrop(int piece, Offset feedbackTopLeft) {
+    final box = _boardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return null;
+    final local = box.globalToLocal(feedbackTopLeft) / _cell;
+    final shape = _game.shapeOf(piece);
+    final top = local.dy.round();
+    final left = local.dx.round();
+    // Off the board entirely: not a drop on it.
+    if (top + shape.height <= 0 ||
+        left + shape.width <= 0 ||
+        top >= TangramGame.boardSize ||
+        left >= TangramGame.boardSize) {
+      return null;
+    }
+    return (top, left);
+  }
+
+  // ── Building ───────────────────────────────────────────────────────────
+
+  String get _status {
+    if (_game.isSolved) return 'The silhouette is filled.';
+    if (_game.overlaps.isNotEmpty) return 'Two pieces overlap.';
+    if (_game.spill.isNotEmpty) return 'A piece sticks out of the shape.';
+    final placed = _game.placedCount;
+    if (placed == 0) return 'Drag a piece onto the silhouette.';
+    return '$placed of 7 pieces placed.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tangram'),
-        actions: [
-          Center(child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    final index = _game.index;
+    final best = _bests[index];
+    final solvedCount = _bests.length;
+    final selected = _selected;
+
+    return GameScaffold(
+      title: 'Tangram',
+      rules: _rules,
+      onRestart: _reset,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Moves',
+            value: _game.moves,
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : '$best',
+            icon: Icons.emoji_events,
+          ),
+          ScorePill(
+            label: 'Solved',
+            value: '$solvedCount/${_game.puzzles.length}',
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_game.moves} moves',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _game.puzzle.name,
+              isNewRecord: !_usedHint && best == _game.moves,
+              onPlayAgain: index + 1 < _game.puzzles.length
+                  ? () => _selectPuzzle(index + 1)
+                  : _reset,
+              playAgainLabel: index + 1 < _game.puzzles.length
+                  ? 'Next Puzzle'
+                  : 'Play Again',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(color: Colors.green, width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                child: const Text('Solved! 🎉', textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Select a piece below, then tap where to place it on the grid.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
+          _PuzzlePicker(
+            index: index,
+            count: _game.puzzles.length,
+            name: _game.puzzle.name,
+            solved: best != null,
+            onChanged: _selectPuzzle,
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(padding: const EdgeInsets.all(8), child: _buildGrid()),
+            child: GameBoard(
+              innerPadding: const EdgeInsets.all(Insets.sm),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final side =
+                      min(constraints.maxWidth, constraints.maxHeight);
+                  _cell = side / TangramGame.boardSize;
+                  return Center(
+                    child: DragTarget<int>(
+                      onMove: (details) {
+                        final at =
+                            _originForDrop(details.data, details.offset);
+                        final next = at == null
+                            ? null
+                            : (details.data, at.$1, at.$2);
+                        if (next != _incoming) {
+                          setState(() => _incoming = next);
+                        }
+                      },
+                      onLeave: (_) => setState(() => _incoming = null),
+                      onAcceptWithDetails: (details) {
+                        setState(() => _incoming = null);
+                        final at =
+                            _originForDrop(details.data, details.offset);
+                        if (at != null) _place(details.data, at.$1, at.$2);
+                      },
+                      builder: (context, _, _) => Semantics(
+                        label: 'Board, ${_game.puzzle.name} silhouette, '
+                            '${32 - _game.uncovered} of 32 parts covered',
+                        child: GestureDetector(
+                          key: _boardKey,
+                          behavior: HitTestBehavior.opaque,
+                          // Report a drag from where the finger first
+                          // touched, not from where it was recognised as
+                          // a drag: otherwise a small piece is missed and a
+                          // picked-up piece trails the finger.
+                          dragStartBehavior: DragStartBehavior.down,
+                          onTapUp: (d) => _tapBoard(d.localPosition),
+                          onPanStart: _panStart,
+                          onPanUpdate: _panUpdate,
+                          onPanEnd: _panEnd,
+                          child: CustomPaint(
+                            size: Size.square(side),
+                            painter: _BoardPainter(
+                              game: _game,
+                              stack: List.of(_stack),
+                              selected: selected,
+                              dragging: _dragging,
+                              dragTarget: _dragTarget,
+                              incoming: _incoming,
+                              surface: GameSurface.of(context),
+                              scheme: Theme.of(context).colorScheme,
+                              version: _game.moves,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
-          _buildTray(),
-          const SizedBox(height: 8),
+          _Tray(
+            game: _game,
+            selected: selected,
+            cell: () => _cell,
+            onSelect: _select,
+          ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Insets.xs,
+            children: [
+              IconButton.outlined(
+                tooltip: 'Turn',
+                onPressed: selected == null ? null : _rotate,
+                icon: const Icon(Icons.rotate_right),
+              ),
+              IconButton.outlined(
+                tooltip: 'Flip',
+                onPressed: selected == null ? null : _flip,
+                icon: const Icon(Icons.flip),
+              ),
+              IconButton.outlined(
+                tooltip: 'Back to tray',
+                onPressed: selected == null || !_game.isPlaced(selected)
+                    ? null
+                    : _returnToTray,
+                icon: const Icon(Icons.move_down),
+              ),
+              OutlinedButton.icon(
+                onPressed: _game.isSolved ? null : _hint,
+                icon: const Icon(Icons.lightbulb_outline, size: 18),
+                label: const Text('Hint'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
+}
 
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cell = constraints.maxWidth / _gridSize;
-      return GestureDetector(
-        onTapUp: (d) {
-          final c = (d.localPosition.dx / cell).floor().clamp(0, _gridSize - 1);
-          final r = (d.localPosition.dy / cell).floor().clamp(0, _gridSize - 1);
-          _tapBoard(r, c);
-        },
-        child: CustomPaint(
-          size: Size(constraints.maxWidth, constraints.maxWidth),
-          painter: _TangramBoardPainter(
-            size: _gridSize, board: _board, solution: _solution, colors: _colors,
+class _PuzzlePicker extends StatelessWidget {
+  final int index;
+  final int count;
+  final String name;
+  final bool solved;
+  final ValueChanged<int> onChanged;
+
+  const _PuzzlePicker({
+    required this.index,
+    required this.count,
+    required this.name,
+    required this.solved,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: 'Previous puzzle',
+          onPressed: index > 0 ? () => onChanged(index - 1) : null,
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Flexible(
+          child: Text(
+            '${index + 1}. $name',
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-      );
-    });
-  }
-
-  Widget _buildTray() {
-    return SizedBox(
-      height: 80,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        children: List.generate(7, (i) {
-          final placed = _placements[i].placed;
-          final selected = _selectedPiece == i;
-          return GestureDetector(
-            onTap: placed ? null : () => setState(() => _selectedPiece = selected ? null : i),
-            child: Container(
-              margin: const EdgeInsets.all(4),
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border.all(color: selected ? Colors.orange : Colors.grey, width: selected ? 2 : 1),
-                borderRadius: BorderRadius.circular(6),
-                color: placed ? Colors.grey[300] : _colors[i].withValues(alpha: 0.15),
-              ),
-              child: _buildMiniPiece(i),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildMiniPiece(int i) {
-    final shape = _pieceShapes[i];
-    int maxR = 0, maxC = 0;
-    for (final cell in shape) {
-      if (cell[0] > maxR) maxR = cell[0];
-      if (cell[1] > maxC) maxC = cell[1];
-    }
-    final cellSize = 10.0;
-    return SizedBox(
-      width: (maxC + 1) * cellSize,
-      height: (maxR + 1) * cellSize,
-      child: CustomPaint(
-        painter: _MiniPiecePainter(shape: shape, color: _colors[i], cellSize: cellSize),
-      ),
+        if (solved) ...[
+          const SizedBox(width: Insets.xs),
+          Icon(Icons.check_circle, size: 18, color: scheme.primary),
+        ],
+        IconButton(
+          tooltip: 'Next puzzle',
+          onPressed: index + 1 < count ? () => onChanged(index + 1) : null,
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
     );
   }
 }
 
-class _PiecePlacement {
-  final int pieceIdx, r, c;
-  final bool placed;
-  _PiecePlacement({required this.pieceIdx, required this.r, required this.c, required this.placed});
+Path _piecePath(List<(int, int)> corners, double cell, [Offset at = Offset.zero]) {
+  return Path()
+    ..addPolygon([
+      for (final (x, y) in corners) at + Offset(x * cell, y * cell),
+    ], true);
 }
 
-class _TangramBoardPainter extends CustomPainter {
-  final int size;
-  final List<List<int>> board, solution;
-  final List<Color> colors;
-  _TangramBoardPainter({required this.size, required this.board, required this.solution, required this.colors});
+class _BoardPainter extends CustomPainter {
+  final TangramGame game;
+  final List<int> stack;
+  final int? selected;
+  final int? dragging;
+  final (int, int)? dragTarget;
+  final (int, int, int)? incoming;
+  final GameSurface surface;
+  final ColorScheme scheme;
 
-  @override
-  void paint(Canvas canvas, Size s) {
-    final cell = s.width / size;
-    final paint = Paint();
+  /// Bumped on every move, so a repaint follows each change.
+  final int version;
 
-    for (int r = 0; r < size; r++) {
-      for (int c = 0; c < size; c++) {
-        final inSol = solution[r][c] != -1;
-        final placed = board[r][c] != -1;
-        paint
-          ..color = placed ? colors[board[r][c] % colors.length].withValues(alpha: 0.85)
-              : inSol ? Colors.grey[300]!
-              : Colors.white
-          ..style = PaintingStyle.fill;
-        canvas.drawRect(Rect.fromLTWH(c*cell, r*cell, cell, cell), paint);
-      }
-    }
-    paint..color = Colors.grey[400]!..strokeWidth = 0.5..style = PaintingStyle.stroke;
-    for (int i = 0; i <= size; i++) {
-      canvas.drawLine(Offset(i*cell, 0), Offset(i*cell, s.height), paint);
-      canvas.drawLine(Offset(0, i*cell), Offset(s.width, i*cell), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TangramBoardPainter old) => true;
-}
-
-class _MiniPiecePainter extends CustomPainter {
-  final List<List<int>> shape;
-  final Color color;
-  final double cellSize;
-  _MiniPiecePainter({required this.shape, required this.color, required this.cellSize});
+  _BoardPainter({
+    required this.game,
+    required this.stack,
+    required this.selected,
+    required this.dragging,
+    required this.dragTarget,
+    required this.incoming,
+    required this.surface,
+    required this.scheme,
+    required this.version,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color..style = PaintingStyle.fill;
-    for (final cell in shape) {
-      canvas.drawRect(Rect.fromLTWH(cell[1]*cellSize, cell[0]*cellSize, cellSize-1, cellSize-1), paint);
+    final cell = size.width / TangramGame.boardSize;
+
+    // Grid points, faintly.
+    final dot = Paint()..color = surface.gridLine.withValues(alpha: 0.5);
+    for (var r = 0; r <= TangramGame.boardSize; r++) {
+      for (var c = 0; c <= TangramGame.boardSize; c++) {
+        canvas.drawCircle(Offset(c * cell, r * cell), 1.2, dot);
+      }
+    }
+
+    // The silhouette: every quarter in one path, so no seams show between
+    // neighbouring quarters, then the outline on top.
+    final silhouette = Path();
+    for (final (r, c, k) in game.target) {
+      final x = c * cell, y = r * cell;
+      final centre = Offset(x + cell / 2, y + cell / 2);
+      silhouette.addPolygon(switch (k) {
+        0 => [Offset(x, y), Offset(x + cell, y), centre],
+        1 => [Offset(x + cell, y), Offset(x + cell, y + cell), centre],
+        2 => [Offset(x + cell, y + cell), Offset(x, y + cell), centre],
+        _ => [Offset(x, y + cell), Offset(x, y), centre],
+      }, true);
+    }
+    canvas.drawPath(
+      silhouette,
+      Paint()..color = scheme.onSurface.withValues(alpha: 0.22),
+    );
+    final border = Paint()
+      ..color = scheme.onSurface.withValues(alpha: 0.7)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final (a, b) in outlineOf(game.target)) {
+      canvas.drawLine(
+        Offset(a.$1 * cell, a.$2 * cell),
+        Offset(b.$1 * cell, b.$2 * cell),
+        border,
+      );
+    }
+
+    // Pieces, in stacking order.
+    final wrong = game.isSolved ? const <int>{} : game.misplacedPieces;
+    for (final piece in stack) {
+      if (!game.isPlaced(piece)) continue;
+      var corners = game.cornersOfPiece(piece);
+      if (piece == dragging && dragTarget != null) {
+        final (top, left) = game.positionOf(piece)!;
+        final (nt, nl) = dragTarget!;
+        corners = [for (final (x, y) in corners) (x + nl - left, y + nt - top)];
+      }
+      _drawPiece(canvas, cell, piece, corners,
+          selected: piece == selected, wrong: wrong.contains(piece));
+    }
+
+    // A tray piece hovering over the board.
+    if (incoming case (final piece, final top, final left)) {
+      final shape = game.shapeOf(piece);
+      final path = _piecePath(
+          [for (final (x, y) in shape.corners) (x + left, y + top)], cell);
+      canvas.drawPath(
+        path,
+        Paint()..color = _pieceColors[piece].withValues(alpha: 0.45),
+      );
     }
   }
 
+  void _drawPiece(
+    Canvas canvas,
+    double cell,
+    int piece,
+    List<(int, int)> corners, {
+    required bool selected,
+    required bool wrong,
+  }) {
+    final path = _piecePath(corners, cell);
+    canvas.drawPath(
+      path,
+      Paint()..color = _pieceColors[piece].withValues(alpha: 0.92),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = selected || wrong ? 3 : 1.2
+        ..color = wrong
+            ? GameColors.danger
+            : selected
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.6),
+    );
+  }
+
   @override
-  bool shouldRepaint(_MiniPiecePainter old) => false;
+  bool shouldRepaint(_BoardPainter old) =>
+      old.version != version ||
+      old.selected != selected ||
+      old.dragging != dragging ||
+      old.dragTarget != dragTarget ||
+      old.incoming != incoming ||
+      old.game.index != game.index ||
+      old.stack.length != stack.length ||
+      old.stack.join() != stack.join() ||
+      old.surface != surface;
+}
+
+/// All seven pieces, always: each in its current turn, dimmed once it is
+/// on the board, so the tray also reads as a checklist.
+class _Tray extends StatelessWidget {
+  final TangramGame game;
+  final int? selected;
+  final double Function() cell;
+  final ValueChanged<int> onSelect;
+
+  const _Tray({
+    required this.game,
+    required this.selected,
+    required this.cell,
+    required this.onSelect,
+  });
+
+  static const double _trayCell = 14;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _trayCell * 2 + Insets.lg * 2,
+      child: Row(
+        children: [
+          for (var i = 0; i < kTans.length; i++)
+            Expanded(child: _slot(context, i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _slot(BuildContext context, int piece) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = game.shapeOf(piece);
+    final placed = game.isPlaced(piece);
+    final isSelected = selected == piece;
+    final color = _pieceColors[piece];
+
+    final drawing = CustomPaint(
+      size: Size(shape.width * _trayCell, shape.height * _trayCell),
+      painter: _ShapePainter(
+        corners: shape.corners,
+        cell: _trayCell,
+        color: placed ? color.withValues(alpha: 0.25) : color,
+      ),
+    );
+
+    final position = game.positionOf(piece);
+    final where = position == null
+        ? 'in the tray'
+        : 'on the board at row ${position.$1 + 1} column ${position.$2 + 1}';
+
+    return Semantics(
+      label: 'Piece ${piece + 1}, ${kTans[piece].name.toLowerCase()}, '
+          '$where, turn ${game.orientationOf(piece)}'
+          '${isSelected ? ", selected" : ""}',
+      button: true,
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: () => onSelect(piece),
+      child: GestureDetector(
+        onTap: () => onSelect(piece),
+        child: Draggable<int>(
+          data: piece,
+          maxSimultaneousDrags: game.isSolved ? 0 : 1,
+          dragAnchorStrategy: (draggable, context, position) => Offset(
+            shape.width * cell() / 2,
+            shape.height * cell() + cell(),
+          ),
+          feedback: CustomPaint(
+            size: Size(shape.width * cell(), shape.height * cell()),
+            painter: _ShapePainter(
+              corners: shape.corners,
+              cell: cell(),
+              color: color.withValues(alpha: 0.85),
+            ),
+          ),
+          child: Container(
+            margin: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? scheme.primary.withValues(alpha: 0.18)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              border: Border.all(
+                color: isSelected ? scheme.primary : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: FittedBox(fit: BoxFit.scaleDown, child: drawing),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShapePainter extends CustomPainter {
+  final List<(int, int)> corners;
+  final double cell;
+  final Color color;
+
+  const _ShapePainter({
+    required this.corners,
+    required this.cell,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _piecePath(corners, cell);
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.6),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ShapePainter old) =>
+      old.color != color || old.cell != cell || old.corners != corners;
 }
