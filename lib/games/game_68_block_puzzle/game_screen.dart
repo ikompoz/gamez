@@ -21,7 +21,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Fit pieces onto the board and clear lines for as long as '
+  objective:
+      'Fit pieces onto the board and clear lines for as long as '
       'you can.',
   rules: [
     'Drag a piece from the tray onto the board. Or tap a piece, then tap '
@@ -178,7 +179,8 @@ class _GameScreenState extends State<GameScreen> {
   void _dragMove(int index, Offset feedbackTopLeft) {
     final origin = _originForDrag(feedbackTopLeft);
     final piece = _game.pieceAt(index);
-    final next = origin == null ||
+    final next =
+        origin == null ||
             piece == null ||
             !_game.canPlace(piece, origin.$1, origin.$2)
         ? null
@@ -188,8 +190,19 @@ class _GameScreenState extends State<GameScreen> {
 
   void _dragDrop(int index, Offset feedbackTopLeft) {
     final origin = _originForDrag(feedbackTopLeft);
-    if (origin == null) return;
-    _place(index, origin.$1, origin.$2);
+    final piece = _game.pieceAt(index);
+    if (origin == null || piece == null) return;
+    // A drop wholly off the board — back on the tray, say — is no attempt.
+    const n = BlockPuzzleGame.boardSize;
+    final (top, left) = origin;
+    if (top >= n ||
+        left >= n ||
+        top + piece.height <= 0 ||
+        left + piece.width <= 0) {
+      setState(() => _hover = null);
+      return;
+    }
+    _place(index, top, left);
   }
 
   String get _status {
@@ -227,29 +240,36 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: GameOutcome.lost,
               message: 'No room left',
-              detail: 'Final score: ${_game.score} · '
+              detail:
+                  'Final score: ${_game.score} · '
                   '${_game.lines} ${_game.lines == 1 ? "line" : "lines"}',
               isNewRecord: record,
               onPlayAgain: _newGame,
             )
           : null,
-      body: Column(
-        children: [
-          Expanded(
-            child: GameBoard(
-              innerPadding: const EdgeInsets.all(Insets.sm),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final side = min(constraints.maxWidth, constraints.maxHeight);
-                  _cell = side / BlockPuzzleGame.boardSize;
-                  return Center(
-                    child: DragTarget<int>(
-                      onMove: (details) =>
-                          _dragMove(details.data, details.offset),
-                      onLeave: (_) => setState(() => _hover = null),
-                      onAcceptWithDetails: (details) =>
-                          _dragDrop(details.data, details.offset),
-                      builder: (context, _, _) => SizedBox(
+      // The drop zone is the whole play area, not just the board: a piece
+      // rides above the finger, so dropping it on the bottom rows needs the
+      // finger below the board. With the board alone as the target, those
+      // drops were ignored — the bottom row could only be reached by tap.
+      body: DragTarget<int>(
+        onMove: (details) => _dragMove(details.data, details.offset),
+        onLeave: (_) => setState(() => _hover = null),
+        onAcceptWithDetails: (details) =>
+            _dragDrop(details.data, details.offset),
+        builder: (context, _, _) => Column(
+          children: [
+            Expanded(
+              child: GameBoard(
+                innerPadding: const EdgeInsets.all(Insets.sm),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final side = min(
+                      constraints.maxWidth,
+                      constraints.maxHeight,
+                    );
+                    _cell = side / BlockPuzzleGame.boardSize;
+                    return Center(
+                      child: SizedBox(
                         key: _boardKey,
                         width: side,
                         height: side,
@@ -260,20 +280,20 @@ class _GameScreenState extends State<GameScreen> {
                           onTap: _tapSquare,
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: Insets.sm),
-          _Tray(
-            game: _game,
-            selected: _selected,
-            cell: () => _cell,
-            onSelect: _select,
-          ),
-        ],
+            const SizedBox(height: Insets.sm),
+            _Tray(
+              game: _game,
+              selected: _selected,
+              cell: () => _cell,
+              onSelect: _select,
+            ),
+          ],
+        ),
       ),
       footer: Text(
         _status,
@@ -325,7 +345,9 @@ class _Grid extends StatelessWidget {
                     child: _Square(
                       row: r,
                       col: c,
-                      family: game.isFilled(r, c) ? game.cellAt(r, c) - 1 : null,
+                      family: game.isFilled(r, c)
+                          ? game.cellAt(r, c) - 1
+                          : null,
                       ghost: ghost.contains((r, c)) ? ghostColor : null,
                       flash: justCleared.contains((r, c)),
                       onTap: () => onTap(r, c),
@@ -373,7 +395,8 @@ class _Square extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${family != null ? "filled" : "empty"}',
       button: true,
       excludeSemantics: true,
@@ -452,7 +475,8 @@ class _Tray extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Piece ${index + 1} of 3, ${piece.size} '
+      label:
+          'Piece ${index + 1} of 3, ${piece.size} '
           '${piece.size == 1 ? "square" : "squares"}, '
           '${piece.width} wide by ${piece.height} tall'
           '${fits ? "" : ", does not fit anywhere"}'
@@ -477,7 +501,10 @@ class _Tray extends StatelessWidget {
             cell: cell(),
             color: color.withValues(alpha: 0.9),
           ),
-          childWhenDragging: Opacity(opacity: 0.25, child: Center(child: shape)),
+          childWhenDragging: Opacity(
+            opacity: 0.25,
+            child: Center(child: shape),
+          ),
           child: AnimatedContainer(
             duration: Motion.instant,
             margin: const EdgeInsets.symmetric(horizontal: Insets.xs),

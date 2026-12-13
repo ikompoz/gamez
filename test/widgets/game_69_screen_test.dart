@@ -196,6 +196,29 @@ void main() {
           contains('on the board at row ${top + 1} column ${left + 1}'));
     });
 
+    testWidgets('a dragged piece can land on the bottom row', (tester) async {
+      // The piece rides a cell above the finger, so this drop is made with
+      // the finger below the board, which a board-only drop zone ignored.
+      await _pumpGame(tester);
+      final rect = _boardRect(tester);
+      final cell = rect.width / TangramGame.boardSize;
+      const top = TangramGame.boardSize - 2, left = 0; // a large triangle
+      final drop = _at(tester, left.toDouble(), top.toDouble()) +
+          Offset(2 * cell / 2, 2 * cell + cell);
+
+      final gesture =
+          await tester.startGesture(tester.getCenter(_piece(0).first));
+      await gesture.moveBy(const Offset(0, -30));
+      await tester.pump();
+      await gesture.moveTo(drop);
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+
+      expect(_pieceLabel(tester, 0),
+          contains('on the board at row ${top + 1} column ${left + 1}'));
+    });
+
     testWidgets('a placed piece can be dragged to a new spot',
         (tester) async {
       await _pumpGame(tester);

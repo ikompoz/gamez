@@ -258,6 +258,36 @@ void main() {
       expect(_filled(tester), piece.size);
     });
 
+    testWidgets('a dragged piece can land on the bottom row', (tester) async {
+      // The piece rides above the finger, so a drop on the bottom row is
+      // made with the finger below the board. With only the board as the
+      // drop zone it was ignored.
+      final reference = BlockPuzzleGame(random: Random(3));
+      final piece = reference.pieceAt(0)!;
+      final top = BlockPuzzleGame.boardSize - piece.height;
+      const left = 0;
+
+      await _pumpGame(tester);
+      final corner = tester.getRect(_square(0, 0).first);
+      final cell = corner.width;
+      final drop = corner.topLeft +
+          Offset(left * cell, top * cell) +
+          Offset(piece.width * cell / 2, piece.height * cell + cell * 1.5);
+
+      final gesture =
+          await tester.startGesture(tester.getCenter(_piece(0).first));
+      await gesture.moveBy(const Offset(0, -30));
+      await tester.pump();
+      await gesture.moveTo(drop);
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+
+      for (final (r, c) in piece.cells) {
+        expect(_isFilled(tester, top + r, left + c), isTrue);
+      }
+    });
+
     testWidgets('a piece dropped off the board stays in hand',
         (tester) async {
       await _pumpGame(tester);

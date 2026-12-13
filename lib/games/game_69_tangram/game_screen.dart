@@ -22,7 +22,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Fill the dark silhouette exactly with all seven pieces: two '
+  objective:
+      'Fill the dark silhouette exactly with all seven pieces: two '
       'large triangles, a medium triangle, two small triangles, a square '
       'and a parallelogram.',
   rules: [
@@ -239,8 +240,11 @@ class _GameScreenState extends State<GameScreen> {
     if (piece == null) return;
     // Centre the selected piece on the tap.
     final shape = _game.shapeOf(piece);
-    _place(piece, (p.dy - shape.height / 2).round(),
-        (p.dx - shape.width / 2).round());
+    _place(
+      piece,
+      (p.dy - shape.height / 2).round(),
+      (p.dx - shape.width / 2).round(),
+    );
   }
 
   void _panStart(DragStartDetails details) {
@@ -263,7 +267,10 @@ class _GameScreenState extends State<GameScreen> {
     final shape = _game.shapeOf(piece);
     final step = _dragDelta / _cell;
     return (
-      (from.$1 + step.dy.round()).clamp(0, TangramGame.boardSize - shape.height),
+      (from.$1 + step.dy.round()).clamp(
+        0,
+        TangramGame.boardSize - shape.height,
+      ),
       (from.$2 + step.dx.round()).clamp(0, TangramGame.boardSize - shape.width),
     );
   }
@@ -357,44 +364,45 @@ class _GameScreenState extends State<GameScreen> {
                   : 'Play Again',
             )
           : null,
-      body: Column(
-        children: [
-          _PuzzlePicker(
-            index: index,
-            count: _game.puzzles.length,
-            name: _game.puzzle.name,
-            solved: best != null,
-            onChanged: _selectPuzzle,
-          ),
-          Expanded(
-            child: GameBoard(
-              innerPadding: const EdgeInsets.all(Insets.sm),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final side =
-                      min(constraints.maxWidth, constraints.maxHeight);
-                  _cell = side / TangramGame.boardSize;
-                  return Center(
-                    child: DragTarget<int>(
-                      onMove: (details) {
-                        final at =
-                            _originForDrop(details.data, details.offset);
-                        final next = at == null
-                            ? null
-                            : (details.data, at.$1, at.$2);
-                        if (next != _incoming) {
-                          setState(() => _incoming = next);
-                        }
-                      },
-                      onLeave: (_) => setState(() => _incoming = null),
-                      onAcceptWithDetails: (details) {
-                        setState(() => _incoming = null);
-                        final at =
-                            _originForDrop(details.data, details.offset);
-                        if (at != null) _place(details.data, at.$1, at.$2);
-                      },
-                      builder: (context, _, _) => Semantics(
-                        label: 'Board, ${_game.puzzle.name} silhouette, '
+      // The drop zone is the whole play area, not just the board: a piece
+      // rides a cell above the finger, so dropping it on the bottom row
+      // needs the finger below the board, which a board-only target
+      // ignored.
+      body: DragTarget<int>(
+        onMove: (details) {
+          final at = _originForDrop(details.data, details.offset);
+          final next = at == null ? null : (details.data, at.$1, at.$2);
+          if (next != _incoming) setState(() => _incoming = next);
+        },
+        onLeave: (_) => setState(() => _incoming = null),
+        onAcceptWithDetails: (details) {
+          setState(() => _incoming = null);
+          final at = _originForDrop(details.data, details.offset);
+          if (at != null) _place(details.data, at.$1, at.$2);
+        },
+        builder: (context, _, _) => Column(
+          children: [
+            _PuzzlePicker(
+              index: index,
+              count: _game.puzzles.length,
+              name: _game.puzzle.name,
+              solved: best != null,
+              onChanged: _selectPuzzle,
+            ),
+            Expanded(
+              child: GameBoard(
+                innerPadding: const EdgeInsets.all(Insets.sm),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final side = min(
+                      constraints.maxWidth,
+                      constraints.maxHeight,
+                    );
+                    _cell = side / TangramGame.boardSize;
+                    return Center(
+                      child: Semantics(
+                        label:
+                            'Board, ${_game.puzzle.name} silhouette, '
                             '${32 - _game.uncovered} of 32 parts covered',
                         child: GestureDetector(
                           key: _boardKey,
@@ -424,19 +432,19 @@ class _GameScreenState extends State<GameScreen> {
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          _Tray(
-            game: _game,
-            selected: selected,
-            cell: () => _cell,
-            onSelect: _select,
-          ),
-        ],
+            _Tray(
+              game: _game,
+              selected: selected,
+              cell: () => _cell,
+              onSelect: _select,
+            ),
+          ],
+        ),
       ),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
@@ -528,11 +536,14 @@ class _PuzzlePicker extends StatelessWidget {
   }
 }
 
-Path _piecePath(List<(int, int)> corners, double cell, [Offset at = Offset.zero]) {
-  return Path()
-    ..addPolygon([
-      for (final (x, y) in corners) at + Offset(x * cell, y * cell),
-    ], true);
+Path _piecePath(
+  List<(int, int)> corners,
+  double cell, [
+  Offset at = Offset.zero,
+]) {
+  return Path()..addPolygon([
+    for (final (x, y) in corners) at + Offset(x * cell, y * cell),
+  ], true);
 }
 
 class _BoardPainter extends CustomPainter {
@@ -611,15 +622,22 @@ class _BoardPainter extends CustomPainter {
         final (nt, nl) = dragTarget!;
         corners = [for (final (x, y) in corners) (x + nl - left, y + nt - top)];
       }
-      _drawPiece(canvas, cell, piece, corners,
-          selected: piece == selected, wrong: wrong.contains(piece));
+      _drawPiece(
+        canvas,
+        cell,
+        piece,
+        corners,
+        selected: piece == selected,
+        wrong: wrong.contains(piece),
+      );
     }
 
     // A tray piece hovering over the board.
     if (incoming case (final piece, final top, final left)) {
       final shape = game.shapeOf(piece);
-      final path = _piecePath(
-          [for (final (x, y) in shape.corners) (x + left, y + top)], cell);
+      final path = _piecePath([
+        for (final (x, y) in shape.corners) (x + left, y + top),
+      ], cell);
       canvas.drawPath(
         path,
         Paint()..color = _pieceColors[piece].withValues(alpha: 0.45),
@@ -649,8 +667,8 @@ class _BoardPainter extends CustomPainter {
         ..color = wrong
             ? GameColors.danger
             : selected
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.6),
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.6),
     );
   }
 
@@ -719,7 +737,8 @@ class _Tray extends StatelessWidget {
         : 'on the board at row ${position.$1 + 1} column ${position.$2 + 1}';
 
     return Semantics(
-      label: 'Piece ${piece + 1}, ${kTans[piece].name.toLowerCase()}, '
+      label:
+          'Piece ${piece + 1}, ${kTans[piece].name.toLowerCase()}, '
           '$where, turn ${game.orientationOf(piece)}'
           '${isSelected ? ", selected" : ""}',
       button: true,
@@ -731,10 +750,8 @@ class _Tray extends StatelessWidget {
         child: Draggable<int>(
           data: piece,
           maxSimultaneousDrags: game.isSolved ? 0 : 1,
-          dragAnchorStrategy: (draggable, context, position) => Offset(
-            shape.width * cell() / 2,
-            shape.height * cell() + cell(),
-          ),
+          dragAnchorStrategy: (draggable, context, position) =>
+              Offset(shape.width * cell() / 2, shape.height * cell() + cell()),
           feedback: CustomPaint(
             size: Size(shape.width * cell(), shape.height * cell()),
             painter: _ShapePainter(
