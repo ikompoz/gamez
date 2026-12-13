@@ -488,8 +488,10 @@ class _PadKey extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: AspectRatio(
-        aspectRatio: 0.85,
+      // Nine keys share the width, so they cannot reach a 48px square on
+      // a phone; a fixed height at least keeps them comfortably tall.
+      child: SizedBox(
+        height: 52,
         child: Material(
           color: enabled
               ? scheme.surfaceContainerHighest

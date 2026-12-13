@@ -379,7 +379,7 @@ class _Keypad extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
                     child: SizedBox(
                       width: 60,
-                      height: 44,
+                      height: 48,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           padding: EdgeInsets.zero,
