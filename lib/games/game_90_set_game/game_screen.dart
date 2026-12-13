@@ -1,259 +1,433 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Triples — find three cards that are, feature by feature, all the same
+/// or all different.
+///
+/// Presentation only; the rules live in [TriplesGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Fixes the deals. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Each card: [number(0-2), color(0-2), shape(0-2), shading(0-2)]
-class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_90_wins';
-  int _wins = 0;
+const _rules = GameRules(
+  objective: 'Find triples until the deck runs out, as fast as you can.',
+  rules: [
+    'Every card has four features: how many marks, their colour, their '
+        'shape and their fill.',
+    'Three cards are a triple when each feature is the same on all three, '
+        'or different on all three.',
+    'Tap three cards. A triple is taken away and replaced; if not, you are '
+        'told which feature breaks it.',
+    'When no triple is on the table, three more cards are dealt.',
+  ],
+  tips: [
+    'Any two cards have exactly one card that completes them. Pick two and '
+        'work out the third, then look for it.',
+    'A hint picks two cards of a triple, but the time is then not '
+        'recorded.',
+  ],
+);
 
-  late List<List<int>> _deck;
-  late List<List<int>> _hand; // 12 cards on table
-  List<int> _selected = []; // indices into _hand
-  int _setsFound = 0;
-  String? _message;
-  bool _won = false;
-  final _rng = Random();
+const List<Color> _colours = [
+  Color(0xFF4A7FE0), // blue
+  Color(0xFFE8A317), // amber
+  Color(0xFFF15BB5), // pink
+];
+const List<String> _colourNames = ['blue', 'amber', 'pink'];
+const List<String> _shapeNames = ['circle', 'triangle', 'square'];
+const List<String> _fillNames = ['solid', 'striped', 'outlined'];
+const List<String> _counts = ['one', 'two', 'three'];
+
+String _featureName(Feature f) => switch (f) {
+  Feature.count => 'count',
+  Feature.colour => 'colour',
+  Feature.shape => 'shape',
+  Feature.fill => 'fill',
+};
+
+/// A card in words, for screen readers.
+String describeCard(TripleCard card) {
+  final n = featureOf(card, Feature.count);
+  final shape = _shapeNames[featureOf(card, Feature.shape)];
+  return '${_counts[n]} '
+      '${_fillNames[featureOf(card, Feature.fill)]} '
+      '${_colourNames[featureOf(card, Feature.colour)]} '
+      '$shape${n > 0 ? "s" : ""}';
+}
+
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+
+class _GameScreenState extends State<GameScreen> {
+  static const _bestKey = 'game_90_besttime';
+
+  late final Random _random = widget.random ?? Random();
+  late TriplesGame _game = TriplesGame(random: _random);
+  int? _best;
+  int _seconds = 0;
+  bool _recorded = false;
+  bool _usedHint = false;
+  String? _notice;
+  bool _noticeBad = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
-  }
-
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
-
-  void _newGame() {
-    _won = false;
-    _setsFound = 0;
-    _selected = [];
-    _message = null;
-    // Build full 81-card deck
-    _deck = [];
-    for (int a = 0; a < 3; a++) {
-      for (int b = 0; b < 3; b++) {
-        for (int c = 0; c < 3; c++) {
-          for (int d = 0; d < 3; d++) {
-            _deck.add([a, b, c, d]);
-          }
-        }
-      }
-    }
-    _deck.shuffle(_rng);
-    _hand = _deck.sublist(0, 12).map((c) => List<int>.from(c)).toList();
-    _deck = _deck.sublist(12);
-  }
-
-  bool _isSet(List<int> a, List<int> b, List<int> c) {
-    for (int i = 0; i < 4; i++) {
-      final s = a[i] + b[i] + c[i];
-      if (s % 3 != 0) return false;
-    }
-    return true;
-  }
-
-  bool _hasSetOnTable() {
-    for (int i = 0; i < _hand.length; i++) {
-      for (int j = i + 1; j < _hand.length; j++) {
-        for (int k = j + 1; k < _hand.length; k++) {
-          if (_isSet(_hand[i], _hand[j], _hand[k])) return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  void _onCardTap(int idx) {
-    if (_won) return;
-    setState(() {
-      _message = null;
-      if (_selected.contains(idx)) {
-        _selected.remove(idx);
-        return;
-      }
-      _selected.add(idx);
-      if (_selected.length == 3) {
-        final a = _hand[_selected[0]];
-        final b = _hand[_selected[1]];
-        final c = _hand[_selected[2]];
-        if (_isSet(a, b, c)) {
-          _setsFound++;
-          _message = 'SET! ✓';
-          // Replace found cards with deck cards or remove
-          final toRemove = List<int>.from(_selected)..sort((x, y) => y.compareTo(x));
-          for (final i in toRemove) {
-            if (_deck.isNotEmpty) {
-              _hand[i] = _deck.removeLast();
-            } else {
-              _hand.removeAt(i);
-            }
-          }
-          _selected = [];
-          if (!_hasSetOnTable() && _deck.isEmpty) {
-            _won = true;
-            _wins++;
-            _saveWins();
-          }
-        } else {
-          _message = 'Not a SET ✗';
-          _selected = [];
-        }
-      }
+    _loadBest();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_game.isOver) return;
+      setState(() => _seconds++);
     });
   }
 
-  static const _colors = [Colors.red, Colors.green, Colors.purple];
-  static const _shapeNames = ['●', '■', '▲'];
-
-  Widget _buildCard(List<int> card, bool selected) {
-    final number = card[0] + 1;
-    final color = _colors[card[1]];
-    final shape = _shapeNames[card[2]];
-    final shading = card[3]; // 0=solid,1=striped,2=open
-
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? Colors.amber[800] : Colors.grey[850],
-        border: Border.all(
-            color: selected ? Colors.amber : Colors.white24, width: selected ? 3 : 1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(number, (_) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 1),
-            child: Text(
-              shape,
-              style: TextStyle(
-                fontSize: 20,
-                color: shading == 2
-                    ? null
-                    : shading == 1
-                        ? color.withAlpha(140)
-                        : color,
-                foreground: shading == 2
-                    ? (Paint()
-                      ..style = PaintingStyle.stroke
-                      ..strokeWidth = 1.5
-                      ..color = color)
-                    : null,
-              ),
-            ),
-          );
-        }),
-      ),
-    );
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey));
+  }
+
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
+  }
+
+  void _newGame() => setState(() {
+    _game = TriplesGame(random: _random);
+    _seconds = 0;
+    _recorded = false;
+    _usedHint = false;
+    _notice = null;
+  });
+
+  void _tap(int index) {
+    final extras = _game.extraDeals;
+    setState(() {
+      final result = _game.tap(index);
+      switch (result) {
+        case TapResult.found:
+          HapticFeedback.mediumImpact();
+          _notice = 'Triple!';
+          _noticeBad = false;
+        case TapResult.missed:
+          HapticFeedback.heavyImpact();
+          final broken = _game.lastBroken.map(_featureName).join(' and ');
+          _notice =
+              'Not a triple — the $broken '
+              '${_game.lastBroken.length > 1 ? "are" : "is"} neither all '
+              'the same nor all different.';
+          _noticeBad = true;
+        case TapResult.selected || TapResult.deselected:
+          HapticFeedback.selectionClick();
+          _notice = null;
+        case TapResult.ignored:
+          return;
+      }
+      if (_game.extraDeals > extras) {
+        _notice = '${_notice ?? ''} No triple on the table — 3 cards added.'
+            .trim();
+      }
+      _after();
+    });
+  }
+
+  void _after() {
+    if (!_game.isOver || _recorded) return;
+    _recorded = true;
+    if (_usedHint) return;
+    final best = _best;
+    if (best == null || _seconds < best) {
+      _best = _seconds;
+      _saveBest(_seconds);
+    }
+  }
+
+  void _hint() => setState(() {
+    if (_game.hint() == null) return;
+    _usedHint = true;
+    _notice = 'Two cards of a triple are picked — find the third.';
+    _noticeBad = false;
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('SET'),
-        actions: [
-          Center(
-              child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text('Wins: $_wins',
-                      style: const TextStyle(fontSize: 16)))),
-          IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(_newGame)),
+    final game = _game;
+    final best = _best;
+    final table = game.table;
+    final picked = game.picked.toSet();
+
+    return GameScaffold(
+      title: 'Triples',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: game.found > 0 && !game.isOver,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
+          ScorePill.number(label: 'Found', value: game.found),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : _clock(best),
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: game.isOver
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Deck cleared in ${_clock(_seconds)}',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : '${game.found} triples, ${game.misses} '
+                        '${game.misses == 1 ? "miss" : "misses"}',
+              isNewRecord: !_usedHint && best == _seconds,
+              onPlayAgain: _newGame,
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('All SETs found! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(6),
-            child: Text(
-                'Find groups of 3 cards where each attribute (count, color, shape, fill) is all-same or all-different.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Sets found: $_setsFound',
-                    style: const TextStyle(fontSize: 14, color: Colors.white70)),
-                Text('Deck: ${_deck.length}',
-                    style: const TextStyle(fontSize: 14, color: Colors.white70)),
-                if (_message != null)
-                  Text(_message!,
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: _message!.contains('✓')
-                              ? Colors.green
-                              : Colors.red,
-                          fontWeight: FontWeight.bold)),
-              ],
-            ),
+          Text(
+            'Deck: ${game.deckLeft}  ·  Misses: ${game.misses}',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    childAspectRatio: 0.75,
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6),
-                itemCount: _hand.length,
-                itemBuilder: (_, i) => GestureDetector(
-                  onTap: () => _onCardTap(i),
-                  child: _buildCard(_hand[i], _selected.contains(i)),
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) => _Table(
+                  cards: table,
+                  picked: picked,
+                  size: constraints.biggest,
+                  onTap: _tap,
                 ),
               ),
             ),
           ),
-          if (!_hasSetOnTable() && !_won)
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: ElevatedButton(
-                onPressed: _deck.isNotEmpty
-                    ? () => setState(() {
-                          _hand.addAll(_deck.take(3).map((c) => List<int>.from(c)));
-                          _deck.removeRange(0, min(3, _deck.length));
-                        })
-                    : null,
-                child: const Text('Add 3 more cards'),
-              ),
-            ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _notice ?? 'Tap three cards that make a triple.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: _notice != null && _noticeBad ? GameColors.danger : null,
+            ),
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton.icon(
+            onPressed: game.isOver ? null : _hint,
+            icon: const Icon(Icons.lightbulb_outline, size: 18),
+            label: const Text('Hint'),
+          ),
+        ],
+      ),
     );
   }
+}
+
+/// The cards, laid out in the column count that makes them largest.
+class _Table extends StatelessWidget {
+  final List<TripleCard> cards;
+  final Set<int> picked;
+  final Size size;
+  final void Function(int index) onTap;
+
+  const _Table({
+    required this.cards,
+    required this.picked,
+    required this.size,
+    required this.onTap,
+  });
+
+  static const double _gap = 6;
+
+  /// Cards are landscape, width to height.
+  static const double _aspect = 1.55;
+
+  @override
+  Widget build(BuildContext context) {
+    var bestW = 0.0, bestCols = 3;
+    for (final cols in [2, 3, 4]) {
+      final rows = (cards.length / cols).ceil();
+      final w = min(
+        (size.width - _gap * (cols - 1)) / cols,
+        (size.height - _gap * (rows - 1)) / rows * _aspect,
+      );
+      if (w > bestW) {
+        bestW = w;
+        bestCols = cols;
+      }
+    }
+    final w = bestW, h = bestW / _aspect;
+    final rows = (cards.length / bestCols).ceil();
+    final totalW = bestCols * w + (bestCols - 1) * _gap;
+    final totalH = rows * h + (rows - 1) * _gap;
+    return Center(
+      child: SizedBox(
+        width: totalW,
+        height: totalH,
+        child: Stack(
+          children: [
+            for (var i = 0; i < cards.length; i++)
+              Positioned(
+                left: (i % bestCols) * (w + _gap),
+                top: (i ~/ bestCols) * (h + _gap),
+                width: w,
+                height: h,
+                child: _Card(
+                  key: ValueKey(cards[i]),
+                  index: i,
+                  card: cards[i],
+                  picked: picked.contains(i),
+                  onTap: () => onTap(i),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  final int index;
+  final TripleCard card;
+  final bool picked;
+  final VoidCallback onTap;
+
+  const _Card({
+    super.key,
+    required this.index,
+    required this.card,
+    required this.picked,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label:
+          'Card ${index + 1}, ${describeCard(card)}'
+          '${picked ? ", picked" : ""}',
+      button: true,
+      selected: picked,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          curve: Motion.standard,
+          decoration: BoxDecoration(
+            color: picked
+                ? Color.lerp(GameColors.cellLight, scheme.primary, 0.18)
+                : GameColors.cellLight,
+            borderRadius: Corners.smAll,
+            border: Border.all(
+              color: picked ? scheme.primary : GameColors.gridLineLight,
+              width: picked ? 3 : 1,
+            ),
+            boxShadow: picked
+                ? [
+                    BoxShadow(
+                      color: scheme.primary.withValues(alpha: 0.4),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+          child: SizedBox.expand(
+            child: CustomPaint(painter: _CardPainter(card)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One to three marks in a row: a circle, triangle or square, filled
+/// solid, striped or left as an outline.
+class _CardPainter extends CustomPainter {
+  final TripleCard card;
+
+  const _CardPainter(this.card);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = featureOf(card, Feature.count) + 1;
+    final colour = _colours[featureOf(card, Feature.colour)];
+    final shape = featureOf(card, Feature.shape);
+    final fill = featureOf(card, Feature.fill);
+
+    final mark = min(size.height * 0.5, size.width / 4.2);
+    final gap = mark * 0.3;
+    final rowW = n * mark + (n - 1) * gap;
+    final stroke = max(1.5, mark * 0.09);
+    for (var k = 0; k < n; k++) {
+      final box = Rect.fromLTWH(
+        (size.width - rowW) / 2 + k * (mark + gap),
+        (size.height - mark) / 2,
+        mark,
+        mark,
+      );
+      final path = switch (shape) {
+        0 => Path()..addOval(box.deflate(stroke / 2)),
+        1 =>
+          Path()
+            ..moveTo(box.center.dx, box.top + stroke)
+            ..lineTo(box.right - stroke / 2, box.bottom - stroke / 2)
+            ..lineTo(box.left + stroke / 2, box.bottom - stroke / 2)
+            ..close(),
+        _ => Path()..addRect(box.deflate(mark * 0.1)),
+      };
+      if (fill == 0) {
+        canvas.drawPath(path, Paint()..color = colour);
+      } else if (fill == 1) {
+        canvas.save();
+        canvas.clipPath(path);
+        final lines = Paint()
+          ..color = colour
+          ..strokeWidth = max(1.0, mark * 0.06);
+        for (var x = box.left - mark; x < box.right; x += mark * 0.18) {
+          canvas.drawLine(
+            Offset(x, box.bottom),
+            Offset(x + mark, box.top),
+            lines,
+          );
+        }
+        canvas.restore();
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = colour
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CardPainter old) => old.card != card;
 }
