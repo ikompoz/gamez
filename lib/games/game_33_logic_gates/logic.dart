@@ -1,5 +1,12 @@
 /// Pure Logic Gates logic — no Flutter dependencies.
+///
+/// Each round deals the input bits; the player traces the circuit and
+/// predicts the output. (The version before let the player set the bits,
+/// so they could always pick easy ones.) After the hand-made circuits
+/// comes an endless level of generated ones.
 library;
+
+import 'dart:math';
 
 /// The kinds of gate a circuit can use.
 enum GateType {
@@ -129,6 +136,23 @@ class Circuit {
     return rows;
   }
 
+  /// Whether every input can change the output for some setting of the
+  /// others — a circuit with a dead input asks less than it seems to.
+  bool get everyInputMatters {
+    for (var i = 0; i < inputCount; i++) {
+      var matters = false;
+      for (final (inputs, out) in truthTable) {
+        final flipped = List.of(inputs)..[i] = !inputs[i];
+        if (output(flipped) != out) {
+          matters = true;
+          break;
+        }
+      }
+      if (!matters) return false;
+    }
+    return true;
+  }
+
   /// True when the circuit's output does not depend on its inputs at all.
   ///
   /// Such a puzzle asks nothing of the player, so the tests reject it.
@@ -154,8 +178,30 @@ class LogicGatesGame {
   int _correct = 0;
   int _attempts = 0;
 
-  LogicGatesGame({Circuit? circuit}) : circuit = circuit ?? kCircuits.first {
+  final Random _random;
+
+  LogicGatesGame({Circuit? circuit, Random? random})
+    : circuit = circuit ?? kCircuits.first,
+      _random = random ?? Random() {
     _inputs = List<bool>.filled(this.circuit.inputCount, false);
+  }
+
+  /// Deals new input bits for the next round — never the same as the
+  /// last ones — and clears the prediction.
+  void deal() {
+    final n = circuit.inputCount;
+    final before = List.of(_inputs);
+    do {
+      _inputs = [for (var i = 0; i < n; i++) _random.nextBool()];
+    } while (n > 0 && _listEquals(_inputs, before));
+    reset();
+  }
+
+  static bool _listEquals(List<bool> a, List<bool> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return a.length == b.length;
   }
 
   /// Builds a game on a given circuit index, wrapping out-of-range values.
@@ -351,3 +397,54 @@ const List<Circuit> kCircuits = [
     hint: 'Output is 1 when at least two of the three inputs are 1.',
   ),
 ];
+
+/// A generated circuit: [inputs] switches and [gates] gates, at least
+/// [minDepth] deep, whose output depends on every input and is not
+/// constant. Gates read the two newest signals most often, so circuits
+/// chain rather than sprawl.
+Circuit makeCircuit(
+  Random random, {
+  int inputs = 3,
+  int gates = 5,
+  int minDepth = 3,
+}) {
+  const kinds = GateType.values;
+  while (true) {
+    final steps = <GateStep>[];
+    for (var g = 0; g < gates; g++) {
+      final signals = inputs + g;
+      int pick() => random.nextDouble() < 0.6 && signals > 1
+          ? signals - 1 - random.nextInt(min(2, signals))
+          : random.nextInt(signals);
+      final gate = kinds[random.nextInt(kinds.length)];
+      final a = g == gates - 1 ? signals - 1 : pick();
+      var b = pick();
+      if (gate.arity == 2) {
+        for (var t = 0; t < 5 && b == a; t++) {
+          b = pick();
+        }
+        if (b == a) continue;
+      }
+      steps.add(
+        GateStep(
+          gate: gate,
+          inputA: a,
+          inputB: gate.arity == 2 ? b : -1,
+          name: g == gates - 1 ? 'OUT' : String.fromCharCode(0x50 + g),
+        ),
+      );
+    }
+    if (steps.length != gates) continue;
+    final circuit = Circuit(
+      title: 'Random circuit',
+      inputCount: inputs,
+      steps: steps,
+      hint: 'Work one gate at a time, writing each wire down.',
+    );
+    if (circuit.depth >= minDepth &&
+        !circuit.isConstant &&
+        circuit.everyInputMatters) {
+      return circuit;
+    }
+  }
+}

@@ -1,35 +1,39 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
 import 'logic.dart';
 
-/// Logic Gates — set the switches, then predict the output bit.
+/// Logic Gates — the inputs are dealt; trace the circuit and predict the
+/// output bit.
 ///
 /// Presentation only; the rules live in [LogicGatesGame].
 class GameScreen extends StatefulWidget {
   /// Which circuit to open on. Injected by tests; defaults to the first.
   final int circuitIndex;
 
-  const GameScreen({super.key, this.circuitIndex = 0});
+  /// Fixes the dealt inputs and generated circuits. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.circuitIndex = 0, this.random});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
 const _rules = GameRules(
-  objective:
-      'Work out what the circuit outputs for the switches as you set '
-      'them.',
+  objective: 'Work out what the circuit outputs for the inputs you are dealt.',
   rules: [
-    'Tap a switch to flip it between 0 and 1.',
+    'Each round deals the input bits. Trace them through the gates.',
     'Then predict the output: tap 0 or 1.',
     'Once you answer, the wires light up and show what really happened.',
-    'Each circuit is a fixed arrangement of AND, OR, NOT, XOR, NAND and '
-        'NOR gates.',
+    'Right answers in a row build a streak. After the 13 hand-made '
+        'circuits comes Random circuit: a new one every round.',
   ],
   tips: [
-    'Work left to right, writing down each wire as you go.',
+    'Work top to bottom, writing down each wire as you go.',
     'NAND and NOR are just AND and OR with the answer flipped.',
   ],
 );
@@ -37,8 +41,15 @@ const _rules = GameRules(
 class _GameScreenState extends State<GameScreen> {
   static const _bestScoreKey = 'game_33_bestscore';
 
+  late final Random _random = widget.random ?? Random();
   late LogicGatesGame _game;
   late int _index;
+
+  /// Rounds answered, and answered right, this session.
+  int _asked = 0;
+  int _right = 0;
+
+  bool get _isRandomLevel => _index >= kCircuits.length;
 
   /// Best run of correct answers, persisted across sessions.
   int _bestStreak = 0;
@@ -56,7 +67,7 @@ class _GameScreenState extends State<GameScreen> {
   void initState() {
     super.initState();
     _index = widget.circuitIndex;
-    _game = LogicGatesGame.atIndex(_index);
+    _game = _gameFor(_index);
     _loadBest();
   }
 
@@ -71,36 +82,40 @@ class _GameScreenState extends State<GameScreen> {
     await prefs.setInt(_bestScoreKey, value);
   }
 
+  /// A round on circuit [index] — the last index is a generated circuit —
+  /// with freshly dealt inputs.
+  LogicGatesGame _gameFor(int index) => LogicGatesGame(
+    circuit: index < kCircuits.length ? kCircuits[index] : makeCircuit(_random),
+    random: _random,
+  )..deal();
+
   void _openCircuit(int index) {
     setState(() {
       _index = index;
-      _game = LogicGatesGame.atIndex(index);
+      _game = _gameFor(index);
       _hintVisible = false;
     });
   }
 
-  void _nextCircuit() => _openCircuit((_index + 1) % kCircuits.length);
+  void _nextCircuit() => _openCircuit(min(_index + 1, kCircuits.length));
 
   void _restart() {
     setState(() {
-      _game.newGame();
+      _game = _gameFor(_index);
       _streak = 0;
+      _asked = 0;
+      _right = 0;
       _hintVisible = false;
     });
-  }
-
-  void _onToggle(int index) {
-    if (!_game.toggleInput(index)) return;
-
-    GameFeel.tick();
-    setState(() {});
   }
 
   void _onAnswer(bool prediction) {
     if (!_game.answer(prediction)) return;
 
     setState(() {
+      _asked++;
       if (_game.wasCorrect) {
+        _right++;
         GameFeel.success();
         _streak++;
         if (_streak > _bestStreak) {
@@ -114,8 +129,17 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  void _onTryAgain() {
-    setState(_game.resetAll);
+  /// The next round: new inputs on this circuit, or a new circuit on the
+  /// random level.
+  void _nextRound() {
+    setState(() {
+      if (_isRandomLevel) {
+        _game = _gameFor(_index);
+      } else {
+        _game.deal();
+      }
+      _hintVisible = false;
+    });
   }
 
   @override
@@ -144,6 +168,10 @@ class _GameScreenState extends State<GameScreen> {
                 value: i,
                 child: Text('${i + 1}. ${kCircuits[i].title}'),
               ),
+            PopupMenuItem(
+              value: kCircuits.length,
+              child: const Text('Random circuit (new every round)'),
+            ),
           ],
         ),
         IconButton(
@@ -157,10 +185,7 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
-          ScorePill(
-            label: 'Score',
-            value: '${_game.correct}/${_game.attempts}',
-          ),
+          ScorePill(label: 'Score', value: '$_right/$_asked'),
           ScorePill(
             label: 'Best',
             value: '$_bestStreak',
@@ -177,7 +202,7 @@ class _GameScreenState extends State<GameScreen> {
                   : 'The output is ${_game.expectedOutput ? 1 : 0}, '
                         'not ${_game.guess! ? 1 : 0}',
               isNewRecord: _game.wasCorrect && _streak == _bestStreak,
-              onPlayAgain: _nextCircuit,
+              onPlayAgain: _isRandomLevel ? _nextRound : _nextCircuit,
               playAgainLabel: 'Next Circuit',
             )
           : null,
@@ -208,7 +233,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ],
             const SizedBox(height: Insets.lg),
-            _Switches(game: _game, onToggle: _onToggle),
+            _Switches(game: _game),
             const SizedBox(height: Insets.lg),
             _Wiring(game: _game),
           ],
@@ -216,9 +241,11 @@ class _GameScreenState extends State<GameScreen> {
       ),
       footer: _game.isRevealed
           ? TextButton.icon(
-              onPressed: _onTryAgain,
+              onPressed: _nextRound,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try this circuit again'),
+              label: Text(
+                _isRandomLevel ? 'Another circuit' : 'New inputs, same circuit',
+              ),
             )
           : _AnswerButtons(onAnswer: _onAnswer),
     );
@@ -228,9 +255,8 @@ class _GameScreenState extends State<GameScreen> {
 /// The input switches.
 class _Switches extends StatelessWidget {
   final LogicGatesGame game;
-  final ValueChanged<int> onToggle;
 
-  const _Switches({required this.game, required this.onToggle});
+  const _Switches({required this.game});
 
   @override
   Widget build(BuildContext context) {
@@ -243,13 +269,12 @@ class _Switches extends StatelessWidget {
       runSpacing: Insets.sm,
       children: [
         for (var i = 0; i < names.length; i++)
+          // Dealt, not set: the bits are part of the question.
           Semantics(
             label: 'Input ${names[i]}, ${game.inputs[i] ? 1 : 0}',
-            button: true,
-            enabled: !game.isRevealed,
             excludeSemantics: true,
-            child: GestureDetector(
-              onTap: () => onToggle(i),
+            child: Pop(
+              trigger: game.inputs[i],
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

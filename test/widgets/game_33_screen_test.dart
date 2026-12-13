@@ -1,5 +1,7 @@
 // Widget tests for the Logic Gates screen — verifies wiring to
 // LogicGatesGame.
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/design/design.dart';
@@ -7,13 +9,17 @@ import 'package:gamez/games/game_33_logic_gates/game_screen.dart';
 import 'package:gamez/games/game_33_logic_gates/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The circuit the screen opens on by default: A AND B.
-LogicGatesGame get _reference => LogicGatesGame.atIndex(0);
+/// The round the screen opens on: A AND B, with inputs dealt from the
+/// same seed.
+LogicGatesGame get _reference =>
+    LogicGatesGame(circuit: kCircuits[0], random: Random(1))..deal();
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(const MaterialApp(home: GameScreen()));
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(1))));
   await tester.pump();
 }
+
+bool get _right => _reference.expectedOutput;
 
 String _pillValue(WidgetTester tester, String label) {
   final pill = tester.widget<ScorePill>(
@@ -89,18 +95,25 @@ void main() {
     }
   });
 
-  testWidgets('switches start at zero', (tester) async {
+  testWidgets('switches show the dealt inputs', (tester) async {
     await _pumpGame(tester);
 
-    expect(_switchLabel(tester, 'A'), endsWith('0'));
+    final names = _reference.circuit.inputNames;
+    for (var i = 0; i < names.length; i++) {
+      expect(
+        _switchLabel(tester, names[i]),
+        endsWith(_reference.inputs[i] ? '1' : '0'),
+      );
+    }
   });
 
-  testWidgets('tapping a switch flips it', (tester) async {
+  testWidgets('the dealt inputs cannot be changed', (tester) async {
     await _pumpGame(tester);
+    final before = _switchLabel(tester, 'A');
 
     await _toggle(tester, 'A');
 
-    expect(_switchLabel(tester, 'A'), endsWith('1'));
+    expect(_switchLabel(tester, 'A'), before);
   });
 
   testWidgets('the hint is hidden until asked for', (tester) async {
@@ -115,8 +128,7 @@ void main() {
     expect(find.text(_reference.circuit.hint), findsOneWidget);
   });
 
-  testWidgets('wire values are hidden until the answer is in',
-      (tester) async {
+  testWidgets('wire values are hidden until the answer is in', (tester) async {
     // Otherwise the circuit solves itself.
     await _pumpGame(tester);
 
@@ -124,12 +136,10 @@ void main() {
     expect(find.byType(WinBanner), findsNothing);
   });
 
-  testWidgets('answering correctly scores and shows the wires',
-      (tester) async {
+  testWidgets('answering correctly scores and shows the wires', (tester) async {
     await _pumpGame(tester);
 
-    // A AND B with both switches off gives 0.
-    await _answer(tester, false);
+    await _answer(tester, _right);
 
     expect(find.byType(WinBanner), findsOneWidget);
     expect(find.textContaining('Correct'), findsOneWidget);
@@ -141,45 +151,51 @@ void main() {
   testWidgets('answering wrongly breaks the streak', (tester) async {
     await _pumpGame(tester);
 
-    await _answer(tester, true);
+    await _answer(tester, !_right);
 
     expect(find.byType(WinBanner), findsOneWidget);
-    expect(find.textContaining('not 1'), findsOneWidget);
+    expect(find.textContaining('not ${_right ? 0 : 1}'), findsOneWidget);
     expect(_pillValue(tester, 'STREAK'), '0');
     expect(_pillValue(tester, 'SCORE'), '0/1');
   });
 
-  testWidgets('the output follows the switches', (tester) async {
+  testWidgets('each round deals new inputs', (tester) async {
     await _pumpGame(tester);
+    String inputs() => [
+      for (final n in ['A', 'B']) _switchLabel(tester, n),
+    ].join();
+    final first = inputs();
+    await _answer(tester, _right);
 
-    // Both on: A AND B is 1.
-    await _toggle(tester, 'A');
-    await _toggle(tester, 'B');
-    await _answer(tester, true);
+    await tester.tap(find.textContaining('New inputs, same circuit'));
+    await tester.pump();
 
-    expect(find.textContaining('Correct'), findsOneWidget);
+    expect(find.byType(WinBanner), findsNothing);
+    expect(inputs(), isNot(first));
+    expect(find.text(kCircuits[0].title), findsWidgets);
   });
 
   testWidgets('switches lock once the answer shows', (tester) async {
     await _pumpGame(tester);
 
-    await _answer(tester, false);
+    final before = _switchLabel(tester, 'A');
+    await _answer(tester, _right);
     await _toggle(tester, 'A');
 
-    expect(_switchLabel(tester, 'A'), endsWith('0'));
+    expect(_switchLabel(tester, 'A'), before);
   });
 
   testWidgets('a correct streak records a best', (tester) async {
     await _pumpGame(tester);
 
-    await _answer(tester, false);
+    await _answer(tester, _right);
 
     expect(_pillValue(tester, 'BEST'), '1');
   });
 
   testWidgets('the next circuit loads a new question', (tester) async {
     await _pumpGame(tester);
-    await _answer(tester, false);
+    await _answer(tester, _right);
 
     await tester.tap(find.text('Next Circuit'));
     await tester.pump();
@@ -189,15 +205,39 @@ void main() {
     expect(_pillValue(tester, 'STREAK'), '1', reason: 'the streak carries');
   });
 
-  testWidgets('trying again clears the answer', (tester) async {
+  testWidgets('a new round clears the answer', (tester) async {
     await _pumpGame(tester);
-    await _answer(tester, false);
+    await _answer(tester, _right);
 
-    await tester.tap(find.textContaining('Try this circuit again'));
+    await tester.tap(find.textContaining('New inputs, same circuit'));
     await tester.pump();
 
     expect(find.byType(WinBanner), findsNothing);
     expect(find.text('?'), findsWidgets);
+  });
+
+  testWidgets('the random level deals a new circuit every round', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GameScreen(circuitIndex: kCircuits.length, random: Random(2)),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Random circuit'), findsWidgets);
+    String wiring() => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .join('|');
+    final first = wiring();
+
+    await _answer(tester, true);
+    await tester.tap(find.textContaining('Another circuit'));
+    await tester.pump();
+
+    expect(find.byType(WinBanner), findsNothing);
+    expect(wiring(), isNot(first));
   });
 
   testWidgets('the circuit menu jumps to a chosen circuit', (tester) async {

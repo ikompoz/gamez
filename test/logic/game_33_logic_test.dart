@@ -1,5 +1,7 @@
 // Tests for Logic Gates — exercises the REAL implementation from
 // package:gamez. See docs/PRODUCTION_PLAN.md §2.1.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_33_logic_gates/logic.dart';
 
@@ -41,8 +43,11 @@ void main() {
     test('NOT inverts and ignores the second input', () {
       expect(GateType.not.apply(true), isFalse);
       expect(GateType.not.apply(false), isTrue);
-      expect(GateType.not.apply(false, true), isTrue,
-          reason: 'the second input must not change a NOT');
+      expect(
+        GateType.not.apply(false, true),
+        isTrue,
+        reason: 'the second input must not change a NOT',
+      );
     });
 
     test('XOR is true when the inputs differ', () {
@@ -55,8 +60,11 @@ void main() {
     test('NAND is the inverse of AND', () {
       for (final a in [true, false]) {
         for (final b in [true, false]) {
-          expect(GateType.nand.apply(a, b), !GateType.and.apply(a, b),
-              reason: '$a, $b');
+          expect(
+            GateType.nand.apply(a, b),
+            !GateType.and.apply(a, b),
+            reason: '$a, $b',
+          );
         }
       }
     });
@@ -64,8 +72,11 @@ void main() {
     test('NOR is the inverse of OR', () {
       for (final a in [true, false]) {
         for (final b in [true, false]) {
-          expect(GateType.nor.apply(a, b), !GateType.or.apply(a, b),
-              reason: '$a, $b');
+          expect(
+            GateType.nor.apply(a, b),
+            !GateType.or.apply(a, b),
+            reason: '$a, $b',
+          );
         }
       }
     });
@@ -87,8 +98,11 @@ void main() {
       // check that keeps them honest.
       for (final circuit in kCircuits) {
         final want = _expected[circuit.title];
-        expect(want, isNotNull,
-            reason: 'no expectation written for "${circuit.title}"');
+        expect(
+          want,
+          isNotNull,
+          reason: 'no expectation written for "${circuit.title}"',
+        );
 
         for (final (inputs, got) in circuit.truthTable) {
           expect(got, want!(inputs), reason: '${circuit.title} at $inputs');
@@ -111,14 +125,23 @@ void main() {
           final step = circuit.steps[i];
           final available = circuit.inputCount + i;
 
-          expect(step.inputA, lessThan(available),
-              reason: '${circuit.title}: step $i reads ahead');
-          expect(step.inputA, greaterThanOrEqualTo(0),
-              reason: '${circuit.title}: step $i');
+          expect(
+            step.inputA,
+            lessThan(available),
+            reason: '${circuit.title}: step $i reads ahead',
+          );
+          expect(
+            step.inputA,
+            greaterThanOrEqualTo(0),
+            reason: '${circuit.title}: step $i',
+          );
 
           if (step.inputB >= 0) {
-            expect(step.inputB, lessThan(available),
-                reason: '${circuit.title}: step $i reads ahead');
+            expect(
+              step.inputB,
+              lessThan(available),
+              reason: '${circuit.title}: step $i reads ahead',
+            );
           }
         }
       }
@@ -128,11 +151,17 @@ void main() {
       for (final circuit in kCircuits) {
         for (final step in circuit.steps) {
           if (step.gate.arity == 1) {
-            expect(step.inputB, -1,
-                reason: '${circuit.title}: a NOT with two inputs');
+            expect(
+              step.inputB,
+              -1,
+              reason: '${circuit.title}: a NOT with two inputs',
+            );
           } else {
-            expect(step.inputB, greaterThanOrEqualTo(0),
-                reason: '${circuit.title}: a two-input gate with one wire');
+            expect(
+              step.inputB,
+              greaterThanOrEqualTo(0),
+              reason: '${circuit.title}: a two-input gate with one wire',
+            );
           }
         }
       }
@@ -164,18 +193,22 @@ void main() {
 
     test('inputs are named A onward', () {
       expect(kCircuits.first.inputNames, ['A', 'B']);
-      expect(
-        kCircuits.firstWhere((c) => c.inputCount == 3).inputNames,
-        ['A', 'B', 'C'],
-      );
+      expect(kCircuits.firstWhere((c) => c.inputCount == 3).inputNames, [
+        'A',
+        'B',
+        'C',
+      ]);
     });
   });
 
   group('evaluating', () {
     test('the truth table covers every input combination', () {
       for (final circuit in kCircuits) {
-        expect(circuit.truthTable, hasLength(1 << circuit.inputCount),
-            reason: circuit.title);
+        expect(
+          circuit.truthTable,
+          hasLength(1 << circuit.inputCount),
+          reason: circuit.title,
+        );
       }
     });
 
@@ -198,10 +231,7 @@ void main() {
     test('depth counts the longest gate chain', () {
       // One gate is depth 1; a gate reading another gate is depth 2.
       expect(kCircuits.first.depth, 1);
-      expect(
-        kCircuits.firstWhere((c) => c.title == '(A AND B) OR C').depth,
-        2,
-      );
+      expect(kCircuits.firstWhere((c) => c.title == '(A AND B) OR C').depth, 2);
     });
   });
 
@@ -355,9 +385,95 @@ void main() {
     test('the switch count matches the circuit', () {
       for (var i = 0; i < kCircuits.length; i++) {
         final game = LogicGatesGame.atIndex(i);
-        expect(game.inputs, hasLength(game.circuit.inputCount),
-            reason: game.circuit.title);
+        expect(
+          game.inputs,
+          hasLength(game.circuit.inputCount),
+          reason: game.circuit.title,
+        );
       }
+    });
+  });
+
+  group('dealing inputs', () {
+    test('a deal is never the same as the one before', () {
+      final game = LogicGatesGame(circuit: kCircuits[3], random: Random(1));
+      var before = game.inputs;
+      for (var k = 0; k < 50; k++) {
+        game.deal();
+        expect(game.inputs, isNot(before));
+        before = game.inputs;
+      }
+    });
+
+    test('a deal clears the last answer', () {
+      final game = LogicGatesGame(random: Random(2))..deal();
+      game.answer(true);
+
+      game.deal();
+      expect(game.isRevealed, isFalse);
+      expect(game.guess, isNull);
+    });
+
+    test('the same seed deals the same inputs', () {
+      final a = LogicGatesGame(circuit: kCircuits[5], random: Random(3))
+        ..deal();
+      final b = LogicGatesGame(circuit: kCircuits[5], random: Random(3))
+        ..deal();
+      expect(a.inputs, b.inputs);
+    });
+  });
+
+  group('generated circuits', () {
+    test('are deep enough, never constant, and use every input', () {
+      final r = Random(4);
+      for (var t = 0; t < 100; t++) {
+        final c = makeCircuit(r);
+        expect(c.inputCount, 3);
+        expect(c.steps.length, 5);
+        expect(c.depth, greaterThanOrEqualTo(3));
+        expect(c.isConstant, isFalse);
+        expect(c.everyInputMatters, isTrue);
+        expect(c.steps.last.name, 'OUT');
+        for (var g = 0; g < c.steps.length; g++) {
+          final step = c.steps[g];
+          expect(step.inputA, lessThan(c.inputCount + g));
+          expect(step.inputB, lessThan(c.inputCount + g));
+          if (step.gate.arity == 2) expect(step.inputB, isNot(step.inputA));
+        }
+      }
+    });
+
+    test('vary', () {
+      final r = Random(5);
+      final seen = {
+        for (var t = 0; t < 30; t++)
+          makeCircuit(
+            r,
+          ).steps.map((s) => '${s.gate.name}${s.inputA}${s.inputB}').join(),
+      };
+      expect(seen.length, 30);
+    });
+
+    test('a dead input is spotted', () {
+      // OUT = A AND B; C goes nowhere.
+      const c = Circuit(
+        title: 't',
+        inputCount: 3,
+        steps: [
+          GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: 'OUT'),
+        ],
+        hint: '',
+      );
+      expect(c.everyInputMatters, isFalse);
+      // Only NOT A has a decoy, on purpose: its hint says B is not
+      // connected.
+      expect(
+        [
+          for (final k in kCircuits)
+            if (!k.everyInputMatters) k.title,
+        ],
+        ['NOT A'],
+      );
     });
   });
 }
