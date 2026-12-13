@@ -34,7 +34,10 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestScoreKey = 'game_19_bestscore';
+  /// Any length keeps the key it always had.
+  String get _bestScoreKey => _game.level == null
+      ? 'game_19_bestscore'
+      : 'game_19_bestscore_${_game.level!.name}';
 
   late HangmanGame _game;
   int _bestStreak = 0;
@@ -47,9 +50,22 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _loadBest() async {
+    final key = _bestScoreKey;
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => _bestStreak = prefs.getInt(_bestScoreKey) ?? 0);
+    if (!mounted || key != _bestScoreKey) return;
+    setState(() => _bestStreak = prefs.getInt(key) ?? 0);
+  }
+
+  /// 0 is any length; 1 to 3 the levels.
+  void _setLevel(int choice) {
+    final level = choice == 0 ? null : HangmanLevel.values[choice - 1];
+    if (level == _game.level) return;
+    setState(() {
+      _game.level = level;
+      _game.newGame();
+      _bestStreak = 0;
+    });
+    _loadBest();
   }
 
   Future<void> _saveBest(int value) async {
@@ -97,6 +113,26 @@ class _GameScreenState extends State<GameScreen> {
       title: 'Hangman',
       rules: _rules,
       onRestart: _newGame,
+      actions: [
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Word length',
+          initialValue: _game.level == null ? 0 : _game.level!.index + 1,
+          onSelected: _setLevel,
+          itemBuilder: (_) => [
+            const PopupMenuItem(value: 0, child: Text('Any length')),
+            for (final l in HangmanLevel.values)
+              PopupMenuItem(
+                value: l.index + 1,
+                child: Text(switch (l) {
+                  HangmanLevel.easy => 'Easy — 8 letters or more',
+                  HangmanLevel.medium => 'Medium — 7 letters',
+                  HangmanLevel.hard => 'Hard — 6 letters or fewer',
+                }),
+              ),
+          ],
+        ),
+      ],
       confirmRestart: _game.guessedLetters.isNotEmpty && !_game.isOver,
       statusBar: ScoreBar(
         pills: [

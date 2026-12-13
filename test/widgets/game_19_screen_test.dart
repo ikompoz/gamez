@@ -18,9 +18,7 @@ List<String> get _wrongLetters =>
     kAlphabet.split('').where((l) => !_word.contains(l)).toList();
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -110,8 +108,11 @@ void main() {
 
     // No letter of the answer is on screen before any guess.
     for (final letter in _word.split('').toSet()) {
-      expect(find.text(letter.toUpperCase()), findsOneWidget,
-          reason: 'only the keyboard key should show $letter');
+      expect(
+        find.text(letter.toUpperCase()),
+        findsOneWidget,
+        reason: 'only the keyboard key should show $letter',
+      );
     }
   });
 
@@ -153,8 +154,11 @@ void main() {
     await _tapKey(tester, letter);
     await _tapKey(tester, letter);
 
-    expect(_pillValue(tester, 'LIVES'), '5/6',
-        reason: 'a repeat must not cost a second life');
+    expect(
+      _pillValue(tester, 'LIVES'),
+      '5/6',
+      reason: 'a repeat must not cost a second life',
+    );
   });
 
   testWidgets('the gallows reflects the wrong count', (tester) async {
@@ -225,8 +229,11 @@ void main() {
     await tester.pump();
 
     expect(find.byType(WinBanner), findsNothing);
-    expect(_pillValue(tester, 'STREAK'), '1',
-        reason: 'the streak is the reason to keep playing');
+    expect(
+      _pillValue(tester, 'STREAK'),
+      '1',
+      reason: 'the streak is the reason to keep playing',
+    );
     expect(_pillValue(tester, 'LIVES'), '6/6');
   });
 
@@ -300,5 +307,20 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the word length menu deals a long word on Easy', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(4))));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Word length'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Easy — 8 letters or more'));
+    await tester.pumpAndSettle();
+
+    final menu = tester.widget<PopupMenuButton<int>>(
+      find.byType(PopupMenuButton<int>),
+    );
+    expect(menu.initialValue, HangmanLevel.easy.index + 1);
   });
 }

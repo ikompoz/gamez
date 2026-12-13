@@ -57,10 +57,16 @@ void main() {
     test('every word is a playable length', () {
       for (final category in kHangmanCategories) {
         for (final word in category.words) {
-          expect(word.length, greaterThanOrEqualTo(4),
-              reason: '${category.name}: "$word" is too short');
-          expect(word.length, lessThanOrEqualTo(10),
-              reason: '${category.name}: "$word" is too long');
+          expect(
+            word.length,
+            greaterThanOrEqualTo(4),
+            reason: '${category.name}: "$word" is too short',
+          );
+          expect(
+            word.length,
+            lessThanOrEqualTo(10),
+            reason: '${category.name}: "$word" is too long',
+          );
         }
       }
     });
@@ -405,9 +411,44 @@ void main() {
       for (var seed = 0; seed < 30; seed++) {
         final game = HangmanGame(random: Random(seed));
 
-        expect(game.display, hasLength(game.word.length),
-            reason: 'seed $seed');
+        expect(game.display, hasLength(game.word.length), reason: 'seed $seed');
       }
+    });
+  });
+
+  group('levels', () {
+    test('each level deals words of its length, from every category', () {
+      for (final level in HangmanLevel.values) {
+        final g = HangmanGame(random: Random(1), level: level);
+        final categories = <String>{};
+        for (var k = 0; k < 120; k++) {
+          expect(level.fits(g.word), isTrue, reason: '${level.name} ${g.word}');
+          categories.add(g.category);
+          g.newRound();
+        }
+        expect(categories.length, greaterThan(2));
+      }
+    });
+
+    test('there are plenty of words at every level', () {
+      for (final level in HangmanLevel.values) {
+        final n = [
+          for (final c in kHangmanCategories)
+            for (final w in c.words)
+              if (level.fits(w)) w,
+        ].length;
+        expect(n, greaterThan(100), reason: level.name);
+      }
+    });
+
+    test('without a level any word may come', () {
+      final g = HangmanGame(random: Random(2));
+      final lengths = <int>{};
+      for (var k = 0; k < 200; k++) {
+        lengths.add(g.word.length);
+        g.newRound();
+      }
+      expect(lengths.length, greaterThan(4));
     });
   });
 }

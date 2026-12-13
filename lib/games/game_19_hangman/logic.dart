@@ -31,6 +31,27 @@ enum GuessResult {
 }
 
 /// A round of Hangman.
+/// How long the hidden word is. Long words are easier: more letters
+/// to find means more of them land.
+enum HangmanLevel {
+  easy('Easy', minLength: 8, maxLength: 99),
+  medium('Medium', minLength: 7, maxLength: 7),
+  hard('Hard', minLength: 1, maxLength: 6);
+
+  final String label;
+  final int minLength;
+  final int maxLength;
+
+  const HangmanLevel(
+    this.label, {
+    required this.minLength,
+    required this.maxLength,
+  });
+
+  bool fits(String word) =>
+      word.length >= minLength && word.length <= maxLength;
+}
+
 class HangmanGame {
   final Random _random;
 
@@ -43,7 +64,10 @@ class HangmanGame {
   bool _isOver = false;
   bool _hasWon = false;
 
-  HangmanGame({Random? random}) : _random = random ?? Random() {
+  /// Which words are dealt; null deals from every word.
+  HangmanLevel? level;
+
+  HangmanGame({Random? random, this.level}) : _random = random ?? Random() {
     _deal();
   }
 
@@ -149,9 +173,21 @@ class HangmanGame {
   }
 
   void _deal() {
-    final category =
-        kHangmanCategories[_random.nextInt(kHangmanCategories.length)];
-    _category = category.name;
-    _word = category.words[_random.nextInt(category.words.length)];
+    final lvl = level;
+    if (lvl == null) {
+      final category =
+          kHangmanCategories[_random.nextInt(kHangmanCategories.length)];
+      _category = category.name;
+      _word = category.words[_random.nextInt(category.words.length)];
+      return;
+    }
+    final pool = [
+      for (final c in kHangmanCategories)
+        for (final w in c.words)
+          if (lvl.fits(w)) (c.name, w),
+    ];
+    final (name, word) = pool[_random.nextInt(pool.length)];
+    _category = name;
+    _word = word;
   }
 }
