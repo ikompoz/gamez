@@ -1,210 +1,409 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Sequence Guess — give the next number in a sequence.
+///
+/// Presentation only; the rules live in [SequenceQuestion].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final SeqLevel level;
+
+  /// Fixes the questions. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.level = SeqLevel.easy, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_93_streak';
-  final _rng = Random();
-  final _controller = TextEditingController();
+const _rules = GameRules(
+  objective: 'Work out the rule behind five numbers and give the sixth.',
+  rules: [
+    'Type your answer on the keypad and press Check. You have two tries.',
+    'Every question has exactly one answer among the 50 kinds of sequence '
+        'the game knows; the rule is shown afterwards.',
+    'Right answers in a row build a streak. A wrong answer, giving up or '
+        'skipping ends it; a right answer after a hint keeps it but does not add '
+        'to it.',
+  ],
+  tips: [
+    'Look at the gaps between numbers. If the gaps change, look at the '
+        'gaps between the gaps.',
+    'If the numbers grow very fast, try dividing each by the one before.',
+    'Hint shows the gaps for you.',
+  ],
+);
 
+class _GameScreenState extends State<GameScreen> {
+  late final Random _random = widget.random ?? Random();
+  late SeqLevel _level = widget.level;
+  late SequenceQuestion _q = _ask();
+  final Set<String> _recent = {};
+  final Map<SeqLevel, int> _bests = {};
   int _streak = 0;
-  int _bestStreak = 0;
-  List<int> _terms = [];
-  int _answer = 0;
-  String? _feedback;
-  bool _answered = false;
+  String _entry = '';
+  String? _notice;
 
   @override
   void initState() {
     super.initState();
-    _loadStreak();
-    _newQuestion();
+    _loadBests();
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  String _bestKey(SeqLevel l) => 'game_93_bestscore_${l.name}';
 
-  Future<void> _loadStreak() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestStreak = p.getInt(_prefsKey) ?? 0);
-  }
-
-  Future<void> _saveStreak(int s) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, s);
-  }
-
-  void _newQuestion() {
-    _controller.clear();
-    _feedback = null;
-    _answered = false;
-    final type = _rng.nextInt(6);
-    switch (type) {
-      case 0:
-        final start = _rng.nextInt(20) + 1;
-        final diff = _rng.nextInt(10) + 1;
-        _terms = List.generate(5, (i) => start + i * diff);
-        _answer = start + 5 * diff;
-        break;
-      case 1:
-        final start = _rng.nextInt(3) + 1;
-        final ratio = _rng.nextInt(3) + 2;
-        _terms = List.generate(5, (i) => start * pow(ratio, i).toInt());
-        _answer = start * pow(ratio, 5).toInt();
-        break;
-      case 2:
-        final a = _rng.nextInt(5) + 1;
-        final b = a + _rng.nextInt(5) + 1;
-        final seq = [a, b];
-        while (seq.length < 6) { seq.add(seq[seq.length - 1] + seq[seq.length - 2]); }
-        _terms = seq.sublist(0, 5);
-        _answer = seq[5];
-        break;
-      case 3:
-        final start = _rng.nextInt(4) + 1;
-        _terms = List.generate(5, (i) => pow(start + i, 2).toInt());
-        _answer = pow(start + 5, 2).toInt();
-        break;
-      case 4:
-        final start = _rng.nextInt(3) + 1;
-        _terms = List.generate(5, (i) => pow(start + i, 3).toInt());
-        _answer = pow(start + 5, 3).toInt();
-        break;
-      default:
-        final even = _rng.nextBool();
-        final base = even ? _rng.nextInt(10) * 2 + 2 : _rng.nextInt(10) * 2 + 1;
-        final step = even ? 2 : 2;
-        _terms = List.generate(5, (i) => base + i * step);
-        _answer = base + 5 * step;
-    }
-  }
-
-  void _submit() {
-    final input = int.tryParse(_controller.text.trim());
-    if (input == null) return;
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _answered = true;
-      if (input == _answer) {
-        _streak++;
-        if (_streak > _bestStreak) {
-          _bestStreak = _streak;
-          _saveStreak(_bestStreak);
-        }
-        _feedback = 'Correct!';
-      } else {
-        _feedback = 'Wrong! Answer was $_answer';
-        _streak = 0;
+      for (final l in SeqLevel.values) {
+        final v = prefs.getInt(_bestKey(l));
+        if (v != null) _bests[l] = max(v, _bests[l] ?? 0);
       }
     });
   }
 
-  void _next() {
-    setState(() => _newQuestion());
+  Future<void> _saveBest(SeqLevel l, int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(l), value);
   }
+
+  SequenceQuestion _ask() {
+    final c = pickCase(_random, _level, recent: _recent);
+    _recent.add(c.key);
+    if (_recent.length > 30) _recent.remove(_recent.first);
+    return SequenceQuestion(c);
+  }
+
+  void _next() => setState(() {
+    _q = _ask();
+    _entry = '';
+    _notice = null;
+  });
+
+  /// A new question; leaving one unanswered ends the streak.
+  void _skip() {
+    if (!_q.isOver) _streak = 0;
+    _next();
+  }
+
+  void _setLevel(SeqLevel l) {
+    if (l == _level) return;
+    setState(() {
+      _level = l;
+      _streak = 0;
+    });
+    _next();
+  }
+
+  void _key(String k) {
+    if (_q.isOver) return;
+    setState(() {
+      _notice = null;
+      if (k == '⌫') {
+        if (_entry.isNotEmpty) _entry = _entry.substring(0, _entry.length - 1);
+      } else if (k == '−') {
+        _entry = _entry.startsWith('-') ? _entry.substring(1) : '-$_entry';
+      } else if (_entry.replaceAll('-', '').length < 7) {
+        _entry += k;
+      }
+    });
+  }
+
+  void _check() {
+    final value = int.tryParse(_entry);
+    if (value == null || _q.isOver) return;
+    setState(() {
+      switch (_q.guess(value)) {
+        case GuessResult.correct:
+          HapticFeedback.mediumImpact();
+          if (!_q.hinted) {
+            _streak++;
+            final best = _bests[_level] ?? 0;
+            if (_streak > best) {
+              _bests[_level] = _streak;
+              _saveBest(_level, _streak);
+            }
+          }
+        case GuessResult.tryAgain:
+          HapticFeedback.heavyImpact();
+          _notice = 'Not $value — one more try.';
+          _entry = '';
+        case GuessResult.wrong:
+          HapticFeedback.heavyImpact();
+          _streak = 0;
+        case GuessResult.ignored:
+          break;
+      }
+    });
+  }
+
+  void _hint() => setState(() {
+    _q.hint();
+  });
+
+  void _giveUp() => setState(() {
+    _q.reveal();
+    _streak = 0;
+  });
 
   @override
   Widget build(BuildContext context) {
-    final termsText = _terms.map((t) => t.toString()).join(', ');
-    return Scaffold(
-      backgroundColor: Colors.grey[900],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[850],
-        title: const Text('Sequence Guess', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text('Best: $_bestStreak', style: const TextStyle(color: Colors.white70)),
-            ),
+    final q = _q;
+    final best = _bests[_level] ?? 0;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final c = q.sequence;
+
+    return GameScaffold(
+      title: 'Sequence Guess',
+      rules: _rules,
+      onRestart: _skip,
+      confirmRestart: _streak > 0 && !q.isOver,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
+          ScorePill(label: 'Tries', value: q.isOver ? '—' : '${q.triesLeft}'),
+          ScorePill.number(
+            label: 'Best',
+            value: best,
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Padding(
-        padding: const EdgeInsets.all(24),
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Streak: $_streak', style: const TextStyle(color: Colors.white70, fontSize: 18)),
-            const SizedBox(height: 32),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.grey[850],
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                '$termsText, ?',
-                style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: SegmentedButton<SeqLevel>(
+                segments: [
+                  for (final l in SeqLevel.values)
+                    ButtonSegment(value: l, label: Text(l.label)),
+                ],
+                selected: {_level},
+                onSelectionChanged: (v) => _setLevel(v.first),
+                showSelectedIcon: false,
               ),
             ),
-            const SizedBox(height: 32),
-            TextField(
-              controller: _controller,
-              keyboardType: TextInputType.number,
-              enabled: !_answered,
-              style: const TextStyle(color: Colors.white, fontSize: 22),
-              textAlign: TextAlign.center,
-              decoration: InputDecoration(
-                hintText: 'Enter next number',
-                hintStyle: TextStyle(color: Colors.grey[600]),
-                filled: true,
-                fillColor: Colors.grey[850],
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[700]!),
+            const SizedBox(height: Insets.lg),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: Semantics(
+                label:
+                    'Sequence ${c.shown.join(", ")}, then what? '
+                    '${_entry.isEmpty ? "" : "Your answer $_entry"}',
+                excludeSemantics: true,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: Insets.xs,
+                  runSpacing: Insets.xs,
+                  children: [
+                    for (final t in c.shown) _Term('$t'),
+                    _Term(
+                      q.isOver
+                          ? '${c.answer}'
+                          : (_entry.isEmpty ? '?' : _entry),
+                      accent: q.isOver
+                          ? (q.solved ? GameColors.success : GameColors.danger)
+                          : scheme.primary,
+                    ),
+                  ],
                 ),
               ),
-              onSubmitted: (_) => _answered ? null : _submit(),
             ),
-            const SizedBox(height: 16),
-            if (_feedback != null)
+            if (q.hinted) ...[
+              const SizedBox(height: Insets.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+                child: Text(
+                  textAlign: TextAlign.center,
+                  'Gaps: ${differences(c.shown).map((d) => d >= 0 ? "+$d" : "−${-d}").join("  ")}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: Insets.md),
+            if (q.isOver)
+              _Result(question: q)
+            else if (_notice != null)
               Text(
-                _feedback!,
-                style: TextStyle(
-                  color: _feedback!.startsWith('Correct') ? Colors.greenAccent : Colors.redAccent,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                _notice!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: GameColors.danger,
                 ),
-              ),
-            const SizedBox(height: 24),
-            if (!_answered)
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0277BD),
-                  minimumSize: const Size(160, 48),
-                ),
-                onPressed: _submit,
-                child: const Text('Submit', style: TextStyle(color: Colors.white, fontSize: 18)),
-              )
-            else
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0277BD),
-                  minimumSize: const Size(160, 48),
-                ),
-                onPressed: _next,
-                child: const Text('Next', style: TextStyle(color: Colors.white, fontSize: 18)),
               ),
           ],
         ),
       ),
+      footer: q.isOver
+          ? FilledButton.icon(
+              onPressed: _next,
+              icon: const Icon(Icons.arrow_forward, size: 18),
+              label: const Text('Next Sequence'),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Keypad(onKey: _key),
+                const SizedBox(height: Insets.sm),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: Insets.sm,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: q.hinted ? null : _hint,
+                      icon: const Icon(Icons.lightbulb_outline, size: 18),
+                      label: const Text('Hint'),
+                    ),
+                    OutlinedButton(
+                      onPressed: _giveUp,
+                      child: const Text('Give up'),
+                    ),
+                    FilledButton(
+                      onPressed: int.tryParse(_entry) == null ? null : _check,
+                      child: const Text('Check'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _Term extends StatelessWidget {
+  final String text;
+  final Color? accent;
+
+  const _Term(this.text, {this.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: Motion.quick,
+      constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+      decoration: BoxDecoration(
+        color: accent == null ? surface.cell : accent!.withValues(alpha: 0.15),
+        borderRadius: Corners.smAll,
+        border: Border.all(color: accent ?? surface.gridLine, width: 2),
+      ),
+      // Sized to the number, not stretched across the row.
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: accent ?? scheme.onSurface,
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _Result extends StatelessWidget {
+  final SequenceQuestion question;
+
+  const _Result({required this.question});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = question.sequence;
+    final headline = question.solved
+        ? (question.hinted ? 'Right — with a hint.' : 'Right!')
+        : 'The answer is ${c.answer}.';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+      child: Column(
+        children: [
+          Text(
+            headline,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: question.solved ? GameColors.success : GameColors.danger,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: Insets.xs),
+          Text(
+            c.rule,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Keypad extends StatelessWidget {
+  final void Function(String key) onKey;
+
+  const _Keypad({required this.onKey});
+
+  static const _rows = [
+    ['1', '2', '3', '⌫'],
+    ['4', '5', '6', '−'],
+    ['7', '8', '9', '0'],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final row in _rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.xs),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final k in row)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+                    child: SizedBox(
+                      width: 60,
+                      height: 44,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: () => onKey(k),
+                        child: k == '⌫'
+                            ? const Icon(
+                                Icons.backspace_outlined,
+                                size: 18,
+                                semanticLabel: 'Delete',
+                              )
+                            : Text(
+                                k,
+                                semanticsLabel: k == '−' ? 'Minus' : null,
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
