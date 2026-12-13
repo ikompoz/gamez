@@ -1,298 +1,621 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Pentomino Fit — pack all twelve pentominoes into a rectangle.
+///
+/// Presentation only; the rules live in [PentominoGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Starting board. Tests use this.
+  final Board? board;
+
+  const GameScreen({super.key, this.board});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-// Pentomino Fit: place a subset of pentominoes to fill a 5×10 rectangle.
-// Player selects a piece then taps a cell to place it.
+const _rules = GameRules(
+  objective:
+      'Fit all twelve pentominoes into the rectangle, with no gaps '
+      'and no overlaps.',
+  rules: [
+    'Pick a piece from the tray. Turn or flip it with the buttons, then '
+        'drag it onto the board or tap where its middle should go.',
+    'Tap a piece on the board to pick it back up.',
+    'Every board holds exactly 60 squares — twelve pieces of five.',
+    'The clock starts with your first piece. Your best time is kept for '
+        'each board.',
+  ],
+  tips: [
+    'Fill the corners and edges first; the X and the U are awkward there.',
+    'An enclosed gap that is not a multiple of five squares can never be '
+        'filled — the hint will tell you when your pieces cannot be '
+        'completed.',
+    '3×20 has just two answers. 6×10 has 2,339.',
+  ],
+);
+
+/// Colours for the pieces, in [kPentominoes] order.
+const _pieceColors = [
+  Color(0xFFEF5350),
+  Color(0xFFAB47BC),
+  Color(0xFF5C6BC0),
+  Color(0xFF29B6F6),
+  Color(0xFF26A69A),
+  Color(0xFF9CCC65),
+  Color(0xFFFFEE58),
+  Color(0xFFFFA726),
+  Color(0xFF8D6E63),
+  Color(0xFFEC407A),
+  Color(0xFF78909C),
+  Color(0xFF66BB6A),
+];
+
+String _clock(int seconds) =>
+    '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_70_wins';
-  static const _rows = 5;
-  static const _cols = 10;
-  int _wins = 0;
+  late PentominoGame _game;
 
-  static const _pentominoes = {
-    'F': [[0,1],[0,2],[1,0],[1,1],[2,1]],
-    'I': [[0,0],[1,0],[2,0],[3,0],[4,0]],
-    'L': [[0,0],[1,0],[2,0],[3,0],[3,1]],
-    'P': [[0,0],[0,1],[1,0],[1,1],[2,0]],
-    'N': [[0,1],[1,0],[1,1],[2,0],[3,0]],
-    'T': [[0,0],[0,1],[0,2],[1,1],[2,1]],
-    'U': [[0,0],[0,2],[1,0],[1,1],[1,2]],
-    'V': [[0,0],[1,0],[2,0],[2,1],[2,2]],
-    'W': [[0,0],[1,0],[1,1],[2,1],[2,2]],
-    'X': [[0,1],[1,0],[1,1],[1,2],[2,1]],
-    'Y': [[0,1],[1,0],[1,1],[2,1],[3,1]],
-    'Z': [[0,0],[0,1],[1,1],[2,1],[2,2]],
-  };
+  /// Best time per board, in seconds; missing means never solved.
+  final Map<Board, int> _bests = {};
 
-  static const _colors = [
-    Color(0xFFE53935), Color(0xFF43A047), Color(0xFF1E88E5),
-    Color(0xFFFB8C00), Color(0xFF8E24AA), Color(0xFF00ACC1),
-    Color(0xFFFFD600), Color(0xFF6D4C41), Color(0xFF546E7A),
-    Color(0xFFAD1457), Color(0xFF00897B), Color(0xFF3949AB),
-  ];
-
-  late List<List<int>> _board; // -1=empty, 0..11=piece index
-  late List<String> _pieceNames;
-  late List<bool> _placed;
+  bool _recorded = false;
+  bool _usedHint = false;
   int? _selected;
-  bool _won = false;
+  (int, int, int)? _hover;
+  String? _notice;
+
+  Timer? _timer;
+
+  final _boardKey = GlobalKey();
+  double _cell = 24;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = PentominoGame(board: widget.board ?? Board.sixByTen);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!_game.isStarted || _game.isSolved) return;
+      setState(_game.tick);
+    });
+    _loadBests();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
+  String _bestKey(Board board) => 'game_70_besttime_${board.name}';
+
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      for (final board in Board.values) {
+        final value = prefs.getInt(_bestKey(board));
+        if (value != null) _bests[board] = value;
+      }
+    });
   }
 
-  void _newGame() {
-    _won = false;
+  Future<void> _saveBest(Board board, int seconds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(board), seconds);
+  }
+
+  void _clearRound() {
+    _recorded = false;
+    _usedHint = false;
     _selected = null;
-    _board = List.generate(_rows, (_) => List.filled(_cols, -1));
-    _pieceNames = _pentominoes.keys.toList();
-    _placed = List.filled(_pieceNames.length, false);
+    _hover = null;
+    _notice = null;
   }
 
-  List<List<int>> _getShape(int idx) {
-    return _pentominoes[_pieceNames[idx]]!
-        .map((c) => List<int>.from(c))
-        .toList();
-  }
-
-  bool _canPlace(List<List<int>> shape, int row, int col) {
-    for (final cell in shape) {
-      final r = row + cell[0], c = col + cell[1];
-      if (r < 0 || r >= _rows || c < 0 || c >= _cols) return false;
-      if (_board[r][c] != -1) return false;
-    }
-    return true;
-  }
-
-  void _tapCell(int row, int col) {
-    if (_won || _selected == null) return;
-    final idx = _selected!;
-    final shape = _getShape(idx);
-    if (!_canPlace(shape, row, col)) return;
+  void _reset() {
     setState(() {
-      for (final cell in shape) { _board[row+cell[0]][col+cell[1]] = idx; }
-      _placed[idx] = true;
+      _game.reset();
+      _clearRound();
+    });
+  }
+
+  void _setBoard(Board board) {
+    if (board == _game.board) return;
+    setState(() {
+      _game.setBoard(board);
+      _clearRound();
+    });
+  }
+
+  void _select(int piece) {
+    if (_game.isSolved) return;
+    setState(() {
+      _notice = null;
+      if (_game.isPlaced(piece)) {
+        _game.remove(piece);
+        _selected = piece;
+      } else {
+        _selected = _selected == piece ? null : piece;
+      }
+    });
+  }
+
+  void _afterMove() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    _selected = null;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) return;
+    final board = _game.board;
+    final best = _bests[board];
+    if (best == null || _game.seconds < best) {
+      _bests[board] = _game.seconds;
+      _saveBest(board, _game.seconds);
+    }
+  }
+
+  void _place(int piece, int top, int left) {
+    setState(() {
+      _hover = null;
+      if (!_game.place(piece, top, left)) {
+        _notice = 'That piece does not fit there.';
+        HapticFeedback.lightImpact();
+        return;
+      }
+      HapticFeedback.selectionClick();
+      _notice = null;
       _selected = null;
-      _checkWin();
+      _afterMove();
     });
   }
 
-  void _removeAt(int row, int col) {
-    final idx = _board[row][col];
-    if (idx == -1) return;
-    setState(() {
-      for (int r = 0; r < _rows; r++) {
-        for (int c = 0; c < _cols; c++) {
-          if (_board[r][c] == idx) _board[r][c] = -1;
-        }
-      }
-      _placed[idx] = false;
-    });
-  }
-
-  void _checkWin() {
-    for (int r = 0; r < _rows; r++) {
-      for (int c = 0; c < _cols; c++) {
-        if (_board[r][c] == -1) return;
-      }
+  void _tapSquare(int row, int col) {
+    if (_game.isSolved) return;
+    final here = _game.pieceAt(row, col);
+    if (here != null) {
+      // Pick the piece back up.
+      _select(here);
+      return;
     }
-    _won = true;
-    _wins++;
-    _saveWins();
+    final piece = _selected;
+    if (piece == null) {
+      setState(() => _notice = 'Pick a piece first.');
+      return;
+    }
+    final (top, left) = _game.originFor(piece, row, col);
+    _place(piece, top, left);
+  }
+
+  void _rotate() {
+    final piece = _selected;
+    if (piece == null) return;
+    setState(() => _game.rotate(piece));
+  }
+
+  void _flip() {
+    final piece = _selected;
+    if (piece == null) return;
+    setState(() => _game.flip(piece));
+  }
+
+  void _hint() {
+    final result = _game.hint();
+    setState(() {
+      switch (result) {
+        case HintResult.placed:
+          _usedHint = true;
+          _notice = null;
+          _selected = null;
+          HapticFeedback.mediumImpact();
+          _afterMove();
+        case HintResult.deadEnd:
+          _notice = 'These pieces cannot all stay — no answer keeps them.';
+        case HintResult.unknown:
+          _notice = 'No hint found in time. Try again.';
+        case HintResult.solved:
+          break;
+      }
+    });
+  }
+
+  (int, int)? _originForDrag(Offset feedbackTopLeft) {
+    final box = _boardKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return null;
+    final local = box.globalToLocal(feedbackTopLeft);
+    final cell = box.size.width / _game.cols;
+    return ((local.dy / cell).round(), (local.dx / cell).round());
+  }
+
+  /// Whether a piece with its top-left at [at] would touch the board at
+  /// all. A drop wholly off it — back on the tray, say — is no attempt.
+  bool _overlapsBoard(int piece, (int, int) at) {
+    final shape = _game.shapeOf(piece);
+    return at.$1 < _game.rows &&
+        at.$2 < _game.cols &&
+        at.$1 + shape.height > 0 &&
+        at.$2 + shape.width > 0;
+  }
+
+  String get _status {
+    if (_game.isSolved) return 'All twelve pieces fit.';
+    if (_notice != null) return _notice!;
+    if (_selected != null) {
+      return 'Turn or flip it, then drag it on or tap where it goes.';
+    }
+    return '${_game.placedCount} of 12 pieces placed.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pentomino Fit'),
-        actions: [
-          Center(child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Wins: $_wins', style: const TextStyle(fontSize: 16)))),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(_newGame)),
+    final best = _bests[_game.board];
+    final selected = _selected;
+
+    return GameScaffold(
+      title: 'Pentomino Fit',
+      rules: _rules,
+      onRestart: _reset,
+      confirmRestart: _game.moves > 0 && !_game.isSolved,
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Time',
+            value: _clock(_game.seconds),
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Placed', value: _game.placedCount),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : _clock(best),
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
-        children: [
-          if (_won)
-            Container(color: Colors.green, width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                child: const Text('Solved! 🎉', textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              'Select a piece below, tap the grid to place it. Long-press a placed piece to remove it.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: _buildGrid(),
-              ),
-            ),
-          ),
-          _buildTray(),
-          const SizedBox(height: 8),
-        ],
-      ),
-        ),
-    );
-  }
-
-  Widget _buildGrid() {
-    return LayoutBuilder(builder: (_, constraints) {
-      final cellW = constraints.maxWidth / _cols;
-      final cellH = cellW; // square cells
-      final gridH = cellH * _rows;
-      return GestureDetector(
-        onTapUp: (d) {
-          final c = (d.localPosition.dx / cellW).floor().clamp(0, _cols - 1);
-          final r = (d.localPosition.dy / cellH).floor().clamp(0, _rows - 1);
-          _tapCell(r, c);
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Solved in ${_clock(_game.seconds)}',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : _game.board.label,
+              isNewRecord: !_usedHint && best == _game.seconds,
+              onPlayAgain: _reset,
+              playAgainLabel: 'Play Again',
+            )
+          : null,
+      // The drop zone is the whole play area, not just the board: a piece
+      // rides a cell above the finger, so dropping it on the bottom rows
+      // needs the finger below the board. With the board alone as the
+      // target, those drops were ignored.
+      body: DragTarget<int>(
+        onMove: (details) {
+          final at = _originForDrag(details.offset);
+          final next = at != null && _game.canPlace(details.data, at.$1, at.$2)
+              ? (details.data, at.$1, at.$2)
+              : null;
+          if (next != _hover) setState(() => _hover = next);
         },
-        onLongPressStart: (d) {
-          final c = (d.localPosition.dx / cellW).floor().clamp(0, _cols - 1);
-          final r = (d.localPosition.dy / cellH).floor().clamp(0, _rows - 1);
-          _removeAt(r, c);
-        },
-        child: CustomPaint(
-          size: Size(constraints.maxWidth, gridH),
-          painter: _PentoBoardPainter(
-            rows: _rows, cols: _cols, board: _board, colors: _colors,
-          ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildTray() {
-    return SizedBox(
-      height: 90,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        children: List.generate(_pieceNames.length, (i) {
-          final placed = _placed[i];
-          final selected = _selected == i;
-          final shape = _getShape(i);
-          int maxR = 0, maxC = 0;
-          for (final cell in shape) {
-            if (cell[0] > maxR) maxR = cell[0];
-            if (cell[1] > maxC) maxC = cell[1];
+        onLeave: (_) => setState(() => _hover = null),
+        onAcceptWithDetails: (details) {
+          final at = _originForDrag(details.offset);
+          if (at == null || !_overlapsBoard(details.data, at)) {
+            setState(() => _hover = null);
+            return;
           }
-          const cs = 11.0;
-          return GestureDetector(
-            onTap: placed ? null : () => setState(() => _selected = selected ? null : i),
-            child: Container(
-              margin: const EdgeInsets.all(4),
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: selected ? Colors.orange : Colors.grey,
-                  width: selected ? 2 : 1,
-                ),
-                borderRadius: BorderRadius.circular(6),
-                color: placed ? Colors.grey[300] : _colors[i % _colors.length].withValues(alpha: 0.15),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_pieceNames[i], style: const TextStyle(fontSize: 10)),
-                  SizedBox(
-                    width: (maxC + 1) * cs,
-                    height: (maxR + 1) * cs,
-                    child: CustomPaint(
-                      painter: _MiniShapePainter(shape: shape, color: _colors[i % _colors.length], cellSize: cs),
-                    ),
-                  ),
+          _place(details.data, at.$1, at.$2);
+        },
+        builder: (context, _, _) => Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: SegmentedButton<Board>(
+                segments: [
+                  for (final board in Board.values)
+                    ButtonSegment(value: board, label: Text(board.label)),
                 ],
+                selected: {_game.board},
+                onSelectionChanged: (values) => _setBoard(values.first),
+                showSelectedIcon: false,
               ),
             ),
-          );
-        }),
+            Expanded(
+              child: GameBoard(
+                // The frame takes the board's own shape: a square frame
+                // left a 3×20 board 130px wide on a small phone.
+                aspectRatio: _game.cols / _game.rows,
+                // No inner padding: on a 3-row board it takes a larger share
+                // of the short side and shrank the cells by a third.
+                innerPadding: EdgeInsets.zero,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cell = min(
+                      constraints.maxWidth / _game.cols,
+                      constraints.maxHeight / _game.rows,
+                    );
+                    _cell = cell;
+                    return Center(
+                      child: SizedBox(
+                        key: _boardKey,
+                        width: cell * _game.cols,
+                        height: cell * _game.rows,
+                        child: _Grid(
+                          game: _game,
+                          hover: _hover,
+                          onTap: _tapSquare,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            _Tray(
+              game: _game,
+              selected: selected,
+              cell: () => _cell,
+              onSelect: _select,
+            ),
+          ],
+        ),
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Insets.xs,
+            children: [
+              IconButton.outlined(
+                tooltip: 'Turn',
+                onPressed: selected == null ? null : _rotate,
+                icon: const Icon(Icons.rotate_right),
+              ),
+              IconButton.outlined(
+                tooltip: 'Flip',
+                onPressed: selected == null ? null : _flip,
+                icon: const Icon(Icons.flip),
+              ),
+              OutlinedButton.icon(
+                onPressed: _game.isSolved ? null : _hint,
+                icon: const Icon(Icons.lightbulb_outline, size: 18),
+                label: const Text('Hint'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _PentoBoardPainter extends CustomPainter {
-  final int rows, cols;
-  final List<List<int>> board;
-  final List<Color> colors;
-  _PentoBoardPainter({required this.rows, required this.cols, required this.board, required this.colors});
+class _Grid extends StatelessWidget {
+  final PentominoGame game;
+  final (int, int, int)? hover;
+  final void Function(int row, int col) onTap;
+
+  const _Grid({required this.game, required this.hover, required this.onTap});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final cellW = size.width / cols;
-    final cellH = size.height / rows;
-    final paint = Paint();
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        final idx = board[r][c];
-        paint
-          ..color = idx >= 0 ? colors[idx % colors.length].withValues(alpha: 0.85) : Colors.grey[200]!
-          ..style = PaintingStyle.fill;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(c*cellW+1, r*cellH+1, cellW-2, cellH-2), const Radius.circular(3)),
-          paint,
-        );
+  Widget build(BuildContext context) {
+    final ghost = <(int, int)>{};
+    Color? ghostColor;
+    if (hover case (final piece, final top, final left)) {
+      ghostColor = _pieceColors[piece];
+      for (final (r, c) in game.shapeOf(piece).cells) {
+        ghost.add((top + r, left + c));
       }
     }
-    paint..color = Colors.grey[400]!..strokeWidth = 0.5..style = PaintingStyle.stroke;
-    for (int i = 0; i <= rows; i++) {
-      canvas.drawLine(Offset(0, i*cellH), Offset(size.width, i*cellH), paint);
-    }
-    for (int i = 0; i <= cols; i++) {
-      canvas.drawLine(Offset(i*cellW, 0), Offset(i*cellW, size.height), paint);
-    }
-  }
 
-  @override
-  bool shouldRepaint(_PentoBoardPainter old) => true;
+    return Column(
+      children: [
+        for (var r = 0; r < game.rows; r++)
+          Expanded(
+            child: Row(
+              children: [
+                for (var c = 0; c < game.cols; c++)
+                  Expanded(
+                    child: _Square(
+                      row: r,
+                      col: c,
+                      game: game,
+                      ghost: ghost.contains((r, c)) ? ghostColor : null,
+                      onTap: () => onTap(r, c),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }
 
-class _MiniShapePainter extends CustomPainter {
-  final List<List<int>> shape;
-  final Color color;
-  final double cellSize;
-  _MiniShapePainter({required this.shape, required this.color, required this.cellSize});
+class _Square extends StatelessWidget {
+  final int row;
+  final int col;
+  final PentominoGame game;
+  final Color? ghost;
+  final VoidCallback onTap;
+
+  const _Square({
+    required this.row,
+    required this.col,
+    required this.game,
+    required this.ghost,
+    required this.onTap,
+  });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color..style = PaintingStyle.fill;
-    for (final cell in shape) {
-      canvas.drawRect(Rect.fromLTWH(cell[1]*cellSize, cell[0]*cellSize, cellSize-1, cellSize-1), paint);
-    }
+  Widget build(BuildContext context) {
+    final surface = GameSurface.of(context);
+    final piece = game.pieceAt(row, col);
+
+    // Borders are drawn only where a square meets a different piece or
+    // the edge, so each piece reads as one shape rather than five cells.
+    bool same(int r, int c) =>
+        r >= 0 &&
+        r < game.rows &&
+        c >= 0 &&
+        c < game.cols &&
+        game.pieceAt(r, c) == piece;
+    const edge = BorderSide(color: Color(0xCCFFFFFF), width: 1.5);
+    final border = piece == null
+        ? Border.all(color: surface.gridLine.withValues(alpha: 0.5), width: 0.5)
+        : Border(
+            top: same(row - 1, col) ? BorderSide.none : edge,
+            bottom: same(row + 1, col) ? BorderSide.none : edge,
+            left: same(row, col - 1) ? BorderSide.none : edge,
+            right: same(row, col + 1) ? BorderSide.none : edge,
+          );
+
+    return Semantics(
+      label:
+          'Row ${row + 1} column ${col + 1}, '
+          '${piece == null ? "empty" : "piece ${kPentominoes[piece]}"}',
+      button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: piece != null
+                ? _pieceColors[piece]
+                : ghost?.withValues(alpha: 0.45) ?? surface.cell,
+            border: border,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The twelve pieces, in two rows. A piece on the board shows faintly,
+/// so the tray doubles as a checklist.
+class _Tray extends StatelessWidget {
+  final PentominoGame game;
+  final int? selected;
+  final double Function() cell;
+  final ValueChanged<int> onSelect;
+
+  const _Tray({
+    required this.game,
+    required this.selected,
+    required this.cell,
+    required this.onSelect,
+  });
+
+  static const double _trayCell = 9;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var row = 0; row < 2; row++)
+          SizedBox(
+            height: _trayCell * 5 + Insets.sm,
+            child: Row(
+              children: [
+                for (var i = row * 6; i < row * 6 + 6; i++)
+                  Expanded(child: _slot(context, i)),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 
-  @override
-  bool shouldRepaint(_MiniShapePainter old) => false;
+  Widget _slot(BuildContext context, int piece) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = game.shapeOf(piece);
+    final placed = game.isPlaced(piece);
+    final isSelected = selected == piece;
+    final color = _pieceColors[piece];
+    final letter = kPentominoes[piece];
+
+    Widget drawing(double size, Color fill) => SizedBox(
+      width: shape.width * size,
+      height: shape.height * size,
+      child: Stack(
+        children: [
+          for (final (r, c) in shape.cells)
+            Positioned(
+              top: r * size,
+              left: c * size,
+              width: size,
+              height: size,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: fill,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    width: 0.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final position = game.positionOf(piece);
+    return Semantics(
+      label:
+          'Piece $letter, '
+          '${position == null ? "in the tray" : "on the board at row ${position.$1 + 1} column ${position.$2 + 1}"}'
+          ', turn ${game.orientationOf(piece)}'
+          '${isSelected ? ", selected" : ""}',
+      button: true,
+      selected: isSelected,
+      excludeSemantics: true,
+      onTap: () => onSelect(piece),
+      child: GestureDetector(
+        onTap: () => onSelect(piece),
+        child: Draggable<int>(
+          data: piece,
+          maxSimultaneousDrags: placed || game.isSolved ? 0 : 1,
+          dragAnchorStrategy: (draggable, context, position) =>
+              Offset(shape.width * cell() / 2, shape.height * cell() + cell()),
+          feedback: drawing(cell(), color.withValues(alpha: 0.85)),
+          child: Container(
+            margin: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? scheme.primary.withValues(alpha: 0.18)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(Corners.sm),
+              border: Border.all(
+                color: isSelected ? scheme.primary : Colors.transparent,
+                width: 2,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: drawing(
+                _trayCell,
+                placed ? color.withValues(alpha: 0.2) : color,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
