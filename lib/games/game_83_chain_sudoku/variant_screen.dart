@@ -334,6 +334,20 @@ class _Grid extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = game.n;
     final conflicts = game.conflicts;
+    // What each square takes part in, for screen readers: the painted
+    // cages and arrows say nothing on their own.
+    final notes = <(int, int), String>{};
+    for (final cage in game.rules.cages) {
+      for (final s in cage.cells) {
+        notes[s] = ', in a cage of ${cage.cells.length} adding to ${cage.sum}';
+      }
+    }
+    for (final a in game.rules.arrows) {
+      notes[a.circle] = ', circle of an arrow of ${a.shaft.length}';
+      for (final s in a.shaft) {
+        notes[s] = ', on an arrow';
+      }
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final cell = constraints.maxWidth / n;
@@ -353,6 +367,7 @@ class _Grid extends StatelessWidget {
                     given: game.isGiven(r, c),
                     selected: selected == (r, c),
                     wrong: conflicts.contains((r, c)),
+                    note: notes[(r, c)] ?? '',
                     onTap: () => onTap(r, c),
                   ),
                 ),
@@ -379,6 +394,7 @@ class _Cell extends StatelessWidget {
   final bool given;
   final bool selected;
   final bool wrong;
+  final String note;
   final VoidCallback onTap;
 
   const _Cell({
@@ -388,6 +404,7 @@ class _Cell extends StatelessWidget {
     required this.given,
     required this.selected,
     required this.wrong,
+    required this.note,
     required this.onTap,
   });
 
@@ -400,6 +417,7 @@ class _Cell extends StatelessWidget {
           'Row ${row + 1} column ${col + 1}, '
           '${value == 0 ? "empty" : "$value"}'
           '${given ? ", given" : ""}'
+          '$note'
           '${wrong ? ", breaks a rule" : ""}'
           '${selected ? ", selected" : ""}',
       button: !given,

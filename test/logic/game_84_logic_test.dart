@@ -1,106 +1,62 @@
-// Tests for Arrow Sudoku logic.
+// Logic tests for Arrow Sudoku.
+//
+// The shipped screen's two puzzles stored "solutions" that broke 17 and
+// 18 rules — digits repeated in rows, one carrying the comment
+// "intentionally simplified". The engine is tested with game 83; these
+// tests pin the old breakage and what arrow puzzles must be.
 import 'package:flutter_test/flutter_test.dart';
-
-const _n = 6;
-
-bool canPlace(List<List<int>> g, int r, int c, int v) {
-  for (int i = 0; i < _n; i++) {
-    if (g[r][i] == v || g[i][c] == v) return false;
-  }
-  return true;
-}
-
-// Arrow constraint: circle value == sum of shaft cell values.
-bool arrowSatisfied(List<List<int>> board, List<List<int>> arrow) {
-  // arrow[0] = circle cell, arrow[1..] = shaft cells
-  final circle = board[arrow[0][0]][arrow[0][1]];
-  if (circle == 0) return true; // unfilled
-  int shaftSum = 0;
-  for (int i = 1; i < arrow.length; i++) {
-    final v = board[arrow[i][0]][arrow[i][1]];
-    if (v == 0) return true; // unfilled shaft
-    shaftSum += v;
-  }
-  return circle == shaftSum;
-}
-
-bool boardMatchesSolution(List<List<int>> board, List<List<int>> solution) {
-  for (int r = 0; r < _n; r++) {
-    for (int c = 0; c < _n; c++) {
-      if (board[r][c] != solution[r][c]) return false;
-    }
-  }
-  return true;
-}
+import 'package:gamez/games/game_84_arrow_sudoku/logic.dart';
 
 void main() {
-  group('ArrowSudoku – canPlace', () {
-    test('can place in empty grid', () {
-      final g = List.generate(_n, (_) => List.filled(_n, 0));
-      expect(canPlace(g, 0, 0, 3), true);
-    });
-
-    test('blocked by row conflict', () {
-      final g = List.generate(_n, (_) => List.filled(_n, 0));
-      g[2][4] = 5;
-      expect(canPlace(g, 2, 0, 5), false);
-    });
-
-    test('blocked by column conflict', () {
-      final g = List.generate(_n, (_) => List.filled(_n, 0));
-      g[5][3] = 2;
-      expect(canPlace(g, 0, 3, 2), false);
-    });
+  test('the shipped solutions broke the rules', () {
+    final boxes = VariantRules.boxes(6);
+    final rules0 = VariantRules(
+      n: 6,
+      regions: boxes,
+      arrows: const [
+        Arrow((0, 0), [(0, 1), (0, 2)]),
+        Arrow((5, 5), [(5, 4), (4, 5)]),
+      ],
+    );
+    const solution0 = [
+      [2, 5, 4, 3, 1, 6],
+      [1, 3, 6, 5, 2, 4],
+      [3, 4, 5, 6, 2, 1],
+      [4, 1, 2, 2, 3, 5],
+      [6, 2, 3, 1, 4, 5],
+      [5, 6, 1, 4, 3, 2],
+    ];
+    expect(conflictsIn(rules0, solution0).length, 18);
   });
 
-  group('ArrowSudoku – arrowSatisfied', () {
-    test('satisfied when circle equals shaft sum', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      board[0][0] = 5; // circle
-      board[0][1] = 2; // shaft 1
-      board[0][2] = 3; // shaft 2
-      final arrow = [[0, 0], [0, 1], [0, 2]];
-      expect(arrowSatisfied(board, arrow), true);
-    });
-
-    test('violated when circle != shaft sum', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      board[0][0] = 4;
-      board[0][1] = 2;
-      board[0][2] = 3;
-      final arrow = [[0, 0], [0, 1], [0, 2]];
-      expect(arrowSatisfied(board, arrow), false);
-    });
-
-    test('unfilled circle skips check', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      board[0][1] = 2;
-      board[0][2] = 3;
-      // circle at (0,0) = 0 (unfilled)
-      final arrow = [[0, 0], [0, 1], [0, 2]];
-      expect(arrowSatisfied(board, arrow), true);
-    });
-
-    test('unfilled shaft cell skips check', () {
-      final board = List.generate(_n, (_) => List.filled(_n, 0));
-      board[0][0] = 5;
-      board[0][1] = 2;
-      // shaft (0,2) = 0
-      final arrow = [[0, 0], [0, 1], [0, 2]];
-      expect(arrowSatisfied(board, arrow), true);
-    });
+  test('every arrow adds up in the answer', () {
+    for (final d in [VariantDifficulty.easy, VariantDifficulty.medium]) {
+      final p = makeVariant(VariantKind.arrow, d, 3);
+      expect(p.rules.arrows, isNotEmpty);
+      for (final a in p.rules.arrows) {
+        final shaft = a.shaft.fold(0, (s, x) => s + p.solution[x.$1][x.$2]);
+        expect(shaft, p.solution[a.circle.$1][a.circle.$2]);
+      }
+    }
   });
 
-  group('ArrowSudoku – boardMatchesSolution', () {
-    test('identical boards match', () {
-      final sol = List.generate(_n, (r) => List.generate(_n, (c) => (r + c) % _n + 1));
-      expect(boardMatchesSolution(sol, sol), true);
-    });
+  test('arrow puzzles have exactly one answer, and use the usual boxes', () {
+    for (var seed = 0; seed < 3; seed++) {
+      final p = makeVariant(VariantKind.arrow, VariantDifficulty.easy, seed);
+      expect(p.rules.regions, VariantRules.boxes(6));
+      expect(VariantSolver(p.rules).count(p.givens, limit: 2), 1);
+    }
+  });
 
-    test('different boards do not match', () {
-      final sol = List.generate(_n, (r) => List.generate(_n, (c) => 1));
-      final board = List.generate(_n, (r) => List.generate(_n, (c) => 2));
-      expect(boardMatchesSolution(board, sol), false);
-    });
+  test('the arrows do work: without them, more than one answer', () {
+    // With the arrows removed, the same givens leave the grid open —
+    // so the arrows are part of the puzzle, not decoration.
+    var openWithout = 0;
+    for (var seed = 0; seed < 4; seed++) {
+      final p = makeVariant(VariantKind.arrow, VariantDifficulty.easy, seed);
+      final bare = VariantRules(n: p.n, regions: p.rules.regions);
+      if (VariantSolver(bare).count(p.givens, limit: 2) > 1) openWithout++;
+    }
+    expect(openWithout, 4);
   });
 }
