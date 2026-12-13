@@ -216,7 +216,7 @@ void main() {
     testWidgets('89 – Euler Path', (t) async => _smoke(t, const g89.GameScreen()));
     testWidgets('90 – Triples', (t) async => _smoke(t, const g90.GameScreen()));
     testWidgets('91 – 24 Game', (t) async => _smoke(t, const g91.GameScreen()));
-    testWidgets('92 – Countdown Numbers', (t) async => _smoke(t, const g92.GameScreen()));
+    testWidgets('92 – Target Numbers', (t) async => _smoke(t, const g92.GameScreen()));
     testWidgets('93 – Sequence Guess', (t) async => _smoke(t, const g93.GameScreen()));
     testWidgets('94 – Odd One Out', (t) async => _smoke(t, const g94.GameScreen()));
     testWidgets('95 – Pattern Lock', (t) async => _smoke(t, const g95.GameScreen()));

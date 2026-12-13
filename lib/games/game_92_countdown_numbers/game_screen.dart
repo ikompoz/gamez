@@ -1,279 +1,488 @@
+import 'dart:async';
+import 'dart:isolate';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Makes a round from a seed. The default runs [dealRound] off the main
+/// isolate; tests pass one that runs at once.
+typedef RoundMaker = Future<Round> Function(int seed);
+
+/// Deals on a background isolate: finding every reachable target takes up
+/// to 80ms measured, enough to stutter a frame on a slow phone.
+Future<Round> dealInBackground(int seed) => Isolate.run(() => dealRound(seed));
+
+/// Target Numbers — combine six numbers to get as close to a target as
+/// you can.
+///
+/// Presentation only; the rules live in [TargetGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final RoundMaker maker;
+
+  /// Fixes the deals. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.maker = dealInBackground, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_92_best';
-  final _rng = Random();
+const _rules = GameRules(
+  objective:
+      'Combine six numbers with + − × ÷ to get as close to the target as '
+      'you can.',
+  rules: [
+    'Tap a number, an operation, then another number: the two become '
+        'their result, in the second number\'s place.',
+    'Every step must give a whole number above zero. Not every number has '
+        'to be used.',
+    'Hit the target and the round ends. Otherwise press Done: your closest '
+        'number counts.',
+    'Exact scores 10, within 5 scores 7, within 10 scores 5. A game is five '
+        'rounds; every target can be made exactly.',
+  ],
+  tips: [
+    'Get near the target with the large numbers first, then fix the '
+        'difference with the small ones.',
+    'Multiplying by a small number and adding or taking away another is '
+        'the usual way in.',
+  ],
+);
 
-  int _target = 0;
-  List<int> _numbers = [];
-  List<bool> _used = [];
-  List<String> _expression = [];
-  String? _message;
-  int? _bestDiff;
-  bool _checked = false;
+class _GameScreenState extends State<GameScreen> {
+  static const _bestKey = 'game_92_bestscore';
+
+  late final Random _random = widget.random ?? Random();
+  TargetMatch _match = TargetMatch();
+  TargetGame? _game;
+  int _dealing = 0;
+  int? _best;
+  int? _lastPoints;
+  String? _notice;
 
   @override
   void initState() {
     super.initState();
     _loadBest();
-    _newGame();
+    _deal();
   }
 
   Future<void> _loadBest() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _bestDiff = p.getInt(_prefsKey));
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey));
   }
 
-  Future<void> _saveBest(int diff) async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, diff);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
   }
 
-  void _newGame() {
-    _target = 100 + _rng.nextInt(900);
-    final large = [25, 50, 75, 100];
-    large.shuffle(_rng);
-    final small = List.generate(10, (i) => i + 1)..shuffle(_rng);
-    final countLarge = _rng.nextInt(3);
-    _numbers = [
-      ...large.take(countLarge),
-      ...small.take(6 - countLarge),
-    ];
-    _numbers.shuffle(_rng);
-    _used = List.filled(6, false);
-    _expression = [];
-    _message = null;
-    _checked = false;
-  }
-
-  void _tapNumber(int idx) {
-    if (_used[idx] || _checked) return;
-    if (_expression.isNotEmpty && int.tryParse(_expression.last) != null) return;
+  /// Deals the next round; a later deal supersedes one still running.
+  Future<void> _deal() async {
+    final ticket = ++_dealing;
     setState(() {
-      _used[idx] = true;
-      _expression.add(_numbers[idx].toString());
-      _message = null;
+      _game = null;
+      _lastPoints = null;
+      _notice = null;
     });
+    final round = await widget.maker(_random.nextInt(1 << 30));
+    if (!mounted || ticket != _dealing) return;
+    setState(() => _game = TargetGame(round));
   }
 
-  void _tapOperator(String op) {
-    if (_checked) return;
-    if (_expression.isEmpty) return;
-    if (['+', '−', '×', '÷'].contains(_expression.last)) return;
-    if (int.tryParse(_expression.last) == null) return;
-    setState(() {
-      _expression.add(op);
-      _message = null;
-    });
+  void _newMatch() {
+    _match = TargetMatch();
+    _deal();
   }
 
-  void _backspace() {
-    if (_expression.isEmpty || _checked) return;
-    setState(() {
-      final last = _expression.removeLast();
-      if (int.tryParse(last) != null) {
-        final val = int.parse(last);
-        for (int i = 0; i < 6; i++) {
-          if (_used[i] && _numbers[i] == val) {
-            _used[i] = false;
-            break;
-          }
-        }
-      }
-      _message = null;
-    });
-  }
-
-  void _clear() {
-    setState(() {
-      _used = List.filled(6, false);
-      _expression = [];
-      _message = null;
-    });
-  }
-
-  double _calc() {
-    final nums = <double>[];
-    final ops = <String>[];
-    for (final t in _expression) {
-      if (int.tryParse(t) != null) {
-        nums.add(double.parse(t));
-      } else {
-        ops.add(t);
-      }
+  /// Scores the round once it is over, and the game after the fifth.
+  void _score() {
+    final game = _game!;
+    if (!game.finished || _lastPoints != null) return;
+    _lastPoints = game.points;
+    _match.record(game.points);
+    HapticFeedback.mediumImpact();
+    if (!_match.isOver) return;
+    final best = _best;
+    if (best == null || _match.total > best) {
+      _best = _match.total;
+      _saveBest(_match.total);
     }
-    if (nums.isEmpty) throw Exception('no numbers');
-    var result = nums[0];
-    for (int i = 0; i < ops.length; i++) {
-      switch (ops[i]) {
-        case '+': result += nums[i + 1]; break;
-        case '−': result -= nums[i + 1]; break;
-        case '×': result *= nums[i + 1]; break;
-        case '÷':
-          if (nums[i + 1] == 0) throw Exception('div zero');
-          result /= nums[i + 1];
-          break;
-      }
-    }
-    return result;
   }
 
-  void _check() {
-    if (_expression.isEmpty) return;
-    if (['+', '−', '×', '÷'].contains(_expression.last)) return;
-    try {
-      final result = _calc();
-      final diff = (result - _target).abs().round();
-      setState(() {
-        _checked = true;
-        if (diff == 0) {
-          _message = 'Exact! You hit $_target!';
-        } else {
-          _message = 'Result: ${result.toStringAsFixed(result == result.floorToDouble() ? 0 : 2)} — off by $diff';
+  void _tapTile(int i) {
+    final game = _game;
+    if (game == null || game.finished) return;
+    setState(() {
+      _notice = null;
+      final stepping = game.op != null && game.picked != null;
+      final op = game.op;
+      if (!game.tapTile(i)) {
+        if (stepping && game.tiles[i] != null) {
+          _notice = switch (op!) {
+            IntOp.sub =>
+              'Take the smaller from the larger — results stay '
+                  'above zero.',
+            IntOp.div => 'That does not divide exactly.',
+            _ => null,
+          };
+          HapticFeedback.lightImpact();
         }
-        if (_bestDiff == null || diff < _bestDiff!) {
-          _bestDiff = diff;
-          _saveBest(diff);
-        }
-      });
-    } catch (_) {
-      setState(() => _message = 'Invalid expression');
-    }
+        return;
+      }
+      HapticFeedback.selectionClick();
+      _score();
+    });
+  }
+
+  void _tapOp(IntOp op) {
+    final game = _game;
+    if (game == null) return;
+    setState(() {
+      game.tapOp(op);
+      _notice = null;
+    });
+  }
+
+  void _undo() => setState(() {
+    _game?.undo();
+    _notice = null;
+  });
+
+  void _done() => setState(() {
+    _game!.finish();
+    _score();
+  });
+
+  String _roundResult(TargetGame game) {
+    final c = game.closest;
+    final pts = _lastPoints ?? 0;
+    if (game.isExact) return 'Exact! ${c.expression} = ${game.target}. +10';
+    return 'Closest: ${c.value}, ${game.off} away. +$pts\n'
+        'One way: ${game.round.answer} = ${game.target}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final exprText = _expression.join(' ');
-    return Scaffold(
-      backgroundColor: Colors.grey[900],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[850],
-        title: const Text('Countdown Numbers', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text(
-                _bestDiff == null ? 'Best: –' : 'Best off: $_bestDiff',
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ),
+    final game = _game;
+    final best = _best;
+    final theme = Theme.of(context);
+    final over = game != null && game.finished;
+
+    return GameScaffold(
+      title: 'Target Numbers',
+      rules: _rules,
+      onRestart: _newMatch,
+      confirmRestart: _match.played > 0 && !_match.isOver,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: game != null && game.canUndo && !over ? _undo : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(
+            label: 'Round',
+            value:
+                '${min(_match.played + (over ? 0 : 1), TargetMatch.rounds)}'
+                '/${TargetMatch.rounds}',
+          ),
+          ScorePill.number(
+            label: 'Score',
+            value: _match.total,
+            highlighted: true,
+          ),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : '$best',
+            icon: Icons.emoji_events,
           ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: const Color(0xFF6A1B9A),
-                borderRadius: BorderRadius.circular(16),
-              ),
+      banner: _match.isOver
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: '${_match.total} points',
+              detail:
+                  'Rounds: ${_match.scores.join(" · ")} '
+                  '(out of ${TargetMatch.rounds * 10})',
+              isNewRecord: best == _match.total && _match.total > 0,
+              onPlayAgain: _newMatch,
+            )
+          : null,
+      body: game == null
+          ? const Center(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('TARGET', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                  Text('$_target', style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.bold)),
+                  CircularProgressIndicator(),
+                  SizedBox(height: Insets.sm),
+                  Text('Dealing…'),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.grey[850], borderRadius: BorderRadius.circular(12)),
-              child: Text(
-                exprText.isEmpty ? '...' : exprText,
-                style: const TextStyle(color: Colors.white, fontSize: 20),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (_message != null)
-              Text(_message!, style: TextStyle(
-                color: _message!.contains('Exact') ? Colors.greenAccent : Colors.amberAccent,
-                fontSize: 16,
-              )),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: ['+', '−', '×', '÷'].map((op) => ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueGrey[700],
-                  minimumSize: const Size(56, 44),
-                ),
-                onPressed: () => _tapOperator(op),
-                child: Text(op, style: const TextStyle(color: Colors.white, fontSize: 20)),
-              )).toList(),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            )
+          : Column(
               children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey[700]),
-                  onPressed: _backspace,
-                  child: const Icon(Icons.backspace, color: Colors.white),
+                Semantics(
+                  label: 'Target ${game.target}',
+                  excludeSemantics: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Insets.xl,
+                      vertical: Insets.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: Corners.mdAll,
+                    ),
+                    child: Text(
+                      '${game.target}',
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.onPrimaryContainer,
+                        letterSpacing: 4,
+                      ),
+                    ),
+                  ),
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey[700]),
-                  onPressed: _clear,
-                  child: const Text('Clear', style: TextStyle(color: Colors.white)),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.green[700]),
-                  onPressed: _check,
-                  child: const Text('Check', style: TextStyle(color: Colors.white)),
+                Expanded(
+                  child: GameBoard(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        const gap = Insets.sm;
+                        final w = min(
+                          (constraints.maxWidth - 2 * gap) / 3,
+                          (constraints.maxHeight - gap) / 2 * 1.2,
+                        );
+                        final h = w / 1.2;
+                        return Center(
+                          child: SizedBox(
+                            width: 3 * w + 2 * gap,
+                            height: 2 * h + gap,
+                            child: Stack(
+                              children: [
+                                for (var i = 0; i < game.tiles.length; i++)
+                                  Positioned(
+                                    left: (i % 3) * (w + gap),
+                                    top: (i ~/ 3) * (h + gap),
+                                    width: w,
+                                    height: h,
+                                    child: _TileView(
+                                      index: i,
+                                      tile: game.tiles[i],
+                                      picked: game.picked == i,
+                                      onTap: () => _tapTile(i),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),
-            const Spacer(),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              alignment: WrapAlignment.center,
-              children: List.generate(6, (i) => ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _used[i] ? Colors.grey[800] : const Color(0xFF6A1B9A),
-                  minimumSize: const Size(70, 60),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: _used[i] ? null : () => _tapNumber(i),
-                child: Text(
-                  '${_numbers[i]}',
-                  style: TextStyle(
-                    color: _used[i] ? Colors.grey : Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+      footer: game == null
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  over
+                      ? _roundResult(game)
+                      : _notice ??
+                            'Closest so far: ${game.closest.value} '
+                                '(${game.off} away).',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: !over && _notice != null ? GameColors.danger : null,
                   ),
                 ),
-              )),
+                const SizedBox(height: Insets.sm),
+                if (!over)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final op in IntOp.values)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Insets.xs,
+                          ),
+                          child: _OpButton(
+                            op: op,
+                            selected: game.op == op,
+                            enabled: game.picked != null,
+                            onTap: () => _tapOp(op),
+                          ),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: Insets.sm),
+                if (!over)
+                  FilledButton.icon(
+                    onPressed: _done,
+                    icon: const Icon(Icons.flag_outlined, size: 18),
+                    label: Text('Done — ${game.points} points'),
+                  )
+                else if (!_match.isOver)
+                  FilledButton.icon(
+                    onPressed: _deal,
+                    icon: const Icon(Icons.arrow_forward, size: 18),
+                    label: const Text('Next Round'),
+                  ),
+              ],
             ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.purple[800]),
-              onPressed: () => setState(() => _newGame()),
-              child: const Text('New Game', style: TextStyle(color: Colors.white)),
+    );
+  }
+}
+
+class _TileView extends StatelessWidget {
+  final int index;
+  final Tile? tile;
+  final bool picked;
+  final VoidCallback onTap;
+
+  const _TileView({
+    required this.index,
+    required this.tile,
+    required this.picked,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final surface = GameSurface.of(context);
+    final t = tile;
+    if (t == null) {
+      return Semantics(
+        label: 'Place ${index + 1}, used',
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: Corners.mdAll,
+            border: Border.all(
+              color: surface.gridLine.withValues(alpha: 0.5),
+              width: 1.5,
             ),
-            const SizedBox(height: 16),
-          ],
+          ),
+        ),
+      );
+    }
+    return Semantics(
+      label:
+          'Place ${index + 1}, ${t.value}'
+          '${t.made ? ", made from ${t.expression}" : ""}'
+          '${picked ? ", picked" : ""}',
+      button: true,
+      selected: picked,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Motion.quick,
+          curve: Motion.standard,
+          padding: const EdgeInsets.all(Insets.xs),
+          decoration: BoxDecoration(
+            color: picked
+                ? scheme.primary
+                : t.made
+                ? Color.lerp(surface.cell, scheme.primary, 0.15)
+                : surface.cell,
+            borderRadius: Corners.mdAll,
+            border: Border.all(
+              color: picked ? scheme.primary : surface.gridLine,
+              width: 2,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(
+                child: FittedBox(
+                  child: Text(
+                    '${t.value}',
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w800,
+                      color: picked ? scheme.onPrimary : scheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+              if (t.made)
+                FittedBox(
+                  child: Text(
+                    t.expression,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: (picked ? scheme.onPrimary : scheme.onSurface)
+                          .withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
-        ),
+    );
+  }
+}
+
+class _OpButton extends StatelessWidget {
+  final IntOp op;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _OpButton({
+    required this.op,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  static const _names = {
+    IntOp.add: 'Add',
+    IntOp.sub: 'Subtract',
+    IntOp.mul: 'Multiply',
+    IntOp.div: 'Divide',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final child = Text(
+      op.symbol,
+      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+    );
+    const style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(56, 48)),
+      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+    );
+    return Tooltip(
+      message: _names[op],
+      child: selected
+          ? FilledButton(
+              style: style,
+              onPressed: enabled ? onTap : null,
+              child: child,
+            )
+          : OutlinedButton(
+              style: style,
+              onPressed: enabled ? onTap : null,
+              child: child,
+            ),
     );
   }
 }
