@@ -25,7 +25,8 @@ class GameScreen extends StatefulWidget {
 const _rules = GameRules(
   objective: 'Build all four foundations from Ace up to King.',
   rules: [
-    'Tap a card to pick it up, then tap where it should go.',
+    'Tap a card to pick it up, then tap where it should go. Undo takes '
+        'back a move; it counts as a move itself.',
     'On the tableau, cards stack down in alternating colours.',
     'Only a King may start an empty column.',
     'A run of cards moves together only if it is already in order.',
@@ -168,6 +169,13 @@ class _GameScreenState extends State<GameScreen> {
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
       actions: [
+        IconButton(
+          icon: const Icon(Icons.undo),
+          tooltip: 'Undo',
+          onPressed: _game.canUndo && !_game.isWon
+              ? () => setState(() => _game.undo())
+              : null,
+        ),
         PopupMenuButton<int>(
           icon: const Icon(Icons.tune),
           tooltip: 'Draw',

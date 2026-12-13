@@ -7,10 +7,10 @@ import 'package:gamez/games/game_42_solitaire/logic.dart';
 
 /// Every card id in the deck, for checking a deal is complete.
 Set<String> _fullDeck() => {
-      for (final suit in Suit.values)
-        for (var rank = 0; rank < 13; rank++)
-          '${kRankLabels[rank]}${suit.name[0].toUpperCase()}',
-    };
+  for (final suit in Suit.values)
+    for (var rank = 0; rank < 13; rank++)
+      '${kRankLabels[rank]}${suit.name[0].toUpperCase()}',
+};
 
 void main() {
   group('cards', () {
@@ -59,8 +59,11 @@ void main() {
         final faceUp = game.column(i).where((c) => c.faceUp).toList();
 
         expect(faceUp, hasLength(1), reason: 'column $i');
-        expect(faceUp.single, game.column(i).last,
-            reason: 'the face-up card is the last one');
+        expect(
+          faceUp.single,
+          game.column(i).last,
+          reason: 'the face-up card is the last one',
+        );
       }
     });
 
@@ -262,8 +265,11 @@ void main() {
       game.select(const PileRef(PileKind.tableau, 0), 1);
       game.moveTo(const PileRef(PileKind.tableau, 1));
 
-      expect(game.column(0).single.faceUp, isTrue,
-          reason: 'the exposed card turns up automatically');
+      expect(
+        game.column(0).single.faceUp,
+        isTrue,
+        reason: 'the exposed card turns up automatically',
+      );
     });
 
     test('a face-down card cannot be picked up', () {
@@ -276,8 +282,11 @@ void main() {
       );
 
       expect(game.select(const PileRef(PileKind.tableau, 0), 0), isFalse);
-      expect(game.column(0).single.faceUp, isFalse,
-          reason: 'tapping must not reveal it');
+      expect(
+        game.column(0).single.faceUp,
+        isFalse,
+        reason: 'tapping must not reveal it',
+      );
     });
 
     test('a card cannot be dropped back where it came from', () {
@@ -303,8 +312,11 @@ void main() {
       game.select(const PileRef(PileKind.tableau, 0));
       expect(game.moveTo(const PileRef(PileKind.tableau, 1)), isFalse);
 
-      expect(game.selection, isNotNull,
-          reason: 'so the player can try elsewhere');
+      expect(
+        game.selection,
+        isNotNull,
+        reason: 'so the player can try elsewhere',
+      );
     });
 
     test('tapping the held card puts it down', () {
@@ -322,10 +334,12 @@ void main() {
 
   group('foundations', () {
     test('only an ace starts a foundation', () {
-      final game = SolitaireGame.fromLayout(tableau: [
-        ['AS'],
-        ['2S'],
-      ]);
+      final game = SolitaireGame.fromLayout(
+        tableau: [
+          ['AS'],
+          ['2S'],
+        ],
+      );
 
       expect(game.canPlaceOnFoundation(game.column(0).single, 0), isTrue);
       expect(game.canPlaceOnFoundation(game.column(1).single, 0), isFalse);
@@ -342,10 +356,16 @@ void main() {
         ],
       );
 
-      expect(game.canPlaceOnFoundation(game.column(0).single, 0), isTrue,
-          reason: '2♠ follows A♠');
-      expect(game.canPlaceOnFoundation(game.column(1).single, 0), isFalse,
-          reason: 'a heart may not go on spades');
+      expect(
+        game.canPlaceOnFoundation(game.column(0).single, 0),
+        isTrue,
+        reason: '2♠ follows A♠',
+      );
+      expect(
+        game.canPlaceOnFoundation(game.column(1).single, 0),
+        isFalse,
+        reason: 'a heart may not go on spades',
+      );
     });
 
     test('a foundation rejects a rank out of order', () {
@@ -373,8 +393,11 @@ void main() {
 
       game.select(const PileRef(PileKind.tableau, 0), 0);
 
-      expect(game.canDropOn(const PileRef(PileKind.foundation, 0)), isFalse,
-          reason: 'foundations take one card at a time');
+      expect(
+        game.canDropOn(const PileRef(PileKind.foundation, 0)),
+        isFalse,
+        reason: 'foundations take one card at a time',
+      );
     });
 
     test('foundationFor finds the right pile', () {
@@ -385,10 +408,8 @@ void main() {
         ],
       );
 
-      final twoOfSpades =
-          PlayingCard(suit: Suit.spades, rank: 1, faceUp: true);
-      final twoOfHearts =
-          PlayingCard(suit: Suit.hearts, rank: 1, faceUp: true);
+      final twoOfSpades = PlayingCard(suit: Suit.spades, rank: 1, faceUp: true);
+      final twoOfHearts = PlayingCard(suit: Suit.hearts, rank: 1, faceUp: true);
       final king = PlayingCard(suit: Suit.clubs, rank: 12, faceUp: true);
 
       expect(game.foundationFor(twoOfSpades), 0);
@@ -490,10 +511,7 @@ void main() {
     });
 
     test('the waste top can be played', () {
-      final game = SolitaireGame.fromLayout(
-        stock: ['KH'],
-        tableau: [[]],
-      );
+      final game = SolitaireGame.fromLayout(stock: ['KH'], tableau: [[]]);
 
       game.drawFromStock();
       expect(game.select(const PileRef(PileKind.waste)), isTrue);
@@ -526,8 +544,7 @@ void main() {
         ],
       );
 
-      expect(
-          game.sendToFoundation(const PileRef(PileKind.tableau, 0)), isTrue);
+      expect(game.sendToFoundation(const PileRef(PileKind.tableau, 0)), isTrue);
       expect(game.foundation(0).single.id, 'AS');
       expect(game.column(0), isEmpty);
     });
@@ -540,7 +557,9 @@ void main() {
       );
 
       expect(
-          game.sendToFoundation(const PileRef(PileKind.tableau, 0)), isFalse);
+        game.sendToFoundation(const PileRef(PileKind.tableau, 0)),
+        isFalse,
+      );
     });
 
     test('refuses a buried card', () {
@@ -550,9 +569,11 @@ void main() {
         ],
       );
 
-      expect(game.sendToFoundation(const PileRef(PileKind.tableau, 0), 0),
-          isFalse,
-          reason: 'the ace is under another card');
+      expect(
+        game.sendToFoundation(const PileRef(PileKind.tableau, 0), 0),
+        isFalse,
+        reason: 'the ace is under another card',
+      );
     });
 
     test('works from the waste', () {
@@ -704,17 +725,75 @@ void main() {
 
     test('rejects nonsense', () {
       expect(
-        () => SolitaireGame.fromLayout(tableau: [
-          ['ZZ'],
-        ]),
+        () => SolitaireGame.fromLayout(
+          tableau: [
+            ['ZZ'],
+          ],
+        ),
         throwsArgumentError,
       );
       expect(
-        () => SolitaireGame.fromLayout(tableau: [
-          ['15S'],
-        ]),
+        () => SolitaireGame.fromLayout(
+          tableau: [
+            ['15S'],
+          ],
+        ),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('undo', () {
+    test('nothing to undo at the start', () {
+      expect(SolitaireGame(random: Random(1)).canUndo, isFalse);
+    });
+
+    test('takes back a move, turning the exposed card face down again', () {
+      final game = SolitaireGame.fromLayout(
+        tableau: [
+          ['-5H', 'KS'],
+          [],
+        ],
+      );
+      game.select(const PileRef(PileKind.tableau, 0), 1);
+      game.moveTo(const PileRef(PileKind.tableau, 1));
+      expect(game.column(0).single.faceUp, isTrue, reason: 'auto-turned');
+
+      expect(game.undo(), isTrue);
+      expect(game.column(0).map((c) => c.id), ['5H', 'KS']);
+      expect(game.column(0).first.faceUp, isFalse);
+      expect(game.column(1), isEmpty);
+    });
+
+    test('takes back a draw and a recycle', () {
+      final game = SolitaireGame.fromLayout(stock: ['AS', '2S']);
+      game.drawFromStock();
+      game.drawFromStock();
+      game.drawFromStock(); // recycles the waste
+      expect(game.stockCount, 2);
+
+      game.undo();
+      expect(game.wasteCount, 2);
+      expect(game.stockCount, 0);
+      game.undo();
+      game.undo();
+      expect(game.stockCount, 2);
+      expect(game.stock.every((c) => !c.faceUp), isTrue);
+      expect(game.canUndo, isFalse);
+    });
+
+    test('an undo counts as a move', () {
+      final game = SolitaireGame.fromLayout(stock: ['AS']);
+      game.drawFromStock();
+      game.undo();
+      expect(game.moves, 2);
+    });
+
+    test('a new deal forgets the history', () {
+      final game = SolitaireGame(random: Random(2));
+      game.drawFromStock();
+      game.newGame();
+      expect(game.canUndo, isFalse);
     });
   });
 }

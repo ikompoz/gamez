@@ -102,6 +102,14 @@ class Selection {
   int get hashCode => Object.hash(from, cardIndex);
 }
 
+/// Every pile, with each card's face, as it was before a move.
+class _Snapshot {
+  final List<List<(PlayingCard, bool)>> piles;
+  final int recycles;
+
+  _Snapshot(this.piles, this.recycles);
+}
+
 /// A game of Klondike Solitaire.
 class SolitaireGame {
   /// Cards turned from the stock at once.
@@ -126,6 +134,41 @@ class SolitaireGame {
 
   /// Times the waste has been turned back into the stock.
   int _recycles = 0;
+
+  /// States before each move, newest last, for [undo].
+  final List<_Snapshot> _history = [];
+
+  List<List<PlayingCard>> get _allPiles => [
+    _stock,
+    _waste,
+    ..._foundations,
+    ..._tableau,
+  ];
+
+  void _save() => _history.add(
+    _Snapshot([
+      for (final pile in _allPiles) [for (final c in pile) (c, c.faceUp)],
+    ], _recycles),
+  );
+
+  bool get canUndo => _history.isNotEmpty;
+
+  /// Takes back the last move — turning the stock included. Undoing counts
+  /// as a move, so it cannot be used to lower a best.
+  bool undo() {
+    if (_history.isEmpty) return false;
+    final snap = _history.removeLast();
+    final piles = _allPiles;
+    for (var i = 0; i < piles.length; i++) {
+      piles[i]
+        ..clear()
+        ..addAll([for (final (card, up) in snap.piles[i]) card..faceUp = up]);
+    }
+    _recycles = snap.recycles;
+    _selection = null;
+    _moves++;
+    return true;
+  }
 
   SolitaireGame({this.drawCount = 1, Random? random})
     : _random = random ?? Random() {
@@ -290,10 +333,10 @@ class SolitaireGame {
   /// Returns false only when there is nothing at all to turn.
   bool drawFromStock() {
     _selection = null;
+    if (_stock.isEmpty && _waste.isEmpty) return false;
+    _save();
 
     if (_stock.isEmpty) {
-      if (_waste.isEmpty) return false;
-
       // The waste goes back face down in the order it was turned.
       _stock.addAll(
         _waste.reversed.map((card) {
@@ -405,6 +448,7 @@ class SolitaireGame {
     final selection = _selection;
     if (selection == null) return false;
     if (!canDropOn(target)) return false;
+    _save();
 
     final cards = cardsFor(selection);
     _removeFrom(selection);
@@ -513,6 +557,7 @@ class SolitaireGame {
 
   /// Deals a fresh game.
   void newGame() {
+    _history.clear();
     _stock.clear();
     _waste.clear();
     for (final pile in _foundations) {
