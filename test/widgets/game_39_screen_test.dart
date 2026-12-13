@@ -9,9 +9,7 @@ import 'package:gamez/games/game_39_chess_puzzles/puzzles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester, {int puzzle = 0}) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(initialPuzzle: puzzle)),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(initialPuzzle: puzzle)));
   await tester.pump();
 }
 
@@ -26,8 +24,7 @@ String _pillValue(WidgetTester tester, String label) {
 
 Finder _squareFinder(String name) => find
     .byWidgetPredicate(
-      (w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith('$name,'),
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('$name,'),
     )
     .first;
 
@@ -46,8 +43,7 @@ ChessMove _solutionOf(int index) =>
     ChessMove.parse(kChessPuzzles[index].solution)!;
 
 /// The first puzzle in the set that needs two moves.
-int get _mateInTwoIndex =>
-    kChessPuzzles.indexWhere((p) => p.movesToMate == 2);
+int get _mateInTwoIndex => kChessPuzzles.indexWhere((p) => p.movesToMate == 2);
 
 void main() {
   setUp(() {
@@ -76,8 +72,9 @@ void main() {
     expect(find.text(kChessPuzzles.first.hint), findsOneWidget);
   });
 
-  testWidgets('renders all 64 squares with the pieces in place',
-      (tester) async {
+  testWidgets('renders all 64 squares with the pieces in place', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final board = ChessBoard(kChessPuzzles.first.board);
@@ -88,8 +85,7 @@ void main() {
     expect(_squareFinder('h8'), findsOneWidget);
   });
 
-  testWidgets('tapping a piece marks it and its destinations',
-      (tester) async {
+  testWidgets('tapping a piece marks it and its destinations', (tester) async {
     await _pumpGame(tester);
     final key = _solutionOf(0);
 
@@ -127,8 +123,7 @@ void main() {
 
     final board = ChessBoard(kChessPuzzles.first.board);
     final key = _solutionOf(0);
-    final other =
-        board.legalMoves(Side.white).firstWhere((m) => m != key);
+    final other = board.legalMoves(Side.white).firstWhere((m) => m != key);
 
     await _tapSquare(tester, other.from.name);
     await _tapSquare(tester, other.to.name);
@@ -158,8 +153,11 @@ void main() {
     await tester.pump();
 
     expect(find.byType(WinBanner), findsOneWidget);
-    expect(_pillValue(tester, 'SOLVED'), '0',
-        reason: 'being shown the answer is not solving it');
+    expect(
+      _pillValue(tester, 'SOLVED'),
+      '0',
+      reason: 'being shown the answer is not solving it',
+    );
   });
 
   testWidgets('the next arrow moves through the set', (tester) async {
@@ -258,8 +256,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the puzzle arrows are reachable on a small screen',
-      (tester) async {
+  testWidgets('the puzzle arrows are reachable on a small screen', (
+    tester,
+  ) async {
     // They were not: inside the scrolling body they rendered 400px below
     // the fold and every tap missed. "No overflow" does not imply
     // "reachable", so this taps them for real.
@@ -281,5 +280,20 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the puzzle menu plays only mate in two', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: GameScreen()));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Puzzles'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Mate in two'));
+    await tester.pumpAndSettle();
+
+    final pill = tester.widget<ScorePill>(
+      find.byWidgetPredicate((w) => w is ScorePill && w.label == 'Puzzle'),
+    );
+    expect(pill.value, '1/6');
   });
 }

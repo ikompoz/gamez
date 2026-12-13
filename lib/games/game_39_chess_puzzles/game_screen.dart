@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
 import 'logic.dart';
+import 'puzzles.dart';
 
 /// Chess Puzzles — twenty verified mate-in-1 and mate-in-2 positions.
 ///
@@ -37,7 +38,11 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestScoreKey = 'game_39_bestscore';
+  /// Which puzzles to play: 0 for all, else mate in 1 or mate in 2.
+  int _mateIn = 0;
+
+  String get _bestScoreKey =>
+      _mateIn == 0 ? 'game_39_bestscore' : 'game_39_bestscore_m$_mateIn';
 
   late ChessPuzzleGame _game;
 
@@ -55,9 +60,26 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _loadBest() async {
+    final key = _bestScoreKey;
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => _best = prefs.getInt(_bestScoreKey) ?? 0);
+    if (!mounted || key != _bestScoreKey) return;
+    setState(() => _best = prefs.getInt(key) ?? 0);
+  }
+
+  /// Plays only mate-in-[mateIn] puzzles, or all when it is 0.
+  void _filter(int mateIn) {
+    if (mateIn == _mateIn) return;
+    setState(() {
+      _mateIn = mateIn;
+      _game = ChessPuzzleGame(
+        puzzles: [
+          for (final p in kChessPuzzles)
+            if (mateIn == 0 || p.movesToMate == mateIn) p,
+        ],
+      );
+      _best = 0;
+    });
+    _loadBest();
   }
 
   Future<void> _saveBest(int value) async {
@@ -117,6 +139,25 @@ class _GameScreenState extends State<GameScreen> {
       rules: _rules,
       onRestart: _restart,
       actions: [
+        PopupMenuButton<int>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Puzzles',
+          initialValue: _mateIn,
+          onSelected: _filter,
+          itemBuilder: (_) => [
+            for (final (v, label) in [
+              (0, 'All puzzles'),
+              (1, 'Mate in one'),
+              (2, 'Mate in two — harder'),
+            ])
+              PopupMenuItem(
+                value: v,
+                child: Text(
+                  '$label (${kChessPuzzles.where((p) => v == 0 || p.movesToMate == v).length})',
+                ),
+              ),
+          ],
+        ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
           tooltip: 'Reveal the solution',
