@@ -8,7 +8,7 @@ Each agent implementing a game should read its entry here to understand scope an
 - Every game lives in `lib/games/game_XX_<slug>/` (XX = zero-padded number, e.g. `01`)
 - Export a single `GameScreen` widget (StatefulWidget) that takes no required arguments
 - The widget handles its own state, new-game logic, win/lose detection, and a restart button
-- All graphics must be **drawn with Flutter Canvas / widgets** — no image assets
+- Graphics are drawn with Flutter Canvas / widgets by default. Image assets (e.g. game icons, illustrations) may be used whenever they are needed or provided; keep them under `assets/` and register the folder in `pubspec.yaml`
 - Register the game in `lib/core/game_registry.dart` (see that file for the GameMeta model)
 
 ### Persistence — best score / best time
