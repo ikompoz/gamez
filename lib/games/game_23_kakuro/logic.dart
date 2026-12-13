@@ -75,6 +75,14 @@ class KakuroGame {
     newGame();
   }
 
+  /// Builds a puzzle from board rows like those in [kKakuroBoards]: a
+  /// digit is a square to fill, `#` a block.
+  KakuroGame.fromRows(List<String> board, {Random? random})
+    : boardIndex = null,
+      _random = random ?? Random() {
+    _load(board);
+  }
+
   /// Builds a puzzle from an explicit layout, for tests.
   KakuroGame.fromLayout({
     required List<List<CellKind>> kinds,
@@ -192,11 +200,18 @@ class KakuroGame {
   /// Boards are precomputed and verified in `boards.dart`; the clues are
   /// derived from the digits here, so a sum can never disagree with the
   /// answer it describes.
-  void newGame() {
-    final board =
-        kKakuroBoards[boardIndex?.clamp(0, kKakuroBoards.length - 1) ??
-            _random.nextInt(kKakuroBoards.length)];
+  void newGame() => _load(_pick());
 
+  /// The board to deal: the one asked for, else a random one.
+  List<String> _pick() {
+    final index = boardIndex;
+    if (index != null) {
+      return kKakuroBoards[index.clamp(0, kKakuroBoards.length - 1)];
+    }
+    return kKakuroBoards[_random.nextInt(kKakuroBoards.length)];
+  }
+
+  void _load(List<String> board) {
     rows = board.length;
     cols = board.first.length;
 

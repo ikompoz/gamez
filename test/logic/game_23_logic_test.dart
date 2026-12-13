@@ -33,8 +33,11 @@ void main() {
     test('every square is a digit or a block', () {
       for (var i = 0; i < kKakuroBoards.length; i++) {
         for (final row in kKakuroBoards[i]) {
-          expect(RegExp(r'^[1-9#]+$').hasMatch(row), isTrue,
-              reason: 'board $i: "$row"');
+          expect(
+            RegExp(r'^[1-9#]+$').hasMatch(row),
+            isTrue,
+            reason: 'board $i: "$row"',
+          );
         }
       }
     });
@@ -45,10 +48,16 @@ void main() {
       for (var i = 0; i < kKakuroBoards.length; i++) {
         final board = kKakuroBoards[i];
 
-        expect(board.first.split('').every((ch) => ch == '#'), isTrue,
-            reason: 'board $i has an open top row');
-        expect(board.every((row) => row[0] == '#'), isTrue,
-            reason: 'board $i has an open left column');
+        expect(
+          board.first.split('').every((ch) => ch == '#'),
+          isTrue,
+          reason: 'board $i has an open top row',
+        );
+        expect(
+          board.every((row) => row[0] == '#'),
+          isTrue,
+          reason: 'board $i has an open left column',
+        );
       }
     });
 
@@ -67,8 +76,11 @@ void main() {
 
         for (final run in game.runs) {
           expect(run.length, lessThanOrEqualTo(9), reason: 'board $i');
-          expect(run.length, greaterThanOrEqualTo(2),
-              reason: 'board $i has a one-square run');
+          expect(
+            run.length,
+            greaterThanOrEqualTo(2),
+            reason: 'board $i has a one-square run',
+          );
         }
       }
     });
@@ -106,8 +118,11 @@ void main() {
 
         for (final run in game.runs) {
           final digits = run.cells.map((c) => game.solutionAt(c)!).toList();
-          expect(digits.toSet(), hasLength(digits.length),
-              reason: 'board $i: a run repeats a digit');
+          expect(
+            digits.toSet(),
+            hasLength(digits.length),
+            reason: 'board $i: a run repeats a digit',
+          );
         }
       }
     });
@@ -131,8 +146,11 @@ void main() {
       for (var i = 0; i < kKakuroBoards.length; i++) {
         final game = KakuroGame(boardIndex: i);
 
-        expect(game.countSolutions(limit: 3), 1,
-            reason: 'board $i does not have a unique answer');
+        expect(
+          game.countSolutions(limit: 3),
+          1,
+          reason: 'board $i does not have a unique answer',
+        );
       }
     });
 
@@ -312,8 +330,11 @@ void main() {
         _solve(game);
 
         for (final cell in game.solution.keys) {
-          expect(game.isConflictAt(cell), isFalse,
-              reason: 'board $i: $cell flagged wrongly');
+          expect(
+            game.isConflictAt(cell),
+            isFalse,
+            reason: 'board $i: $cell flagged wrongly',
+          );
         }
       }
     });
@@ -353,5 +374,11 @@ void main() {
 
       expect(game.isSolved, isFalse);
     });
+  });
+
+  test('a board can be built from its rows', () {
+    final g = KakuroGame.fromRows(kKakuroBoards.first);
+    expect(g.rows, kKakuroBoards.first.length);
+    expect(g.countSolutions(), 1);
   });
 }
