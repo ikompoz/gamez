@@ -131,4 +131,21 @@ void main() {
 
     expect(_pillValue(tester, 'BEST'), 9000);
   });
+
+  testWidgets('fits a small phone while playing', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpGame(tester);
+
+    for (var i = 0; i < 6; i++) {
+      await tester.fling(find.byType(GameBoard), const Offset(-200, 0), 1200);
+      await tester.pumpAndSettle();
+      await tester.fling(find.byType(GameBoard), const Offset(0, 200), 1200);
+      await tester.pumpAndSettle();
+    }
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(find.byType(GameBoard)).bottom, lessThan(568));
+  });
 }
