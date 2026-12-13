@@ -97,8 +97,11 @@ void main() {
     test('every answer is itself an allowed guess', () {
       // Otherwise the game could reject the very word it chose.
       for (final word in kWordleAnswers) {
-        expect(kWordleAllowedGuesses, contains(word),
-            reason: '"$word" is an answer but not a valid guess');
+        expect(
+          kWordleAllowedGuesses,
+          contains(word),
+          reason: '"$word" is an answer but not a valid guess',
+        );
       }
     });
 
@@ -345,6 +348,70 @@ void main() {
       game.submit();
 
       expect(game.scoresFor(0), [_c, _c, _c, _c, _c]);
+    });
+  });
+
+  group('hard mode', () {
+    WordleGame game(String target) => WordleGame.withTarget(
+      target,
+      answers: const ['crane', 'slate', 'trace'],
+      allowedGuesses: const {
+        'crane',
+        'slate',
+        'trace',
+        'react',
+        'cater',
+        'stare',
+        'tarns',
+      },
+    );
+
+    void type(WordleGame g, String word) {
+      for (final c in word.split('')) {
+        g.typeLetter(c.toUpperCase());
+      }
+    }
+
+    test('a green letter must stay where it is', () {
+      final g = game('trace')..hardMode = true;
+      type(g, 'crane'); // Against TRACE: C yellow; R, A and E green.
+      g.submit();
+
+      type(g, 'stare');
+      final out = g.submit();
+      expect(out, isA<GuessRejected>());
+      expect((out as GuessRejected).reason, GuessRejection.ignoresHint);
+      expect(g.hintIgnoredBy('STARE'), 'The 2nd letter must be R.');
+    });
+
+    test('a yellow letter must appear', () {
+      final g = game('trace')..hardMode = true;
+      type(g, 'slate'); // T and A yellow-or-green, E green.
+      g.submit();
+
+      expect(g.hintIgnoredBy('CRANE'), 'The guess must contain T.');
+      expect(g.hintIgnoredBy('REACT'), isNotNull, reason: 'E must stay last');
+      expect(g.hintIgnoredBy('TRACE'), isNull);
+    });
+
+    test('off by default, so the same guess is allowed', () {
+      final g = game('trace');
+      type(g, 'crane');
+      g.submit();
+      type(g, 'stare');
+
+      expect(g.submit(), isA<GuessAccepted>());
+    });
+
+    test('a guess that uses every hint is accepted', () {
+      final g = game('trace')..hardMode = true;
+      type(g, 'crane');
+      g.submit();
+      type(g, 'trace');
+
+      final out = g.submit();
+      expect(out, isA<GuessAccepted>());
+      expect(g.isWon, isTrue);
     });
   });
 }

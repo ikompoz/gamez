@@ -89,8 +89,11 @@ void main() {
     await _pressEnter(tester);
 
     expect(find.text('Not enough letters'), findsOneWidget);
-    expect(_pillValue(tester, 'TRIES'), '6',
-        reason: 'a rejected guess must not cost a try');
+    expect(
+      _pillValue(tester, 'TRIES'),
+      '6',
+      reason: 'a rejected guess must not cost a try',
+    );
   });
 
   testWidgets('a non-word is rejected with a message', (tester) async {
@@ -154,12 +157,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the best streak',
-      (tester) async {
+  testWidgets('survives disposal while loading the best streak', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hard mode is switched on before the first guess, and kept', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: GameScreen()));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Hard mode (before your first guess)'));
+    await tester.pump();
+
+    expect(find.byTooltip('Hard mode is on'), findsOneWidget);
+    expect(find.textContaining('revealed hints must be used'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('game_09_hardmode'), isTrue);
   });
 }

@@ -23,6 +23,9 @@ const _rules = GameRules(
     'A yellow tile means the letter is in the word but somewhere else.',
     'A grey tile means the letter is not in the word at all.',
     'The keyboard colours in as you learn what each letter does.',
+    'Hard mode (the flame, before your first guess): every hint you have '
+        'been shown must be used — green letters stay put, yellow letters '
+        'must appear.',
   ],
   tips: [
     'Open with a word rich in vowels and common consonants.',
@@ -38,6 +41,9 @@ const _absentColor = Color(0xFF5C6068);
 
 class _GameScreenState extends State<GameScreen> {
   static const _bestStreakKey = 'game_09_bestscore';
+
+  /// The player's hard-mode choice, kept between sessions.
+  static const _hardModeKey = 'game_09_hardmode';
 
   late WordleGame _game;
   final FocusNode _focusNode = FocusNode();
@@ -64,7 +70,25 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _bestStreak = prefs.getInt(_bestStreakKey) ?? 0);
+    setState(() {
+      _bestStreak = prefs.getInt(_bestStreakKey) ?? 0;
+      if (_game.attemptsUsed == 0) {
+        _game.hardMode = prefs.getBool(_hardModeKey) ?? false;
+      }
+    });
+  }
+
+  /// Hard mode can only change before the first guess of a round.
+  Future<void> _toggleHardMode() async {
+    if (_game.attemptsUsed > 0 && !_game.isOver) return;
+    setState(() {
+      _game.hardMode = !_game.hardMode;
+      _toast = _game.hardMode
+          ? 'Hard mode: revealed hints must be used'
+          : 'Hard mode off';
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hardModeKey, _game.hardMode);
   }
 
   Future<void> _saveBest() async {
@@ -99,6 +123,8 @@ class _GameScreenState extends State<GameScreen> {
             GuessRejection.tooShort => 'Not enough letters',
             GuessRejection.notAWord => 'Not in word list',
             GuessRejection.gameOver => 'The round is over',
+            GuessRejection.ignoresHint =>
+              _game.hintIgnoredBy(_game.draft) ?? 'Use the hints',
           };
           _shakingRow = _game.attemptsUsed;
 
@@ -172,6 +198,19 @@ class _GameScreenState extends State<GameScreen> {
         rules: _rules,
         onRestart: _newGame,
         confirmRestart: _game.attemptsUsed > 0 && !_game.isOver,
+        actions: [
+          IconButton(
+            isSelected: _game.hardMode,
+            icon: const Icon(Icons.local_fire_department_outlined),
+            selectedIcon: const Icon(Icons.local_fire_department),
+            tooltip: _game.hardMode
+                ? 'Hard mode is on'
+                : 'Hard mode (before your first guess)',
+            onPressed: _game.attemptsUsed > 0 && !_game.isOver
+                ? null
+                : _toggleHardMode,
+          ),
+        ],
         statusBar: ScoreBar(
           pills: [
             ScorePill.number(

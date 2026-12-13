@@ -19,7 +19,14 @@ enum LetterScore {
 }
 
 /// Why a guess was rejected.
-enum GuessRejection { tooShort, notAWord, gameOver }
+enum GuessRejection {
+  tooShort,
+  notAWord,
+  gameOver,
+
+  /// Hard mode: the guess does not use a hint already revealed.
+  ignoresHint,
+}
 
 /// The outcome of submitting a guess.
 sealed class GuessOutcome {
@@ -66,6 +73,10 @@ class WordleGame {
   bool _won = false;
   int _streak = 0;
 
+  /// Hard mode: every revealed hint must be used — a green letter stays
+  /// where it is, and a yellow letter appears somewhere in the guess.
+  bool hardMode = false;
+
   WordleGame({
     Random? random,
     List<String>? answers,
@@ -107,6 +118,33 @@ class WordleGame {
   /// Consecutive wins. Reset by a loss, preserved by a new game after a win.
   int get streak => _streak;
 
+  /// The first revealed hint [guess] ignores, in words, or null when it
+  /// uses them all. Hard mode refuses such a guess.
+  String? hintIgnoredBy(String guess) {
+    final g = guess.toUpperCase();
+    const ordinals = ['1st', '2nd', '3rd', '4th', '5th'];
+    for (final previous in _guesses) {
+      final scores = score(previous, _target);
+      for (var i = 0; i < wordLength; i++) {
+        if (scores[i] == LetterScore.correct && g[i] != previous[i]) {
+          return 'The ${ordinals[i]} letter must be ${previous[i]}.';
+        }
+      }
+      // Each letter shown yellow or green must appear at least as often.
+      final needed = <String, int>{};
+      for (var i = 0; i < wordLength; i++) {
+        if (scores[i] != LetterScore.absent) {
+          needed[previous[i]] = (needed[previous[i]] ?? 0) + 1;
+        }
+      }
+      for (final e in needed.entries) {
+        final have = g.split('').where((c) => c == e.key).length;
+        if (have < e.value) return 'The guess must contain ${e.key}.';
+      }
+    }
+    return null;
+  }
+
   /// Picks a new answer and clears the board.
   void newGame() {
     _target = answers[_random.nextInt(answers.length)].toUpperCase();
@@ -143,6 +181,9 @@ class WordleGame {
     }
     if (!allowedGuesses.contains(_draft.toLowerCase())) {
       return const GuessRejected(GuessRejection.notAWord);
+    }
+    if (hardMode && hintIgnoredBy(_draft) != null) {
+      return const GuessRejected(GuessRejection.ignoresHint);
     }
 
     final guess = _draft;
