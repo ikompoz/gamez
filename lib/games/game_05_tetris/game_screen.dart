@@ -293,42 +293,48 @@ class _PlayArea extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: GestureDetector(
-                        onTap: running ? onRotate : onStart,
-                        onHorizontalDragEnd: (details) {
-                          if (!running) return;
-                          final dx = details.velocity.pixelsPerSecond.dx;
-                          if (dx.abs() < 80) return;
-                          onMove(dx > 0 ? 1 : -1);
-                        },
-                        onVerticalDragEnd: (details) {
-                          if (!running) return;
-                          if (details.velocity.pixelsPerSecond.dy > 120) {
-                            onHardDrop();
-                          }
-                        },
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: GameSurface.of(context).board,
-                            borderRadius: Corners.mdAll,
-                          ),
-                          // Cleared rows flash and fade.
-                          child: TweenAnimationBuilder<double>(
-                            key: ValueKey(clearingRows),
-                            tween: Tween(begin: 1, end: 0),
-                            duration: motion(context, Motion.quick),
-                            builder: (context, flash, child) => CustomPaint(
-                              painter: _BoardPainter(
-                                game: game,
-                                clearingRows: clearingRows,
-                                flash: flash,
-                                gridColor: GameSurface.of(
-                                  context,
-                                ).gridLine.withValues(alpha: 0.2),
-                              ),
-                              child: child,
+                      child: Semantics(
+                        label: running
+                            ? 'Playing field. Tap to rotate; swipe to move or '
+                                  'drop.'
+                            : 'Playing field. Tap to start.',
+                        child: GestureDetector(
+                          onTap: running ? onRotate : onStart,
+                          onHorizontalDragEnd: (details) {
+                            if (!running) return;
+                            final dx = details.velocity.pixelsPerSecond.dx;
+                            if (dx.abs() < 80) return;
+                            onMove(dx > 0 ? 1 : -1);
+                          },
+                          onVerticalDragEnd: (details) {
+                            if (!running) return;
+                            if (details.velocity.pixelsPerSecond.dy > 120) {
+                              onHardDrop();
+                            }
+                          },
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: GameSurface.of(context).board,
+                              borderRadius: Corners.mdAll,
                             ),
-                            child: const SizedBox.expand(),
+                            // Cleared rows flash and fade.
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey(clearingRows),
+                              tween: Tween(begin: 1, end: 0),
+                              duration: motion(context, Motion.quick),
+                              builder: (context, flash, child) => CustomPaint(
+                                painter: _BoardPainter(
+                                  game: game,
+                                  clearingRows: clearingRows,
+                                  flash: flash,
+                                  gridColor: GameSurface.of(
+                                    context,
+                                  ).gridLine.withValues(alpha: 0.2),
+                                ),
+                                child: child,
+                              ),
+                              child: const SizedBox.expand(),
+                            ),
                           ),
                         ),
                       ),
@@ -397,21 +403,28 @@ class _PreviewSlot extends StatelessWidget {
           style: theme.textTheme.labelSmall,
         ),
         const SizedBox(height: Insets.xs),
-        GestureDetector(
-          onTap: onTap,
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: GameSurface.of(context).board,
-                borderRadius: Corners.smAll,
+        Semantics(
+          label: type == null
+              ? '$label: empty'
+              : '$label: ${type!.name.toUpperCase()} piece',
+          button: onTap != null,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onTap,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: GameSurface.of(context).board,
+                  borderRadius: Corners.smAll,
+                ),
+                child: type == null
+                    ? null
+                    : Opacity(
+                        opacity: dimmed ? 0.35 : 1,
+                        child: CustomPaint(painter: _PiecePainter(type: type!)),
+                      ),
               ),
-              child: type == null
-                  ? null
-                  : Opacity(
-                      opacity: dimmed ? 0.35 : 1,
-                      child: CustomPaint(painter: _PiecePainter(type: type!)),
-                    ),
             ),
           ),
         ),

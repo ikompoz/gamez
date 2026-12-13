@@ -296,6 +296,9 @@ class _Drawing extends StatelessWidget {
     final reach = game.reachable.toSet();
     final g = game.graph;
     return GestureDetector(
+      // Each square or edge carries its own labelled node; the board-wide
+      // detector would only add an unlabelled tap for screen readers.
+      excludeFromSemantics: true,
       behavior: HitTestBehavior.opaque,
       dragStartBehavior: DragStartBehavior.down,
       onTapUp: (d) {

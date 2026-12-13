@@ -344,6 +344,9 @@ class _Map extends StatelessWidget {
     final ink = Theme.of(context).colorScheme.onSurface;
     final clashes = game.clashes;
     return GestureDetector(
+      // Each square or edge carries its own labelled node; the board-wide
+      // detector would only add an unlabelled tap for screen readers.
+      excludeFromSemantics: true,
       behavior: HitTestBehavior.opaque,
       onTapUp: (d) {
         final r = (d.localPosition.dy / cell).floor();

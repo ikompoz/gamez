@@ -561,7 +561,7 @@ class _WideKey extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
               child: Center(
                 child: icon != null
-                    ? Icon(icon, size: 18)
+                    ? Icon(icon, size: 18, semanticLabel: 'Delete')
                     : Text(
                         label!,
                         style: const TextStyle(

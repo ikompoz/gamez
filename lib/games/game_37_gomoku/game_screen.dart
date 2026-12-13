@@ -266,6 +266,9 @@ class _Board extends StatelessWidget {
           final step = extent / GomokuGame.size;
 
           return GestureDetector(
+            // Each square or edge carries its own labelled node; the board-wide
+            // detector would only add an unlabelled tap for screen readers.
+            excludeFromSemantics: true,
             behavior: HitTestBehavior.opaque,
             onTapUp: (details) {
               final col = (details.localPosition.dx / step).floor();

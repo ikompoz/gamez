@@ -276,6 +276,9 @@ class _Board extends StatelessWidget {
           }
 
           return GestureDetector(
+            // Each square or edge carries its own labelled node; the board-wide
+            // detector would only add an unlabelled tap for screen readers.
+            excludeFromSemantics: true,
             onTapDown: (details) {
               final edge = edgeAt(details.localPosition);
               if (edge != null) onEdgeTap(edge);
