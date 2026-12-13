@@ -1,158 +1,189 @@
+// Logic tests for Laser Box.
+//
+// The shipped game was not a black box: its mirrors were drawn on the
+// board, and the player added more of their own until two hand-written
+// entry/exit pairs came true — with only the drawn mirrors, all six of
+// those pairs failed. These tests drive the real engine: tracing, firing,
+// marking, and a check judged by how the box behaves.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
-
-// Re-implementation of laser tracing logic from game_81_laser_logic
-// Edge encoding: side * n + index
-// side: 0=top(col), 1=right(row), 2=bottom(col), 3=left(row)
-
-int traceLaser(List<List<int>> grid, int entry) {
-  final n = grid.length;
-  int r, c, dr, dc;
-  final side = entry ~/ n;
-  final idx = entry % n;
-  switch (side) {
-    case 0:
-      r = 0;
-      c = idx;
-      dr = 1;
-      dc = 0;
-      break;
-    case 1:
-      r = idx;
-      c = n - 1;
-      dr = 0;
-      dc = -1;
-      break;
-    case 2:
-      r = n - 1;
-      c = idx;
-      dr = -1;
-      dc = 0;
-      break;
-    case 3:
-      r = idx;
-      c = 0;
-      dr = 0;
-      dc = 1;
-      break;
-    default:
-      return -1;
-  }
-
-  for (int step = 0; step < n * n + 4; step++) {
-    if (r < 0 || r >= n || c < 0 || c >= n) {
-      if (r < 0) return 0 * n + c;
-      if (c >= n) return 1 * n + r;
-      if (r >= n) return 2 * n + c;
-      if (c < 0) return 3 * n + r;
-      return -1;
-    }
-    final cell = grid[r][c];
-    if (cell == 1) {
-      // forward mirror /: (dr,dc) -> (-dc,-dr)
-      final tmp = dr;
-      dr = -dc;
-      dc = -tmp;
-    } else if (cell == 2) {
-      // back mirror \: (dr,dc) -> (dc,dr)
-      final tmp = dr;
-      dr = dc;
-      dc = tmp;
-    }
-    r += dr;
-    c += dc;
-  }
-  return -1;
-}
-
-String edgeLabel(int edge, int n) {
-  final side = edge ~/ n;
-  final idx = edge % n;
-  const sides = ['T', 'R', 'B', 'L'];
-  return '${sides[side]}${idx + 1}';
-}
-
-bool checkWin(List<List<int>> grid, List<List<int>> clues) {
-  for (final clue in clues) {
-    final exit = traceLaser(grid, clue[0]);
-    if (exit != clue[1]) return false;
-  }
-  return true;
-}
+import 'package:gamez/games/game_81_laser_logic/logic.dart';
 
 void main() {
-  group('Game 81 – Laser Box: traceLaser', () {
-    test('laser enters from top col0, exits bottom col0 on empty grid', () {
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      // enters top-0 (entry=0), goes straight down, exits bottom-0 (side2*3+0=6)
-      expect(traceLaser(grid, 0), equals(6));
+  group('tracing', () {
+    test('an empty box sends a laser straight across', () {
+      expect(trace(4, const {}, (0, 2)), (2, 2));
+      expect(trace(4, const {}, (3, 1)), (1, 1));
     });
 
-    test('forward mirror / deflects laser entering from top to exit right', () {
-      // 3x3 grid, forward mirror at (0,0)
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      grid[0][0] = 1; // /
-      // entering top col0 (entry=0), hits /, now going left (-dc,-dr)=(0,-1) -> exits left row0 = 3*3+0=9
-      expect(traceLaser(grid, 0), equals(9));
+    test('a mirror turns the laser', () {
+      // Down column 1 into a / at (2, 1): turns left, out on the left.
+      expect(trace(4, {(2, 1): Mirror.slash}, (0, 1)), (3, 2));
+      // Into a \ instead: turns right, out on the right.
+      expect(trace(4, {(2, 1): Mirror.backslash}, (0, 1)), (1, 2));
     });
 
-    test('back mirror deflects laser entering from top to exit right side', () {
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      grid[0][0] = 2; // \
-      // entering top col0 (entry=0, dr=1,dc=0) hits \, dr=dc=0, dc=dr=1 -> going right
-      // exits right side row 0 = 1*3+0=3
-      expect(traceLaser(grid, 0), equals(3));
+    test('a mirror on the entry square turns the laser out another side', () {
+      expect(trace(3, {(0, 0): Mirror.slash}, (3, 0)), (0, 0));
     });
 
-    test('laser passes through empty grid left-to-right', () {
-      final grid = List.generate(4, (_) => List.filled(4, 0));
-      // enter from left row2 (entry=3*4+2=14), dr=0,dc=1, exit right row2 (1*4+2=6)
-      expect(traceLaser(grid, 14), equals(6));
+    test('a laser never comes back out where it went in', () {
+      // It would have to reverse along its own lane, a half turn no
+      // mirror makes — so the screen has no "came back" case to show.
+      final random = Random(9);
+      for (var t = 0; t < 100; t++) {
+        final mirrors = {
+          for (var k = 0; k < 8; k++)
+            (random.nextInt(5), random.nextInt(5)): random.nextBool()
+                ? Mirror.slash
+                : Mirror.backslash,
+        };
+        for (final p in portsOf(5)) {
+          expect(trace(5, mirrors, p), isNot(p));
+        }
+      }
     });
 
-    test('two mirrors redirect laser correctly', () {
-      // 3x3, mirror / at (0,1) and \ at (1,2)
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      grid[0][1] = 1; // /
-      grid[1][2] = 2; // \
-      // enter top col1 (entry=1) -> hits / at (0,1), now going left (-0,-1)=left wait...
-      // dr=1,dc=0 -> / -> dr=-dc=-0=0, dc=-dr=-1; now going left from (0,1): c=-1 exits left row0=3*3+0=9
-      expect(traceLaser(grid, 1), equals(9));
+    test('paths run backwards: what goes in at A out at B goes in at B '
+        'out at A', () {
+      final random = Random(3);
+      for (var t = 0; t < 50; t++) {
+        final mirrors = {
+          for (var k = 0; k < 6; k++)
+            (random.nextInt(6), random.nextInt(6)): random.nextBool()
+                ? Mirror.slash
+                : Mirror.backslash,
+        };
+        for (final p in portsOf(6)) {
+          final out = trace(6, mirrors, p);
+          expect(trace(6, mirrors, out), p);
+        }
+      }
     });
 
-    test('edgeLabel encodes top side correctly', () {
-      expect(edgeLabel(0, 5), equals('T1'));
-      expect(edgeLabel(4, 5), equals('T5'));
-    });
-
-    test('edgeLabel encodes right/bottom/left sides correctly', () {
-      expect(edgeLabel(5, 5), equals('R1'));
-      expect(edgeLabel(10, 5), equals('B1'));
-      expect(edgeLabel(15, 5), equals('L1'));
+    test('every port is listed once', () {
+      expect(portsOf(5).length, 20);
+      expect(portsOf(5).toSet().length, 20);
     });
   });
 
-  group('Game 81 – Laser Box: checkWin', () {
-    test('returns true when all clues are satisfied', () {
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      // no mirrors, clue: top col0 -> bottom col0
-      // entry=0, expected exit = 2*3+0=6
-      expect(checkWin(grid, [[0, 6]]), isTrue);
+  group('firing', () {
+    test('a shot reports its exit and counts towards the score', () {
+      final game = LaserBoxGame.withMirrors(4, {(2, 1): Mirror.slash});
+      final shot = game.fire((0, 1))!;
+
+      expect(shot.exit, (3, 2));
+      expect(game.score, 1);
     });
 
-    test('returns false when a clue is not satisfied', () {
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      expect(checkWin(grid, [[0, 7]]), isFalse);
+    test('firing a used port again is free', () {
+      final game = LaserBoxGame.withMirrors(4, {(2, 1): Mirror.slash});
+      game.fire((0, 1));
+
+      game.fire((0, 1));
+      game.fire((3, 2)); // the first shot's exit: the same path backwards
+      expect(game.shots.length, 1);
+      expect(game.score, 1);
+    });
+  });
+
+  group('checking', () {
+    test('the right mirrors solve it', () {
+      final game = LaserBoxGame.withMirrors(4, {(2, 1): Mirror.slash});
+      game.cycleMark(2, 1);
+
+      expect(game.check(), isTrue);
+      expect(game.isSolved, isTrue);
+      expect(game.wrongChecks, 0);
     });
 
-    test('returns true with empty clues list', () {
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      expect(checkWin(grid, []), isTrue);
+    test('a wrong check costs and says how many lasers differ', () {
+      final game = LaserBoxGame.withMirrors(4, {(2, 1): Mirror.slash});
+      game.cycleMark(2, 2);
+
+      expect(game.disagreements, isNotEmpty);
+      expect(game.check(), isFalse);
+      expect(game.score, LaserBoxGame.wrongCheckCost);
     });
 
-    test('returns false when first clue fails even if second would pass', () {
-      final grid = List.generate(3, (_) => List.filled(3, 0));
-      // clue0: top0 -> bottom0 (true=6), clue1: top0 -> bottom1 (false)
-      expect(checkWin(grid, [[0, 6], [0, 7]]), isFalse);
+    test('a box no laser could tell apart is also right', () {
+      // Found by search: in this box the mirror at (4, 2) changes where no
+      // laser comes out, so marks without it behave identically. Over 2000
+      // random dense 5×5 boxes, 258 had such a mirror — a check that
+      // compared squares would refuse a correct deduction one time in
+      // eight.
+      final hidden = {
+        (4, 2): Mirror.backslash,
+        (4, 0): Mirror.backslash,
+        (3, 4): Mirror.backslash,
+        (1, 4): Mirror.backslash,
+        (3, 2): Mirror.slash,
+        (4, 4): Mirror.slash,
+        (0, 3): Mirror.slash,
+        (1, 2): Mirror.slash,
+        (1, 1): Mirror.backslash,
+      };
+      final game = LaserBoxGame.withMirrors(5, hidden);
+      for (final MapEntry(:key, :value) in hidden.entries) {
+        if (key == (4, 2)) continue;
+        while (game.markAt(key.$1, key.$2) != value) {
+          game.cycleMark(key.$1, key.$2);
+        }
+      }
+
+      expect(game.markAt(4, 2), isNull, reason: 'a square left unmarked');
+      expect(game.check(), isTrue);
+    });
+
+    test('marks cycle /, \\, none', () {
+      final game = LaserBoxGame.withMirrors(3, const {});
+      game.cycleMark(1, 1);
+      expect(game.markAt(1, 1), Mirror.slash);
+      game.cycleMark(1, 1);
+      expect(game.markAt(1, 1), Mirror.backslash);
+      game.cycleMark(1, 1);
+      expect(game.markAt(1, 1), isNull);
+    });
+  });
+
+  group('dealing', () {
+    test('each size hides its number of mirrors', () {
+      for (final d in Difficulty.values) {
+        final game = LaserBoxGame(difficulty: d, random: Random(1));
+        expect(game.size, d.size);
+        expect(game.mirrorCount, d.mirrors);
+        expect(game.shots, isEmpty);
+      }
+    });
+
+    test('the same seed hides the same mirrors', () {
+      final a = LaserBoxGame(random: Random(5));
+      final b = LaserBoxGame(random: Random(5));
+      expect(a.hidden, b.hidden);
+    });
+
+    test('hints reveal the box mirror by mirror', () {
+      final game = LaserBoxGame(
+        difficulty: Difficulty.medium,
+        random: Random(2),
+      );
+      game.cycleMark(0, 0); // perhaps wrong
+      for (var i = 0; i < 20 && !game.check(); i++) {
+        game.hint();
+      }
+      expect(game.isSolved, isTrue);
+    });
+
+    test('restart clears shots and marks', () {
+      final game = LaserBoxGame(random: Random(6));
+      game.fire((0, 0));
+      game.cycleMark(1, 1);
+      game.restart();
+
+      expect(game.shots, isEmpty);
+      expect(game.markCount, 0);
+      expect(game.score, 0);
     });
   });
 }

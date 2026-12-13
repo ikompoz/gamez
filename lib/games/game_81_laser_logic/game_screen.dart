@@ -1,280 +1,406 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Laser Box — fire lasers into a box and work out where its hidden
+/// mirrors are.
+///
+/// Presentation only; the rules live in [LaserBoxGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  /// Injected by tests so boxes are predictable.
+  final Random? random;
+
+  /// Starting difficulty. Tests use this.
+  final Difficulty? difficulty;
+
+  const GameScreen({super.key, this.random, this.difficulty});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
+const _rules = GameRules(
+  objective:
+      'Find the mirrors hidden in the box, using as few lasers as '
+      'you can.',
+  rules: [
+    'Tap a port on the edge to fire a laser in. Where it went in and '
+        'where it came out are marked with the same number.',
+    'Tap a square to mark a mirror there: / then \\ then nothing.',
+    'Press Check when you think you have them. You are right when every '
+        'laser would come out of your box just as it does from the real '
+        'one. A wrong check costs 5.',
+  ],
+  tips: [
+    'A laser that comes out opposite where it went in crossed no mirror.',
+    'Score is lasers fired plus wrong checks — lower is better.',
+  ],
+);
+
+String _sideName(int side) => const ['top', 'right', 'bottom', 'left'][side];
+
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_81_wins';
-  int _wins = 0;
-  int _puzzleIdx = 0;
-
-  // Mirrors: 0=empty, 1=forward(/), 2=back(\)
-  // Puzzle: fixed mirrors, clues (laser entry/exit pairs)
-  // Laser enters from top (row -1, col c, going down) or left (row r, col -1, going right)
-  // Clues: list of [entryEdge, exitEdge] where edge = side*n + index
-  // sides: 0=top, 1=right, 2=bottom, 3=left
-
-  static const _puzzles = [
-    {
-      'size': 5,
-      'mirrors': <List<int>>[
-        [1, 1, 1],
-        [2, 3, 2],
-        [1, 2, 2],
-        [3, 4, 1],
-      ],
-      // laser clues: [entry, exit] using edge encoding
-      'clues': <List<int>>[
-        [0, 9],  // top col0 -> right row4
-        [3, 6],  // left row3 -> bottom col1
-      ],
-    },
-    {
-      'size': 5,
-      'mirrors': <List<int>>[
-        [0, 0, 1],
-        [1, 4, 2],
-        [3, 2, 1],
-        [4, 1, 2],
-      ],
-      'clues': <List<int>>[
-        [2, 12],
-        [1, 17],
-      ],
-    },
-    {
-      'size': 5,
-      'mirrors': <List<int>>[
-        [0, 2, 2],
-        [2, 0, 1],
-        [2, 4, 2],
-        [4, 2, 1],
-        [3, 3, 2],
-      ],
-      'clues': <List<int>>[
-        [0, 14],
-        [5, 19],
-      ],
-    },
-  ];
-
-  late List<List<int>> _grid;
-  late List<List<int>> _clues;
-  late List<List<int>> _fixedMirrors;
-  bool _won = false;
+  late LaserBoxGame _game;
+  int _best = -1;
+  bool _recorded = false;
+  bool _usedHint = false;
+  String? _notice;
 
   @override
   void initState() {
     super.initState();
-    _loadWins();
-    _newGame();
+    _game = LaserBoxGame(
+      difficulty: widget.difficulty ?? Difficulty.easy,
+      random: widget.random,
+    );
+    _loadBest();
   }
 
-  Future<void> _loadWins() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  String get _bestKey => 'game_81_bestscore_${_game.difficulty.name}';
+
+  Future<void> _loadBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _best = prefs.getInt(_bestKey) ?? -1);
   }
 
-  Future<void> _saveWins() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
+  Future<void> _saveBest(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey, value);
   }
 
-  void _newGame() {
-    _won = false;
-    final puzzle = _puzzles[_puzzleIdx % _puzzles.length];
-    final size = puzzle['size'] as int;
-    _grid = List.generate(size, (_) => List.filled(size, 0));
-    _fixedMirrors = List<List<int>>.from(
-        (puzzle['mirrors'] as List<List<int>>).map((m) => List<int>.from(m)));
-    for (final m in _fixedMirrors) {
-      _grid[m[0]][m[1]] = m[2];
-    }
-    _clues = List<List<int>>.from(
-        (puzzle['clues'] as List<List<int>>).map((c) => List<int>.from(c)));
+  void _clear() {
+    _recorded = false;
+    _usedHint = false;
+    _notice = null;
   }
 
-  bool _isFixed(int r, int c) =>
-      _fixedMirrors.any((m) => m[0] == r && m[1] == c);
+  void _newGame() => setState(() {
+    _game.deal();
+    _clear();
+  });
 
-  void _onTap(int r, int c) {
-    if (_won || _isFixed(r, c)) return;
+  void _restart() => setState(() {
+    _game.restart();
+    _clear();
+  });
+
+  void _setDifficulty(Difficulty value) {
+    if (value == _game.difficulty) return;
     setState(() {
-      _grid[r][c] = (_grid[r][c] + 1) % 3;
-      _checkWin();
+      _game.setDifficulty(value);
+      _clear();
+      _best = -1;
+    });
+    _loadBest();
+  }
+
+  void _fire(Port port) {
+    if (_game.isSolved) return;
+    setState(() {
+      final before = _game.shots.length;
+      final shot = _game.fire(port);
+      if (shot == null) return;
+      HapticFeedback.selectionClick();
+      _notice = _game.shots.length == before
+          ? 'Already fired — that laser told you all it can.'
+          : null;
     });
   }
 
-  // Trace laser from an edge. Returns exit edge or -1.
-  // Edge encoding: side*n + index
-  // side 0=top(col), 1=right(row), 2=bottom(col), 3=left(row)
-  int _traceLaser(int entry) {
-    final n = _grid.length;
-    int r, c, dr, dc;
-    final side = entry ~/ n;
-    final idx = entry % n;
-    switch (side) {
-      case 0: r = 0; c = idx; dr = 1; dc = 0; break;
-      case 1: r = idx; c = n - 1; dr = 0; dc = -1; break;
-      case 2: r = n - 1; c = idx; dr = -1; dc = 0; break;
-      case 3: r = idx; c = 0; dr = 0; dc = 1; break;
-      default: return -1;
-    }
-
-    for (int step = 0; step < n * n + 4; step++) {
-      if (r < 0 || r >= n || c < 0 || c >= n) {
-        // Exited grid - compute exit edge
-        if (r < 0) return 0 * n + c;
-        if (c >= n) return 1 * n + r;
-        if (r >= n) return 2 * n + c;
-        if (c < 0) return 3 * n + r;
-        return -1;
-      }
-      final cell = _grid[r][c];
-      if (cell == 1) {
-        // forward mirror /: (dr,dc) -> (-dc,-dr)
-        final tmp = dr;
-        dr = -dc;
-        dc = -tmp;
-      } else if (cell == 2) {
-        // back mirror \: (dr,dc) -> (dc,dr)
-        final tmp = dr;
-        dr = dc;
-        dc = tmp;
-      }
-      r += dr;
-      c += dc;
-    }
-    return -1;
+  void _mark(int r, int c) {
+    if (_game.isSolved) return;
+    setState(() {
+      _notice = null;
+      _game.cycleMark(r, c);
+      HapticFeedback.selectionClick();
+    });
   }
 
-  void _checkWin() {
-    for (final clue in _clues) {
-      final exit = _traceLaser(clue[0]);
-      if (exit != clue[1]) return;
-    }
-    _won = true;
-    _wins++;
-    _saveWins();
+  void _check() {
+    setState(() {
+      if (_game.check()) {
+        _notice = null;
+        HapticFeedback.mediumImpact();
+        if (!_recorded) {
+          _recorded = true;
+          if (!_usedHint && (_best < 0 || _game.score < _best)) {
+            _best = _game.score;
+            _saveBest(_best);
+          }
+        }
+      } else {
+        final off = _game.disagreements.length;
+        _notice =
+            'Not yet: $off ${off == 1 ? "laser" : "lasers"} would come '
+            'out differently. That cost ${LaserBoxGame.wrongCheckCost}.';
+        HapticFeedback.lightImpact();
+      }
+    });
   }
 
-  String _edgeLabel(int edge) {
-    final n = _grid.length;
-    final side = edge ~/ n;
-    final idx = edge % n;
-    const sides = ['T', 'R', 'B', 'L'];
-    return '${sides[side]}${idx + 1}';
+  void _hint() => setState(() {
+    if (_game.hint() == null) return;
+    _usedHint = true;
+    _notice = null;
+  });
+
+  String get _status {
+    if (_game.isSolved) return 'You found them.';
+    if (_notice != null) return _notice!;
+    if (_game.shots.isEmpty) return 'Tap a port on the edge to fire a laser.';
+    return '${_game.markCount} of ${_game.mirrorCount} mirrors marked.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final n = _grid.length;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Laser Box'),
-        actions: [
-          Center(
-              child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text('Wins: $_wins',
-                      style: const TextStyle(fontSize: 16)))),
-          IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() {
-                    _puzzleIdx++;
-                    _newGame();
-                  })),
+    final n = _game.size;
+    // Each port's label: the number of the shot that went in or out there.
+    final labels = <Port, String>{};
+    final shots = _game.shots;
+    for (var i = 0; i < shots.length; i++) {
+      final s = shots[i];
+      labels[s.entry] = '${i + 1}';
+      labels[s.exit] = '${i + 1}';
+    }
+
+    return GameScaffold(
+      title: 'Laser Box',
+      rules: _rules,
+      onRestart: _newGame,
+      confirmRestart: shots.isNotEmpty && !_game.isSolved,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Start this box again',
+          onPressed: shots.isNotEmpty || _game.markCount > 0 ? _restart : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(
+            label: 'Score',
+            value: _game.score,
+            highlighted: true,
+          ),
+          ScorePill.number(label: 'Lasers', value: shots.length),
+          ScorePill(
+            label: 'Best',
+            value: _best < 0 ? '—' : '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: Column(
+      banner: _game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Found with a score of ${_game.score}',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : '${shots.length} lasers, ${_game.wrongChecks} wrong '
+                        '${_game.wrongChecks == 1 ? "check" : "checks"}',
+              isNewRecord: !_usedHint && _best == _game.score,
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Box',
+            )
+          : null,
+      body: Column(
         children: [
-          if (_won)
-            Container(
-              color: Colors.green,
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              child: const Text('Lasers aligned! 🎉',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text(
-                'Tap cells to place/rotate mirrors (/ or \\). Make lasers exit at the marked edges.',
-                textAlign: TextAlign.center),
-          ),
           Padding(
-            padding: const EdgeInsets.all(8),
-            child: Wrap(
-              spacing: 8,
-              children: _clues
-                  .map((c) =>
-                      Chip(label: Text('${_edgeLabel(c[0])}→${_edgeLabel(c[1])}')))
-                  .toList(),
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+            child: SegmentedButton<Difficulty>(
+              segments: [
+                for (final d in Difficulty.values)
+                  ButtonSegment(value: d, label: Text(d.summary)),
+              ],
+              selected: {_game.difficulty},
+              onSelectionChanged: (v) => _setDifficulty(v.first),
+              showSelectedIcon: false,
             ),
           ),
           Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: n),
-                    itemCount: n * n,
-                    itemBuilder: (_, i) {
-                      final r = i ~/ n, c = i % n;
-                      final cell = _grid[r][c];
-                      final fixed = _isFixed(r, c);
-                      return GestureDetector(
-                        onTap: () => _onTap(r, c),
-                        child: Container(
-                          margin: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            color: fixed
-                                ? Colors.grey[700]
-                                : Colors.grey[850],
-                            border: Border.all(color: Colors.grey[600]!),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Center(
-                            child: Text(
-                              cell == 1
-                                  ? '/'
-                                  : cell == 2
-                                      ? '\\'
-                                      : '',
-                              style: TextStyle(
-                                  fontSize: 24,
-                                  color: fixed
-                                      ? Colors.yellow[300]
-                                      : Colors.white,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final side = min(constraints.maxWidth, constraints.maxHeight);
+                  final cell = side / (n + 2);
+                  Widget at(int gr, int gc, Widget child) => Positioned(
+                    left: gc * cell,
+                    top: gr * cell,
+                    width: cell,
+                    height: cell,
+                    child: child,
+                  );
+                  return Center(
+                    child: SizedBox(
+                      width: side,
+                      height: side,
+                      child: Stack(
+                        children: [
+                          for (var i = 0; i < n; i++) ...[
+                            at(0, i + 1, _port((0, i), labels)),
+                            at(i + 1, n + 1, _port((1, i), labels)),
+                            at(n + 1, i + 1, _port((2, i), labels)),
+                            at(i + 1, 0, _port((3, i), labels)),
+                          ],
+                          for (var r = 0; r < n; r++)
+                            for (var c = 0; c < n; c++)
+                              at(r + 1, c + 1, _square(r, c)),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
         ],
       ),
-        ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _status,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Insets.sm,
+            children: [
+              FilledButton.icon(
+                onPressed: _game.isSolved ? null : _check,
+                icon: const Icon(Icons.check, size: 18),
+                label: const Text('Check'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _game.isSolved ? null : _hint,
+                icon: const Icon(Icons.lightbulb_outline, size: 18),
+                label: const Text('Show a mirror'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
+
+  Widget _port(Port port, Map<Port, String> labels) {
+    final scheme = Theme.of(context).colorScheme;
+    final label = labels[port];
+    final (side, i) = port;
+    return Semantics(
+      label:
+          'Port ${_sideName(side)} ${i + 1}'
+          '${label == null ? ", fire" : ", shot $label"}',
+      button: true,
+      excludeSemantics: true,
+      onTap: () => _fire(port),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _fire(port),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: label == null
+                  ? scheme.surfaceContainerHighest
+                  : const Color(0xFFFF5252),
+            ),
+            child: Center(
+              child: FittedBox(
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Text(
+                    label ?? '',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _square(int r, int c) {
+    final surface = GameSurface.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final mark = _game.markAt(r, c);
+    final real = _game.isSolved ? _game.hidden[(r, c)] : null;
+    final shown = _game.isSolved ? real : mark;
+    return Semantics(
+      label:
+          'Row ${r + 1} column ${c + 1}, '
+          '${shown == null
+              ? "empty"
+              : shown == Mirror.slash
+              ? "mirror /"
+              : "mirror \\"}'
+          '${_game.isSolved
+              ? ""
+              : mark == null
+              ? ""
+              : ", marked"}',
+      button: true,
+      excludeSemantics: true,
+      onTap: () => _mark(r, c),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _mark(r, c),
+        child: Container(
+          margin: const EdgeInsets.all(1),
+          decoration: BoxDecoration(
+            color: surface.cell,
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: shown == null
+              ? null
+              : CustomPaint(
+                  painter: _MirrorPainter(
+                    shown,
+                    _game.isSolved ? const Color(0xFFB0BEC5) : scheme.primary,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MirrorPainter extends CustomPainter {
+  final Mirror mirror;
+  final Color color;
+
+  const _MirrorPainter(this.mirror, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final pad = w * 0.18;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = max(3.0, w * 0.1)
+      ..strokeCap = StrokeCap.round;
+    if (mirror == Mirror.slash) {
+      canvas.drawLine(Offset(pad, w - pad), Offset(w - pad, pad), paint);
+    } else {
+      canvas.drawLine(Offset(pad, pad), Offset(w - pad, w - pad), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MirrorPainter old) =>
+      old.mirror != mirror || old.color != color;
 }
