@@ -123,7 +123,7 @@ class _GameScreenState extends State<GameScreen> {
     if (result == null) return;
 
     if (result.linesCleared > 0) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _clearingRows = result.clearedRows;
       // The rows are already gone from the board; this is a visual accent.
       _flashTimer?.cancel();
@@ -133,7 +133,7 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     if (result.topOut) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
       _timer?.cancel();
       _running = false;
       if (_game.score > _best) {
@@ -158,8 +158,8 @@ class _GameScreenState extends State<GameScreen> {
   void _rotate() => _play(_game.rotate);
 
   void _softDrop() => _play(() {
-        if (!_game.softDrop()) _afterLock(_game.lockPiece());
-      });
+    if (!_game.softDrop()) _afterLock(_game.lockPiece());
+  });
 
   void _hardDrop() => _play(() => _afterLock(_game.hardDrop()));
 
@@ -316,9 +316,9 @@ class _PlayArea extends StatelessWidget {
                             painter: _BoardPainter(
                               game: game,
                               clearingRows: clearingRows,
-                              gridColor: GameSurface.of(context)
-                                  .gridLine
-                                  .withValues(alpha: 0.2),
+                              gridColor: GameSurface.of(
+                                context,
+                              ).gridLine.withValues(alpha: 0.2),
                             ),
                             child: const SizedBox.expand(),
                           ),
@@ -530,9 +530,9 @@ class _BoardPainter extends CustomPainter {
         rrect,
         outline
             ? (Paint()
-              ..color = color
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5)
+                ..color = color
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1.5)
             : (Paint()..color = color),
       );
     }
@@ -557,8 +557,9 @@ class _BoardPainter extends CustomPainter {
     if (game.isOver) return;
 
     // Ghost shows the landing position.
-    final ghostColor =
-        _pieceColors[game.current.type.index].withValues(alpha: 0.45);
+    final ghostColor = _pieceColors[game.current.type.index].withValues(
+      alpha: 0.45,
+    );
     for (final (r, c) in game.ghost.cells) {
       if (r >= 0) drawCell(r, c, ghostColor, outline: true);
     }

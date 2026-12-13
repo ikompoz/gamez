@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -79,14 +78,14 @@ class _GameScreenState extends State<GameScreen> {
   void _onTap(Cell cell) {
     if (!_game.cycle(cell)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
   void _onHint() {
     if (!_game.applyHint()) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -94,7 +93,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -159,7 +158,7 @@ class _GameScreenState extends State<GameScreen> {
         unsatisfied == 0
             ? 'Solved'
             : '$unsatisfied ${unsatisfied == 1 ? 'line' : 'lines'} still '
-                'to match.',
+                  'to match.',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -199,7 +198,8 @@ class _Board extends StatelessWidget {
                       vertical: true,
                       satisfied: game.isLineSatisfied(LineAxis.column, c),
                       over: game.isLineOverfilled(LineAxis.column, c),
-                      semanticLabel: 'Column ${c + 1} clue '
+                      semanticLabel:
+                          'Column ${c + 1} clue '
                           '${_describeRuns(game.clueFor(LineAxis.column, c).runs)}',
                     ),
                   ),
@@ -218,7 +218,8 @@ class _Board extends StatelessWidget {
                       vertical: false,
                       satisfied: game.isLineSatisfied(LineAxis.row, r),
                       over: game.isLineOverfilled(LineAxis.row, r),
-                      semanticLabel: 'Row ${r + 1} clue '
+                      semanticLabel:
+                          'Row ${r + 1} clue '
                           '${_describeRuns(game.clueFor(LineAxis.row, r).runs)}',
                     ),
                   ),
@@ -264,8 +265,8 @@ class _Clue extends StatelessWidget {
     final color = over
         ? GameColors.danger
         : satisfied
-            ? GameColors.success
-            : theme.colorScheme.onSurfaceVariant;
+        ? GameColors.success
+        : theme.colorScheme.onSurfaceVariant;
 
     final text = runs.isEmpty ? '0' : runs.join(vertical ? '\n' : ' ');
 
@@ -299,11 +300,7 @@ class _Square extends StatelessWidget {
   final Cell cell;
   final ValueChanged<Cell> onTap;
 
-  const _Square({
-    required this.game,
-    required this.cell,
-    required this.onTap,
-  });
+  const _Square({required this.game, required this.cell, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -342,8 +339,7 @@ class _Square extends StatelessWidget {
                       child: FittedBox(
                         child: Icon(
                           Icons.close,
-                          color:
-                              scheme.onSurfaceVariant.withValues(alpha: 0.5),
+                          color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
                         ),
                       ),
                     ),

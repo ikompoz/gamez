@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -70,17 +69,17 @@ class _GameScreenState extends State<GameScreen> {
 
     switch (result) {
       case GuessResult.hit:
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       case GuessResult.miss:
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       case GuessResult.won:
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         if (_game.streak > _bestStreak) {
           _bestStreak = _game.streak;
           _saveBest(_bestStreak);
         }
       case GuessResult.lost:
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
       case GuessResult.ignored:
         break;
     }
@@ -106,10 +105,7 @@ class _GameScreenState extends State<GameScreen> {
             value: _game.streak,
             highlighted: true,
           ),
-          ScorePill(
-            label: 'Lives',
-            value: '${_game.livesLeft}/$kMaxWrong',
-          ),
+          ScorePill(label: 'Lives', value: '${_game.livesLeft}/$kMaxWrong'),
           ScorePill(
             label: 'Best',
             value: '$_bestStreak',
@@ -153,10 +149,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ],
       ),
-      footer: _Keyboard(
-        game: _game,
-        onGuess: _game.isOver ? null : _guess,
-      ),
+      footer: _Keyboard(game: _game, onGuess: _game.isOver ? null : _guess),
     );
   }
 }
@@ -199,8 +192,9 @@ class _WordDisplay extends StatelessWidget {
                   ),
                   Container(
                     height: 2,
-                    color: theme.colorScheme.onSurfaceVariant
-                        .withValues(alpha: 0.5),
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.5,
+                    ),
                   ),
                 ],
               ),
@@ -233,8 +227,8 @@ class _Keyboard extends StatelessWidget {
             state: !game.wasGuessed(letter)
                 ? _KeyState.untried
                 : game.word.contains(letter)
-                    ? _KeyState.hit
-                    : _KeyState.miss,
+                ? _KeyState.hit
+                : _KeyState.miss,
             onTap: onGuess == null || game.wasGuessed(letter)
                 ? null
                 : () => onGuess!(letter),
@@ -268,26 +262,24 @@ class _Key extends StatelessWidget {
     // Tried letters are colour-coded so the player can see at a glance what
     // is left, rather than re-reading the word each turn.
     final (background, foreground) = switch (state) {
-      _KeyState.untried => (
-          scheme.surfaceContainerHighest,
-          scheme.onSurface,
-        ),
+      _KeyState.untried => (scheme.surfaceContainerHighest, scheme.onSurface),
       _KeyState.hit => (
-          GameColors.success.withValues(alpha: 0.85),
-          Colors.white,
-        ),
+        GameColors.success.withValues(alpha: 0.85),
+        Colors.white,
+      ),
       _KeyState.miss => (
-          scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-          scheme.onSurfaceVariant.withValues(alpha: 0.5),
-        ),
+        scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        scheme.onSurfaceVariant.withValues(alpha: 0.5),
+      ),
     };
 
     return Semantics(
-      label: '$letter, ${switch (state) {
-        _KeyState.untried => 'not tried',
-        _KeyState.hit => 'correct',
-        _KeyState.miss => 'wrong',
-      }}',
+      label:
+          '$letter, ${switch (state) {
+            _KeyState.untried => 'not tried',
+            _KeyState.hit => 'correct',
+            _KeyState.miss => 'wrong',
+          }}',
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,

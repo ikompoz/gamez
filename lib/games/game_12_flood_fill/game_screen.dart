@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -16,7 +15,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Flood the entire board with a single colour before you run '
+  objective:
+      'Flood the entire board with a single colour before you run '
       'out of moves.',
   rules: [
     'Your region starts at the top-left corner.',
@@ -68,14 +68,14 @@ class _GameScreenState extends State<GameScreen> {
   void _play(int color) {
     if (_game.play(color) == null) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (!_game.isWon) {
-        if (_game.isLost) HapticFeedback.heavyImpact();
+        if (_game.isLost) GameFeel.error();
         return;
       }
 
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       // Score rewards finishing with moves to spare.
       final score = _game.movesLeft * 10;
       if (score > _best) {
@@ -153,10 +153,7 @@ class _GameScreenState extends State<GameScreen> {
         innerPadding: const EdgeInsets.all(Insets.xs),
         child: _Grid(game: _game),
       ),
-      footer: _ColorBar(
-        game: _game,
-        onPick: _play,
-      ),
+      footer: _ColorBar(game: _game, onPick: _play),
     );
   }
 }
@@ -265,8 +262,9 @@ class _ColorBar extends StatelessWidget {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: GameColors.paletteAt(color)
-                                .withValues(alpha: enabled ? 1 : 0.35),
+                            color: GameColors.paletteAt(
+                              color,
+                            ).withValues(alpha: enabled ? 1 : 0.35),
                             borderRadius: Corners.mdAll,
                             // The current colour is ringed rather than hidden,
                             // so the palette never shifts position.

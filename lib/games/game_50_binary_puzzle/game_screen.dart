@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -110,10 +109,10 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int row, int col) {
     setState(() {
       if (!_game.cycleCell(row, col)) {
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -123,7 +122,7 @@ class _GameScreenState extends State<GameScreen> {
       final revealed = _game.revealCell();
       if (revealed == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -131,7 +130,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     // A puzzle finished with hints is not a record. Without this the best
     // score converges on the clue count for every board.
@@ -157,8 +156,9 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final conflicts =
-        _game.isSolved || !_showConflicts ? const <(int, int)>{} : _game.conflicts();
+    final conflicts = _game.isSolved || !_showConflicts
+        ? const <(int, int)>{}
+        : _game.conflicts();
 
     return GameScaffold(
       title: 'Binary Puzzle',
@@ -167,12 +167,9 @@ class _GameScreenState extends State<GameScreen> {
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
-          icon: Icon(
-            _showConflicts ? Icons.visibility : Icons.visibility_off,
-          ),
+          icon: Icon(_showConflicts ? Icons.visibility : Icons.visibility_off),
           tooltip: _showConflicts ? 'Hide mistakes' : 'Show mistakes',
-          onPressed: () =>
-              setState(() => _showConflicts = !_showConflicts),
+          onPressed: () => setState(() => _showConflicts = !_showConflicts),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
@@ -355,7 +352,8 @@ class _Cell extends StatelessWidget {
     final text = value == kEmpty ? '' : '$value';
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${value == kEmpty ? "empty" : "$value"}'
           '${fixed ? ", given" : ""}'
           '${conflicted ? ", breaks a rule" : ""}',
@@ -392,8 +390,8 @@ class _Cell extends StatelessWidget {
                       color: conflicted
                           ? GameColors.danger
                           : fixed
-                              ? scheme.onSurface
-                              : scheme.primary,
+                          ? scheme.onSurface
+                          : scheme.primary,
                     ),
                   ),
                 ),

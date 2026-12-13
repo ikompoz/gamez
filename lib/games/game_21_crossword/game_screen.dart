@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -20,7 +19,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Fill every white square so the across and down answers fit '
+  objective:
+      'Fill every white square so the across and down answers fit '
       'their clues.',
   rules: [
     'Tap a square to select it; tap it again to switch across/down.',
@@ -85,7 +85,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onCellTap(Cell cell) {
     if (!_game.moveTo(cell)) return;
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
@@ -96,18 +96,18 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onDelete() {
     if (!_game.delete()) return;
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
   void _onCheck() {
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_game.check);
   }
 
   void _onReveal() {
     if (!_game.revealSlot()) return;
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -116,7 +116,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -322,8 +322,8 @@ class _GridCell extends StatelessWidget {
     final background = isCursor
         ? scheme.primary.withValues(alpha: 0.35)
         : isInSlot
-            ? scheme.primary.withValues(alpha: 0.14)
-            : surface.cell;
+        ? scheme.primary.withValues(alpha: 0.14)
+        : surface.cell;
 
     return Semantics(
       label: _describe(entry: entry, isWrong: isWrong, number: number),
@@ -367,8 +367,7 @@ class _GridCell extends StatelessWidget {
                         entry,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color:
-                              isWrong ? GameColors.danger : scheme.onSurface,
+                          color: isWrong ? GameColors.danger : scheme.onSurface,
                         ),
                       ),
                     ),
@@ -418,8 +417,10 @@ class _Keyboard extends StatelessWidget {
         // row cannot overflow on a narrow phone.
         const spacing = 3.0;
         final keyWidth =
-            ((constraints.maxWidth - spacing * _widestRow) / _widestRow)
-                .clamp(18.0, 34.0);
+            ((constraints.maxWidth - spacing * _widestRow) / _widestRow).clamp(
+              18.0,
+              34.0,
+            );
 
         return Column(
           mainAxisSize: MainAxisSize.min,

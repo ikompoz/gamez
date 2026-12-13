@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -97,10 +96,10 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _after() {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
       _best = _game.moves;

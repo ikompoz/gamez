@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -108,7 +107,7 @@ class _PegScreenState extends State<PegScreen> {
     if (!_game.isStuck || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     if (_best == 0 || _game.pegCount < _best) {
       _bests[_level] = _game.pegCount;
@@ -131,11 +130,11 @@ class _PegScreenState extends State<PegScreen> {
       if (from == null) return;
       if (_game.jump(from, (row, col))) {
         _selected = null;
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         _afterJump();
       } else {
         _notice = 'A peg jumps over one neighbour into an empty hole.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }
@@ -149,7 +148,7 @@ class _PegScreenState extends State<PegScreen> {
           _usedHint = true;
           _notice = null;
           _game.jump(jump!.$1, jump.$3);
-          HapticFeedback.mediumImpact();
+          GameFeel.success();
           _afterJump();
         case PegHint.deadEnd:
           _notice = 'This position cannot be finished — undo some jumps.';

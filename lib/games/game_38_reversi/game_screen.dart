@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -74,10 +73,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = ReversiGame(
-      difficulty: widget.difficulty,
-      random: widget.random,
-    );
+    _game = ReversiGame(difficulty: widget.difficulty, random: widget.random);
     _loadBest();
   }
 
@@ -124,7 +120,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.turn != Disc.black) return;
     if (!_game.play(Move(row, col))) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (_game.isOver) {
         _recordResult();
@@ -162,20 +158,20 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.isOver) _recordResult();
     });
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   void _recordResult() {
     final winner = _game.winner;
     if (winner == Disc.black) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _streak++;
       if (_streak > _bestStreak) {
         _bestStreak = _streak;
         _saveBest(_bestStreak);
       }
     } else if (winner == Disc.white) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
       _streak = 0;
     }
     // A draw leaves the streak alone — it is neither won nor lost.
@@ -214,10 +210,7 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _setDifficulty,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(
-                value: difficulty,
-                child: Text(difficulty.label),
-              ),
+              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
           ],
         ),
       ],
@@ -244,10 +237,9 @@ class _GameScreenState extends State<GameScreen> {
               message: _game.isDraw
                   ? 'The board split evenly'
                   : _game.winner == Disc.black
-                      ? 'You finished with more discs'
-                      : 'The computer finished with more discs',
-              isNewRecord:
-                  _game.winner == Disc.black && _streak == _bestStreak,
+                  ? 'You finished with more discs'
+                  : 'The computer finished with more discs',
+              isNewRecord: _game.winner == Disc.black && _streak == _bestStreak,
               onPlayAgain: _newGame,
               playAgainLabel: 'Play Again',
             )
@@ -271,11 +263,7 @@ class _Board extends StatelessWidget {
   final Set<Move> legal;
   final void Function(int row, int col) onTap;
 
-  const _Board({
-    required this.game,
-    required this.legal,
-    required this.onTap,
-  });
+  const _Board({required this.game, required this.legal, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -350,17 +338,17 @@ class _Square extends StatelessWidget {
             child: Center(
               child: disc == null
                   ? (isLegal
-                      ? FractionallySizedBox(
-                          widthFactor: 0.28,
-                          heightFactor: 0.28,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              shape: BoxShape.circle,
+                        ? FractionallySizedBox(
+                            widthFactor: 0.28,
+                            heightFactor: 0.28,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.35),
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                        )
-                      : null)
+                          )
+                        : null)
                   : FractionallySizedBox(
                       widthFactor: 0.82,
                       heightFactor: 0.82,

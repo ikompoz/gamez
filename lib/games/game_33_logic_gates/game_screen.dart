@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -19,7 +18,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Work out what the circuit outputs for the switches as you set '
+  objective:
+      'Work out what the circuit outputs for the switches as you set '
       'them.',
   rules: [
     'Tap a switch to flip it between 0 and 1.',
@@ -92,7 +92,7 @@ class _GameScreenState extends State<GameScreen> {
   void _onToggle(int index) {
     if (!_game.toggleInput(index)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
@@ -101,14 +101,14 @@ class _GameScreenState extends State<GameScreen> {
 
     setState(() {
       if (_game.wasCorrect) {
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         _streak++;
         if (_streak > _bestStreak) {
           _bestStreak = _streak;
           _saveBest(_bestStreak);
         }
       } else {
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
         _streak = 0;
       }
     });
@@ -156,11 +156,7 @@ class _GameScreenState extends State<GameScreen> {
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(
-            label: 'Streak',
-            value: _streak,
-            highlighted: true,
-          ),
+          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
           ScorePill(
             label: 'Score',
             value: '${_game.correct}/${_game.attempts}',
@@ -174,13 +170,12 @@ class _GameScreenState extends State<GameScreen> {
       ),
       banner: _game.isRevealed
           ? WinBanner(
-              outcome:
-                  _game.wasCorrect ? GameOutcome.won : GameOutcome.lost,
+              outcome: _game.wasCorrect ? GameOutcome.won : GameOutcome.lost,
               message: _game.wasCorrect
                   ? 'Correct — the output is '
-                      '${_game.expectedOutput ? 1 : 0}'
+                        '${_game.expectedOutput ? 1 : 0}'
                   : 'The output is ${_game.expectedOutput ? 1 : 0}, '
-                      'not ${_game.guess! ? 1 : 0}',
+                        'not ${_game.guess! ? 1 : 0}',
               isNewRecord: _game.wasCorrect && _streak == _bestStreak,
               onPlayAgain: _nextCircuit,
               playAgainLabel: 'Next Circuit',
@@ -382,7 +377,7 @@ class _GateRow extends StatelessWidget {
               child: Text(
                 '${_signalName(step.inputA)}'
                 '${step.inputB >= 0 ? ' ${step.gate.label} '
-                    '${_signalName(step.inputB)}' : ''}',
+                          '${_signalName(step.inputB)}' : ''}',
                 style: theme.textTheme.bodyMedium,
               ),
             ),
@@ -439,8 +434,8 @@ class _Bit extends StatelessWidget {
         color: !visible
             ? theme.colorScheme.surfaceContainerHigh
             : value
-                ? GameColors.warning.withValues(alpha: 0.85)
-                : theme.colorScheme.surfaceContainerHigh,
+            ? GameColors.warning.withValues(alpha: 0.85)
+            : theme.colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(Corners.sm),
       ),
       child: Text(

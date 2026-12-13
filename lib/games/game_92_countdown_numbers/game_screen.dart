@@ -3,7 +3,6 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -108,7 +107,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!game.finished || _lastPoints != null) return;
     _lastPoints = game.points;
     _match.record(game.points);
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (!_match.isOver) return;
     final best = _best;
     if (best == null || _match.total > best) {
@@ -133,11 +132,11 @@ class _GameScreenState extends State<GameScreen> {
             IntOp.div => 'That does not divide exactly.',
             _ => null,
           };
-          HapticFeedback.lightImpact();
+          GameFeel.tap();
         }
         return;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _score();
     });
   }

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -80,9 +79,9 @@ class _GameScreenState extends State<GameScreen> {
       final right = _run.pick(i);
       if (right == null) return;
       if (right) {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       } else {
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
       }
       if (_run.score > _best) {
         _best = _run.score;

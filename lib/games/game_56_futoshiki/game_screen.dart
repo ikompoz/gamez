@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -117,7 +116,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _selectCell(int row, int col) {
     if (_game.isFixed(row, col)) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
     setState(() {
@@ -128,7 +127,7 @@ class _GameScreenState extends State<GameScreen> {
         _selectedRow = row;
         _selectedCol = col;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     });
   }
 
@@ -139,7 +138,7 @@ class _GameScreenState extends State<GameScreen> {
 
     setState(() {
       if (!_game.toggleValue(row, col, value)) return;
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -157,7 +156,7 @@ class _GameScreenState extends State<GameScreen> {
       _usedHint = true;
       _selectedRow = null;
       _selectedCol = null;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -167,7 +166,7 @@ class _GameScreenState extends State<GameScreen> {
     _recorded = true;
     _selectedRow = null;
     _selectedCol = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -448,8 +447,7 @@ class _Board extends StatelessWidget {
                                 game: game,
                                 row: r,
                                 col: c,
-                                selected:
-                                    selectedRow == r && selectedCol == c,
+                                selected: selectedRow == r && selectedCol == c,
                                 duplicated: duplicates.contains((r, c)),
                                 onTap: () => onCellTap(r, c),
                               ),
@@ -515,7 +513,8 @@ class _SignLabel extends StatelessWidget {
     final rotation = sign.isHorizontal ? 0.0 : pi / 2;
 
     return Semantics(
-      label: 'Sign between row ${sign.smaller.row + 1} column '
+      label:
+          'Sign between row ${sign.smaller.row + 1} column '
           '${sign.smaller.col + 1} and row ${sign.larger.row + 1} column '
           '${sign.larger.col + 1}: the first is smaller'
           '${broken ? ", contradicted" : ""}',
@@ -577,7 +576,8 @@ class _Cell extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${value == kEmpty ? "empty" : "value $value"}'
           '${fixed ? ", given" : ""}'
           '${selected ? ", selected" : ""}'
@@ -600,8 +600,8 @@ class _Cell extends StatelessWidget {
                 color: duplicated
                     ? GameColors.danger
                     : selected
-                        ? GameColors.warning
-                        : surface.gridLine.withValues(alpha: 0.6),
+                    ? GameColors.warning
+                    : surface.gridLine.withValues(alpha: 0.6),
                 width: duplicated || selected ? 2 : 1,
               ),
             ),
@@ -618,8 +618,8 @@ class _Cell extends StatelessWidget {
                       color: duplicated
                           ? GameColors.danger
                           : fixed
-                              ? scheme.onSurface
-                              : scheme.primary,
+                          ? scheme.onSurface
+                          : scheme.primary,
                     ),
                   ),
                 ),

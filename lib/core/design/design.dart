@@ -11,3 +11,6 @@ export 'widgets/game_scaffold.dart';
 export 'widgets/how_to_play.dart';
 export 'widgets/score_pill.dart';
 export 'widgets/win_banner.dart';
+export '../feel/celebration.dart';
+export '../feel/game_feel.dart';
+export '../feel/motion_widgets.dart';

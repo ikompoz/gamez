@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/game_registry.dart';
 import 'game_card.dart';
+import 'settings_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,7 +21,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<GameMeta> get _filtered {
     return kGames.where((g) {
-      final matchesQuery = _query.isEmpty ||
+      final matchesQuery =
+          _query.isEmpty ||
           g.name.toLowerCase().contains(_query.toLowerCase()) ||
           g.category.toLowerCase().contains(_query.toLowerCase()) ||
           g.description.toLowerCase().contains(_query.toLowerCase());
@@ -36,6 +38,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gamez — 100 Logic Games'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Settings',
+            onPressed: () => SettingsSheet.show(context),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -49,7 +58,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                fillColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
                 contentPadding: EdgeInsets.zero,
               ),
               onChanged: (v) => setState(() => _query = v),
@@ -69,7 +80,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? const Center(child: Text('No games found.'))
                 : LayoutBuilder(
                     builder: (context, constraints) {
-                      final cols = (constraints.maxWidth / 180).floor().clamp(2, 6);
+                      final cols = (constraints.maxWidth / 180).floor().clamp(
+                        2,
+                        6,
+                      );
                       return GridView.builder(
                         padding: const EdgeInsets.all(12),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

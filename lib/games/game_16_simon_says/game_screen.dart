@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -105,7 +104,7 @@ class _GameScreenState extends State<GameScreen> {
 
     for (final pad in _game.sequence) {
       setState(() => _lit = pad);
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       if (!await _wait(_game.showDuration, token)) return;
 
       setState(() => _lit = null);
@@ -137,9 +136,9 @@ class _GameScreenState extends State<GameScreen> {
 
     switch (result) {
       case PressResult.correct:
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       case PressResult.roundComplete:
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         _recordBest();
         unawaited(
           _wait(const Duration(milliseconds: 550), token).then((alive) {
@@ -152,7 +151,7 @@ class _GameScreenState extends State<GameScreen> {
           }),
         );
       case PressResult.wrong:
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
         setState(() {});
       case PressResult.ignored:
         break;
@@ -168,11 +167,11 @@ class _GameScreenState extends State<GameScreen> {
   bool get _isNewRecord => _game.level > 0 && _game.level == _bestLevel;
 
   String get _statusText => switch (_game.phase) {
-        SimonPhase.idle => 'Press Start to play',
-        SimonPhase.showing => 'Watch the sequence…',
-        SimonPhase.input => 'Your turn — ${_game.remaining} to go',
-        SimonPhase.gameOver => 'Game over',
-      };
+    SimonPhase.idle => 'Press Start to play',
+    SimonPhase.showing => 'Watch the sequence…',
+    SimonPhase.input => 'Your turn — ${_game.remaining} to go',
+    SimonPhase.gameOver => 'Game over',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -313,8 +312,8 @@ class _PadButton extends StatelessWidget {
                 alpha: isLit
                     ? 1.0
                     : interactive
-                        ? 0.72
-                        : 0.32,
+                    ? 0.72
+                    : 0.32,
               ),
               borderRadius: BorderRadius.circular(Corners.lg),
               boxShadow: isLit

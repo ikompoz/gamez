@@ -80,7 +80,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!result.moved) return;
 
     if (result.merged.isNotEmpty) {
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     }
     if (_game.score > _best) {
       _best = _game.score;
@@ -250,11 +250,11 @@ class _Tile extends StatelessWidget {
 
   /// Longer numbers need to step down so they never overflow the tile.
   double get _fontSize => switch (value) {
-        < 100 => 32,
-        < 1000 => 28,
-        < 10000 => 24,
-        _ => 20,
-      };
+    < 100 => 32,
+    < 1000 => 28,
+    < 10000 => 24,
+    _ => 20,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -267,17 +267,13 @@ class _Tile extends StatelessWidget {
       tween: Tween(begin: merged ? 0.8 : 1.0, end: 1.0),
       duration: Motion.quick,
       curve: Motion.emphasized,
-      builder: (context, scale, child) => Transform.scale(
-        scale: scale,
-        child: child,
-      ),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
       child: AnimatedContainer(
         duration: Motion.instant,
         curve: Motion.standard,
         decoration: BoxDecoration(
-          color: isEmpty
-              ? surface.cell.withValues(alpha: 0.35)
-              : _background,
+          color: isEmpty ? surface.cell.withValues(alpha: 0.35) : _background,
           borderRadius: Corners.smAll,
         ),
         child: isEmpty

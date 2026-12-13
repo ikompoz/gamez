@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -101,13 +100,13 @@ class _GameScreenState extends State<GameScreen> {
         case ReactionPhase.tooSoon:
           _wait?.cancel();
           _green = false;
-          HapticFeedback.heavyImpact();
+          GameFeel.error();
         case ReactionPhase.result:
           _green = false;
-          HapticFeedback.selectionClick();
+          GameFeel.tick();
         case ReactionPhase.done:
           _green = false;
-          HapticFeedback.mediumImpact();
+          GameFeel.success();
           final avg = _session.average!;
           if (_best == null || avg < _best!) {
             _best = avg;

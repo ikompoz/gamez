@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -101,7 +100,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.turn != Mark.x) return;
     if (!_game.play(index)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (_game.isOver) {
         _recordResult();
@@ -127,19 +126,19 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.isOver) _recordResult();
     });
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   void _recordResult() {
     if (_game.winner == Mark.x) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _streak++;
       if (_streak > _bestStreak) {
         _bestStreak = _streak;
         _saveBest(_bestStreak);
       }
     } else if (_game.winner == Mark.o) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
       _streak = 0;
     }
     // A draw leaves the streak alone — it is neither won nor lost.
@@ -175,14 +174,11 @@ class _GameScreenState extends State<GameScreen> {
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(
-            label: 'Streak',
-            value: _streak,
-            highlighted: true,
-          ),
+          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
           ScorePill(
             label: 'W/D/L',
-            value: '${_game.playerWins}/${_game.draws}/'
+            value:
+                '${_game.playerWins}/${_game.draws}/'
                 '${_game.computerWins}',
           ),
           ScorePill(
@@ -194,13 +190,14 @@ class _GameScreenState extends State<GameScreen> {
       ),
       banner: _game.isOver
           ? WinBanner(
-              outcome:
-                  _game.winner == Mark.x ? GameOutcome.won : GameOutcome.lost,
+              outcome: _game.winner == Mark.x
+                  ? GameOutcome.won
+                  : GameOutcome.lost,
               message: _game.isDraw
                   ? 'Nobody could force a line'
                   : _game.winner == Mark.x
-                      ? 'You got there first'
-                      : 'The computer got there first',
+                  ? 'You got there first'
+                  : 'The computer got there first',
               isNewRecord: _game.winner == Mark.x && _streak == _bestStreak,
               onPlayAgain: _newGame,
               playAgainLabel: 'Play Again',

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -79,14 +78,14 @@ class _GameScreenState extends State<GameScreen> {
   void _onEdgeTap(Edge edge) {
     if (!_game.cycle(edge)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
   void _onHint() {
     if (!_game.applyHint()) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -94,7 +93,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -331,8 +330,8 @@ class _LatticePainter extends CustomPainter {
         final color = game.isClueBroken(r, c)
             ? brokenColor
             : game.isClueSatisfied(r, c)
-                ? satisfiedColor
-                : clueColor;
+            ? satisfiedColor
+            : clueColor;
 
         final painter = TextPainter(
           text: TextSpan(

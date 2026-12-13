@@ -94,7 +94,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       switch (outcome) {
         case GuessRejected(reason: final reason):
-          HapticFeedback.lightImpact();
+          GameFeel.tap();
           _toast = switch (reason) {
             GuessRejection.tooShort => 'Not enough letters',
             GuessRejection.notAWord => 'Not in word list',
@@ -106,15 +106,15 @@ class _GameScreenState extends State<GameScreen> {
           _toast = null;
           _shakingRow = null;
           if (won) {
-            HapticFeedback.mediumImpact();
+            GameFeel.success();
             if (_game.streak > _bestStreak) {
               _bestStreak = _game.streak;
               _saveBest();
             }
           } else if (lost) {
-            HapticFeedback.heavyImpact();
+            GameFeel.error();
           } else {
-            HapticFeedback.selectionClick();
+            GameFeel.tick();
           }
       }
     });
@@ -140,7 +140,8 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isWon) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message: 'Solved in ${_game.attemptsUsed} '
+        message:
+            'Solved in ${_game.attemptsUsed} '
             '${_game.attemptsUsed == 1 ? 'try' : 'tries'}',
         isNewRecord: _game.streak == _bestStreak && _bestStreak > 0,
         detail: 'Streak: ${_game.streak}',
@@ -232,10 +233,9 @@ class _Toast extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: Theme.of(context)
-            .textTheme
-            .bodySmall
-            ?.copyWith(color: scheme.onInverseSurface),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: scheme.onInverseSurface),
       ),
     );
   }
@@ -293,8 +293,8 @@ class _GuessRow extends StatelessWidget {
     final letters = isSubmitted
         ? game.guesses[row]
         : isDraft
-            ? game.draft
-            : '';
+        ? game.draft
+        : '';
     final scores = isSubmitted ? game.scoresFor(row) : null;
 
     final rowWidget = Row(
@@ -319,10 +319,7 @@ class _GuessRow extends StatelessWidget {
       builder: (context, t, child) {
         // Two quick oscillations that settle back to centre.
         final offset = (1 - t) * 8 * (t * 12 % 2 < 1 ? 1 : -1);
-        return Transform.translate(
-          offset: Offset(offset, 0),
-          child: child,
-        );
+        return Transform.translate(offset: Offset(offset, 0), child: child);
       },
       child: rowWidget,
     );
@@ -425,10 +422,7 @@ class _Keyboard extends StatelessWidget {
               children: [
                 // Enter and Backspace flank the bottom row, as usual.
                 if (i == 2)
-                  _WideKey(
-                    label: 'ENTER',
-                    onTap: enabled ? onEnter : null,
-                  ),
+                  _WideKey(label: 'ENTER', onTap: enabled ? onEnter : null),
                 for (final letter in _rows[i].split(''))
                   Flexible(
                     child: _Key(

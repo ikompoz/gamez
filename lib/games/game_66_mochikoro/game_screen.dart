@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -24,7 +23,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Shade a rectangle around each number, as large as the '
+  objective:
+      'Shade a rectangle around each number, as large as the '
       'number says, leaving the unshaded water in one piece.',
   rules: [
     'Every shaded block is a rectangle holding exactly one number, and '
@@ -108,11 +108,11 @@ class _GameScreenState extends State<GameScreen> {
 
   void _tapCell(int row, int col) {
     if (_game.isClue(row, col)) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
     setState(() {
-      if (_game.cycle(row, col)) HapticFeedback.selectionClick();
+      if (_game.cycle(row, col)) GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -121,7 +121,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -129,7 +129,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -230,11 +230,7 @@ class _GameScreenState extends State<GameScreen> {
             onChanged: _setDifficulty,
           ),
           Expanded(
-            child: _Board(
-              game: _game,
-              mistakes: mistakes,
-              onCellTap: _tapCell,
-            ),
+            child: _Board(game: _game, mistakes: mistakes, onCellTap: _tapCell),
           ),
         ],
       ),
@@ -373,12 +369,13 @@ class _Cell extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${switch (state) {
-        kIsland => 'shaded',
-        kSea => 'water',
-        _ => 'blank',
-      }}'
+            kIsland => 'shaded',
+            kSea => 'water',
+            _ => 'blank',
+          }}'
           '${isClue ? ", numbered $clue" : ""}'
           '${wrong ? ", breaks a rule" : ""}',
       button: !isClue,
@@ -397,8 +394,8 @@ class _Cell extends StatelessWidget {
                 color: wrong
                     ? GameColors.danger
                     : state == kIsland
-                        ? scheme.primary
-                        : surface.gridLine.withValues(alpha: 0.55),
+                    ? scheme.primary
+                    : surface.gridLine.withValues(alpha: 0.55),
                 width: wrong ? 2 : (state == kIsland ? 1.5 : 0.5),
               ),
               borderRadius: state == kIsland ? Corners.smAll : null,
@@ -414,9 +411,7 @@ class _Cell extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: wrong
-                                ? GameColors.danger
-                                : scheme.onSurface,
+                            color: wrong ? GameColors.danger : scheme.onSurface,
                           ),
                         ),
                       ),
@@ -424,15 +419,15 @@ class _Cell extends StatelessWidget {
                   // A cell marked water carries a dot, so it reads as a
                   // decision rather than an untouched cell.
                   : state == kSea
-                      ? Container(
-                          width: 4,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: scheme.onSurface.withValues(alpha: 0.32),
-                            shape: BoxShape.circle,
-                          ),
-                        )
-                      : const SizedBox.expand(),
+                  ? Container(
+                      width: 4,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: scheme.onSurface.withValues(alpha: 0.32),
+                        shape: BoxShape.circle,
+                      ),
+                    )
+                  : const SizedBox.expand(),
             ),
           ),
         ),

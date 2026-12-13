@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -79,7 +78,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfWon() {
     if (!_game.isWon || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_game.score > _best) {
       _best = _game.score;
       _saveBest(_best);
@@ -92,7 +91,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.selectedColumn != null && _game.canDropOn(col)) {
         _game.moveTo(col);
         _recordIfWon();
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
 
@@ -101,7 +100,7 @@ class _GameScreenState extends State<GameScreen> {
       final grabbed = _game.selectedColumn == col
           ? _game.select(col, index)
           : _game.selectLongestRunAt(col, index);
-      if (grabbed) HapticFeedback.selectionClick();
+      if (grabbed) GameFeel.tick();
     });
   }
 
@@ -110,7 +109,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.selectedColumn != null && _game.canDropOn(col)) {
         _game.moveTo(col);
         _recordIfWon();
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
       _game.clearSelection();
@@ -121,14 +120,14 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.deal()) {
         _recordIfWon();
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
       }
     });
   }
 
   void _undo() {
     setState(() {
-      if (_game.undo()) HapticFeedback.selectionClick();
+      if (_game.undo()) GameFeel.tick();
     });
   }
 
@@ -189,15 +188,16 @@ class _GameScreenState extends State<GameScreen> {
               playAgainLabel: 'New Deal',
             )
           : _game.isStuck
-              ? WinBanner(
-                  outcome: GameOutcome.lost,
-                  message: 'No moves left',
-                  detail: '${_game.completedRuns} of '
-                      '${SpiderGame.runsToWin} runs completed',
-                  onPlayAgain: _newGame,
-                  playAgainLabel: 'New Deal',
-                )
-              : null,
+          ? WinBanner(
+              outcome: GameOutcome.lost,
+              message: 'No moves left',
+              detail:
+                  '${_game.completedRuns} of '
+                  '${SpiderGame.runsToWin} runs completed',
+              onPlayAgain: _newGame,
+              playAgainLabel: 'New Deal',
+            )
+          : null,
       body: _Tableau(
         game: _game,
         onCardTap: _onCardTap,
@@ -329,7 +329,8 @@ class _Column extends StatelessWidget {
 
     // Face-down cards peek less than face-up ones: only face-up cards need
     // to show a rank, and a tighter stack keeps long columns on screen.
-    double offsetFor(int i) => cards[i].faceUp ? cardHeight * 0.30 : cardHeight * 0.16;
+    double offsetFor(int i) =>
+        cards[i].faceUp ? cardHeight * 0.30 : cardHeight * 0.16;
 
     final tops = <double>[];
     var y = 0.0;
@@ -352,7 +353,8 @@ class _Column extends StatelessWidget {
             width: cardWidth,
             height: cardHeight,
             child: Semantics(
-              label: 'Column ${index + 1}'
+              label:
+                  'Column ${index + 1}'
                   '${cards.isEmpty ? ', empty' : ''}'
                   '${isDropTarget ? ', can drop here' : ''}',
               button: true,
@@ -374,7 +376,8 @@ class _Column extends StatelessWidget {
                 card: cards[i],
                 column: index,
                 indexInColumn: i,
-                selected: game.selectedColumn == index &&
+                selected:
+                    game.selectedColumn == index &&
                     i >= (game.selectedIndex ?? cards.length),
                 isTop: i == cards.length - 1,
                 isDropTarget: isDropTarget && i == cards.length - 1,
@@ -408,7 +411,8 @@ class _CardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = 'Column ${column + 1} card ${indexInColumn + 1}, '
+    final label =
+        'Column ${column + 1} card ${indexInColumn + 1}, '
         '${card.faceUp ? card.label : "face down"}'
         '${selected ? ', selected' : ''}'
         '${isDropTarget ? ', can drop here' : ''}';
@@ -524,7 +528,11 @@ class _FaceDown extends StatelessWidget {
         ],
       ),
       child: const Center(
-        child: Icon(Icons.grid_view_rounded, size: 14, color: Color(0x55FFFFFF)),
+        child: Icon(
+          Icons.grid_view_rounded,
+          size: 14,
+          color: Color(0x55FFFFFF),
+        ),
       ),
     );
   }

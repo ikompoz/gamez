@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -144,7 +143,7 @@ class _GameScreenState extends State<GameScreen> {
       _hover = null;
       if (result == null) {
         _notice = 'That piece does not fit there.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
       _selected = null;
@@ -156,9 +155,9 @@ class _GameScreenState extends State<GameScreen> {
           for (var r = 0; r < BlockPuzzleGame.boardSize; r++) (r, c),
       };
       if (result.linesCleared > 0) {
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
       } else {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       }
       if (_game.score > _best) {
         _best = _game.score;

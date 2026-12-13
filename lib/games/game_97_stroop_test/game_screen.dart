@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -97,7 +96,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _finish() {
     _timer?.cancel();
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_session.score > _best) {
       _best = _session.score;
       _saveBest(_best);
@@ -109,9 +108,9 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       _last = _session.answer(ink);
       if (_last == true) {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       } else {
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
       }
     });
     if (_session.isOver) _finish();

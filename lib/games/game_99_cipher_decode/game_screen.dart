@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -130,7 +129,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final best = _bests[_level];
     if (best == null || _seconds < best) {
@@ -149,7 +148,7 @@ class _GameScreenState extends State<GameScreen> {
     if (c == null) return;
     setState(() {
       if (_game.assign(c, plain)) {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         // Move on to the next letter still to find.
         if (plain.isNotEmpty) {
           final open = _game.puzzle.letters

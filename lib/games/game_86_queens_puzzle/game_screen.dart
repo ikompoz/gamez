@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -95,7 +94,7 @@ class _GameScreenState extends State<GameScreen> {
   });
 
   void _after() {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     final key = _game.solutionKey;
     if (key == null) {
       _handled = false;
@@ -103,7 +102,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     if (_handled) return;
     _handled = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) {
       _notice = 'Solved with a hint — not added to your collection.';
     } else if (_foundHere.add(key)) {

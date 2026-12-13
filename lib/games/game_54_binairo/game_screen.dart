@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -71,8 +70,8 @@ class _GameScreenState extends State<GameScreen> {
     final doneDay = prefs.getInt(_session.dailyCompletionKey);
     setState(() {
       _best = prefs.getInt(_session.bestScoreKey) ?? -1;
-      _dailyDone = _session.mode == PuzzleMode.daily &&
-          doneDay == _session.dayNumber;
+      _dailyDone =
+          _session.mode == PuzzleMode.daily && doneDay == _session.dayNumber;
     });
   }
 
@@ -100,8 +99,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _setPracticeSize(Difficulty size) {
-    if (size == _session.practiceSize &&
-        _session.mode == PuzzleMode.practice) {
+    if (size == _session.practiceSize && _session.mode == PuzzleMode.practice) {
       return;
     }
     setState(() {
@@ -140,10 +138,10 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int row, int col) {
     setState(() {
       if (!_puzzle.cycleCell(row, col)) {
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -152,7 +150,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_puzzle.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -160,7 +158,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_puzzle.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_session.mode == PuzzleMode.daily) {
       _dailyDone = true;
@@ -219,9 +217,7 @@ class _GameScreenState extends State<GameScreen> {
         pills: [
           ScorePill(
             label: isDaily ? 'Today' : 'Left',
-            value: isDaily
-                ? '#${_session.dayNumber}'
-                : '${_puzzle.emptyCount}',
+            value: isDaily ? '#${_session.dayNumber}' : '${_puzzle.emptyCount}',
             highlighted: true,
           ),
           ScorePill.number(label: 'Moves', value: _puzzle.moves),
@@ -424,7 +420,8 @@ class _Cell extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${value == kEmpty ? "empty" : "$value"}'
           '${fixed ? ", given" : ""}'
           '${conflicted ? ", breaks a rule" : ""}',
@@ -461,8 +458,8 @@ class _Cell extends StatelessWidget {
                       color: conflicted
                           ? GameColors.danger
                           : fixed
-                              ? scheme.onSurface
-                              : scheme.primary,
+                          ? scheme.onSurface
+                          : scheme.primary,
                     ),
                   ),
                 ),

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -68,10 +67,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = GomokuGame(
-      difficulty: widget.difficulty,
-      random: widget.random,
-    );
+    _game = GomokuGame(difficulty: widget.difficulty, random: widget.random);
     _loadBest();
   }
 
@@ -118,7 +114,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.turn != Stone.black) return;
     if (!_game.play(Move(row, col))) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (_game.isOver) {
         _recordResult();
@@ -144,7 +140,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.isOver) _recordResult();
     });
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   void _undo() {
@@ -153,19 +149,19 @@ class _GameScreenState extends State<GameScreen> {
 
     _runToken++;
     setState(() {});
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   void _recordResult() {
     if (_game.winner == Stone.black) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _streak++;
       if (_streak > _bestStreak) {
         _bestStreak = _streak;
         _saveBest(_bestStreak);
       }
     } else if (_game.winner == Stone.white) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
       _streak = 0;
     }
   }
@@ -189,8 +185,7 @@ class _GameScreenState extends State<GameScreen> {
         IconButton(
           icon: const Icon(Icons.undo),
           tooltip: 'Undo',
-          onPressed:
-              _game.stonesPlaced > 0 && !_thinking ? _undo : null,
+          onPressed: _game.stonesPlaced > 0 && !_thinking ? _undo : null,
         ),
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
@@ -199,20 +194,13 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _setDifficulty,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(
-                value: difficulty,
-                child: Text(difficulty.label),
-              ),
+              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(
-            label: 'Streak',
-            value: _streak,
-            highlighted: true,
-          ),
+          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
           ScorePill(
             label: 'W/L',
             value: '${_game.playerWins}/${_game.computerWins}',
@@ -232,8 +220,8 @@ class _GameScreenState extends State<GameScreen> {
               message: _game.isDraw
                   ? 'Neither side could make five'
                   : _game.winner == Stone.black
-                      ? 'Five in a row'
-                      : 'The computer got five first',
+                  ? 'Five in a row'
+                  : 'The computer got five first',
               isNewRecord:
                   _game.winner == Stone.black && _streak == _bestStreak,
               onPlayAgain: _newGame,
@@ -311,8 +299,7 @@ class _Board extends StatelessWidget {
                       height: step,
                       child: Semantics(
                         label: _describe(row, col),
-                        button: game.stoneAt(row, col) == null &&
-                            !game.isOver,
+                        button: game.stoneAt(row, col) == null && !game.isOver,
                         excludeSemantics: true,
                         onTap: () => onTap(row, col),
                         child: const SizedBox.expand(),

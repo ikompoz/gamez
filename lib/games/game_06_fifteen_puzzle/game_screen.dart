@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -45,7 +44,9 @@ class _GameScreenState extends State<GameScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     final stored = prefs.getInt(_bestScoreKey);
-    setState(() => _bestMoves = (stored == null || stored == 0) ? null : stored);
+    setState(
+      () => _bestMoves = (stored == null || stored == 0) ? null : stored,
+    );
   }
 
   Future<void> _saveBest(int value) async {
@@ -59,11 +60,11 @@ class _GameScreenState extends State<GameScreen> {
     if (_puzzle.isSolved) return;
     if (_puzzle.move(index).isEmpty) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (!_puzzle.isSolved) return;
 
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       final moves = _puzzle.moves;
       if (_bestMoves == null || moves < _bestMoves!) {
         _bestMoves = moves;
@@ -107,7 +108,9 @@ class _GameScreenState extends State<GameScreen> {
               onPlayAgain: _newGame,
             )
           : null,
-      body: GameBoard(child: _TileGrid(puzzle: _puzzle, onTap: _tap)),
+      body: GameBoard(
+        child: _TileGrid(puzzle: _puzzle, onTap: _tap),
+      ),
       footer: Text(
         'Tap an outlined tile to slide it.',
         textAlign: TextAlign.center,
@@ -189,7 +192,8 @@ class _Tile extends StatelessWidget {
     final (row, col) = position;
 
     return Semantics(
-      label: 'Tile $value, row ${row + 1}, column ${col + 1}'
+      label:
+          'Tile $value, row ${row + 1}, column ${col + 1}'
           '${canMove ? ', can move' : ''}',
       button: canMove,
       excludeSemantics: true,

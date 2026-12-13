@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -153,7 +152,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final board = _game.board;
     final best = _bests[board];
@@ -168,10 +167,10 @@ class _GameScreenState extends State<GameScreen> {
       _hover = null;
       if (!_game.place(piece, top, left)) {
         _notice = 'That piece does not fit there.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _notice = null;
       _selected = null;
       _afterMove();
@@ -215,7 +214,7 @@ class _GameScreenState extends State<GameScreen> {
           _usedHint = true;
           _notice = null;
           _selected = null;
-          HapticFeedback.mediumImpact();
+          GameFeel.success();
           _afterMove();
         case HintResult.deadEnd:
           _notice = 'These pieces cannot all stay — no answer keeps them.';

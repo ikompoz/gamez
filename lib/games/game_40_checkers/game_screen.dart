@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -29,7 +28,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Take every one of the computer’s pieces, or leave it with '
+  objective:
+      'Take every one of the computer’s pieces, or leave it with '
       'no move.',
   rules: [
     'You are red and move first, up the board.',
@@ -76,10 +76,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = CheckersGame(
-      difficulty: widget.difficulty,
-      random: widget.random,
-    );
+    _game = CheckersGame(difficulty: widget.difficulty, random: widget.random);
     _loadBest();
   }
 
@@ -139,7 +136,7 @@ class _GameScreenState extends State<GameScreen> {
     // another movable piece re-selects rather than failing.
     if (_game.movesFrom(square).isNotEmpty) {
       setState(() => _selected = square);
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       return;
     }
 
@@ -160,8 +157,8 @@ class _GameScreenState extends State<GameScreen> {
       if (!_game.isOver && _game.turn == Side.black) _thinking = true;
     });
 
-    HapticFeedback.selectionClick();
-    if (wasCapture) HapticFeedback.lightImpact();
+    GameFeel.tick();
+    if (wasCapture) GameFeel.tap();
 
     if (_game.isOver) {
       _recordResult();
@@ -185,7 +182,7 @@ class _GameScreenState extends State<GameScreen> {
       if (move == null) break;
 
       setState(() => _game.play(move));
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
 
       if (_game.turn != Side.black || _game.isOver) break;
 
@@ -204,14 +201,14 @@ class _GameScreenState extends State<GameScreen> {
   void _recordResult() {
     final winner = _game.winner;
     if (winner == Side.red) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _streak++;
       if (_streak > _bestStreak) {
         _bestStreak = _streak;
         _saveBest(_bestStreak);
       }
     } else if (winner == Side.black) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
       _streak = 0;
     }
     // A draw leaves the streak alone.
@@ -220,9 +217,7 @@ class _GameScreenState extends State<GameScreen> {
   String get _status {
     if (_game.isOver) {
       if (_game.isDraw) return 'A draw — no progress for a while.';
-      return _game.winner == Side.red
-          ? 'You win!'
-          : 'The computer wins.';
+      return _game.winner == Side.red ? 'You win!' : 'The computer wins.';
     }
     if (_thinking) return 'The computer is thinking…';
     if (_game.chainingFrom != null) return 'Keep jumping — you must.';
@@ -258,10 +253,7 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _setDifficulty,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(
-                value: difficulty,
-                child: Text(difficulty.label),
-              ),
+              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
           ],
         ),
       ],
@@ -288,10 +280,9 @@ class _GameScreenState extends State<GameScreen> {
               message: _game.isDraw
                   ? 'Neither side could make progress'
                   : _game.winner == Side.red
-                      ? 'You cleared the board'
-                      : 'The computer cleared the board',
-              isNewRecord:
-                  _game.winner == Side.red && _streak == _bestStreak,
+                  ? 'You cleared the board'
+                  : 'The computer cleared the board',
+              isNewRecord: _game.winner == Side.red && _streak == _bestStreak,
               onPlayAgain: _newGame,
               playAgainLabel: 'Play Again',
             )
@@ -349,8 +340,9 @@ class _Board extends StatelessWidget {
                           square: Square(row, col),
                           piece: game.pieceAt(Square(row, col)),
                           isSelected: selected == Square(row, col),
-                          isDestination:
-                              destinations.contains(Square(row, col)),
+                          isDestination: destinations.contains(
+                            Square(row, col),
+                          ),
                           isMovable: movable.contains(Square(row, col)),
                           onTap: onTap,
                         ),
@@ -410,17 +402,17 @@ class _SquareTile extends StatelessWidget {
           child: Center(
             child: piece == null
                 ? (isDestination
-                    ? FractionallySizedBox(
-                        widthFactor: 0.3,
-                        heightFactor: 0.3,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.6),
+                      ? FractionallySizedBox(
+                          widthFactor: 0.3,
+                          heightFactor: 0.3,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.6),
+                            ),
                           ),
-                        ),
-                      )
-                    : null)
+                        )
+                      : null)
                 : _Disc(piece: piece!, highlight: isMovable && !isSelected),
           ),
         ),
@@ -429,15 +421,19 @@ class _SquareTile extends StatelessWidget {
   }
 
   String _describe() {
-    final buffer = StringBuffer('Row ${square.row + 1}, '
-        'column ${square.col + 1}');
+    final buffer = StringBuffer(
+      'Row ${square.row + 1}, '
+      'column ${square.col + 1}',
+    );
 
     final current = piece;
     if (current == null) {
       buffer.write(', empty');
     } else {
-      buffer.write(', ${current.side == Side.red ? 'red' : 'black'} '
-          '${current.isKing ? 'king' : 'piece'}');
+      buffer.write(
+        ', ${current.side == Side.red ? 'red' : 'black'} '
+        '${current.isKing ? 'king' : 'piece'}',
+      );
     }
 
     if (isSelected) buffer.write(', selected');

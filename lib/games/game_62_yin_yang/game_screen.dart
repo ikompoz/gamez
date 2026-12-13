@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -24,7 +23,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Colour every cell light or dark so that each colour forms '
+  objective:
+      'Colour every cell light or dark so that each colour forms '
       'one connected region, and no 2×2 square is all one colour.',
   rules: [
     'Connected means joined edge to edge — touching at a corner does not '
@@ -108,11 +108,11 @@ class _GameScreenState extends State<GameScreen> {
 
   void _tapCell(int row, int col) {
     if (_game.isGiven(row, col)) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
     setState(() {
-      if (_game.cycle(row, col)) HapticFeedback.selectionClick();
+      if (_game.cycle(row, col)) GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -121,7 +121,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -129,7 +129,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -222,11 +222,7 @@ class _GameScreenState extends State<GameScreen> {
             onChanged: _setDifficulty,
           ),
           Expanded(
-            child: _Board(
-              game: _game,
-              mistakes: mistakes,
-              onCellTap: _tapCell,
-            ),
+            child: _Board(game: _game, mistakes: mistakes, onCellTap: _tapCell),
           ),
         ],
       ),
@@ -362,12 +358,13 @@ class _Cell extends StatelessWidget {
     };
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${switch (colour) {
-        kWhite => 'light',
-        kBlack => 'dark',
-        _ => 'blank',
-      }}'
+            kWhite => 'light',
+            kBlack => 'dark',
+            _ => 'blank',
+          }}'
           '${given ? ", given" : ""}'
           '${wrong ? ", in a 2 by 2 square of one colour" : ""}',
       button: !given,

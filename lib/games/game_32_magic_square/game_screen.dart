@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -21,7 +20,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Arrange the numbers so every row, column and both diagonals '
+  objective:
+      'Arrange the numbers so every row, column and both diagonals '
       'add up to the same total.',
   rules: [
     'Tap a square, then tap a number to place it.',
@@ -95,7 +95,7 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int index) {
     if (_game.isGiven(index)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() => _selected = index);
   }
 
@@ -104,7 +104,7 @@ class _GameScreenState extends State<GameScreen> {
     if (index == null) return;
     if (!_game.place(index, value)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
@@ -113,14 +113,14 @@ class _GameScreenState extends State<GameScreen> {
     if (index == null) return;
     if (!_game.place(index, null)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
   void _onHint() {
     if (!_game.applyHint()) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -128,7 +128,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -139,8 +139,8 @@ class _GameScreenState extends State<GameScreen> {
       title: 'Magic Square',
       rules: _rules,
       onRestart: _newGame,
-      confirmRestart: _game.placedCount > _game.givens.length &&
-          !_game.isSolved,
+      confirmRestart:
+          _game.placedCount > _game.givens.length && !_game.isSolved,
       actions: [
         PopupMenuButton<MagicLevel>(
           icon: const Icon(Icons.tune),
@@ -151,8 +151,10 @@ class _GameScreenState extends State<GameScreen> {
             for (final level in MagicLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · sums to '
-                    '${level.magicConstant}'),
+                child: Text(
+                  '${level.label} · sums to '
+                  '${level.magicConstant}',
+                ),
               ),
           ],
         ),
@@ -193,11 +195,7 @@ class _GameScreenState extends State<GameScreen> {
           Expanded(
             child: GameBoard(
               innerPadding: const EdgeInsets.all(Insets.sm),
-              child: _Grid(
-                game: _game,
-                selected: _selected,
-                onTap: _onCellTap,
-              ),
+              child: _Grid(game: _game, selected: _selected, onTap: _onCellTap),
             ),
           ),
           const SizedBox(height: Insets.sm),
@@ -290,11 +288,11 @@ class _Square extends StatelessWidget {
 
     // A square shows red when any line through it is full and wrong, which
     // is the earliest point a mistake can be proved.
-    final broken = game.isLineBroken(game.rowAt(row)) ||
+    final broken =
+        game.isLineBroken(game.rowAt(row)) ||
         game.isLineBroken(game.columnAt(col)) ||
         (row == col && game.isLineBroken(game.mainDiagonal)) ||
-        (row + col == game.size - 1 &&
-            game.isLineBroken(game.antiDiagonal));
+        (row + col == game.size - 1 && game.isLineBroken(game.antiDiagonal));
 
     return Semantics(
       label: _describe(value: value, given: given, broken: broken),
@@ -311,15 +309,15 @@ class _Square extends StatelessWidget {
               color: given
                   ? surface.board
                   : isSelected
-                      ? scheme.primary.withValues(alpha: 0.3)
-                      : surface.cell,
+                  ? scheme.primary.withValues(alpha: 0.3)
+                  : surface.cell,
               borderRadius: BorderRadius.circular(Corners.md),
               border: Border.all(
                 color: broken
                     ? GameColors.danger
                     : isSelected
-                        ? scheme.primary
-                        : surface.gridLine,
+                    ? scheme.primary
+                    : surface.gridLine,
                 width: broken || isSelected ? 2 : 0.5,
               ),
             ),
@@ -333,9 +331,7 @@ class _Square extends StatelessWidget {
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       // Given numbers read quieter than the player's own.
-                      color: given
-                          ? scheme.onSurfaceVariant
-                          : scheme.onSurface,
+                      color: given ? scheme.onSurfaceVariant : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -431,8 +427,9 @@ class _PadKey extends StatelessWidget {
         height: 40,
         child: Material(
           color: used
-              ? theme.colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.35)
+              ? theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.35,
+                )
               : theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(Corners.sm),
           child: InkWell(
@@ -444,8 +441,9 @@ class _PadKey extends StatelessWidget {
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: used
-                      ? theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.5)
+                      ? theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.5,
+                        )
                       : theme.colorScheme.onSurface,
                 ),
               ),

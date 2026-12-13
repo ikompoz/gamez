@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -82,11 +81,11 @@ class _GameScreenState extends State<GameScreen> {
   void _onTap(int index) {
     if (_game.move(index).isEmpty) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (!_game.isSolved) return;
 
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       if (_bestMoves == null || _game.moves < _bestMoves!) {
         _bestMoves = _game.moves;
         _saveBest(_game.moves);
@@ -128,7 +127,7 @@ class _GameScreenState extends State<GameScreen> {
               message: _isPerfect
                   ? 'Perfect — solved in the fewest possible moves'
                   : 'Solved in ${_game.moves} moves '
-                      '(best possible was $_optimalMoves)',
+                        '(best possible was $_optimalMoves)',
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
               playAgainLabel: 'New Board',

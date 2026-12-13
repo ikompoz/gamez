@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -83,7 +82,7 @@ class _GameScreenState extends State<GameScreen> {
         _left = 0;
         _run.timeOut();
         _lastPoints = 0;
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
         _after();
       }
     });
@@ -102,9 +101,9 @@ class _GameScreenState extends State<GameScreen> {
       if (points == null) return;
       _lastPoints = points;
       if (points > 0) {
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
       } else {
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
       }
       _after();
     });

@@ -98,10 +98,12 @@ class _GameScreenState extends State<GameScreen> {
 
     switch (result) {
       case TickResult.ate:
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       case TickResult.died:
+        GameFeel.error();
+        _endRun();
       case TickResult.won:
-        HapticFeedback.heavyImpact();
+        GameFeel.success();
         _endRun();
       case TickResult.moved:
       case TickResult.idle:
@@ -225,9 +227,9 @@ class _GameScreenState extends State<GameScreen> {
                     game: _game,
                     bodyColor: Theme.of(context).colorScheme.primary,
                     foodColor: GameColors.warning,
-                    gridColor: GameSurface.of(context)
-                        .gridLine
-                        .withValues(alpha: 0.25),
+                    gridColor: GameSurface.of(
+                      context,
+                    ).gridLine.withValues(alpha: 0.25),
                   ),
                   child: const SizedBox.expand(),
                 ),
@@ -323,10 +325,7 @@ class _SnakePainter extends CustomPainter {
     for (var i = snake.length - 1; i >= 0; i--) {
       final shade = snake.length == 1 ? 1.0 : 1 - (i / snake.length) * 0.55;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          cellRect(snake[i]),
-          const Radius.circular(3),
-        ),
+        RRect.fromRectAndRadius(cellRect(snake[i]), const Radius.circular(3)),
         Paint()..color = bodyColor.withValues(alpha: shade),
       );
     }
@@ -341,17 +340,15 @@ class _SnakePainter extends CustomPainter {
     final along = head.width * 0.2;
     final across = head.width * 0.22;
 
-    final isVertical = game.direction == Direction.up ||
-        game.direction == Direction.down;
+    final isVertical =
+        game.direction == Direction.up || game.direction == Direction.down;
     final forward = switch (game.direction) {
       Direction.up || Direction.left => -along,
       Direction.down || Direction.right => along,
     };
 
     for (final side in [-across, across]) {
-      final offset = isVertical
-          ? Offset(side, forward)
-          : Offset(forward, side);
+      final offset = isVertical ? Offset(side, forward) : Offset(forward, side);
       canvas.drawCircle(head.center + offset, radius, paint);
     }
   }

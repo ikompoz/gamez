@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -81,7 +80,7 @@ class _GameScreenState extends State<GameScreen> {
 
       if (_game.isWon && !_recorded) {
         _recorded = true;
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         if (_bestMoves < 0 || _game.moves < _bestMoves) {
           _bestMoves = _game.moves;
           _saveBest(_bestMoves);
@@ -89,8 +88,8 @@ class _GameScreenState extends State<GameScreen> {
       }
     });
 
-    HapticFeedback.selectionClick();
-    if (moved) HapticFeedback.lightImpact();
+    GameFeel.tick();
+    if (moved) GameFeel.tap();
   }
 
   void _onPileTap(PileRef pile) {
@@ -234,11 +233,7 @@ class _TopRow extends StatelessWidget {
                 width: slot,
                 child: _CardSlot(
                   width: cardWidth,
-                  child: _Foundation(
-                    game: game,
-                    index: i,
-                    onTap: onTap,
-                  ),
+                  child: _Foundation(game: game, index: i, onTap: onTap),
                 ),
               ),
           ],
@@ -260,12 +255,8 @@ class _CardSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: SizedBox(
-          width: width,
-          height: width / aspect,
-          child: child,
-        ),
-      );
+    child: SizedBox(width: width, height: width / aspect, child: child),
+  );
 }
 
 class _FreeCell extends StatelessWidget {
@@ -291,7 +282,7 @@ class _FreeCell extends StatelessWidget {
       label: card == null
           ? 'Free cell ${index + 1}, empty'
           : 'Free cell ${index + 1}, ${_describe(card)}'
-              '${selected ? ', selected' : ''}',
+                '${selected ? ', selected' : ''}',
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -455,7 +446,8 @@ class _Column extends StatelessWidget {
             width: cardWidth,
             height: cardHeight,
             child: Semantics(
-              label: 'Column ${index + 1} card ${i + 1}, '
+              label:
+                  'Column ${index + 1} card ${i + 1}, '
                   '${_describe(cards[i])}'
                   '${i >= heldFrom ? ', selected' : ''}',
               button: true,
@@ -465,10 +457,7 @@ class _Column extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => onTap(pile),
                 onDoubleTap: () => onDoubleTap(pile),
-                child: _CardFace(
-                  card: cards[i],
-                  selected: i >= heldFrom,
-                ),
+                child: _CardFace(card: cards[i], selected: i >= heldFrom),
               ),
             ),
           ),
@@ -568,10 +557,11 @@ class _EmptySlot extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       height: 1,
-                      color: (isRed
-                              ? GameColors.danger
-                              : Theme.of(context).colorScheme.onSurface)
-                          .withValues(alpha: 0.35),
+                      color:
+                          (isRed
+                                  ? GameColors.danger
+                                  : Theme.of(context).colorScheme.onSurface)
+                              .withValues(alpha: 0.35),
                     ),
                   ),
           ),

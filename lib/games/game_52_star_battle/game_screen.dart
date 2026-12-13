@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -107,7 +106,7 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int row, int col) {
     setState(() {
       _game.cycleCell(row, col);
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -116,7 +115,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -124,7 +123,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -361,12 +360,13 @@ class _Cell extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, region ${region + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, region ${region + 1}, '
           '${switch (mark) {
-        CellMark.star => 'star',
-        CellMark.excluded => 'ruled out',
-        CellMark.empty => 'empty',
-      }}'
+            CellMark.star => 'star',
+            CellMark.excluded => 'ruled out',
+            CellMark.empty => 'empty',
+          }}'
           '${conflicted ? ", breaks a rule" : ""}',
       button: true,
       excludeSemantics: true,
@@ -394,17 +394,17 @@ class _Cell extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 child: switch (mark) {
                   CellMark.star => Icon(
-                      Icons.star_rounded,
-                      size: 28,
-                      color: conflicted
-                          ? Colors.white
-                          : (isDark ? Colors.white : Colors.black87),
-                    ),
+                    Icons.star_rounded,
+                    size: 28,
+                    color: conflicted
+                        ? Colors.white
+                        : (isDark ? Colors.white : Colors.black87),
+                  ),
                   CellMark.excluded => Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: scheme.onSurface.withValues(alpha: 0.45),
-                    ),
+                    Icons.close_rounded,
+                    size: 18,
+                    color: scheme.onSurface.withValues(alpha: 0.45),
+                  ),
                   CellMark.empty => const SizedBox(width: 20, height: 20),
                 },
               ),

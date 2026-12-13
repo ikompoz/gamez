@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -89,12 +88,12 @@ class _GameScreenState extends State<GameScreen> {
       if (matched && _game.isWon) _recordWin();
     });
 
-    HapticFeedback.selectionClick();
-    if (matched) HapticFeedback.lightImpact();
+    GameFeel.tick();
+    if (matched) GameFeel.tap();
   }
 
   void _recordWin() {
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     final used = _game.shufflesUsed;
     if (_bestShuffles < 0 || used < _bestShuffles) {
       _bestShuffles = used;
@@ -107,7 +106,7 @@ class _GameScreenState extends State<GameScreen> {
     if (pair == null) return;
 
     setState(() => _hinted = pair);
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   void _shuffle() {
@@ -115,7 +114,7 @@ class _GameScreenState extends State<GameScreen> {
       _game.shuffle();
       _hinted = null;
     });
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
   }
 
   void _undo() {
@@ -125,7 +124,7 @@ class _GameScreenState extends State<GameScreen> {
       _game.undo();
       _hinted = null;
     });
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   String get _status {
@@ -190,11 +189,7 @@ class _GameScreenState extends State<GameScreen> {
           : null,
       body: GameBoard(
         innerPadding: const EdgeInsets.all(Insets.xs),
-        child: _TableauView(
-          game: _game,
-          hinted: _hinted,
-          onTap: _onSlotTap,
-        ),
+        child: _TableauView(game: _game, hinted: _hinted, onTap: _onSlotTap),
       ),
       footer: Text(
         _status,
@@ -254,10 +249,12 @@ class _TableauView extends StatelessWidget {
             children: [
               for (final tile in ordered)
                 Positioned(
-                  left: (layout.slots[tile.slot].x +
+                  left:
+                      (layout.slots[tile.slot].x +
                           layout.slots[tile.slot].layer * liftPerLayer) *
                       unit,
-                  top: (layout.slots[tile.slot].y -
+                  top:
+                      (layout.slots[tile.slot].y -
                           layout.slots[tile.slot].layer * liftPerLayer) *
                       unit,
                   width: tileWidth,
@@ -266,7 +263,8 @@ class _TableauView extends StatelessWidget {
                     tile: tile,
                     isFree: game.isFree(tile.slot),
                     isSelected: game.selectedSlot == tile.slot,
-                    isHinted: hinted != null &&
+                    isHinted:
+                        hinted != null &&
                         (hinted!.$1 == tile.slot || hinted!.$2 == tile.slot),
                     onTap: () => onTap(tile.slot),
                   ),
@@ -314,13 +312,10 @@ class _TileView extends StatelessWidget {
     final face = isSelected
         ? const Color(0xFFFFD54F)
         : isHinted
-            ? GameColors.success.withValues(alpha: 0.75)
-            : isFree
-                ? base
-                : Color.alphaBlend(
-                    Colors.black.withValues(alpha: 0.28),
-                    base,
-                  );
+        ? GameColors.success.withValues(alpha: 0.75)
+        : isFree
+        ? base
+        : Color.alphaBlend(Colors.black.withValues(alpha: 0.28), base);
 
     return Semantics(
       label: _describe(),
@@ -342,8 +337,8 @@ class _TileView extends StatelessWidget {
                 color: isSelected
                     ? const Color(0xFFF57F17)
                     : isHinted
-                        ? GameColors.success
-                        : Colors.black.withValues(alpha: 0.35),
+                    ? GameColors.success
+                    : Colors.black.withValues(alpha: 0.35),
                 width: isSelected || isHinted ? 1.6 : 0.6,
               ),
               boxShadow: const [

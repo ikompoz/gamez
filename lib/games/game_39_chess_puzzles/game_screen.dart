@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -19,7 +18,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Find the move that forces checkmate. White always moves '
+  objective:
+      'Find the move that forces checkmate. White always moves '
       'first.',
   rules: [
     'Tap one of your pieces, then tap where it should go.',
@@ -73,15 +73,15 @@ class _GameScreenState extends State<GameScreen> {
     });
 
     if (!wasSolved && _game.isSolved) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       if (_game.solvedCount > _best) {
         _best = _game.solvedCount;
         _saveBest(_best);
       }
     } else if (_game.lastMoveWrong) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
     } else {
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     }
   }
 
@@ -108,8 +108,9 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     final selected = _game.selected;
-    final destinations =
-        selected == null ? const <Square>[] : _game.destinationsFrom(selected);
+    final destinations = selected == null
+        ? const <Square>[]
+        : _game.destinationsFrom(selected);
 
     return GameScaffold(
       title: 'Chess Puzzles',
@@ -133,11 +134,7 @@ class _GameScreenState extends State<GameScreen> {
             value: _game.solvedCount,
             highlighted: true,
           ),
-          ScorePill(
-            label: 'Best',
-            value: '$_best',
-            icon: Icons.emoji_events,
-          ),
+          ScorePill(label: 'Best', value: '$_best', icon: Icons.emoji_events),
         ],
       ),
       banner: _game.isSolved
@@ -159,9 +156,9 @@ class _GameScreenState extends State<GameScreen> {
               child: Text(
                 _game.puzzle.title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(height: Insets.sm),
@@ -188,12 +185,12 @@ class _GameScreenState extends State<GameScreen> {
             _status,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: _game.lastMoveWrong
-                      ? GameColors.danger
-                      : _game.isSolved
-                          ? GameColors.success
-                          : null,
-                ),
+              color: _game.lastMoveWrong
+                  ? GameColors.danger
+                  : _game.isSolved
+                  ? GameColors.success
+                  : null,
+            ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -249,8 +246,9 @@ class _Board extends StatelessWidget {
                           square: Square(row, col),
                           piece: board.pieceAt(Square(row, col)),
                           isSelected: selected == Square(row, col),
-                          isDestination:
-                              destinations.contains(Square(row, col)),
+                          isDestination: destinations.contains(
+                            Square(row, col),
+                          ),
                           onTap: onTap,
                         ),
                       ),
@@ -282,8 +280,18 @@ class _SquareTile extends StatelessWidget {
 
   /// Unicode chess figures, as the spec asks for.
   static const _glyphs = {
-    'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
-    'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟',
+    'K': '♔',
+    'Q': '♕',
+    'R': '♖',
+    'B': '♗',
+    'N': '♘',
+    'P': '♙',
+    'k': '♚',
+    'q': '♛',
+    'r': '♜',
+    'b': '♝',
+    'n': '♞',
+    'p': '♟',
   };
 
   static const _names = {
@@ -312,8 +320,8 @@ class _SquareTile extends StatelessWidget {
           color: isSelected
               ? scheme.primary.withValues(alpha: 0.55)
               : isLight
-                  ? const Color(0xFFEFD9B4)
-                  : const Color(0xFFB58863),
+              ? const Color(0xFFEFD9B4)
+              : const Color(0xFFB58863),
           child: Stack(
             alignment: Alignment.center,
             children: [

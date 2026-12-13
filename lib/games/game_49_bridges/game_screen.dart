@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -112,14 +111,14 @@ class _GameScreenState extends State<GameScreen> {
       final changed = _game.tapIsland(index);
 
       if (changed && held != null && held != index) {
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       } else if (changed) {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       }
 
       if (_game.isSolved && !_recorded) {
         _recorded = true;
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         if (_best < 0 || _game.moves < _best) {
           _best = _game.moves;
           _saveBest(_best);
@@ -194,7 +193,9 @@ class _GameScreenState extends State<GameScreen> {
             selected: _game.difficulty,
             onChanged: _setDifficulty,
           ),
-          Expanded(child: _Board(game: _game, onIslandTap: _onIslandTap)),
+          Expanded(
+            child: _Board(game: _game, onIslandTap: _onIslandTap),
+          ),
         ],
       ),
       footer: Text(
@@ -251,9 +252,9 @@ class _Board extends StatelessWidget {
           final radius = step * 0.36;
 
           Offset centreOf(Island island) => Offset(
-                island.col * step + step / 2,
-                island.row * step + step / 2,
-              );
+            island.col * step + step / 2,
+            island.row * step + step / 2,
+          );
 
           return Center(
             child: SizedBox(
@@ -267,8 +268,10 @@ class _Board extends StatelessWidget {
                         game: game,
                         step: step,
                         radius: radius,
-                        bridgeCount: game.builtBridges.values
-                            .fold(0, (sum, n) => sum + n),
+                        bridgeCount: game.builtBridges.values.fold(
+                          0,
+                          (sum, n) => sum + n,
+                        ),
                         moves: game.moves,
                         islandCount: game.islands.length,
                         gridSize: game.gridSize,
@@ -323,11 +326,9 @@ class _IslandDot extends StatelessWidget {
     final background = selected
         ? GameColors.warning
         : satisfied
-            ? GameColors.success
-            : surface.cell;
-    final foreground = selected || satisfied
-        ? Colors.white
-        : scheme.onSurface;
+        ? GameColors.success
+        : surface.cell;
+    final foreground = selected || satisfied ? Colors.white : scheme.onSurface;
 
     return Positioned(
       left: centre.dx - radius,
@@ -335,7 +336,8 @@ class _IslandDot extends StatelessWidget {
       width: radius * 2,
       height: radius * 2,
       child: Semantics(
-        label: 'Island at row ${island.row + 1} column ${island.col + 1}, '
+        label:
+            'Island at row ${island.row + 1} column ${island.col + 1}, '
             'needs ${island.required}, has $built'
             '${satisfied ? ", done" : ""}'
             '${selected ? ", selected" : ""}',
@@ -355,8 +357,8 @@ class _IslandDot extends StatelessWidget {
                 color: selected
                     ? GameColors.warning
                     : satisfied
-                        ? GameColors.success
-                        : scheme.onSurface.withValues(alpha: 0.45),
+                    ? GameColors.success
+                    : scheme.onSurface.withValues(alpha: 0.45),
                 width: selected ? 3 : 2,
               ),
             ),
@@ -435,13 +437,10 @@ class _BridgePainter extends CustomPainter {
       final to = Offset(b.col * step + step / 2, b.row * step + step / 2);
       final horizontal = a.row == b.row;
 
-      final shifts = entry.value == 1
-          ? const [0.0]
-          : [-offset, offset];
+      final shifts = entry.value == 1 ? const [0.0] : [-offset, offset];
 
       for (final shift in shifts) {
-        final delta =
-            horizontal ? Offset(0, shift) : Offset(shift, 0);
+        final delta = horizontal ? Offset(0, shift) : Offset(shift, 0);
         canvas.drawLine(from + delta, to + delta, bridgePaint);
       }
     }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -97,7 +96,7 @@ class _GameScreenState extends State<GameScreen> {
     if (color == null) return;
     if (!_game.extendPath(color, cell)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
@@ -111,7 +110,7 @@ class _GameScreenState extends State<GameScreen> {
 
       if (!_game.isSolved) return;
 
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _solved++;
       _saveSolved();
     });

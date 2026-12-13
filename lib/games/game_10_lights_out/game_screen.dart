@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -49,7 +48,9 @@ class _GameScreenState extends State<GameScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     final stored = prefs.getInt(_bestScoreKey);
-    setState(() => _bestMoves = (stored == null || stored == 0) ? null : stored);
+    setState(
+      () => _bestMoves = (stored == null || stored == 0) ? null : stored,
+    );
   }
 
   Future<void> _saveBest(int value) async {
@@ -75,13 +76,13 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isSolved) return;
     if (_game.press(row, col).isEmpty) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       _hint = null;
 
       if (!_game.isSolved) return;
 
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       final moves = _game.moves;
       if (_bestMoves == null || moves < _bestMoves!) {
         _bestMoves = moves;
@@ -93,7 +94,7 @@ class _GameScreenState extends State<GameScreen> {
   void _showHint() {
     final hint = _game.hint();
     if (hint == null) return;
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() => _hint = hint);
   }
 
@@ -225,9 +226,7 @@ class _Light extends StatelessWidget {
           decoration: BoxDecoration(
             color: lit ? GameColors.warning : GameSurface.of(context).cell,
             borderRadius: Corners.mdAll,
-            border: hinted
-                ? Border.all(color: scheme.primary, width: 3)
-                : null,
+            border: hinted ? Border.all(color: scheme.primary, width: 3) : null,
             // A lit cell glows, which reads as "on" far better than colour
             // alone on a dark board.
             boxShadow: lit

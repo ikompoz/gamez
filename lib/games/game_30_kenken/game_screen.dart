@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -47,7 +46,8 @@ class GameScreen extends StatefulWidget {
 String kenKenCageLabel(Cage cage) => cage.label;
 
 const _rules = GameRules(
-  objective: 'Fill the grid so every row and column holds each digit once, '
+  objective:
+      'Fill the grid so every row and column holds each digit once, '
       'and every cage hits its target.',
   rules: [
     'Tap a cell, then tap a digit to place it.',
@@ -107,7 +107,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _onCellTap(Cell cell) {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() => _selected = cell);
   }
 
@@ -116,7 +116,7 @@ class _GameScreenState extends State<GameScreen> {
     if (cell == null) return;
     if (!_game.enter(cell, digit)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
@@ -125,14 +125,14 @@ class _GameScreenState extends State<GameScreen> {
     if (cell == null) return;
     if (!_game.enter(cell, null)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
   void _onHint() {
     if (!_game.applyHint()) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -140,7 +140,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -217,7 +217,7 @@ class _GameScreenState extends State<GameScreen> {
               cage.op == CageOp.given
                   ? 'This cell holds ${cage.target}.'
                   : 'This cage makes ${widget.cageLabel(cage)} from '
-                      '${cage.size} cells.',
+                        '${cage.size} cells.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -267,7 +267,8 @@ class _Grid extends StatelessWidget {
                         cageLabel: cageLabel,
                         cell: (row, col),
                         isSelected: selected == (row, col),
-                        inSelectedCage: selected != null &&
+                        inSelectedCage:
+                            selected != null &&
                             game.cageAt(selected!).cells.contains((row, col)),
                         onTap: onTap,
                       ),
@@ -328,8 +329,8 @@ class _Square extends StatelessWidget {
             color: isSelected
                 ? scheme.primary.withValues(alpha: 0.3)
                 : inSelectedCage
-                    ? scheme.primary.withValues(alpha: 0.1)
-                    : surface.cell,
+                ? scheme.primary.withValues(alpha: 0.1)
+                : surface.cell,
             border: Border(
               top: side((row - 1, col)),
               bottom: side((row + 1, col)),
@@ -366,8 +367,9 @@ class _Square extends StatelessWidget {
                       entry?.toString() ?? '',
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color:
-                            isConflict ? GameColors.danger : scheme.onSurface,
+                        color: isConflict
+                            ? GameColors.danger
+                            : scheme.onSurface,
                       ),
                     ),
                   ),
@@ -387,8 +389,7 @@ class _Square extends StatelessWidget {
   }) {
     final (row, col) = cell;
     final content = entry?.toString() ?? 'empty';
-    final anchor =
-        game.isCageAnchor(cell) ? ', cage ${cageLabel(cage)}' : '';
+    final anchor = game.isCageAnchor(cell) ? ', cage ${cageLabel(cage)}' : '';
 
     return 'Row ${row + 1}, column ${col + 1}, $content$anchor'
         '${isConflict ? ', conflict' : ''}';
@@ -415,8 +416,10 @@ class _DigitPad extends StatelessWidget {
         // overflows on a narrow phone.
         final count = max + 1;
         const spacing = 3.0;
-        final width = ((constraints.maxWidth - spacing * count) / count)
-            .clamp(20.0, 46.0);
+        final width = ((constraints.maxWidth - spacing * count) / count).clamp(
+          20.0,
+          46.0,
+        );
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,

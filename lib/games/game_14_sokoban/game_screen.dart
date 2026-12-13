@@ -76,11 +76,11 @@ class _GameScreenState extends State<GameScreen> {
   void _move(Move direction) {
     if (_game.move(direction) == MoveOutcome.blocked) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       if (!_game.isSolved) return;
 
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       // Progress counts distinct levels finished, not replays.
       if (_levelIndex + 1 > _levelsCompleted) {
         _levelsCompleted = _levelIndex + 1;
@@ -91,7 +91,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _undo() {
     if (!_game.undo()) return;
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() {});
   }
 
@@ -234,7 +234,9 @@ class _Warehouse extends StatelessWidget {
               child: Row(
                 children: [
                   for (var c = 0; c < game.cols; c++)
-                    Expanded(child: _Tile(game: game, cell: (r, c))),
+                    Expanded(
+                      child: _Tile(game: game, cell: (r, c)),
+                    ),
                 ],
               ),
             ),
@@ -300,8 +302,8 @@ class _Tile extends StatelessWidget {
                       color: stuck
                           ? GameColors.danger
                           : isGoal
-                              ? GameColors.success
-                              : GameColors.warning,
+                          ? GameColors.success
+                          : GameColors.warning,
                       borderRadius: BorderRadius.circular(3),
                       border: Border.all(
                         color: Colors.black.withValues(alpha: 0.25),

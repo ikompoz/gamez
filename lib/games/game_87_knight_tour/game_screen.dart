@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -96,10 +95,10 @@ class _GameScreenState extends State<GameScreen> {
 
   /// Records the furthest the knight got, once the tour ends.
   void _after() {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     if (!(_tour.isComplete || _tour.isStuck) || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final best = _bests[_tour.n] ?? 0;
     if (_tour.visited > best) {
@@ -117,7 +116,7 @@ class _GameScreenState extends State<GameScreen> {
           _after();
         } else {
           _notice = 'No tour can start there — pick a marked square.';
-          HapticFeedback.lightImpact();
+          GameFeel.tap();
         }
         return;
       }
@@ -127,7 +126,7 @@ class _GameScreenState extends State<GameScreen> {
         _notice =
             'A knight moves two squares one way and one the other, '
             'to a square not yet visited.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }

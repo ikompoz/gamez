@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -54,10 +53,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = SolitaireGame(
-      drawCount: widget.drawCount,
-      random: widget.random,
-    );
+    _game = SolitaireGame(drawCount: widget.drawCount, random: widget.random);
     _loadBest();
   }
 
@@ -83,7 +79,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.isWon && !_recorded) {
         _recorded = true;
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         if (_bestMoves < 0 || _game.moves < _bestMoves) {
           _bestMoves = _game.moves;
           _saveBest(_bestMoves);
@@ -91,8 +87,8 @@ class _GameScreenState extends State<GameScreen> {
       }
     });
 
-    HapticFeedback.selectionClick();
-    if (moved) HapticFeedback.lightImpact();
+    GameFeel.tick();
+    if (moved) GameFeel.tap();
   }
 
   void _onStockTap() {
@@ -290,12 +286,8 @@ class _Slot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: SizedBox(
-          width: width,
-          height: width / aspect,
-          child: child,
-        ),
-      );
+    child: SizedBox(width: width, height: width / aspect, child: child),
+  );
 }
 
 class _StockPile extends StatelessWidget {
@@ -348,8 +340,7 @@ class _WastePile extends StatelessWidget {
       );
     }
 
-    final selected =
-        game.selection?.from == const PileRef(PileKind.waste);
+    final selected = game.selection?.from == const PileRef(PileKind.waste);
 
     return Semantics(
       label: 'Waste, ${_describe(card)}${selected ? ', selected' : ''}',
@@ -530,7 +521,8 @@ class _Column extends StatelessWidget {
               card: cards[i],
               column: index,
               position: i,
-              isSelected: selection != null &&
+              isSelected:
+                  selection != null &&
                   selection.from == pile &&
                   i >= selection.cardIndex,
               onTap: () => onPileTap(pile, i),
@@ -562,7 +554,8 @@ class _TableauCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Column ${column + 1} card ${position + 1}, '
+      label:
+          'Column ${column + 1} card ${position + 1}, '
           '${card.faceUp ? _describe(card) : 'face down'}'
           '${isSelected ? ', selected' : ''}',
       button: card.faceUp,
@@ -580,8 +573,7 @@ class _TableauCard extends StatelessWidget {
   }
 }
 
-String _describe(PlayingCard card) =>
-    '${card.label} of ${card.suit.name}';
+String _describe(PlayingCard card) => '${card.label} of ${card.suit.name}';
 
 /// A face-up card.
 class _CardFace extends StatelessWidget {
@@ -708,10 +700,11 @@ class _EmptySlot extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       height: 1,
-                      color: (isRed
-                              ? GameColors.danger
-                              : Theme.of(context).colorScheme.onSurface)
-                          .withValues(alpha: 0.35),
+                      color:
+                          (isRed
+                                  ? GameColors.danger
+                                  : Theme.of(context).colorScheme.onSurface)
+                              .withValues(alpha: 0.35),
                     ),
                   ),
           ),

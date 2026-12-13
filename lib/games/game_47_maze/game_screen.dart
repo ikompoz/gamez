@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -94,7 +93,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     // A run that leaned on a hint is not a record. Without this the best
     // score converges on the optimum for every maze and stops meaning
@@ -111,10 +110,10 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.move(direction)) {
         _shownPath = const [];
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         _recordIfSolved();
       } else {
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }
@@ -228,7 +227,8 @@ class _GameScreenState extends State<GameScreen> {
               onVerticalDragEnd: _onSwipe,
               behavior: HitTestBehavior.opaque,
               child: Semantics(
-                label: 'Maze, ${_game.size} by ${_game.size}. '
+                label:
+                    'Maze, ${_game.size} by ${_game.size}. '
                     'You are at row ${_game.player.row + 1}, '
                     'column ${_game.player.col + 1}. '
                     '${_game.movesRemaining} steps from the goal.',
@@ -359,10 +359,9 @@ class _ArrowPad extends StatelessWidget {
               // so the pad shows the shape of the corridor you are in.
               foregroundColor: open
                   ? null
-                  : Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.28),
+                  : Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.28),
             ),
           ),
         ),
@@ -463,10 +462,8 @@ class _MazePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cell = size.width / game.size;
-    Offset centre(Point point) => Offset(
-          point.col * cell + cell / 2,
-          point.row * cell + cell / 2,
-        );
+    Offset centre(Point point) =>
+        Offset(point.col * cell + cell / 2, point.row * cell + cell / 2);
 
     canvas.drawRect(Offset.zero & size, Paint()..color = cellColor);
 
@@ -493,8 +490,8 @@ class _MazePainter extends CustomPainter {
 
     // A shown route, drawn under the walls so it never hides one.
     if (shownPath.length > 1) {
-      final route = Path()..moveTo(centre(shownPath.first).dx,
-          centre(shownPath.first).dy);
+      final route = Path()
+        ..moveTo(centre(shownPath.first).dx, centre(shownPath.first).dy);
       for (final point in shownPath.skip(1)) {
         route.lineTo(centre(point).dx, centre(point).dy);
       }
@@ -533,7 +530,10 @@ class _MazePainter extends CustomPainter {
         }
         if (row == game.size - 1 && game.hasWall(point, Dir.south)) {
           canvas.drawLine(
-              Offset(left, bottom), Offset(right, bottom), wallPaint);
+            Offset(left, bottom),
+            Offset(right, bottom),
+            wallPaint,
+          );
         }
         if (col == game.size - 1 && game.hasWall(point, Dir.east)) {
           canvas.drawLine(Offset(right, top), Offset(right, bottom), wallPaint);
@@ -547,11 +547,7 @@ class _MazePainter extends CustomPainter {
       cell * 0.30,
       Paint()..color = playerColor,
     );
-    canvas.drawCircle(
-      centre(player),
-      cell * 0.11,
-      Paint()..color = cellColor,
-    );
+    canvas.drawCircle(centre(player), cell * 0.11, Paint()..color = cellColor);
   }
 
   @override

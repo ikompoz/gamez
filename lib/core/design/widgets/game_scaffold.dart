@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../feel/celebration.dart';
+import '../../feel/game_feel.dart';
+import '../../feel/motion_widgets.dart';
 import '../tokens.dart';
 import 'how_to_play.dart';
+import 'win_banner.dart';
 
 /// The standard shell for every game screen.
 ///
@@ -49,6 +53,9 @@ class GameScaffold extends StatelessWidget {
     this.banner,
   });
 
+  bool get _won =>
+      banner is WinBanner && (banner! as WinBanner).outcome == GameOutcome.won;
+
   Future<void> _handleRestart(BuildContext context) async {
     if (!confirmRestart) {
       onRestart!();
@@ -87,11 +94,8 @@ class GameScaffold extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.help_outline),
               tooltip: 'How to play',
-              onPressed: () => HowToPlaySheet.show(
-                context,
-                title: title,
-                rules: rules!,
-              ),
+              onPressed: () =>
+                  HowToPlaySheet.show(context, title: title, rules: rules!),
             ),
           if (onRestart != null)
             IconButton(
@@ -103,23 +107,32 @@ class GameScaffold extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: Column(
+        child: Stack(
           children: [
-            ?statusBar,
-            // The board takes the remaining height; status and footer stay
-            // visible, which is what keeps content from being clipped.
-            Expanded(child: body),
-            ?banner,
-            if (footer != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Insets.lg,
-                  0,
-                  Insets.lg,
-                  Insets.lg,
+            Column(
+              children: [
+                ?statusBar,
+                // The board takes the remaining height; status and footer stay
+                // visible, which is what keeps content from being clipped. It
+                // shakes when the game reports a mistake.
+                Expanded(
+                  child: Shake(listenable: GameFeel.errors, child: body),
                 ),
-                child: footer!,
-              ),
+                ?banner,
+                if (footer != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Insets.lg,
+                      0,
+                      Insets.lg,
+                      Insets.lg,
+                    ),
+                    child: footer!,
+                  ),
+              ],
+            ),
+            // A win sets off confetti over the whole screen, once.
+            if (_won) const Positioned.fill(child: Celebration()),
           ],
         ),
       ),

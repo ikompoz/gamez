@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -131,9 +130,9 @@ class _GameScreenState extends State<GameScreen> {
 
     switch (result) {
       case FlipResult.firstCard:
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       case FlipResult.matched:
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         if (_game.isWon) _onWin();
       case FlipResult.mismatched:
         // Held face up long enough to memorise, then turned back.
@@ -148,7 +147,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onWin() {
     _stopClock();
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     // Moves and time are tracked separately: a careful player and a fast one
     // each have a record worth chasing.
@@ -181,9 +180,7 @@ class _GameScreenState extends State<GameScreen> {
             for (final level in MemoryLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text(
-                  '${level.label} · ${level.columns}×${level.rows}',
-                ),
+                child: Text('${level.label} · ${level.columns}×${level.rows}'),
               ),
           ],
         ),
@@ -210,7 +207,8 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isWon
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'All pairs found in ${_game.moves} moves · '
+              message:
+                  'All pairs found in ${_game.moves} moves · '
                   '${ScorePill.formatDuration(_stopwatch.elapsed)}',
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
@@ -224,9 +222,7 @@ class _GameScreenState extends State<GameScreen> {
       footer: Text(
         _bestSeconds == null
             ? 'Tap two cards to find a pair.'
-            : 'Best time: ${ScorePill.formatDuration(
-                Duration(seconds: _bestSeconds!),
-              )}',
+            : 'Best time: ${ScorePill.formatDuration(Duration(seconds: _bestSeconds!))}',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -308,13 +304,11 @@ class _CardTile extends StatelessWidget {
               color: card.matched
                   ? GameColors.success.withValues(alpha: 0.28)
                   : revealed
-                      ? surface.cell
-                      : scheme.primary.withValues(alpha: 0.75),
+                  ? surface.cell
+                  : scheme.primary.withValues(alpha: 0.75),
               borderRadius: BorderRadius.circular(Corners.md),
               border: Border.all(
-                color: card.matched
-                    ? GameColors.success
-                    : surface.gridLine,
+                color: card.matched ? GameColors.success : surface.gridLine,
                 width: card.matched ? 2 : 1,
               ),
             ),
@@ -352,11 +346,9 @@ class _CardTile extends StatelessWidget {
     final state = card.matched
         ? 'matched'
         : card.faceUp
-            ? 'face up'
-            : 'face down';
-    final face = card.isRevealed
-        ? ', symbol ${card.symbol + 1}'
-        : '';
+        ? 'face up'
+        : 'face down';
+    final face = card.isRevealed ? ', symbol ${card.symbol + 1}' : '';
 
     return 'Card ${index + 1}, $state$face';
   }

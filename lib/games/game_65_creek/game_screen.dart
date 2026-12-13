@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -24,7 +23,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Shade some cells so every numbered corner has exactly that '
+  objective:
+      'Shade some cells so every numbered corner has exactly that '
       'many shaded cells touching it, and all the unshaded cells stay '
       'joined up.',
   rules: [
@@ -111,7 +111,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _tapCell(int row, int col) {
     setState(() {
-      if (_game.cycle(row, col)) HapticFeedback.selectionClick();
+      if (_game.cycle(row, col)) GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -120,7 +120,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -128,7 +128,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -319,8 +319,7 @@ class _Board extends StatelessWidget {
                           game: game,
                           row: r,
                           col: c,
-                          wrong: showMistakes &&
-                              game.mistakes.contains((r, c)),
+                          wrong: showMistakes && game.mistakes.contains((r, c)),
                           onTap: () => onCellTap(r, c),
                         ),
                       ),
@@ -386,7 +385,8 @@ class _ClueDisc extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Corner ${row + 1}, ${col + 1}: $value'
+      label:
+          'Corner ${row + 1}, ${col + 1}: $value'
           '${broken ? ", cannot be satisfied" : ""}'
           '${satisfied ? ", satisfied" : ""}',
       excludeSemantics: true,
@@ -454,12 +454,13 @@ class _Cell extends StatelessWidget {
     };
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${switch (state) {
-        kShaded => 'shaded',
-        kClear => 'clear',
-        _ => 'blank',
-      }}'
+            kShaded => 'shaded',
+            kClear => 'clear',
+            _ => 'blank',
+          }}'
           '${wrong ? ", beside a corner that cannot be satisfied" : ""}',
       button: true,
       excludeSemantics: true,

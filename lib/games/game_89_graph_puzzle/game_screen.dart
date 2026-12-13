@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -119,10 +118,10 @@ class _GameScreenState extends State<GameScreen> {
   void _undo() => setState(() => _game.undo());
 
   void _after() {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     if (!_game.isComplete || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final best = _bests[_difficulty];
     if (best == null || _seconds < best) {

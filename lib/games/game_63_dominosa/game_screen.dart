@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -127,7 +126,7 @@ class _GameScreenState extends State<GameScreen> {
         // from. Tapping the same cell twice breaks it instead, which
         // costs one extra tap and keeps both gestures available.
         _selected = (row, col);
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         return;
       }
 
@@ -136,7 +135,7 @@ class _GameScreenState extends State<GameScreen> {
         // one, otherwise just cancel.
         if (_game.pairAt(row, col) != kUnpaired) {
           _game.unpair(row, col);
-          HapticFeedback.selectionClick();
+          GameFeel.tick();
         }
         _selected = null;
         return;
@@ -144,7 +143,7 @@ class _GameScreenState extends State<GameScreen> {
 
       if (_game.pair(selected.$1, selected.$2, row, col)) {
         _selected = null;
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         _recordIfSolved();
         return;
       }
@@ -152,7 +151,7 @@ class _GameScreenState extends State<GameScreen> {
       // Not a neighbour: treat it as choosing a different cell rather
       // than as an error, which is what a player means by it.
       _selected = (row, col);
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
     });
   }
 
@@ -161,7 +160,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.revealDomino() == null) return;
       _usedHint = true;
       _selected = null;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -170,7 +169,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {

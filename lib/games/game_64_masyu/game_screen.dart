@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -24,7 +23,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Draw one closed loop through the circles. The loop runs '
+  objective:
+      'Draw one closed loop through the circles. The loop runs '
       'between neighbouring cells, never crosses itself, and need not '
       'visit every cell.',
   rules: [
@@ -111,7 +111,7 @@ class _GameScreenState extends State<GameScreen> {
   void _toggleEdge(Edge edge) {
     setState(() {
       if (!_game.toggleEdge(edge)) return;
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -120,7 +120,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealEdge() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -128,7 +128,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -307,8 +307,7 @@ class _Board extends StatelessWidget {
     final broken = showMistakes && loopClosed
         ? game.brokenClues
         : const <(int, int)>{};
-    final branching =
-        showMistakes ? game.branchingCells : const <(int, int)>{};
+    final branching = showMistakes ? game.branchingCells : const <(int, int)>{};
 
     return GameBoard(
       innerPadding: const EdgeInsets.all(Insets.sm),
@@ -394,7 +393,8 @@ class _EdgeTarget extends StatelessWidget {
       width: width,
       height: height,
       child: Semantics(
-        label: 'Segment between row ${r1 + 1} column ${c1 + 1} and row '
+        label:
+            'Segment between row ${r1 + 1} column ${c1 + 1} and row '
             '${r2 + 1} column ${c2 + 1}'
             '${drawn ? ", drawn" : ", empty"}',
         button: true,
@@ -490,11 +490,7 @@ class _MasyuPainter extends CustomPainter {
               ..style = PaintingStyle.stroke,
           );
         } else {
-          canvas.drawCircle(
-            centre(r, c),
-            radius,
-            Paint()..color = edgeColour,
-          );
+          canvas.drawCircle(centre(r, c), radius, Paint()..color = edgeColour);
         }
       }
     }

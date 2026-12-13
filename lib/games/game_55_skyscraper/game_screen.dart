@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -116,7 +115,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _selectCell(int row, int col) {
     if (_game.isFixed(row, col)) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
     setState(() {
@@ -127,7 +126,7 @@ class _GameScreenState extends State<GameScreen> {
         _selectedRow = row;
         _selectedCol = col;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     });
   }
 
@@ -138,7 +137,7 @@ class _GameScreenState extends State<GameScreen> {
 
     setState(() {
       if (!_game.toggleHeight(row, col, height)) return;
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -159,7 +158,7 @@ class _GameScreenState extends State<GameScreen> {
       _usedHint = true;
       _selectedRow = null;
       _selectedCol = null;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -169,7 +168,7 @@ class _GameScreenState extends State<GameScreen> {
     _recorded = true;
     _selectedRow = null;
     _selectedCol = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -201,8 +200,9 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final duplicates =
-        _checkWork && !_game.isSolved ? _game.duplicates : const <(int, int)>{};
+    final duplicates = _checkWork && !_game.isSolved
+        ? _game.duplicates
+        : const <(int, int)>{};
     final broken = _checkWork && !_game.isSolved
         ? _game.brokenClues
         : const <(Edge, int)>{};
@@ -353,9 +353,7 @@ class _HeightPad extends StatelessWidget {
                   height: 44,
                   child: FilledButton.tonal(
                     onPressed: enabled ? () => onHeight(height) : null,
-                    style: FilledButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                    ),
+                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
                     child: Text(
                       '$height',
                       style: const TextStyle(
@@ -421,7 +419,8 @@ class _Board extends StatelessWidget {
           Widget clue(Edge edge, int index) {
             final wrong = brokenClues.contains((edge, index));
             return Semantics(
-              label: '${edge.label} clue ${index + 1}: '
+              label:
+                  '${edge.label} clue ${index + 1}: '
                   '${game.clueAt(edge, index)} visible, '
                   'currently ${game.visibleFrom(edge, index)}'
                   '${wrong ? ", does not match" : ""}',
@@ -542,7 +541,8 @@ class _Cell extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${value == kEmpty ? "empty" : "height $value"}'
           '${fixed ? ", given" : ""}'
           '${selected ? ", selected" : ""}'
@@ -565,8 +565,8 @@ class _Cell extends StatelessWidget {
                 color: duplicated
                     ? GameColors.danger
                     : selected
-                        ? GameColors.warning
-                        : surface.gridLine.withValues(alpha: 0.6),
+                    ? GameColors.warning
+                    : surface.gridLine.withValues(alpha: 0.6),
                 width: duplicated || selected ? 2 : 0.5,
               ),
             ),
@@ -583,8 +583,8 @@ class _Cell extends StatelessWidget {
                       color: duplicated
                           ? GameColors.danger
                           : fixed
-                              ? scheme.onSurface
-                              : scheme.primary,
+                          ? scheme.onSurface
+                          : scheme.primary,
                     ),
                   ),
                 ),

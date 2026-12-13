@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -24,7 +23,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Divide the whole grid into regions, one around each dot, '
+  objective:
+      'Divide the whole grid into regions, one around each dot, '
       'so every region looks the same after a half turn about its dot.',
   rules: [
     'Every cell belongs to exactly one region, and every region holds '
@@ -126,7 +126,7 @@ class _GameScreenState extends State<GameScreen> {
   void _selectGalaxy(int galaxy) {
     setState(() {
       _selected = galaxy;
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     });
   }
 
@@ -138,7 +138,7 @@ class _GameScreenState extends State<GameScreen> {
   /// 142 taps and as many as 240 on a 36-cell grid.
   void _tapCell(int row, int col) {
     if (_game.isDotCell(row, col)) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
 
@@ -146,9 +146,9 @@ class _GameScreenState extends State<GameScreen> {
       if (!_game.claim(row, col, _selected)) {
         // The selected galaxy cannot reach this cell: its mirror would
         // fall off the grid.
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       } else {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       }
 
       // Checked whether or not that claim changed anything, because a
@@ -168,7 +168,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (!_game.unclaim(row, col)) return;
       _selected = 0;
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     });
   }
 
@@ -177,7 +177,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.revealCell() == null) return;
       _usedHint = true;
       _selected = 0;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -185,7 +185,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -260,7 +260,7 @@ class _GameScreenState extends State<GameScreen> {
               detail: _usedHint
                   ? 'Not recorded — you used a hint'
                   : '${_game.difficulty.summary} · '
-                      '${_game.galaxyCount} galaxies',
+                        '${_game.galaxyCount} galaxies',
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
               playAgainLabel: 'New Puzzle',
@@ -381,10 +381,9 @@ class _GalaxyPicker extends StatelessWidget {
                   side: BorderSide(
                     color: isSelected
                         ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context)
-                            .colorScheme
-                            .outline
-                            .withValues(alpha: 0.4),
+                        : Theme.of(
+                            context,
+                          ).colorScheme.outline.withValues(alpha: 0.4),
                     width: isSelected ? 2.5 : 1,
                   ),
                   shape: RoundedRectangleBorder(borderRadius: Corners.smAll),
@@ -392,8 +391,7 @@ class _GalaxyPicker extends StatelessWidget {
                 child: Text(
                   '${index + 1}',
                   style: TextStyle(
-                    fontWeight:
-                        isSelected ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                   ),
                 ),
               ),
@@ -509,10 +507,7 @@ class _DotPainter extends CustomPainter {
     for (final dot in dots) {
       // halfRow counts half-cells, so the centre in pixels is
       // halfRow/2 * cell.
-      final centre = Offset(
-        dot.halfCol / 2 * cell,
-        dot.halfRow / 2 * cell,
-      );
+      final centre = Offset(dot.halfCol / 2 * cell, dot.halfRow / 2 * cell);
       canvas.drawCircle(centre, radius, fill);
       canvas.drawCircle(centre, radius + 2.5, ring);
     }
@@ -621,7 +616,8 @@ class _Cell extends StatelessWidget {
     final outOfReach = !isDot && !reachable;
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           '${galaxy == kUnclaimed ? "unclaimed" : "galaxy ${galaxy + 1}"}'
           '${isDot ? ", dot" : ""}'
           '${wrong ? ", breaks a rule" : ""}'
@@ -639,9 +635,7 @@ class _Cell extends StatelessWidget {
           duration: Motion.instant,
           curve: Motion.standard,
           foregroundDecoration: outOfReach
-              ? BoxDecoration(
-                  color: scheme.surface.withValues(alpha: 0.45),
-                )
+              ? BoxDecoration(color: scheme.surface.withValues(alpha: 0.45))
               : null,
           decoration: BoxDecoration(
             color: background,

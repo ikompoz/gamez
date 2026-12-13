@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -145,7 +144,7 @@ class _SortScreenState extends State<SortScreen> {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final best = _bests[_current.key];
     if (best == null || _game.moves < best) {
@@ -172,7 +171,7 @@ class _SortScreenState extends State<SortScreen> {
       }
       if (_game.move(from, tube)) {
         _selected = null;
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         _afterMove();
         return;
       }
@@ -183,7 +182,7 @@ class _SortScreenState extends State<SortScreen> {
         _notice = widget.balls
             ? 'That ball cannot go there.'
             : 'That cannot be poured there.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }
@@ -197,7 +196,7 @@ class _SortScreenState extends State<SortScreen> {
           _usedHint = true;
           _notice = null;
           _game.move(move!.$1, move.$2);
-          HapticFeedback.mediumImpact();
+          GameFeel.success();
           _afterMove();
         case SortHint.deadEnd:
           _notice = 'This position cannot be solved — undo some moves.';

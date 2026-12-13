@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -122,7 +121,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       switch (_q.guess(value)) {
         case GuessResult.correct:
-          HapticFeedback.mediumImpact();
+          GameFeel.success();
           if (!_q.hinted) {
             _streak++;
             final best = _bests[_level] ?? 0;
@@ -132,11 +131,11 @@ class _GameScreenState extends State<GameScreen> {
             }
           }
         case GuessResult.tryAgain:
-          HapticFeedback.heavyImpact();
+          GameFeel.error();
           _notice = 'Not $value — one more try.';
           _entry = '';
         case GuessResult.wrong:
-          HapticFeedback.heavyImpact();
+          GameFeel.error();
           _streak = 0;
         case GuessResult.ignored:
           break;

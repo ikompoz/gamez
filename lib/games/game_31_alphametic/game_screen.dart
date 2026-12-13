@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -19,7 +18,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Work out which digit each letter stands for so the sum comes '
+  objective:
+      'Work out which digit each letter stands for so the sum comes '
       'out.',
   rules: [
     'Tap a letter, then tap a digit to assign it.',
@@ -86,7 +86,7 @@ class _GameScreenState extends State<GameScreen> {
   void _nextPuzzle() => _openPuzzle((_index + 1) % kAlphametics.length);
 
   void _onLetterTap(String letter) {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() => _selected = letter);
   }
 
@@ -95,7 +95,7 @@ class _GameScreenState extends State<GameScreen> {
     if (letter == null) return;
     if (!_game.assign(letter, digit)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
@@ -104,14 +104,14 @@ class _GameScreenState extends State<GameScreen> {
     if (letter == null) return;
     if (!_game.assign(letter, null)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
   void _onHint() {
     if (!_game.applyHint()) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -119,7 +119,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -184,11 +184,7 @@ class _GameScreenState extends State<GameScreen> {
           children: [
             _Sum(game: _game, theme: theme),
             const SizedBox(height: Insets.lg),
-            _LetterRow(
-              game: _game,
-              selected: _selected,
-              onTap: _onLetterTap,
-            ),
+            _LetterRow(game: _game, selected: _selected, onTap: _onLetterTap),
           ],
         ),
       ),
@@ -272,11 +268,8 @@ class _WordRow extends StatelessWidget {
             style: theme.textTheme.titleLarge,
           ),
         ),
-        for (final letter in word.split('')) _Column(
-          letter: letter,
-          game: game,
-          theme: theme,
-        ),
+        for (final letter in word.split(''))
+          _Column(letter: letter, game: game, theme: theme),
       ],
     );
   }
@@ -318,9 +311,8 @@ class _Column extends StatelessWidget {
               color: badLeading
                   ? GameColors.danger
                   : digit == null
-                      ? theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.4)
-                      : theme.colorScheme.primary,
+                  ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4)
+                  : theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -384,7 +376,8 @@ class _LetterRow extends StatelessWidget {
       children: [
         for (final letter in game.letters)
           Semantics(
-            label: 'Letter $letter, '
+            label:
+                'Letter $letter, '
                 '${game.digitFor(letter)?.toString() ?? 'unassigned'}',
             button: true,
             selected: selected == letter,
@@ -443,8 +436,10 @@ class _DigitPad extends StatelessWidget {
         // never overflows on a narrow phone.
         const count = 11;
         const spacing = 3.0;
-        final width = ((constraints.maxWidth - spacing * count) / count)
-            .clamp(18.0, 34.0);
+        final width = ((constraints.maxWidth - spacing * count) / count).clamp(
+          18.0,
+          34.0,
+        );
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -493,8 +488,7 @@ class _PadKey extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Semantics(
-      label: semanticLabel ??
-          'Digit $label${taken ? ', in use' : ''}',
+      label: semanticLabel ?? 'Digit $label${taken ? ', in use' : ''}',
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
@@ -505,8 +499,9 @@ class _PadKey extends StatelessWidget {
           height: 44,
           child: Material(
             color: taken
-                ? theme.colorScheme.surfaceContainerHighest
-                    .withValues(alpha: 0.4)
+                ? theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
+                  )
                 : theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(Corners.sm),
             child: InkWell(
@@ -518,8 +513,9 @@ class _PadKey extends StatelessWidget {
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: taken
-                        ? theme.colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.5)
+                        ? theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.5,
+                          )
                         : theme.colorScheme.onSurface,
                   ),
                 ),

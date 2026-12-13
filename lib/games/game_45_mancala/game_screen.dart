@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -97,7 +96,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isGameOver || _recorded) return;
     _recorded = true;
     if (_game.winner == Side.south) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       if (_game.southScore > _best) {
         _best = _game.southScore;
         _saveBest(_best);
@@ -110,8 +109,8 @@ class _GameScreenState extends State<GameScreen> {
 
     setState(() {
       final result = _game.sow(index)!;
-      HapticFeedback.selectionClick();
-      if (result.captured > 0) HapticFeedback.mediumImpact();
+      GameFeel.tick();
+      if (result.captured > 0) GameFeel.success();
       _recordIfWon();
     });
 
@@ -291,18 +290,17 @@ class _Board extends StatelessWidget {
                       child: Row(
                         children: [
                           // Right to left: pit 12 first.
-                          for (var i = MancalaGame.pitsPerSide - 1;
-                              i >= 0;
-                              i--)
+                          for (var i = MancalaGame.pitsPerSide - 1; i >= 0; i--)
                             Expanded(
                               child: _Pit(
                                 index: MancalaGame.pitIndex(Side.north, i),
                                 label: 'Opponent pit ${i + 1}',
                                 count: game.stonesAt(
-                                    MancalaGame.pitIndex(Side.north, i)),
+                                  MancalaGame.pitIndex(Side.north, i),
+                                ),
                                 playable: false,
-                                active: game.turn == Side.north &&
-                                    !game.isGameOver,
+                                active:
+                                    game.turn == Side.north && !game.isGameOver,
                                 onTap: null,
                               ),
                             ),
@@ -327,14 +325,18 @@ class _Board extends StatelessWidget {
                                 index: MancalaGame.pitIndex(Side.south, i),
                                 label: 'Your pit ${i + 1}',
                                 count: game.stonesAt(
-                                    MancalaGame.pitIndex(Side.south, i)),
-                                playable: enabled &&
+                                  MancalaGame.pitIndex(Side.south, i),
+                                ),
+                                playable:
+                                    enabled &&
                                     game.canSow(
-                                        MancalaGame.pitIndex(Side.south, i)),
+                                      MancalaGame.pitIndex(Side.south, i),
+                                    ),
                                 active:
                                     game.turn == Side.south && !game.isGameOver,
                                 onTap: () => onPitTap(
-                                    MancalaGame.pitIndex(Side.south, i)),
+                                  MancalaGame.pitIndex(Side.south, i),
+                                ),
                               ),
                             ),
                         ],
@@ -387,7 +389,8 @@ class _Pit extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     return Semantics(
-      label: '$label, $count ${count == 1 ? "stone" : "stones"}'
+      label:
+          '$label, $count ${count == 1 ? "stone" : "stones"}'
           '${playable ? ", playable" : ""}',
       button: playable,
       excludeSemantics: true,

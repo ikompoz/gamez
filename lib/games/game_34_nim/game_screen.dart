@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -23,7 +22,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Take objects from the piles. Who takes the last one is set '
+  objective:
+      'Take objects from the piles. Who takes the last one is set '
       'by the rule you choose.',
   rules: [
     'On your turn, take any number of objects from a single pile.',
@@ -100,7 +100,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isOver || _thinking) return;
     if (_game.piles[pile] == 0) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() => _selectedPile = pile);
   }
 
@@ -109,7 +109,7 @@ class _GameScreenState extends State<GameScreen> {
     if (pile == null || _thinking) return;
     if (!_game.play(NimMove(pile, count))) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() {
       _selectedPile = null;
       if (_game.isOver) {
@@ -136,18 +136,18 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.isOver) _recordIfWon();
     });
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
   }
 
   void _recordIfWon() {
     if (_game.winner == NimPlayer.human) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       if (_game.humanWins > _bestStreak) {
         _bestStreak = _game.humanWins;
         _saveBest(_bestStreak);
       }
     } else {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
     }
   }
 
@@ -215,9 +215,10 @@ class _GameScreenState extends State<GameScreen> {
               message: _game.winner == NimPlayer.human
                   ? 'You beat a perfect player'
                   : _rule == NimRule.normal
-                      ? 'The computer took the last object'
-                      : 'You were left with the last object',
-              isNewRecord: _game.winner == NimPlayer.human &&
+                  ? 'The computer took the last object'
+                  : 'You were left with the last object',
+              isNewRecord:
+                  _game.winner == NimPlayer.human &&
                   _game.humanWins == _bestStreak,
               onPlayAgain: _newGame,
               playAgainLabel: 'New Game',
@@ -253,10 +254,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           if (selected != null && !_game.isOver && !_thinking) ...[
             const SizedBox(height: Insets.sm),
-            _TakeButtons(
-              max: _game.piles[selected],
-              onTake: _onTake,
-            ),
+            _TakeButtons(max: _game.piles[selected], onTake: _onTake),
           ],
         ],
       ),
@@ -286,7 +284,8 @@ class _Pile extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Semantics(
-      label: 'Pile ${index + 1}, $count '
+      label:
+          'Pile ${index + 1}, $count '
           '${count == 1 ? 'object' : 'objects'}'
           '${isSelected ? ', selected' : ''}',
       button: true,
@@ -328,11 +327,7 @@ class _Pile extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           for (var i = 0; i < count; i++)
-                            Icon(
-                              Icons.circle,
-                              size: 20,
-                              color: scheme.primary,
-                            ),
+                            Icon(Icons.circle, size: 20, color: scheme.primary),
                         ],
                       ),
               ),
@@ -378,9 +373,7 @@ class _TakeButtons extends StatelessWidget {
               height: 44,
               child: FilledButton(
                 onPressed: () => onTake(count),
-                style: FilledButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                ),
+                style: FilledButton.styleFrom(padding: EdgeInsets.zero),
                 child: Text(
                   '$count',
                   style: const TextStyle(

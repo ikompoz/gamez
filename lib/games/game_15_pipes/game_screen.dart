@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -46,8 +45,9 @@ class _GameScreenState extends State<GameScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     final stored = prefs.getInt(_bestScoreKey);
-    setState(() =>
-        _bestRotations = (stored == null || stored == 0) ? null : stored);
+    setState(
+      () => _bestRotations = (stored == null || stored == 0) ? null : stored,
+    );
   }
 
   Future<void> _saveBest(int value) async {
@@ -68,13 +68,13 @@ class _GameScreenState extends State<GameScreen> {
   void _rotate(Cell cell) {
     if (!_game.rotate(cell)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
   void _hint() {
     if (!_game.applyHint()) return;
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -85,7 +85,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved) return;
 
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     final turns = _game.rotations;
     if (_bestRotations == null || turns < _bestRotations!) {
       _bestRotations = turns;
@@ -93,8 +93,7 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  bool get _isNewRecord =>
-      _game.isSolved && _bestRotations == _game.rotations;
+  bool get _isNewRecord => _game.isSolved && _bestRotations == _game.rotations;
 
   @override
   Widget build(BuildContext context) {
@@ -130,10 +129,7 @@ class _GameScreenState extends State<GameScreen> {
             value: _game.rotations,
             highlighted: true,
           ),
-          ScorePill(
-            label: 'Fed',
-            value: '${(_game.progress * 100).round()}%',
-          ),
+          ScorePill(label: 'Fed', value: '${(_game.progress * 100).round()}%'),
           ScorePill(
             label: 'Best',
             value: _bestRotations == null ? '—' : '$_bestRotations',
@@ -303,11 +299,7 @@ class _PipePainter extends CustomPainter {
     }
 
     // A hub keeps corners and junctions looking solid rather than seamed.
-    canvas.drawCircle(
-      center,
-      size.shortestSide * 0.14,
-      Paint()..color = color,
-    );
+    canvas.drawCircle(center, size.shortestSide * 0.14, Paint()..color = color);
 
     if (isSource) {
       canvas.drawCircle(

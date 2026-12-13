@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -24,7 +23,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Place black triangles in the white cells so that every white '
+  objective:
+      'Place black triangles in the white cells so that every white '
       'area left over is a rectangle — upright, or tilted 45°.',
   rules: [
     'A triangle fills half a cell, cut corner to corner. At most one per '
@@ -111,7 +111,7 @@ class _GameScreenState extends State<GameScreen> {
   void _place(int row, int col, int state) {
     if (_game.isSolved) return;
     setState(() {
-      if (_game.toggle(row, col, state)) HapticFeedback.selectionClick();
+      if (_game.toggle(row, col, state)) GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -119,7 +119,7 @@ class _GameScreenState extends State<GameScreen> {
   void _cycle(int row, int col) {
     if (_game.isSolved) return;
     setState(() {
-      if (_game.cycle(row, col)) HapticFeedback.selectionClick();
+      if (_game.cycle(row, col)) GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -128,7 +128,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -136,7 +136,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -362,11 +362,12 @@ class _Wall extends StatelessWidget {
     final Color numberColor = broken
         ? GameColors.danger
         : satisfied
-            ? scheme.primary
-            : Colors.white;
+        ? scheme.primary
+        : Colors.white;
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, wall'
+      label:
+          'Row ${row + 1} column ${col + 1}, wall'
           '${clue == kNoClue ? "" : " numbered $clue"}'
           '${broken ? ", cannot be met" : ""}'
           '${satisfied && clue != kNoClue ? ", satisfied" : ""}',
@@ -418,13 +419,13 @@ class _Cell extends StatelessWidget {
   });
 
   static String describe(int state) => switch (state) {
-        kTriNE => 'triangle in the north-east corner',
-        kTriSE => 'triangle in the south-east corner',
-        kTriSW => 'triangle in the south-west corner',
-        kTriNW => 'triangle in the north-west corner',
-        kDot => 'dotted',
-        _ => 'empty',
-      };
+    kTriNE => 'triangle in the north-east corner',
+    kTriSE => 'triangle in the south-east corner',
+    kTriSW => 'triangle in the south-west corner',
+    kTriNW => 'triangle in the north-west corner',
+    kDot => 'dotted',
+    _ => 'empty',
+  };
 
   /// The state a tap at [local] in a cell of [size] asks for.
   static int stateForTap(Offset local, Size size) {
@@ -441,7 +442,8 @@ class _Cell extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, ${describe(state)}'
+      label:
+          'Row ${row + 1} column ${col + 1}, ${describe(state)}'
           '${wrong ? ", breaks a rectangle" : ""}',
       button: true,
       excludeSemantics: true,

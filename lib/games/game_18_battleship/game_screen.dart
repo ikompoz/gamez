@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -76,11 +75,11 @@ class _GameScreenState extends State<GameScreen> {
 
     switch (result) {
       case ShotResult.hit:
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
       case ShotResult.sunk:
-        HapticFeedback.heavyImpact();
+        GameFeel.impact();
       case ShotResult.miss:
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       case ShotResult.invalid:
         break;
     }
@@ -96,10 +95,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// Narrates the player's shot and the computer's reply.
-  String _describeTurn(
-    ShotResult result, {
-    required int playerShipsBefore,
-  }) {
+  String _describeTurn(ShotResult result, {required int playerShipsBefore}) {
     final yours = switch (result) {
       ShotResult.sunk => 'You sank an enemy ship!',
       ShotResult.hit => 'Direct hit!',
@@ -117,8 +113,7 @@ class _GameScreenState extends State<GameScreen> {
     return yours;
   }
 
-  bool get _isNewRecord =>
-      _game.phase == BattleshipPhase.won && _wins > 0;
+  bool get _isNewRecord => _game.phase == BattleshipPhase.won && _wins > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -144,27 +139,23 @@ class _GameScreenState extends State<GameScreen> {
             label: 'Yours',
             value: '${_game.playerShipsRemaining}/${kFleet.length}',
           ),
-          ScorePill(
-            label: 'Wins',
-            value: '$_wins',
-            icon: Icons.emoji_events,
-          ),
+          ScorePill(label: 'Wins', value: '$_wins', icon: Icons.emoji_events),
         ],
       ),
       banner: switch (_game.phase) {
         BattleshipPhase.won => WinBanner(
-            outcome: GameOutcome.won,
-            message: 'Enemy fleet destroyed in ${_game.shotsFired} shots',
-            isNewRecord: _isNewRecord,
-            onPlayAgain: _newGame,
-            playAgainLabel: 'New Battle',
-          ),
+          outcome: GameOutcome.won,
+          message: 'Enemy fleet destroyed in ${_game.shotsFired} shots',
+          isNewRecord: _isNewRecord,
+          onPlayAgain: _newGame,
+          playAgainLabel: 'New Battle',
+        ),
         BattleshipPhase.lost => WinBanner(
-            outcome: GameOutcome.lost,
-            message: 'Your fleet was sunk',
-            onPlayAgain: _newGame,
-            playAgainLabel: 'New Battle',
-          ),
+          outcome: GameOutcome.lost,
+          message: 'Your fleet was sunk',
+          onPlayAgain: _newGame,
+          playAgainLabel: 'New Battle',
+        ),
         BattleshipPhase.playing => null,
       },
       // Two 10x10 grids will not fit a phone side by side, so they stack and
@@ -241,11 +232,7 @@ class _BoardSection extends StatelessWidget {
           aspectRatio: 1,
           child: GameBoard(
             innerPadding: const EdgeInsets.all(Insets.xs),
-            child: _Grid(
-              board: board,
-              revealShips: revealShips,
-              onTap: onTap,
-            ),
+            child: _Grid(board: board, revealShips: revealShips, onTap: onTap),
           ),
         ),
       ],
@@ -316,13 +303,13 @@ class _GridCell extends StatelessWidget {
     // a glance which hits still have a ship attached.
     final color = isHit
         ? (ship != null && ship.isSunk
-            ? GameColors.danger.withValues(alpha: 0.95)
-            : GameColors.danger.withValues(alpha: 0.65))
+              ? GameColors.danger.withValues(alpha: 0.95)
+              : GameColors.danger.withValues(alpha: 0.65))
         : isMiss
-            ? surface.cell.withValues(alpha: 0.35)
-            : showShip
-                ? surface.gridLine.withValues(alpha: 0.9)
-                : surface.cell;
+        ? surface.cell.withValues(alpha: 0.35)
+        : showShip
+        ? surface.gridLine.withValues(alpha: 0.9)
+        : surface.cell;
 
     return Semantics(
       label: _describe(isHit: isHit, isMiss: isMiss, ship: ship),

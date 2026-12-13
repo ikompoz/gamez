@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -80,7 +79,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isPlayerTurn || _game.isOver || _aiThinking) return;
     if (_game.dropPlayer(col) == null) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
 
     if (_game.isOver) {
@@ -99,7 +98,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted) return;
 
     _game.playAiTurn();
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() => _aiThinking = false);
 
     if (_game.isOver) _recordResult();
@@ -108,11 +107,11 @@ class _GameScreenState extends State<GameScreen> {
   void _recordResult() {
     switch (_game.result) {
       case ConnectFourResult.playerWins:
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         _playerWins++;
         _saveWins();
       case ConnectFourResult.aiWins:
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
         _aiWins++;
       case ConnectFourResult.draw:
       case null:
@@ -124,22 +123,22 @@ class _GameScreenState extends State<GameScreen> {
   Widget? _buildBanner() {
     return switch (_game.result) {
       ConnectFourResult.playerWins => WinBanner(
-          outcome: GameOutcome.won,
-          message: 'You win!',
-          detail: 'Four in a row.',
-          onPlayAgain: _newGame,
-        ),
+        outcome: GameOutcome.won,
+        message: 'You win!',
+        detail: 'Four in a row.',
+        onPlayAgain: _newGame,
+      ),
       ConnectFourResult.aiWins => WinBanner(
-          outcome: GameOutcome.lost,
-          message: 'The AI wins',
-          detail: 'Try the centre column next time.',
-          onPlayAgain: _newGame,
-        ),
+        outcome: GameOutcome.lost,
+        message: 'The AI wins',
+        detail: 'Try the centre column next time.',
+        onPlayAgain: _newGame,
+      ),
       ConnectFourResult.draw => WinBanner(
-          outcome: GameOutcome.draw,
-          message: 'Draw — the board is full',
-          onPlayAgain: _newGame,
-        ),
+        outcome: GameOutcome.draw,
+        message: 'Draw — the board is full',
+        onPlayAgain: _newGame,
+      ),
       null => null,
     };
   }
@@ -156,7 +155,8 @@ class _GameScreenState extends State<GameScreen> {
       title: 'Connect Four',
       rules: _rules,
       onRestart: _newGame,
-      confirmRestart: !_game.isOver &&
+      confirmRestart:
+          !_game.isOver &&
           _game.board.expand((r) => r).any((d) => d != Disc.empty),
       actions: [
         PopupMenuButton<AiLevel>(
@@ -172,11 +172,7 @@ class _GameScreenState extends State<GameScreen> {
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(
-            label: 'You',
-            value: _playerWins,
-            highlighted: true,
-          ),
+          ScorePill.number(label: 'You', value: _playerWins, highlighted: true),
           ScorePill.number(label: 'AI', value: _aiWins),
           ScorePill(label: 'Level', value: _game.aiLevel.label),
         ],
@@ -251,7 +247,8 @@ class _Column extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Column ${col + 1}'
+      label:
+          'Column ${col + 1}'
           '${enabled ? ', tap to drop' : ', full'}',
       button: enabled,
       excludeSemantics: true,
@@ -302,9 +299,7 @@ class _Cell extends StatelessWidget {
           color: color,
           shape: BoxShape.circle,
           // Winning discs get a ring so the line is unmistakable.
-          border: isWinning
-              ? Border.all(color: Colors.white, width: 3)
-              : null,
+          border: isWinning ? Border.all(color: Colors.white, width: 3) : null,
         ),
       ),
     );

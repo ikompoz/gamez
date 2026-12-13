@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -98,7 +97,7 @@ class _GameScreenState extends State<GameScreen> {
   void _after() {
     if (!_game.isSolved || _counted) return;
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solved++;
     if (_helped) return;
     _streak++;
@@ -117,11 +116,11 @@ class _GameScreenState extends State<GameScreen> {
       if (!_game.tapCard(i)) {
         if (dividing && _game.cards[i] != null) {
           _notice = 'Cannot divide by zero.';
-          HapticFeedback.lightImpact();
+          GameFeel.tap();
         }
         return;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       if (_game.left < before) {
         if (_game.left == 1 && !_game.isSolved) {
           _notice =

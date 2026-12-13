@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -106,7 +105,7 @@ class _GameScreenState extends State<GameScreen> {
       final before = _game.shots.length;
       final shot = _game.fire(port);
       if (shot == null) return;
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _notice = _game.shots.length == before
           ? 'Already fired — that laser told you all it can.'
           : null;
@@ -118,7 +117,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       _notice = null;
       _game.cycleMark(r, c);
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     });
   }
 
@@ -126,7 +125,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.check()) {
         _notice = null;
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         if (!_recorded) {
           _recorded = true;
           if (!_usedHint && (_best < 0 || _game.score < _best)) {
@@ -139,7 +138,7 @@ class _GameScreenState extends State<GameScreen> {
         _notice =
             'Not yet: $off ${off == 1 ? "laser" : "lasers"} would come '
             'out differently. That cost ${LaserBoxGame.wrongCheckCost}.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }

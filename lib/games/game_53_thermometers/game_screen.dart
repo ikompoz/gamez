@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -107,10 +106,10 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int row, int col) {
     setState(() {
       if (!_game.tapCell(row, col)) {
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         return;
       }
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -119,7 +118,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealThermometer() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -127,7 +126,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -196,7 +195,9 @@ class _GameScreenState extends State<GameScreen> {
             selected: _game.difficulty,
             onChanged: _setDifficulty,
           ),
-          Expanded(child: _Board(game: _game, onCellTap: _onCellTap)),
+          Expanded(
+            child: _Board(game: _game, onCellTap: _onCellTap),
+          ),
         ],
       ),
       footer: Column(
@@ -278,8 +279,8 @@ class _Board extends StatelessWidget {
                         color: over
                             ? GameColors.danger
                             : satisfied
-                                ? GameColors.success
-                                : scheme.onSurface,
+                            ? GameColors.success
+                            : scheme.onSurface,
                       ),
                     ),
                   ),
@@ -308,7 +309,7 @@ class _Board extends StatelessWidget {
                               !game.wrongColumns.contains(c),
                               game.overfilledColumns.contains(c),
                               'Column ${c + 1} needs ${game.colClues[c]}, '
-                                  'has ${game.filledInColumn(c)}',
+                              'has ${game.filledInColumn(c)}',
                             ),
                           ),
                       ],
@@ -326,7 +327,7 @@ class _Board extends StatelessWidget {
                               !game.wrongRows.contains(r),
                               game.overfilledRows.contains(r),
                               'Row ${r + 1} needs ${game.rowClues[r]}, '
-                                  'has ${game.filledInRow(r)}',
+                              'has ${game.filledInRow(r)}',
                             ),
                           ),
                           for (var c = 0; c < game.size; c++)
@@ -385,8 +386,8 @@ class _Cell extends StatelessWidget {
 
     // The tube's outline: rounded where it starts and ends, square where
     // it continues, so the shape reads as one vessel rather than cells.
-    final horizontal = tube.length > 1 &&
-        tube.cells[0].row == tube.cells[1].row;
+    final horizontal =
+        tube.length > 1 && tube.cells[0].row == tube.cells[1].row;
     const round = Radius.circular(999);
     const square = Radius.circular(2);
 
@@ -411,9 +412,14 @@ class _Cell extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, '
+      label:
+          'Row ${row + 1} column ${col + 1}, '
           'thermometer ${owner + 1} '
-          '${isBulb ? "bulb" : isTip ? "tip" : "middle"}, '
+          '${isBulb
+              ? "bulb"
+              : isTip
+              ? "tip"
+              : "middle"}, '
           '${filled ? "filled" : "empty"}',
       button: true,
       excludeSemantics: true,

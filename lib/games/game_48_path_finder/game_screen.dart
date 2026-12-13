@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -131,8 +130,9 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onCellTouched(Cell cell, {required bool drawing}) {
     if (_running) return;
-    final changed =
-        drawing ? _game.setWall(cell, true) : _game.toggleWall(cell);
+    final changed = drawing
+        ? _game.setWall(cell, true)
+        : _game.toggleWall(cell);
     if (!changed) return;
 
     setState(() {
@@ -149,10 +149,9 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       final previous = _comparison;
       _resetSearch();
-      _comparison =
-          previous != null && previous.algorithm != result.algorithm
-              ? previous
-              : null;
+      _comparison = previous != null && previous.algorithm != result.algorithm
+          ? previous
+          : null;
       _result = result;
       _running = true;
     });
@@ -184,7 +183,7 @@ class _GameScreenState extends State<GameScreen> {
         _path = result.path;
         _running = false;
         _recordBest(result);
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       });
     });
   }
@@ -339,14 +338,12 @@ class _AlgorithmPicker extends StatelessWidget {
           SegmentedButton<Algorithm>(
             segments: [
               for (final algorithm in Algorithm.values)
-                ButtonSegment(
-                  value: algorithm,
-                  label: Text(algorithm.label),
-                ),
+                ButtonSegment(value: algorithm, label: Text(algorithm.label)),
             ],
             selected: {selected},
-            onSelectionChanged:
-                enabled ? (values) => onChanged(values.first) : null,
+            onSelectionChanged: enabled
+                ? (values) => onChanged(values.first)
+                : null,
             showSelectedIcon: false,
           ),
           const SizedBox(height: Insets.xs),
@@ -373,17 +370,18 @@ class _Comparison extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodySmall;
 
     Widget line(SearchResult result, bool isCurrent) => Semantics(
-          label: '${result.algorithm.label} looked at '
-              '${result.expanded} cells, route ${result.steps} steps',
-          excludeSemantics: true,
-          child: Text(
-            '${result.algorithm.label}: ${result.expanded} cells · '
-            '${result.steps} steps',
-            style: style?.copyWith(
-              fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w400,
-            ),
-          ),
-        );
+      label:
+          '${result.algorithm.label} looked at '
+          '${result.expanded} cells, route ${result.steps} steps',
+      excludeSemantics: true,
+      child: Text(
+        '${result.algorithm.label}: ${result.expanded} cells · '
+        '${result.steps} steps',
+        style: style?.copyWith(
+          fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w400,
+        ),
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.only(top: Insets.xs),
@@ -442,10 +440,11 @@ class _Grid extends StatelessWidget {
                   if (cell != null) onCellTouched(cell, drawing: true);
                 },
                 child: Semantics(
-                  label: 'Grid, ${game.wallCount} walls. '
+                  label:
+                      'Grid, ${game.wallCount} walls. '
                       '${expanded.length} cells searched. '
                       '${path.isEmpty ? "No route shown" : "Route of "
-                          "${path.length - 1} steps"}.',
+                                "${path.length - 1} steps"}.',
                   excludeSemantics: true,
                   child: CustomPaint(
                     painter: _GridPainter(
@@ -550,7 +549,11 @@ class _GridPainter extends CustomPainter {
     for (var i = 0; i <= PathFinderGame.rows; i++) {
       final offset = i * cell;
       canvas.drawLine(Offset(0, offset), Offset(size.width, offset), linePaint);
-      canvas.drawLine(Offset(offset, 0), Offset(offset, size.height), linePaint);
+      canvas.drawLine(
+        Offset(offset, 0),
+        Offset(offset, size.height),
+        linePaint,
+      );
     }
   }
 

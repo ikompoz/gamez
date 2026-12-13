@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -21,7 +20,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Pitch one tent beside every tree, matching the row and column '
+  objective:
+      'Pitch one tent beside every tree, matching the row and column '
       'counts.',
   rules: [
     'Tap a square to cycle: empty → tent → grass → empty.',
@@ -80,14 +80,14 @@ class _GameScreenState extends State<GameScreen> {
   void _onTap(Cell cell) {
     if (!_game.cycle(cell)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
   void _onHint() {
     if (!_game.applyHint()) return;
 
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(_recordIfSolved);
   }
 
@@ -95,7 +95,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -213,7 +213,8 @@ class _Board extends StatelessWidget {
                       value: game.colCounts[c],
                       satisfied: game.isColumnSatisfied(c),
                       over: game.isColumnOver(c),
-                      semanticLabel: 'Column ${c + 1} needs '
+                      semanticLabel:
+                          'Column ${c + 1} needs '
                           '${game.colCounts[c]} tents',
                     ),
                   ),
@@ -237,11 +238,7 @@ class _Board extends StatelessWidget {
                   for (var c = 0; c < n; c++)
                     Expanded(
                       flex: 2,
-                      child: _Square(
-                        game: game,
-                        cell: (r, c),
-                        onTap: onTap,
-                      ),
+                      child: _Square(game: game, cell: (r, c), onTap: onTap),
                     ),
                 ],
               ),
@@ -287,8 +284,8 @@ class _Count extends StatelessWidget {
                 color: over
                     ? GameColors.danger
                     : satisfied
-                        ? GameColors.success
-                        : theme.colorScheme.onSurfaceVariant,
+                    ? GameColors.success
+                    : theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -304,11 +301,7 @@ class _Square extends StatelessWidget {
   final Cell cell;
   final ValueChanged<Cell> onTap;
 
-  const _Square({
-    required this.game,
-    required this.cell,
-    required this.onTap,
-  });
+  const _Square({required this.game, required this.cell, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -350,19 +343,20 @@ class _Square extends StatelessWidget {
                       ? Icon(Icons.park, color: GameColors.success)
                       : switch (mark) {
                           CellMark.tent => Icon(
-                              Icons.cabin,
-                              color: isConflict
-                                  ? GameColors.danger
-                                  : scheme.primary,
-                            ),
+                            Icons.cabin,
+                            color: isConflict
+                                ? GameColors.danger
+                                : scheme.primary,
+                          ),
                           // Grass is a small dot rather than an icon, so it
                           // reads as a note rather than a placement.
                           CellMark.grass => Icon(
-                              Icons.circle,
-                              size: 6,
-                              color: scheme.onSurfaceVariant
-                                  .withValues(alpha: 0.4),
+                            Icons.circle,
+                            size: 6,
+                            color: scheme.onSurfaceVariant.withValues(
+                              alpha: 0.4,
                             ),
+                          ),
                           CellMark.none => const SizedBox.shrink(),
                         },
                 ),

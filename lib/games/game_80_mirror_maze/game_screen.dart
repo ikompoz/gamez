@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -89,10 +88,10 @@ class _GameScreenState extends State<GameScreen> {
   });
 
   void _afterMove() {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final best = _bests[_level];
     if (best == null || _game.moves < best) {
@@ -110,7 +109,7 @@ class _GameScreenState extends State<GameScreen> {
         _afterMove();
       } else if (!_game.isPlaced(r, c) && _game.mirrorsLeft <= 0) {
         _notice = 'No mirrors left — move one you have placed.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }

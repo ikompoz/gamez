@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -131,11 +130,11 @@ class _TrafficScreenState extends State<TrafficScreen> {
   });
 
   void _afterMove() {
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final best = _bests[_level];
     if (best == null || _game.moves < best) {
@@ -159,7 +158,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
     );
     if (ahead.isEmpty) {
       _notice = 'That car is blocked ahead. Back it up, or clear the way.';
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
     _game.slide(i, v.facing > 0 ? ahead.reduce(max) : ahead.reduce(min));
@@ -186,7 +185,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
         _afterMove();
       } else {
         _notice = 'That block cannot slide there.';
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
       }
     });
   }

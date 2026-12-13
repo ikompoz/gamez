@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -137,7 +136,7 @@ class _GameScreenState extends State<GameScreen> {
     final found = _game.select(start, end);
     if (found == null) return;
 
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     setState(() {});
 
     if (_game.isSolved) _onSolved();
@@ -145,7 +144,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onSolved() {
     _stopClock();
-    HapticFeedback.heavyImpact();
+    GameFeel.error();
 
     final seconds = _stopwatch.elapsed.inSeconds;
     if (_bestSeconds == null || seconds < _bestSeconds!) {
@@ -185,7 +184,8 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'All words found in '
+              message:
+                  'All words found in '
                   '${ScorePill.formatDuration(_stopwatch.elapsed)}',
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
@@ -309,17 +309,18 @@ class _LetterCell extends StatelessWidget {
     final background = isSelected
         ? scheme.primary
         : isFound
-            ? GameColors.success.withValues(alpha: 0.3)
-            : surface.cell;
+        ? GameColors.success.withValues(alpha: 0.3)
+        : surface.cell;
 
     final foreground = isSelected
         ? scheme.onPrimary
         : isFound
-            ? scheme.onSurface
-            : scheme.onSurface.withValues(alpha: 0.85);
+        ? scheme.onSurface
+        : scheme.onSurface.withValues(alpha: 0.85);
 
     return Semantics(
-      label: 'Row ${cell.$1 + 1}, column ${cell.$2 + 1}, $letter'
+      label:
+          'Row ${cell.$1 + 1}, column ${cell.$2 + 1}, $letter'
           '${isFound ? ', found' : ''}',
       excludeSemantics: true,
       child: Padding(
@@ -339,8 +340,7 @@ class _LetterCell extends StatelessWidget {
                   letter,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: foreground,
-                    fontWeight:
-                        isSelected || isFound ? FontWeight.bold : null,
+                    fontWeight: isSelected || isFound ? FontWeight.bold : null,
                   ),
                 ),
               ),

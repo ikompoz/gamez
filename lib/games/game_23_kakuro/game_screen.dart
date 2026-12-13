@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -22,7 +21,8 @@ class GameScreen extends StatefulWidget {
 }
 
 const _rules = GameRules(
-  objective: 'Fill every white square with 1–9 so each run adds up to its '
+  objective:
+      'Fill every white square with 1–9 so each run adds up to its '
       'clue.',
   rules: [
     'A clue above the diagonal is the sum of the run to its right.',
@@ -93,7 +93,7 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(Cell cell) {
     if (_game.kindAt(cell) != CellKind.entry) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() => _selected = cell);
   }
 
@@ -102,7 +102,7 @@ class _GameScreenState extends State<GameScreen> {
     if (cell == null) return;
     if (!_game.enter(cell, digit)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(_recordIfSolved);
   }
 
@@ -111,12 +111,12 @@ class _GameScreenState extends State<GameScreen> {
     if (cell == null) return;
     if (!_game.enter(cell, null)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {});
   }
 
   void _onReveal() {
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() {
       _game.revealAll();
       _recordIfSolved();
@@ -127,7 +127,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _counted) return;
 
     _counted = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     _solvedCount++;
     _saveBest(_solvedCount);
   }
@@ -277,8 +277,8 @@ class _Square extends StatelessWidget {
     final background = isSelected
         ? scheme.primary.withValues(alpha: 0.35)
         : isRelated
-            ? scheme.primary.withValues(alpha: 0.12)
-            : surface.cell;
+        ? scheme.primary.withValues(alpha: 0.12)
+        : surface.cell;
 
     return Semantics(
       label: _describeEntry(digit: digit, isConflict: isConflict),
@@ -308,8 +308,7 @@ class _Square extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       // A conflict shows as it happens, so a wrong digit is
                       // caught before it poisons the rest of the board.
-                      color:
-                          isConflict ? GameColors.danger : scheme.onSurface,
+                      color: isConflict ? GameColors.danger : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -375,16 +374,16 @@ class _CluePainter extends CustomPainter {
 
     void draw(String text, Offset topLeft) {
       TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(
-            color: textColor,
-            fontSize: fontSize,
-            fontWeight: FontWeight.bold,
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              color: textColor,
+              fontSize: fontSize,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-        textDirection: TextDirection.ltr,
-      )
+          textDirection: TextDirection.ltr,
+        )
         ..layout()
         ..paint(canvas, topLeft);
     }
@@ -419,8 +418,10 @@ class _DigitPad extends StatelessWidget {
         // overflows on a narrow phone.
         const count = 10;
         const spacing = 3.0;
-        final width = ((constraints.maxWidth - spacing * count) / count)
-            .clamp(18.0, 38.0);
+        final width = ((constraints.maxWidth - spacing * count) / count).clamp(
+          18.0,
+          38.0,
+        );
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,

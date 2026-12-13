@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -112,7 +111,7 @@ class _GameScreenState extends State<GameScreen> {
     final cell = _selected;
     if (cell == null) return;
     if (!_game.isEditable(cell.row, cell.col)) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
 
@@ -137,7 +136,7 @@ class _GameScreenState extends State<GameScreen> {
   void _hint() {
     final hint = _game.revealHint();
     if (hint == null) return;
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       _hintsUsed++;
       _selected = (row: hint.row, col: hint.col);
@@ -204,12 +203,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: solved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in '
+              message:
+                  'Solved in '
                   '${ScorePill.formatDuration(_stopwatch.elapsed)}',
               isNewRecord: _isNewRecord,
               detail: _hintsUsed > 0
                   ? '$_hintsUsed hint${_hintsUsed == 1 ? '' : 's'} used — '
-                      'solve without hints to set a record.'
+                        'solve without hints to set a record.'
                   : null,
               onPlayAgain: _newGame,
             )
@@ -288,13 +288,15 @@ class _SudokuGrid extends StatelessWidget {
                                   selected?.row == r && selected?.col == c,
                               // Highlight the row, column and box of the
                               // selection so the constraints are visible.
-                              isPeer: selected != null &&
+                              isPeer:
+                                  selected != null &&
                                   (selected!.row == r ||
                                       selected!.col == c ||
                                       (selected!.row ~/ 3 == r ~/ 3 &&
                                           selected!.col ~/ 3 == c ~/ 3)),
                               // Matching digits help scanning for placements.
-                              isSameValue: selectedValue != 0 &&
+                              isSameValue:
+                                  selectedValue != 0 &&
                                   game.board[r][c] == selectedValue,
                               hasConflict: conflicts.contains((row: r, col: c)),
                               onTap: () => onSelect(r, c),
@@ -410,8 +412,7 @@ class _Cell extends StatelessWidget {
                         style: AppTypography.numeric(
                           size: 22,
                           color: foreground,
-                          weight:
-                              isGiven ? FontWeight.w700 : FontWeight.w500,
+                          weight: isGiven ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
                     ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -91,7 +90,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_best < 0 || _game.moves < _best) {
       _best = _game.moves;
       _saveBest(_best);
@@ -104,10 +103,10 @@ class _GameScreenState extends State<GameScreen> {
       final moved = _game.tap(index);
       if (moved) {
         _hint = null;
-        HapticFeedback.lightImpact();
+        GameFeel.tap();
         _recordIfSolved();
       } else {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       }
     });
   }
@@ -117,7 +116,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.undo()) {
         _hint = null;
         _recorded = false;
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
       }
     });
   }
@@ -189,16 +188,9 @@ class _GameScreenState extends State<GameScreen> {
           : null,
       body: Column(
         children: [
-          _DiscPicker(
-            selected: _game.discs,
-            onChanged: _setDiscs,
-          ),
+          _DiscPicker(selected: _game.discs, onChanged: _setDiscs),
           Expanded(
-            child: _Pegs(
-              game: _game,
-              hint: _hint,
-              onPegTap: _onPegTap,
-            ),
+            child: _Pegs(game: _game, hint: _hint, onPegTap: _onPegTap),
           ),
         ],
       ),
@@ -272,11 +264,7 @@ class _Pegs extends StatelessWidget {
   final HanoiMove? hint;
   final ValueChanged<int> onPegTap;
 
-  const _Pegs({
-    required this.game,
-    required this.hint,
-    required this.onPegTap,
-  });
+  const _Pegs({required this.game, required this.hint, required this.onPegTap});
 
   @override
   Widget build(BuildContext context) {
@@ -330,7 +318,8 @@ class _Peg extends StatelessWidget {
     final name = HanoiMove.pegName(index);
 
     return Semantics(
-      label: 'Peg $name, '
+      label:
+          'Peg $name, '
           '${discs.isEmpty ? "empty" : "discs ${discs.reversed.join(", ")}"}'
           '${selected ? ", selected" : ""}'
           '${isHintTarget ? ", hint target" : ""}',
@@ -350,15 +339,15 @@ class _Peg extends StatelessWidget {
               color: selected
                   ? GameColors.warning.withValues(alpha: 0.14)
                   : isHintTarget || isHintSource
-                      ? GameColors.info.withValues(alpha: 0.12)
-                      : Colors.transparent,
+                  ? GameColors.info.withValues(alpha: 0.12)
+                  : Colors.transparent,
               borderRadius: Corners.mdAll,
               border: Border.all(
                 color: selected
                     ? GameColors.warning
                     : isHintTarget || isHintSource
-                        ? GameColors.info
-                        : Colors.transparent,
+                    ? GameColors.info
+                    : Colors.transparent,
                 width: 2,
               ),
             ),

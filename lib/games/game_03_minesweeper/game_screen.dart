@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -61,7 +60,9 @@ class _GameScreenState extends State<GameScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     final stored = prefs.getInt(_bestTimeKey);
-    setState(() => _bestSeconds = (stored == null || stored == 0) ? null : stored);
+    setState(
+      () => _bestSeconds = (stored == null || stored == 0) ? null : stored,
+    );
   }
 
   Future<void> _saveBest(int seconds) async {
@@ -105,7 +106,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isRevealed(index)) {
       final opened = _game.chord(index);
       if (opened.isNotEmpty || _game.isLost) {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         setState(_afterMove);
       }
       return;
@@ -122,16 +123,16 @@ class _GameScreenState extends State<GameScreen> {
       _startTicker();
     }
     if (_game.isLost) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
     } else {
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     }
     setState(_afterMove);
   }
 
   void _toggleFlag(int index) {
     if (!_game.toggleFlag(index)) return;
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() {});
   }
 
@@ -158,7 +159,8 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isWon) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message: 'Cleared in '
+        message:
+            'Cleared in '
             '${ScorePill.formatDuration(_stopwatch.elapsed)}',
         isNewRecord: _isNewRecord,
         onPlayAgain: _newGame,
@@ -341,8 +343,9 @@ class _MineCell extends StatelessWidget {
 
     final background = switch (state) {
       CellState.revealed when detonated => GameColors.danger,
-      CellState.revealed when isMine =>
-        GameColors.danger.withValues(alpha: 0.35),
+      CellState.revealed when isMine => GameColors.danger.withValues(
+        alpha: 0.35,
+      ),
       CellState.revealed => surface.cell.withValues(alpha: 0.5),
       _ => scheme.surfaceContainerHighest,
     };
@@ -394,10 +397,7 @@ class _MineCell extends StatelessWidget {
         padding: const EdgeInsets.all(2),
         child: Text(
           '$count',
-          style: AppTypography.numeric(
-            size: 14,
-            color: _numberColors[count],
-          ),
+          style: AppTypography.numeric(size: 14, color: _numberColors[count]),
         ),
       ),
     );
@@ -413,9 +413,9 @@ class _MineCell extends StatelessWidget {
       CellState.hidden => '$where, hidden',
       CellState.revealed when isMine => '$where, mine',
       CellState.revealed => switch (game.adjacentMines(index)) {
-          0 => '$where, empty',
-          final n => '$where, $n',
-        },
+        0 => '$where, empty',
+        final n => '$where, $n',
+      },
     };
   }
 }
@@ -448,8 +448,9 @@ class _FlagModeToggle extends StatelessWidget {
         ),
       ],
       selected: {value},
-      onSelectionChanged:
-          enabled ? (selection) => onChanged(selection.first) : null,
+      onSelectionChanged: enabled
+          ? (selection) => onChanged(selection.first)
+          : null,
       showSelectedIcon: false,
     );
   }

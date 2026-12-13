@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -34,8 +33,9 @@ const _rules = GameRules(
 ///
 /// Drawn from the shared palette so they stay distinguishable, including for
 /// the most common forms of colour vision deficiency.
-List<Color> _paletteFor(int count) =>
-    [for (var i = 0; i < count; i++) GameColors.paletteAt(i)];
+List<Color> _paletteFor(int count) => [
+  for (var i = 0; i < count; i++) GameColors.paletteAt(i),
+];
 
 /// Names matching the shared palette order, for screen readers.
 const _colorNames = [
@@ -88,7 +88,7 @@ class _GameScreenState extends State<GameScreen> {
   void _placeColor(int color) {
     if (!_game.setSlot(_selectedSlot, color)) return;
 
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     setState(() {
       // Advance to the next empty slot so a code can be entered by tapping
       // four colours in a row.
@@ -104,25 +104,25 @@ class _GameScreenState extends State<GameScreen> {
       _selectedSlot = 0;
 
       if (!_game.isOver) {
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         return;
       }
 
       if (_game.isWon) {
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         if (_game.score > _best) {
           _best = _game.score;
           _saveBest(_best);
         }
       } else {
-        HapticFeedback.heavyImpact();
+        GameFeel.error();
       }
     });
   }
 
   void _hint() {
     if (!_game.applyHint()) return;
-    HapticFeedback.lightImpact();
+    GameFeel.tap();
     setState(() => _selectedSlot = 0);
   }
 
@@ -178,7 +178,7 @@ class _GameScreenState extends State<GameScreen> {
               outcome: _game.isWon ? GameOutcome.won : GameOutcome.lost,
               message: _game.isWon
                   ? 'Cracked in ${_game.attemptsUsed} '
-                      '${_game.attemptsUsed == 1 ? 'guess' : 'guesses'}'
+                        '${_game.attemptsUsed == 1 ? 'guess' : 'guesses'}'
                   : 'Out of guesses',
               detail: _game.isWon
                   ? 'Score: ${_game.score}'
@@ -363,15 +363,15 @@ class _FeedbackPegs extends StatelessWidget {
 
     // Filled = right colour, right place. Hollow = right colour, wrong place.
     Widget peg({required Color border, required Color fill}) => Container(
-          width: 11,
-          height: 11,
-          margin: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: fill,
-            shape: BoxShape.circle,
-            border: Border.all(color: border, width: 1.5),
-          ),
-        );
+      width: 11,
+      height: 11,
+      margin: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: fill,
+        shape: BoxShape.circle,
+        border: Border.all(color: border, width: 1.5),
+      ),
+    );
 
     return Semantics(
       label: '${feedback.exact} exact, ${feedback.partial} misplaced',

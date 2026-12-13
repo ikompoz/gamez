@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -74,16 +73,16 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_crossMode) {
         _game.toggleCrossed(row, col);
-        HapticFeedback.selectionClick();
+        GameFeel.tick();
         return;
       }
 
       final wrong = _game.toggleFilled(row, col);
-      HapticFeedback.selectionClick();
-      if (wrong) HapticFeedback.lightImpact();
+      GameFeel.tick();
+      if (wrong) GameFeel.tap();
 
       if (_game.isSolved) {
-        HapticFeedback.mediumImpact();
+        GameFeel.success();
         _solves++;
         _saveSolves();
       }
@@ -95,7 +94,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isSolved) return;
     setState(() {
       _game.toggleCrossed(row, col);
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
     });
   }
 
@@ -105,7 +104,8 @@ class _GameScreenState extends State<GameScreen> {
       title: 'Nonogram',
       rules: _rules,
       onRestart: _newGame,
-      confirmRestart: !_game.isSolved && _game.remaining < _game.size * _game.size,
+      confirmRestart:
+          !_game.isSolved && _game.remaining < _game.size * _game.size,
       actions: [
         PopupMenuButton<NonogramLevel>(
           icon: const Icon(Icons.tune),
@@ -148,16 +148,12 @@ class _GameScreenState extends State<GameScreen> {
               detail: _game.mistakes == 0
                   ? 'Solved without a single mistake.'
                   : '${_game.mistakes} mistake'
-                      '${_game.mistakes == 1 ? '' : 's'} along the way.',
+                        '${_game.mistakes == 1 ? '' : 's'} along the way.',
               isNewRecord: _game.mistakes == 0,
               onPlayAgain: _newGame,
             )
           : null,
-      body: _Puzzle(
-        game: _game,
-        onTap: _tap,
-        onLongPress: _longPress,
-      ),
+      body: _Puzzle(game: _game, onTap: _tap, onLongPress: _longPress),
       footer: SegmentedButton<bool>(
         segments: const [
           ButtonSegment(
@@ -415,11 +411,12 @@ class _Cell extends StatelessWidget {
     final surface = GameSurface.of(context);
 
     return Semantics(
-      label: 'Row ${row + 1}, column ${col + 1}, ${switch (mark) {
-        CellMark.filled => 'filled',
-        CellMark.crossed => 'crossed out',
-        CellMark.unknown => 'empty',
-      }}',
+      label:
+          'Row ${row + 1}, column ${col + 1}, ${switch (mark) {
+            CellMark.filled => 'filled',
+            CellMark.crossed => 'crossed out',
+            CellMark.unknown => 'empty',
+          }}',
       button: true,
       excludeSemantics: true,
       child: GestureDetector(

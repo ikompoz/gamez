@@ -112,10 +112,10 @@ class _GameScreenState extends State<GameScreen> {
     if (_busy || _game.won) return;
     final r = _game.move(d);
     if (r.outcome == SlideOutcome.blocked) {
-      HapticFeedback.lightImpact();
+      GameFeel.tap();
       return;
     }
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
     final ms = (r.path.length - 1) * _msPerCell;
     setState(() {
       _notice = null;
@@ -134,7 +134,7 @@ class _GameScreenState extends State<GameScreen> {
             _notice = 'Into a hole — back to the start.';
             _falling = true;
             _busy = true;
-            HapticFeedback.heavyImpact();
+            GameFeel.error();
             _after = Timer(const Duration(milliseconds: 350), () {
               if (!mounted) return;
               setState(() {
@@ -155,7 +155,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _won() {
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     final best = _bestMoves[_level];
     if (best == null || _game.moves < best) _bestMoves[_level] = _game.moves;
     _cleared = max(_cleared, _level + 1);

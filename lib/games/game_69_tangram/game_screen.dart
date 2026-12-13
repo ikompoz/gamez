@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -143,7 +142,7 @@ class _GameScreenState extends State<GameScreen> {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
     _selected = null;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
     if (_usedHint) return;
     final index = _game.index;
     final best = _bests[index];
@@ -158,7 +157,7 @@ class _GameScreenState extends State<GameScreen> {
     final t = top.clamp(0, TangramGame.boardSize - shape.height);
     final l = left.clamp(0, TangramGame.boardSize - shape.width);
     setState(() {
-      if (_game.place(piece, t, l)) HapticFeedback.selectionClick();
+      if (_game.place(piece, t, l)) GameFeel.tick();
       _raise(piece);
       _selected = piece;
       _afterMove();
@@ -203,7 +202,7 @@ class _GameScreenState extends State<GameScreen> {
       }
       _raise(piece);
       _selected = piece;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _afterMove();
     });
   }

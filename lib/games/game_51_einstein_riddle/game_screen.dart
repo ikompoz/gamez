@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -80,7 +79,7 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int category, int house) {
     setState(() {
       _game.cycleCell(category, house);
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
       _recordIfSolved();
     });
   }
@@ -89,7 +88,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (_game.revealCell() == null) return;
       _usedHint = true;
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       _recordIfSolved();
     });
   }
@@ -97,7 +96,7 @@ class _GameScreenState extends State<GameScreen> {
   void _recordIfSolved() {
     if (!_game.isSolved || _recorded) return;
     _recorded = true;
-    HapticFeedback.mediumImpact();
+    GameFeel.success();
 
     if (_usedHint) return;
     if (_best < 0 || _game.moves < _best) {
@@ -175,11 +174,7 @@ class _GameScreenState extends State<GameScreen> {
           : null,
       body: _showingClues
           ? _ClueList(game: _game, broken: broken)
-          : _Grid(
-              game: _game,
-              showMistakes: _checkWork,
-              onCellTap: _onCellTap,
-            ),
+          : _Grid(game: _game, showMistakes: _checkWork, onCellTap: _onCellTap),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -245,7 +240,8 @@ class _ClueList extends StatelessWidget {
         final contradicted = broken.contains(clue);
 
         return Semantics(
-          label: 'Clue ${index + 1}. ${clue.text}'
+          label:
+              'Clue ${index + 1}. ${clue.text}'
               '${contradicted ? " Your grid contradicts this." : ""}',
           excludeSemantics: true,
           child: Container(
@@ -269,9 +265,9 @@ class _ClueList extends StatelessWidget {
                   child: Text(
                     '${index + 1}.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: contradicted ? GameColors.danger : null,
-                        ),
+                      fontWeight: FontWeight.w700,
+                      color: contradicted ? GameColors.danger : null,
+                    ),
                   ),
                 ),
                 Expanded(
@@ -347,9 +343,7 @@ class _Grid extends StatelessWidget {
                         child: Center(
                           child: Text(
                             'House ${h + 1}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
+                            style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -366,9 +360,7 @@ class _Grid extends StatelessWidget {
                           width: labelWidth,
                           child: Text(
                             game.riddle.categories[c].name,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
+                            style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -423,7 +415,8 @@ class _Cell extends StatelessWidget {
     final flagged = wrong || repeated;
 
     return Semantics(
-      label: '${game.riddle.categories[category].name}, house ${house + 1}, '
+      label:
+          '${game.riddle.categories[category].name}, house ${house + 1}, '
           '${label ?? "empty"}'
           '${repeated ? ", used twice" : ""}'
           '${wrong ? ", wrong" : ""}',
@@ -459,13 +452,14 @@ class _Cell extends StatelessWidget {
                     label ?? '—',
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                          label == null ? FontWeight.w400 : FontWeight.w600,
+                      fontWeight: label == null
+                          ? FontWeight.w400
+                          : FontWeight.w600,
                       color: label == null
                           ? scheme.onSurface.withValues(alpha: 0.35)
                           : flagged
-                              ? GameColors.danger
-                              : scheme.onSurface,
+                          ? GameColors.danger
+                          : scheme.onSurface,
                     ),
                   ),
                 ),

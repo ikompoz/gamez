@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -55,10 +54,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = DotsAndBoxesGame(
-      difficulty: _difficulty,
-      random: widget.random,
-    );
+    _game = DotsAndBoxesGame(difficulty: _difficulty, random: widget.random);
     _loadBest();
   }
 
@@ -102,7 +98,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isDrawn(edge)) return;
 
     final claimed = _game.play(edge);
-    HapticFeedback.selectionClick();
+    GameFeel.tick();
 
     setState(() {
       if (_game.isOver) {
@@ -134,7 +130,7 @@ class _GameScreenState extends State<GameScreen> {
 
       _game.playComputerMove();
       setState(() {});
-      HapticFeedback.selectionClick();
+      GameFeel.tick();
     }
 
     if (!mounted || token != _runToken) return;
@@ -147,22 +143,20 @@ class _GameScreenState extends State<GameScreen> {
 
   void _recordIfWon() {
     if (_game.winner == Player.human) {
-      HapticFeedback.mediumImpact();
+      GameFeel.success();
       if (_game.humanWins > _bestStreak) {
         _bestStreak = _game.humanWins;
         _saveBest(_bestStreak);
       }
     } else if (_game.winner == Player.computer) {
-      HapticFeedback.heavyImpact();
+      GameFeel.error();
     }
   }
 
   String get _status {
     if (_game.isOver) {
       if (_game.isDraw) return 'A draw.';
-      return _game.winner == Player.human
-          ? 'You win!'
-          : 'The computer wins.';
+      return _game.winner == Player.human ? 'You win!' : 'The computer wins.';
     }
     if (_thinking) return 'The computer is thinking…';
     return 'Your turn — tap between two dots.';
@@ -184,10 +178,7 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(
-                value: difficulty,
-                child: Text(difficulty.label),
-              ),
+              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
           ],
         ),
       ],
@@ -214,7 +205,8 @@ class _GameScreenState extends State<GameScreen> {
               message: _game.isDraw
                   ? 'Level at ${_game.humanScore} boxes each'
                   : '${_game.humanScore}–${_game.computerScore}',
-              isNewRecord: _game.winner == Player.human &&
+              isNewRecord:
+                  _game.winner == Player.human &&
                   _game.humanWins == _bestStreak,
               onPlayAgain: _newGame,
               playAgainLabel: 'New Game',
@@ -326,8 +318,7 @@ class _EdgeSemantics extends StatelessWidget {
   }
 
   String _describe(Edge edge) {
-    final orientation =
-        edge.kind == EdgeKind.horizontal ? 'across' : 'down';
+    final orientation = edge.kind == EdgeKind.horizontal ? 'across' : 'down';
 
     return 'Edge $orientation from row ${edge.row + 1}, '
         'column ${edge.col + 1}, '

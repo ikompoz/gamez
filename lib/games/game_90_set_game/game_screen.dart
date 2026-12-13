@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
@@ -124,11 +123,11 @@ class _GameScreenState extends State<GameScreen> {
       final result = _game.tap(index);
       switch (result) {
         case TapResult.found:
-          HapticFeedback.mediumImpact();
+          GameFeel.success();
           _notice = 'Triple!';
           _noticeBad = false;
         case TapResult.missed:
-          HapticFeedback.heavyImpact();
+          GameFeel.error();
           final broken = _game.lastBroken.map(_featureName).join(' and ');
           _notice =
               'Not a triple — the $broken '
@@ -136,7 +135,7 @@ class _GameScreenState extends State<GameScreen> {
               'the same nor all different.';
           _noticeBad = true;
         case TapResult.selected || TapResult.deselected:
-          HapticFeedback.selectionClick();
+          GameFeel.tick();
           _notice = null;
         case TapResult.ignored:
           return;
