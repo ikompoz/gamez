@@ -447,7 +447,7 @@ class _FaceUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: Motion.instant,
+      duration: motion(context, Motion.instant),
       curve: Motion.standard,
       decoration: BoxDecoration(
         color: selected ? const Color(0xFFFFF3C4) : Colors.white,
@@ -546,7 +546,7 @@ class _EmptySlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       curve: Motion.standard,
       decoration: BoxDecoration(
         color: highlighted

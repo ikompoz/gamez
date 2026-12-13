@@ -293,7 +293,7 @@ class _Cell extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(3),
       child: AnimatedContainer(
-        duration: Motion.quick,
+        duration: motion(context, Motion.quick),
         curve: Motion.standard,
         decoration: BoxDecoration(
           color: color,

@@ -220,7 +220,7 @@ class _Light extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           margin: const EdgeInsets.all(Insets.xs),
           decoration: BoxDecoration(

@@ -326,7 +326,7 @@ class _LetterCell extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(1),
         child: AnimatedContainer(
-          duration: Motion.instant,
+          duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(Corners.sm),

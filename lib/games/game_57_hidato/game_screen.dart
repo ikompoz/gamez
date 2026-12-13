@@ -406,7 +406,7 @@ class _NumberPadState extends State<_NumberPad> {
     final target = (widget.suggested - 1) * (_buttonWidth + _gap);
     _controller.animateTo(
       target.clamp(0.0, _controller.position.maxScrollExtent),
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       curve: Motion.standard,
     );
   }
@@ -615,7 +615,7 @@ class _Cell extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: AnimatedContainer(
-            duration: Motion.instant,
+            duration: motion(context, Motion.instant),
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: background,

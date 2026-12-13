@@ -294,7 +294,7 @@ class _Pile extends StatelessWidget {
       child: GestureDetector(
         onTap: () => onTap(index),
         child: AnimatedContainer(
-          duration: Motion.instant,
+          duration: motion(context, Motion.instant),
           margin: const EdgeInsets.only(bottom: Insets.sm),
           padding: const EdgeInsets.all(Insets.sm),
           decoration: BoxDecoration(

@@ -502,7 +502,7 @@ class _Tube extends StatelessWidget {
           width: width,
           height: height + lift,
           child: AnimatedPadding(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             curve: Motion.standard,
             padding: EdgeInsets.only(
               top: selected ? 0 : lift,

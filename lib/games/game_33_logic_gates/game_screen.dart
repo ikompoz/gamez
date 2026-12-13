@@ -256,7 +256,7 @@ class _Switches extends StatelessWidget {
                   Text(names[i], style: theme.textTheme.labelMedium),
                   const SizedBox(height: 2),
                   AnimatedContainer(
-                    duration: Motion.instant,
+                    duration: motion(context, Motion.instant),
                     width: 54,
                     height: 54,
                     decoration: BoxDecoration(

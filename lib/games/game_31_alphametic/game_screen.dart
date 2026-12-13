@@ -385,7 +385,7 @@ class _LetterRow extends StatelessWidget {
             child: GestureDetector(
               onTap: () => onTap(letter),
               child: AnimatedContainer(
-                duration: Motion.instant,
+                duration: motion(context, Motion.instant),
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(

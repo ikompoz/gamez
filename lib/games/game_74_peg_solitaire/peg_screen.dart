@@ -437,7 +437,7 @@ class _Hole extends StatelessWidget {
               ),
               // The peg.
               AnimatedScale(
-                duration: Motion.quick,
+                duration: motion(context, Motion.quick),
                 curve: Motion.standard,
                 scale: peg ? 1 : 0,
                 child: FractionallySizedBox(

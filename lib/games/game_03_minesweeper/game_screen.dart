@@ -358,7 +358,7 @@ class _MineCell extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: AnimatedContainer(
-          duration: Motion.instant,
+          duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(Corners.xs / 2),

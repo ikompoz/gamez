@@ -390,7 +390,7 @@ class _TileView extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           padding: const EdgeInsets.all(Insets.xs),
           decoration: BoxDecoration(

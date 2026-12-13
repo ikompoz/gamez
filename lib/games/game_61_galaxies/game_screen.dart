@@ -632,7 +632,7 @@ class _Cell extends StatelessWidget {
         onTap: onTap,
         onLongPress: onClear,
         child: AnimatedContainer(
-          duration: Motion.instant,
+          duration: motion(context, Motion.instant),
           curve: Motion.standard,
           foregroundDecoration: outOfReach
               ? BoxDecoration(color: scheme.surface.withValues(alpha: 0.45))

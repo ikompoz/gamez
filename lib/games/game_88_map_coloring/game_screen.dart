@@ -305,7 +305,7 @@ class _Swatch extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           width: 42,
           height: 42,

@@ -295,7 +295,7 @@ class _Tile extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(2),
                   child: AnimatedContainer(
-                    duration: Motion.instant,
+                    duration: motion(context, Motion.instant),
                     decoration: BoxDecoration(
                       // Settled boxes go green; stuck ones go red so the
                       // problem is visible before the banner explains it.

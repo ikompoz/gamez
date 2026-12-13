@@ -255,7 +255,7 @@ class _ItemCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           padding: const EdgeInsets.all(Insets.sm),
           decoration: BoxDecoration(

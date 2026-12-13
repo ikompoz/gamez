@@ -305,7 +305,7 @@ class _PadButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Insets.xs),
           child: AnimatedContainer(
-            duration: Motion.instant,
+            duration: motion(context, Motion.instant),
             decoration: BoxDecoration(
               // Three states read at a glance: lit, ready, and waiting.
               color: color.withValues(

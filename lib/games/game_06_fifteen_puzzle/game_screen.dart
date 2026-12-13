@@ -200,7 +200,7 @@ class _Tile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           decoration: BoxDecoration(
             color: background,

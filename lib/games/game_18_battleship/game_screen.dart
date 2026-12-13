@@ -320,7 +320,7 @@ class _GridCell extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(0.5),
           child: AnimatedContainer(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(2),

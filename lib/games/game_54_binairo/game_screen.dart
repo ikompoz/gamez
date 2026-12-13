@@ -433,7 +433,7 @@ class _Cell extends StatelessWidget {
         child: GestureDetector(
           onTap: fixed ? null : onTap,
           child: AnimatedContainer(
-            duration: Motion.instant,
+            duration: motion(context, Motion.instant),
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: background,

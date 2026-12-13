@@ -291,7 +291,7 @@ class _Term extends StatelessWidget {
     final surface = GameSurface.of(context);
     final scheme = Theme.of(context).colorScheme;
     return AnimatedContainer(
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
       decoration: BoxDecoration(

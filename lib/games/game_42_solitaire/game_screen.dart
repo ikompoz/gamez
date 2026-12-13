@@ -587,7 +587,7 @@ class _CardFace extends StatelessWidget {
     final ink = card.isRed ? const Color(0xFFC62828) : const Color(0xFF212121);
 
     return AnimatedContainer(
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       curve: Motion.standard,
       decoration: BoxDecoration(
         color: selected ? const Color(0xFFFFF3C4) : Colors.white,

@@ -406,7 +406,7 @@ class _Square extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(1),
           child: AnimatedContainer(
-            duration: Motion.instant,
+            duration: motion(context, Motion.instant),
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: color,
@@ -505,7 +505,7 @@ class _Tray extends StatelessWidget {
             child: Center(child: shape),
           ),
           child: AnimatedContainer(
-            duration: Motion.instant,
+            duration: motion(context, Motion.instant),
             margin: const EdgeInsets.symmetric(horizontal: Insets.xs),
             decoration: BoxDecoration(
               color: isSelected

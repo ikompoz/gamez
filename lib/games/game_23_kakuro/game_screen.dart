@@ -289,7 +289,7 @@ class _Square extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(0.5),
           child: AnimatedContainer(
-            duration: Motion.instant,
+            duration: motion(context, Motion.instant),
             decoration: BoxDecoration(
               color: background,
               border: Border.all(

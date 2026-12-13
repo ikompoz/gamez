@@ -353,7 +353,7 @@ class _Square extends StatelessWidget {
                       widthFactor: 0.82,
                       heightFactor: 0.82,
                       child: AnimatedContainer(
-                        duration: Motion.quick,
+                        duration: motion(context, Motion.quick),
                         curve: Motion.standard,
                         decoration: BoxDecoration(
                           color: disc == Disc.black

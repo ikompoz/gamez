@@ -358,7 +358,7 @@ class _NumberCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           decoration: BoxDecoration(
             color: picked

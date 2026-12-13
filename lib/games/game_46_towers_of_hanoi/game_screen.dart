@@ -333,7 +333,7 @@ class _Peg extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.xs / 2),
           child: AnimatedContainer(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: selected
@@ -449,7 +449,7 @@ class _Disc extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: AnimatedContainer(
-        duration: Motion.quick,
+        duration: motion(context, Motion.quick),
         curve: Motion.standard,
         width: width * fraction,
         height: height,

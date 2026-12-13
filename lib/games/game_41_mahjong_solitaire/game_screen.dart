@@ -328,7 +328,7 @@ class _TileView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(0.5),
           child: AnimatedContainer(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: face,

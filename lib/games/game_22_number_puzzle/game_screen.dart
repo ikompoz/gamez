@@ -223,7 +223,7 @@ class _Tile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Insets.xs),
           child: AnimatedContainer(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
               // Tiles already in place settle back so the ones still to

@@ -322,14 +322,20 @@ class _GameScreenState extends State<GameScreen> {
                                   ),
                                 ),
                                 AnimatedPositioned(
-                                  duration: Duration(milliseconds: _rollMs),
+                                  duration: motion(
+                                    context,
+                                    Duration(milliseconds: _rollMs),
+                                  ),
                                   curve: Curves.easeOut,
                                   left: _shown.$2 * cell,
                                   top: _shown.$1 * cell,
                                   width: cell,
                                   height: cell,
                                   child: AnimatedScale(
-                                    duration: const Duration(milliseconds: 300),
+                                    duration: motion(
+                                      context,
+                                      const Duration(milliseconds: 300),
+                                    ),
                                     scale: _falling ? 0.1 : 1,
                                     child: Semantics(
                                       label:

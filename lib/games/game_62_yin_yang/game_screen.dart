@@ -389,7 +389,7 @@ class _Cell extends StatelessWidget {
             child: disc == null
                 ? const SizedBox.expand()
                 : AnimatedContainer(
-                    duration: Motion.instant,
+                    duration: motion(context, Motion.instant),
                     curve: Motion.standard,
                     decoration: BoxDecoration(
                       color: disc,

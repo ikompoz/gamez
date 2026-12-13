@@ -198,7 +198,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       curve: Motion.standard,
       margin: const EdgeInsets.all(0.5),
       decoration: BoxDecoration(
@@ -258,7 +258,7 @@ class _ColorBar extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         AnimatedContainer(
-                          duration: Motion.instant,
+                          duration: motion(context, Motion.instant),
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(

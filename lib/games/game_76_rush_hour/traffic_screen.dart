@@ -497,7 +497,7 @@ class _Lot extends StatelessWidget {
 
     return AnimatedPositioned(
       key: ValueKey(i),
-      duration: i == dragging ? Duration.zero : Motion.quick,
+      duration: i == dragging ? Duration.zero : motion(context, Motion.quick),
       curve: Motion.standard,
       left: left,
       top: top,

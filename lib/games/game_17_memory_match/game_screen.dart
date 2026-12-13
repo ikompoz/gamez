@@ -296,7 +296,7 @@ class _CardTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(3),
           child: AnimatedContainer(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
               // Matched cards settle into a calm green so found pairs stop
@@ -314,7 +314,7 @@ class _CardTile extends StatelessWidget {
             ),
             child: Center(
               child: AnimatedSwitcher(
-                duration: Motion.quick,
+                duration: motion(context, Motion.quick),
                 child: revealed
                     ? FittedBox(
                         key: ValueKey(card.symbol),

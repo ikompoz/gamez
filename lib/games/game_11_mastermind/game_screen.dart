@@ -330,7 +330,7 @@ class _Peg extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.instant,
+          duration: motion(context, Motion.instant),
           width: 34,
           height: 34,
           margin: const EdgeInsets.symmetric(horizontal: Insets.xs),

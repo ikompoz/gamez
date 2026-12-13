@@ -400,7 +400,7 @@ class _Pit extends StatelessWidget {
         child: GestureDetector(
           onTap: playable ? onTap : null,
           child: AnimatedContainer(
-            duration: Motion.quick,
+            duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: playable
@@ -462,7 +462,7 @@ class _Store extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(Insets.xs),
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           decoration: BoxDecoration(
             color: highlighted

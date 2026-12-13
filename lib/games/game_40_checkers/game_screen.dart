@@ -396,7 +396,7 @@ class _SquareTile extends StatelessWidget {
       child: GestureDetector(
         onTap: () => onTap(square),
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           curve: Motion.standard,
           color: background,
           child: Center(

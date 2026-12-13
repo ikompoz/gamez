@@ -315,7 +315,7 @@ class _ShapeBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
     return AnimatedContainer(
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       padding: const EdgeInsets.all(Insets.sm),
       decoration: BoxDecoration(
         color: highlight?.withValues(alpha: 0.15) ?? surface.cell,

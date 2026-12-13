@@ -315,7 +315,7 @@ class _GuessRow extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       key: ValueKey('shake-$row-${game.draft}'),
       tween: Tween(begin: 0, end: 1),
-      duration: Motion.normal,
+      duration: motion(context, Motion.normal),
       builder: (context, t, child) {
         // Two quick oscillations that settle back to centre.
         final offset = (1 - t) * 8 * (t * 12 % 2 < 1 ? 1 : -1);
@@ -357,7 +357,7 @@ class _Tile extends StatelessWidget {
               }}',
         excludeSemantics: true,
         child: AnimatedContainer(
-          duration: Motion.quick,
+          duration: motion(context, Motion.quick),
           decoration: BoxDecoration(
             color: background,
             borderRadius: Corners.smAll,

@@ -213,7 +213,7 @@ class _GameScreenState extends State<GameScreen> {
             onTapDown: done ? null : (_) => _tap(),
             child: AnimatedContainer(
               // Green must appear at once; other changes may ease.
-              duration: _green ? Duration.zero : Motion.quick,
+              duration: _green ? Duration.zero : motion(context, Motion.quick),
               decoration: BoxDecoration(
                 color: panel,
                 borderRadius: Corners.lgAll,

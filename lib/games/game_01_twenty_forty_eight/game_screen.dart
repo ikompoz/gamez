@@ -265,12 +265,12 @@ class _Tile extends StatelessWidget {
       // A merged tile pops from 0.8 to 1.0; everything else sits at 1.0.
       key: ValueKey(merged ? 'merged-$value' : 'tile-$value'),
       tween: Tween(begin: merged ? 0.8 : 1.0, end: 1.0),
-      duration: Motion.quick,
+      duration: motion(context, Motion.quick),
       curve: Motion.emphasized,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),
       child: AnimatedContainer(
-        duration: Motion.instant,
+        duration: motion(context, Motion.instant),
         curve: Motion.standard,
         decoration: BoxDecoration(
           color: isEmpty ? surface.cell.withValues(alpha: 0.35) : _background,
