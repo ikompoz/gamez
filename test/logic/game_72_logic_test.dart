@@ -1,160 +1,73 @@
+// Logic tests for Water Sort's level ladder.
+//
+// The shipped Water Sort was a copy of Color Sort with five colours and
+// two spare tubes, a fresh random deal every time and no levels, though
+// its brief was six to twelve colours over many levels. The pouring rules
+// are the shared engine's, tested with game 71; these tests pin the
+// ladder.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
-
-// Re-implemented logic from game_72_water_sort
-
-const int tubeCapacity72 = 4;
-
-int topRun72(List<int> tube) {
-  if (tube.isEmpty) return 0;
-  int count = 0;
-  final top = tube.last;
-  for (int i = tube.length - 1; i >= 0 && tube[i] == top; i--) {
-    count++;
-  }
-  return count;
-}
-
-bool canPour72(List<int> src, List<int> dst) {
-  if (src.isEmpty) return false;
-  if (dst.length >= tubeCapacity72) return false;
-  if (dst.isNotEmpty && dst.last != src.last) return false;
-  return true;
-}
-
-void pour72(List<int> src, List<int> dst) {
-  if (!canPour72(src, dst)) return;
-  final run = topRun72(src);
-  final space = tubeCapacity72 - dst.length;
-  final amount = run < space ? run : space;
-  for (int i = 0; i < amount; i++) {
-    dst.add(src.removeLast());
-  }
-}
-
-bool checkWin72(List<List<int>> tubes) {
-  for (final tube in tubes) {
-    if (tube.isEmpty) continue;
-    if (tube.length != tubeCapacity72) return false;
-    if (tube.toSet().length != 1) return false;
-  }
-  return true;
-}
+import 'package:gamez/games/game_72_water_sort/logic.dart';
 
 void main() {
-  group('WaterSort – topRun72', () {
-    test('empty tube returns 0', () {
-      expect(topRun72([]), 0);
-    });
-
-    test('single element returns 1', () {
-      expect(topRun72([3]), 1);
-    });
-
-    test('all same color returns 4', () {
-      expect(topRun72([2, 2, 2, 2]), 4);
-    });
-
-    test('top run of 3 at the top', () {
-      expect(topRun72([0, 4, 4, 4]), 3);
-    });
-
-    test('only one at top differs', () {
-      expect(topRun72([1, 1, 1, 0]), 1);
-    });
-
-    test('alternating returns 1', () {
-      expect(topRun72([0, 1, 0, 1]), 1);
-    });
+  test('there are 28 levels, from six colours to twelve', () {
+    expect(kWaterSortLevels.length, 28);
+    expect(kWaterSortLevels.first.config.colors, 6);
+    expect(kWaterSortLevels.last.config.colors, 12);
   });
 
-  group('WaterSort – canPour72', () {
-    test('empty source not allowed', () {
-      expect(canPour72([], [1]), false);
-    });
-
-    test('full destination not allowed', () {
-      expect(canPour72([1], [0, 1, 2, 3]), false);
-    });
-
-    test('color mismatch not allowed', () {
-      expect(canPour72([2, 3], [1]), false);
-    });
-
-    test('pour into empty is allowed', () {
-      expect(canPour72([4, 4], []), true);
-    });
-
-    test('matching top allowed', () {
-      expect(canPour72([1, 2, 2], [2]), true);
-    });
+  test('colours never fall as the levels rise', () {
+    for (var i = 1; i < kWaterSortLevels.length; i++) {
+      expect(
+        kWaterSortLevels[i].config.colors,
+        greaterThanOrEqualTo(kWaterSortLevels[i - 1].config.colors),
+      );
+    }
   });
 
-  group('WaterSort – pour72', () {
-    test('pours entire run when space available', () {
-      final src = [0, 3, 3, 3];
-      final dst = <int>[];
-      pour72(src, dst);
-      expect(dst, [3, 3, 3]);
-      expect(src, [0]);
-    });
-
-    test('pours limited by capacity', () {
-      final src = [1, 1, 1, 1];
-      final dst = [1, 1, 1]; // space = 1
-      pour72(src, dst);
-      expect(dst.length, 4);
-      expect(src.length, 3);
-    });
-
-    test('no pour on mismatch', () {
-      final src = [0, 0];
-      final dst = [1];
-      pour72(src, dst);
-      expect(dst, [1]);
-    });
-
-    test('pours into empty', () {
-      final src = [2, 2];
-      final dst = <int>[];
-      pour72(src, dst);
-      expect(dst, [2, 2]);
-    });
+  test('every level pours liquid in four-deep tubes with two spares', () {
+    for (final level in kWaterSortLevels) {
+      expect(level.config.mode, MoveMode.pour);
+      expect(level.config.capacity, 4);
+      expect(level.config.spareTubes, 2);
+    }
   });
 
-  group('WaterSort – checkWin72', () {
-    test('5 colors sorted with 2 empty tubes wins', () {
-      final tubes = [
-        [0, 0, 0, 0],
-        [1, 1, 1, 1],
-        [2, 2, 2, 2],
-        [3, 3, 3, 3],
-        [4, 4, 4, 4],
-        <int>[],
-        <int>[],
-      ];
-      expect(checkWin72(tubes), true);
-    });
+  test('each level has its own label, key and seed', () {
+    expect(kWaterSortLevels.map((l) => l.key).toSet().length, 28);
+    expect(kWaterSortLevels.map((l) => l.seed).toSet().length, 28);
+    expect(kWaterSortLevels[8].label, 'Level 9');
+  });
 
-    test('one tube partially filled does not win', () {
-      final tubes = [
-        [0, 0, 0],
-        [1, 1, 1, 1],
-        <int>[],
-      ];
-      expect(checkWin72(tubes), false);
-    });
+  test('a level is the same puzzle every time', () {
+    for (final level in [kWaterSortLevels[0], kWaterSortLevels[27]]) {
+      final a = SortGame(level.config, random: Random(level.seed));
+      final b = SortGame(level.config, random: Random(level.seed));
+      for (var t = 0; t < a.tubeCount; t++) {
+        expect(a.tube(t), b.tube(t), reason: level.label);
+      }
+    }
+  });
 
-    test('mixed colors does not win', () {
-      final tubes = [
-        [0, 1, 2, 3],
-        [1, 1, 1, 1],
-        <int>[],
-      ];
-      expect(checkWin72(tubes), false);
-    });
+  test('every level can be solved', () {
+    for (final level in kWaterSortLevels) {
+      final game = SortGame(level.config, random: Random(level.seed));
+      final plan = game.solve(within: const Duration(seconds: 10));
+      expect(plan, isNotNull, reason: level.label);
+      for (final (a, b) in plan!) {
+        game.move(a, b);
+      }
+      expect(game.isSolved, isTrue, reason: level.label);
+    }
+  });
 
-    test('all empty vacuously wins', () {
-      expect(checkWin72([[], []]), true);
-    });
+  test('levels of the same size are different puzzles', () {
+    final seen = <String>{};
+    for (final level in kWaterSortLevels.take(4)) {
+      final game = SortGame(level.config, random: Random(level.seed));
+      seen.add([for (var t = 0; t < game.tubeCount; t++) game.tube(t)].join());
+    }
+    expect(seen.length, 4);
   });
 }

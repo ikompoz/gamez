@@ -7,27 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/design/design.dart';
 import 'logic.dart';
 
-/// One level or difficulty of a sorting game.
-class SortLevel {
-  /// Shown in the picker.
-  final String label;
-
-  /// Used in the best-score key.
-  final String key;
-
-  final SortConfig config;
-
-  /// A fixed deal, for numbered levels; null deals at random.
-  final int? seed;
-
-  const SortLevel({
-    required this.label,
-    required this.key,
-    required this.config,
-    this.seed,
-  });
-}
-
 /// Colours units are drawn in, with names for screen readers.
 const List<(Color, String)> kSortPalette = [
   (Color(0xFFE53935), 'red'),
@@ -426,11 +405,15 @@ class _Rack extends StatelessWidget {
       builder: (context, constraints) {
         // A tube is as wide as fits, and tall enough for its units plus
         // room to lift when chosen.
-        final byWidth = constraints.maxWidth / perRow - Insets.sm;
-        final unitsTall = game.capacity + 1.2;
+        // A tube of width w stands w × (0.85 per unit + 0.25 rim + 0.3
+        // lift) tall; each row also has Insets.xs above and below. Sized
+        // from that exactly, with no minimum: a floor of 16px overflowed
+        // the rack when the win banner left it little height.
+        final byWidth = constraints.maxWidth / perRow - Insets.xs;
+        final perWidth = 0.85 * game.capacity + 0.55;
         final byHeight =
-            (constraints.maxHeight / rows - Insets.sm) / (unitsTall * 0.85) - 1;
-        final width = min(56.0, min(byWidth, byHeight)).clamp(16.0, 56.0);
+            (constraints.maxHeight / rows - Insets.xs * 2) / perWidth;
+        final width = max(1.0, min(56.0, min(byWidth, byHeight)));
 
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,

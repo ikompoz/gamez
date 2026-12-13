@@ -56,6 +56,27 @@ class SortConfig {
   int get tubes => colors + spareTubes;
 }
 
+/// One level or difficulty of a sorting game.
+class SortLevel {
+  /// Shown in the picker.
+  final String label;
+
+  /// Used in the best-score key.
+  final String key;
+
+  final SortConfig config;
+
+  /// A fixed deal, for numbered levels; null deals at random.
+  final int? seed;
+
+  const SortLevel({
+    required this.label,
+    required this.key,
+    required this.config,
+    this.seed,
+  });
+}
+
 /// A sorting puzzle in progress.
 class SortGame {
   final SortConfig config;
