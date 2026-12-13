@@ -15,9 +15,7 @@ const int _seed = 3;
 WordSearchGame get _puzzle => WordSearchGame(random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -39,12 +37,16 @@ Offset _cellCentre(WidgetTester tester, Cell cell) {
   final finder = find.byWidgetPredicate(
     (w) =>
         w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1}, '),
+        (w.properties.label ?? '').startsWith(
+          'Row ${cell.$1 + 1}, column ${cell.$2 + 1}, ',
+        ),
   );
 
-  expect(finder, findsOneWidget,
-      reason: 'no cell rendered at row ${cell.$1 + 1}, col ${cell.$2 + 1}');
+  expect(
+    finder,
+    findsOneWidget,
+    reason: 'no cell rendered at row ${cell.$1 + 1}, col ${cell.$2 + 1}',
+  );
 
   return tester.getCenter(finder);
 }
@@ -91,8 +93,11 @@ void main() {
     await _pumpGame(tester);
 
     for (final placed in _puzzle.words) {
-      expect(find.text(placed.word), findsOneWidget,
-          reason: 'missing ${placed.word} from the list');
+      expect(
+        find.text(placed.word),
+        findsOneWidget,
+        reason: 'missing ${placed.word} from the list',
+      );
     }
   });
 
@@ -100,8 +105,7 @@ void main() {
     await _pumpGame(tester);
 
     final cells = find.byWidgetPredicate(
-      (w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith('Row 1, '),
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row 1, '),
     );
 
     expect(cells, findsNWidgets(WordSearchGame.defaultSize));
@@ -140,9 +144,7 @@ void main() {
 
     // A word is never claimed by a sweep that does not match one; find a
     // line that is not any word's placement.
-    final placements = {
-      for (final w in _puzzle.words) '${w.start}-${w.end}',
-    };
+    final placements = {for (final w in _puzzle.words) '${w.start}-${w.end}'};
     Cell from = (0, 0);
     Cell to = (0, 1);
     if (placements.contains('$from-$to')) {
@@ -259,5 +261,31 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('solving celebrates and is not counted as a mistake', (
+    tester,
+  ) async {
+    await _pumpGame(tester);
+    final errors = GameFeel.errors.value;
+
+    for (final placed in _puzzle.words) {
+      await _sweep(tester, placed.start, placed.end);
+    }
+
+    expect(GameFeel.errors.value, errors, reason: 'a win does not shake');
+    expect(find.byType(Celebration), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the level menu deals an easy 10×10 puzzle', (tester) async {
+    await _pumpGame(tester);
+
+    await tester.tap(find.byTooltip('Level'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Easy — 10×10'));
+    await tester.pumpAndSettle();
+
+    expect(_pillValue(tester, 'FOUND'), '0/8');
   });
 }

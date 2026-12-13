@@ -14,7 +14,14 @@ class GameScreen extends StatefulWidget {
   /// Seeded puzzle generation, injected by tests so a board is reproducible.
   final Random? random;
 
-  const GameScreen({super.key, this.random});
+  /// The level to open on. Tests use this.
+  final WordSearchLevel level;
+
+  const GameScreen({
+    super.key,
+    this.random,
+    this.level = WordSearchLevel.normal,
+  });
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -23,7 +30,9 @@ class GameScreen extends StatefulWidget {
 const _rules = GameRules(
   objective: 'Find all ten hidden words in the letter grid.',
   rules: [
-    'Words run in any direction, including backwards and diagonally.',
+    'Words run in any direction, including backwards and diagonally — '
+        'except on Easy, where they only run left to right or downwards.',
+    'Pick Easy (10×10), Normal (12×12) or Hard (14×14) from the menu.',
     'Drag from the first letter to the last to claim a word.',
     'Found words are highlighted and crossed off the list.',
     'The puzzle is done when every word is found.',
@@ -35,7 +44,12 @@ const _rules = GameRules(
 );
 
 class _GameScreenState extends State<GameScreen> {
-  static const _bestTimeKey = 'game_20_besttime';
+  late WordSearchLevel _level = widget.level;
+
+  /// Normal keeps the key it always had.
+  String get _bestTimeKey => _level == WordSearchLevel.normal
+      ? 'game_20_besttime'
+      : 'game_20_besttime_${_level.name}';
 
   late WordSearchGame _game;
 
@@ -51,7 +65,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _game = WordSearchGame(random: widget.random);
+    _game = WordSearchGame.forLevel(_level, random: widget.random);
     _loadBest();
     _startClock();
   }
@@ -64,10 +78,11 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _loadBest() async {
+    final key = _bestTimeKey;
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
+    if (!mounted || key != _bestTimeKey) return;
 
-    final stored = prefs.getInt(_bestTimeKey);
+    final stored = prefs.getInt(key);
     setState(
       () => _bestSeconds = (stored == null || stored == 0) ? null : stored,
     );
@@ -94,9 +109,14 @@ class _GameScreenState extends State<GameScreen> {
     _stopwatch.stop();
   }
 
-  void _newGame() {
+  void _newGame([WordSearchLevel? level]) {
     setState(() {
-      _game.newGame();
+      if (level != null && level != _level) {
+        _level = level;
+        _bestSeconds = null;
+        _loadBest();
+      }
+      _game = WordSearchGame.forLevel(_level, random: widget.random);
       _dragStart = null;
       _dragEnd = null;
     });
@@ -144,7 +164,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onSolved() {
     _stopClock();
-    GameFeel.error();
+    GameFeel.success();
 
     final seconds = _stopwatch.elapsed.inSeconds;
     if (_bestSeconds == null || seconds < _bestSeconds!) {
@@ -164,6 +184,24 @@ class _GameScreenState extends State<GameScreen> {
       rules: _rules,
       onRestart: _newGame,
       confirmRestart: _game.foundCount > 0 && !_game.isSolved,
+      actions: [
+        PopupMenuButton<WordSearchLevel>(
+          icon: const Icon(Icons.tune),
+          tooltip: 'Level',
+          initialValue: _level,
+          onSelected: _newGame,
+          itemBuilder: (_) => [
+            for (final l in WordSearchLevel.values)
+              PopupMenuItem(
+                value: l,
+                child: Text(
+                  '${l.label} — ${l.size}×${l.size}, ${l.words} words'
+                  '${l == WordSearchLevel.easy ? ", forwards only" : ""}',
+                ),
+              ),
+          ],
+        ),
+      ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(

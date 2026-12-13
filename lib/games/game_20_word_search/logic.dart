@@ -26,6 +26,31 @@ const List<(int, int)> kDirections = [
 
 const String _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
+/// How big the grid is, how many words hide in it, and which ways they
+/// may run.
+enum WordSearchLevel {
+  /// Forwards only: left to right and top to bottom.
+  easy('Easy', size: 10, words: 8, directions: [(0, 1), (1, 0)]),
+
+  /// The brief's puzzle: 12×12, ten words, any of eight directions.
+  normal('Normal', size: 12, words: 10, directions: kDirections),
+
+  /// A bigger grid and more words, any direction.
+  hard('Hard', size: 14, words: 14, directions: kDirections);
+
+  final String label;
+  final int size;
+  final int words;
+  final List<(int, int)> directions;
+
+  const WordSearchLevel(
+    this.label, {
+    required this.size,
+    required this.words,
+    required this.directions,
+  });
+}
+
 /// A word hidden in the grid, and where it sits.
 class PlacedWord {
   final String word;
@@ -53,6 +78,9 @@ class WordSearchGame {
   static const int defaultWordCount = 10;
 
   final int size;
+
+  /// The ways a word may run.
+  final List<(int, int)> directions;
   final Random _random;
 
   late List<List<String>> _grid;
@@ -61,10 +89,20 @@ class WordSearchGame {
   WordSearchGame({
     this.size = defaultSize,
     int wordCount = defaultWordCount,
+    this.directions = kDirections,
     Random? random,
   }) : _random = random ?? Random() {
     _generate(wordCount);
   }
+
+  /// A puzzle laid out for [level].
+  factory WordSearchGame.forLevel(WordSearchLevel level, {Random? random}) =>
+      WordSearchGame(
+        size: level.size,
+        wordCount: level.words,
+        directions: level.directions,
+        random: random,
+      );
 
   /// Builds a puzzle from an explicit grid and placements, for tests.
   WordSearchGame.fromGrid({
@@ -72,6 +110,7 @@ class WordSearchGame {
     required List<PlacedWord> words,
     Random? random,
   }) : size = grid.length,
+       directions = kDirections,
        _random = random ?? Random() {
     _grid = [for (final row in grid) List<String>.from(row)];
     _words = words;
@@ -211,9 +250,9 @@ class WordSearchGame {
 
   /// Finds a legal placement for [word], or null.
   List<Cell>? _findPlacement(String word) {
-    final directions = List<(int, int)>.from(kDirections)..shuffle(_random);
+    final ways = List<(int, int)>.from(directions)..shuffle(_random);
 
-    for (final (dr, dc) in directions) {
+    for (final (dr, dc) in ways) {
       final origins = [
         for (var r = 0; r < size; r++)
           for (var c = 0; c < size; c++) (r, c),

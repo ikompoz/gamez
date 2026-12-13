@@ -8,15 +8,15 @@ import 'package:gamez/games/game_20_word_search/word_list.dart';
 
 /// A 3x3 grid spelling CAT across the top row.
 WordSearchGame _tinyGame() => WordSearchGame.fromGrid(
-      grid: const [
-        ['C', 'A', 'T'],
-        ['X', 'Y', 'Z'],
-        ['Q', 'R', 'S'],
-      ],
-      words: [
-        PlacedWord(word: 'CAT', cells: const [(0, 0), (0, 1), (0, 2)]),
-      ],
-    );
+  grid: const [
+    ['C', 'A', 'T'],
+    ['X', 'Y', 'Z'],
+    ['Q', 'R', 'S'],
+  ],
+  words: [
+    PlacedWord(word: 'CAT', cells: const [(0, 0), (0, 1), (0, 2)]),
+  ],
+);
 
 void main() {
   group('word list', () {
@@ -29,17 +29,26 @@ void main() {
       // The grid renders single uppercase letters; anything else could not
       // be found by sweeping the grid.
       for (final word in kWordSearchWords) {
-        expect(RegExp(r'^[A-Z]+$').hasMatch(word), isTrue,
-            reason: '"$word" is not plain uppercase A-Z');
+        expect(
+          RegExp(r'^[A-Z]+$').hasMatch(word),
+          isTrue,
+          reason: '"$word" is not plain uppercase A-Z',
+        );
       }
     });
 
     test('every word fits a default grid', () {
       for (final word in kWordSearchWords) {
-        expect(word.length, lessThanOrEqualTo(WordSearchGame.defaultSize),
-            reason: '"$word" cannot fit');
-        expect(word.length, greaterThanOrEqualTo(4),
-            reason: '"$word" is too short to hunt for');
+        expect(
+          word.length,
+          lessThanOrEqualTo(WordSearchGame.defaultSize),
+          reason: '"$word" cannot fit',
+        );
+        expect(
+          word.length,
+          greaterThanOrEqualTo(4),
+          reason: '"$word" is too short to hunt for',
+        );
       }
     });
 
@@ -77,8 +86,11 @@ void main() {
 
         for (final row in game.grid) {
           for (final letter in row) {
-            expect(RegExp(r'^[A-Z]$').hasMatch(letter), isTrue,
-                reason: 'seed $seed left "$letter" in the grid');
+            expect(
+              RegExp(r'^[A-Z]$').hasMatch(letter),
+              isTrue,
+              reason: 'seed $seed left "$letter" in the grid',
+            );
           }
         }
       }
@@ -93,8 +105,11 @@ void main() {
 
         for (final placed in game.words) {
           final spelled = placed.cells.map(game.letterAt).join();
-          expect(spelled, placed.word,
-              reason: 'seed $seed: ${placed.word} is not on the grid');
+          expect(
+            spelled,
+            placed.word,
+            reason: 'seed $seed: ${placed.word} is not on the grid',
+          );
         }
       }
     });
@@ -105,8 +120,11 @@ void main() {
 
         for (final placed in game.words) {
           for (final cell in placed.cells) {
-            expect(game.inBounds(cell), isTrue,
-                reason: 'seed $seed: ${placed.word} runs off the grid');
+            expect(
+              game.inBounds(cell),
+              isTrue,
+              reason: 'seed $seed: ${placed.word} runs off the grid',
+            );
           }
         }
       }
@@ -118,8 +136,11 @@ void main() {
 
         for (final placed in game.words) {
           final line = game.lineBetween(placed.start, placed.end);
-          expect(line, placed.cells,
-              reason: 'seed $seed: ${placed.word} is not straight');
+          expect(
+            line,
+            placed.cells,
+            reason: 'seed $seed: ${placed.word} is not straight',
+          );
         }
       }
     });
@@ -148,8 +169,11 @@ void main() {
         }
       }
 
-      expect(seen.length, greaterThan(4),
-          reason: 'words should run in many directions, saw: $seen');
+      expect(
+        seen.length,
+        greaterThan(4),
+        reason: 'words should run in many directions, saw: $seen',
+      );
     });
 
     test('words start unfound', () {
@@ -306,8 +330,11 @@ void main() {
 
         for (final placed in game.words.toList()) {
           final found = game.select(placed.start, placed.end);
-          expect(found, isNotNull,
-              reason: 'seed $seed: could not sweep ${placed.word}');
+          expect(
+            found,
+            isNotNull,
+            reason: 'seed $seed: could not sweep ${placed.word}',
+          );
         }
 
         expect(game.isSolved, isTrue, reason: 'seed $seed did not complete');
@@ -374,6 +401,64 @@ void main() {
           expect(placed.cells.map(game.letterAt).join(), placed.word);
         }
       }
+    });
+  });
+
+  group('levels', () {
+    for (final level in WordSearchLevel.values) {
+      test(
+        '${level.label}: ${level.size}×${level.size} with ${level.words} words',
+        () {
+          for (var seed = 0; seed < 20; seed++) {
+            final g = WordSearchGame.forLevel(level, random: Random(seed));
+            expect(g.size, level.size);
+            expect(g.words.length, level.words);
+            for (final w in g.words) {
+              final (r0, c0) = w.cells.first;
+              final (r1, c1) = w.cells[1];
+              expect(level.directions, contains((r1 - r0, c1 - c0)));
+              for (var i = 0; i < w.word.length; i++) {
+                final (r, c) = w.cells[i];
+                expect(g.grid[r][c], w.word[i]);
+              }
+            }
+          }
+        },
+      );
+    }
+
+    test('easy words only run forwards', () {
+      final ways = <(int, int)>{};
+      for (var seed = 0; seed < 20; seed++) {
+        final g = WordSearchGame.forLevel(
+          WordSearchLevel.easy,
+          random: Random(seed),
+        );
+        for (final w in g.words) {
+          ways.add((
+            w.cells[1].$1 - w.cells[0].$1,
+            w.cells[1].$2 - w.cells[0].$2,
+          ));
+        }
+      }
+      expect(ways, {(0, 1), (1, 0)});
+    });
+
+    test('normal and hard use all eight directions', () {
+      final ways = <(int, int)>{};
+      for (var seed = 0; seed < 30; seed++) {
+        final g = WordSearchGame.forLevel(
+          WordSearchLevel.hard,
+          random: Random(seed),
+        );
+        for (final w in g.words) {
+          ways.add((
+            w.cells[1].$1 - w.cells[0].$1,
+            w.cells[1].$2 - w.cells[0].$2,
+          ));
+        }
+      }
+      expect(ways.length, 8);
     });
   });
 }
