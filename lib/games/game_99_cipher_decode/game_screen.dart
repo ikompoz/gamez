@@ -1,237 +1,437 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/design.dart';
+import 'logic.dart';
+
+/// Cipher Decoder — crack a substitution cipher hiding a proverb.
+///
+/// Presentation only; the rules live in [CipherGame].
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final CipherLevel level;
+
+  /// Fixes the puzzles. Tests use this.
+  final Random? random;
+
+  const GameScreen({super.key, this.level = CipherLevel.easy, this.random});
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _phrases = [
-  'THE EARLY BIRD CATCHES THE WORM',
-  'ACTIONS SPEAK LOUDER THAN WORDS',
-  'EVERY CLOUD HAS A SILVER LINING',
-  'LOOK BEFORE YOU LEAP',
-  'BETTER LATE THAN NEVER',
-  'TWO WRONGS DO NOT MAKE A RIGHT',
-  'THE PEN IS MIGHTIER THAN THE SWORD',
-  'WHEN IN ROME DO AS THE ROMANS DO',
-  'THE GRASS IS ALWAYS GREENER',
-  'A STITCH IN TIME SAVES NINE',
-  'GOOD THINGS COME TO THOSE WHO WAIT',
-  'TOO MANY COOKS SPOIL THE BROTH',
-  'BEGGARS CANNOT BE CHOOSERS',
-  'DO NOT COUNT YOUR CHICKENS',
-  'FORTUNE FAVORS THE BOLD',
-  'HONESTY IS THE BEST POLICY',
-  'KILL TWO BIRDS WITH ONE STONE',
-  'PRACTICE MAKES PERFECT',
-];
+const _rules = GameRules(
+  objective:
+      'Each letter of a proverb has been swapped for another. '
+      'Work out which is which.',
+  rules: [
+    'Every letter stands for one other letter, the same all through, and '
+        'never for itself.',
+    'Tap a letter in the puzzle, then the letter you think it stands for. '
+        'Every copy changes together.',
+    'Green letters are clues and cannot change. A letter you have used '
+        'twice turns red.',
+    'Solve it with no hints to set a best time.',
+  ],
+  tips: [
+    'One-letter words are A or I. THE is the most common three-letter '
+        'word.',
+    'The letter that turns up most is often E, T or A.',
+  ],
+);
 
-String _caesar(String text, int shift) {
-  return text.split('').map((c) {
-    if (c == ' ') return c;
-    final code = c.codeUnitAt(0);
-    if (code >= 65 && code <= 90) {
-      return String.fromCharCode((code - 65 + shift) % 26 + 65);
-    }
-    return c;
-  }).join();
-}
+const _keyRows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
 class _GameScreenState extends State<GameScreen> {
-  static const _prefsKey = 'game_99_wins';
-  final _rng = Random();
-  int _wins = 0;
-  late String _original;
-  late String _encrypted;
-  late int _correctShift;
-  int _guessShift = 1;
-  bool _revealed = false;
-  bool _correct = false;
+  late final Random _random = widget.random ?? Random();
+  late CipherLevel _level = widget.level;
+  late CipherGame _game = _deal();
+  final Map<CipherLevel, int> _bests = {};
+  String? _selected;
+  int _seconds = 0;
+  bool _usedHint = false;
+  bool _recorded = false;
+  int? _lastPhrase;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _load();
-    _newPuzzle();
+    _loadBests();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_game.isSolved || _game.moves == 0) return;
+      setState(() => _seconds++);
+    });
   }
 
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    setState(() => _wins = p.getInt(_prefsKey) ?? 0);
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_prefsKey, _wins);
-  }
+  String _bestKey(CipherLevel l) => 'game_99_besttime_${l.name}';
 
-  void _newPuzzle() {
-    _original = _phrases[_rng.nextInt(_phrases.length)];
-    _correctShift = _rng.nextInt(25) + 1;
-    _encrypted = _caesar(_original, _correctShift);
-    _guessShift = 1;
-    _revealed = false;
-    _correct = false;
-  }
-
-  void _confirm() {
-    final decoded = _caesar(_encrypted, 26 - _guessShift);
+  Future<void> _loadBests() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _revealed = true;
-      _correct = decoded == _original;
-      if (_correct) {
-        _wins++;
-        _save();
+      for (final l in CipherLevel.values) {
+        final v = prefs.getInt(_bestKey(l));
+        if (v != null) _bests[l] = v;
       }
     });
   }
 
-  void _next() {
-    setState(() => _newPuzzle());
+  Future<void> _saveBest(CipherLevel l, int v) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_bestKey(l), v);
   }
+
+  CipherGame _deal() {
+    // A different proverb from the last one.
+    var index = _random.nextInt(kPhrases.length);
+    if (index == _lastPhrase) index = (index + 1) % kPhrases.length;
+    _lastPhrase = index;
+    return CipherGame(
+      makeCryptogram(_random, _level, index: index),
+      random: _random,
+    );
+  }
+
+  void _newPuzzle() => setState(() {
+    _game = _deal();
+    _selected = null;
+    _seconds = 0;
+    _usedHint = false;
+    _recorded = false;
+  });
+
+  void _setLevel(CipherLevel l) {
+    if (l == _level) return;
+    _level = l;
+    _newPuzzle();
+  }
+
+  void _restart() => setState(() {
+    _game.restart();
+    _selected = null;
+    _seconds = 0;
+    _usedHint = false;
+    _recorded = false;
+  });
+
+  void _after() {
+    if (!_game.isSolved || _recorded) return;
+    _recorded = true;
+    _selected = null;
+    HapticFeedback.mediumImpact();
+    if (_usedHint) return;
+    final best = _bests[_level];
+    if (best == null || _seconds < best) {
+      _bests[_level] = _seconds;
+      _saveBest(_level, _seconds);
+    }
+  }
+
+  void _select(String cipher) {
+    if (_game.isSolved || _game.isClue(cipher)) return;
+    setState(() => _selected = _selected == cipher ? null : cipher);
+  }
+
+  void _type(String plain) {
+    final c = _selected;
+    if (c == null) return;
+    setState(() {
+      if (_game.assign(c, plain)) {
+        HapticFeedback.selectionClick();
+        // Move on to the next letter still to find.
+        if (plain.isNotEmpty) {
+          final open = _game.puzzle.letters
+              .where((l) => _game.guessFor(l) == null && !_game.isClue(l))
+              .toList();
+          _selected = open.isEmpty ? c : open.first;
+        }
+        _after();
+      }
+    });
+  }
+
+  void _hint() => setState(() {
+    if (_game.hint() == null) return;
+    _usedHint = true;
+    _after();
+  });
 
   @override
   Widget build(BuildContext context) {
-    final decoded = _caesar(_encrypted, 26 - _guessShift);
-    return Scaffold(
-      backgroundColor: Colors.grey[900],
-      appBar: AppBar(
-        backgroundColor: Colors.grey[850],
-        title: const Text('Cipher Decoder', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
+    final game = _game;
+    final best = _bests[_level];
+    final conflicts = game.conflicts;
+    final theme = Theme.of(context);
+    final filledWrong = game.isFilled && !game.isSolved;
+
+    return GameScaffold(
+      title: 'Cipher Decoder',
+      rules: _rules,
+      onRestart: _newPuzzle,
+      confirmRestart: game.moves > 0 && !game.isSolved,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.restart_alt),
+          tooltip: 'Clear my letters',
+          onPressed: game.moves > 0 && !game.isSolved ? _restart : null,
+        ),
+      ],
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
+          ScorePill.number(label: 'Left', value: game.unsolved),
+          ScorePill(
+            label: 'Best',
+            value: best == null ? '—' : _clock(best),
+            icon: Icons.emoji_events,
+          ),
+        ],
       ),
-      body: SafeArea(
-        bottom: true,
-        top: false,
-        child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      banner: game.isSolved
+          ? WinBanner(
+              outcome: GameOutcome.won,
+              message: 'Cracked in ${_clock(_seconds)}',
+              detail: _usedHint
+                  ? 'Not recorded — you used a hint'
+                  : game.puzzle.phrase,
+              isNewRecord: !_usedHint && best == _seconds,
+              onPlayAgain: _newPuzzle,
+              playAgainLabel: 'New Cipher',
+            )
+          : null,
+      body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(color: Colors.grey[850], borderRadius: BorderRadius.circular(10)),
-                  child: Row(
-                    children: [
-                      const Text('Wins: ', style: TextStyle(color: Colors.white54, fontSize: 14)),
-                      Text('$_wins', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Text('ENCRYPTED:', style: TextStyle(color: Colors.white54, fontSize: 12, letterSpacing: 1.5)),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.grey[850], borderRadius: BorderRadius.circular(12)),
-              child: Text(
-                _encrypted,
-                style: const TextStyle(
-                  color: Colors.amberAccent,
-                  fontSize: 18,
-                  fontFamily: 'monospace',
-                  letterSpacing: 2,
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: SegmentedButton<CipherLevel>(
+                segments: [
+                  for (final l in CipherLevel.values)
+                    ButtonSegment(value: l, label: Text(l.label)),
+                ],
+                selected: {_level},
+                onSelectionChanged: (v) => _setLevel(v.first),
+                showSelectedIcon: false,
               ),
             ),
-            const SizedBox(height: 24),
-            const Text('DECODED PREVIEW:', style: TextStyle(color: Colors.white54, fontSize: 12, letterSpacing: 1.5)),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.grey[850], borderRadius: BorderRadius.circular(12)),
-              child: Text(
-                decoded,
-                style: const TextStyle(
-                  color: Colors.cyanAccent,
-                  fontSize: 18,
-                  fontFamily: 'monospace',
-                  letterSpacing: 2,
-                ),
-              ),
-            ),
-            const SizedBox(height: 28),
-            const Text('SHIFT AMOUNT:', style: TextStyle(color: Colors.white54, fontSize: 12, letterSpacing: 1.5)),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: _revealed ? null : () => setState(() { if (_guessShift > 1) _guessShift--; }),
-                  icon: const Icon(Icons.remove_circle_outline, color: Colors.white70, size: 36),
-                ),
-                const SizedBox(width: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[800],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '$_guessShift',
-                    style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                IconButton(
-                  onPressed: _revealed ? null : () => setState(() { if (_guessShift < 25) _guessShift++; }),
-                  icon: const Icon(Icons.add_circle_outline, color: Colors.white70, size: 36),
-                ),
-              ],
-            ),
-            const SizedBox(height: 28),
-            if (!_revealed)
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _confirm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: const Text('Confirm', style: TextStyle(fontSize: 18)),
-                ),
-              ),
-            if (_revealed)
-              Column(
+            const SizedBox(height: Insets.md),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: Insets.md,
+                runSpacing: Insets.sm,
                 children: [
-                  Text(
-                    _correct ? 'Correct! +1 Win' : 'Wrong! Shift was $_correctShift',
-                    style: TextStyle(
-                      color: _correct ? Colors.greenAccent : Colors.redAccent,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                  for (final word in game.puzzle.cipherText.split(' '))
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final c in word.split(''))
+                          _LetterCell(
+                            cipher: c,
+                            plain: game.guessFor(c),
+                            clue: game.isClue(c),
+                            selected: _selected == c,
+                            clash: conflicts.contains(c),
+                            onTap: () => _select(c),
+                          ),
+                      ],
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _next,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blueGrey,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      child: const Text('Next Puzzle', style: TextStyle(fontSize: 18)),
-                    ),
-                  ),
                 ],
               ),
+            ),
+            const SizedBox(height: Insets.sm),
+            Text(
+              filledWrong
+                  ? 'Every letter is placed, but some are wrong.'
+                  : conflicts.isNotEmpty
+                  ? 'A red letter is used for two different ones.'
+                  : _selected == null
+                  ? 'Tap a letter in the puzzle.'
+                  : 'Now pick what ${_selected!} stands for.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: filledWrong || conflicts.isNotEmpty
+                    ? GameColors.danger
+                    : null,
+              ),
+            ),
           ],
         ),
       ),
+      footer: game.isSolved
+          ? null
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                // Ten keys across the widest row, at most 32 wide.
+                final keyWidth = min(32.0, constraints.maxWidth / 10 - 3);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final row in _keyRows)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Insets.xs),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final k in row.split(''))
+                              _Key(
+                                label: k,
+                                width: keyWidth,
+                                inUse: game.used.containsValue(k),
+                                onTap: _selected == null
+                                    ? null
+                                    : () => _type(k),
+                              ),
+                          ],
+                        ),
+                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _selected == null ? null : () => _type(''),
+                          icon: const Icon(Icons.backspace_outlined, size: 18),
+                          label: const Text('Erase'),
+                        ),
+                        const SizedBox(width: Insets.sm),
+                        OutlinedButton.icon(
+                          onPressed: _hint,
+                          icon: const Icon(Icons.lightbulb_outline, size: 18),
+                          label: const Text('Hint'),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+    );
+  }
+}
+
+class _LetterCell extends StatelessWidget {
+  final String cipher;
+  final String? plain;
+  final bool clue;
+  final bool selected;
+  final bool clash;
+  final VoidCallback onTap;
+
+  const _LetterCell({
+    required this.cipher,
+    required this.plain,
+    required this.clue,
+    required this.selected,
+    required this.clash,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final surface = GameSurface.of(context);
+    final colour = clash
+        ? GameColors.danger
+        : clue
+        ? GameColors.success
+        : scheme.onSurface;
+    return Semantics(
+      label:
+          'Cipher $cipher, '
+          '${plain == null ? "unknown" : "reads $plain"}'
+          '${clue ? ", clue" : ""}'
+          '${clash ? ", used twice" : ""}'
+          '${selected ? ", selected" : ""}',
+      button: !clue,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 24,
+          margin: const EdgeInsets.symmetric(horizontal: 1),
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          decoration: BoxDecoration(
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.3)
+                : surface.cell,
+            borderRadius: Corners.smAll,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                plain ?? ' ',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: colour,
+                ),
+              ),
+              Container(
+                height: 1.5,
+                width: 16,
+                color: colour.withValues(alpha: 0.5),
+              ),
+              Text(
+                cipher,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: scheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _Key extends StatelessWidget {
+  final String label;
+  final double width;
+  final bool inUse;
+  final VoidCallback? onTap;
+
+  const _Key({
+    required this.label,
+    required this.width,
+    required this.inUse,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 1.5),
+      child: SizedBox(
+        width: width,
+        height: 40,
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            backgroundColor: inUse
+                ? Theme.of(context).colorScheme.surfaceContainerHighest
+                : null,
+          ),
+          onPressed: onTap,
+          child: Text(label, style: const TextStyle(fontSize: 15)),
+        ),
+      ),
     );
   }
 }

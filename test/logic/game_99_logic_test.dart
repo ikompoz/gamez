@@ -1,91 +1,164 @@
-// Tests for Cipher Decoder — substitution cipher encode/decode logic.
+// Logic tests for Cipher Decoder.
+//
+// The shipped game was a Caesar shift with a slider and a live decoded
+// preview, so it solved itself, and had 18 phrases where its brief asks
+// for 20. These tests drive the real module: the substitution, clues,
+// conflicts, solving and hints.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_99_cipher_decode/logic.dart';
 
-// Simple substitution cipher: each letter maps to another via a key map.
-String encode(String plaintext, Map<String, String> key) {
-  return plaintext.split('').map((c) {
-    if (c == ' ') return ' ';
-    final upper = c.toUpperCase();
-    return key[upper] ?? c;
-  }).join('');
-}
-
-String decode(String ciphertext, Map<String, String> key) {
-  final reverseKey = {for (final e in key.entries) e.value: e.key};
-  return ciphertext.split('').map((c) {
-    if (c == ' ') return ' ';
-    return reverseKey[c] ?? c;
-  }).join('');
-}
-
-bool isSolved(String guess, String target) => guess == target;
-
-int correctLetters(String guess, String target) {
-  int count = 0;
-  for (int i = 0; i < guess.length && i < target.length; i++) {
-    if (guess[i] == target[i]) count++;
-  }
-  return count;
+Cryptogram _fixed() {
+  // A key that swaps each letter with the next: A→B, B→C, … Z→A.
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  final key = {for (var i = 0; i < 26; i++) abc[i]: abc[(i + 1) % 26]};
+  return Cryptogram('LOOK BEFORE YOU LEAP', key, {'P'}); // P stands for O.
 }
 
 void main() {
-  // A simple Caesar-like shift key (A→B, B→C, … Z→A)
-  final shiftKey = Map.fromIterables(
-    List.generate(26, (i) => String.fromCharCode(65 + i)),
-    List.generate(26, (i) => String.fromCharCode(65 + (i + 1) % 26)),
-  );
-
-  group('Cipher Decoder – encode', () {
-    test('encodes single letter', () {
-      expect(encode('A', shiftKey), 'B');
+  group('the cipher', () {
+    test('at least twenty proverbs, all letters and spaces', () {
+      expect(kPhrases.length, greaterThanOrEqualTo(20));
+      expect(kPhrases.toSet().length, kPhrases.length);
+      for (final p in kPhrases) {
+        expect(RegExp(r'^[A-Z ]+$').hasMatch(p), isTrue, reason: p);
+      }
     });
 
-    test('encodes word', () {
-      expect(encode('CAT', shiftKey), 'DBU');
+    test('a key swaps every letter for a different one', () {
+      final r = Random(1);
+      for (var t = 0; t < 50; t++) {
+        final key = makeKey(r);
+        expect(key.length, 26);
+        expect(key.values.toSet().length, 26);
+        key.forEach((plain, cipher) => expect(cipher, isNot(plain)));
+      }
     });
 
-    test('preserves spaces', () {
-      expect(encode('HI THERE', shiftKey), 'IJ UIFSF');
+    test('cipher text keeps the spaces and word lengths', () {
+      final c = _fixed();
+
+      expect(c.cipherText, 'MPPL CFGPSF ZPV MFBQ');
+      expect(c.answer['P'], 'O');
+      expect(c.letters.first, 'P', reason: 'O is the most common letter');
+      expect(c.countOf('P'), 4);
     });
 
-    test('Z wraps to A', () {
-      expect(encode('Z', shiftKey), 'A');
-    });
-  });
-
-  group('Cipher Decoder – decode', () {
-    test('decodes encoded text back to original', () {
-      final encoded = encode('HELLO', shiftKey);
-      expect(decode(encoded, shiftKey), 'HELLO');
-    });
-
-    test('decode is inverse of encode', () {
-      const original = 'THE QUICK BROWN FOX';
-      expect(decode(encode(original, shiftKey), shiftKey), original);
-    });
-  });
-
-  group('Cipher Decoder – isSolved', () {
-    test('matching guess is solved', () {
-      expect(isSolved('HELLO', 'HELLO'), true);
-    });
-
-    test('wrong guess is not solved', () {
-      expect(isSolved('WORLD', 'HELLO'), false);
+    test('clues follow the level, and never give away half the letters', () {
+      final r = Random(2);
+      for (final level in CipherLevel.values) {
+        for (var t = 0; t < 20; t++) {
+          final c = makeCryptogram(r, level);
+          expect(c.clues.length, lessThanOrEqualTo(level.clues));
+          expect(c.clues.length * 2, lessThanOrEqualTo(c.letters.length));
+          expect(c.clues.every(c.letters.contains), isTrue);
+        }
+      }
     });
   });
 
-  group('Cipher Decoder – correctLetters', () {
-    test('all correct', () {
-      expect(correctLetters('HELLO', 'HELLO'), 5);
+  group('solving', () {
+    test('clues start placed and cannot change', () {
+      final g = CipherGame(_fixed());
+
+      expect(g.guessFor('P'), 'O');
+      expect(g.isClue('P'), isTrue);
+      expect(g.assign('P', 'X'), isFalse);
+      expect(g.decoded, '_OO_ ___O__ _O_ ____');
     });
 
-    test('none correct', () {
-      expect(correctLetters('ZZZZZ', 'HELLO'), 0);
+    test('a letter is placed everywhere it appears, and can be erased', () {
+      final g = CipherGame(_fixed());
+
+      expect(g.assign('M', 'L'), isTrue);
+      expect(g.decoded, 'LOO_ ___O__ _O_ L___');
+      expect(g.assign('M', ''), isTrue);
+      expect(g.guessFor('M'), isNull);
+      expect(g.assign('M', ''), isFalse);
     });
 
-    test('partial', () {
-      expect(correctLetters('HXLLO', 'HELLO'), 4);
+    test('letters not in the puzzle are refused', () {
+      expect(CipherGame(_fixed()).assign('X', 'A'), isFalse);
+    });
+
+    test('one plain letter on two cipher letters is a conflict', () {
+      final g = CipherGame(_fixed())
+        ..assign('M', 'L')
+        ..assign('L', 'L');
+
+      expect(g.conflicts, {'M', 'L'});
+      g.assign('L', 'K');
+      expect(g.conflicts, isEmpty);
+    });
+
+    test('solved when the text reads right', () {
+      final g = CipherGame(_fixed());
+      const plain = {
+        'M': 'L', 'L': 'K', 'C': 'B', 'F': 'E', 'G': 'F', //
+        'S': 'R', 'Z': 'Y', 'V': 'U', 'B': 'A', 'Q': 'P',
+      };
+      plain.forEach(g.assign);
+
+      expect(g.isFilled, isTrue);
+      expect(g.isSolved, isTrue);
+      expect(g.assign('M', 'X'), isFalse, reason: 'locked once solved');
+    });
+
+    test('every letter placed but one wrong is not solved', () {
+      final g = CipherGame(_fixed());
+      const plain = {
+        'M': 'L', 'L': 'K', 'C': 'B', 'F': 'E', 'G': 'F', //
+        'S': 'R', 'Z': 'Y', 'V': 'U', 'B': 'A', 'Q': 'D',
+      };
+      plain.forEach(g.assign);
+
+      expect(g.isFilled, isTrue);
+      expect(g.isSolved, isFalse);
+    });
+
+    test('restart keeps only the clues', () {
+      final g = CipherGame(_fixed())..assign('M', 'L');
+
+      g.restart();
+      expect(g.guessFor('M'), isNull);
+      expect(g.guessFor('P'), 'O');
+      expect(g.moves, 0);
+    });
+  });
+
+  group('hints', () {
+    test('a wrong letter is put right first', () {
+      final g = CipherGame(_fixed(), random: Random(1))..assign('M', 'X');
+
+      expect(g.hint(), 'M');
+      expect(g.guessFor('M'), 'L');
+    });
+
+    test('wrong letters are fixed before empty ones', () {
+      // L placed on F, where E belongs; M, where L belongs, is empty.
+      final g = CipherGame(_fixed(), random: Random(1));
+      for (final c in g.puzzle.letters) {
+        if (c != 'M' && !g.isClue(c)) g.assign(c, g.puzzle.answer[c]!);
+      }
+      g.assign('F', 'L');
+
+      g.hint(); // F is wrong: fixed first.
+      expect(g.guessFor('F'), 'E');
+      g.hint();
+      expect(g.isSolved, isTrue);
+    });
+
+    test('hints alone crack any dealt cipher', () {
+      for (final level in CipherLevel.values) {
+        final r = Random(level.index);
+        final g = CipherGame(makeCryptogram(r, level), random: r);
+        var guard = 0;
+        while (g.hint() != null) {
+          expect(++guard, lessThanOrEqualTo(26));
+        }
+        expect(g.isSolved, isTrue);
+      }
     });
   });
 }
