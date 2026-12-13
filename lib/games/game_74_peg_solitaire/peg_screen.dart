@@ -13,22 +13,22 @@ import 'logic.dart';
 class PegScreen extends StatefulWidget {
   final String title;
   final GameRules rules;
-  final PegBoard board;
 
-  /// Fewest pegs left at the end is stored under this key.
-  final String bestKey;
+  /// The puzzles: one board, or a ladder of pattern levels.
+  final List<PegBoard> levels;
 
-  /// A known solution, used for hints while the player stays on it —
-  /// for boards too large to solve quickly from anywhere.
-  final List<((int, int), (int, int))>? reference;
+  /// Where the fewest pegs left at the end of each level is stored.
+  final String Function(int level) bestKey;
+
+  final int initialLevel;
 
   const PegScreen({
     super.key,
     required this.title,
     required this.rules,
-    required this.board,
+    required this.levels,
     required this.bestKey,
-    this.reference,
+    this.initialLevel = 0,
   });
 
   @override
@@ -36,10 +36,16 @@ class PegScreen extends StatefulWidget {
 }
 
 class _PegScreenState extends State<PegScreen> {
-  late final PegGame _game = PegGame(widget.board);
+  late int _level = widget.initialLevel.clamp(0, widget.levels.length - 1);
+  late PegGame _game = PegGame(_board);
 
-  /// Fewest pegs ever left at the end. 0 means not played yet.
-  int _best = 0;
+  PegBoard get _board => widget.levels[_level];
+
+  /// Fewest pegs ever left at the end of each level; missing means not
+  /// played yet.
+  final Map<int, int> _bests = {};
+
+  int get _best => _bests[_level] ?? 0;
   bool _recorded = false;
   bool _usedHint = false;
   (int, int)? _selected;
@@ -54,12 +60,29 @@ class _PegScreenState extends State<PegScreen> {
   Future<void> _loadBest() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _best = prefs.getInt(widget.bestKey) ?? 0);
+    setState(() {
+      for (var i = 0; i < widget.levels.length; i++) {
+        final value = prefs.getInt(widget.bestKey(i));
+        if (value != null) _bests[i] = value;
+      }
+    });
   }
 
-  Future<void> _saveBest(int value) async {
+  Future<void> _saveBest(int level, int value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(widget.bestKey, value);
+    await prefs.setInt(widget.bestKey(level), value);
+  }
+
+  void _setLevel(int index) {
+    if (index < 0 || index >= widget.levels.length || index == _level) return;
+    setState(() {
+      _level = index;
+      _game = PegGame(_board);
+      _selected = null;
+      _notice = null;
+      _recorded = false;
+      _usedHint = false;
+    });
   }
 
   void _reset() {
@@ -88,8 +111,8 @@ class _PegScreenState extends State<PegScreen> {
     HapticFeedback.mediumImpact();
     if (_usedHint) return;
     if (_best == 0 || _game.pegCount < _best) {
-      _best = _game.pegCount;
-      _saveBest(_best);
+      _bests[_level] = _game.pegCount;
+      _saveBest(_level, _game.pegCount);
     }
   }
 
@@ -117,27 +140,8 @@ class _PegScreenState extends State<PegScreen> {
     });
   }
 
-  /// The next jump of the reference solution, if the board is on it.
-  Jump? _referenceStep() {
-    final reference = widget.reference;
-    if (reference == null) return null;
-    final replay = PegGame(widget.board);
-    for (final (from, to) in reference) {
-      if (_samePosition(replay)) {
-        return replay.jumpsFrom(from.$1, from.$2).firstWhere((j) => j.$3 == to);
-      }
-      replay.jump(from, to);
-    }
-    return null;
-  }
-
-  bool _samePosition(PegGame other) => _game.holes.every(
-    (h) => _game.hasPeg(h.$1, h.$2) == other.hasPeg(h.$1, h.$2),
-  );
-
   void _hint() {
-    final known = _referenceStep();
-    final (kind, jump) = known != null ? (PegHint.move, known) : _game.hint();
+    final (kind, jump) = _game.hint();
     setState(() {
       _selected = null;
       switch (kind) {
@@ -176,6 +180,9 @@ class _PegScreenState extends State<PegScreen> {
         ? const <(int, int)>{}
         : {for (final j in _game.jumpsFrom(_selected!.$1, _selected!.$2)) j.$3};
     final over = _game.isStuck;
+    final ladder = widget.levels.length > 1;
+    final hasNext = ladder && _level + 1 < widget.levels.length;
+    final solvedCount = _bests.values.where((v) => v == 1).length;
 
     return GameScaffold(
       title: widget.title,
@@ -202,6 +209,11 @@ class _PegScreenState extends State<PegScreen> {
             value: _best == 0 ? '—' : '$_best left',
             icon: Icons.emoji_events,
           ),
+          if (ladder)
+            ScorePill(
+              label: 'Solved',
+              value: '$solvedCount/${widget.levels.length}',
+            ),
         ],
       ),
       banner: over
@@ -217,49 +229,68 @@ class _PegScreenState extends State<PegScreen> {
                   ? 'The last peg stands on the finish hole.'
                   : 'Undo to try another way.',
               isNewRecord: !_usedHint && _best == _game.pegCount,
-              onPlayAgain: _reset,
+              onPlayAgain: _game.isSolved && hasNext
+                  ? () => _setLevel(_level + 1)
+                  : _reset,
+              playAgainLabel: _game.isSolved && hasNext
+                  ? 'Next Pattern'
+                  : 'Play Again',
             )
           : null,
-      body: GameBoard(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final cell = min(
-              constraints.maxWidth / widget.board.cols,
-              constraints.maxHeight / widget.board.rows,
-            );
-            return Center(
-              child: SizedBox(
-                width: cell * widget.board.cols,
-                height: cell * widget.board.rows,
-                child: Column(
-                  children: [
-                    for (var r = 0; r < widget.board.rows; r++)
-                      Expanded(
-                        child: Row(
-                          children: [
-                            for (var c = 0; c < widget.board.cols; c++)
-                              Expanded(
-                                child: widget.board.hasHole(r, c)
-                                    ? _Hole(
-                                        row: r,
-                                        col: c,
-                                        peg: _game.hasPeg(r, c),
-                                        selected: _selected == (r, c),
-                                        target: targets.contains((r, c)),
-                                        finish: widget.board.finish == (r, c),
-                                        onTap: () => _tapHole(r, c),
-                                      )
-                                    : const SizedBox.shrink(),
+      body: Column(
+        children: [
+          if (ladder)
+            _PatternPicker(
+              index: _level,
+              count: widget.levels.length,
+              name: _board.name,
+              solved: _best == 1,
+              onChanged: _setLevel,
+            ),
+          Expanded(
+            child: GameBoard(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final cell = min(
+                    constraints.maxWidth / _board.cols,
+                    constraints.maxHeight / _board.rows,
+                  );
+                  return Center(
+                    child: SizedBox(
+                      width: cell * _board.cols,
+                      height: cell * _board.rows,
+                      child: Column(
+                        children: [
+                          for (var r = 0; r < _board.rows; r++)
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  for (var c = 0; c < _board.cols; c++)
+                                    Expanded(
+                                      child: _board.hasHole(r, c)
+                                          ? _Hole(
+                                              row: r,
+                                              col: c,
+                                              peg: _game.hasPeg(r, c),
+                                              selected: _selected == (r, c),
+                                              target: targets.contains((r, c)),
+                                              finish: _board.finish == (r, c),
+                                              onTap: () => _tapHole(r, c),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                ],
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
+            ),
+          ),
+        ],
       ),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
@@ -277,6 +308,56 @@ class _PegScreenState extends State<PegScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PatternPicker extends StatelessWidget {
+  final int index;
+  final int count;
+  final String name;
+  final bool solved;
+  final ValueChanged<int> onChanged;
+
+  const _PatternPicker({
+    required this.index,
+    required this.count,
+    required this.name,
+    required this.solved,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: 'Previous pattern',
+          onPressed: index > 0 ? () => onChanged(index - 1) : null,
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Flexible(
+          child: Text(
+            '${index + 1}. $name',
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        if (solved) ...[
+          const SizedBox(width: Insets.xs),
+          Icon(
+            Icons.check_circle,
+            size: 18,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ],
+        IconButton(
+          tooltip: 'Next pattern',
+          onPressed: index + 1 < count ? () => onChanged(index + 1) : null,
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
     );
   }
 }
@@ -323,6 +404,19 @@ class _Hole extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
+              // The finish hole carries an outer ring, wider than a peg,
+              // so it stays visible when a peg stands on it.
+              if (finish)
+                FractionallySizedBox(
+                  widthFactor: 0.98,
+                  heightFactor: 0.98,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.primary, width: 2),
+                    ),
+                  ),
+                ),
               // The hole.
               FractionallySizedBox(
                 widthFactor: 0.62,

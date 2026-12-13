@@ -27,10 +27,10 @@ class GameScreen extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => const PegScreen(
+  Widget build(BuildContext context) => PegScreen(
     title: 'Peg Solitaire',
     rules: rules,
-    board: kEnglishBoard,
-    bestKey: 'game_74_bestscore',
+    levels: const [kEnglishBoard],
+    bestKey: (_) => 'game_74_bestscore',
   );
 }

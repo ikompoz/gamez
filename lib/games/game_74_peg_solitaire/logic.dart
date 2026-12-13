@@ -24,15 +24,20 @@
 /// integers are narrower for bitwise work.
 library;
 
-/// A board: its holes, where it starts empty, and where it should finish.
+/// A board: its holes, where the pegs start, and where it should finish.
 class PegBoard {
   final String name;
 
   /// Rows of `o` (a hole) and `.` (no hole).
   final List<String> layout;
 
-  /// The hole or holes empty at the start.
+  /// The hole or holes empty at the start; every other hole has a peg.
+  /// Ignored when [startPegs] is given.
   final List<(int, int)> startEmpty;
+
+  /// The holes with pegs at the start, for a pattern puzzle; null means
+  /// every hole but [startEmpty].
+  final List<(int, int)>? startPegs;
 
   /// Where the last peg must stand.
   final (int, int) finish;
@@ -42,7 +47,26 @@ class PegBoard {
     required this.layout,
     required this.startEmpty,
     required this.finish,
+    this.startPegs,
   });
+
+  /// A pattern puzzle from a picture: `o` a peg, `_` an empty hole, `.`
+  /// no hole.
+  factory PegBoard.picture(
+    String name,
+    List<String> rows, {
+    required (int, int) finish,
+  }) => PegBoard(
+    name: name,
+    layout: [for (final row in rows) row.replaceAll('_', 'o')],
+    startEmpty: const [],
+    startPegs: [
+      for (var r = 0; r < rows.length; r++)
+        for (var c = 0; c < rows[r].length; c++)
+          if (rows[r][c] == 'o') (r, c),
+    ],
+    finish: finish,
+  );
 
   int get rows => layout.length;
   int get cols => layout.first.length;
@@ -115,19 +139,8 @@ class PegGame {
 
   /// A game from a picture: `o` a peg, `_` an empty hole, `.` no hole.
   /// For tests.
-  factory PegGame.fromRows(List<String> rows, {required (int, int) finish}) {
-    final board = PegBoard(
-      name: 'Test',
-      layout: [for (final row in rows) row.replaceAll('_', 'o')],
-      startEmpty: [
-        for (var r = 0; r < rows.length; r++)
-          for (var c = 0; c < rows[r].length; c++)
-            if (rows[r][c] == '_') (r, c),
-      ],
-      finish: finish,
-    );
-    return PegGame(board);
-  }
+  factory PegGame.fromRows(List<String> rows, {required (int, int) finish}) =>
+      PegGame(PegBoard.picture('Test', rows, finish: finish));
 
   // ── Reading ────────────────────────────────────────────────────────────
 
@@ -199,9 +212,17 @@ class PegGame {
 
   /// Back to the starting position.
   void reset() {
-    var pegs = (1 << _holes.length) - 1;
-    for (final hole in board.startEmpty) {
-      pegs &= ~(1 << _index[hole]!);
+    var pegs = 0;
+    final start = board.startPegs;
+    if (start != null) {
+      for (final hole in start) {
+        pegs |= 1 << _index[hole]!;
+      }
+    } else {
+      pegs = (1 << _holes.length) - 1;
+      for (final hole in board.startEmpty) {
+        pegs &= ~(1 << _index[hole]!);
+      }
     }
     _pegs = pegs;
     _history.clear();
