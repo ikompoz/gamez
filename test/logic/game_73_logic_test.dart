@@ -1,145 +1,75 @@
+// Logic tests for Ball Sort.
+//
+// The shipped Ball Sort was Color Sort's code with circles drawn: it
+// poured a colour's whole run at once, so it was not ball sort. The
+// shared engine is tested with game 71; these tests pin what makes this
+// game different — one ball per move — and its difficulties.
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
-
-// Re-implemented logic from game_73_ball_sort
-
-const int tubeCapacity73 = 4;
-
-int topRun73(List<int> tube) {
-  if (tube.isEmpty) return 0;
-  int count = 0;
-  final top = tube.last;
-  for (int i = tube.length - 1; i >= 0 && tube[i] == top; i--) {
-    count++;
-  }
-  return count;
-}
-
-bool canPour73(List<int> src, List<int> dst) {
-  if (src.isEmpty) return false;
-  if (dst.length >= tubeCapacity73) return false;
-  if (dst.isNotEmpty && dst.last != src.last) return false;
-  return true;
-}
-
-void pour73(List<int> src, List<int> dst) {
-  if (!canPour73(src, dst)) return;
-  final run = topRun73(src);
-  final space = tubeCapacity73 - dst.length;
-  final amount = run < space ? run : space;
-  for (int i = 0; i < amount; i++) {
-    dst.add(src.removeLast());
-  }
-}
-
-bool checkWin73(List<List<int>> tubes) {
-  for (final tube in tubes) {
-    if (tube.isEmpty) continue;
-    if (tube.length != tubeCapacity73) return false;
-    if (tube.toSet().length != 1) return false;
-  }
-  return true;
-}
+import 'package:gamez/games/game_73_ball_sort/logic.dart';
 
 void main() {
-  group('BallSort – topRun73', () {
-    test('empty tube gives 0', () {
-      expect(topRun73([]), 0);
-    });
-
-    test('single ball gives 1', () {
-      expect(topRun73([0]), 1);
-    });
-
-    test('three same balls at top', () {
-      expect(topRun73([1, 2, 3, 3, 3]), 3);
-    });
-
-    test('all four same gives 4', () {
-      expect(topRun73([0, 0, 0, 0]), 4);
-    });
-
-    test('only top is different', () {
-      expect(topRun73([2, 2, 2, 1]), 1);
-    });
+  test('every difficulty moves one ball at a time', () {
+    for (final level in kBallSortLevels) {
+      expect(level.config.mode, MoveMode.single, reason: level.label);
+    }
   });
 
-  group('BallSort – canPour73', () {
-    test('cannot pour from empty', () {
-      expect(canPour73([], [0]), false);
-    });
+  test('one ball leaves a run of the same colour, not the whole run', () {
+    final game = SortGame.fromTubes(kBallSortLevels.first.config, [
+      [1, 0, 0, 0],
+      [2, 2, 3, 3],
+      [3, 1, 2, 1],
+      [0, 0, 1, 2],
+      [3],
+      [],
+    ]);
 
-    test('cannot pour into full tube', () {
-      expect(canPour73([2], [0, 1, 2, 3]), false);
-    });
-
-    test('cannot pour onto different ball', () {
-      expect(canPour73([1, 3], [2]), false);
-    });
-
-    test('can pour onto same color', () {
-      expect(canPour73([0, 1], [1, 1]), true);
-    });
-
-    test('can pour into empty tube', () {
-      expect(canPour73([3, 3], []), true);
-    });
+    expect(game.move(0, 5), isTrue);
+    expect(game.tube(5), [0]);
+    expect(game.tube(0), [1, 0, 0]);
   });
 
-  group('BallSort – pour73', () {
-    test('moves top run of balls', () {
-      final src = [2, 0, 0];
-      final dst = [0];
-      pour73(src, dst);
-      expect(dst, [0, 0, 0]);
-      expect(src, [2]);
-    });
-
-    test('limited by space in destination', () {
-      final src = [1, 1, 1];
-      final dst = [1, 1, 1]; // 1 space left
-      pour73(src, dst);
-      expect(dst.length, 4);
-      expect(src.length, 2);
-    });
-
-    test('does not move mismatched balls', () {
-      final src = [3, 2];
-      final dst = [1];
-      pour73(src, dst);
-      expect(dst, [1]);
-      expect(src, [3, 2]);
-    });
-
-    test('pours all balls into empty tube', () {
-      final src = [2, 2, 2, 2];
-      final dst = <int>[];
-      pour73(src, dst);
-      expect(dst, [2, 2, 2, 2]);
-      expect(src, isEmpty);
-    });
+  test('the difficulties grow, and hard has a single spare', () {
+    expect(kBallSortLevels.map((l) => l.config.colors), [4, 7, 7]);
+    expect(kBallSortLevels.map((l) => l.config.spareTubes), [2, 2, 1]);
+    expect(kBallSortLevels.map((l) => l.key).toSet().length, 3);
   });
 
-  group('BallSort – checkWin73', () {
-    test('all sorted wins', () {
-      expect(checkWin73([
-        [0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3], []
-      ]), true);
-    });
+  test('every deal can be solved one ball at a time', () {
+    for (final level in kBallSortLevels) {
+      for (var seed = 0; seed < 5; seed++) {
+        final game = SortGame(level.config, random: Random(seed));
+        final plan = game.solve();
+        expect(plan, isNotNull, reason: '${level.label} seed $seed');
+        for (final (a, b) in plan!) {
+          expect(game.amount(a, b), 1);
+          game.move(a, b);
+        }
+        expect(game.isSolved, isTrue);
+      }
+    }
+  });
 
-    test('partially filled tube loses', () {
-      expect(checkWin73([[0, 0, 0], [1, 1, 1, 1], []]), false);
-    });
-
-    test('mixed-color full tube loses', () {
-      expect(checkWin73([[0, 1, 2, 3], [0, 0, 0, 0]]), false);
-    });
-
-    test('only empty tubes vacuously wins', () {
-      expect(checkWin73([[], []]), true);
-    });
-
-    test('one perfect tube and one empty wins', () {
-      expect(checkWin73([[3, 3, 3, 3], []]), true);
-    });
+  test('moving balls takes more moves than pouring the same deal', () {
+    var balls = 0, pours = 0;
+    for (var seed = 0; seed < 10; seed++) {
+      const colors = 6;
+      final ballGame = SortGame(
+        const SortConfig(colors: colors, mode: MoveMode.single),
+        random: Random(seed),
+      );
+      final tubes = [
+        for (var t = 0; t < ballGame.tubeCount; t++) ballGame.tube(t).toList(),
+      ];
+      final pourGame = SortGame.fromTubes(
+        const SortConfig(colors: colors),
+        tubes,
+      );
+      balls += ballGame.solve()!.length;
+      pours += pourGame.solve()!.length;
+    }
+    expect(balls, greaterThan(pours));
   });
 }
