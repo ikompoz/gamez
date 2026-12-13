@@ -324,7 +324,8 @@ class _Square extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => onTap(cell),
-        child: DecoratedBox(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
             color: isSelected
                 ? scheme.primary.withValues(alpha: 0.3)
@@ -358,18 +359,22 @@ class _Square extends StatelessWidget {
                     ),
                   ),
                 ),
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Text(
-                      entry?.toString() ?? '',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: isConflict
-                            ? GameColors.danger
-                            : scheme.onSurface,
+              // A digit grows in as it is entered.
+              Pop(
+                trigger: entry,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Text(
+                        entry?.toString() ?? '',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: isConflict
+                              ? GameColors.danger
+                              : scheme.onSurface,
+                        ),
                       ),
                     ),
                   ),

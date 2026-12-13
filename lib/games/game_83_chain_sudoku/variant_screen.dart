@@ -425,7 +425,8 @@ class _Cell extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
             color: selected
                 ? scheme.primary.withValues(alpha: 0.3)
@@ -438,19 +439,22 @@ class _Cell extends StatelessWidget {
           alignment: Alignment.center,
           child: value == 0
               ? null
-              : FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Text(
-                      '$value',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: given ? FontWeight.w800 : FontWeight.w500,
-                        color: wrong
-                            ? GameColors.danger
-                            : given
-                            ? scheme.onSurface
-                            : scheme.primary,
+              : Pop(
+                  trigger: value,
+                  child: FittedBox(
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text(
+                        '$value',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: given ? FontWeight.w800 : FontWeight.w500,
+                          color: wrong
+                              ? GameColors.danger
+                              : given
+                              ? scheme.onSurface
+                              : scheme.primary,
+                        ),
                       ),
                     ),
                   ),

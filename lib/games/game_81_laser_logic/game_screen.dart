@@ -366,10 +366,13 @@ class _GameScreenState extends State<GameScreen> {
           ),
           child: shown == null
               ? null
-              : CustomPaint(
-                  painter: _MirrorPainter(
-                    shown,
-                    _game.isSolved ? const Color(0xFFB0BEC5) : scheme.primary,
+              : Pop(
+                  trigger: shown,
+                  child: CustomPaint(
+                    painter: _MirrorPainter(
+                      shown,
+                      _game.isSolved ? const Color(0xFFB0BEC5) : scheme.primary,
+                    ),
                   ),
                 ),
         ),

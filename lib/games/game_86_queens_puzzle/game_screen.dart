@@ -315,16 +315,19 @@ class _Square extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.instant),
           color: attacked ? Color.lerp(base, Colors.black, 0.35) : base,
           // The drawing must fill the square: a CustomPaint with no child
           // takes no height of its own in a Row, which collapsed every
           // queen's square to a line until the render check showed it.
           child: queen
-              ? SizedBox.expand(
-                  child: CustomPaint(
-                    painter: _QueenPainter(
-                      wrong ? GameColors.danger : scheme.primary,
+              ? Pop(
+                  child: SizedBox.expand(
+                    child: CustomPaint(
+                      painter: _QueenPainter(
+                        wrong ? GameColors.danger : scheme.primary,
+                      ),
                     ),
                   ),
                 )

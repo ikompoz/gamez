@@ -359,7 +359,8 @@ class _LetterCell extends StatelessWidget {
       onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.instant),
           width: 24,
           margin: const EdgeInsets.symmetric(horizontal: 1),
           padding: const EdgeInsets.symmetric(vertical: 2),
@@ -372,12 +373,15 @@ class _LetterCell extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                plain ?? ' ',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: colour,
+              Pop(
+                trigger: plain,
+                child: Text(
+                  plain ?? ' ',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: colour,
+                  ),
                 ),
               ),
               Container(

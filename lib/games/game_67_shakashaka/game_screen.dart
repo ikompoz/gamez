@@ -466,15 +466,18 @@ class _Cell extends StatelessWidget {
                   width: wrong ? 2 : 0.5,
                 ),
               ),
-              child: CustomPaint(
-                painter: _TrianglePainter(
-                  state: state,
-                  fill: wrong
-                      ? GameColors.danger.withValues(alpha: 0.85)
-                      : const Color(0xFF0B0B0F),
-                  dot: scheme.onSurface.withValues(alpha: 0.4),
+              child: Pop(
+                trigger: state,
+                child: CustomPaint(
+                  painter: _TrianglePainter(
+                    state: state,
+                    fill: wrong
+                        ? GameColors.danger.withValues(alpha: 0.85)
+                        : const Color(0xFF0B0B0F),
+                    dot: scheme.onSurface.withValues(alpha: 0.4),
+                  ),
+                  size: Size.infinite,
                 ),
-                size: Size.infinite,
               ),
             ),
           );

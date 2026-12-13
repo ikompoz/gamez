@@ -422,7 +422,8 @@ class _Cell extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
             color: mark == CellMark.filled
                 ? scheme.primary
@@ -439,12 +440,14 @@ class _Cell extends StatelessWidget {
             ),
           ),
           child: mark == CellMark.crossed
-              ? Center(
-                  child: FittedBox(
-                    child: Icon(
-                      Icons.close,
-                      size: 12,
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+              ? Pop(
+                  child: Center(
+                    child: FittedBox(
+                      child: Icon(
+                        Icons.close,
+                        size: 12,
+                        color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      ),
                     ),
                   ),
                 )

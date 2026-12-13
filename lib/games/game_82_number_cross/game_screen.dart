@@ -329,7 +329,8 @@ class _Number extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         onLongPress: onHold,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.quick),
           margin: const EdgeInsets.all(1.5),
           decoration: BoxDecoration(
             color: crossed

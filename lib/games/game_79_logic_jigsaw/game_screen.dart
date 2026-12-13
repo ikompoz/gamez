@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -325,9 +326,12 @@ class _Square extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
-    final piece = CustomPaint(
-      size: Size.square(size),
-      painter: _PiecePainter(edges: edges, flat: surface.cell, held: held),
+    final piece = _Turning(
+      edges: edges,
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: _PiecePainter(edges: edges, flat: surface.cell, held: held),
+      ),
     );
 
     return Semantics(
@@ -363,6 +367,52 @@ class _Square extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Turns a piece the last quarter into place when its edges become the
+/// old ones turned clockwise — so a tap visibly rotates the piece.
+class _Turning extends StatefulWidget {
+  final Edges edges;
+  final Widget child;
+
+  const _Turning({required this.edges, required this.child});
+
+  @override
+  State<_Turning> createState() => _TurningState();
+}
+
+class _TurningState extends State<_Turning>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: Motion.quick,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_Turning old) {
+    super.didUpdateWidget(old);
+    if (listEquals(turned(old.edges, 1), widget.edges) &&
+        !listEquals(old.edges, widget.edges)) {
+      if (reduceMotion(context)) return;
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: Tween(
+      begin: -0.25,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _c, curve: Motion.standard)),
+    child: widget.child,
+  );
 }
 
 class _PiecePainter extends CustomPainter {

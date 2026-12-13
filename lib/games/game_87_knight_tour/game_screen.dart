@@ -331,12 +331,15 @@ class _Square extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.quick),
           color: color,
           alignment: Alignment.center,
           child: knight
-              ? SizedBox.expand(
-                  child: CustomPaint(painter: _KnightPainter(scheme.primary)),
+              ? Pop(
+                  child: SizedBox.expand(
+                    child: CustomPaint(painter: _KnightPainter(scheme.primary)),
+                  ),
                 )
               : visited
               ? FittedBox(

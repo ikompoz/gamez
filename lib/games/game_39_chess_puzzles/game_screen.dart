@@ -347,23 +347,26 @@ class _SquareTile extends StatelessWidget {
                   ),
                 ),
               if (piece != '.')
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Text(
-                      _glyphs[piece] ?? '',
-                      style: TextStyle(
-                        fontSize: 30,
-                        height: 1,
-                        // Outlined glyphs are drawn dark so white pieces
-                        // read as white against either square colour.
-                        color: piece == piece.toUpperCase()
-                            ? const Color(0xFFFFFFFF)
-                            : const Color(0xFF1A1A1A),
-                        shadows: const [
-                          Shadow(blurRadius: 1.5, color: Colors.black54),
-                        ],
+                Pop(
+                  trigger: piece,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Text(
+                        _glyphs[piece] ?? '',
+                        style: TextStyle(
+                          fontSize: 30,
+                          height: 1,
+                          // Outlined glyphs are drawn dark so white pieces
+                          // read as white against either square colour.
+                          color: piece == piece.toUpperCase()
+                              ? const Color(0xFFFFFFFF)
+                              : const Color(0xFF1A1A1A),
+                          shadows: const [
+                            Shadow(blurRadius: 1.5, color: Colors.black54),
+                          ],
+                        ),
                       ),
                     ),
                   ),

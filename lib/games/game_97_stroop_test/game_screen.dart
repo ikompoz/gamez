@@ -194,16 +194,19 @@ class _GameScreenState extends State<GameScreen> {
                           'The word ${s.trial.word.word} in '
                           '${s.trial.ink.word.toLowerCase()} ink',
                       excludeSemantics: true,
-                      child: FittedBox(
-                        child: Padding(
-                          padding: const EdgeInsets.all(Insets.lg),
-                          child: Text(
-                            s.trial.word.word,
-                            style: TextStyle(
-                              fontSize: 64,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 4,
-                              color: _inkColours[s.trial.ink],
+                      child: Pop(
+                        trigger: s.trial,
+                        child: FittedBox(
+                          child: Padding(
+                            padding: const EdgeInsets.all(Insets.lg),
+                            child: Text(
+                              s.trial.word.word,
+                              style: TextStyle(
+                                fontSize: 64,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 4,
+                                color: _inkColours[s.trial.ink],
+                              ),
                             ),
                           ),
                         ),

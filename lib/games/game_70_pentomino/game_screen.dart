@@ -491,7 +491,8 @@ class _Square extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: motion(context, Motion.quick),
           decoration: BoxDecoration(
             color: piece != null
                 ? _pieceColors[piece]
@@ -592,7 +593,8 @@ class _Tray extends StatelessWidget {
           dragAnchorStrategy: (draggable, context, position) =>
               Offset(shape.width * cell() / 2, shape.height * cell() + cell()),
           feedback: drawing(cell(), color.withValues(alpha: 0.85)),
-          child: Container(
+          child: AnimatedContainer(
+            duration: motion(context, Motion.quick),
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               color: isSelected

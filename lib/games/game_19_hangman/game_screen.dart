@@ -321,15 +321,23 @@ class _Gallows extends StatelessWidget {
     return Semantics(
       label: '$wrongCount of $kMaxWrong wrong guesses',
       excludeSemantics: true,
-      child: CustomPaint(
-        painter: _GallowsPainter(
-          wrongCount: wrongCount,
-          structureColor: scheme.onSurfaceVariant,
-          figureColor: wrongCount >= kMaxWrong
-              ? GameColors.danger
-              : scheme.onSurface,
+      // The newest part draws itself in.
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(wrongCount),
+        tween: Tween(begin: 0, end: 1),
+        duration: motion(context, Motion.normal),
+        curve: Motion.standard,
+        builder: (context, t, _) => CustomPaint(
+          painter: _GallowsPainter(
+            wrongCount: wrongCount,
+            newest: t,
+            structureColor: scheme.onSurfaceVariant,
+            figureColor: wrongCount >= kMaxWrong
+                ? GameColors.danger
+                : scheme.onSurface,
+          ),
+          child: const SizedBox.expand(),
         ),
-        child: const SizedBox.expand(),
       ),
     );
   }
@@ -337,11 +345,15 @@ class _Gallows extends StatelessWidget {
 
 class _GallowsPainter extends CustomPainter {
   final int wrongCount;
+
+  /// How far the newest part is drawn, 0 to 1.
+  final double newest;
   final Color structureColor;
   final Color figureColor;
 
   const _GallowsPainter({
     required this.wrongCount,
+    this.newest = 1,
     required this.structureColor,
     required this.figureColor,
   });
@@ -374,29 +386,37 @@ class _GallowsPainter extends CustomPainter {
     canvas.drawLine(at(0.30, 0.08), at(0.66, 0.08), structure);
     canvas.drawLine(at(0.66, 0.08), at(0.66, 0.20), structure);
 
-    if (wrongCount >= 1) {
-      canvas.drawCircle(at(0.66, 0.29), side * 0.09, figure);
-    }
-    if (wrongCount >= 2) {
-      canvas.drawLine(at(0.66, 0.38), at(0.66, 0.64), figure);
-    }
-    if (wrongCount >= 3) {
-      canvas.drawLine(at(0.66, 0.44), at(0.54, 0.56), figure);
-    }
-    if (wrongCount >= 4) {
-      canvas.drawLine(at(0.66, 0.44), at(0.78, 0.56), figure);
-    }
-    if (wrongCount >= 5) {
-      canvas.drawLine(at(0.66, 0.64), at(0.55, 0.80), figure);
-    }
-    if (wrongCount >= 6) {
-      canvas.drawLine(at(0.66, 0.64), at(0.77, 0.80), figure);
+    // Head, body, arms, legs; the newest is drawn only [newest] of the
+    // way, so it appears to be drawn in.
+    final head = at(0.66, 0.29);
+    final lines = [
+      (at(0.66, 0.38), at(0.66, 0.64)),
+      (at(0.66, 0.44), at(0.54, 0.56)),
+      (at(0.66, 0.44), at(0.78, 0.56)),
+      (at(0.66, 0.64), at(0.55, 0.80)),
+      (at(0.66, 0.64), at(0.77, 0.80)),
+    ];
+    for (var part = 1; part <= min(wrongCount, kMaxWrong); part++) {
+      final t = part == wrongCount ? newest : 1.0;
+      if (part == 1) {
+        canvas.drawArc(
+          Rect.fromCircle(center: head, radius: side * 0.09),
+          -pi / 2,
+          2 * pi * t,
+          false,
+          figure,
+        );
+      } else {
+        final (a, b) = lines[part - 2];
+        canvas.drawLine(a, Offset.lerp(a, b, t)!, figure);
+      }
     }
   }
 
   @override
   bool shouldRepaint(_GallowsPainter oldDelegate) =>
       oldDelegate.wrongCount != wrongCount ||
+      oldDelegate.newest != newest ||
       oldDelegate.figureColor != figureColor ||
       oldDelegate.structureColor != structureColor;
 }

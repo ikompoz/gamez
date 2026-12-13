@@ -317,12 +317,15 @@ class _Square extends StatelessWidget {
             color: cell == Cell.wall ? const Color(0xFF0B0B0F) : surface.cell,
             borderRadius: BorderRadius.circular(3),
           ),
-          child: CustomPaint(
-            painter: _CellPainter(
-              cell: cell,
-              placed: placed,
-              lit: lit,
-              mirror: placed ? scheme.primary : const Color(0xFFB0BEC5),
+          child: Pop(
+            trigger: cell,
+            child: CustomPaint(
+              painter: _CellPainter(
+                cell: cell,
+                placed: placed,
+                lit: lit,
+                mirror: placed ? scheme.primary : const Color(0xFFB0BEC5),
+              ),
             ),
           ),
         ),
