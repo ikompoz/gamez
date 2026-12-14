@@ -279,7 +279,10 @@ class _Board extends StatelessWidget {
           children: [
             for (var row = 0; row < 8; row++)
               Expanded(
+                // Stretched, so a square with a piece is as tall as an
+                // empty one rather than as tall as its piece.
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var col = 0; col < 8; col++)
                       Expanded(
@@ -361,11 +364,17 @@ class _SquareTile extends StatelessWidget {
           color: isSelected
               ? context.look.colors.accent
               : isLight
-              ? const Color(0xFFFCEBC4)
-              : const Color(0xFFD9915A),
+              ? ChessSquares.light
+              : ChessSquares.dark,
           child: Stack(
             alignment: Alignment.center,
             children: [
+              BoardCoordinates(
+                row: square.row,
+                col: square.col,
+                size: 8,
+                onHighlight: isSelected,
+              ),
               if (isDestination)
                 // A dot on an empty square, a ring on a capture, which is
                 // the convention every chess app uses.

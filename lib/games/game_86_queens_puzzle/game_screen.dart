@@ -227,6 +227,7 @@ class _GameScreenState extends State<GameScreen> {
                                   for (var c = 0; c < n; c++)
                                     Expanded(
                                       child: _Square(
+                                        size: n,
                                         row: r,
                                         col: c,
                                         queen: _game.hasQueen(r, c),
@@ -282,6 +283,8 @@ class _GameScreenState extends State<GameScreen> {
 }
 
 class _Square extends StatelessWidget {
+  /// Squares a side, for the coordinates.
+  final int size;
   final int row;
   final int col;
   final bool queen;
@@ -290,6 +293,7 @@ class _Square extends StatelessWidget {
   final VoidCallback onTap;
 
   const _Square({
+    required this.size,
     required this.row,
     required this.col,
     required this.queen,
@@ -302,7 +306,7 @@ class _Square extends StatelessWidget {
   Widget build(BuildContext context) {
     final light = (row + col).isEven;
     // The comic chessboard of Chess Puzzles, the same by day and night.
-    final base = light ? const Color(0xFFFCEBC4) : const Color(0xFFD9915A);
+    final base = light ? ChessSquares.light : ChessSquares.dark;
     return Semantics(
       label:
           'Row ${row + 1} column ${col + 1}, '
@@ -321,17 +325,29 @@ class _Square extends StatelessWidget {
           // The drawing must fill the square: a CustomPaint with no child
           // takes no height of its own in a Row, which collapsed every
           // queen's square to a line until the render check showed it.
-          child: queen
-              ? Pop(
-                  child: SizedBox.expand(
-                    child: CustomPaint(
-                      painter: _QueenPainter(
-                        wrong ? GameColors.danger : context.look.colors.accent,
-                      ),
-                    ),
-                  ),
-                )
-              : null,
+          // The square's name in its corner, under whatever stands on it.
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                BoardCoordinates(row: row, col: col, size: size),
+                Center(
+                  child: queen
+                      ? Pop(
+                          child: SizedBox.expand(
+                            child: CustomPaint(
+                              painter: _QueenPainter(
+                                wrong
+                                    ? GameColors.danger
+                                    : context.look.colors.accent,
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

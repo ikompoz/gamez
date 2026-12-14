@@ -240,6 +240,7 @@ class _GameScreenState extends State<GameScreen> {
                                   for (var c = 0; c < n; c++)
                                     Expanded(
                                       child: _Square(
+                                        size: n,
                                         row: r,
                                         col: c,
                                         order: _tour.orderOf(r, c),
@@ -285,6 +286,8 @@ class _GameScreenState extends State<GameScreen> {
 }
 
 class _Square extends StatelessWidget {
+  /// Squares a side, for the coordinates.
+  final int size;
   final int row;
   final int col;
   final int order;
@@ -294,6 +297,7 @@ class _Square extends StatelessWidget {
   final VoidCallback onTap;
 
   const _Square({
+    required this.size,
     required this.row,
     required this.col,
     required this.order,
@@ -308,7 +312,7 @@ class _Square extends StatelessWidget {
     final light = (row + col).isEven;
     // The comic chessboard of Chess Puzzles; the trail is comic blue and
     // the squares the knight can reach glow green.
-    final base = light ? const Color(0xFFFCEBC4) : const Color(0xFFD9915A);
+    final base = light ? ChessSquares.light : ChessSquares.dark;
     final visited = order > 0;
     final color = visited && !knight
         ? Color.lerp(base, GameColors.info, 0.45)!
@@ -336,38 +340,50 @@ class _Square extends StatelessWidget {
           duration: motion(context, Motion.quick),
           color: color,
           alignment: Alignment.center,
-          child: knight
-              ? Pop(
-                  child: SizedBox.expand(
-                    child: CustomPaint(
-                      painter: _KnightPainter(context.look.colors.accent),
-                    ),
-                  ),
-                )
-              : visited
-              ? FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Text(
-                      '$order',
-                      style: AppTypography.numeric(
-                        size: 20,
-                        weight: FontWeight.w900,
-                        color: GameColors.ink,
-                      ),
-                    ),
-                  ),
-                )
-              : startable
-              ? Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: GameColors.ink.withValues(alpha: 0.45),
-                  ),
-                )
-              : null,
+          // The square's name in its corner, under whatever stands on it.
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                BoardCoordinates(row: row, col: col, size: size),
+                Center(
+                  child: knight
+                      ? Pop(
+                          child: SizedBox.expand(
+                            child: CustomPaint(
+                              painter: _KnightPainter(
+                                context.look.colors.accent,
+                              ),
+                            ),
+                          ),
+                        )
+                      : visited
+                      ? FittedBox(
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Text(
+                              '$order',
+                              style: AppTypography.numeric(
+                                size: 20,
+                                weight: FontWeight.w900,
+                                color: GameColors.ink,
+                              ),
+                            ),
+                          ),
+                        )
+                      : startable
+                      ? Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: GameColors.ink.withValues(alpha: 0.45),
+                          ),
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
