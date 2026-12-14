@@ -294,7 +294,6 @@ class _Square extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final what = switch (cell) {
       Cell.wall => 'wall',
       Cell.target => lit ? 'target, lit' : 'target',
@@ -314,7 +313,7 @@ class _Square extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.all(1),
           decoration: BoxDecoration(
-            color: cell == Cell.wall ? const Color(0xFF0B0B0F) : surface.cell,
+            color: cell == Cell.wall ? surface.block : surface.cell,
             borderRadius: BorderRadius.circular(3),
           ),
           child: Pop(
@@ -324,7 +323,10 @@ class _Square extends StatelessWidget {
                 cell: cell,
                 placed: placed,
                 lit: lit,
-                mirror: placed ? scheme.primary : const Color(0xFFB0BEC5),
+                // The beam is red, so the player's mirrors are blue.
+                mirror: placed ? GameColors.info : const Color(0xFFB0BEC5),
+                line: ComicInk.of(context).line,
+                accent: context.look.colors.accent,
               ),
             ),
           ),
@@ -339,12 +341,16 @@ class _CellPainter extends CustomPainter {
   final bool placed;
   final bool lit;
   final Color mirror;
+  final Color line;
+  final Color accent;
 
   const _CellPainter({
     required this.cell,
     required this.placed,
     required this.lit,
     required this.mirror,
+    required this.line,
+    required this.accent,
   });
 
   @override
@@ -353,29 +359,40 @@ class _CellPainter extends CustomPainter {
     final pad = w * 0.15;
     switch (cell) {
       case Cell.slash || Cell.backslash:
-        final paint = Paint()
-          ..color = mirror
-          ..strokeWidth = max(3.0, w * 0.1)
+        // An inked mirror: an ink stroke with the glass laid inside it.
+        final thick = max(3.0, w * 0.1);
+        final outline = Paint()
+          ..color = line
+          ..strokeWidth = thick + 4
           ..strokeCap = StrokeCap.round;
-        if (cell == Cell.slash) {
-          canvas.drawLine(Offset(pad, w - pad), Offset(w - pad, pad), paint);
-        } else {
-          canvas.drawLine(Offset(pad, pad), Offset(w - pad, w - pad), paint);
-        }
+        final glass = Paint()
+          ..color = mirror
+          ..strokeWidth = thick
+          ..strokeCap = StrokeCap.round;
+        final (a, b) = cell == Cell.slash
+            ? (Offset(pad, w - pad), Offset(w - pad, pad))
+            : (Offset(pad, pad), Offset(w - pad, w - pad));
+        canvas.drawLine(a, b, outline);
+        canvas.drawLine(a, b, glass);
       case Cell.target:
         final centre = Offset(w / 2, w / 2);
+        // A lit target fills with the accent; an unlit one is an empty
+        // ink ring.
+        if (lit) {
+          canvas.drawCircle(centre, w * 0.3, Paint()..color = accent);
+        }
         canvas.drawCircle(
           centre,
           w * 0.3,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3
-            ..color = lit ? const Color(0xFFFFD54F) : Colors.white54,
+            ..color = line,
         );
         canvas.drawCircle(
           centre,
-          w * 0.14,
-          Paint()..color = lit ? const Color(0xFFFFD54F) : Colors.white24,
+          w * 0.11,
+          Paint()..color = lit ? line : line.withValues(alpha: 0.35),
         );
       default:
         break;
@@ -384,7 +401,11 @@ class _CellPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CellPainter old) =>
-      old.cell != cell || old.lit != lit || old.placed != placed;
+      old.cell != cell ||
+      old.lit != lit ||
+      old.placed != placed ||
+      old.line != line ||
+      old.accent != accent;
 }
 
 class _BeamPainter extends CustomPainter {

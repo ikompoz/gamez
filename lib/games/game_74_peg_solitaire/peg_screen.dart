@@ -382,8 +382,8 @@ class _Hole extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
 
     return Semantics(
       label:
@@ -412,7 +412,7 @@ class _Hole extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: scheme.primary, width: 2),
+                      border: Border.all(color: GameColors.info, width: 2.5),
                     ),
                   ),
                 ),
@@ -423,14 +423,20 @@ class _Hole extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
+                    // Holes a peg can land in glow green.
                     color: target
-                        ? scheme.primary.withValues(alpha: 0.35)
+                        ? Color.alphaBlend(
+                            GameColors.success.withValues(alpha: 0.45),
+                            surface.cell,
+                          )
                         : surface.cell,
                     border: Border.all(
-                      color: finish
-                          ? scheme.primary
-                          : surface.gridLine.withValues(alpha: 0.7),
-                      width: finish ? 2 : 1,
+                      color: target
+                          ? GameColors.success
+                          : finish
+                          ? GameColors.info
+                          : ink.line.withValues(alpha: 0.6),
+                      width: target || finish ? 2.5 : 1.5,
                     ),
                   ),
                 ),
@@ -443,25 +449,34 @@ class _Hole extends StatelessWidget {
                 child: FractionallySizedBox(
                   widthFactor: selected ? 0.86 : 0.74,
                   heightFactor: selected ? 0.86 : 0.74,
+                  // A wooden peg drawn in ink: flat fill, outline, hard
+                  // shadow and a cream glint. A lifted peg turns the accent.
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.35, -0.35),
-                        colors: selected
-                            ? [Colors.white, scheme.primary]
-                            : [
-                                const Color(0xFFFFE0B2),
-                                const Color(0xFFB8682A),
-                              ],
-                      ),
-                      boxShadow: const [
+                      color: selected
+                          ? context.look.colors.accent
+                          : const Color(0xFFD9915A),
+                      border: Border.all(color: GameColors.ink, width: 2),
+                      boxShadow: [
                         BoxShadow(
-                          color: Colors.black45,
-                          blurRadius: 3,
-                          offset: Offset(0, 1.5),
+                          color: ink.shadow,
+                          offset: Offset(selected ? 3 : 2, selected ? 3 : 2),
                         ),
                       ],
+                    ),
+                    child: const Align(
+                      alignment: Alignment(-0.45, -0.45),
+                      child: FractionallySizedBox(
+                        widthFactor: 0.26,
+                        heightFactor: 0.26,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xCCFFFBF0),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

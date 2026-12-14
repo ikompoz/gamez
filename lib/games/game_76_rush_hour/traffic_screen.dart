@@ -533,6 +533,7 @@ class _Lot extends StatelessWidget {
                 facing: v.facing,
                 selected: selected == i,
                 blocks: blocks,
+                shadow: ComicInk.of(context).shadow,
               ),
             ),
           ),
@@ -548,6 +549,7 @@ class _VehiclePainter extends CustomPainter {
   final int facing;
   final bool selected;
   final bool blocks;
+  final Color shadow;
 
   const _VehiclePainter({
     required this.color,
@@ -555,6 +557,7 @@ class _VehiclePainter extends CustomPainter {
     required this.facing,
     required this.selected,
     required this.blocks,
+    required this.shadow,
   });
 
   @override
@@ -564,12 +567,16 @@ class _VehiclePainter extends CustomPainter {
       rect,
       Radius.circular(min(size.width, size.height) * (blocks ? 0.12 : 0.3)),
     );
+    // Inked like every comic piece: a hard shadow, lifted further when
+    // the vehicle is picked up.
+    final depth = selected ? 5.0 : 3.0;
+    canvas.drawRRect(body.shift(Offset(depth, depth)), Paint()..color = shadow);
     canvas.drawRRect(body, Paint()..color = color);
     if (blocks) {
       // Wood grain, along the block.
       final grain = Paint()
-        ..color = Colors.black.withValues(alpha: 0.12)
-        ..strokeWidth = 1;
+        ..color = GameColors.ink.withValues(alpha: 0.3)
+        ..strokeWidth = 1.5;
       for (var k = 1; k < 4; k++) {
         if (horizontal) {
           final y = size.height * k / 4;
@@ -629,15 +636,13 @@ class _VehiclePainter extends CustomPainter {
         }
       }
     }
-    if (selected) {
-      canvas.drawRRect(
-        body,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = Colors.white,
-      );
-    }
+    canvas.drawRRect(
+      body.deflate(selected ? 1.75 : 1.25),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = selected ? 3.5 : 2.5
+        ..color = GameColors.ink,
+    );
   }
 
   @override
@@ -646,5 +651,6 @@ class _VehiclePainter extends CustomPainter {
       old.selected != selected ||
       old.facing != facing ||
       old.horizontal != horizontal ||
-      old.blocks != blocks;
+      old.blocks != blocks ||
+      old.shadow != shadow;
 }

@@ -516,8 +516,8 @@ class _Tube extends StatelessWidget {
                 balls: balls,
                 complete: complete,
                 selected: selected,
-                glass: Theme.of(context).colorScheme.onSurface,
-                highlight: Theme.of(context).colorScheme.primary,
+                ink: ComicInk.of(context),
+                glass: GameSurface.of(context).cell,
               ),
             ),
           ),
@@ -533,8 +533,8 @@ class _TubePainter extends CustomPainter {
   final bool balls;
   final bool complete;
   final bool selected;
+  final ComicInk ink;
   final Color glass;
-  final Color highlight;
 
   _TubePainter({
     required this.units,
@@ -542,8 +542,8 @@ class _TubePainter extends CustomPainter {
     required this.balls,
     required this.complete,
     required this.selected,
+    required this.ink,
     required this.glass,
-    required this.highlight,
   });
 
   @override
@@ -567,7 +567,12 @@ class _TubePainter extends CustomPainter {
         ),
       );
 
-    canvas.drawPath(inside, Paint()..color = glass.withValues(alpha: 0.06));
+    // An opaque tube on a hard ink shadow, like every comic piece.
+    canvas.drawPath(
+      inside.shift(Offset(selected ? 4 : 3, selected ? 4 : 3)),
+      Paint()..color = ink.shadow,
+    );
+    canvas.drawPath(inside, Paint()..color = glass);
 
     canvas.save();
     canvas.clipPath(inside);
@@ -575,10 +580,16 @@ class _TubePainter extends CustomPainter {
       final color = kSortPalette[units[i] % kSortPalette.length].$1;
       final bottom = h - inset - i * unit;
       if (balls) {
+        final centre = Offset(w / 2, bottom - unit / 2);
+        final r = min(radius, unit / 2) * 0.9;
+        canvas.drawCircle(centre, r, Paint()..color = color);
         canvas.drawCircle(
-          Offset(w / 2, bottom - unit / 2),
-          min(radius, unit / 2) * 0.92,
-          Paint()..color = color,
+          centre,
+          r - 0.9,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.8
+            ..color = GameColors.ink,
         );
       } else {
         // Liquid: bands run together, so neighbours of one colour merge.
@@ -594,22 +605,23 @@ class _TubePainter extends CustomPainter {
       inside,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = selected ? 3 : 1.5
-        ..color = selected
-            ? highlight
-            : complete
-            ? highlight.withValues(alpha: 0.8)
-            : glass.withValues(alpha: 0.55),
+        ..strokeWidth = selected ? 3.5 : 2.5
+        ..color = ink.line,
     );
 
     if (complete) {
-      // A stopper on a finished tube.
+      // A green stopper on a finished tube.
+      final stopper = RRect.fromRectAndRadius(
+        Rect.fromLTWH(inset - 1, 0, w - inset * 2 + 2, w * 0.14),
+        const Radius.circular(3),
+      );
+      canvas.drawRRect(stopper, Paint()..color = GameColors.success);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(inset - 1, 0, w - inset * 2 + 2, w * 0.14),
-          const Radius.circular(3),
-        ),
-        Paint()..color = highlight,
+        stopper.deflate(1),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = ink.line,
       );
     }
   }
@@ -620,5 +632,6 @@ class _TubePainter extends CustomPainter {
       old.complete != complete ||
       old.balls != balls ||
       old.glass != glass ||
+      old.ink != ink ||
       old.units.join() != units.join();
 }
