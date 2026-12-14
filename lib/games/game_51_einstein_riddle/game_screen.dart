@@ -322,12 +322,13 @@ class _ClueList extends StatelessWidget {
             decoration: BoxDecoration(
               color: contradicted
                   ? GameColors.danger.withValues(alpha: 0.12)
-                  : Colors.transparent,
+                  : GameSurface.of(context).cell,
               borderRadius: Corners.smAll,
               border: Border.all(
                 color: contradicted
                     ? GameColors.danger
-                    : GameSurface.of(context).gridLine.withValues(alpha: 0.4),
+                    : ComicInk.of(context).line,
+                width: contradicted ? 2.5 : 1.5,
               ),
             ),
             child: Row(
@@ -504,18 +505,24 @@ class _Cell extends StatelessWidget {
             duration: motion(context, Motion.instant),
             curve: Motion.standard,
             height: 44,
-            decoration: BoxDecoration(
-              color: flagged
-                  ? GameColors.danger.withValues(alpha: 0.16)
-                  : surface.cell,
-              borderRadius: Corners.smAll,
-              border: Border.all(
-                color: flagged
-                    ? GameColors.danger
-                    : surface.gridLine.withValues(alpha: 0.6),
-                width: flagged ? 1.5 : 1,
-              ),
-            ),
+            // A decided cell stands up on its shadow; an open one is flat.
+            decoration: ComicInk.of(context)
+                .tile(
+                  fill: flagged
+                      ? Color.alphaBlend(
+                          GameColors.danger.withValues(alpha: 0.2),
+                          surface.cell,
+                        )
+                      : surface.cell,
+                  radius: Corners.sm,
+                  width: flagged ? 2.5 : 2,
+                  depth: label == null ? 0 : 2,
+                )
+                .copyWith(
+                  border: flagged
+                      ? Border.all(color: GameColors.danger, width: 2.5)
+                      : null,
+                ),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -527,7 +534,7 @@ class _Cell extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: label == null
                           ? FontWeight.w400
-                          : FontWeight.w600,
+                          : FontWeight.w800,
                       color: label == null
                           ? scheme.onSurface.withValues(alpha: 0.35)
                           : flagged

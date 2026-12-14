@@ -403,36 +403,12 @@ class _PadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return Semantics(
       label: semanticLabel,
       button: true,
       enabled: onPressed != null,
       excludeSemantics: true,
-      child: SizedBox(
-        width: 48,
-        height: 44,
-        child: OutlinedButton(
-          onPressed: onPressed,
-          style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(borderRadius: Corners.smAll),
-          ),
-          child: icon != null
-              ? Icon(icon, size: 18)
-              : Text(
-                  label!,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: onPressed == null
-                        ? scheme.onSurface.withValues(alpha: 0.38)
-                        : null,
-                  ),
-                ),
-        ),
-      ),
+      child: ComicKey(label: label, icon: icon, width: 48, onTap: onPressed),
     );
   }
 }
@@ -521,14 +497,14 @@ class _Cell extends StatelessWidget {
   /// Low opacity so the numbers stay legible in either theme, and chosen
   /// to stay distinguishable where several regions meet.
   static const List<Color> _tints = [
-    Color(0x223F51B5),
-    Color(0x2200897B),
-    Color(0x22F4511E),
-    Color(0x228E24AA),
-    Color(0x2239842A),
-    Color(0x22F9A825),
-    Color(0x220277BD),
-    Color(0x22C2185B),
+    Color(0x403F51B5),
+    Color(0x4000897B),
+    Color(0x40F4511E),
+    Color(0x408E24AA),
+    Color(0x4039842A),
+    Color(0x40F9A825),
+    Color(0x400277BD),
+    Color(0x40C2185B),
   ];
 
   bool _sameRegion(int r, int c) {
@@ -539,6 +515,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     final value = game.valueAt(row, col);
@@ -547,20 +524,24 @@ class _Cell extends StatelessWidget {
 
     final Color background;
     if (wrong) {
-      background = GameColors.danger.withValues(alpha: 0.28);
+      background = Color.alphaBlend(
+        GameColors.danger.withValues(alpha: 0.28),
+        surface.cell,
+      );
     } else if (selected) {
-      background = GameColors.warning.withValues(alpha: 0.30);
+      background = surface.highlight;
     } else {
-      background = _tints[region % _tints.length];
+      // Opaque, so the tint reads the same over paper and over navy.
+      background = Color.alphaBlend(
+        _tints[region % _tints.length],
+        surface.cell,
+      );
     }
 
     // Heavy where the region ends, light where it continues.
     BorderSide edge(bool continues) => continues
-        ? BorderSide(
-            color: surface.gridLine.withValues(alpha: 0.35),
-            width: 0.5,
-          )
-        : BorderSide(color: scheme.onSurface.withValues(alpha: 0.75), width: 2);
+        ? BorderSide(color: ink.line.withValues(alpha: 0.3), width: 0.75)
+        : BorderSide(color: ink.line, width: 2.5);
 
     return Semantics(
       label:
@@ -595,14 +576,15 @@ class _Cell extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 child: Text(
                   value == kEmpty ? '' : '$value',
-                  style: TextStyle(
-                    fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
-                    fontSize: 20,
+                  // Given digits in ink, the player's in comic blue.
+                  style: AppTypography.numeric(
+                    weight: fixed ? FontWeight.w900 : FontWeight.w800,
+                    size: 20,
                     color: wrong
                         ? GameColors.danger
                         : fixed
                         ? scheme.onSurface
-                        : scheme.primary,
+                        : GameColors.info,
                   ),
                 ),
               ),

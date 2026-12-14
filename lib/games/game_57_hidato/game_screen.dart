@@ -403,7 +403,8 @@ class _NumberPadState extends State<_NumberPad> {
 
   void _scrollToSuggested() {
     if (!_controller.hasClients) return;
-    final target = (widget.suggested - 1) * (_buttonWidth + _gap);
+    // A ComicKey adds 3 px around its face for the shadow.
+    final target = (widget.suggested - 1) * (_buttonWidth + 3 + _gap);
     _controller.animateTo(
       target.clamp(0.0, _controller.position.maxScrollExtent),
       duration: motion(context, Motion.quick),
@@ -428,19 +429,18 @@ class _NumberPadState extends State<_NumberPad> {
               button: true,
               excludeSemantics: true,
               onTap: widget.enabled ? widget.onClear : null,
-              child: SizedBox(
+              child: ComicKey(
+                icon: Icons.backspace_outlined,
                 width: _buttonWidth,
-                child: OutlinedButton(
-                  onPressed: widget.enabled ? widget.onClear : null,
-                  style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                  child: const Icon(Icons.backspace_outlined, size: 18),
-                ),
+                onTap: widget.enabled ? widget.onClear : null,
               ),
             );
           }
 
           final value = index + 1;
           final alreadyPlaced = widget.placed.contains(value);
+          // Only a live key is lit: a disabled one fades its fill.
+          final next = value == widget.suggested && widget.enabled;
 
           return Semantics(
             label:
@@ -451,41 +451,24 @@ class _NumberPadState extends State<_NumberPad> {
             button: true,
             excludeSemantics: true,
             onTap: widget.enabled ? () => widget.onValue(value) : null,
-            child: SizedBox(
+            // The next number needed is the accent key; placed ones fade.
+            child: ComicKey(
+              label: '$value',
               width: _buttonWidth,
-              child: value == widget.suggested
-                  ? FilledButton(
-                      onPressed: widget.enabled
-                          ? () => widget.onValue(value)
-                          : null,
-                      style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                      child: Text('$value', style: _style),
-                    )
-                  : FilledButton.tonal(
-                      onPressed: widget.enabled
-                          ? () => widget.onValue(value)
-                          : null,
-                      style: FilledButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        foregroundColor: alreadyPlaced
-                            ? Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.38)
-                            : null,
-                      ),
-                      child: Text('$value', style: _style),
-                    ),
+              fontSize: 16,
+              fill: next ? context.look.colors.accent : null,
+              foreground: next
+                  ? GameColors.ink
+                  : alreadyPlaced
+                  ? context.look.colors.ink.withValues(alpha: 0.38)
+                  : null,
+              onTap: widget.enabled ? () => widget.onValue(value) : null,
             ),
           );
         },
       ),
     );
   }
-
-  static const TextStyle _style = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.w700,
-  );
 }
 
 class _Board extends StatelessWidget {
@@ -572,6 +555,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     if (game.isBlocked(row, col)) {
@@ -589,11 +573,17 @@ class _Cell extends StatelessWidget {
 
     final Color background;
     if (wrong) {
-      background = GameColors.danger.withValues(alpha: 0.28);
+      background = Color.alphaBlend(
+        GameColors.danger.withValues(alpha: 0.28),
+        surface.cell,
+      );
     } else if (selected) {
-      background = GameColors.warning.withValues(alpha: 0.30);
+      background = surface.highlight;
     } else if (fixed) {
-      background = surface.gridLine.withValues(alpha: 0.40);
+      background = Color.alphaBlend(
+        ink.line.withValues(alpha: 0.12),
+        surface.cell,
+      );
     } else {
       background = surface.cell;
     }
@@ -624,8 +614,8 @@ class _Cell extends StatelessWidget {
                 color: wrong
                     ? GameColors.danger
                     : selected
-                    ? GameColors.warning
-                    : surface.gridLine.withValues(alpha: 0.6),
+                    ? ink.line
+                    : ink.line,
                 width: wrong || selected ? 2 : 1,
               ),
             ),
@@ -636,14 +626,15 @@ class _Cell extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   child: Text(
                     value == kEmpty ? '' : '$value',
-                    style: TextStyle(
-                      fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
-                      fontSize: 18,
+                    // Given digits in ink, the player's in comic blue.
+                    style: AppTypography.numeric(
+                      weight: fixed ? FontWeight.w900 : FontWeight.w800,
+                      size: 18,
                       color: wrong
                           ? GameColors.danger
                           : fixed
                           ? scheme.onSurface
-                          : scheme.primary,
+                          : GameColors.info,
                     ),
                   ),
                 ),

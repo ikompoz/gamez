@@ -405,6 +405,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     final value = puzzle.valueAt(row, col);
@@ -412,9 +413,15 @@ class _Cell extends StatelessWidget {
 
     final Color background;
     if (conflicted) {
-      background = GameColors.danger.withValues(alpha: 0.28);
+      background = Color.alphaBlend(
+        GameColors.danger.withValues(alpha: 0.28),
+        surface.cell,
+      );
     } else if (fixed) {
-      background = surface.gridLine.withValues(alpha: 0.35);
+      background = Color.alphaBlend(
+        ink.line.withValues(alpha: 0.12),
+        surface.cell,
+      );
     } else {
       background = surface.cell;
     }
@@ -439,10 +446,8 @@ class _Cell extends StatelessWidget {
               color: background,
               borderRadius: Corners.smAll,
               border: Border.all(
-                color: conflicted
-                    ? GameColors.danger
-                    : surface.gridLine.withValues(alpha: 0.5),
-                width: conflicted ? 1.5 : 0.5,
+                color: conflicted ? GameColors.danger : ink.line,
+                width: conflicted ? 2.5 : 1.5,
               ),
             ),
             child: Center(
@@ -452,14 +457,15 @@ class _Cell extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   child: Text(
                     value == kEmpty ? '' : '$value',
-                    style: TextStyle(
-                      fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
-                      fontSize: 22,
+                    // Given digits in ink, the player's in comic blue.
+                    style: AppTypography.numeric(
+                      weight: fixed ? FontWeight.w900 : FontWeight.w800,
+                      size: 22,
                       color: conflicted
                           ? GameColors.danger
                           : fixed
                           ? scheme.onSurface
-                          : scheme.primary,
+                          : GameColors.info,
                     ),
                   ),
                 ),

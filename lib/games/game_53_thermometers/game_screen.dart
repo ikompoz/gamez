@@ -369,7 +369,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
 
     final owner = game.ownerAt(row, col);
     if (owner < 0) {
@@ -432,14 +432,9 @@ class _Cell extends StatelessWidget {
             duration: motion(context, Motion.instant),
             curve: Motion.standard,
             decoration: BoxDecoration(
-              color: filled
-                  ? GameColors.danger.withValues(alpha: 0.85)
-                  : surface.cell,
+              color: filled ? GameColors.danger : surface.cell,
               borderRadius: radius,
-              border: Border.all(
-                color: scheme.onSurface.withValues(alpha: 0.55),
-                width: 1.5,
-              ),
+              border: Border.all(color: ink.line, width: 2),
             ),
             child: isBulb
                 ? Center(
@@ -450,8 +445,8 @@ class _Cell extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: filled
-                              ? Colors.white.withValues(alpha: 0.75)
-                              : scheme.onSurface.withValues(alpha: 0.28),
+                              ? ink.onDark
+                              : ink.line.withValues(alpha: 0.3),
                         ),
                       ),
                     ),

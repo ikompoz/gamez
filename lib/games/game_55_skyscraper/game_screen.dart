@@ -348,20 +348,10 @@ class _HeightPad extends StatelessWidget {
                 button: true,
                 excludeSemantics: true,
                 onTap: enabled ? () => onHeight(height) : null,
-                child: SizedBox(
+                child: ComicKey(
+                  label: '$height',
                   width: 44,
-                  height: 44,
-                  child: FilledButton.tonal(
-                    onPressed: enabled ? () => onHeight(height) : null,
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                    child: Text(
-                      '$height',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                  onTap: enabled ? () => onHeight(height) : null,
                 ),
               ),
             ),
@@ -370,14 +360,10 @@ class _HeightPad extends StatelessWidget {
             button: true,
             excludeSemantics: true,
             onTap: enabled ? onClear : null,
-            child: SizedBox(
+            child: ComicKey(
+              icon: Icons.backspace_outlined,
               width: 44,
-              height: 44,
-              child: OutlinedButton(
-                onPressed: enabled ? onClear : null,
-                style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                child: const Icon(Icons.backspace_outlined, size: 18),
-              ),
+              onTap: enabled ? onClear : null,
             ),
           ),
         ],
@@ -524,6 +510,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     final value = game.valueAt(row, col);
@@ -531,11 +518,17 @@ class _Cell extends StatelessWidget {
 
     final Color background;
     if (duplicated) {
-      background = GameColors.danger.withValues(alpha: 0.28);
+      background = Color.alphaBlend(
+        GameColors.danger.withValues(alpha: 0.28),
+        surface.cell,
+      );
     } else if (selected) {
-      background = GameColors.warning.withValues(alpha: 0.30);
+      background = surface.highlight;
     } else if (fixed) {
-      background = surface.gridLine.withValues(alpha: 0.35);
+      background = Color.alphaBlend(
+        ink.line.withValues(alpha: 0.12),
+        surface.cell,
+      );
     } else {
       background = surface.cell;
     }
@@ -565,9 +558,9 @@ class _Cell extends StatelessWidget {
                 color: duplicated
                     ? GameColors.danger
                     : selected
-                    ? GameColors.warning
-                    : surface.gridLine.withValues(alpha: 0.6),
-                width: duplicated || selected ? 2 : 0.5,
+                    ? ink.line
+                    : ink.line,
+                width: duplicated || selected ? 2.5 : 1.5,
               ),
             ),
             child: Center(
@@ -577,14 +570,15 @@ class _Cell extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   child: Text(
                     value == kEmpty ? '' : '$value',
-                    style: TextStyle(
-                      fontWeight: fixed ? FontWeight.w800 : FontWeight.w500,
-                      fontSize: 20,
+                    // Given digits in ink, the player's in comic blue.
+                    style: AppTypography.numeric(
+                      weight: fixed ? FontWeight.w900 : FontWeight.w800,
+                      size: 20,
                       color: duplicated
                           ? GameColors.danger
                           : fixed
                           ? scheme.onSurface
-                          : scheme.primary,
+                          : GameColors.info,
                     ),
                   ),
                 ),
