@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/looks/kit/default_kit.dart';
+import '../../../app/looks/look_theme.dart';
 import '../tokens.dart';
 import '../typography.dart';
 
@@ -97,28 +99,34 @@ class ScorePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final background = highlighted
-        ? scheme.primaryContainer
-        : scheme.surfaceContainerHighest;
-    final foreground = highlighted
-        ? scheme.onPrimaryContainer
-        : scheme.onSurface;
-    final labelColor = foreground.withValues(alpha: 0.7);
+    final look = context.look;
+    final colors = look.colors;
+    // A small comic box: ink outline and a hard shadow, the live value on
+    // the accent (yellow in Pow), the others on the panel colour.
+    final fill = highlighted ? colors.accent : colors.surface;
+    final foreground = highlighted ? colors.onAccent : colors.ink;
+    final labelColor = highlighted ? colors.onAccent : colors.inkSoft;
+    final style = (look.kit as DefaultKit)
+        .boxStyle(
+          look,
+          LookBoxRequest(
+            radius: look.radiusSmall,
+            boxed: true,
+            depthScale: 0.6,
+          ),
+        )
+        .copyWith(fill: fill);
 
     return Semantics(
       // Combined into one label so a screen reader announces "Score, 1200"
       // rather than two disconnected fragments.
       label: '$label, $value',
       excludeSemantics: true,
-      child: Container(
+      child: LookBox(
+        style: style,
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? Insets.sm : Insets.lg,
-          vertical: compact ? Insets.xs : Insets.sm,
-        ),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: Corners.mdAll,
+          horizontal: compact ? Insets.sm : Insets.md,
+          vertical: compact ? Insets.xs / 2 : Insets.xs,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -132,18 +140,20 @@ class ScorePill extends StatelessWidget {
                 ],
                 Text(
                   label.toUpperCase(),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: labelColor),
+                  style: look.text.label(
+                    compact ? 10 : 11,
+                    color: labelColor,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: Insets.xs / 2),
             Text(
               value,
               style: AppTypography.numeric(
-                size: compact ? 15 : 20,
+                size: compact ? 16 : 21,
                 color: foreground,
+                weight: FontWeight.w900,
               ),
             ),
           ],

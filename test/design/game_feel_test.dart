@@ -88,9 +88,7 @@ void main() {
       expect(GameFeel.hapticsEnabled, isTrue);
     });
 
-    testWidgets('each kind of feedback plays its comic sound', (
-      tester,
-    ) async {
+    testWidgets('each kind of feedback plays its comic sound', (tester) async {
       _recordHaptics(tester);
       final played = <Sfx>[];
       GameFeel.debugSoundSink = played.add;

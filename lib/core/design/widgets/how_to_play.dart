@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/looks/kit/look_kit.dart';
+import '../../../app/looks/look_theme.dart';
 import '../tokens.dart';
 
 /// Rules content for a game, shown in the how-to-play sheet.
@@ -23,7 +25,8 @@ class GameRules {
   });
 }
 
-/// Bottom sheet describing how to play the current game.
+/// How to play the current game: a comic panel sliding up from the bottom,
+/// the mascot thinking beside the title, the rules in numbered steps.
 class HowToPlaySheet extends StatelessWidget {
   final String title;
   final GameRules rules;
@@ -39,68 +42,85 @@ class HowToPlaySheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      // The panel draws its own edges.
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       builder: (_) => HowToPlaySheet(title: title, rules: rules),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final look = context.look;
 
     return SafeArea(
-      child: ConstrainedBox(
-        // Never taller than 80% of the screen; content scrolls inside.
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            Insets.xl,
-            0,
-            Insets.xl,
-            Insets.xl,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(title, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: Insets.lg),
-              _Section(
-                icon: Icons.flag_outlined,
-                heading: 'Objective',
-                child: Text(rules.objective, style: theme.textTheme.bodyLarge),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, Insets.md),
+        child: LookSurface(
+          role: LookSurfaceRole.sheet,
+          padding: EdgeInsets.zero,
+          child: ConstrainedBox(
+            // Never taller than 80% of the screen; content scrolls inside.
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                Insets.lg,
+                Insets.md,
+                Insets.lg,
+                Insets.xl,
               ),
-              if (rules.rules.isNotEmpty) ...[
-                const SizedBox(height: Insets.xl),
-                _Section(
-                  icon: Icons.rule,
-                  heading: 'How to play',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     children: [
-                      for (var i = 0; i < rules.rules.length; i++)
-                        _Bullet(marker: '${i + 1}', text: rules.rules[i]),
+                      const ExcludeSemantics(
+                        child: LookMascot(
+                          mood: LookMascotMood.thinking,
+                          size: 56,
+                        ),
+                      ),
+                      const SizedBox(width: Insets.sm),
+                      Expanded(child: LookHeading(title, maxLines: 2)),
                     ],
                   ),
-                ),
-              ],
-              if (rules.tips.isNotEmpty) ...[
-                const SizedBox(height: Insets.xl),
-                _Section(
-                  icon: Icons.lightbulb_outline,
-                  heading: 'Tips',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final tip in rules.tips)
-                        _Bullet(marker: '•', text: tip),
-                    ],
+                  const SizedBox(height: Insets.md),
+                  _Section(
+                    heading: 'Objective',
+                    child: Text(rules.objective, style: look.text.body(16)),
                   ),
-                ),
-              ],
-            ],
+                  if (rules.rules.isNotEmpty) ...[
+                    const SizedBox(height: Insets.lg),
+                    _Section(
+                      heading: 'How to play',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < rules.rules.length; i++)
+                            _Bullet(marker: '${i + 1}', text: rules.rules[i]),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (rules.tips.isNotEmpty) ...[
+                    const SizedBox(height: Insets.lg),
+                    _Section(
+                      heading: 'Tips',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final tip in rules.tips)
+                            _Bullet(marker: '•', text: tip),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -109,34 +129,17 @@ class HowToPlaySheet extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  final IconData icon;
   final String heading;
   final Widget child;
 
-  const _Section({
-    required this.icon,
-    required this.heading,
-    required this.child,
-  });
+  const _Section({required this.heading, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(icon, size: 16, color: theme.colorScheme.primary),
-            const SizedBox(width: Insets.sm),
-            Text(
-              heading.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          ],
-        ),
+        LookHeading(heading.toUpperCase(), level: LookHeadingLevel.section),
         const SizedBox(height: Insets.sm),
         child,
       ],
@@ -152,23 +155,32 @@ class _Bullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final look = context.look;
+    final colors = look.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 20,
-            child: Text(
-              marker,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w700,
+          Container(
+            width: 22,
+            height: 22,
+            margin: const EdgeInsetsDirectional.only(end: Insets.sm, top: 1),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.accent,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: colors.outline,
+                width: look.shape.borderWidth * 0.6,
               ),
             ),
+            child: Text(
+              marker,
+              style: look.text.label(12, color: colors.onAccent),
+            ),
           ),
-          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+          Expanded(child: Text(text, style: look.text.body(15))),
         ],
       ),
     );

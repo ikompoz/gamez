@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/looks/kit/default_kit.dart';
+import '../../../app/looks/look_theme.dart';
 import '../tokens.dart';
 
 /// A centered, square play surface.
@@ -43,13 +45,15 @@ class GameBoard extends StatelessWidget {
     Widget board = Padding(padding: innerPadding, child: child);
 
     if (decorated) {
-      board = DecoratedBox(
-        decoration: BoxDecoration(
-          color: background ?? surface.board,
-          borderRadius: Corners.lgAll,
-        ),
-        child: board,
-      );
+      // A comic panel: ink outline and a hard shadow down and to the right.
+      final look = context.look;
+      final style = (look.kit as DefaultKit)
+          .boxStyle(
+            look,
+            LookBoxRequest(radius: look.radiusMedium, boxed: true),
+          )
+          .copyWith(fill: background ?? surface.board);
+      board = LookBox(style: style, child: board);
     }
 
     // Align toward the top rather than dead-centre: with a tall Expanded and

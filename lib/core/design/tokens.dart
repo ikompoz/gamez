@@ -11,6 +11,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../app/looks/look_theme.dart';
+
 /// Spacing scale. 4pt base — every gap in the app is one of these.
 abstract final class Insets {
   static const double xs = 4;
@@ -64,41 +66,48 @@ abstract final class Elevations {
   static const double overlay = 12;
 }
 
-/// Semantic colors for game boards and outcome states.
+/// Semantic colors for game boards and outcome states, in the colours of
+/// Comic Chaos (Pow).
 ///
-/// These are intentionally independent of the Material [ColorScheme]: a
-/// "correct" cell must read as correct in both light and dark mode, and must
-/// not shift when the app's seed color changes.
+/// These are constants, so games can use them in `const` expressions; a
+/// "correct" cell must read as correct in both light and dark. Board and cell
+/// colours that follow the player's colour set and theme come from
+/// [GameSurface.of].
 abstract final class GameColors {
   // Outcome states.
-  static const Color success = Color(0xFF2E7D57);
-  static const Color successLight = Color(0xFF4CAF7D);
-  static const Color warning = Color(0xFFE8A317);
-  static const Color danger = Color(0xFFD1495B);
-  static const Color info = Color(0xFF4A7FE0);
+  /// Right: the green that reads on paper (3:1 or more on white).
+  static const Color success = Color(0xFF1BA14D);
+  static const Color successLight = Color(0xFF20C05C);
+
+  /// Orange, deepened so it reads on paper.
+  static const Color warning = Color(0xFFEB6300);
+  static const Color danger = Color(0xFFFF3B3B);
+  static const Color info = Color(0xFF2D7FF9);
+
+  /// The ink of every outline.
+  static const Color ink = Color(0xFF16161D);
 
   // Board surfaces.
-  static const Color boardDark = Color(0xFF2A2D3A);
-  static const Color boardLight = Color(0xFFE8E6E1);
-  static const Color cellDark = Color(0xFF373B4D);
-  static const Color cellLight = Color(0xFFF5F3EF);
-  static const Color gridLineDark = Color(0xFF4A4F63);
-  static const Color gridLineLight = Color(0xFFCFCBC3);
+  static const Color boardDark = Color(0xFF1F1F3D);
+  static const Color boardLight = Color(0xFFFFFFFF);
+  static const Color cellDark = Color(0xFF14142B);
+  static const Color cellLight = Color(0xFFFFF6DF);
+  static const Color gridLineDark = Color(0x66FFF6DF);
+  static const Color gridLineLight = Color(0x5916161D);
 
-  /// Distinct hues for multi-color games (Flow Free, Mastermind, Color Sort).
-  /// Ordered so that adjacent entries stay distinguishable, including for the
-  /// most common forms of color vision deficiency.
+  /// Distinct hues for multi-color games (Flow Free, Mastermind, Color Sort):
+  /// the comic palette, ordered so neighbours stay apart.
   static const List<Color> palette = [
-    Color(0xFF4A7FE0), // blue
-    Color(0xFFE8A317), // amber
-    Color(0xFF2E9E6B), // green
-    Color(0xFFD1495B), // red
-    Color(0xFF9B5DE5), // purple
-    Color(0xFF00B4D8), // cyan
-    Color(0xFFF15BB5), // pink
-    Color(0xFF7F8C3A), // olive
-    Color(0xFFE07A5F), // terracotta
-    Color(0xFF3D5A80), // navy
+    Color(0xFF2D7FF9), // blue
+    Color(0xFFFFD60A), // yellow
+    Color(0xFF20C05C), // green
+    Color(0xFFFF3B3B), // red
+    Color(0xFF995EF9), // purple
+    Color(0xFF00B8D9), // cyan
+    Color(0xFFFF9EDB), // pink
+    Color(0xFFFF7A1A), // orange
+    Color(0xFF9BD02A), // lime
+    Color(0xFF1F3A93), // navy
   ];
 
   /// Returns a stable palette color for [index], wrapping when it exceeds the
@@ -106,10 +115,11 @@ abstract final class GameColors {
   static Color paletteAt(int index) => palette[index.abs() % palette.length];
 }
 
-/// Board colors resolved for the current brightness.
+/// Board colors of the active look, colour set and theme.
 ///
 /// Lets a game write `GameSurface.of(context).cell` instead of branching on
-/// brightness at every call site.
+/// brightness at every call site. In Comic Chaos the board is a panel (white
+/// on paper), its cells are the paper, and grid lines are thin ink.
 class GameSurface {
   final Color board;
   final Color cell;
@@ -121,18 +131,12 @@ class GameSurface {
     required this.gridLine,
   });
 
-  static const GameSurface _dark = GameSurface(
-    board: GameColors.boardDark,
-    cell: GameColors.cellDark,
-    gridLine: GameColors.gridLineDark,
-  );
-
-  static const GameSurface _light = GameSurface(
-    board: GameColors.boardLight,
-    cell: GameColors.cellLight,
-    gridLine: GameColors.gridLineLight,
-  );
-
-  static GameSurface of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? _dark : _light;
+  static GameSurface of(BuildContext context) {
+    final colors = context.look.colors;
+    return GameSurface(
+      board: colors.surface,
+      cell: colors.background,
+      gridLine: colors.outline.withValues(alpha: 0.35),
+    );
+  }
 }

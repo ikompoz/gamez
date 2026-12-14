@@ -101,13 +101,20 @@ class _ConfettiPainter extends CustomPainter {
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(p.spin * t);
+      final rect = Rect.fromCenter(
+        center: Offset.zero,
+        width: p.size * 1.3,
+        height: p.size * 0.7,
+      );
+      final alpha = fade.clamp(0.0, 1.0);
+      canvas.drawRect(rect, Paint()..color = p.colour.withValues(alpha: alpha));
+      // Comic confetti: every piece is inked.
       canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset.zero,
-          width: p.size,
-          height: p.size * 0.5,
-        ),
-        Paint()..color = p.colour.withValues(alpha: fade.clamp(0, 1)),
+        rect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = GameColors.ink.withValues(alpha: alpha),
       );
       canvas.restore();
     }

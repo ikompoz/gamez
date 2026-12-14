@@ -3,12 +3,14 @@
 // Unlike test/logic/*, these import the real widgets from package:gamez.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/app/looks/kit/default_kit.dart';
+import 'package:gamez/app/looks/look_theme.dart';
 import 'package:gamez/core/design/design.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      theme: ThemeData(useMaterial3: true),
-      home: Scaffold(body: Center(child: child)),
-    );
+  theme: ThemeData(useMaterial3: true),
+  home: Scaffold(body: Center(child: child)),
+);
 
 void main() {
   group('ScorePill.formatDuration', () {
@@ -35,9 +37,12 @@ void main() {
       );
     });
 
-    test('clamps negative durations to zero rather than rendering "-1:-05"', () {
-      expect(ScorePill.formatDuration(const Duration(seconds: -65)), '0:00');
-    });
+    test(
+      'clamps negative durations to zero rather than rendering "-1:-05"',
+      () {
+        expect(ScorePill.formatDuration(const Duration(seconds: -65)), '0:00');
+      },
+    );
   });
 
   group('ScorePill', () {
@@ -60,10 +65,12 @@ void main() {
 
     testWidgets('time factory renders a formatted duration', (tester) async {
       await tester.pumpWidget(
-        _wrap(ScorePill.time(
-          label: 'Time',
-          value: const Duration(minutes: 3, seconds: 4),
-        )),
+        _wrap(
+          ScorePill.time(
+            label: 'Time',
+            value: const Duration(minutes: 3, seconds: 4),
+          ),
+        ),
       );
 
       expect(find.text('3:04'), findsOneWidget);
@@ -78,35 +85,35 @@ void main() {
       expect(find.bySemanticsLabel('Score, 42'), findsOneWidget);
     });
 
-    testWidgets('highlighted variant uses the primary container', (tester) async {
+    testWidgets('highlighted variant uses the accent fill', (tester) async {
       await tester.pumpWidget(
         _wrap(const ScorePill(label: 'S', value: '1', highlighted: true)),
       );
 
       final context = tester.element(find.byType(ScorePill));
-      final expected = Theme.of(context).colorScheme.primaryContainer;
-      final container = tester.widget<Container>(
+      final box = tester.widget<LookBox>(
         find.descendant(
           of: find.byType(ScorePill),
-          matching: find.byType(Container),
+          matching: find.byType(LookBox),
         ),
       );
 
-      expect(
-        (container.decoration as BoxDecoration).color,
-        expected,
-      );
+      expect(box.style.fill, context.look.colors.accent);
     });
   });
 
   group('ScoreBar', () {
     testWidgets('renders every pill it is given', (tester) async {
       await tester.pumpWidget(
-        _wrap(const ScoreBar(pills: [
-          ScorePill(label: 'A', value: '1'),
-          ScorePill(label: 'B', value: '2'),
-          ScorePill(label: 'C', value: '3'),
-        ])),
+        _wrap(
+          const ScoreBar(
+            pills: [
+              ScorePill(label: 'A', value: '1'),
+              ScorePill(label: 'B', value: '2'),
+              ScorePill(label: 'C', value: '3'),
+            ],
+          ),
+        ),
       );
 
       expect(find.byType(ScorePill), findsNWidgets(3));
@@ -114,11 +121,15 @@ void main() {
 
     testWidgets('keeps three pills at full size', (tester) async {
       await tester.pumpWidget(
-        _wrap(const ScoreBar(pills: [
-          ScorePill(label: 'A', value: '1'),
-          ScorePill(label: 'B', value: '2'),
-          ScorePill(label: 'C', value: '3'),
-        ])),
+        _wrap(
+          const ScoreBar(
+            pills: [
+              ScorePill(label: 'A', value: '1'),
+              ScorePill(label: 'B', value: '2'),
+              ScorePill(label: 'C', value: '3'),
+            ],
+          ),
+        ),
       );
 
       for (final pill in tester.widgetList<ScorePill>(find.byType(ScorePill))) {
@@ -126,17 +137,22 @@ void main() {
       }
     });
 
-    testWidgets('switches to compact styling beyond three pills',
-        (tester) async {
+    testWidgets('switches to compact styling beyond three pills', (
+      tester,
+    ) async {
       // Four full-size pills clip on a phone, and a half-visible pill reads
       // as broken even though the row scrolls.
       await tester.pumpWidget(
-        _wrap(const ScoreBar(pills: [
-          ScorePill(label: 'A', value: '1'),
-          ScorePill(label: 'B', value: '2'),
-          ScorePill(label: 'C', value: '3'),
-          ScorePill(label: 'D', value: '4'),
-        ])),
+        _wrap(
+          const ScoreBar(
+            pills: [
+              ScorePill(label: 'A', value: '1'),
+              ScorePill(label: 'B', value: '2'),
+              ScorePill(label: 'C', value: '3'),
+              ScorePill(label: 'D', value: '4'),
+            ],
+          ),
+        ),
       );
 
       for (final pill in tester.widgetList<ScorePill>(find.byType(ScorePill))) {
@@ -150,31 +166,40 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
-        _wrap(const ScoreBar(pills: [
-          ScorePill(label: 'Score', value: '0'),
-          ScorePill(label: 'Lines', value: '0'),
-          ScorePill(label: 'Level', value: '1'),
-          ScorePill(label: 'Best', value: '12400'),
-        ])),
+        _wrap(
+          const ScoreBar(
+            pills: [
+              ScorePill(label: 'Score', value: '0'),
+              ScorePill(label: 'Lines', value: '0'),
+              ScorePill(label: 'Level', value: '1'),
+              ScorePill(label: 'Best', value: '12400'),
+            ],
+          ),
+        ),
       );
 
       final row = tester.getSize(find.byType(Row).first);
       expect(row.width, lessThanOrEqualTo(390));
     });
 
-    testWidgets('scrolls instead of overflowing at 320px width',
-        (tester) async {
+    testWidgets('scrolls instead of overflowing at 320px width', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
-        _wrap(const ScoreBar(pills: [
-          ScorePill(label: 'SCORE', value: '999999'),
-          ScorePill(label: 'BEST', value: '999999'),
-          ScorePill(label: 'MOVES', value: '999999'),
-          ScorePill(label: 'TIME', value: '99:99'),
-        ])),
+        _wrap(
+          const ScoreBar(
+            pills: [
+              ScorePill(label: 'SCORE', value: '999999'),
+              ScorePill(label: 'BEST', value: '999999'),
+              ScorePill(label: 'MOVES', value: '999999'),
+              ScorePill(label: 'TIME', value: '99:99'),
+            ],
+          ),
+        ),
       );
 
       // A RenderFlex overflow would be recorded as an exception here.

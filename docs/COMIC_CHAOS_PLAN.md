@@ -44,11 +44,11 @@ others by copying the same file again.
       opens in light; `GameFeel` plays the sound set with its own switch.
 - [x] A2. Settings: Light / Dark / System, colour set, text size, Sounds, Vibration, feedback entries.
 - [x] A3. Home: comic page, title lettering, mascot, category chips, icon cards with caption strips.
-- [ ] A4. Game chrome: `GameScaffold` (title bar, back, help, new game), `ScorePill`, `HowToPlaySheet`
+- [x] A4. Game chrome: `GameScaffold` (title bar, back, help, new game), `ScorePill`, `HowToPlaySheet`
       (with the mascot), `GameBoard` frame.
-- [ ] A5. Results and celebrations: `WinBanner` as a comic result (burst, verdict, mascot, buttons),
+- [x] A5. Results and celebrations: `WinBanner` as a comic result (burst, verdict, mascot, buttons),
       `Celebration`, `win()` / `lose()` sounds.
-- [ ] A6. The design tokens (`GameColors`, `GameSurface`, typography) resolve from the look, so every
+- [x] A6. The design tokens (`GameColors`, `GameSurface`, typography) resolve from the look, so every
       board that uses them turns comic at once.
 
 Screenshots: `GALLERY=1 flutter test test/gallery --update-goldens` writes Home, Settings and a few

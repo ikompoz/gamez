@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/looks/kit/comic/comic_burst.dart';
+import '../../../app/looks/kit/look_kit.dart';
+import '../../../app/looks/look_theme.dart';
+import '../../feel/game_feel.dart';
 import '../tokens.dart';
 
 /// How a finished round ended.
@@ -14,12 +18,11 @@ enum GameOutcome {
   draw,
 }
 
-/// The end-of-round banner.
-///
-/// Replaces the ad-hoc `Container(color: Colors.green.shade200)` that games
-/// previously each wrote themselves, and adds the "new record" state that most
-/// games were missing despite persisting a best score.
-class WinBanner extends StatelessWidget {
+/// The end-of-round banner, as a comic panel: the mascot reacts (cheering,
+/// sad or thinking, on a burst for a win), the verdict is lettered, a new
+/// record gets its own label, and the action is a comic button. The win or
+/// loss sound plays once when the banner appears.
+class WinBanner extends StatefulWidget {
   final GameOutcome outcome;
 
   /// Headline, e.g. "Solved in 14 moves".
@@ -47,82 +50,173 @@ class WinBanner extends StatelessWidget {
     this.playAgainLabel = 'New Game',
   });
 
-  Color get _accent => switch (outcome) {
+  @override
+  State<WinBanner> createState() => _WinBannerState();
+}
+
+class _WinBannerState extends State<WinBanner> {
+  @override
+  void initState() {
+    super.initState();
+    switch (widget.outcome) {
+      case GameOutcome.won:
+        GameFeel.win();
+      case GameOutcome.lost:
+        GameFeel.lose();
+      case GameOutcome.draw:
+        break;
+    }
+  }
+
+  Color get _accent => switch (widget.outcome) {
     GameOutcome.won => GameColors.success,
     GameOutcome.lost => GameColors.danger,
     GameOutcome.draw => GameColors.info,
   };
 
   IconData get _icon {
-    if (isNewRecord) return Icons.emoji_events;
-    return switch (outcome) {
+    if (widget.isNewRecord) return Icons.emoji_events;
+    return switch (widget.outcome) {
       GameOutcome.won => Icons.check_circle,
       GameOutcome.lost => Icons.cancel,
       GameOutcome.draw => Icons.handshake,
     };
   }
 
+  LookMascotMood get _mood => switch (widget.outcome) {
+    GameOutcome.won => LookMascotMood.cheering,
+    GameOutcome.lost => LookMascotMood.sad,
+    GameOutcome.draw => LookMascotMood.thinking,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accent = isNewRecord ? GameColors.warning : _accent;
+    final look = context.look;
+    final colors = look.colors;
+    final accent = widget.isNewRecord ? GameColors.warning : _accent;
+    final won = widget.outcome == GameOutcome.won;
+    const mascotSize = 58.0;
+    final detail = widget.detail;
+    final onPlayAgain = widget.onPlayAgain;
+
+    final mascot = ExcludeSemantics(
+      child: SizedBox(
+        width: mascotSize + 14,
+        height: mascotSize + 14,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (won)
+              ComicBurst(
+                size: mascotSize + 14,
+                points: 12,
+                inner: (mascotSize + 14) * 0.38,
+                wobble: 1.5,
+                fill: colors.accent,
+                line: colors.outline,
+                lineWidth: look.shape.borderWidth * 0.7,
+              ),
+            LookMascot(mood: _mood, size: mascotSize),
+          ],
+        ),
+      ),
+    );
 
     return Semantics(
       liveRegion: true,
       container: true,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.all(Insets.lg),
-        padding: const EdgeInsets.all(Insets.lg),
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.12),
-          borderRadius: Corners.lgAll,
-          border: Border.all(color: accent.withValues(alpha: 0.5)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Insets.lg,
+          Insets.sm,
+          Insets.lg,
+          Insets.md,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(_icon, color: accent, size: 24),
-                const SizedBox(width: Insets.sm),
-                Flexible(
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(color: accent),
-                  ),
+        child: LookSurface(
+          role: LookSurfaceRole.raised,
+          padding: const EdgeInsets.fromLTRB(
+            Insets.sm,
+            Insets.sm,
+            Insets.md,
+            Insets.md,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              mascot,
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(_icon, color: accent, size: 22),
+                        const SizedBox(width: Insets.xs + 2),
+                        Flexible(
+                          child: Text(
+                            widget.message,
+                            style: look.text.display(
+                              21,
+                              color: colors.ink,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (widget.isNewRecord) ...[
+                      const SizedBox(height: Insets.xs + 2),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.accent,
+                          borderRadius: look.radiusSmall,
+                          border: Border.all(
+                            color: colors.outline,
+                            width: look.shape.borderWidth * 0.6,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Insets.sm,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            'New personal best!',
+                            style: look.text.label(
+                              12,
+                              color: colors.onAccent,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (detail != null) ...[
+                      const SizedBox(height: Insets.xs),
+                      Text(
+                        detail,
+                        style: look.text.body(13, color: colors.inkSoft),
+                      ),
+                    ],
+                    if (onPlayAgain != null) ...[
+                      const SizedBox(height: Insets.sm + 2),
+                      LookButton(
+                        label: widget.playAgainLabel,
+                        icon: Icons.refresh,
+                        size: LookButtonSize.small,
+                        onTap: () {
+                          GameFeel.tap();
+                          onPlayAgain();
+                        },
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ),
-            if (isNewRecord) ...[
-              const SizedBox(height: Insets.xs),
-              Text(
-                'New personal best!',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: accent,
-                  letterSpacing: 1.2,
-                ),
               ),
             ],
-            if (detail != null) ...[
-              const SizedBox(height: Insets.xs),
-              Text(
-                detail!,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-            if (onPlayAgain != null) ...[
-              const SizedBox(height: Insets.md),
-              FilledButton.icon(
-                onPressed: onPlayAgain,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(playAgainLabel),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

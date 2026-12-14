@@ -96,7 +96,10 @@ class _LookPressRegionState extends State<LookPressRegion> {
       onLongPress: interactive ? widget.onLongPress : null,
       child: AnimatedScale(
         scale: _pressed ? widget.pressedScale : 1,
-        duration: widget.duration,
+        // Reduce motion: the press still shows, it just doesn't animate.
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : widget.duration,
         curve: widget.curve,
         child: widget.builder(context, _pressed),
       ),

@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/app/theme/theme_notifier.dart';
+import 'package:gamez/core/design/design.dart';
 import 'package:gamez/core/game_registry.dart';
 import 'package:gamez/home/home_screen.dart';
 import 'package:gamez/home/settings_screen.dart';
@@ -93,5 +94,61 @@ void main() {
         game.builder(),
       );
     }
+  });
+
+  testWidgets('chrome', skip: !_on, (tester) async {
+    Widget play(Widget? banner) => GameScaffold(
+      title: 'Sample Game',
+      rules: const GameRules(objective: 'Win.'),
+      onRestart: () {},
+      statusBar: ScoreBar(
+        pills: [
+          ScorePill.number(label: 'Score', value: 1200),
+          ScorePill.number(label: 'Best', value: 4820, highlighted: true),
+          ScorePill.time(label: 'Time', value: const Duration(seconds: 83)),
+        ],
+      ),
+      body: const GameBoard(child: SizedBox.expand()),
+      banner: banner,
+    );
+    await _shot(
+      tester,
+      'chrome_won',
+      play(
+        WinBanner(
+          outcome: GameOutcome.won,
+          message: 'Solved!',
+          detail: '42 moves in 1:23',
+          isNewRecord: true,
+          onPlayAgain: () {},
+        ),
+      ),
+    );
+    await _shot(
+      tester,
+      'chrome_lost_dark',
+      play(
+        WinBanner(
+          outcome: GameOutcome.lost,
+          message: 'No moves left',
+          onPlayAgain: () {},
+        ),
+      ),
+      mode: ThemeMode.dark,
+    );
+    await _shot(
+      tester,
+      'chrome_rules',
+      const Scaffold(
+        body: HowToPlaySheet(
+          title: 'Sample Game',
+          rules: GameRules(
+            objective: 'Clear the board without a mistake.',
+            rules: ['Tap a cell to reveal it.', 'Long-press to flag.'],
+            tips: ['Start in a corner.'],
+          ),
+        ),
+      ),
+    );
   });
 }

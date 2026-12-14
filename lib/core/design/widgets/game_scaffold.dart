@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/looks/kit/look_kit.dart';
+import '../../../app/looks/look_theme.dart';
 import '../../feel/celebration.dart';
 import '../../feel/game_feel.dart';
 import '../../feel/motion_widgets.dart';
@@ -85,55 +87,89 @@ class GameScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = context.look;
+    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     return Scaffold(
+      backgroundColor: look.colors.background,
       appBar: AppBar(
-        title: Text(title),
+        // The comic page shows through: the bar is lettering and ink buttons.
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        leadingWidth: canPop ? 52 : 0,
+        titleSpacing: canPop ? 0 : Insets.lg,
+        leading: canPop
+            ? Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8),
+                child: Center(
+                  child: LookIconButton(
+                    icon: Directionality.of(context) == TextDirection.rtl
+                        ? Icons.arrow_forward_rounded
+                        : Icons.arrow_back_rounded,
+                    size: 40,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              )
+            : null,
+        title: LookHeading(title),
+        actionsIconTheme: IconThemeData(color: look.colors.ink),
         actions: [
           ...actions,
           if (rules != null)
-            IconButton(
-              icon: const Icon(Icons.help_outline),
+            LookIconButton(
+              icon: Icons.help_outline,
+              size: 40,
               tooltip: 'How to play',
-              onPressed: () =>
+              onTap: () =>
                   HowToPlaySheet.show(context, title: title, rules: rules!),
             ),
           if (onRestart != null)
-            IconButton(
-              icon: const Icon(Icons.refresh),
+            LookIconButton(
+              icon: Icons.refresh,
+              size: 40,
               tooltip: 'New game',
-              onPressed: () => _handleRestart(context),
+              onTap: () => _handleRestart(context),
             ),
+          const SizedBox(width: 6),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                ?statusBar,
-                // The board takes the remaining height; status and footer stay
-                // visible, which is what keeps content from being clipped. It
-                // shakes when the game reports a mistake.
-                Expanded(
-                  child: Shake(listenable: GameFeel.errors, child: body),
-                ),
-                ?banner,
-                if (footer != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Insets.lg,
-                      0,
-                      Insets.lg,
-                      Insets.lg,
-                    ),
-                    child: footer!,
+      body: LookBackground(
+        child: SafeArea(
+          top: false,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  ?statusBar,
+                  // The board takes the remaining height; status and footer stay
+                  // visible, which is what keeps content from being clipped. It
+                  // shakes when the game reports a mistake.
+                  Expanded(
+                    child: Shake(listenable: GameFeel.errors, child: body),
                   ),
-              ],
-            ),
-            // A win sets off confetti over the whole screen, once.
-            if (_won) const Positioned.fill(child: Celebration()),
-          ],
+                  ?banner,
+                  if (footer != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Insets.lg,
+                        0,
+                        Insets.lg,
+                        Insets.lg,
+                      ),
+                      child: footer!,
+                    ),
+                ],
+              ),
+              // A win sets off confetti over the whole screen, once.
+              if (_won) const Positioned.fill(child: Celebration()),
+            ],
+          ),
         ),
       ),
     );
