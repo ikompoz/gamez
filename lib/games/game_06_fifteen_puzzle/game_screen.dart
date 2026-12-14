@@ -112,7 +112,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _TileGrid(puzzle: _puzzle, onTap: _tap),
       ),
       footer: Text(
-        'Tap an outlined tile to slide it.',
+        'Tap a raised tile to slide it.',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -133,8 +133,8 @@ class _TileGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: puzzle.size,
-        crossAxisSpacing: Insets.xs,
-        mainAxisSpacing: Insets.xs,
+        crossAxisSpacing: Insets.sm,
+        mainAxisSpacing: Insets.sm,
       ),
       itemCount: puzzle.cellCount,
       itemBuilder: (context, index) {
@@ -177,17 +177,17 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    // Settled tiles are tinted so progress reads at a glance. Movable tiles
-    // get a visible border rather than a slightly different fill — at tile
-    // size, a small alpha difference is not perceptible.
+    final ink = ComicInk.of(context);
+
+    // Settled tiles are lit in comic yellow so progress reads at a glance;
+    // a solved board turns green. Movable tiles stand raised on a deep
+    // shadow, the rest sit low.
     final background = switch (true) {
-      _ when solved => GameColors.success.withValues(alpha: 0.55),
-      _ when isHome => scheme.primary.withValues(alpha: 0.42),
-      _ => scheme.surfaceContainerHighest,
+      _ when solved => GameColors.successLight,
+      _ when isHome => context.look.colors.accent,
+      _ => scheme.surface,
     };
-    final border = canMove && !solved
-        ? Border.all(color: scheme.primary.withValues(alpha: 0.9), width: 2)
-        : null;
+    final movable = canMove && !solved;
 
     final (row, col) = position;
 
@@ -202,10 +202,11 @@ class _Tile extends StatelessWidget {
         child: AnimatedContainer(
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: Corners.smAll,
-            border: border,
+          decoration: ink.tile(
+            fill: background,
+            radius: 6,
+            width: movable ? 3 : 2,
+            depth: movable ? 4 : 1.5,
           ),
           child: Center(
             child: FittedBox(
@@ -215,7 +216,8 @@ class _Tile extends StatelessWidget {
                   '$value',
                   style: AppTypography.numeric(
                     size: 26,
-                    color: scheme.onSurface,
+                    color: ink.on(background),
+                    weight: FontWeight.w900,
                   ),
                 ),
               ),

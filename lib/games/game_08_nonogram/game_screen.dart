@@ -233,13 +233,24 @@ class _Puzzle extends StatelessWidget {
                       height: gridSize,
                       child: _RowClues(game: game),
                     ),
+                    // An inked frame drawn over the grid's edge, so the
+                    // grid keeps its size and stays aligned with the clues.
                     SizedBox(
                       width: gridSize,
                       height: gridSize,
-                      child: _Grid(
-                        game: game,
-                        onTap: onTap,
-                        onLongPress: onLongPress,
+                      child: DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: ComicInk.of(context).line,
+                            width: 3,
+                          ),
+                        ),
+                        child: _Grid(
+                          game: game,
+                          onTap: onTap,
+                          onLongPress: onLongPress,
+                        ),
                       ),
                     ),
                   ],
@@ -328,7 +339,11 @@ class _ClueLine extends StatelessWidget {
           ),
           child: Text(
             '$value',
-            style: AppTypography.numeric(size: 11, color: color),
+            style: AppTypography.numeric(
+              size: 11,
+              color: color,
+              weight: FontWeight.w900,
+            ),
           ),
         ),
     ];
@@ -407,8 +422,8 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
 
     return Semantics(
       label:
@@ -424,18 +439,18 @@ class _Cell extends StatelessWidget {
         onLongPress: onLongPress,
         child: AnimatedContainer(
           duration: motion(context, Motion.instant),
+          // Filled squares are solid ink, as on a printed puzzle; every
+          // fifth line is drawn in full ink.
           decoration: BoxDecoration(
-            color: mark == CellMark.filled
-                ? scheme.primary
-                : surface.cell.withValues(alpha: 0.5),
+            color: mark == CellMark.filled ? ink.line : surface.cell,
             border: Border(
               right: BorderSide(
-                color: surface.gridLine,
-                width: thickRight ? 2 : 0.5,
+                color: thickRight ? ink.line : surface.gridLine,
+                width: thickRight ? 2.5 : 1,
               ),
               bottom: BorderSide(
-                color: surface.gridLine,
-                width: thickBottom ? 2 : 0.5,
+                color: thickBottom ? ink.line : surface.gridLine,
+                width: thickBottom ? 2.5 : 1,
               ),
             ),
           ),
@@ -446,7 +461,7 @@ class _Cell extends StatelessWidget {
                       child: Icon(
                         Icons.close,
                         size: 12,
-                        color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                        color: GameColors.danger,
                       ),
                     ),
                   ),

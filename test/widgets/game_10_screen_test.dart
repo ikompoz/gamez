@@ -89,17 +89,22 @@ void main() {
     await tester.tap(find.byIcon(Icons.lightbulb_outline));
     await tester.pumpAndSettle();
 
-    // The hinted light gains a border.
+    // Every light is inked; the hinted one is ringed in the primary colour.
+    final primary = Theme.of(
+      tester.element(find.byType(GameBoard)),
+    ).colorScheme.primary;
     final containers = tester.widgetList<AnimatedContainer>(
       find.descendant(
         of: find.byType(GameBoard),
         matching: find.byType(AnimatedContainer),
       ),
     );
-    final outlined = containers.where(
-      (c) => (c.decoration as BoxDecoration).border != null,
+    final ringed = containers.where(
+      (c) =>
+          ((c.decoration as BoxDecoration).border as Border?)?.top.color ==
+          primary,
     );
-    expect(outlined, hasLength(1));
+    expect(ringed, hasLength(1));
   });
 
   testWidgets('help sheet explains the rules', (tester) async {

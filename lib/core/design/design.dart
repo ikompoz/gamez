@@ -4,6 +4,9 @@
 /// individual token or widget files.
 library;
 
+export '../../app/looks/look_theme.dart';
+export 'comic.dart';
+export 'comic_theme.dart';
 export 'tokens.dart';
 export 'typography.dart';
 export 'widgets/game_board.dart';

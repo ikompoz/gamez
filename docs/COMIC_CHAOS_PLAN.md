@@ -60,7 +60,16 @@ Every game in turn: hard-coded colours to look roles or `GameColors`, ink outlin
 where pieces are drawn, comic motion where pieces move. In batches of about ten, each tested and
 committed. The checklist test (`test/checklist_test.dart`) runs on every batch.
 
-- [ ] B1. Games 1–10
+Shared help for boards (in `lib/core/design/`):
+
+- `ComicInk.of(context)`: the look's line and shadow colours; `tile(...)` gives a piece's
+  decoration (fill, ink outline, hard shadow), `paintTile` / `paintDisc` draw pieces on a canvas,
+  `on(fill)` picks ink or cream lettering for a fill.
+- `comicGameTheme` (applied in `main.dart`) inks the Material controls games use by themselves:
+  filled, outlined and elevated buttons, segmented toggles, dialogs, menus.
+- `GALLERY_DARK=1` pictures the games at night.
+
+- [x] B1. Games 1–10
 - [ ] B2. Games 11–20
 - [ ] B3. Games 21–30
 - [ ] B4. Games 31–40

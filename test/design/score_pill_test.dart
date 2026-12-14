@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/app/looks/kit/default_kit.dart';
-import 'package:gamez/app/looks/look_theme.dart';
 import 'package:gamez/core/design/design.dart';
 
 Widget _wrap(Widget child) => MaterialApp(

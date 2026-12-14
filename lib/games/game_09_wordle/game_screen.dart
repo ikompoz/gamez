@@ -33,11 +33,11 @@ const _rules = GameRules(
   ],
 );
 
-/// Tile colours. Kept close to the familiar originals so the game reads
-/// instantly to anyone who has played it.
-const _correctColor = Color(0xFF5A9E63);
-const _presentColor = Color(0xFFC2A94E);
-const _absentColor = Color(0xFF5C6068);
+/// Tile colours: green, yellow and grey as players expect, in comic hues
+/// that all carry dark ink lettering.
+const _correctColor = Color(0xFF20C05C);
+const _presentColor = Color(0xFFFFD60A);
+const _absentColor = Color(0xFFA7A396);
 
 class _GameScreenState extends State<GameScreen> {
   static const _bestStreakKey = 'game_09_bestscore';
@@ -375,12 +375,13 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
 
     final background = switch (score) {
       LetterScore.correct => _correctColor,
       LetterScore.present => _presentColor,
       LetterScore.absent => _absentColor,
-      null => Colors.transparent,
+      null => scheme.surface,
     };
 
     return Padding(
@@ -397,28 +398,32 @@ class _Tile extends StatelessWidget {
         excludeSemantics: true,
         child: AnimatedContainer(
           duration: motion(context, Motion.quick),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: Corners.smAll,
-            border: score == null
-                ? Border.all(
-                    color: letter.isEmpty
-                        ? scheme.outlineVariant
-                        : scheme.outline,
+          // Inked tiles: an empty one is drawn faintly, a typed one in full
+          // ink, a scored one stands raised.
+          decoration: letter.isEmpty && score == null
+              ? BoxDecoration(
+                  color: background,
+                  borderRadius: Corners.smAll,
+                  border: Border.all(
+                    color: ink.line.withValues(alpha: 0.3),
                     width: 2,
-                  )
-                : null,
-          ),
+                  ),
+                )
+              : ink.tile(
+                  fill: background,
+                  radius: 6,
+                  width: 2.5,
+                  depth: score == null ? 0 : 3,
+                ),
           child: Center(
             child: FittedBox(
               child: Padding(
                 padding: const EdgeInsets.all(Insets.xs),
                 child: Text(
                   letter,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    color: score == null ? scheme.onSurface : Colors.white,
+                  style: context.look.text.display(
+                    30,
+                    color: score == null ? scheme.onSurface : GameColors.ink,
                   ),
                 ),
               ),
@@ -498,15 +503,18 @@ class _Key extends StatelessWidget {
       LetterScore.correct => _correctColor,
       LetterScore.present => _presentColor,
       LetterScore.absent => _absentColor,
-      null => scheme.surfaceContainerHighest,
+      null => scheme.surface,
     };
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1.5),
-      child: SizedBox(
+      padding: const EdgeInsets.fromLTRB(1, 0, 2.5, 2),
+      child: Container(
         height: 46,
+        decoration: ComicInk.of(
+          context,
+        ).tile(fill: background, radius: 6, width: 2, depth: 2),
         child: Material(
-          color: background,
+          type: MaterialType.transparency,
           borderRadius: Corners.smAll,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -518,11 +526,9 @@ class _Key extends StatelessWidget {
                   child: Text(
                     letter,
                     style: TextStyle(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w900,
                       fontSize: 15,
-                      color: score == null || score == LetterScore.absent
-                          ? scheme.onSurface
-                          : Colors.white,
+                      color: score == null ? scheme.onSurface : GameColors.ink,
                     ),
                   ),
                 ),
@@ -548,11 +554,17 @@ class _WideKey extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1.5),
-      child: SizedBox(
+      padding: const EdgeInsets.fromLTRB(1, 0, 2.5, 2),
+      child: Container(
         height: 46,
+        decoration: ComicInk.of(context).tile(
+          fill: scheme.surfaceContainerHighest,
+          radius: 6,
+          width: 2,
+          depth: 2,
+        ),
         child: Material(
-          color: scheme.surfaceContainerHighest,
+          type: MaterialType.transparency,
           borderRadius: Corners.smAll,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -566,7 +578,7 @@ class _WideKey extends StatelessWidget {
                         label!,
                         style: const TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
               ),

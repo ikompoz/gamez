@@ -261,7 +261,6 @@ class _SudokuGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
     final selectedValue = selected == null
         ? 0
@@ -312,7 +311,7 @@ class _SudokuGrid extends StatelessWidget {
               child: CustomPaint(
                 size: Size.square(cellSize * SudokuGame.n),
                 painter: _BoxLinesPainter(
-                  color: scheme.onSurface.withValues(alpha: 0.55),
+                  color: ComicInk.of(context).line,
                   faintColor: surface.gridLine.withValues(alpha: 0.5),
                 ),
               ),
@@ -336,8 +335,8 @@ class _BoxLinesPainter extends CustomPainter {
     final step = size.width / SudokuGame.n;
     final heavy = Paint()
       ..color = color
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.square;
 
     for (var i = 0; i <= SudokuGame.n; i += SudokuGame.boxSize) {
       final offset = i * step;
@@ -375,17 +374,21 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final accent = context.look.colors.accent;
 
+    // The selection is lit in comic yellow, as the kit marks a choice.
     final background = switch (true) {
-      _ when isSelected => scheme.primary.withValues(alpha: 0.35),
-      _ when hasConflict => GameColors.danger.withValues(alpha: 0.25),
-      _ when isSameValue => scheme.primary.withValues(alpha: 0.16),
+      _ when isSelected => accent,
+      _ when hasConflict => GameColors.danger.withValues(alpha: 0.3),
+      _ when isSameValue => accent.withValues(alpha: 0.4),
       _ when isPeer => scheme.primary.withValues(alpha: 0.07),
       _ => surface.cell.withValues(alpha: 0.4),
     };
 
     final foreground = switch (true) {
       _ when hasConflict => GameColors.danger,
+      // Only the selection is a solid fill; the other tints are see-through.
+      _ when isSelected => ComicInk.of(context).on(background),
       _ when isGiven => scheme.onSurface,
       _ => scheme.primary,
     };
@@ -485,17 +488,22 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.fromLTRB(2, 0, 4, 3),
       // Nine keys share the width, so they cannot reach a 48px square on
       // a phone; a fixed height at least keeps them comfortably tall.
-      child: SizedBox(
+      child: Container(
         height: 52,
+        // A raised comic key; a used-up digit sits flat and faded.
+        decoration: ink.tile(
+          fill: enabled ? scheme.surface : scheme.surfaceContainerHighest,
+          radius: 6,
+          depth: enabled ? 3 : 0,
+        ),
         child: Material(
-          color: enabled
-              ? scheme.surfaceContainerHighest
-              : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          type: MaterialType.transparency,
           borderRadius: Corners.smAll,
           clipBehavior: Clip.antiAlias,
           child: InkWell(

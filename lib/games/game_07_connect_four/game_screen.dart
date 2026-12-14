@@ -208,8 +208,10 @@ class _Board extends StatelessWidget {
   Widget build(BuildContext context) {
     final winning = game.winningLine.toSet();
 
+    // The classic blue rack, inked.
     return GameBoard(
       aspectRatio: game.cols / game.rows,
+      background: GameColors.info,
       child: Row(
         children: [
           for (var c = 0; c < game.cols; c++)
@@ -282,12 +284,14 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
 
+    // The player's discs are red, the computer's yellow; an empty slot is a
+    // hole through the rack to the page.
     final color = switch (disc) {
-      Disc.player => scheme.primary,
-      Disc.ai => GameColors.warning,
-      Disc.empty => GameSurface.of(context).cell,
+      Disc.player => GameColors.danger,
+      Disc.ai => const Color(0xFFFFD60A),
+      Disc.empty => context.look.colors.background,
     };
 
     return Padding(
@@ -298,8 +302,14 @@ class _Cell extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          // Winning discs get a ring so the line is unmistakable.
-          border: isWinning ? Border.all(color: Colors.white, width: 3) : null,
+          // Every slot is inked; winning discs get a thick ring and a glow
+          // of paper so the line is unmistakable.
+          border: Border.all(color: GameColors.ink, width: isWinning ? 4 : 2.5),
+          boxShadow: isWinning
+              ? const [BoxShadow(color: Color(0xFFFFFBF0), spreadRadius: 3)]
+              : disc == Disc.empty
+              ? null
+              : [BoxShadow(color: ink.shadow, offset: const Offset(2, 2))],
         ),
       ),
     );

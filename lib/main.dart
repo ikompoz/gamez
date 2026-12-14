@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'app/looks/look_text_scale.dart';
 import 'app/theme/theme_notifier.dart';
+import 'core/design/comic_theme.dart';
 import 'core/feel/game_feel.dart';
 import 'home/home_screen.dart';
 import 'services/preferences.dart';
@@ -53,8 +54,8 @@ class GamezApp extends StatelessWidget {
         builder: (context, theme, _) => MaterialApp(
           title: 'Gamez',
           debugShowCheckedModeBanner: false,
-          theme: theme.lightTheme,
-          darkTheme: theme.darkTheme,
+          theme: comicGameTheme(theme.lightTheme),
+          darkTheme: comicGameTheme(theme.darkTheme),
           themeMode: theme.themeMode,
           builder: (context, child) =>
               LookTextScale(size: theme.textSize, child: child!),

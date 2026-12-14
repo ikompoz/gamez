@@ -250,6 +250,8 @@ class _Light extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
+    final cell = GameSurface.of(context).cell;
 
     return Semantics(
       label: 'Row ${row + 1}, column ${col + 1}, ${lit ? 'on' : 'off'}',
@@ -261,20 +263,19 @@ class _Light extends StatelessWidget {
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
           margin: const EdgeInsets.all(Insets.xs),
+          // A lit light is a raised yellow comic piece; an unlit one sits
+          // flat and shaded. A hint rings its light in the primary colour.
           decoration: BoxDecoration(
-            color: lit ? GameColors.warning : GameSurface.of(context).cell,
+            color: lit
+                ? const Color(0xFFFFD60A)
+                : Color.alphaBlend(ink.line.withValues(alpha: 0.18), cell),
             borderRadius: Corners.mdAll,
-            border: hinted ? Border.all(color: scheme.primary, width: 3) : null,
-            // A lit cell glows, which reads as "on" far better than colour
-            // alone on a dark board.
+            border: Border.all(
+              color: hinted ? scheme.primary : ink.line,
+              width: hinted ? 5 : 2.5,
+            ),
             boxShadow: lit
-                ? [
-                    BoxShadow(
-                      color: GameColors.warning.withValues(alpha: 0.55),
-                      blurRadius: 14,
-                      spreadRadius: 1,
-                    ),
-                  ]
+                ? [BoxShadow(color: ink.shadow, offset: const Offset(4, 4))]
                 : null,
           ),
         ),

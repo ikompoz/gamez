@@ -88,10 +88,13 @@ void main() {
   testWidgets('games', skip: !_on, (tester) async {
     for (final id in _games) {
       final game = kGames.firstWhere((g) => g.id == id);
+      // GALLERY_DARK=1 pictures them at night.
+      final dark = Platform.environment.containsKey('GALLERY_DARK');
       await _shot(
         tester,
-        'game_${id.toString().padLeft(2, '0')}',
+        'game_${id.toString().padLeft(2, '0')}${dark ? '_dark' : ''}',
         game.builder(),
+        mode: dark ? ThemeMode.dark : ThemeMode.light,
       );
     }
   });

@@ -274,29 +274,24 @@ class _Tile extends StatelessWidget {
 
   const _Tile({required this.value, required this.merged});
 
-  /// The canonical 2048 ramp: warm neutrals climbing to saturated gold.
+  /// The comic ramp: paper, then the comic hues climbing to gold.
   static const _tileColors = <int, Color>{
-    2: Color(0xFFEEE4DA),
-    4: Color(0xFFEDE0C8),
-    8: Color(0xFFF2B179),
-    16: Color(0xFFF59563),
-    32: Color(0xFFF67C5F),
-    64: Color(0xFFF65E3B),
-    128: Color(0xFFEDCF72),
-    256: Color(0xFFEDCC61),
-    512: Color(0xFFEDC850),
-    1024: Color(0xFFEDC53F),
-    2048: Color(0xFFEDC22E),
+    2: Color(0xFFFFFBF0),
+    4: Color(0xFFFFEFB3),
+    8: Color(0xFFFFD60A),
+    16: Color(0xFFFF9F43),
+    32: Color(0xFFFF7A1A),
+    64: Color(0xFFFF3B3B),
+    128: Color(0xFFFF9EDB),
+    256: Color(0xFF995EF9),
+    512: Color(0xFF2D7FF9),
+    1024: Color(0xFF00B8D9),
+    2048: Color(0xFF20C05C),
   };
 
-  Color get _background {
-    if (value == 0) return Colors.transparent;
-    // Beyond 2048 the ramp tops out; keep the highest colour.
-    return _tileColors[value] ?? const Color(0xFF3C3A32);
-  }
-
-  Color get _foreground =>
-      value <= 4 ? const Color(0xFF776E65) : const Color(0xFFF9F6F2);
+  Color get _background =>
+      // Beyond 2048 the ramp tops out on navy.
+      _tileColors[value] ?? const Color(0xFF1F3A93);
 
   /// Longer numbers need to step down so they never overflow the tile.
   double get _fontSize => switch (value) {
@@ -309,6 +304,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final isEmpty = value == 0;
 
     return TweenAnimationBuilder<double>(
@@ -322,10 +318,14 @@ class _Tile extends StatelessWidget {
       child: AnimatedContainer(
         duration: motion(context, Motion.instant),
         curve: Motion.standard,
-        decoration: BoxDecoration(
-          color: isEmpty ? surface.cell.withValues(alpha: 0.35) : _background,
-          borderRadius: Corners.smAll,
-        ),
+        // Empty slots are faint inked wells; tiles are raised comic pieces.
+        decoration: isEmpty
+            ? BoxDecoration(
+                color: surface.cell,
+                borderRadius: Corners.smAll,
+                border: Border.all(color: surface.gridLine, width: 1.5),
+              )
+            : ink.tile(fill: _background, radius: 6, width: 2.5, depth: 3),
         child: isEmpty
             ? null
             : Center(
@@ -339,7 +339,8 @@ class _Tile extends StatelessWidget {
                         '$value',
                         style: AppTypography.numeric(
                           size: _fontSize,
-                          color: _foreground,
+                          color: ink.on(_background),
+                          weight: FontWeight.w900,
                         ),
                       ),
                     ),

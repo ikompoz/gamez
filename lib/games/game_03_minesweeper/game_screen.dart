@@ -256,15 +256,20 @@ class _MineField extends StatelessWidget {
         // Subtract the surrounding padding before dividing, otherwise the
         // board is always a little wider than the space it is given and the
         // last column falls off the screen.
-        final available = constraints.maxWidth - Insets.md * 2;
+        // The inked frame takes 6 and its shadow 4 more.
+        final available = constraints.maxWidth - Insets.md * 2 - 10;
         final fitted = available / game.cols;
         final cellSize = fitted < _minCellSize ? _minCellSize : fitted;
         final boardWidth = cellSize * game.cols;
         final boardHeight = cellSize * game.rows;
 
-        final board = SizedBox(
-          width: boardWidth,
-          height: boardHeight,
+        final ink = ComicInk.of(context);
+        // An inked panel: the ink shows through the gaps as the grid lines.
+        final board = Container(
+          width: boardWidth + 6,
+          height: boardHeight + 6,
+          padding: const EdgeInsets.all(3),
+          decoration: ink.tile(fill: ink.line, radius: 4, width: 0, depth: 4),
           child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
@@ -319,24 +324,24 @@ class _MineCell extends StatelessWidget {
     required this.onLongPress,
   });
 
-  /// The traditional Minesweeper number colours, which players read at a
-  /// glance. Tuned for contrast on a dark board.
+  /// The traditional order of Minesweeper number colours, which players
+  /// read at a glance, in comic hues deep enough to read on paper.
   static const _numberColors = <Color>[
     Colors.transparent,
-    Color(0xFF64B5F6), // 1
-    Color(0xFF81C784), // 2
-    Color(0xFFE57373), // 3
-    Color(0xFF9575CD), // 4
-    Color(0xFFFFB74D), // 5
-    Color(0xFF4DD0E1), // 6
-    Color(0xFFE0E0E0), // 7
-    Color(0xFF90A4AE), // 8
+    Color(0xFF2D7FF9), // 1 blue
+    Color(0xFF1BA14D), // 2 green
+    Color(0xFFE5202E), // 3 red
+    Color(0xFF7B2FF7), // 4 purple
+    Color(0xFFEB6300), // 5 orange
+    Color(0xFF008FA8), // 6 cyan
+    Color(0xFF16161D), // 7 ink
+    Color(0xFF6B6B7B), // 8 grey
   ];
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final state = game.stateOf(index);
     final isMine = game.isMine(index);
     final detonated = game.detonatedIndex == index;
@@ -346,9 +351,11 @@ class _MineCell extends StatelessWidget {
       CellState.revealed when isMine => GameColors.danger.withValues(
         alpha: 0.35,
       ),
-      CellState.revealed => surface.cell.withValues(alpha: 0.5),
+      // Revealed cells are open paper (always light, so the numbers read).
+      CellState.revealed => const Color(0xFFFFFBF0),
       _ => scheme.surfaceContainerHighest,
     };
+    final hidden = state != CellState.revealed;
 
     return Semantics(
       label: _semanticLabel(state, isMine),
@@ -359,9 +366,21 @@ class _MineCell extends StatelessWidget {
         onLongPress: onLongPress,
         child: AnimatedContainer(
           duration: motion(context, Motion.instant),
+          // A hidden cell is a raised comic key, shaded on its lower edges.
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(Corners.xs / 2),
+            border: hidden
+                ? Border(
+                    right: BorderSide(
+                      color: ink.shadow.withValues(alpha: 0.35),
+                      width: 2,
+                    ),
+                    bottom: BorderSide(
+                      color: ink.shadow.withValues(alpha: 0.35),
+                      width: 2,
+                    ),
+                  )
+                : null,
           ),
           child: Center(child: _content(state, isMine)),
         ),
@@ -374,7 +393,7 @@ class _MineCell extends StatelessWidget {
       return const FittedBox(
         child: Padding(
           padding: EdgeInsets.all(2),
-          child: Icon(Icons.flag, color: GameColors.warning, size: 16),
+          child: Icon(Icons.flag, color: GameColors.danger, size: 16),
         ),
       );
     }
@@ -384,7 +403,7 @@ class _MineCell extends StatelessWidget {
       return const FittedBox(
         child: Padding(
           padding: EdgeInsets.all(2),
-          child: Icon(Icons.brightness_high, color: Colors.white, size: 16),
+          child: Icon(Icons.brightness_high, color: GameColors.ink, size: 16),
         ),
       );
     }
@@ -397,7 +416,11 @@ class _MineCell extends StatelessWidget {
         padding: const EdgeInsets.all(2),
         child: Text(
           '$count',
-          style: AppTypography.numeric(size: 14, color: _numberColors[count]),
+          style: AppTypography.numeric(
+            size: 14,
+            color: _numberColors[count],
+            weight: FontWeight.w900,
+          ),
         ),
       ),
     );

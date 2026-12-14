@@ -34,14 +34,15 @@ const _rules = GameRules(
 );
 
 /// Piece colours, indexed by [PieceType.index].
+/// The comic hues, one per piece, as players expect them.
 const _pieceColors = <Color>[
-  Color(0xFF3ECFD5), // I — cyan
-  Color(0xFFF2C94C), // O — yellow
-  Color(0xFFB06AE0), // T — purple
-  Color(0xFF5FCF80), // S — green
-  Color(0xFFE5697B), // Z — red
-  Color(0xFF5B8DEF), // J — blue
-  Color(0xFFF2994A), // L — orange
+  Color(0xFF00B8D9), // I — cyan
+  Color(0xFFFFD60A), // O — yellow
+  Color(0xFF995EF9), // T — purple
+  Color(0xFF20C05C), // S — green
+  Color(0xFFFF3B3B), // Z — red
+  Color(0xFF2D7FF9), // J — blue
+  Color(0xFFFF7A1A), // L — orange
 ];
 
 class _GameScreenState extends State<GameScreen> {
@@ -313,9 +314,11 @@ class _PlayArea extends StatelessWidget {
                             }
                           },
                           child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: GameSurface.of(context).board,
-                              borderRadius: Corners.mdAll,
+                            decoration: ComicInk.of(context).tile(
+                              fill: GameSurface.of(context).board,
+                              radius: 6,
+                              width: 3,
+                              depth: 4,
                             ),
                             // Cleared rows flash and fade.
                             child: TweenAnimationBuilder<double>(
@@ -327,6 +330,7 @@ class _PlayArea extends StatelessWidget {
                                   game: game,
                                   clearingRows: clearingRows,
                                   flash: flash,
+                                  ink: ComicInk.of(context),
                                   gridColor: GameSurface.of(
                                     context,
                                   ).gridLine.withValues(alpha: 0.2),
@@ -414,9 +418,11 @@ class _PreviewSlot extends StatelessWidget {
             child: AspectRatio(
               aspectRatio: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: GameSurface.of(context).board,
-                  borderRadius: Corners.smAll,
+                decoration: ComicInk.of(context).tile(
+                  fill: GameSurface.of(context).board,
+                  radius: 6,
+                  width: 2.5,
+                  depth: 3,
                 ),
                 child: type == null
                     ? null
@@ -501,10 +507,14 @@ class _ControlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = ComicInk.of(context);
     return IconButton.filledTonal(
       icon: Icon(icon),
       tooltip: tooltip,
       onPressed: onPressed,
+      style: IconButton.styleFrom(
+        side: BorderSide(color: ink.line, width: 2.5),
+      ),
     );
   }
 }
@@ -517,8 +527,10 @@ class _BoardPainter extends CustomPainter {
   /// How bright the cleared rows still are, fading 1 to 0.
   final double flash;
   final Color gridColor;
+  final ComicInk ink;
 
   const _BoardPainter({
+    required this.ink,
     required this.game,
     required this.clearingRows,
     this.flash = 1,
@@ -549,17 +561,25 @@ class _BoardPainter extends CustomPainter {
         cellWidth - 2,
         cellHeight - 2,
       );
-      final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(2));
-
-      canvas.drawRRect(
-        rrect,
-        outline
-            ? (Paint()
-                ..color = color
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1.5)
-            : (Paint()..color = color),
-      );
+      if (outline) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      } else {
+        // An inked comic block.
+        ink.paintTile(
+          canvas,
+          rect,
+          fill: color,
+          radius: 2,
+          width: 1.5,
+          depth: 0,
+        );
+      }
     }
 
     // Settled blocks.
@@ -575,7 +595,7 @@ class _BoardPainter extends CustomPainter {
     for (final row in clearingRows) {
       canvas.drawRect(
         Rect.fromLTWH(0, row * cellHeight, size.width, cellHeight),
-        Paint()..color = Colors.white.withValues(alpha: 0.7 * flash),
+        Paint()..color = const Color(0xFFFFD60A).withValues(alpha: 0.8 * flash),
       );
     }
 
@@ -626,7 +646,7 @@ class _PiecePainter extends CustomPainter {
 
     final originX = (size.width - cell * width) / 2;
     final originY = (size.height - cell * height) / 2;
-    final paint = Paint()..color = _pieceColors[type.index];
+    final fill = _pieceColors[type.index];
 
     for (final (r, c) in cells) {
       final rect = Rect.fromLTWH(
@@ -635,9 +655,18 @@ class _PiecePainter extends CustomPainter {
         cell - 2,
         cell - 2,
       );
+      // Inked blocks; the previews sit in panels that have the look's own
+      // ink, so the block outline is always dark.
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(2)),
-        paint,
+        Paint()..color = fill,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect.deflate(0.75), const Radius.circular(2)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = GameColors.ink,
       );
     }
   }

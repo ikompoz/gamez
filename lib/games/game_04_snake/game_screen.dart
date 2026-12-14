@@ -230,8 +230,9 @@ class _GameScreenState extends State<GameScreen> {
                     painter: _SnakePainter(
                       game: _game,
                       foodGrowth: fresh.isEmpty ? 1 : t,
-                      bodyColor: Theme.of(context).colorScheme.primary,
-                      foodColor: GameColors.warning,
+                      bodyColor: GameColors.successLight,
+                      foodColor: GameColors.danger,
+                      ink: ComicInk.of(context),
                       gridColor: GameSurface.of(
                         context,
                       ).gridLine.withValues(alpha: 0.25),
@@ -287,8 +288,10 @@ class _SnakePainter extends CustomPainter {
   final Color bodyColor;
   final Color foodColor;
   final Color gridColor;
+  final ComicInk ink;
 
   const _SnakePainter({
+    required this.ink,
     this.foodGrowth = 1,
     required this.game,
     required this.bodyColor,
@@ -324,20 +327,38 @@ class _SnakePainter extends CustomPainter {
       );
     }
 
-    // Food is a circle so it reads differently from the square body.
-    canvas.drawCircle(
-      cellRect(game.food).center,
-      ((cellWidth < cellHeight ? cellWidth : cellHeight) / 2 - 2) * foodGrowth,
-      Paint()..color = foodColor,
-    );
+    final line = (cellWidth < cellHeight ? cellWidth : cellHeight) < 14
+        ? 1.5
+        : 2.0;
 
-    // Body fades toward the tail so the direction of travel is obvious.
+    // Food is an inked comic disc so it reads differently from the body.
+    final foodRadius =
+        ((cellWidth < cellHeight ? cellWidth : cellHeight) / 2 - 1.5) *
+        foodGrowth;
+    if (foodRadius > line) {
+      ink.paintDisc(
+        canvas,
+        cellRect(game.food).center,
+        foodRadius,
+        fill: foodColor,
+        width: line,
+        depth: 1.5,
+      );
+    }
+
+    // Inked segments, lightening toward the tail so the direction of travel
+    // is obvious.
     final snake = game.snake;
+    final tailColor = Color.lerp(bodyColor, const Color(0xFFFFFBF0), 0.55)!;
     for (var i = snake.length - 1; i >= 0; i--) {
-      final shade = snake.length == 1 ? 1.0 : 1 - (i / snake.length) * 0.55;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(cellRect(snake[i]), const Radius.circular(3)),
-        Paint()..color = bodyColor.withValues(alpha: shade),
+      final t = snake.length == 1 ? 0.0 : i / snake.length;
+      ink.paintTile(
+        canvas,
+        cellRect(snake[i], inset: 0.5),
+        fill: Color.lerp(bodyColor, tailColor, t)!,
+        radius: 3,
+        width: line,
+        depth: 0,
       );
     }
 
@@ -346,8 +367,9 @@ class _SnakePainter extends CustomPainter {
 
   /// Two eyes on the head, offset toward the direction of travel.
   void _paintEyes(Canvas canvas, Rect head) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.9);
-    final radius = head.width * 0.11;
+    final white = Paint()..color = const Color(0xFFFFFBF0);
+    final pupil = Paint()..color = GameColors.ink;
+    final radius = head.width * 0.13;
     final along = head.width * 0.2;
     final across = head.width * 0.22;
 
@@ -360,7 +382,8 @@ class _SnakePainter extends CustomPainter {
 
     for (final side in [-across, across]) {
       final offset = isVertical ? Offset(side, forward) : Offset(forward, side);
-      canvas.drawCircle(head.center + offset, radius, paint);
+      canvas.drawCircle(head.center + offset, radius, white);
+      canvas.drawCircle(head.center + offset, radius * 0.55, pupil);
     }
   }
 
