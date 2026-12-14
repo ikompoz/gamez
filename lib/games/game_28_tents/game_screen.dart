@@ -305,8 +305,6 @@ class _Square extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final surface = GameSurface.of(context);
 
     final isTree = game.isTree(cell);
@@ -326,12 +324,15 @@ class _Square extends StatelessWidget {
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: isTree
-                  ? GameColors.success.withValues(alpha: 0.22)
+                  ? Color.alphaBlend(
+                      GameColors.successLight.withValues(alpha: 0.35),
+                      surface.cell,
+                    )
                   : surface.cell,
               borderRadius: BorderRadius.circular(Corners.sm),
               border: Border.all(
                 color: isConflict ? GameColors.danger : surface.gridLine,
-                width: isConflict ? 2 : 0.5,
+                width: isConflict ? 3 : 0.75,
               ),
             ),
             child: Center(
@@ -340,22 +341,38 @@ class _Square extends StatelessWidget {
                 heightFactor: 0.7,
                 child: FittedBox(
                   child: isTree
-                      ? Icon(Icons.park, color: GameColors.success)
+                      // Comic icons carry a hard ink shadow.
+                      ? Icon(
+                          Icons.park,
+                          color: GameColors.success,
+                          shadows: [
+                            Shadow(
+                              color: ComicInk.of(context).shadow,
+                              offset: const Offset(1, 1),
+                            ),
+                          ],
+                        )
                       : switch (mark) {
                           CellMark.tent => Icon(
                             Icons.cabin,
                             color: isConflict
                                 ? GameColors.danger
-                                : scheme.primary,
+                                : const Color(0xFFFF7A1A),
+                            shadows: [
+                              Shadow(
+                                color: ComicInk.of(context).shadow,
+                                offset: const Offset(1, 1),
+                              ),
+                            ],
                           ),
                           // Grass is a small dot rather than an icon, so it
                           // reads as a note rather than a placement.
                           CellMark.grass => Icon(
                             Icons.circle,
                             size: 6,
-                            color: scheme.onSurfaceVariant.withValues(
-                              alpha: 0.4,
-                            ),
+                            color: ComicInk.of(
+                              context,
+                            ).line.withValues(alpha: 0.5),
                           ),
                           CellMark.none => const SizedBox.shrink(),
                         },

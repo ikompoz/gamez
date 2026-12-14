@@ -248,7 +248,7 @@ class _Square extends StatelessWidget {
           padding: const EdgeInsets.all(1),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: scheme.onSurface.withValues(alpha: 0.85),
+              color: surface.block,
               borderRadius: BorderRadius.circular(Corners.sm),
             ),
             child: clue == null
@@ -260,15 +260,16 @@ class _Square extends StatelessWidget {
                         padding: const EdgeInsets.all(4),
                         child: Text(
                           '$clue',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          style: AppTypography.numeric(
+                            size: 18,
+                            weight: FontWeight.w900,
                             // Green once met, red once overshot, so progress
                             // reads straight off the walls.
                             color: broken
                                 ? GameColors.danger
                                 : satisfied
-                                ? GameColors.success
-                                : scheme.surface,
+                                ? GameColors.successLight
+                                : surface.onBlock,
                           ),
                         ),
                       ),
@@ -297,12 +298,15 @@ class _Square extends StatelessWidget {
               // Lit squares glow warm and dark ones stay plain, which is
               // the whole feedback loop of the game.
               color: isLit
-                  ? GameColors.warning.withValues(alpha: 0.28)
+                  ? Color.alphaBlend(
+                      const Color(0xFFFFD60A).withValues(alpha: 0.55),
+                      surface.cell,
+                    )
                   : surface.cell,
               borderRadius: BorderRadius.circular(Corners.sm),
               border: Border.all(
                 color: isConflict ? GameColors.danger : surface.gridLine,
-                width: isConflict ? 2 : 0.5,
+                width: isConflict ? 3 : 0.75,
               ),
             ),
             child: Center(
@@ -315,7 +319,10 @@ class _Square extends StatelessWidget {
                       Icons.lightbulb,
                       color: isConflict
                           ? GameColors.danger
-                          : GameColors.warning,
+                          : ComicInk.of(context).line,
+                      shadows: const [
+                        Shadow(color: Color(0xFFFFD60A), offset: Offset(1, 1)),
+                      ],
                     ),
                   ),
                 ),

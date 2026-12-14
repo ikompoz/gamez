@@ -248,7 +248,8 @@ class _Lattice extends StatelessWidget {
                   game: game,
                   fresh: fresh,
                   grow: t,
-                  dotColor: scheme.onSurfaceVariant,
+                  dotColor: ComicInk.of(context).line,
+                  casingColor: ComicInk.of(context).line,
                   lineColor: scheme.primary,
                   crossColor: scheme.onSurfaceVariant.withValues(alpha: 0.5),
                   clueColor: scheme.onSurface,
@@ -330,7 +331,11 @@ class _LatticePainter extends CustomPainter {
     required this.satisfiedColor,
     required this.brokenColor,
     required this.textDirection,
+    required this.casingColor,
   });
+
+  /// The ink around the loop.
+  final Color casingColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -355,10 +360,10 @@ class _LatticePainter extends CustomPainter {
         final painter = TextPainter(
           text: TextSpan(
             text: '$clue',
-            style: TextStyle(
+            style: AppTypography.numeric(
+              size: step * 0.46,
               color: color,
-              fontSize: step * 0.42,
-              fontWeight: FontWeight.bold,
+              weight: FontWeight.w900,
             ),
           ),
           textDirection: textDirection,
@@ -374,21 +379,28 @@ class _LatticePainter extends CustomPainter {
       }
     }
 
+    // The loop is inked: an ink casing first, its colour inside.
+    final casingPaint = Paint()
+      ..color = casingColor
+      ..strokeWidth = step * 0.09 + 5
+      ..strokeCap = StrokeCap.round;
     final linePaint = Paint()
       ..color = lineColor
       ..strokeWidth = step * 0.09
       ..strokeCap = StrokeCap.round;
 
-    for (final edge in game.allEdges) {
-      if (game.markAt(edge) != EdgeMark.line) continue;
+    for (final paint in [casingPaint, linePaint]) {
+      for (final edge in game.allEdges) {
+        if (game.markAt(edge) != EdgeMark.line) continue;
 
-      final from = dotAt(edge.from.$1, edge.from.$2);
-      final to = dotAt(edge.to.$1, edge.to.$2);
-      canvas.drawLine(
-        from,
-        fresh.contains(edge) ? Offset.lerp(from, to, grow)! : to,
-        linePaint,
-      );
+        final from = dotAt(edge.from.$1, edge.from.$2);
+        final to = dotAt(edge.to.$1, edge.to.$2);
+        canvas.drawLine(
+          from,
+          fresh.contains(edge) ? Offset.lerp(from, to, grow)! : to,
+          paint,
+        );
+      }
     }
 
     // Crosses, drawn small at the midpoint of the edge they rule out.
@@ -421,7 +433,7 @@ class _LatticePainter extends CustomPainter {
     final dotPaint = Paint()..color = dotColor;
     for (var r = 0; r <= n; r++) {
       for (var c = 0; c <= n; c++) {
-        canvas.drawCircle(dotAt(r, c), step * 0.055, dotPaint);
+        canvas.drawCircle(dotAt(r, c), step * 0.065, dotPaint);
       }
     }
   }

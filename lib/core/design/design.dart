@@ -11,6 +11,7 @@ export 'tokens.dart';
 export 'typography.dart';
 export 'widgets/game_board.dart';
 export 'widgets/game_scaffold.dart';
+export 'widgets/comic_key.dart';
 export 'widgets/how_to_play.dart';
 export 'widgets/score_pill.dart';
 export 'widgets/win_banner.dart';

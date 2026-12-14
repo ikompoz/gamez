@@ -125,18 +125,46 @@ class GameSurface {
   final Color cell;
   final Color gridLine;
 
+  /// A black square (wall, block, shaded cell): ink on paper, near-black at
+  /// night, so it stays darker than the cells around it.
+  final Color block;
+
+  /// Numbers and marks drawn on a [block]: paper by day, cream at night.
+  final Color onBlock;
+
+  /// A soft tint for cells related to the selection (same row, same word):
+  /// pale yellow on paper, a lighter navy at night. Opaque, so a raised
+  /// piece can stand on it.
+  final Color highlight;
+
   const GameSurface({
     required this.board,
     required this.cell,
     required this.gridLine,
+    required this.block,
+    required this.onBlock,
+    required this.highlight,
   });
 
   static GameSurface of(BuildContext context) {
-    final colors = context.look.colors;
+    final look = context.look;
+    final colors = look.colors;
+    final dark = look.isDark;
     return GameSurface(
       board: colors.surface,
       cell: colors.background,
       gridLine: colors.outline.withValues(alpha: 0.35),
+      block: dark ? colors.shadow : colors.ink,
+      onBlock: dark ? colors.ink : colors.surface,
+      highlight: dark
+          ? Color.alphaBlend(
+              colors.ink.withValues(alpha: 0.14),
+              colors.background,
+            )
+          : Color.alphaBlend(
+              colors.accent.withValues(alpha: 0.3),
+              colors.background,
+            ),
     );
   }
 }

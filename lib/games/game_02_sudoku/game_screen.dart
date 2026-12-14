@@ -380,7 +380,7 @@ class _Cell extends StatelessWidget {
     final background = switch (true) {
       _ when isSelected => accent,
       _ when hasConflict => GameColors.danger.withValues(alpha: 0.3),
-      _ when isSameValue => accent.withValues(alpha: 0.4),
+      _ when isSameValue => surface.highlight,
       _ when isPeer => scheme.primary.withValues(alpha: 0.07),
       _ => surface.cell.withValues(alpha: 0.4),
     };

@@ -422,34 +422,15 @@ class _PadKey extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
-      child: SizedBox(
+      child: // A number already placed is still a key, but a pale, faded one.
+      ComicKey(
+        label: label,
         width: 38,
         height: 40,
-        child: Material(
-          color: used
-              ? theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.35,
-                )
-              : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(Corners.sm),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(Corners.sm),
-            child: Center(
-              child: Text(
-                label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: used
-                      ? theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.5,
-                        )
-                      : theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-        ),
+        fontSize: 15,
+        fill: used ? theme.colorScheme.surfaceContainerHighest : null,
+        foreground: used ? theme.colorScheme.onSurfaceVariant : null,
+        onTap: onTap,
       ),
     );
   }

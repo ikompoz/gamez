@@ -315,8 +315,8 @@ class _Square extends StatelessWidget {
     // A cage is outlined by giving each of its cells a heavy edge wherever
     // its neighbour belongs to a different cage.
     BorderSide side(Cell neighbour) => game.isCageBoundary(cell, neighbour)
-        ? BorderSide(color: scheme.onSurface, width: 2)
-        : BorderSide(color: surface.gridLine, width: 0.5);
+        ? BorderSide(color: ComicInk.of(context).line, width: 3)
+        : BorderSide(color: surface.gridLine, width: 0.75);
 
     return Semantics(
       label: _describe(entry: entry, cage: cage, isConflict: isConflict),
@@ -328,9 +328,9 @@ class _Square extends StatelessWidget {
           duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
             color: isSelected
-                ? scheme.primary.withValues(alpha: 0.3)
+                ? context.look.colors.accent
                 : inSelectedCage
-                ? scheme.primary.withValues(alpha: 0.1)
+                ? surface.highlight
                 : surface.cell,
             border: Border(
               top: side((row - 1, col)),
@@ -350,12 +350,14 @@ class _Square extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       height: 1.1,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w900,
                       // A finished cage that does not add up is flagged, so
                       // a wrong answer is caught before it spreads.
                       color: cageBroken
                           ? GameColors.danger
-                          : scheme.onSurfaceVariant,
+                          : isSelected
+                          ? GameColors.ink
+                          : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -369,10 +371,13 @@ class _Square extends StatelessWidget {
                       padding: const EdgeInsets.all(6),
                       child: Text(
                         entry?.toString() ?? '',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
+                        style: AppTypography.numeric(
+                          size: 22,
+                          weight: FontWeight.w900,
                           color: isConflict
                               ? GameColors.danger
+                              : isSelected
+                              ? GameColors.ink
                               : scheme.onSurface,
                         ),
                       ),
@@ -464,35 +469,17 @@ class _PadKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Semantics(
       label: semanticLabel ?? 'Digit $label',
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.5),
-        child: SizedBox(
-          width: width,
-          height: 46,
-          child: Material(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Corners.sm),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(Corners.sm),
-              child: Center(
-                child: Text(
-                  label,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: ComicKey(
+        label: label,
+        icon: label == '⌫' ? Icons.backspace_outlined : null,
+        width: width,
+        height: 46,
+        onTap: onTap,
       ),
     );
   }

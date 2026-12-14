@@ -492,37 +492,16 @@ class _PadKey extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.5),
-        child: SizedBox(
-          width: width,
-          height: 44,
-          child: Material(
-            color: taken
-                ? theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.4,
-                  )
-                : theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Corners.sm),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(Corners.sm),
-              child: Center(
-                child: Text(
-                  label,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: taken
-                        ? theme.colorScheme.onSurfaceVariant.withValues(
-                            alpha: 0.5,
-                          )
-                        : theme.colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: // A digit in use is still a key, but a pale, faded one.
+      ComicKey(
+        label: label,
+        icon: label == '⌫' ? Icons.backspace_outlined : null,
+        width: width,
+        height: 44,
+        fontSize: 15,
+        fill: taken ? theme.colorScheme.surfaceContainerHighest : null,
+        foreground: taken ? theme.colorScheme.onSurfaceVariant : null,
+        onTap: onTap,
       ),
     );
   }

@@ -261,9 +261,10 @@ class _Square extends StatelessWidget {
           child: CustomPaint(
             painter: _CluePainter(
               clue: game.clueAt(cell),
-              background: scheme.onSurface.withValues(alpha: 0.8),
-              lineColor: scheme.surface.withValues(alpha: 0.6),
-              textColor: scheme.surface,
+              // Clue blocks are solid ink with paper numerals.
+              background: surface.block,
+              lineColor: surface.onBlock.withValues(alpha: 0.7),
+              textColor: surface.onBlock,
             ),
             child: const SizedBox.expand(),
           ),
@@ -274,10 +275,11 @@ class _Square extends StatelessWidget {
     final digit = game.entryAt(cell);
     final isConflict = game.isConflictAt(cell);
 
+    final accent = context.look.colors.accent;
     final background = isSelected
-        ? scheme.primary.withValues(alpha: 0.35)
+        ? accent
         : isRelated
-        ? scheme.primary.withValues(alpha: 0.12)
+        ? surface.highlight
         : surface.cell;
 
     return Semantics(
@@ -293,8 +295,10 @@ class _Square extends StatelessWidget {
             decoration: BoxDecoration(
               color: background,
               border: Border.all(
-                color: isSelected ? scheme.primary : surface.gridLine,
-                width: isSelected ? 2 : 0.5,
+                color: isSelected
+                    ? ComicInk.of(context).line
+                    : surface.gridLine,
+                width: isSelected ? 2.5 : 0.75,
               ),
             ),
             child: Center(
@@ -308,7 +312,11 @@ class _Square extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       // A conflict shows as it happens, so a wrong digit is
                       // caught before it poisons the rest of the board.
-                      color: isConflict ? GameColors.danger : scheme.onSurface,
+                      color: isConflict
+                          ? GameColors.danger
+                          : isSelected
+                          ? GameColors.ink
+                          : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -367,7 +375,7 @@ class _CluePainter extends CustomPainter {
       Offset(size.width, size.height),
       Paint()
         ..color = lineColor
-        ..strokeWidth = 1,
+        ..strokeWidth = 1.5,
     );
 
     final fontSize = size.shortestSide * 0.34;
@@ -376,10 +384,10 @@ class _CluePainter extends CustomPainter {
       TextPainter(
           text: TextSpan(
             text: text,
-            style: TextStyle(
+            style: AppTypography.numeric(
+              size: fontSize,
               color: textColor,
-              fontSize: fontSize,
-              fontWeight: FontWeight.bold,
+              weight: FontWeight.w900,
             ),
           ),
           textDirection: TextDirection.ltr,
@@ -461,35 +469,17 @@ class _PadKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Semantics(
       label: semanticLabel ?? 'Digit $label',
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.5),
-        child: SizedBox(
-          width: width,
-          height: 44,
-          child: Material(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Corners.sm),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(Corners.sm),
-              child: Center(
-                child: Text(
-                  label,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: ComicKey(
+        label: label,
+        icon: label == '⌫' ? Icons.backspace_outlined : null,
+        width: width,
+        height: 44,
+        onTap: onTap,
       ),
     );
   }

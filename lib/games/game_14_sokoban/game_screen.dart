@@ -273,11 +273,7 @@ class _Tile extends StatelessWidget {
           // Walls are solid ink on paper, grey stone at night; the floor
           // is the page.
           decoration: BoxDecoration(
-            color: isWall
-                ? (Theme.of(context).brightness == Brightness.dark
-                      ? context.look.colors.inkFaint
-                      : ink.line)
-                : surface.cell,
+            color: isWall ? surface.block : surface.cell,
             borderRadius: BorderRadius.circular(3),
           ),
           child: Stack(

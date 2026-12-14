@@ -236,7 +236,7 @@ class _Square extends StatelessWidget {
     // Sea is the dark wall, island the light land, undecided in between —
     // the three states have to be tellable apart at a glance.
     final background = switch (state) {
-      CellState.sea => scheme.onSurface.withValues(alpha: 0.82),
+      CellState.sea => surface.block,
       CellState.island => surface.cell,
       CellState.unknown => surface.board,
     };
@@ -257,7 +257,7 @@ class _Square extends StatelessWidget {
               borderRadius: BorderRadius.circular(Corners.sm),
               border: Border.all(
                 color: isConflict ? GameColors.danger : surface.gridLine,
-                width: isConflict ? 2 : 0.5,
+                width: isConflict ? 3 : 0.75,
               ),
             ),
             child: Center(
@@ -268,8 +268,9 @@ class _Square extends StatelessWidget {
                         padding: const EdgeInsets.all(4),
                         child: Text(
                           '$clue',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          style: AppTypography.numeric(
+                            size: 18,
+                            weight: FontWeight.w900,
                             color: scheme.onSurface,
                           ),
                         ),
@@ -283,7 +284,7 @@ class _Square extends StatelessWidget {
                       heightFactor: 0.22,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: scheme.onSurface.withValues(alpha: 0.35),
+                          color: ComicInk.of(context).line,
                           shape: BoxShape.circle,
                         ),
                       ),

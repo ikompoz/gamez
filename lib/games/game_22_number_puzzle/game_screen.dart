@@ -202,9 +202,11 @@ class _Tile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Insets.xs),
           child: DecoratedBox(
+            // The gap is an empty inked well.
             decoration: BoxDecoration(
-              color: surface.board,
+              color: surface.cell,
               borderRadius: BorderRadius.circular(Corners.md),
+              border: Border.all(color: surface.gridLine, width: 2),
             ),
           ),
         ),
@@ -225,16 +227,13 @@ class _Tile extends StatelessWidget {
           child: AnimatedContainer(
             duration: motion(context, Motion.quick),
             curve: Motion.standard,
-            decoration: BoxDecoration(
-              // Tiles already in place settle back so the ones still to
-              // sort stand out.
-              color: isHome
-                  ? GameColors.success.withValues(alpha: 0.32)
-                  : scheme.primary.withValues(alpha: canMove ? 0.9 : 0.55),
-              borderRadius: BorderRadius.circular(Corners.md),
-              border: canMove
-                  ? Border.all(color: scheme.primary, width: 2)
-                  : null,
+            // Comic tiles: those already in place are green, those that can
+            // slide stand raised on a deep shadow, the rest sit low.
+            decoration: ComicInk.of(context).tile(
+              fill: isHome ? GameColors.successLight : scheme.surface,
+              radius: Corners.md,
+              width: canMove ? 3 : 2,
+              depth: canMove ? 4 : 1.5,
             ),
             child: Center(
               child: FittedBox(
@@ -243,9 +242,10 @@ class _Tile extends StatelessWidget {
                   padding: const EdgeInsets.all(Insets.xs),
                   child: Text(
                     '$value',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isHome ? scheme.onSurface : scheme.onPrimary,
+                    style: AppTypography.numeric(
+                      size: 30,
+                      color: isHome ? GameColors.ink : scheme.onSurface,
+                      weight: FontWeight.w900,
                     ),
                   ),
                 ),

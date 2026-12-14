@@ -220,16 +220,19 @@ class _ClueBar extends StatelessWidget {
         horizontal: Insets.md,
         vertical: Insets.sm,
       ),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(Corners.md),
+      // The clue sits in an inked caption box, as a comic panel's does.
+      decoration: ComicInk.of(context).tile(
+        fill: context.look.colors.surfaceVariant,
+        radius: 4,
+        width: 2.5,
+        depth: 3,
       ),
       child: Text(
         '${slot!.number} $label — ${slot!.clue}',
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onPrimaryContainer,
-          fontWeight: FontWeight.w600,
+          color: theme.colorScheme.onSurface,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
@@ -305,7 +308,7 @@ class _GridCell extends StatelessWidget {
           padding: const EdgeInsets.all(1),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: scheme.onSurface.withValues(alpha: 0.75),
+              color: surface.block,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -319,10 +322,11 @@ class _GridCell extends StatelessWidget {
 
     // Three levels of emphasis: the cursor cell, the rest of its answer, and
     // everything else — so the player can see what they are typing into.
+    final accent = context.look.colors.accent;
     final background = isCursor
-        ? scheme.primary.withValues(alpha: 0.35)
+        ? accent
         : isInSlot
-        ? scheme.primary.withValues(alpha: 0.14)
+        ? surface.highlight
         : surface.cell;
 
     return Semantics(
@@ -339,8 +343,8 @@ class _GridCell extends StatelessWidget {
               color: background,
               borderRadius: BorderRadius.circular(2),
               border: Border.all(
-                color: isCursor ? scheme.primary : surface.gridLine,
-                width: isCursor ? 2 : 1,
+                color: isCursor ? ComicInk.of(context).line : surface.gridLine,
+                width: isCursor ? 2.5 : 1,
               ),
             ),
             child: Stack(
@@ -354,7 +358,10 @@ class _GridCell extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 8,
                         height: 1.1,
-                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w800,
+                        color: isCursor
+                            ? GameColors.ink
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -365,9 +372,13 @@ class _GridCell extends StatelessWidget {
                       padding: const EdgeInsets.all(2),
                       child: Text(
                         entry,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: isWrong ? GameColors.danger : scheme.onSurface,
+                        style: context.look.text.display(
+                          22,
+                          color: isWrong
+                              ? GameColors.danger
+                              : isCursor
+                              ? GameColors.ink
+                              : scheme.onSurface,
                         ),
                       ),
                     ),
@@ -470,35 +481,18 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Semantics(
       label: semanticLabel ?? 'Key $label',
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.5),
-        child: SizedBox(
-          width: width,
-          height: 38,
-          child: Material(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Corners.sm),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(Corners.sm),
-              child: Center(
-                child: Text(
-                  label,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: ComicKey(
+        label: label,
+        icon: label == '⌫' ? Icons.backspace_outlined : null,
+        width: width,
+        height: 38,
+        fontSize: 15,
+        onTap: onTap,
       ),
     );
   }

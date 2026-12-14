@@ -304,8 +304,6 @@ class _Square extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final surface = GameSurface.of(context);
     final mark = game.markAt(cell);
 
@@ -321,13 +319,14 @@ class _Square extends StatelessWidget {
             duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
+              // Filled squares are solid ink, as in Nonogram.
               color: switch (mark) {
-                CellMark.filled => scheme.primary,
+                CellMark.filled => ComicInk.of(context).line,
                 CellMark.empty => surface.board,
                 CellMark.unknown => surface.cell,
               },
               borderRadius: BorderRadius.circular(Corners.sm),
-              border: Border.all(color: surface.gridLine, width: 0.5),
+              border: Border.all(color: surface.gridLine, width: 0.75),
             ),
             child: mark == CellMark.empty
                 // A small cross marks a cell the player has ruled out, so it
@@ -337,10 +336,7 @@ class _Square extends StatelessWidget {
                       widthFactor: 0.4,
                       heightFactor: 0.4,
                       child: FittedBox(
-                        child: Icon(
-                          Icons.close,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
-                        ),
+                        child: Icon(Icons.close, color: GameColors.danger),
                       ),
                     ),
                   )

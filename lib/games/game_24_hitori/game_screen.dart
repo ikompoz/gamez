@@ -246,9 +246,8 @@ class _Square extends StatelessWidget {
             duration: motion(context, Motion.quick),
             curve: Motion.standard,
             decoration: BoxDecoration(
-              color: isShaded
-                  ? scheme.onSurface.withValues(alpha: 0.82)
-                  : surface.cell,
+              // Shaded squares are solid ink.
+              color: isShaded ? surface.block : surface.cell,
               borderRadius: BorderRadius.circular(Corners.sm),
               border: Border.all(
                 // A conflict is outlined rather than filled, so the number
@@ -256,7 +255,7 @@ class _Square extends StatelessWidget {
                 color: isConflict && !isShaded
                     ? GameColors.danger
                     : surface.gridLine,
-                width: isConflict && !isShaded ? 2 : 0.5,
+                width: isConflict && !isShaded ? 3 : 0.75,
               ),
             ),
             child: Center(
@@ -272,7 +271,7 @@ class _Square extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: GameColors.success,
-                            width: 2,
+                            width: 3,
                           ),
                         ),
                       ),
@@ -283,12 +282,13 @@ class _Square extends StatelessWidget {
                       padding: const EdgeInsets.all(4),
                       child: Text(
                         '${game.valueAt(cell)}',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                        style: AppTypography.numeric(
+                          size: 18,
+                          weight: FontWeight.w900,
                           // A shaded number stays faintly visible, which is
                           // how printed Hitori prints them.
                           color: isShaded
-                              ? scheme.surface.withValues(alpha: 0.45)
+                              ? surface.onBlock.withValues(alpha: 0.45)
                               : scheme.onSurface,
                         ),
                       ),
