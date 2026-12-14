@@ -305,14 +305,15 @@ class _Square extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final light = (row + col).isEven;
-    final base = light ? const Color(0xFFE9DCC3) : const Color(0xFFA8865E);
+    // The comic chessboard of Chess Puzzles; the trail is comic blue and
+    // the squares the knight can reach glow green.
+    final base = light ? const Color(0xFFFCEBC4) : const Color(0xFFD9915A);
     final visited = order > 0;
     final color = visited && !knight
-        ? Color.lerp(base, scheme.primary, 0.45)!
+        ? Color.lerp(base, GameColors.info, 0.45)!
         : reachable
-        ? Color.lerp(base, const Color(0xFF66BB6A), 0.6)!
+        ? Color.lerp(base, GameColors.success, 0.6)!
         : base;
 
     return Semantics(
@@ -338,7 +339,9 @@ class _Square extends StatelessWidget {
           child: knight
               ? Pop(
                   child: SizedBox.expand(
-                    child: CustomPaint(painter: _KnightPainter(scheme.primary)),
+                    child: CustomPaint(
+                      painter: _KnightPainter(context.look.colors.accent),
+                    ),
                   ),
                 )
               : visited
@@ -347,10 +350,10 @@ class _Square extends StatelessWidget {
                     padding: const EdgeInsets.all(6),
                     child: Text(
                       '$order',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black87,
+                      style: AppTypography.numeric(
+                        size: 20,
+                        weight: FontWeight.w900,
+                        color: GameColors.ink,
                       ),
                     ),
                   ),
@@ -361,7 +364,7 @@ class _Square extends StatelessWidget {
                   height: 10,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: GameColors.ink.withValues(alpha: 0.45),
                   ),
                 )
               : null,
@@ -391,11 +394,20 @@ class _KnightPainter extends CustomPainter {
       ..lineTo(w * 0.45, h * 0.45)
       ..lineTo(w * 0.36, h * 0.68)
       ..close();
+    // Filled, outlined in ink, with an ink eye.
     canvas.drawPath(path, Paint()..color = color);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = w * 0.045
+        ..color = GameColors.ink,
+    );
     canvas.drawCircle(
       Offset(w * 0.5, h * 0.3),
-      w * 0.035,
-      Paint()..color = Colors.black54,
+      w * 0.04,
+      Paint()..color = GameColors.ink,
     );
   }
 

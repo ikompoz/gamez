@@ -62,9 +62,9 @@ Future<void> _enter(WidgetTester tester, int r, int c, int value) async {
     await tester.pump();
   }
   if (value == 0) {
-    await tester.tap(find.byTooltip('Erase'));
+    await tester.tap(find.bySemanticsLabel('Erase'));
   } else {
-    await tester.tap(find.widgetWithText(OutlinedButton, '$value'));
+    await tester.tap(find.widgetWithText(ComicKey, '$value'));
   }
   await tester.pump();
 }
@@ -206,7 +206,7 @@ void main() {
     await _pumpGame(tester, difficulty: VariantDifficulty.medium);
 
     expect(_cell(8, 8), findsWidgets);
-    expect(find.widgetWithText(OutlinedButton, '9'), findsOneWidget);
+    expect(find.widgetWithText(ComicKey, '9'), findsOneWidget);
   });
 
   testWidgets('best times are kept per difficulty', (tester) async {

@@ -280,28 +280,25 @@ class _VariantScreenState extends State<VariantScreen> {
                   runSpacing: Insets.xs,
                   children: [
                     for (var d = 1; d <= game.n; d++)
-                      SizedBox(
+                      ComicKey(
+                        label: '$d',
                         width: 40,
                         height: 40,
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                          ),
-                          onPressed: _selected == null || game.isSolved
-                              ? null
-                              : () => _enter(d),
-                          child: Text('$d'),
-                        ),
+                        onTap: _selected == null || game.isSolved
+                            ? null
+                            : () => _enter(d),
                       ),
-                    SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: IconButton.outlined(
-                        tooltip: 'Erase',
-                        onPressed: _selected == null || game.isSolved
+                    Semantics(
+                      label: 'Erase',
+                      button: true,
+                      excludeSemantics: true,
+                      child: ComicKey(
+                        icon: Icons.backspace_outlined,
+                        width: 40,
+                        height: 40,
+                        onTap: _selected == null || game.isSolved
                             ? null
                             : () => _enter(0),
-                        icon: const Icon(Icons.backspace_outlined, size: 18),
                       ),
                     ),
                   ],
@@ -428,9 +425,7 @@ class _Cell extends StatelessWidget {
         child: AnimatedContainer(
           duration: motion(context, Motion.instant),
           decoration: BoxDecoration(
-            color: selected
-                ? scheme.primary.withValues(alpha: 0.3)
-                : surface.cell,
+            color: selected ? surface.highlight : surface.cell,
             border: Border.all(
               color: surface.gridLine.withValues(alpha: 0.4),
               width: 0.5,
@@ -446,14 +441,15 @@ class _Cell extends StatelessWidget {
                       padding: const EdgeInsets.all(5),
                       child: Text(
                         '$value',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: given ? FontWeight.w800 : FontWeight.w500,
+                        // Given digits in ink, the player's in comic blue.
+                        style: AppTypography.numeric(
+                          size: 22,
+                          weight: given ? FontWeight.w900 : FontWeight.w800,
                           color: wrong
                               ? GameColors.danger
                               : given
                               ? scheme.onSurface
-                              : scheme.primary,
+                              : GameColors.info,
                         ),
                       ),
                     ),
@@ -531,10 +527,10 @@ class _RulesPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '${cage.sum}',
-          style: TextStyle(
-            fontSize: cell * 0.22,
+          style: AppTypography.numeric(
+            size: cell * 0.22,
             color: ink,
-            fontWeight: FontWeight.w700,
+            weight: FontWeight.w900,
           ),
         ),
         textDirection: TextDirection.ltr,

@@ -291,7 +291,6 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _port(Port port, Map<Port, String> labels) {
-    final scheme = Theme.of(context).colorScheme;
     final label = labels[port];
     final (side, i) = port;
     return Semantics(
@@ -307,11 +306,13 @@ class _GameScreenState extends State<GameScreen> {
         child: Padding(
           padding: const EdgeInsets.all(3),
           child: DecoratedBox(
+            // An inked port: paper until fired, then the beam's red.
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: label == null
-                  ? scheme.surfaceContainerHighest
+                  ? GameSurface.of(context).cell
                   : const Color(0xFFFF5252),
+              border: Border.all(color: ComicInk.of(context).line, width: 2),
             ),
             child: Center(
               child: FittedBox(
@@ -319,9 +320,10 @@ class _GameScreenState extends State<GameScreen> {
                   padding: const EdgeInsets.all(3),
                   child: Text(
                     label ?? '',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                    style: AppTypography.numeric(
+                      size: 14,
+                      weight: FontWeight.w900,
+                      color: GameColors.ink,
                     ),
                   ),
                 ),

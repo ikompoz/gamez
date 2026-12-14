@@ -292,7 +292,6 @@ class _Drawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final reach = game.reachable.toSet();
     final g = game.graph;
     return GestureDetector(
@@ -328,8 +327,11 @@ class _Drawing extends StatelessWidget {
                   unit: unit,
                   drawn: game.drawn.length,
                   grow: fresh.isEmpty ? 1 : t,
-                  ink: scheme.onSurface,
-                  trace: scheme.primary,
+                  ink: ComicInk.of(context).line,
+                  // The pen's trail is comic blue, kept apart from the red
+                  // of a mistake.
+                  trace: GameColors.info,
+                  paper: GameSurface.of(context).cell,
                 ),
               ),
             ),
@@ -369,6 +371,7 @@ class _DrawingPainter extends CustomPainter {
   final double grow;
   final Color ink;
   final Color trace;
+  final Color paper;
 
   _DrawingPainter({
     required this.game,
@@ -377,6 +380,7 @@ class _DrawingPainter extends CustomPainter {
     this.grow = 1,
     required this.ink,
     required this.trace,
+    required this.paper,
   });
 
   Offset _at(int dot) {
@@ -395,6 +399,11 @@ class _DrawingPainter extends CustomPainter {
       ..color = trace
       ..strokeWidth = max(4.0, unit * 0.11)
       ..strokeCap = StrokeCap.round;
+    // A drawn line is inked: an ink stroke with the trail laid inside it.
+    final doneLine = Paint()
+      ..color = ink
+      ..strokeWidth = done.strokeWidth + 4
+      ..strokeCap = StrokeCap.round;
 
     for (var i = 0; i < g.lines.length; i++) {
       if (game.isUsed(i)) continue;
@@ -408,23 +417,28 @@ class _DrawingPainter extends CustomPainter {
         // Drawn from the dot the pen left towards where it is now.
         final from = _at(trail[trail.length - 2]);
         final to = _at(trail.last);
+        final tip = Offset.lerp(from, to, grow)!;
         canvas.drawLine(from, to, open);
-        canvas.drawLine(from, Offset.lerp(from, to, grow)!, done);
+        canvas.drawLine(from, tip, doneLine);
+        canvas.drawLine(from, tip, done);
       } else {
+        canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), doneLine);
         canvas.drawLine(_at(g.lines[i].$1), _at(g.lines[i].$2), done);
       }
     }
 
     final reach = game.reachable.toSet();
     final r = unit * 0.14;
+    final outline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..color = ink;
     for (var i = 0; i < g.dots.length; i++) {
       final c = _at(i);
       final finished = game.linesLeftAt(i) == 0;
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()..color = finished ? trace : ink.withValues(alpha: 0.85),
-      );
+      // Dots are inked discs: paper while lines remain, blue when done.
+      canvas.drawCircle(c, r, Paint()..color = finished ? trace : paper);
+      canvas.drawCircle(c, r - 1.25, outline);
       if (reach.contains(i)) {
         canvas.drawCircle(
           c,
@@ -440,7 +454,8 @@ class _DrawingPainter extends CustomPainter {
     if (pen != null) {
       final c = _at(pen);
       canvas.drawCircle(c, r * 1.6, Paint()..color = trace);
-      canvas.drawCircle(c, r * 0.7, Paint()..color = Colors.white);
+      canvas.drawCircle(c, r * 1.6 - 1.25, outline);
+      canvas.drawCircle(c, r * 0.7, Paint()..color = paper);
     }
     if (game.trail.isNotEmpty && game.trail.first != pen) {
       // The start, so a closed drawing shows where it must end.

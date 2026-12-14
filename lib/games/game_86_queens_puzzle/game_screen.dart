@@ -300,9 +300,9 @@ class _Square extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final light = (row + col).isEven;
-    final base = light ? const Color(0xFFE9DCC3) : const Color(0xFFA8865E);
+    // The comic chessboard of Chess Puzzles, the same by day and night.
+    final base = light ? const Color(0xFFFCEBC4) : const Color(0xFFD9915A);
     return Semantics(
       label:
           'Row ${row + 1} column ${col + 1}, '
@@ -317,7 +317,7 @@ class _Square extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: motion(context, Motion.instant),
-          color: attacked ? Color.lerp(base, Colors.black, 0.35) : base,
+          color: attacked ? Color.lerp(base, GameColors.ink, 0.35) : base,
           // The drawing must fill the square: a CustomPaint with no child
           // takes no height of its own in a Row, which collapsed every
           // queen's square to a line until the render check showed it.
@@ -326,7 +326,7 @@ class _Square extends StatelessWidget {
                   child: SizedBox.expand(
                     child: CustomPaint(
                       painter: _QueenPainter(
-                        wrong ? GameColors.danger : scheme.primary,
+                        wrong ? GameColors.danger : context.look.colors.accent,
                       ),
                     ),
                   ),
@@ -356,22 +356,26 @@ class _QueenPainter extends CustomPainter {
       ..lineTo(w * 0.85, h * 0.35)
       ..lineTo(w * 0.8, h * 0.75)
       ..close();
-    canvas.drawPath(path, Paint()..color = color);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.18, h * 0.76, w * 0.82, h * 0.85),
-        const Radius.circular(2),
-      ),
-      Paint()..color = color,
+    // A crown drawn in ink: each part filled, then outlined.
+    final fill = Paint()..color = color;
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = max(1.5, w * 0.045)
+      ..color = GameColors.ink;
+    final band = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.18, h * 0.76, w * 0.82, h * 0.85),
+      const Radius.circular(2),
     );
-    final ball = Paint()..color = color;
     for (final x in [0.15, 0.5, 0.85]) {
-      canvas.drawCircle(
-        Offset(w * x, h * (x == 0.5 ? 0.22 : 0.32)),
-        w * 0.06,
-        ball,
-      );
+      final c = Offset(w * x, h * (x == 0.5 ? 0.22 : 0.32));
+      canvas.drawCircle(c, w * 0.06, fill);
+      canvas.drawCircle(c, w * 0.06, line);
     }
+    canvas.drawPath(path, fill);
+    canvas.drawPath(path, line);
+    canvas.drawRRect(band, fill);
+    canvas.drawRRect(band, line);
   }
 
   @override

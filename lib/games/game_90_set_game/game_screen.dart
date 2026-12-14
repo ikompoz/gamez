@@ -323,7 +323,6 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       label:
           'Card ${index + 1}, ${describeCard(card)}'
@@ -337,23 +336,23 @@ class _Card extends StatelessWidget {
         child: AnimatedContainer(
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
+          // A paper card in ink. A picked one is lifted (a deeper shadow
+          // and a thicker line), not tinted, so the marks keep their colour.
+          transform: Matrix4.translationValues(
+            picked ? -2 : 0,
+            picked ? -2 : 0,
+            0,
+          ),
           decoration: BoxDecoration(
-            color: picked
-                ? Color.lerp(GameColors.cellLight, scheme.primary, 0.18)
-                : GameColors.cellLight,
+            color: ComicCards.paper,
             borderRadius: Corners.smAll,
-            border: Border.all(
-              color: picked ? scheme.primary : GameColors.gridLineLight,
-              width: picked ? 3 : 1,
-            ),
-            boxShadow: picked
-                ? [
-                    BoxShadow(
-                      color: scheme.primary.withValues(alpha: 0.4),
-                      blurRadius: 8,
-                    ),
-                  ]
-                : null,
+            border: Border.all(color: GameColors.ink, width: picked ? 3.5 : 2),
+            boxShadow: [
+              BoxShadow(
+                color: ComicInk.of(context).shadow,
+                offset: Offset(picked ? 5 : 2.5, picked ? 5 : 2.5),
+              ),
+            ],
           ),
           child: SizedBox.expand(
             child: CustomPaint(painter: _CardPainter(card)),
