@@ -154,4 +154,59 @@ void main() {
       ),
     );
   });
+
+  // GALLERY_PALETTES=1: Home, a game and a result in each colour set, by
+  // day and by night.
+  testWidgets(
+    'palettes',
+    skip: !_on || !Platform.environment.containsKey('GALLERY_PALETTES'),
+    (tester) async {
+      final game = kGames.firstWhere((g) => g.id == 1);
+      final won = GameScaffold(
+        title: 'Sample Game',
+        rules: const GameRules(objective: 'Win.'),
+        onRestart: () {},
+        statusBar: ScoreBar(
+          pills: [
+            ScorePill.number(label: 'Score', value: 1200),
+            ScorePill.number(label: 'Best', value: 4820, highlighted: true),
+          ],
+        ),
+        body: const GameBoard(child: SizedBox.expand()),
+        banner: WinBanner(
+          outcome: GameOutcome.won,
+          message: 'Solved!',
+          detail: '42 moves in 1:23',
+          isNewRecord: true,
+          onPlayAgain: () {},
+        ),
+      );
+      for (final palette in const ['pow', 'jungle', 'popart']) {
+        for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
+          final tag = '${palette}_${mode == ThemeMode.dark ? 'dark' : 'light'}';
+          await _shot(
+            tester,
+            'pal_${tag}_home',
+            const HomeScreen(),
+            mode: mode,
+            palette: palette,
+          );
+          await _shot(
+            tester,
+            'pal_${tag}_game',
+            game.builder(),
+            mode: mode,
+            palette: palette,
+          );
+          await _shot(
+            tester,
+            'pal_${tag}_won',
+            won,
+            mode: mode,
+            palette: palette,
+          );
+        }
+      }
+    },
+  );
 }

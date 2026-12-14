@@ -93,5 +93,5 @@ Shared help for boards (in `lib/core/design/`):
 
 ### C. Check
 
-- [ ] Screenshots of Home, Settings, a game and a result in light and dark, in each colour set.
-- [ ] Full suite, analyzer, the checklist test at 320 × 568 and 390 × 844.
+- [x] Screenshots of Home, Settings, a game and a result in light and dark, in each colour set.
+- [x] Full suite, analyzer, the checklist test at 320 × 568 and 390 × 844.
