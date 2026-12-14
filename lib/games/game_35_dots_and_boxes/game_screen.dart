@@ -238,7 +238,6 @@ class _Board extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final drawnEdges = {
       for (final e in game.allEdges)
         if (game.isDrawn(e)) e,
@@ -291,10 +290,14 @@ class _Board extends StatelessWidget {
                   game: game,
                   fresh: fresh,
                   grow: t,
-                  dotColor: scheme.onSurfaceVariant,
-                  humanColor: scheme.primary,
+                  // Blue for you, red for the computer, in every colour set.
+                  dotColor: ComicInk.of(context).line,
+                  inkColor: ComicInk.of(context).line,
+                  humanColor: GameColors.info,
                   computerColor: GameColors.danger,
-                  emptyEdgeColor: scheme.outlineVariant.withValues(alpha: 0.35),
+                  emptyEdgeColor: ComicInk.of(
+                    context,
+                  ).line.withValues(alpha: 0.18),
                 ),
                 child: child,
               ),
@@ -351,8 +354,10 @@ class _BoardPainter extends CustomPainter {
   final Color humanColor;
   final Color computerColor;
   final Color emptyEdgeColor;
+  final Color inkColor;
 
   const _BoardPainter({
+    required this.inkColor,
     required this.game,
     this.fresh = const {},
     this.grow = 1,
@@ -376,10 +381,10 @@ class _BoardPainter extends CustomPainter {
         if (owner == null) continue;
 
         canvas.drawRect(
-          Rect.fromLTWH(c * step, r * step, step, step).deflate(step * 0.06),
+          Rect.fromLTWH(c * step, r * step, step, step).deflate(step * 0.08),
           Paint()
             ..color = (owner == Player.human ? humanColor : computerColor)
-                .withValues(alpha: 0.28),
+                .withValues(alpha: 0.6),
         );
       }
     }
@@ -390,8 +395,9 @@ class _BoardPainter extends CustomPainter {
       ..strokeWidth = step * 0.035
       ..strokeCap = StrokeCap.round;
 
+    // Drawn edges are inked, whoever drew them.
     final drawn = Paint()
-      ..color = humanColor
+      ..color = inkColor
       ..strokeWidth = step * 0.08
       ..strokeCap = StrokeCap.round;
 
@@ -415,7 +421,7 @@ class _BoardPainter extends CustomPainter {
     final dot = Paint()..color = dotColor;
     for (var r = 0; r <= n; r++) {
       for (var c = 0; c <= n; c++) {
-        canvas.drawCircle(dotAt(r, c), step * 0.05, dot);
+        canvas.drawCircle(dotAt(r, c), step * 0.065, dot);
       }
     }
   }

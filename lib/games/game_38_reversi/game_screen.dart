@@ -270,10 +270,11 @@ class _Board extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 1,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B5E20),
-          borderRadius: BorderRadius.circular(Corners.md),
-        ),
+        // The classic green table as a comic panel: the ink shows through
+        // the gaps as the grid lines.
+        decoration: ComicInk.of(
+          context,
+        ).tile(fill: GameColors.ink, radius: Corners.md, width: 3, depth: 4),
         child: Padding(
           padding: const EdgeInsets.all(Insets.xs),
           child: Column(
@@ -332,7 +333,7 @@ class _Square extends StatelessWidget {
           padding: const EdgeInsets.all(1),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFF2E7D32),
+              color: GameColors.success,
               borderRadius: BorderRadius.circular(Corners.xs),
             ),
             child: Center(
@@ -343,7 +344,9 @@ class _Square extends StatelessWidget {
                             heightFactor: 0.28,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.35),
+                                color: const Color(
+                                  0xFFFFFBF0,
+                                ).withValues(alpha: 0.55),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -356,15 +359,16 @@ class _Square extends StatelessWidget {
                         duration: motion(context, Motion.quick),
                         curve: Motion.standard,
                         decoration: BoxDecoration(
+                          // Inked discs on a hard shadow.
                           color: disc == Disc.black
-                              ? const Color(0xFF16181C)
-                              : const Color(0xFFF5F3EE),
+                              ? GameColors.ink
+                              : const Color(0xFFFFFBF0),
                           shape: BoxShape.circle,
+                          border: Border.all(color: GameColors.ink, width: 2),
                           boxShadow: const [
                             BoxShadow(
-                              blurRadius: 2,
-                              offset: Offset(0, 1),
-                              color: Colors.black38,
+                              offset: Offset(2, 2),
+                              color: Color(0xFF04040C),
                             ),
                           ],
                         ),

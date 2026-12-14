@@ -284,20 +284,16 @@ class _Switches extends StatelessWidget {
                     duration: motion(context, Motion.instant),
                     width: 54,
                     height: 54,
-                    decoration: BoxDecoration(
-                      // A live wire reads warm, an off one stays flat —
-                      // the same colouring as the wires below, so the two
-                      // read as one circuit.
-                      color: game.inputs[i]
-                          ? GameColors.warning.withValues(alpha: 0.85)
+                    // A live wire reads warm and raised, an off one stays
+                    // flat: the same colouring as the wires below, so the
+                    // two read as one circuit.
+                    decoration: ComicInk.of(context).tile(
+                      fill: game.inputs[i]
+                          ? const Color(0xFFFF9F43)
                           : theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(Corners.md),
-                      border: Border.all(
-                        color: game.inputs[i]
-                            ? GameColors.warning
-                            : theme.colorScheme.outlineVariant,
-                        width: 2,
-                      ),
+                      radius: Corners.md,
+                      width: 2.5,
+                      depth: game.inputs[i] ? 3 : 0,
                     ),
                     child: Center(
                       child: Text(
@@ -305,7 +301,7 @@ class _Switches extends StatelessWidget {
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: game.inputs[i]
-                              ? Colors.black
+                              ? GameColors.ink
                               : theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -364,6 +360,7 @@ class _GateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onRow = isOutput ? GameColors.ink : null;
     final theme = Theme.of(context);
     final circuit = game.circuit;
     final step = circuit.steps[stepIndex];
@@ -381,11 +378,14 @@ class _GateRow extends StatelessWidget {
           horizontal: Insets.md,
           vertical: Insets.sm,
         ),
-        decoration: BoxDecoration(
-          color: isOutput
-              ? theme.colorScheme.primaryContainer
-              : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(Corners.md),
+        // The output row is lit yellow, so its text is ink in light and dark.
+        decoration: ComicInk.of(context).tile(
+          fill: isOutput
+              ? context.look.colors.accent
+              : theme.colorScheme.surface,
+          radius: Corners.md,
+          width: isOutput ? 3 : 2,
+          depth: 2.5,
         ),
         child: Row(
           children: [
@@ -394,7 +394,8 @@ class _GateRow extends StatelessWidget {
               child: Text(
                 step.name,
                 style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
+                  color: onRow,
                 ),
               ),
             ),
@@ -403,7 +404,7 @@ class _GateRow extends StatelessWidget {
                 '${_signalName(step.inputA)}'
                 '${step.inputB >= 0 ? ' ${step.gate.label} '
                           '${_signalName(step.inputB)}' : ''}',
-                style: theme.textTheme.bodyMedium,
+                style: theme.textTheme.bodyMedium?.copyWith(color: onRow),
               ),
             ),
             if (step.inputB < 0)
@@ -412,7 +413,8 @@ class _GateRow extends StatelessWidget {
                 child: Text(
                   step.gate.label,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w900,
+                    color: onRow,
                   ),
                 ),
               ),
@@ -457,18 +459,19 @@ class _Bit extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: !visible
-            ? theme.colorScheme.surfaceContainerHigh
+            ? theme.colorScheme.surfaceContainerHighest
             : value
-            ? GameColors.warning.withValues(alpha: 0.85)
-            : theme.colorScheme.surfaceContainerHigh,
+            ? const Color(0xFFFF9F43)
+            : theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(Corners.sm),
+        border: Border.all(color: ComicInk.of(context).line, width: 2),
       ),
       child: Text(
         visible ? (value ? '1' : '0') : '?',
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.bold,
           color: visible && value
-              ? Colors.black
+              ? GameColors.ink
               : theme.colorScheme.onSurfaceVariant,
         ),
       ),

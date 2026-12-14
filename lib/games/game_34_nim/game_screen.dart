@@ -297,15 +297,12 @@ class _Pile extends StatelessWidget {
           duration: motion(context, Motion.instant),
           margin: const EdgeInsets.only(bottom: Insets.sm),
           padding: const EdgeInsets.all(Insets.sm),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? scheme.primary.withValues(alpha: 0.18)
-                : scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(Corners.md),
-            border: Border.all(
-              color: isSelected ? scheme.primary : Colors.transparent,
-              width: 2,
-            ),
+          // Each pile is an inked tray; the chosen one is lit.
+          decoration: ComicInk.of(context).tile(
+            fill: isSelected ? context.look.colors.accent : scheme.surface,
+            radius: Corners.md,
+            width: isSelected ? 3 : 2.5,
+            depth: 3,
           ),
           child: Row(
             children: [
@@ -327,7 +324,19 @@ class _Pile extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           for (var i = 0; i < count; i++)
-                            Icon(Icons.circle, size: 20, color: scheme.primary),
+                            // Inked comic counters.
+                            Container(
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                color: scheme.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: GameColors.ink,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
               ),

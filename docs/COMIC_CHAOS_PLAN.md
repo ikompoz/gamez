@@ -80,7 +80,7 @@ Shared help for boards (in `lib/core/design/`):
 - [x] B1. Games 1–10
 - [x] B2. Games 11–20
 - [x] B3. Games 21–30
-- [ ] B4. Games 31–40
+- [x] B4. Games 31–40
 - [ ] B5. Games 41–50
 - [ ] B6. Games 51–60
 - [ ] B7. Games 61–70

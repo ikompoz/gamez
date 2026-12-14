@@ -377,14 +377,15 @@ class _SquareTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final dark = square.isPlayable;
 
-    var background = dark ? const Color(0xFF5D4037) : const Color(0xFFD7CCC8);
+    // The tournament green and buff, in comic hues; the selection is lit
+    // yellow and a square you can move to turns lime.
+    var background = dark ? GameColors.success : const Color(0xFFFCEBC4);
     if (isSelected) {
-      background = scheme.primary.withValues(alpha: 0.6);
+      background = context.look.colors.accent;
     } else if (isDestination) {
-      background = GameColors.success.withValues(alpha: 0.45);
+      background = const Color(0xFF9BD02A);
     }
 
     return Semantics(
@@ -408,7 +409,7 @@ class _SquareTile extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.6),
+                              color: GameColors.ink.withValues(alpha: 0.45),
                             ),
                           ),
                         )
@@ -463,19 +464,15 @@ class _Disc extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isRed ? const Color(0xFFC62828) : const Color(0xFF212121),
+          // Inked draughts on a hard shadow. One you may move wears a
+          // thick paper ring.
+          color: isRed ? GameColors.danger : GameColors.ink,
           border: Border.all(
-            color: highlight
-                ? GameColors.success
-                : Colors.white.withValues(alpha: 0.45),
-            width: highlight ? 2.5 : 1.5,
+            color: highlight ? const Color(0xFFFFFBF0) : GameColors.ink,
+            width: highlight ? 3.5 : 2,
           ),
           boxShadow: const [
-            BoxShadow(
-              blurRadius: 3,
-              offset: Offset(0, 1),
-              color: Colors.black45,
-            ),
+            BoxShadow(offset: Offset(2, 2), color: Color(0xFF04040C)),
           ],
         ),
         child: piece.isKing
@@ -489,7 +486,7 @@ class _Disc extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 22,
                         height: 1,
-                        color: Color(0xFFFFD54F),
+                        color: Color(0xFFFFD60A),
                       ),
                     ),
                   ),

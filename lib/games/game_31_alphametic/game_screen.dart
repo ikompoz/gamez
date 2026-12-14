@@ -388,23 +388,22 @@ class _LetterRow extends StatelessWidget {
                 duration: motion(context, Motion.instant),
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  color: selected == letter
-                      ? theme.colorScheme.primary.withValues(alpha: 0.3)
-                      : theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(Corners.sm),
-                  border: Border.all(
-                    color: selected == letter
-                        ? theme.colorScheme.primary
-                        : Colors.transparent,
-                    width: 2,
-                  ),
+                // Inked letter tiles; the one being set is lit and pressed.
+                decoration: ComicInk.of(context).tile(
+                  fill: selected == letter
+                      ? context.look.colors.accent
+                      : theme.colorScheme.surface,
+                  radius: Corners.sm,
+                  width: selected == letter ? 3 : 2,
+                  depth: selected == letter ? 0 : 2.5,
                 ),
                 child: Center(
                   child: Text(
                     letter,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w900,
+                      // Ink on the lit tile, in light and dark.
+                      color: selected == letter ? GameColors.ink : null,
                     ),
                   ),
                 ),

@@ -347,7 +347,6 @@ class _SquareTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = (square.row + square.col).isEven;
-    final scheme = Theme.of(context).colorScheme;
 
     return Semantics(
       label: _describe(),
@@ -358,11 +357,12 @@ class _SquareTile extends StatelessWidget {
       child: GestureDetector(
         onTap: () => onTap(square),
         child: ColoredBox(
+          // Comic squares: paper and warm tan; the selection is lit yellow.
           color: isSelected
-              ? scheme.primary.withValues(alpha: 0.55)
+              ? context.look.colors.accent
               : isLight
-              ? const Color(0xFFEFD9B4)
-              : const Color(0xFFB58863),
+              ? const Color(0xFFFCEBC4)
+              : const Color(0xFFD9915A),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -376,14 +376,11 @@ class _SquareTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: piece == '.'
-                          ? Colors.black.withValues(alpha: 0.28)
+                          ? GameColors.ink.withValues(alpha: 0.35)
                           : Colors.transparent,
                       border: piece == '.'
                           ? null
-                          : Border.all(
-                              color: Colors.black.withValues(alpha: 0.4),
-                              width: 3,
-                            ),
+                          : Border.all(color: GameColors.ink, width: 3),
                     ),
                   ),
                 ),
@@ -402,10 +399,24 @@ class _SquareTile extends StatelessWidget {
                           // Outlined glyphs are drawn dark so white pieces
                           // read as white against either square colour.
                           color: piece == piece.toUpperCase()
-                              ? const Color(0xFFFFFFFF)
-                              : const Color(0xFF1A1A1A),
+                              ? const Color(0xFFFFFBF0)
+                              : GameColors.ink,
+                          // An ink outline all round, then a hard shadow.
                           shadows: const [
-                            Shadow(blurRadius: 1.5, color: Colors.black54),
+                            Shadow(
+                              offset: Offset(-1, 0),
+                              color: GameColors.ink,
+                            ),
+                            Shadow(offset: Offset(1, 0), color: GameColors.ink),
+                            Shadow(
+                              offset: Offset(0, -1),
+                              color: GameColors.ink,
+                            ),
+                            Shadow(offset: Offset(0, 1), color: GameColors.ink),
+                            Shadow(
+                              offset: Offset(2, 2),
+                              color: Color(0x6616161D),
+                            ),
                           ],
                         ),
                       ),

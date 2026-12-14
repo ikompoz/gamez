@@ -228,8 +228,10 @@ class _GameScreenState extends State<GameScreen> {
               playAgainLabel: 'Play Again',
             )
           : null,
+      // A warm comic board, the same by day and night.
       body: GameBoard(
         innerPadding: const EdgeInsets.all(Insets.sm),
+        background: const Color(0xFFF5C46B),
         child: _Board(game: _game, onTap: _onCellTap),
       ),
       footer: Text(
@@ -255,7 +257,6 @@ class _Board extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = GameSurface.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     return AspectRatio(
@@ -291,8 +292,8 @@ class _Board extends StatelessWidget {
                       painter: _BoardPainter(
                         game: game,
                         grow: grow,
-                        gridLine: surface.gridLine,
-                        boardColor: surface.board,
+                        gridLine: GameColors.ink.withValues(alpha: 0.75),
+                        boardColor: const Color(0xFFF5C46B),
                         lastMoveColor: scheme.primary,
                         winColor: GameColors.success,
                       ),
@@ -367,7 +368,7 @@ class _BoardPainter extends CustomPainter {
 
     final linePaint = Paint()
       ..color = gridLine
-      ..strokeWidth = 0.8;
+      ..strokeWidth = 1.2;
 
     for (var i = 0; i < n; i++) {
       final offset = i * step + half;
@@ -409,11 +410,7 @@ class _BoardPainter extends CustomPainter {
         final centre = Offset(col * step + half, row * step + half);
 
         if (winning.contains(Move(row, col))) {
-          canvas.drawCircle(
-            centre,
-            radius * 1.25,
-            Paint()..color = winColor.withValues(alpha: 0.45),
-          );
+          canvas.drawCircle(centre, radius * 1.3, Paint()..color = winColor);
         }
 
         final r = Move(row, col) == game.lastMove ? radius * grow : radius;
@@ -422,16 +419,17 @@ class _BoardPainter extends CustomPainter {
           r,
           Paint()
             ..color = stone == Stone.black
-                ? const Color(0xFF17181D)
-                : const Color(0xFFF3F1EC),
+                ? GameColors.ink
+                : const Color(0xFFFFFBF0),
         );
+        // Every stone is inked.
         canvas.drawCircle(
           centre,
-          r,
+          r - 0.75,
           Paint()
-            ..color = gridLine
+            ..color = GameColors.ink
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1,
+            ..strokeWidth = 1.5,
         );
       }
     }

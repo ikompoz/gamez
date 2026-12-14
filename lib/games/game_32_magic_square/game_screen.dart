@@ -309,16 +309,16 @@ class _Square extends StatelessWidget {
               color: given
                   ? surface.board
                   : isSelected
-                  ? scheme.primary.withValues(alpha: 0.3)
+                  ? context.look.colors.accent
                   : surface.cell,
               borderRadius: BorderRadius.circular(Corners.md),
               border: Border.all(
                 color: broken
                     ? GameColors.danger
                     : isSelected
-                    ? scheme.primary
+                    ? ComicInk.of(context).line
                     : surface.gridLine,
-                width: broken || isSelected ? 2 : 0.5,
+                width: broken || isSelected ? 3 : 0.75,
               ),
             ),
             child: Center(
@@ -331,7 +331,11 @@ class _Square extends StatelessWidget {
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       // Given numbers read quieter than the player's own.
-                      color: given ? scheme.onSurfaceVariant : scheme.onSurface,
+                      color: isSelected
+                          ? GameColors.ink
+                          : given
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -425,6 +429,7 @@ class _PadKey extends StatelessWidget {
       child: // A number already placed is still a key, but a pale, faded one.
       ComicKey(
         label: label,
+        icon: label == '⌫' ? Icons.backspace_outlined : null,
         width: 38,
         height: 40,
         fontSize: 15,

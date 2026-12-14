@@ -275,8 +275,6 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final surface = GameSurface.of(context);
     final mark = game.markAt(index);
 
@@ -291,14 +289,13 @@ class _Cell extends StatelessWidget {
           child: AnimatedContainer(
             duration: motion(context, Motion.quick),
             curve: Motion.standard,
-            decoration: BoxDecoration(
-              // The winning line lights up so the result is legible at a
-              // glance rather than needing to be read off the board.
-              color: isWinning
-                  ? GameColors.success.withValues(alpha: 0.3)
-                  : surface.cell,
-              borderRadius: BorderRadius.circular(Corners.md),
-              border: Border.all(color: surface.gridLine, width: 0.5),
+            // Inked comic tiles. The winning line lights up green so the
+            // result is legible at a glance rather than read off the board.
+            decoration: ComicInk.of(context).tile(
+              fill: isWinning ? GameColors.successLight : surface.cell,
+              radius: Corners.md,
+              width: 2.5,
+              depth: mark == null ? 0 : 3,
             ),
             child: Center(
               child: mark == null
@@ -309,10 +306,11 @@ class _Cell extends StatelessWidget {
                         padding: const EdgeInsets.all(6),
                         child: Text(
                           mark.symbol,
-                          style: theme.textTheme.displaySmall?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          // Blue X, red O, in every colour set.
+                          style: context.look.text.display(
+                            48,
                             color: mark == Mark.x
-                                ? scheme.primary
+                                ? GameColors.info
                                 : GameColors.danger,
                           ),
                         ),
