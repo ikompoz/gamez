@@ -226,7 +226,7 @@ class _PipeTile extends StatelessWidget {
           padding: const EdgeInsets.all(1),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: surface.cell.withValues(alpha: isFilled ? 0.85 : 0.4),
+              color: surface.cell,
               borderRadius: BorderRadius.circular(4),
             ),
             child: TurnIn<int>(
@@ -239,9 +239,10 @@ class _PipeTile extends StatelessWidget {
                   // Fed pipes glow; dry ones stay muted, so progress spreading
                   // outward from the source is visible at a glance.
                   color: isFilled
-                      ? scheme.primary
-                      : scheme.onSurface.withValues(alpha: 0.35),
-                  sourceColor: GameColors.warning,
+                      ? const Color(0xFF00B8D9)
+                      : scheme.surfaceContainerHighest,
+                  sourceColor: const Color(0xFFFFD60A),
+                  ink: ComicInk.of(context),
                   isSource: isSource,
                 ),
                 child: const SizedBox.expand(),
@@ -274,8 +275,10 @@ class _PipePainter extends CustomPainter {
   final Color color;
   final Color sourceColor;
   final bool isSource;
+  final ComicInk ink;
 
   const _PipePainter({
+    required this.ink,
     required this.mask,
     required this.color,
     required this.sourceColor,
@@ -285,32 +288,42 @@ class _PipePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.shortestSide * 0.22
-      ..strokeCap = StrokeCap.round;
+    final width = size.shortestSide * 0.24;
+    const casing = 5.0;
 
-    // Each open side is an arm from the centre to that edge.
-    for (final dir in Dir.all) {
-      if (mask & dir == 0) continue;
-
-      final (dr, dc) = Dir.delta(dir);
-      canvas.drawLine(
-        center,
-        center.translate(dc * size.width / 2, dr * size.height / 2),
-        paint,
-      );
+    // Arms end flush with the tile edge, so neighbouring pipes join into
+    // one inked tube.
+    void arms(Color c, double w) {
+      final paint = Paint()
+        ..color = c
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..strokeCap = StrokeCap.butt;
+      for (final dir in Dir.all) {
+        if (mask & dir == 0) continue;
+        final (dr, dc) = Dir.delta(dir);
+        canvas.drawLine(
+          center,
+          center.translate(dc * size.width / 2, dr * size.height / 2),
+          paint,
+        );
+      }
+      // A hub keeps corners and junctions solid rather than seamed.
+      canvas.drawCircle(center, w / 2, Paint()..color = c);
     }
 
-    // A hub keeps corners and junctions looking solid rather than seamed.
-    canvas.drawCircle(center, size.shortestSide * 0.14, Paint()..color = color);
+    // The ink casing first, the pipe's colour inside it.
+    arms(ink.line, width + casing);
+    arms(color, width);
 
     if (isSource) {
-      canvas.drawCircle(
+      ink.paintDisc(
+        canvas,
         center,
-        size.shortestSide * 0.2,
-        Paint()..color = sourceColor,
+        size.shortestSide * 0.24,
+        fill: sourceColor,
+        width: 2.5,
+        depth: 0,
       );
     }
   }
@@ -319,5 +332,6 @@ class _PipePainter extends CustomPainter {
   bool shouldRepaint(_PipePainter oldDelegate) =>
       oldDelegate.mask != mask ||
       oldDelegate.color != color ||
-      oldDelegate.isSource != isSource;
+      oldDelegate.isSource != isSource ||
+      oldDelegate.ink != ink;
 }

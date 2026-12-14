@@ -183,6 +183,8 @@ class _GameScreenState extends State<GameScreen> {
             letters: _game.display,
             isLost: _game.isOver && !_game.hasWon,
           ),
+          // Room between the word and the raised keys.
+          const SizedBox(height: Insets.md),
         ],
       ),
       footer: _Keyboard(game: _game, onGuess: _game.isOver ? null : _guess),
@@ -217,21 +219,16 @@ class _WordDisplay extends StatelessWidget {
                 children: [
                   Text(
                     letter?.toUpperCase() ?? ' ',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      // A word revealed by losing is shown in the loss
-                      // colour, so it is never mistaken for a win.
+                    // A word revealed by losing is shown in the loss
+                    // colour, so it is never mistaken for a win.
+                    style: context.look.text.display(
+                      26,
                       color: isLost
                           ? GameColors.danger
                           : theme.colorScheme.onSurface,
                     ),
                   ),
-                  Container(
-                    height: 2,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.5,
-                    ),
-                  ),
+                  Container(height: 3, color: ComicInk.of(context).line),
                 ],
               ),
             ),
@@ -299,10 +296,7 @@ class _Key extends StatelessWidget {
     // is left, rather than re-reading the word each turn.
     final (background, foreground) = switch (state) {
       _KeyState.untried => (scheme.surfaceContainerHighest, scheme.onSurface),
-      _KeyState.hit => (
-        GameColors.success.withValues(alpha: 0.85),
-        Colors.white,
-      ),
+      _KeyState.hit => (GameColors.successLight, GameColors.ink),
       _KeyState.miss => (
         scheme.surfaceContainerHighest.withValues(alpha: 0.4),
         scheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -319,11 +313,18 @@ class _Key extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
-      child: SizedBox(
+      // Raised ink keys; a tried key is pressed flat.
+      child: Container(
         width: 32,
         height: 40,
+        decoration: ComicInk.of(context).tile(
+          fill: background,
+          radius: Corners.sm,
+          width: 2,
+          depth: state == _KeyState.untried ? 2.5 : 0,
+        ),
         child: Material(
-          color: background,
+          type: MaterialType.transparency,
           borderRadius: BorderRadius.circular(Corners.sm),
           child: InkWell(
             onTap: onTap,
@@ -333,7 +334,7 @@ class _Key extends StatelessWidget {
                 letter.toUpperCase(),
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: foreground,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ),
@@ -367,7 +368,7 @@ class _Gallows extends StatelessWidget {
           painter: _GallowsPainter(
             wrongCount: wrongCount,
             newest: t,
-            structureColor: scheme.onSurfaceVariant,
+            structureColor: ComicInk.of(context).line,
             figureColor: wrongCount >= kMaxWrong
                 ? GameColors.danger
                 : scheme.onSurface,
@@ -407,13 +408,13 @@ class _GallowsPainter extends CustomPainter {
     final structure = Paint()
       ..color = structureColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = side * 0.022
+      ..strokeWidth = side * 0.034
       ..strokeCap = StrokeCap.round;
 
     final figure = Paint()
       ..color = figureColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = side * 0.026
+      ..strokeWidth = side * 0.032
       ..strokeCap = StrokeCap.round;
 
     // The gallows is always present; only the figure is progressive.

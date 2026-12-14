@@ -344,17 +344,14 @@ class _LetterCell extends StatelessWidget {
 
     // Selection is the brighter state so the sweep stays legible as it
     // crosses words already found.
+    final ink = ComicInk.of(context);
     final background = isSelected
-        ? scheme.primary
+        ? context.look.colors.accent
         : isFound
-        ? GameColors.success.withValues(alpha: 0.3)
+        ? GameColors.successLight.withValues(alpha: 0.55)
         : surface.cell;
 
-    final foreground = isSelected
-        ? scheme.onPrimary
-        : isFound
-        ? scheme.onSurface
-        : scheme.onSurface.withValues(alpha: 0.85);
+    final foreground = isSelected ? ink.onLight : scheme.onSurface;
 
     return Semantics(
       label:
@@ -368,6 +365,7 @@ class _LetterCell extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(Corners.sm),
+            border: isSelected ? Border.all(color: ink.line, width: 2) : null,
           ),
           child: Center(
             child: FittedBox(
@@ -378,7 +376,7 @@ class _LetterCell extends StatelessWidget {
                   letter,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: foreground,
-                    fontWeight: isSelected || isFound ? FontWeight.bold : null,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
@@ -406,16 +404,28 @@ class _WordList extends StatelessWidget {
       runSpacing: Insets.xs,
       children: [
         for (final word in words)
-          Text(
-            word.word,
-            style: theme.textTheme.labelMedium?.copyWith(
-              // Found words are struck through rather than removed, so the
-              // list does not reflow under the player's finger.
-              decoration: word.found ? TextDecoration.lineThrough : null,
-              color: word.found
-                  ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
-                  : theme.colorScheme.onSurface,
-              fontWeight: word.found ? null : FontWeight.w600,
+          // Inked tags. Found words turn green and are struck through rather
+          // than removed, so the list does not reflow under the finger.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: ComicInk.of(context).tile(
+              fill: word.found
+                  ? GameColors.successLight
+                  : theme.colorScheme.surface,
+              radius: 4,
+              width: 2,
+              depth: word.found ? 0 : 2,
+            ),
+            child: Text(
+              word.word,
+              style: theme.textTheme.labelMedium?.copyWith(
+                decoration: word.found ? TextDecoration.lineThrough : null,
+                decorationThickness: 2,
+                color: word.found
+                    ? GameColors.ink
+                    : theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
       ],

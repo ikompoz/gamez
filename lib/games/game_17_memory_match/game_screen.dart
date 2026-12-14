@@ -298,19 +298,18 @@ class _CardTile extends StatelessWidget {
           child: AnimatedContainer(
             duration: motion(context, Motion.quick),
             curve: Motion.standard,
-            decoration: BoxDecoration(
-              // Matched cards settle into a calm green so found pairs stop
-              // competing for attention with the ones still in play.
-              color: card.matched
-                  ? GameColors.success.withValues(alpha: 0.28)
+            // Inked cards: backs stand raised, faces lie on paper, and
+            // matched pairs settle flat into green so found pairs stop
+            // competing for attention with the ones still in play.
+            decoration: ComicInk.of(context).tile(
+              fill: card.matched
+                  ? GameColors.successLight.withValues(alpha: 0.45)
                   : revealed
                   ? surface.cell
-                  : scheme.primary.withValues(alpha: 0.75),
-              borderRadius: BorderRadius.circular(Corners.md),
-              border: Border.all(
-                color: card.matched ? GameColors.success : surface.gridLine,
-                width: card.matched ? 2 : 1,
-              ),
+                  : scheme.primary,
+              radius: Corners.md,
+              width: 2.5,
+              depth: card.matched ? 0 : 3,
             ),
             child: Center(
               child: AnimatedSwitcher(
@@ -327,10 +326,16 @@ class _CardTile extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Icon(
-                        Icons.question_mark,
+                    : FittedBox(
                         key: const ValueKey('back'),
-                        color: scheme.onPrimary.withValues(alpha: 0.55),
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '?',
+                          style: context.look.text.display(
+                            34,
+                            color: scheme.onPrimary,
+                          ),
+                        ),
                       ),
               ),
             ),

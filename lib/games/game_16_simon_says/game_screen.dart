@@ -37,10 +37,10 @@ const _rules = GameRules(
 
 /// Pad colours, in the order of [Pad.values].
 const _padColors = <Color>[
-  Color(0xFFE53935),
-  Color(0xFF1E88E5),
-  Color(0xFF43A047),
-  Color(0xFFFDD835),
+  Color(0xFFFF3B3B),
+  Color(0xFF2D7FF9),
+  Color(0xFF20C05C),
+  Color(0xFFFFD60A),
 ];
 
 class _GameScreenState extends State<GameScreen> {
@@ -292,6 +292,8 @@ class _PadButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _padColors[pad.index];
+    final ink = ComicInk.of(context);
+    const depth = 6.0;
 
     return Semantics(
       label: '${pad.label}${isLit ? ', lit' : ''}',
@@ -304,35 +306,34 @@ class _PadButton extends StatelessWidget {
         onTap: () => onPress(pad),
         child: Padding(
           padding: const EdgeInsets.all(Insets.xs),
+          // Three states read at a glance: lit (full colour, pressed down
+          // into its shadow), ready (pale, raised) and waiting (paler).
           child: AnimatedContainer(
             duration: motion(context, Motion.instant),
-            decoration: BoxDecoration(
-              // Three states read at a glance: lit, ready, and waiting.
-              color: color.withValues(
-                alpha: isLit
-                    ? 1.0
-                    : interactive
-                    ? 0.72
-                    : 0.32,
-              ),
-              borderRadius: BorderRadius.circular(Corners.lg),
-              boxShadow: isLit
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.8),
-                        blurRadius: 24,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : const [],
+            transform: Matrix4.translationValues(
+              isLit ? depth : 0,
+              isLit ? depth : 0,
+              0,
+            ),
+            decoration: ink.tile(
+              fill: isLit
+                  ? color
+                  : Color.lerp(
+                      color,
+                      const Color(0xFFFFFBF0),
+                      interactive ? 0.45 : 0.7,
+                    )!,
+              radius: Corners.lg,
+              width: 3,
+              depth: isLit ? 0 : depth,
             ),
             child: Center(
               child: Text(
                 pad.label,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white.withValues(alpha: isLit ? 1.0 : 0.7),
+                style: context.look.text.display(
+                  22,
+                  // Every pad, lit or resting, is light enough for ink.
+                  color: GameColors.ink,
                 ),
               ),
             ),

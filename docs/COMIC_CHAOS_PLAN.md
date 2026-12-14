@@ -70,7 +70,7 @@ Shared help for boards (in `lib/core/design/`):
 - `GALLERY_DARK=1` pictures the games at night.
 
 - [x] B1. Games 1–10
-- [ ] B2. Games 11–20
+- [x] B2. Games 11–20
 - [ ] B3. Games 21–30
 - [ ] B4. Games 31–40
 - [ ] B5. Games 41–50

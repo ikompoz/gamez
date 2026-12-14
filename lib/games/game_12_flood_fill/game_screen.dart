@@ -149,8 +149,10 @@ class _GameScreenState extends State<GameScreen> {
               onPlayAgain: _newGame,
             )
           : null,
+      // The ink shows between the cells as the grid lines.
       body: GameBoard(
-        innerPadding: const EdgeInsets.all(Insets.xs),
+        innerPadding: const EdgeInsets.all(1.5),
+        background: ComicInk.of(context).line,
         child: _Grid(game: _game),
       ),
       footer: _ColorBar(game: _game, onPick: _play),
@@ -212,8 +214,9 @@ class _Cell extends StatelessWidget {
                 heightFactor: 0.3,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: const Color(0xFFFFFBF0),
                     shape: BoxShape.circle,
+                    border: Border.all(color: GameColors.ink, width: 1.5),
                   ),
                 ),
               ),
@@ -261,19 +264,16 @@ class _ColorBar extends StatelessWidget {
                           duration: motion(context, Motion.instant),
                           width: 42,
                           height: 42,
-                          decoration: BoxDecoration(
-                            color: GameColors.paletteAt(
-                              color,
-                            ).withValues(alpha: enabled ? 1 : 0.35),
-                            borderRadius: Corners.mdAll,
-                            // The current colour is ringed rather than hidden,
-                            // so the palette never shifts position.
-                            border: isCurrent
-                                ? Border.all(
-                                    color: theme.colorScheme.onSurface,
-                                    width: 3,
-                                  )
-                                : null,
+                          // Raised comic swatches. The current colour is
+                          // pressed flat and thick-ringed rather than hidden,
+                          // so the palette never shifts position.
+                          decoration: ComicInk.of(context).tile(
+                            fill: GameColors.paletteAt(color).withValues(
+                              alpha: enabled || isCurrent ? 1 : 0.35,
+                            ),
+                            radius: 8,
+                            width: isCurrent ? 4.5 : 2.5,
+                            depth: enabled ? 3 : 0,
                           ),
                         ),
                         const SizedBox(height: 2),

@@ -36,12 +36,25 @@ class ComicInk {
     );
   }
 
+  // Painters compare their ink to know when light and dark have switched.
+  @override
+  bool operator ==(Object other) =>
+      other is ComicInk &&
+      other.line == line &&
+      other.shadow == shadow &&
+      other.onLight == onLight &&
+      other.onDark == onDark;
+
+  @override
+  int get hashCode => Object.hash(line, shadow, onLight, onDark);
+
   /// Ink that reads on [fill]: dark ink on every comic hue (4.5:1 or more
   /// above luminance 0.2), cream on navy and night.
   Color on(Color fill) => fill.computeLuminance() > 0.2 ? onLight : onDark;
 
   /// A piece: [fill], an ink outline of [width] and, when [depth] is above
-  /// zero, a hard shadow that far down and right.
+  /// zero, a hard shadow that far down and right. A raised piece needs an
+  /// opaque [fill], or the shadow shows through it.
   BoxDecoration tile({
     required Color fill,
     double radius = 6,

@@ -255,8 +255,8 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
 
     final isWall = game.isWall(cell);
     final isGoal = game.isGoal(cell);
@@ -270,10 +270,14 @@ class _Tile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(1),
         child: DecoratedBox(
+          // Walls are solid ink on paper, grey stone at night; the floor
+          // is the page.
           decoration: BoxDecoration(
             color: isWall
-                ? scheme.onSurface.withValues(alpha: 0.28)
-                : surface.cell.withValues(alpha: 0.5),
+                ? (Theme.of(context).brightness == Brightness.dark
+                      ? context.look.colors.inkFaint
+                      : ink.line)
+                : surface.cell,
             borderRadius: BorderRadius.circular(3),
           ),
           child: Stack(
@@ -286,29 +290,28 @@ class _Tile extends StatelessWidget {
                   heightFactor: 0.34,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: GameColors.success.withValues(alpha: 0.85),
+                      color: GameColors.successLight,
                       shape: BoxShape.circle,
+                      border: Border.all(color: ink.line, width: 2),
                     ),
                   ),
                 ),
               if (hasBox)
                 Padding(
-                  padding: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.fromLTRB(2, 2, 4, 4),
                   child: AnimatedContainer(
                     duration: motion(context, Motion.instant),
-                    decoration: BoxDecoration(
-                      // Settled boxes go green; stuck ones go red so the
-                      // problem is visible before the banner explains it.
-                      color: stuck
+                    // Settled boxes go green; stuck ones go red so the
+                    // problem is visible before the banner explains it.
+                    decoration: ink.tile(
+                      fill: stuck
                           ? GameColors.danger
                           : isGoal
-                          ? GameColors.success
-                          : GameColors.warning,
-                      borderRadius: BorderRadius.circular(3),
-                      border: Border.all(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        width: 2,
-                      ),
+                          ? GameColors.successLight
+                          : const Color(0xFFFF9F43),
+                      radius: 3,
+                      width: 2.5,
+                      depth: 2,
                     ),
                   ),
                 ),
@@ -317,13 +320,18 @@ class _Tile extends StatelessWidget {
                   widthFactor: 0.62,
                   heightFactor: 0.62,
                   child: DecoratedBox(
+                    // The player is blue in every colour set, apart from
+                    // the red of a stuck box.
                     decoration: BoxDecoration(
-                      color: scheme.primary,
+                      color: GameColors.info,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        width: 2,
-                      ),
+                      border: Border.all(color: ink.line, width: 2.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: ink.shadow,
+                          offset: const Offset(2, 2),
+                        ),
+                      ],
                     ),
                   ),
                 ),

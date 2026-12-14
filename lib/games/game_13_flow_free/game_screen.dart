@@ -236,6 +236,7 @@ class _Board extends StatelessWidget {
                   pulse: t,
                   gridColor: GameSurface.of(context).gridLine,
                   cellColor: GameSurface.of(context).cell,
+                  ink: ComicInk.of(context),
                 ),
                 child: child,
               ),
@@ -257,8 +258,10 @@ class _FlowPainter extends CustomPainter {
   final FlowFreeGame game;
   final Color gridColor;
   final Color cellColor;
+  final ComicInk ink;
 
   const _FlowPainter({
+    required this.ink,
     this.joined = const {},
     this.pulse = 1,
     required this.game,
@@ -272,7 +275,7 @@ class _FlowPainter extends CustomPainter {
 
     Offset centerOf(Cell c) => Offset((c.$2 + 0.5) * cell, (c.$1 + 0.5) * cell);
 
-    final background = Paint()..color = cellColor.withValues(alpha: 0.35);
+    final background = Paint()..color = cellColor;
     final grid = Paint()
       ..color = gridColor.withValues(alpha: 0.5)
       ..style = PaintingStyle.stroke
@@ -298,29 +301,29 @@ class _FlowPainter extends CustomPainter {
         line.lineTo(centerOf(c).dx, centerOf(c).dy);
       }
 
-      canvas.drawPath(
-        line,
-        Paint()
-          ..color = GameColors.paletteAt(color)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = cell * 0.34
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      );
+      // An inked pipe: the ink casing first, the colour inside it.
+      Paint stroke(Color c, double width) => Paint()
+        ..color = c
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawPath(line, stroke(ink.line, cell * 0.34 + 5));
+      canvas.drawPath(line, stroke(GameColors.paletteAt(color), cell * 0.34));
     }
 
     // Endpoint dots sit above the pipes so they stay visible.
     for (var color = 0; color < game.colorCount; color++) {
       final (a, b) = game.endpoints[color];
-      final fill = Paint()..color = GameColors.paletteAt(color);
-      final ring = Paint()
-        ..color = Colors.white.withValues(alpha: 0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
-
       for (final dot in [a, b]) {
-        canvas.drawCircle(centerOf(dot), cell * 0.32, fill);
-        canvas.drawCircle(centerOf(dot), cell * 0.32, ring);
+        ink.paintDisc(
+          canvas,
+          centerOf(dot),
+          cell * 0.34,
+          fill: GameColors.paletteAt(color),
+          width: 2.5,
+          depth: 2,
+        );
         if (joined.contains(color) && pulse < 1) {
           canvas.drawCircle(
             centerOf(dot),

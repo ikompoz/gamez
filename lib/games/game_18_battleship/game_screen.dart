@@ -248,7 +248,7 @@ class _BoardSection extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: theme.textTheme.titleSmall),
+              Text(title, style: context.look.text.display(18)),
               Text(
                 subtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -260,8 +260,10 @@ class _BoardSection extends StatelessWidget {
         ),
         AspectRatio(
           aspectRatio: 1,
+          // The ink shows between the squares as the grid lines.
           child: GameBoard(
-            innerPadding: const EdgeInsets.all(Insets.xs),
+            innerPadding: const EdgeInsets.all(1.5),
+            background: ComicInk.of(context).line,
             child: _Grid(board: board, revealShips: revealShips, onTap: onTap),
           ),
         ),
@@ -323,7 +325,8 @@ class _GridCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = GameSurface.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final sea = dark ? const Color(0xFF1F3A93) : const Color(0xFFCDEBFF);
     final isHit = board.isHitAt(cell);
     final isMiss = board.isMissAt(cell);
     final ship = board.shipAt(cell);
@@ -333,13 +336,14 @@ class _GridCell extends StatelessWidget {
     // a glance which hits still have a ship attached.
     final color = isHit
         ? (ship != null && ship.isSunk
-              ? GameColors.danger.withValues(alpha: 0.95)
-              : GameColors.danger.withValues(alpha: 0.65))
-        : isMiss
-        ? surface.cell.withValues(alpha: 0.35)
+              ? Color.alphaBlend(
+                  GameColors.ink.withValues(alpha: 0.4),
+                  GameColors.danger,
+                )
+              : GameColors.danger)
         : showShip
-        ? surface.gridLine.withValues(alpha: 0.9)
-        : surface.cell;
+        ? const Color(0xFF8C8FA3)
+        : sea;
 
     return Semantics(
       label: _describe(isHit: isHit, isMiss: isMiss, ship: ship),
@@ -348,22 +352,34 @@ class _GridCell extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap == null ? null : () => onTap!(cell),
         child: Padding(
-          padding: const EdgeInsets.all(0.5),
+          padding: const EdgeInsets.all(0.75),
           child: AnimatedContainer(
             duration: motion(context, Motion.quick),
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(2),
             ),
-            child: isMiss
+            // A hit is marked as well as coloured; a miss is a paper splash.
+            child: isHit
+                ? const Center(
+                    child: FractionallySizedBox(
+                      widthFactor: 0.8,
+                      heightFactor: 0.8,
+                      child: FittedBox(
+                        child: Icon(Icons.close, color: Color(0xFFFFFBF0)),
+                      ),
+                    ),
+                  )
+                : isMiss
                 ? Center(
                     child: FractionallySizedBox(
-                      widthFactor: 0.24,
-                      heightFactor: 0.24,
+                      widthFactor: 0.34,
+                      heightFactor: 0.34,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: surface.gridLine,
+                          color: const Color(0xFFFFFBF0),
                           shape: BoxShape.circle,
+                          border: Border.all(color: GameColors.ink, width: 1.5),
                         ),
                       ),
                     ),

@@ -40,13 +40,13 @@ List<Color> _paletteFor(int count) => [
 /// Names matching the shared palette order, for screen readers.
 const _colorNames = [
   'Blue',
-  'Amber',
+  'Yellow',
   'Green',
   'Red',
   'Purple',
   'Cyan',
   'Pink',
-  'Olive',
+  'Orange',
 ];
 
 class _GameScreenState extends State<GameScreen> {
@@ -272,17 +272,22 @@ class _GuessRow extends StatelessWidget {
         horizontal: Insets.md,
         vertical: Insets.sm,
       ),
-      decoration: BoxDecoration(
-        color: isActive
-            ? theme.colorScheme.primary.withValues(alpha: 0.1)
-            : GameSurface.of(context).board.withValues(alpha: 0.55),
-        borderRadius: Corners.mdAll,
-        border: isActive
-            ? Border.all(
-                color: theme.colorScheme.primary.withValues(alpha: 0.5),
-              )
-            : null,
-      ),
+      // The row being played is a raised comic panel; played rows sit flat.
+      decoration: isActive
+          ? ComicInk.of(context).tile(
+              fill: context.look.colors.surfaceVariant,
+              radius: 8,
+              width: 2.5,
+              depth: 3,
+            )
+          : BoxDecoration(
+              color: GameSurface.of(context).board,
+              borderRadius: Corners.mdAll,
+              border: Border.all(
+                color: ComicInk.of(context).line.withValues(alpha: 0.35),
+                width: 1.5,
+              ),
+            ),
       child: Row(
         children: [
           SizedBox(
@@ -321,6 +326,7 @@ class _Peg extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
 
     return Semantics(
       label: color == null ? 'Empty slot' : 'Filled slot',
@@ -334,14 +340,21 @@ class _Peg extends StatelessWidget {
           width: 34,
           height: 34,
           margin: const EdgeInsets.symmetric(horizontal: Insets.xs),
+          // Inked pegs; the slot being set is ringed in the primary colour.
           decoration: BoxDecoration(
             color: color ?? scheme.surfaceContainerHighest,
             shape: BoxShape.circle,
             border: selected
-                ? Border.all(color: scheme.primary, width: 3)
+                ? Border.all(color: scheme.primary, width: 4)
                 : Border.all(
-                    color: scheme.outlineVariant.withValues(alpha: 0.6),
+                    color: color == null
+                        ? ink.line.withValues(alpha: 0.4)
+                        : ink.line,
+                    width: 2.5,
                   ),
+            boxShadow: color == null
+                ? null
+                : [BoxShadow(color: ink.shadow, offset: const Offset(2, 2))],
           ),
         ),
       ),
@@ -359,6 +372,7 @@ class _FeedbackPegs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = ComicInk.of(context);
     final blanks = codeLength - feedback.exact - feedback.partial;
 
     // Filled = right colour, right place. Hollow = right colour, wrong place.
@@ -382,9 +396,9 @@ class _FeedbackPegs extends StatelessWidget {
           alignment: WrapAlignment.end,
           children: [
             for (var i = 0; i < feedback.exact; i++)
-              peg(border: GameColors.success, fill: GameColors.success),
+              peg(border: ink.line, fill: GameColors.successLight),
             for (var i = 0; i < feedback.partial; i++)
-              peg(border: GameColors.success, fill: Colors.transparent),
+              peg(border: ink.line, fill: const Color(0xFFFFFBF0)),
             for (var i = 0; i < blanks; i++)
               peg(
                 border: scheme.outlineVariant.withValues(alpha: 0.4),
@@ -437,9 +451,17 @@ class _ColorPicker extends StatelessWidget {
                         color: palette[i].withValues(alpha: enabled ? 1 : 0.4),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.25),
-                          width: 2,
+                          color: ComicInk.of(context).line,
+                          width: 2.5,
                         ),
+                        boxShadow: enabled
+                            ? [
+                                BoxShadow(
+                                  color: ComicInk.of(context).shadow,
+                                  offset: const Offset(3, 3),
+                                ),
+                              ]
+                            : null,
                       ),
                     ),
                   ),
