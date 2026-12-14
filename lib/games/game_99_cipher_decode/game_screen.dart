@@ -419,22 +419,15 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1.5),
-      child: SizedBox(
-        width: width,
-        height: 40,
-        child: OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.zero,
-            backgroundColor: inUse
-                ? Theme.of(context).colorScheme.surfaceContainerHighest
-                : null,
-          ),
-          onPressed: onTap,
-          child: Text(label, style: const TextStyle(fontSize: 15)),
-        ),
-      ),
+    // ComicKey keeps 3 px around its face for the shadow, the same room
+    // the old 1.5 px padding each side took. A letter in use is tinted.
+    return ComicKey(
+      label: label,
+      width: width,
+      height: 40,
+      fontSize: 15,
+      fill: inUse ? GameSurface.of(context).highlight : null,
+      onTap: onTap,
     );
   }
 }

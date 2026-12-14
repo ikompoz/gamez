@@ -338,14 +338,19 @@ class _NumberCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: Corners.mdAll,
             border: Border.all(
-              color: surface.gridLine.withValues(alpha: 0.5),
-              width: 1.5,
+              color: ComicInk.of(context).line.withValues(alpha: 0.3),
+              width: 2,
             ),
           ),
         ),
       );
     }
     final made = t.precedence < 3;
+    final fill = picked
+        ? context.look.colors.accent
+        : made
+        ? Color.alphaBlend(GameColors.info.withValues(alpha: 0.2), surface.cell)
+        : surface.cell;
     return Semantics(
       label:
           'Place ${index + 1}, ${t.value}'
@@ -360,17 +365,13 @@ class _NumberCard extends StatelessWidget {
         child: AnimatedContainer(
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
-          decoration: BoxDecoration(
-            color: picked
-                ? scheme.primary
-                : made
-                ? Color.lerp(surface.cell, scheme.primary, 0.15)
-                : surface.cell,
-            borderRadius: Corners.mdAll,
-            border: Border.all(
-              color: picked ? scheme.primary : surface.gridLine,
-              width: 2,
-            ),
+          // An inked number card: picked turns the accent and lifts; one
+          // made from others is tinted comic blue.
+          decoration: ComicInk.of(context).tile(
+            fill: fill,
+            radius: Corners.md,
+            width: picked ? 3 : 2.5,
+            depth: picked ? 5 : 3,
           ),
           padding: const EdgeInsets.all(Insets.sm),
           child: Column(
@@ -380,10 +381,10 @@ class _NumberCard extends StatelessWidget {
                 child: FittedBox(
                   child: Text(
                     '${t.value}',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w800,
-                      color: picked ? scheme.onPrimary : scheme.onSurface,
+                    style: AppTypography.numeric(
+                      size: 48,
+                      weight: FontWeight.w900,
+                      color: picked ? GameColors.ink : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -394,7 +395,7 @@ class _NumberCard extends StatelessWidget {
                     t.expression,
                     style: TextStyle(
                       fontSize: 13,
-                      color: (picked ? scheme.onPrimary : scheme.onSurface)
+                      color: (picked ? GameColors.ink : scheme.onSurface)
                           .withValues(alpha: 0.7),
                     ),
                   ),
@@ -429,27 +430,16 @@ class _OpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = Text(
-      op.symbol,
-      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-    );
-    final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(56, 48)),
-      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-    );
     return Tooltip(
       message: _names[op],
-      child: selected
-          ? FilledButton(
-              style: style,
-              onPressed: enabled ? onTap : null,
-              child: child,
-            )
-          : OutlinedButton(
-              style: style,
-              onPressed: enabled ? onTap : null,
-              child: child,
-            ),
+      child: ComicKey(
+        label: op.symbol,
+        width: 56,
+        height: 48,
+        fontSize: 24,
+        fill: selected ? context.look.colors.accent : null,
+        onTap: enabled ? onTap : null,
+      ),
     );
   }
 }

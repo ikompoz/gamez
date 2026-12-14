@@ -345,18 +345,36 @@ class _GameScreenState extends State<GameScreen> {
                                           '${m.goal.$2 + 1}',
                                       child: Padding(
                                         padding: EdgeInsets.all(cell * 0.18),
+                                        // An inked blue ball with a glint,
+                                        // apart from the red-ringed holes.
                                         child: DecoratedBox(
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
-                                            gradient: RadialGradient(
-                                              center: const Alignment(
-                                                -0.4,
-                                                -0.4,
+                                            color: GameColors.info,
+                                            border: Border.all(
+                                              color: GameColors.ink,
+                                              width: 2,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: ComicInk.of(
+                                                  context,
+                                                ).shadow,
+                                                offset: const Offset(2, 2),
                                               ),
-                                              colors: [
-                                                Colors.white,
-                                                theme.colorScheme.primary,
-                                              ],
+                                            ],
+                                          ),
+                                          child: const Align(
+                                            alignment: Alignment(-0.45, -0.45),
+                                            child: FractionallySizedBox(
+                                              widthFactor: 0.28,
+                                              heightFactor: 0.28,
+                                              child: DecoratedBox(
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Color(0xCCFFFBF0),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),

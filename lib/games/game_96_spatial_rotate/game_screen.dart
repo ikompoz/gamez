@@ -317,14 +317,23 @@ class _ShapeBox extends StatelessWidget {
     return AnimatedContainer(
       duration: motion(context, Motion.quick),
       padding: const EdgeInsets.all(Insets.sm),
-      decoration: BoxDecoration(
-        color: highlight?.withValues(alpha: 0.15) ?? surface.cell,
-        borderRadius: Corners.mdAll,
-        border: Border.all(
-          color: highlight ?? surface.gridLine,
-          width: highlight == null ? 1.5 : 3,
-        ),
-      ),
+      // An inked card on a hard shadow; the verdict rings it in colour.
+      decoration: ComicInk.of(context)
+          .tile(
+            fill: highlight == null
+                ? surface.cell
+                : Color.alphaBlend(
+                    highlight!.withValues(alpha: 0.15),
+                    surface.cell,
+                  ),
+            radius: Corners.md,
+            width: 2.5,
+          )
+          .copyWith(
+            border: highlight == null
+                ? null
+                : Border.all(color: highlight!, width: 3.5),
+          ),
       child: SizedBox.expand(
         child: CustomPaint(painter: _ShapePainter(cells, extent)),
       ),
@@ -350,10 +359,11 @@ class _ShapePainter extends CustomPainter {
       (size.height - rows * cell) / 2,
     );
     final fill = Paint()..color = _shapeColour;
+    // Squares outlined in ink, like the pieces of Pentomino.
     final edge = Paint()
-      ..color = Colors.black.withValues(alpha: 0.35)
+      ..color = GameColors.ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+      ..strokeWidth = 1.5;
     for (final (r, c) in cells) {
       final rect = Rect.fromLTWH(
         origin.dx + c * cell,

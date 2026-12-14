@@ -371,13 +371,18 @@ class _TileView extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: Corners.mdAll,
             border: Border.all(
-              color: surface.gridLine.withValues(alpha: 0.5),
-              width: 1.5,
+              color: ComicInk.of(context).line.withValues(alpha: 0.3),
+              width: 2,
             ),
           ),
         ),
       );
     }
+    final fill = picked
+        ? context.look.colors.accent
+        : t.made
+        ? Color.alphaBlend(GameColors.info.withValues(alpha: 0.2), surface.cell)
+        : surface.cell;
     return Semantics(
       label:
           'Place ${index + 1}, ${t.value}'
@@ -393,17 +398,13 @@ class _TileView extends StatelessWidget {
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
           padding: const EdgeInsets.all(Insets.xs),
-          decoration: BoxDecoration(
-            color: picked
-                ? scheme.primary
-                : t.made
-                ? Color.lerp(surface.cell, scheme.primary, 0.15)
-                : surface.cell,
-            borderRadius: Corners.mdAll,
-            border: Border.all(
-              color: picked ? scheme.primary : surface.gridLine,
-              width: 2,
-            ),
+          // An inked number card: picked turns the accent and lifts; one
+          // made from others is tinted comic blue.
+          decoration: ComicInk.of(context).tile(
+            fill: fill,
+            radius: Corners.md,
+            width: picked ? 3 : 2.5,
+            depth: picked ? 5 : 3,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -412,10 +413,10 @@ class _TileView extends StatelessWidget {
                 child: FittedBox(
                   child: Text(
                     '${t.value}',
-                    style: TextStyle(
-                      fontSize: 40,
-                      fontWeight: FontWeight.w800,
-                      color: picked ? scheme.onPrimary : scheme.onSurface,
+                    style: AppTypography.numeric(
+                      size: 40,
+                      weight: FontWeight.w900,
+                      color: picked ? GameColors.ink : scheme.onSurface,
                     ),
                   ),
                 ),
@@ -426,7 +427,7 @@ class _TileView extends StatelessWidget {
                     t.expression,
                     style: TextStyle(
                       fontSize: 12,
-                      color: (picked ? scheme.onPrimary : scheme.onSurface)
+                      color: (picked ? GameColors.ink : scheme.onSurface)
                           .withValues(alpha: 0.7),
                     ),
                   ),
@@ -461,27 +462,16 @@ class _OpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = Text(
-      op.symbol,
-      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-    );
-    const style = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(56, 48)),
-      padding: WidgetStatePropertyAll(EdgeInsets.zero),
-    );
     return Tooltip(
       message: _names[op],
-      child: selected
-          ? FilledButton(
-              style: style,
-              onPressed: enabled ? onTap : null,
-              child: child,
-            )
-          : OutlinedButton(
-              style: style,
-              onPressed: enabled ? onTap : null,
-              child: child,
-            ),
+      child: ComicKey(
+        label: op.symbol,
+        width: 56,
+        height: 48,
+        fontSize: 24,
+        fill: selected ? context.look.colors.accent : null,
+        onTap: enabled ? onTap : null,
+      ),
     );
   }
 }

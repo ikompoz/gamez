@@ -89,7 +89,7 @@ Shared help for boards (in `lib/core/design/`):
 - [x] B7. Games 61–70
 - [x] B8. Games 71–80
 - [x] B9. Games 81–90
-- [ ] B10. Games 91–100
+- [x] B10. Games 91–100
 
 ### C. Check
 

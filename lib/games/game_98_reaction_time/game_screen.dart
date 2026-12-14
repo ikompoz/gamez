@@ -136,7 +136,7 @@ class _GameScreenState extends State<GameScreen> {
 
     final (Color panel, String title, String sub) = switch (s.phase) {
       ReactionPhase.idle => (
-        scheme.primaryContainer,
+        context.look.colors.accent,
         'Tap to start',
         '${ReactionSession.rounds} rounds',
       ),
@@ -154,7 +154,7 @@ class _GameScreenState extends State<GameScreen> {
         'Tap to try round $round again',
       ),
       ReactionPhase.result => (
-        scheme.primaryContainer,
+        context.look.colors.accent,
         '${s.last} ms',
         'Tap for round $round',
       ),
@@ -214,10 +214,10 @@ class _GameScreenState extends State<GameScreen> {
             child: AnimatedContainer(
               // Green must appear at once; other changes may ease.
               duration: _green ? Duration.zero : motion(context, Motion.quick),
-              decoration: BoxDecoration(
-                color: panel,
-                borderRadius: Corners.lgAll,
-              ),
+              // A big inked panel on a hard shadow.
+              decoration: ComicInk.of(
+                context,
+              ).tile(fill: panel, radius: Corners.lg, width: 3, depth: 5),
               padding: const EdgeInsets.all(Insets.sm),
               // Scales down when the summary banner leaves little room.
               child: FittedBox(
@@ -230,12 +230,17 @@ class _GameScreenState extends State<GameScreen> {
                       textAlign: TextAlign.center,
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: _green ? Colors.white : scheme.onSurface,
+                        color: ComicInk.of(context).on(panel),
                       ),
                     ),
                     if (sub.isNotEmpty) ...[
                       const SizedBox(height: Insets.sm),
-                      Text(sub, style: theme.textTheme.bodyLarge),
+                      Text(
+                        sub,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: ComicInk.of(context).on(panel),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -257,7 +262,6 @@ class _Bars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final top = times.isEmpty ? 1 : max(400, times.reduce(max));
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -272,12 +276,19 @@ class _Bars extends StatelessWidget {
                       child: Container(
                         height: 8 + 52 * times[i] / top,
                         decoration: BoxDecoration(
-                          color: scheme.primary,
+                          color: GameColors.info,
                           borderRadius: Corners.smAll,
+                          border: Border.all(
+                            color: ComicInk.of(context).line,
+                            width: 2,
+                          ),
                         ),
                       ),
                     )
-                  : Container(height: 4, color: scheme.outlineVariant),
+                  : Container(
+                      height: 4,
+                      color: ComicInk.of(context).line.withValues(alpha: 0.3),
+                    ),
             ),
           ),
       ],

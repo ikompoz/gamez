@@ -53,7 +53,7 @@ Future<void> _place(WidgetTester tester, String cipher, String plain) async {
     await tester.tap(_cell(cipher).first);
     await tester.pump();
   }
-  await tester.tap(find.widgetWithText(OutlinedButton, plain));
+  await tester.tap(find.widgetWithText(ComicKey, plain));
   await tester.pump();
 }
 
@@ -205,7 +205,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.text('Hint')).bottom, lessThan(568));
     expect(
-      tester.getRect(find.widgetWithText(OutlinedButton, 'P')).right,
+      tester.getRect(find.widgetWithText(ComicKey, 'P')).right,
       lessThan(320),
     );
   });

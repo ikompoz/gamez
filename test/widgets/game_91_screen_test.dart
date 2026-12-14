@@ -130,17 +130,17 @@ void main() {
   testWidgets('operations wait for a picked number', (tester) async {
     await _pumpGame(tester);
 
-    final add = tester.widget<OutlinedButton>(
-      find.ancestor(of: find.text('+'), matching: find.byType(OutlinedButton)),
+    final add = tester.widget<ComicKey>(
+      find.ancestor(of: find.text('+'), matching: find.byType(ComicKey)),
     );
-    expect(add.onPressed, isNull);
+    expect(add.onTap, isNull);
 
     await tester.tap(_place(0));
     await tester.pump();
-    final enabled = tester.widget<OutlinedButton>(
-      find.ancestor(of: find.text('+'), matching: find.byType(OutlinedButton)),
+    final enabled = tester.widget<ComicKey>(
+      find.ancestor(of: find.text('+'), matching: find.byType(ComicKey)),
     );
-    expect(enabled.onPressed, isNotNull);
+    expect(enabled.onTap, isNotNull);
   });
 
   testWidgets('two numbers combine into the second place', (tester) async {

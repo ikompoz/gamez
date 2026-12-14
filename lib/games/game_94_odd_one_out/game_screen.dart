@@ -238,10 +238,11 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final border = switch (state) {
       _CardState.odd => GameColors.success,
       _CardState.wrong => GameColors.danger,
-      _ => surface.gridLine,
+      _ => ink.line,
     };
     final item = round.items[index];
     return Semantics(
@@ -258,18 +259,30 @@ class _ItemCard extends StatelessWidget {
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
           padding: const EdgeInsets.all(Insets.sm),
-          decoration: BoxDecoration(
-            color: state == _CardState.odd
-                ? GameColors.success.withValues(alpha: 0.18)
-                : state == _CardState.wrong
-                ? GameColors.danger.withValues(alpha: 0.18)
-                : surface.cell,
-            borderRadius: Corners.mdAll,
-            border: Border.all(
-              color: border,
-              width: state == _CardState.open ? 1.5 : 3,
-            ),
-          ),
+          // An inked card on a hard shadow; the answer rings green, a
+          // wrong pick red.
+          decoration: ink
+              .tile(
+                fill: state == _CardState.odd
+                    ? Color.alphaBlend(
+                        GameColors.success.withValues(alpha: 0.2),
+                        surface.cell,
+                      )
+                    : state == _CardState.wrong
+                    ? Color.alphaBlend(
+                        GameColors.danger.withValues(alpha: 0.2),
+                        surface.cell,
+                      )
+                    : surface.cell,
+                radius: Corners.md,
+                width: state == _CardState.open ? 2.5 : 3.5,
+              )
+              .copyWith(
+                border: Border.all(
+                  color: border,
+                  width: state == _CardState.open ? 2.5 : 3.5,
+                ),
+              ),
           child: item is ShapeItem
               ? SizedBox.expand(
                   child: CustomPaint(painter: _ShapePainter(item)),
@@ -278,9 +291,8 @@ class _ItemCard extends StatelessWidget {
                   child: FittedBox(
                     child: Text(
                       '$item',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                      style: context.look.text.display(
+                        26,
                         color: scheme.onSurface,
                       ),
                     ),
