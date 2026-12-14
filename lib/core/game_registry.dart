@@ -120,6 +120,10 @@ class GameMeta {
     required this.color,
     required this.builder,
   });
+
+  /// The game's comic icon, drawn from `docs/art_prompts/comic_chaos_icons.md`.
+  String get iconAsset =>
+      'assets/icons/game_${id.toString().padLeft(2, '0')}.webp';
 }
 
 final List<GameMeta> kGames = [

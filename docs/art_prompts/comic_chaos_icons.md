@@ -16,8 +16,11 @@ shows one game object instead of people, and each game number keeps one fixed pa
    good sheet attached, rather than regenerating the whole sheet.
 4. Ask for the largest size offered. At 1024 × 1024 each icon is only about 190 px, so for the final art either
    upscale the sheet or regenerate the icons you keep one by one (see the single-icon prompt).
-5. Cut the sheet into 25 squares and name them by game number, e.g. `game_01.png` … `game_25.png`.
-   Image assets are allowed (see CLAUDE.md), so they can ship as they are, e.g. under `assets/icons/`.
+5. Save the sheets as `sheet1.png` … `sheet4.png` in one folder and run
+   `python3 tool/icons/cut_icons.py <folder>` (needs pillow, numpy, scipy). It cuts each panel inside its ink
+   outline, fills the rounded corners and writes full-bleed, opaque squares to `assets/icons/game_XX.webp`.
+   The app draws the frame (`lib/home/game_icon.dart`); `test/widgets/game_icons_test.dart` fails on any
+   see-through pixel.
 
 Panel colours follow a fixed cycle by game number: blue, red, yellow, green, orange, purple, pink, cyan, then again from
 blue. That way each icon keeps its colour if it is regenerated alone, and neighbours in a row or a column never match.

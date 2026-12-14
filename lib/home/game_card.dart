@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/game_registry.dart';
+import 'game_icon.dart';
 
 class GameCard extends StatelessWidget {
   final GameMeta game;
@@ -30,8 +31,9 @@ class GameCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(game.icon, size: 28, color: Colors.white),
+                  GameIcon(game: game),
                   const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(
