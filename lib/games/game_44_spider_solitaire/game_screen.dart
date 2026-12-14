@@ -427,7 +427,7 @@ class _CardView extends StatelessWidget {
         onTap: () => onTap(column, indexInColumn),
         child: card.faceUp
             ? _FaceUp(card: card, selected: selected, isTop: isTop)
-            : const _FaceDown(),
+            : const ComicCardBack(radius: Corners.sm, depth: 1.5),
       ),
     );
   }
@@ -449,20 +449,11 @@ class _FaceUp extends StatelessWidget {
     return AnimatedContainer(
       duration: motion(context, Motion.instant),
       curve: Motion.standard,
-      decoration: BoxDecoration(
-        color: selected ? const Color(0xFFFFF3C4) : Colors.white,
-        borderRadius: Corners.smAll,
-        border: Border.all(
-          color: selected ? GameColors.warning : const Color(0x33000000),
-          width: selected ? 2 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isTop ? 0.22 : 0.12),
-            blurRadius: isTop ? 4 : 2,
-            offset: const Offset(0, 1),
-          ),
-        ],
+      decoration: ComicCards.face(
+        context,
+        selected: selected,
+        radius: Corners.sm,
+        depth: isTop ? 2.5 : 1.5,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -479,20 +470,18 @@ class _FaceUp extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       card.label,
-                      style: TextStyle(
-                        color: Colors.black87,
-                        fontSize: size,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                      ),
+                      style: context.look.text
+                          .display(size * 1.1, color: GameColors.ink)
+                          .copyWith(height: 1.1),
                     ),
                   ),
                 ),
                 Text(
                   '♠',
                   style: TextStyle(
-                    color: Colors.black54,
+                    color: GameColors.ink,
                     fontSize: size * 0.8,
+                    fontWeight: FontWeight.w900,
                     height: 1.1,
                   ),
                 ),
@@ -500,39 +489,6 @@ class _FaceUp extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _FaceDown extends StatelessWidget {
-  const _FaceDown();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF3F51B5), Color(0xFF283593)],
-        ),
-        borderRadius: Corners.smAll,
-        border: Border.all(color: const Color(0x33FFFFFF)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      child: const Center(
-        child: Icon(
-          Icons.grid_view_rounded,
-          size: 14,
-          color: Color(0x55FFFFFF),
-        ),
       ),
     );
   }
@@ -548,17 +504,10 @@ class _EmptySlot extends StatelessWidget {
     return AnimatedContainer(
       duration: motion(context, Motion.quick),
       curve: Motion.standard,
-      decoration: BoxDecoration(
-        color: highlighted
-            ? GameColors.success.withValues(alpha: 0.22)
-            : Colors.white.withValues(alpha: 0.06),
-        borderRadius: Corners.smAll,
-        border: Border.all(
-          color: highlighted
-              ? GameColors.success
-              : Colors.white.withValues(alpha: 0.22),
-          width: highlighted ? 2 : 1,
-        ),
+      decoration: ComicCards.slot(
+        context,
+        highlighted: highlighted,
+        radius: Corners.sm,
       ),
     );
   }

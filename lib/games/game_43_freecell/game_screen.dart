@@ -487,26 +487,12 @@ class _CardFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = card.isRed ? const Color(0xFFC62828) : const Color(0xFF212121);
+    final ink = ComicCards.suit(red: card.isRed);
 
     return AnimatedContainer(
       duration: motion(context, Motion.quick),
       curve: Motion.standard,
-      decoration: BoxDecoration(
-        color: selected ? const Color(0xFFFFF3C4) : Colors.white,
-        borderRadius: BorderRadius.circular(Corners.xs),
-        border: Border.all(
-          color: selected ? const Color(0xFFF9A825) : Colors.black26,
-          width: selected ? 2 : 1,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            blurRadius: 2,
-            offset: Offset(0.5, 1),
-            color: Colors.black26,
-          ),
-        ],
-      ),
+      decoration: ComicCards.face(context, selected: selected),
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: FittedBox(
@@ -518,16 +504,18 @@ class _CardFace extends StatelessWidget {
             children: [
               Text(
                 card.label,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1,
-                  fontWeight: FontWeight.bold,
-                  color: ink,
-                ),
+                style: context.look.text
+                    .display(15, color: ink)
+                    .copyWith(height: 1),
               ),
               Text(
                 card.suit.symbol,
-                style: TextStyle(fontSize: 12, height: 1, color: ink),
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                  color: ink,
+                ),
               ),
             ],
           ),
@@ -547,30 +535,29 @@ class _EmptySlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = GameSurface.of(context);
-
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: surface.cell.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(Corners.xs),
-        border: Border.all(color: surface.gridLine, width: 1.2),
-      ),
+      decoration: ComicCards.slot(context),
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: icon != null
-                ? Icon(icon, size: 14, color: surface.gridLine)
+                ? Icon(
+                    icon,
+                    size: 14,
+                    color: ComicInk.of(context).line.withValues(alpha: 0.4),
+                  )
                 : Text(
                     label ?? '',
                     style: TextStyle(
                       fontSize: 18,
                       height: 1,
+                      fontWeight: FontWeight.w900,
                       color:
                           (isRed
                                   ? GameColors.danger
-                                  : Theme.of(context).colorScheme.onSurface)
+                                  : ComicInk.of(context).line)
                               .withValues(alpha: 0.35),
                     ),
                   ),

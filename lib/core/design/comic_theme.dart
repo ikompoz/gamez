@@ -76,6 +76,23 @@ ThemeData comicGameTheme(ThemeData base) {
       ),
       textStyle: base.textTheme.bodyLarge,
     ),
+    // Choice chips as inked tags, lit yellow when chosen, lettered in the
+    // look's label face.
+    chipTheme: base.chipTheme.copyWith(
+      backgroundColor: c.surface,
+      selectedColor: c.tertiary,
+      checkmarkColor: c.onTertiary,
+      side: BorderSide(color: ink, width: 2),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
+      labelStyle: label.copyWith(fontWeight: FontWeight.w900),
+      secondaryLabelStyle: label.copyWith(
+        fontWeight: FontWeight.w900,
+        color: c.onTertiary,
+      ),
+      showCheckmark: true,
+    ),
     sliderTheme: base.sliderTheme.copyWith(
       activeTrackColor: c.primary,
       thumbColor: c.primary,

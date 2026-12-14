@@ -310,9 +310,9 @@ class _TileView extends StatelessWidget {
     // A blocked tile is dimmed so the playable ones stand out; without
     // that a 144-tile board is very hard to read.
     final face = isSelected
-        ? const Color(0xFFFFD54F)
+        ? context.look.colors.accent
         : isHinted
-        ? GameColors.success.withValues(alpha: 0.75)
+        ? Color.alphaBlend(GameColors.success.withValues(alpha: 0.6), base)
         : isFree
         ? base
         : Color.alphaBlend(Colors.black.withValues(alpha: 0.28), base);
@@ -330,22 +330,18 @@ class _TileView extends StatelessWidget {
           child: AnimatedContainer(
             duration: motion(context, Motion.quick),
             curve: Motion.standard,
+            // Tiles are physical: dark ink by day and night.
             decoration: BoxDecoration(
               color: face,
               borderRadius: BorderRadius.circular(3),
               border: Border.all(
-                color: isSelected
-                    ? const Color(0xFFF57F17)
-                    : isHinted
-                    ? GameColors.success
-                    : Colors.black.withValues(alpha: 0.35),
-                width: isSelected || isHinted ? 1.6 : 0.6,
+                color: isHinted ? GameColors.success : GameColors.ink,
+                width: isSelected || isHinted ? 2 : 1.1,
               ),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  blurRadius: 2,
-                  offset: Offset(1.5, 1.5),
-                  color: Colors.black38,
+                  offset: const Offset(1.5, 1.5),
+                  color: ComicInk.of(context).shadow,
                 ),
               ],
             ),
@@ -359,9 +355,10 @@ class _TileView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       height: 1,
+                      fontWeight: FontWeight.w900,
                       color: isFree
-                          ? const Color(0xFF1B1B1B)
-                          : const Color(0xFF1B1B1B).withValues(alpha: 0.55),
+                          ? GameColors.ink
+                          : GameColors.ink.withValues(alpha: 0.55),
                     ),
                   ),
                 ),

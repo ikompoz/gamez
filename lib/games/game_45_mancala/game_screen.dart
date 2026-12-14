@@ -264,8 +264,6 @@ class _Board extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surface = GameSurface.of(context);
-
     return GameBoard(
       aspectRatio: 8 / 5,
       innerPadding: const EdgeInsets.all(Insets.sm),
@@ -312,8 +310,9 @@ class _Board extends StatelessWidget {
                         horizontal: Insets.sm,
                       ),
                       child: Divider(
-                        height: 1,
-                        color: surface.gridLine.withValues(alpha: 0.6),
+                        height: 2,
+                        thickness: 2,
+                        color: ComicInk.of(context).line.withValues(alpha: 0.5),
                       ),
                     ),
                     Expanded(
@@ -386,6 +385,7 @@ class _Pit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     return Semantics(
@@ -404,15 +404,21 @@ class _Pit extends StatelessWidget {
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: playable
-                  ? GameColors.success.withValues(alpha: 0.20)
+                  ? Color.alphaBlend(
+                      GameColors.success.withValues(alpha: 0.3),
+                      surface.cell,
+                    )
                   : surface.cell,
               shape: BoxShape.circle,
               border: Border.all(
                 color: playable
                     ? GameColors.success
-                    : surface.gridLine.withValues(alpha: active ? 0.8 : 0.4),
-                width: playable ? 2 : 1,
+                    : ink.line.withValues(alpha: active ? 0.9 : 0.45),
+                width: playable ? 2.5 : 1.6,
               ),
+              boxShadow: playable
+                  ? [BoxShadow(color: ink.shadow, offset: const Offset(2, 2))]
+                  : null,
             ),
             child: Center(
               child: FittedBox(
@@ -421,9 +427,9 @@ class _Pit extends StatelessWidget {
                   padding: const EdgeInsets.all(Insets.xs),
                   child: Text(
                     '$count',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    style: AppTypography.numeric(
+                      size: 14,
+                      weight: FontWeight.w900,
                       color: count == 0
                           ? textColor.withValues(alpha: 0.35)
                           : textColor,
@@ -453,6 +459,7 @@ class _Store extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final ink = ComicInk.of(context);
     final textColor = Theme.of(context).colorScheme.onSurface;
     final name = side == Side.south ? 'Your store' : 'Opponent store';
 
@@ -464,17 +471,11 @@ class _Store extends StatelessWidget {
         child: AnimatedContainer(
           duration: motion(context, Motion.quick),
           curve: Motion.standard,
-          decoration: BoxDecoration(
-            color: highlighted
-                ? GameColors.success.withValues(alpha: 0.16)
-                : surface.cell,
-            borderRadius: Corners.pillAll,
-            border: Border.all(
-              color: highlighted
-                  ? GameColors.success
-                  : surface.gridLine.withValues(alpha: 0.5),
-              width: highlighted ? 2 : 1,
-            ),
+          decoration: ink.tile(
+            fill: highlighted ? surface.highlight : surface.cell,
+            radius: Corners.pill,
+            width: highlighted ? 2.5 : 2,
+            depth: highlighted ? 3 : 0,
           ),
           child: Center(
             child: FittedBox(
@@ -483,10 +484,9 @@ class _Store extends StatelessWidget {
                 padding: const EdgeInsets.all(Insets.xs),
                 child: Text(
                   '$count',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  style: AppTypography.numeric(
+                    size: 24,
+                    weight: FontWeight.w900,
                     color: textColor,
                   ),
                 ),

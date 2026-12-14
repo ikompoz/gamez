@@ -259,6 +259,9 @@ class _DiscPicker extends StatelessWidget {
   }
 }
 
+/// Spindles and base, the same wood by day and night.
+const Color _wood = Color(0xFFD9915A);
+
 class _Pegs extends StatelessWidget {
   final HanoiGame game;
   final HanoiMove? hint;
@@ -337,18 +340,18 @@ class _Peg extends StatelessWidget {
             curve: Motion.standard,
             decoration: BoxDecoration(
               color: selected
-                  ? GameColors.warning.withValues(alpha: 0.14)
+                  ? surface.highlight
                   : isHintTarget || isHintSource
-                  ? GameColors.info.withValues(alpha: 0.12)
+                  ? GameColors.info.withValues(alpha: 0.14)
                   : Colors.transparent,
               borderRadius: Corners.mdAll,
               border: Border.all(
                 color: selected
-                    ? GameColors.warning
+                    ? ComicInk.of(context).line
                     : isHintTarget || isHintSource
                     ? GameColors.info
                     : Colors.transparent,
-                width: 2,
+                width: 2.5,
               ),
             ),
             child: LayoutBuilder(
@@ -366,10 +369,12 @@ class _Peg extends StatelessWidget {
                       bottom: 0,
                       top: slot * 0.4,
                       child: Container(
-                        width: 6,
-                        decoration: BoxDecoration(
-                          color: surface.gridLine,
-                          borderRadius: Corners.pillAll,
+                        width: 9,
+                        decoration: ComicInk.of(context).tile(
+                          fill: _wood,
+                          radius: Corners.pill,
+                          width: 1.8,
+                          depth: 0,
                         ),
                       ),
                     ),
@@ -378,10 +383,12 @@ class _Peg extends StatelessWidget {
                       right: 0,
                       bottom: 0,
                       child: Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: surface.gridLine,
-                          borderRadius: Corners.pillAll,
+                        height: 8,
+                        decoration: ComicInk.of(context).tile(
+                          fill: _wood,
+                          radius: Corners.pill,
+                          width: 1.8,
+                          depth: 2,
                         ),
                       ),
                     ),
@@ -445,6 +452,7 @@ class _Disc extends StatelessWidget {
     // shows a visible difference between neighbouring sizes.
     final fraction = 0.34 + 0.62 * ((size - 1) / (largest - 1).clamp(1, 99));
     final color = GameColors.palette[(size - 1) % GameColors.palette.length];
+    final ink = ComicInk.of(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
@@ -453,20 +461,18 @@ class _Disc extends StatelessWidget {
         curve: Motion.standard,
         width: width * fraction,
         height: height,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: Corners.pillAll,
-          border: highlighted
-              ? Border.all(color: GameColors.info, width: 2)
-              : Border.all(color: Colors.black.withValues(alpha: 0.18)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isTop ? 0.28 : 0.14),
-              blurRadius: isTop ? 4 : 2,
-              offset: const Offset(0, 1),
-            ),
-          ],
-        ),
+        decoration: highlighted
+            ? ink
+                  .tile(fill: color, radius: Corners.pill, width: 2.5)
+                  .copyWith(
+                    border: Border.all(color: GameColors.info, width: 3),
+                  )
+            : ink.tile(
+                fill: color,
+                radius: Corners.pill,
+                width: 2,
+                depth: isTop ? 2.5 : 1.5,
+              ),
         child: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -474,10 +480,10 @@ class _Disc extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 '$size',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
+                style: AppTypography.numeric(
+                  size: 11,
+                  weight: FontWeight.w900,
+                  color: ink.on(color),
                 ),
               ),
             ),

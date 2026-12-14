@@ -239,7 +239,6 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     return GameBoard(
       innerPadding: const EdgeInsets.all(Insets.md),
@@ -275,7 +274,7 @@ class _Board extends StatelessWidget {
                         moves: game.moves,
                         islandCount: game.islands.length,
                         gridSize: game.gridSize,
-                        bridgeColor: scheme.primary,
+                        bridgeColor: ComicInk.of(context).line,
                         gridColor: surface.gridLine.withValues(alpha: 0.20),
                       ),
                     ),
@@ -323,12 +322,15 @@ class _IslandDot extends StatelessWidget {
     final selected = game.selected == index;
     final built = game.degreeOf(index);
 
+    final ink = ComicInk.of(context);
     final background = selected
-        ? GameColors.warning
+        ? context.look.colors.accent
         : satisfied
         ? GameColors.success
         : surface.cell;
-    final foreground = selected || satisfied ? Colors.white : scheme.onSurface;
+    final foreground = selected || satisfied
+        ? ink.on(background)
+        : scheme.onSurface;
 
     return Positioned(
       left: centre.dx - radius,
@@ -353,14 +355,13 @@ class _IslandDot extends StatelessWidget {
             decoration: BoxDecoration(
               color: background,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: selected
-                    ? GameColors.warning
-                    : satisfied
-                    ? GameColors.success
-                    : scheme.onSurface.withValues(alpha: 0.45),
-                width: selected ? 3 : 2,
-              ),
+              border: Border.all(color: ink.line, width: selected ? 3 : 2),
+              boxShadow: [
+                BoxShadow(
+                  color: ink.shadow,
+                  offset: Offset.fromDirection(0.785, selected ? 3.5 : 2.5),
+                ),
+              ],
             ),
             child: Center(
               child: FittedBox(
@@ -369,9 +370,9 @@ class _IslandDot extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   child: Text(
                     '${island.required}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: radius,
+                    style: AppTypography.numeric(
+                      size: radius,
+                      weight: FontWeight.w900,
                       color: foreground,
                     ),
                   ),

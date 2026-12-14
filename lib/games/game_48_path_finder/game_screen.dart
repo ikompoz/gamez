@@ -458,7 +458,7 @@ class _Grid extends StatelessWidget {
                       wallCount: game.wallCount,
                       gridLine: surface.gridLine,
                       cellColor: surface.cell,
-                      wallColor: Theme.of(context).colorScheme.onSurface,
+                      wallColor: surface.block,
                       searchColor: GameColors.info,
                       pathColor: GameColors.warning,
                       startColor: GameColors.success,

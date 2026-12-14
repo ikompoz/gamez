@@ -66,10 +66,13 @@ Shared help for boards (in `lib/core/design/`):
   decoration (fill, ink outline, hard shadow), `paintTile` / `paintDisc` draw pieces on a canvas,
   `on(fill)` picks ink or cream lettering for a fill.
 - `comicGameTheme` (applied in `main.dart`) inks the Material controls games use by themselves:
-  filled, outlined and elevated buttons, segmented toggles, dialogs, menus.
+  filled, outlined and elevated buttons, segmented toggles, choice chips, dialogs, menus.
 - `ComicKey`: a key of a game's own keypad or keyboard (raised ink key, pressed into its shadow);
   the caller keeps its own `Semantics`. Backspace is an icon, never the `⌫` character (the
   bundled fonts lack it).
+- `ComicCards` / `ComicCardBack`: playing cards (paper face, ink outline, hard shadow; accent when
+  selected; blue back with a yellow star; faint ink outline for an empty pile). Cards and tiles are
+  physical: the same paper and ink by day and night.
 - `GameSurface.block` / `onBlock`: black squares (walls, shaded cells, clue blocks) stay darker
   than the cells at night. `GameSurface.highlight`: an opaque soft tint for related cells
   (translucent yellow turns olive on navy).
@@ -81,7 +84,7 @@ Shared help for boards (in `lib/core/design/`):
 - [x] B2. Games 11–20
 - [x] B3. Games 21–30
 - [x] B4. Games 31–40
-- [ ] B5. Games 41–50
+- [x] B5. Games 41–50
 - [ ] B6. Games 51–60
 - [ ] B7. Games 61–70
 - [ ] B8. Games 71–80
