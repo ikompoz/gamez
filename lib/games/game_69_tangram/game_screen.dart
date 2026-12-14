@@ -619,11 +619,11 @@ class _BoardPainter extends CustomPainter {
     }
     canvas.drawPath(
       silhouette,
-      Paint()..color = scheme.onSurface.withValues(alpha: 0.22),
+      Paint()..color = scheme.onSurface.withValues(alpha: 0.18),
     );
     final border = Paint()
-      ..color = scheme.onSurface.withValues(alpha: 0.7)
-      ..strokeWidth = 2
+      ..color = scheme.onSurface
+      ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
     for (final (a, b) in outlineOf(game.target)) {
       canvas.drawLine(
@@ -689,22 +689,22 @@ class _BoardPainter extends CustomPainter {
     required bool selected,
     required bool wrong,
   }) {
+    // Pieces are inked card: a selected one is lifted onto a hard shadow.
     final path = _piecePath(corners, cell);
-    canvas.drawPath(
-      path,
-      Paint()..color = _pieceColors[piece].withValues(alpha: 0.92),
-    );
+    if (selected) {
+      canvas.drawPath(
+        path.shift(const Offset(3, 3)),
+        Paint()..color = GameColors.ink,
+      );
+    }
+    canvas.drawPath(path, Paint()..color = _pieceColors[piece]);
     canvas.drawPath(
       path,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = selected || wrong ? 3 : 1.2
-        ..color = wrong
-            ? GameColors.danger
-            : selected
-            ? Colors.white
-            : Colors.white.withValues(alpha: 0.6),
+        ..strokeWidth = selected || wrong ? 3 : 2
+        ..color = wrong ? GameColors.danger : GameColors.ink,
     );
   }
 
@@ -753,7 +753,6 @@ class _Tray extends StatelessWidget {
   }
 
   Widget _slot(BuildContext context, int piece) {
-    final scheme = Theme.of(context).colorScheme;
     final shape = game.shapeOf(piece);
     final placed = game.isPlaced(piece);
     final isSelected = selected == piece;
@@ -801,12 +800,14 @@ class _Tray extends StatelessWidget {
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               color: isSelected
-                  ? scheme.primary.withValues(alpha: 0.18)
+                  ? GameSurface.of(context).highlight
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(Corners.sm),
               border: Border.all(
-                color: isSelected ? scheme.primary : Colors.transparent,
-                width: 2,
+                color: isSelected
+                    ? ComicInk.of(context).line
+                    : Colors.transparent,
+                width: 2.5,
               ),
             ),
             alignment: Alignment.center,
@@ -837,8 +838,9 @@ class _ShapePainter extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.6),
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = 1.5
+        ..color = GameColors.ink.withValues(alpha: color.a),
     );
   }
 

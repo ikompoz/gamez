@@ -357,11 +357,20 @@ class _Cell extends StatelessWidget {
     final clue = game.clueAt(row, col);
     final isClue = clue != kNoClue;
 
+    final ink = ComicInk.of(context);
+
+    // Islands in comic blue, so they never read as the red of a mistake.
     final Color background;
     if (wrong) {
-      background = GameColors.danger.withValues(alpha: 0.30);
+      background = Color.alphaBlend(
+        GameColors.danger.withValues(alpha: 0.30),
+        surface.cell,
+      );
     } else if (state == kIsland) {
-      background = scheme.primary.withValues(alpha: isClue ? 0.34 : 0.22);
+      background = Color.alphaBlend(
+        GameColors.info.withValues(alpha: isClue ? 0.42 : 0.3),
+        surface.cell,
+      );
     } else if (state == kSea) {
       background = surface.cell;
     } else {
@@ -394,9 +403,9 @@ class _Cell extends StatelessWidget {
                 color: wrong
                     ? GameColors.danger
                     : state == kIsland
-                    ? scheme.primary
+                    ? ink.line
                     : surface.gridLine.withValues(alpha: 0.55),
-                width: wrong ? 2 : (state == kIsland ? 1.5 : 0.5),
+                width: wrong ? 2.5 : (state == kIsland ? 2 : 0.5),
               ),
               borderRadius: state == kIsland ? Corners.smAll : null,
             ),
@@ -408,9 +417,9 @@ class _Cell extends StatelessWidget {
                         padding: const EdgeInsets.all(2),
                         child: Text(
                           '$clue',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                          style: AppTypography.numeric(
+                            size: 18,
+                            weight: FontWeight.w900,
                             color: wrong ? GameColors.danger : scheme.onSurface,
                           ),
                         ),

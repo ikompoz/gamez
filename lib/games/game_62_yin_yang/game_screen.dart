@@ -344,16 +344,16 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     final colour = game.colourAt(row, col);
     final given = game.isGiven(row, col);
 
-    // Light and dark are named rather than literally white and black, so
-    // both read correctly against either theme's background.
+    // Stones are physical, paper and ink by day and night; the look's
+    // ink line outlines them, so each still reads against the board.
+    final ink = ComicInk.of(context);
     final Color? disc = switch (colour) {
-      kWhite => scheme.surfaceContainerLowest,
-      kBlack => scheme.onSurface,
+      kWhite => ComicCards.paper,
+      kBlack => GameColors.ink,
       _ => null,
     };
 
@@ -375,7 +375,10 @@ class _Cell extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: wrong
-                ? GameColors.danger.withValues(alpha: 0.22)
+                ? Color.alphaBlend(
+                    GameColors.danger.withValues(alpha: 0.22),
+                    surface.cell,
+                  )
                 : surface.cell,
             border: Border.all(
               color: wrong
@@ -394,18 +397,16 @@ class _Cell extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: disc,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: scheme.onSurface.withValues(alpha: 0.55),
-                        width: 1,
-                      ),
-                      // A given cell carries a ring, so it is
+                      border: Border.all(color: ink.line, width: 2),
+                      // A given cell carries a blue ring, so it is
                       // distinguishable from one the player placed
-                      // without relying on colour alone.
+                      // without relying on colour alone, and never reads
+                      // as the red of a mistake.
                       boxShadow: given
-                          ? [
+                          ? const [
                               BoxShadow(
-                                color: scheme.primary.withValues(alpha: 0.9),
-                                spreadRadius: 1.5,
+                                color: GameColors.info,
+                                spreadRadius: 2,
                               ),
                             ]
                           : null,

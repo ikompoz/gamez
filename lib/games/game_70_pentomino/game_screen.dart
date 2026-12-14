@@ -471,7 +471,8 @@ class _Square extends StatelessWidget {
         c >= 0 &&
         c < game.cols &&
         game.pieceAt(r, c) == piece;
-    const edge = BorderSide(color: Color(0xCCFFFFFF), width: 1.5);
+    // Pieces are outlined in ink, by day and night alike.
+    const edge = BorderSide(color: GameColors.ink, width: 2);
     final border = piece == null
         ? Border.all(color: surface.gridLine.withValues(alpha: 0.5), width: 0.5)
         : Border(
@@ -496,7 +497,12 @@ class _Square extends StatelessWidget {
           decoration: BoxDecoration(
             color: piece != null
                 ? _pieceColors[piece]
-                : ghost?.withValues(alpha: 0.45) ?? surface.cell,
+                : ghost == null
+                ? surface.cell
+                : Color.alphaBlend(
+                    ghost!.withValues(alpha: 0.45),
+                    surface.cell,
+                  ),
             border: border,
           ),
         ),
@@ -542,7 +548,6 @@ class _Tray extends StatelessWidget {
   }
 
   Widget _slot(BuildContext context, int piece) {
-    final scheme = Theme.of(context).colorScheme;
     final shape = game.shapeOf(piece);
     final placed = game.isPlaced(piece);
     final isSelected = selected == piece;
@@ -564,8 +569,8 @@ class _Tray extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: fill,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.4),
-                    width: 0.5,
+                    color: GameColors.ink.withValues(alpha: fill.a),
+                    width: 1,
                   ),
                 ),
               ),
@@ -598,12 +603,14 @@ class _Tray extends StatelessWidget {
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               color: isSelected
-                  ? scheme.primary.withValues(alpha: 0.18)
+                  ? GameSurface.of(context).highlight
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(Corners.sm),
               border: Border.all(
-                color: isSelected ? scheme.primary : Colors.transparent,
-                width: 2,
+                color: isSelected
+                    ? ComicInk.of(context).line
+                    : Colors.transparent,
+                width: 2.5,
               ),
             ),
             alignment: Alignment.center,

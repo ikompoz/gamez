@@ -380,15 +380,14 @@ class _Square extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
-    final scheme = Theme.of(context).colorScheme;
 
     final Color color;
     if (family != null) {
       color = _colorFor(family!);
     } else if (ghost != null) {
-      color = ghost!.withValues(alpha: 0.45);
+      color = Color.alphaBlend(ghost!.withValues(alpha: 0.45), surface.cell);
     } else if (flash) {
-      color = scheme.primary.withValues(alpha: 0.35);
+      color = surface.highlight;
     } else {
       color = surface.cell;
     }
@@ -408,11 +407,12 @@ class _Square extends StatelessWidget {
           child: AnimatedContainer(
             duration: motion(context, Motion.instant),
             curve: Motion.standard,
+            // A placed block is inked; an empty square stays flat.
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(3),
               border: family != null
-                  ? Border.all(color: Colors.white.withValues(alpha: 0.35))
+                  ? Border.all(color: GameColors.ink, width: 1.5)
                   : null,
             ),
           ),
@@ -454,7 +454,6 @@ class _Tray extends StatelessWidget {
 
   Widget _slot(BuildContext context, int index) {
     final piece = game.pieceAt(index);
-    final scheme = Theme.of(context).colorScheme;
 
     if (piece == null) {
       return Semantics(
@@ -509,12 +508,14 @@ class _Tray extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: Insets.xs),
             decoration: BoxDecoration(
               color: isSelected
-                  ? scheme.primary.withValues(alpha: 0.18)
+                  ? GameSurface.of(context).highlight
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(Corners.md),
               border: Border.all(
-                color: isSelected ? scheme.primary : Colors.transparent,
-                width: 2,
+                color: isSelected
+                    ? ComicInk.of(context).line
+                    : Colors.transparent,
+                width: 2.5,
               ),
             ),
             child: Center(child: shape),
@@ -555,9 +556,7 @@ class _PieceShape extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: color,
                     borderRadius: BorderRadius.circular(3),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.35),
-                    ),
+                    border: Border.all(color: GameColors.ink, width: 1.5),
                   ),
                 ),
               ),
