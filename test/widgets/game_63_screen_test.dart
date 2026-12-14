@@ -38,14 +38,16 @@ List<String> _cellLabels(WidgetTester tester) => tester
     .toList();
 
 Finder _cellAt(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
+      ),
+);
 
-String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(tester)
-    .firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
+String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(
+  tester,
+).firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
 
 /// The tally entries, which say which dominoes are still owed.
 List<String> _tallyLabels(WidgetTester tester) => tester
@@ -56,11 +58,7 @@ List<String> _tallyLabels(WidgetTester tester) => tester
     .toList();
 
 /// Pairs two cells by tapping one then the other.
-Future<void> _pair(
-  WidgetTester tester,
-  (int, int) a,
-  (int, int) b,
-) async {
+Future<void> _pair(WidgetTester tester, (int, int) a, (int, int) b) async {
   await tester.tap(_cellAt(a.$1, a.$2).first);
   await tester.pump();
   await tester.tap(_cellAt(b.$1, b.$2).first);
@@ -123,15 +121,19 @@ void main() {
     });
 
     testWidgets('every cell shows its number', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
       for (var r = 0; r < reference.rows; r++) {
         for (var c = 0; c < reference.cols; c++) {
-          expect(_labelAt(tester, r, c),
-              contains('number ${reference.pipAt(r, c)}'));
+          expect(
+            _labelAt(tester, r, c),
+            contains('number ${reference.pipAt(r, c)}'),
+          );
         }
       }
     });
@@ -139,10 +141,11 @@ void main() {
     testWidgets('opens with nothing paired', (tester) async {
       await _pumpGame(tester);
 
-      expect(_cellLabels(tester).where((l) => l.contains(', paired')),
-          isEmpty);
-      expect(_cellLabels(tester).where((l) => l.contains(', unpaired')).length,
-          20);
+      expect(_cellLabels(tester).where((l) => l.contains(', paired')), isEmpty);
+      expect(
+        _cellLabels(tester).where((l) => l.contains(', unpaired')).length,
+        20,
+      );
     });
 
     testWidgets('a non-square grid fits without overflowing', (tester) async {
@@ -173,8 +176,10 @@ void main() {
     });
 
     testWidgets('pairing marks a domino as found', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // A horizontal domino from the stored tiling.
       (int, int)? a;
@@ -196,19 +201,25 @@ void main() {
       await _pair(tester, a!, b!);
 
       final low = min(reference.pipAt(a.$1, a.$2), reference.pipAt(b.$1, b.$2));
-      final high =
-          max(reference.pipAt(a.$1, a.$2), reference.pipAt(b.$1, b.$2));
+      final high = max(
+        reference.pipAt(a.$1, a.$2),
+        reference.pipAt(b.$1, b.$2),
+      );
       expect(
-        _tallyLabels(tester)
-            .firstWhere((l) => l.startsWith('Domino $low $high')),
+        _tallyLabels(
+          tester,
+        ).firstWhere((l) => l.startsWith('Domino $low $high')),
         contains('found'),
       );
     });
 
-    testWidgets('the remaining count falls as dominoes are placed',
-        (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('the remaining count falls as dominoes are placed', (
+      tester,
+    ) async {
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       (int, int)? a;
       (int, int)? b;
@@ -256,8 +267,9 @@ void main() {
       expect(find.textContaining('tap a neighbouring cell'), findsOneWidget);
     });
 
-    testWidgets('tapping an unpaired cell twice cancels the selection',
-        (tester) async {
+    testWidgets('tapping an unpaired cell twice cancels the selection', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(_cellAt(0, 0).first);
@@ -293,8 +305,11 @@ void main() {
 
       await tester.tap(_cellAt(0, 0).first);
       await tester.pump();
-      expect(_labelAt(tester, 0, 0), contains(', paired'),
-          reason: 'the first tap only selects');
+      expect(
+        _labelAt(tester, 0, 0),
+        contains(', paired'),
+        reason: 'the first tap only selects',
+      );
 
       await tester.tap(_cellAt(0, 0).first);
       await tester.pump();
@@ -329,8 +344,10 @@ void main() {
 
   group('mistakes', () {
     testWidgets('using a domino twice is marked', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // Two separate adjacent pairs that read the same domino.
       ((int, int), (int, int))? first;
@@ -358,8 +375,11 @@ void main() {
           }
         }
       }
-      expect(second, isNotNull,
-          reason: 'the board needs two disjoint pairs reading the same');
+      expect(
+        second,
+        isNotNull,
+        reason: 'the board needs two disjoint pairs reading the same',
+      );
 
       await _pumpGame(tester);
       await _pair(tester, first!.$1, first.$2);
@@ -373,8 +393,10 @@ void main() {
     });
 
     testWidgets('mistake marking can be turned off', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       ((int, int), (int, int))? first;
       ((int, int), (int, int))? second;
@@ -426,8 +448,10 @@ void main() {
     });
 
     testWidgets('finding every domino wins', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -438,8 +462,10 @@ void main() {
     });
 
     testWidgets('a win records a best score', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -450,8 +476,10 @@ void main() {
     });
 
     testWidgets('solving after a hint does not record a best', (tester) async {
-      final reference =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await tester.tap(find.text('Reveal a domino'));
@@ -469,9 +497,7 @@ void main() {
 
   group('best scores', () {
     testWidgets('a stored best is shown', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'game_63_bestscore_easy': 12,
-      });
+      SharedPreferences.setMockInitialValues({'game_63_bestscore_easy': 12});
 
       await _pumpGame(tester);
       await tester.pump();
@@ -521,8 +547,10 @@ void main() {
       await tester.tap(find.text('Reveal a domino'));
       await tester.pump();
 
-      expect(_cellLabels(tester).where((l) => l.contains(', paired')).length,
-          2);
+      expect(
+        _cellLabels(tester).where((l) => l.contains(', paired')).length,
+        2,
+      );
     });
 
     testWidgets('clearing removes every pairing', (tester) async {
@@ -532,8 +560,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.restart_alt));
       await tester.pump();
 
-      expect(_cellLabels(tester).where((l) => l.contains(', paired')),
-          isEmpty);
+      expect(_cellLabels(tester).where((l) => l.contains(', paired')), isEmpty);
 
       final pill = tester.widget<ScorePill>(
         find.byWidgetPredicate(
@@ -543,8 +570,9 @@ void main() {
       expect(pill.value, '0');
     });
 
-    testWidgets('changing difficulty deals a board of the new shape',
-        (tester) async {
+    testWidgets('changing difficulty deals a board of the new shape', (
+      tester,
+    ) async {
       await _pumpGame(tester, difficulty: Difficulty.easy);
       expect(_cellLabels(tester).length, 20);
 
@@ -621,8 +649,9 @@ void main() {
       expect(_cellLabels(tester).length, 42);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump();

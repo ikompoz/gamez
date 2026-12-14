@@ -18,9 +18,7 @@ const int _seed = 2;
 const _thinking = Duration(seconds: 3);
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -35,7 +33,8 @@ String _pillValue(WidgetTester tester, String label) {
 
 Finder _edgeFinder(Edge edge) {
   final orientation = edge.kind == EdgeKind.horizontal ? 'across' : 'down';
-  final prefix = 'Edge $orientation from row ${edge.row + 1}, '
+  final prefix =
+      'Edge $orientation from row ${edge.row + 1}, '
       'column ${edge.col + 1},';
 
   return find
@@ -90,8 +89,10 @@ void main() {
   testWidgets('edges start open', (tester) async {
     await _pumpGame(tester);
 
-    expect(_edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
-        endsWith('open'));
+    expect(
+      _edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
+      endsWith('open'),
+    );
   });
 
   testWidgets('drawing an edge marks it', (tester) async {
@@ -99,8 +100,10 @@ void main() {
 
     await _drawEdge(tester, const Edge(EdgeKind.horizontal, 0, 0));
 
-    expect(_edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
-        endsWith('drawn'));
+    expect(
+      _edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
+      endsWith('drawn'),
+    );
 
     // The computer's reply is now pending; drain it so the test does not
     // finish with a live timer.
@@ -166,8 +169,10 @@ void main() {
 
     // A fresh board.
     expect(_pillValue(tester, 'YOU'), '0');
-    expect(_edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
-        endsWith('open'));
+    expect(
+      _edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
+      endsWith('open'),
+    );
   });
 
   testWidgets('a full game reaches a result', (tester) async {
@@ -204,8 +209,10 @@ void main() {
     }
 
     expect(_pillValue(tester, 'YOU'), '0');
-    expect(_edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
-        endsWith('open'));
+    expect(
+      _edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
+      endsWith('open'),
+    );
   });
 
   testWidgets('tapping the board hits the nearest edge', (tester) async {
@@ -227,8 +234,10 @@ void main() {
     await tester.tapAt(Offset(lattice.left + step * 0.5, lattice.top));
     await tester.pump();
 
-    expect(_edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
-        endsWith('drawn'));
+    expect(
+      _edgeLabel(tester, const Edge(EdgeKind.horizontal, 0, 0)),
+      endsWith('drawn'),
+    );
 
     await tester.pump(_thinking);
   });

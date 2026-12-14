@@ -16,9 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The screen takes an injected Random so a run is reproducible; guessing
 /// the wrong pad by trying each in turn made these tests pass only when the
 /// first guess happened to be wrong.
-final Pad _firstPad = (SimonGame(random: Random(_seed))..startRound())
-    .sequence
-    .first;
+final Pad _firstPad = (SimonGame(
+  random: Random(_seed),
+)..startRound()).sequence.first;
 
 /// A pad the seeded game does NOT want first.
 Pad get _wrongPad => Pad.values.firstWhere((p) => p != _firstPad);
@@ -26,9 +26,7 @@ Pad get _wrongPad => Pad.values.firstWhere((p) => p != _firstPad);
 const int _seed = 7;
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -111,8 +109,9 @@ void main() {
     expect(find.text('Press Start to play'), findsOneWidget);
   });
 
-  testWidgets('starting hides the button and shows the sequence',
-      (tester) async {
+  testWidgets('starting hides the button and shows the sequence', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await tester.tap(find.text('Start'));
@@ -157,8 +156,9 @@ void main() {
     expect(find.textContaining('You reached level'), findsWidgets);
   });
 
-  testWidgets('the correct pad advances instead of ending the run',
-      (tester) async {
+  testWidgets('the correct pad advances instead of ending the run', (
+    tester,
+  ) async {
     await _pumpGame(tester);
     await _startAndWatch(tester);
 

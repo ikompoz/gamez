@@ -32,10 +32,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -49,17 +52,20 @@ Future<void> _tapCell(WidgetTester tester, int row, int col) async {
 /// Taps a height on the pad.
 Future<void> _tapHeight(WidgetTester tester, int height) async {
   final finder = find
-      .byWidgetPredicate((w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Height $height'))
+      .byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            (w.properties.label ?? '').startsWith('Height $height'),
+      )
       .first;
   tester.widget<Semantics>(finder).properties.onTap!();
   await tester.pump();
 }
 
 int _cellCount() => find
-    .byWidgetPredicate((w) =>
-        w is Semantics && (w.properties.label ?? '').contains(' column '))
+    .byWidgetPredicate(
+      (w) => w is Semantics && (w.properties.label ?? '').contains(' column '),
+    )
     .evaluate()
     .length;
 
@@ -117,8 +123,9 @@ void main() {
     expect(_cellCount(), 16);
   });
 
-  testWidgets('the puzzle it opens with has exactly one answer',
-      (tester) async {
+  testWidgets('the puzzle it opens with has exactly one answer', (
+    tester,
+  ) async {
     // The shipped version masked 60% of cells with no check: one puzzle in
     // forty was ambiguous and shipped anyway.
     final reference = SkyscrapersGame(
@@ -144,11 +151,14 @@ void main() {
       for (var i = 0; i < reference.size; i++) {
         expect(
           find
-              .byWidgetPredicate((w) =>
-                  w is Semantics &&
-                  (w.properties.label ?? '')
-                      .startsWith('${edge.label} clue ${i + 1}: '
-                          '${reference.clueAt(edge, i)}'))
+              .byWidgetPredicate(
+                (w) =>
+                    w is Semantics &&
+                    (w.properties.label ?? '').startsWith(
+                      '${edge.label} clue ${i + 1}: '
+                      '${reference.clueAt(edge, i)}',
+                    ),
+              )
               .evaluate(),
           isNotEmpty,
           reason: '${edge.label} clue $i',
@@ -157,13 +167,17 @@ void main() {
     }
   });
 
-  testWidgets('a height can only be entered after picking a cell',
-      (tester) async {
+  testWidgets('a height can only be entered after picking a cell', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final pad = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Height 1'))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').startsWith('Height 1'),
+        )
         .first;
     expect(
       tester.widget<Semantics>(pad).properties.label,
@@ -217,9 +231,11 @@ void main() {
     await _tapHeight(tester, 4);
 
     final clear = find
-        .byWidgetPredicate((w) =>
-            w is Semantics &&
-            (w.properties.label ?? '').startsWith('Clear the cell'))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').startsWith('Clear the cell'),
+        )
         .first;
     tester.widget<Semantics>(clear).properties.onTap!();
     await tester.pump();
@@ -387,12 +403,17 @@ void main() {
       for (final edge in Edge.values)
         for (var i = 0; i < 4; i++)
           tester
-              .widget<Semantics>(find
-                  .byWidgetPredicate((w) =>
-                      w is Semantics &&
-                      (w.properties.label ?? '')
-                          .startsWith('${edge.label} clue ${i + 1}:'))
-                  .first)
+              .widget<Semantics>(
+                find
+                    .byWidgetPredicate(
+                      (w) =>
+                          w is Semantics &&
+                          (w.properties.label ?? '').startsWith(
+                            '${edge.label} clue ${i + 1}:',
+                          ),
+                    )
+                    .first,
+              )
               .properties
               .label,
     ];
@@ -415,12 +436,17 @@ void main() {
       for (final edge in Edge.values)
         for (var i = 0; i < 4; i++)
           tester
-              .widget<Semantics>(find
-                  .byWidgetPredicate((w) =>
-                      w is Semantics &&
-                      (w.properties.label ?? '')
-                          .startsWith('${edge.label} clue ${i + 1}:'))
-                  .first)
+              .widget<Semantics>(
+                find
+                    .byWidgetPredicate(
+                      (w) =>
+                          w is Semantics &&
+                          (w.properties.label ?? '').startsWith(
+                            '${edge.label} clue ${i + 1}:',
+                          ),
+                    )
+                    .first,
+              )
               .properties
               .label,
     ];
@@ -441,9 +467,11 @@ void main() {
     await _pumpGame(tester);
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Height 5'))
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Height 5'),
+          )
           .evaluate(),
       isEmpty,
       reason: 'a 4×4 has no height 5',
@@ -453,9 +481,11 @@ void main() {
 
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Height 6'))
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Height 6'),
+          )
           .evaluate(),
       isNotEmpty,
     );
@@ -517,8 +547,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('every cell and height stays reachable on a small screen',
-      (tester) async {
+  testWidgets('every cell and height stays reachable on a small screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -529,9 +560,11 @@ void main() {
     for (var height = 1; height <= 6; height++) {
       expect(
         find
-            .byWidgetPredicate((w) =>
-                w is Semantics &&
-                (w.properties.label ?? '').startsWith('Height $height'))
+            .byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  (w.properties.label ?? '').startsWith('Height $height'),
+            )
             .evaluate(),
         isNotEmpty,
         reason: 'height $height',

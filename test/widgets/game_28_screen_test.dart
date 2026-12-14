@@ -15,9 +15,7 @@ TentsGame get _reference =>
     TentsGame(level: TentsLevel.easy, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,8 +32,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 

@@ -19,7 +19,9 @@ Future<void> _pumpGame(
   bool animate = false,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed), animate: animate)),
+    MaterialApp(
+      home: GameScreen(random: Random(seed), animate: animate),
+    ),
   );
   await tester.pump();
 }
@@ -33,12 +35,15 @@ String _pillValue(WidgetTester tester, String label) {
   return pill.value;
 }
 
-String _gridLabel(WidgetTester tester) => tester
+String _gridLabel(WidgetTester tester) =>
+    tester
         .widget<Semantics>(
           find
-              .byWidgetPredicate((w) =>
-                  w is Semantics &&
-                  (w.properties.label ?? '').startsWith('Grid,'))
+              .byWidgetPredicate(
+                (w) =>
+                    w is Semantics &&
+                    (w.properties.label ?? '').startsWith('Grid,'),
+              )
               .first,
         )
         .properties
@@ -100,20 +105,27 @@ void main() {
     expect(_pillValue(tester, 'LOOKED AT'), '${expected.expanded}');
   });
 
-  testWidgets('A* finds the same route having looked at fewer cells',
-      (tester) async {
+  testWidgets('A* finds the same route having looked at fewer cells', (
+    tester,
+  ) async {
     final reference = PathFinderGame(random: Random(1))..randomise();
     final bfs = reference.searchWith(Algorithm.breadthFirst);
     final star = reference.searchWith(Algorithm.aStar);
-    expect(star.expanded, lessThan(bfs.expanded),
-        reason: 'seed 1 should show the difference');
+    expect(
+      star.expanded,
+      lessThan(bfs.expanded),
+      reason: 'seed 1 should show the difference',
+    );
 
     await _pumpGame(tester);
     await _select(tester, 'A*');
     await _run(tester);
 
-    expect(_pillValue(tester, 'ROUTE'), '${bfs.steps}',
-        reason: 'both algorithms return a shortest route');
+    expect(
+      _pillValue(tester, 'ROUTE'),
+      '${bfs.steps}',
+      reason: 'both algorithms return a shortest route',
+    );
     expect(_pillValue(tester, 'LOOKED AT'), '${star.expanded}');
   });
 
@@ -181,8 +193,9 @@ void main() {
     expect(_numberIn(_gridLabel(tester), 'walls'), 0);
   });
 
-  testWidgets('random makes a different grid that still has a route',
-      (tester) async {
+  testWidgets('random makes a different grid that still has a route', (
+    tester,
+  ) async {
     await _pumpGame(tester);
     final before = _gridLabel(tester);
 
@@ -190,8 +203,11 @@ void main() {
     await tester.pump();
     await _run(tester);
 
-    expect(_pillValue(tester, 'ROUTE'), isNot('—'),
-        reason: 'a random grid always keeps a route open');
+    expect(
+      _pillValue(tester, 'ROUTE'),
+      isNot('—'),
+      reason: 'a random grid always keeps a route open',
+    );
     expect(before, isNotNull);
   });
 
@@ -235,8 +251,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 24));
     final partway = int.parse(_pillValue(tester, 'LOOKED AT'));
     expect(partway, greaterThan(0), reason: 'the search should have started');
-    expect(partway, lessThan(expected.expanded),
-        reason: 'one tick must not reveal the whole search');
+    expect(
+      partway,
+      lessThan(expected.expanded),
+      reason: 'one tick must not reveal the whole search',
+    );
 
     for (var i = 0; i < 200; i++) {
       if (find.textContaining('Searching').evaluate().isEmpty) break;

@@ -129,8 +129,11 @@ void main() {
     await _pumpGame(tester);
 
     for (final letter in _reference.letters) {
-      expect(_letterLabel(tester, letter), endsWith('unassigned'),
-          reason: 'letter $letter');
+      expect(
+        _letterLabel(tester, letter),
+        endsWith('unassigned'),
+        reason: 'letter $letter',
+      );
     }
   });
 
@@ -187,14 +190,16 @@ void main() {
 
     expect(
       find.byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label ?? '') == 'Digit 5, in use',
+        (w) =>
+            w is Semantics && (w.properties.label ?? '') == 'Digit 5, in use',
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('the sum is not checked until every letter is set',
-      (tester) async {
+  testWidgets('the sum is not checked until every letter is set', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     expect(find.textContaining('Assign every letter'), findsOneWidget);

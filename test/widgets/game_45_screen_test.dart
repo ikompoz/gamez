@@ -98,23 +98,24 @@ void main() {
 
     for (var i = 1; i <= MancalaGame.pitsPerSide; i++) {
       expect(_stones(tester, 'Your pit $i'), 4, reason: 'your pit $i');
-      expect(_stones(tester, 'Opponent pit $i'), 4,
-          reason: 'opponent pit $i');
+      expect(_stones(tester, 'Opponent pit $i'), 4, reason: 'opponent pit $i');
     }
     expect(_stones(tester, 'Your store'), 0);
     expect(_stones(tester, 'Opponent store'), 0);
   });
 
-  testWidgets('your pits are playable and the opponent pits are not',
-      (tester) async {
+  testWidgets('your pits are playable and the opponent pits are not', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     expect(_label(tester, 'Your pit 1'), contains('playable'));
     expect(_label(tester, 'Opponent pit 1'), isNot(contains('playable')));
   });
 
-  testWidgets('sowing empties the tapped pit and fills the next ones',
-      (tester) async {
+  testWidgets('sowing empties the tapped pit and fills the next ones', (
+    tester,
+  ) async {
     // Pit 3 lands in the store, so south keeps the move and the board can
     // be read before the opponent sows anything back into it.
     await _pumpGame(tester);
@@ -127,8 +128,9 @@ void main() {
     expect(_stones(tester, 'Your pit 6'), 5);
   });
 
-  testWidgets('a reply from the opponent reaches your side of the board',
-      (tester) async {
+  testWidgets('a reply from the opponent reaches your side of the board', (
+    tester,
+  ) async {
     // Sowing pit 1 passes the turn, and the opponent's answer wraps round
     // into the south pits — so the board after a tap is not simply the
     // board the tap produced.
@@ -137,8 +139,11 @@ void main() {
     await _tap(tester, 'Your pit 1');
 
     expect(_pillValue(tester, 'OPPONENT'), isNot('0'));
-    expect(_stones(tester, 'Your pit 1'), greaterThan(0),
-        reason: 'the opponent sowed back into the pit that was emptied');
+    expect(
+      _stones(tester, 'Your pit 1'),
+      greaterThan(0),
+      reason: 'the opponent sowed back into the pit that was emptied',
+    );
   });
 
   testWidgets('landing in your store gives a free turn', (tester) async {
@@ -149,12 +154,16 @@ void main() {
 
     expect(_stones(tester, 'Your store'), 1);
     expect(find.textContaining('Free turn'), findsOneWidget);
-    expect(_label(tester, 'Your pit 1'), contains('playable'),
-        reason: 'it is still your move');
+    expect(
+      _label(tester, 'Your pit 1'),
+      contains('playable'),
+      reason: 'it is still your move',
+    );
   });
 
-  testWidgets('a move that does not reach the store passes the turn',
-      (tester) async {
+  testWidgets('a move that does not reach the store passes the turn', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tap(tester, 'Your pit 1');
@@ -168,8 +177,9 @@ void main() {
     await _pumpGame(tester);
 
     final before = _stones(tester, 'Opponent pit 1');
-    final semantics =
-        tester.widget<Semantics>(_byLabelPrefix('Opponent pit 1'));
+    final semantics = tester.widget<Semantics>(
+      _byLabelPrefix('Opponent pit 1'),
+    );
 
     expect(semantics.properties.onTap, isNull);
     expect(_stones(tester, 'Opponent pit 1'), before);
@@ -272,10 +282,13 @@ void main() {
     }
 
     expect(find.byType(WinBanner), findsOneWidget);
-    final total = _stones(tester, 'Your store') +
-        _stones(tester, 'Opponent store');
-    expect(total, MancalaGame.totalStones,
-        reason: 'every stone should end in a store');
+    final total =
+        _stones(tester, 'Your store') + _stones(tester, 'Opponent store');
+    expect(
+      total,
+      MancalaGame.totalStones,
+      reason: 'every stone should end in a store',
+    );
   });
 
   testWidgets('the opponent replies on a timer when animated', (tester) async {
@@ -297,8 +310,9 @@ void main() {
     expect(_pillValue(tester, 'OPPONENT'), isNot('0'));
   });
 
-  testWidgets('taps are ignored while the opponent is thinking',
-      (tester) async {
+  testWidgets('taps are ignored while the opponent is thinking', (
+    tester,
+  ) async {
     await _pumpGame(tester, animate: true);
 
     await _tap(tester, 'Your pit 1');
@@ -346,8 +360,9 @@ void main() {
     expect(_exists('Your store'), isTrue);
   });
 
-  testWidgets('survives disposal while the opponent is pending',
-      (tester) async {
+  testWidgets('survives disposal while the opponent is pending', (
+    tester,
+  ) async {
     await _pumpGame(tester, animate: true);
 
     await _tap(tester, 'Your pit 1');

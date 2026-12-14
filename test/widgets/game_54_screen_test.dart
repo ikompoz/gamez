@@ -14,7 +14,9 @@ final _today = DateTime.utc(2026, 5, 20);
 
 Future<void> _pumpGame(WidgetTester tester, {int seed = 1}) async {
   await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed), today: _today)),
+    MaterialApp(
+      home: GameScreen(random: Random(seed), today: _today),
+    ),
   );
   await tester.pump();
 }
@@ -29,10 +31,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -45,7 +50,8 @@ Future<void> _tapCell(WidgetTester tester, int row, int col) async {
 
 int _cellCount() => find
     .byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+    )
     .evaluate()
     .length;
 
@@ -59,10 +65,7 @@ Future<void> _chooseMode(WidgetTester tester, PuzzleMode mode) async {
   await tester.pump();
 }
 
-Future<void> _choosePracticeSize(
-  WidgetTester tester,
-  Difficulty size,
-) async {
+Future<void> _choosePracticeSize(WidgetTester tester, Difficulty size) async {
   final button = tester.widget<SegmentedButton<Difficulty>>(
     find.byType(SegmentedButton<Difficulty>),
   );
@@ -284,8 +287,7 @@ void main() {
     expect(after, equals(clues), reason: 'the daily board must not change');
   });
 
-  testWidgets('switching to practice gives a different board',
-      (tester) async {
+  testWidgets('switching to practice gives a different board', (tester) async {
     await _pumpGame(tester);
     final daily = [
       for (var r = 0; r < 6; r++)
@@ -302,12 +304,16 @@ void main() {
     expect(practice, isNot(equals(daily)));
   });
 
-  testWidgets('practice offers a size picker that the daily does not',
-      (tester) async {
+  testWidgets('practice offers a size picker that the daily does not', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
-    expect(find.byType(SegmentedButton<Difficulty>), findsNothing,
-        reason: 'the daily is one fixed size');
+    expect(
+      find.byType(SegmentedButton<Difficulty>),
+      findsNothing,
+      reason: 'the daily is one fixed size',
+    );
 
     await _chooseMode(tester, PuzzleMode.practice);
 
@@ -381,13 +387,15 @@ void main() {
     final button = tester.widget<SegmentedButton<PuzzleMode>>(
       find.byType(SegmentedButton<PuzzleMode>),
     );
-    final dailySegment = button.segments
-        .firstWhere((segment) => segment.value == PuzzleMode.daily);
+    final dailySegment = button.segments.firstWhere(
+      (segment) => segment.value == PuzzleMode.daily,
+    );
     expect(dailySegment.icon, isNotNull);
   });
 
-  testWidgets('yesterday’s completion does not mark today done',
-      (tester) async {
+  testWidgets('yesterday’s completion does not mark today done', (
+    tester,
+  ) async {
     final reference = BinairoGame(today: _today);
     SharedPreferences.setMockInitialValues({
       'game_54_daily_done': reference.dayNumber! - 1,
@@ -399,8 +407,9 @@ void main() {
     final button = tester.widget<SegmentedButton<PuzzleMode>>(
       find.byType(SegmentedButton<PuzzleMode>),
     );
-    final dailySegment = button.segments
-        .firstWhere((segment) => segment.value == PuzzleMode.daily);
+    final dailySegment = button.segments.firstWhere(
+      (segment) => segment.value == PuzzleMode.daily,
+    );
     expect(dailySegment.icon, isNull);
   });
 
@@ -480,8 +489,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the biggest practice grid fits a small screen',
-      (tester) async {
+  testWidgets('the biggest practice grid fits a small screen', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

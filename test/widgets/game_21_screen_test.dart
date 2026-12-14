@@ -29,8 +29,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -46,8 +47,7 @@ Future<void> _tapKey(WidgetTester tester, String letter) async {
   await tester.tap(
     find
         .byWidgetPredicate(
-          (w) =>
-              w is Semantics && (w.properties.label ?? '') == 'Key $letter',
+          (w) => w is Semantics && (w.properties.label ?? '') == 'Key $letter',
         )
         .first,
   );
@@ -121,8 +121,11 @@ void main() {
     for (var r = 0; r < ref.size; r++) {
       for (var c = 0; c < ref.size; c++) {
         if (ref.isBlack((r, c))) continue;
-        expect(_cellLabel(tester, (r, c)), endsWith('empty'),
-            reason: 'cell ($r,$c)');
+        expect(
+          _cellLabel(tester, (r, c)),
+          endsWith('empty'),
+          reason: 'cell ($r,$c)',
+        );
       }
     }
   });
@@ -182,16 +185,19 @@ void main() {
     // Which direction the cursor starts in depends on the puzzle, so read
     // it rather than assuming across.
     await _tapCell(tester, start);
-    final startedAcross =
-        find.textContaining('Across').evaluate().isNotEmpty;
+    final startedAcross = find.textContaining('Across').evaluate().isNotEmpty;
 
     // Tapping the same square again flips to the crossing answer.
     await _tapCell(tester, start);
 
-    expect(find.textContaining(startedAcross ? 'Down' : 'Across'),
-        findsOneWidget);
-    expect(find.textContaining(startedAcross ? 'Across' : 'Down'),
-        findsNothing);
+    expect(
+      find.textContaining(startedAcross ? 'Down' : 'Across'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(startedAcross ? 'Across' : 'Down'),
+      findsNothing,
+    );
   });
 
   testWidgets('check flags a wrong letter', (tester) async {
@@ -231,8 +237,11 @@ void main() {
     await tester.pump();
 
     for (var i = 0; i < slot.cells.length; i++) {
-      expect(_cellLabel(tester, slot.cells[i]), contains(', ${slot.answer[i]}'),
-          reason: 'cell ${slot.cells[i]}');
+      expect(
+        _cellLabel(tester, slot.cells[i]),
+        contains(', ${slot.answer[i]}'),
+        reason: 'cell ${slot.cells[i]}',
+      );
     }
   });
 
@@ -243,8 +252,10 @@ void main() {
 
     expect(find.byType(WinBanner), findsOneWidget);
     expect(find.textContaining(_reference.puzzle.name), findsWidgets);
-    expect(_pillValue(tester, 'FILLED'),
-        '${_reference.openCount}/${_reference.openCount}');
+    expect(
+      _pillValue(tester, 'FILLED'),
+      '${_reference.openCount}/${_reference.openCount}',
+    );
   });
 
   testWidgets('completing records a solve', (tester) async {

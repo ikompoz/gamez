@@ -29,9 +29,9 @@ Future<void> _dragCells(
   final cellSize = rect.width / boardSize;
 
   Offset centerOf((int, int) c) => Offset(
-        rect.left + cellSize * (c.$2 + 0.5),
-        rect.top + cellSize * (c.$1 + 0.5),
-      );
+    rect.left + cellSize * (c.$2 + 0.5),
+    rect.top + cellSize * (c.$1 + 0.5),
+  );
 
   final gesture = await tester.startGesture(centerOf(cells.first));
   for (final cell in cells.skip(1)) {
@@ -150,8 +150,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the solve count',
-      (tester) async {
+  testWidgets('survives disposal while loading the solve count', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();

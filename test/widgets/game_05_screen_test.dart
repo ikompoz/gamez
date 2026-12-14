@@ -97,8 +97,9 @@ void main() {
     await _disposeGame(tester);
   });
 
-  testWidgets('holding fills the hold slot and disables the button',
-      (tester) async {
+  testWidgets('holding fills the hold slot and disables the button', (
+    tester,
+  ) async {
     await _pumpGame(tester);
     await tester.tap(find.text('Start'));
     await tester.pump();
@@ -112,8 +113,11 @@ void main() {
         matching: find.byType(IconButton),
       ),
     );
-    expect(holdButton.onPressed, isNull,
-        reason: 'hold is limited to once per piece');
+    expect(
+      holdButton.onPressed,
+      isNull,
+      reason: 'hold is limited to once per piece',
+    );
 
     await _disposeGame(tester);
   });
@@ -151,8 +155,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.help_outline));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('before the stack reaches the top'),
-        findsWidgets);
+    expect(
+      find.textContaining('before the stack reaches the top'),
+      findsWidgets,
+    );
 
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();

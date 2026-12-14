@@ -61,7 +61,6 @@ Future<void> _tapTile(WidgetTester tester, int slot) async {
   await tester.pump();
 }
 
-
 /// A pair of free tiles on screen that share a kind.
 ///
 /// Read off the rendered labels rather than from a second MahjongGame:
@@ -70,10 +69,14 @@ Future<void> _tapTile(WidgetTester tester, int slot) async {
 (int, int)? _freePairOnScreen(WidgetTester tester) {
   final byKind = <String, List<int>>{};
 
-  for (final element in find
-      .byWidgetPredicate((w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith('Tile '))
-      .evaluate()) {
+  for (final element
+      in find
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Tile '),
+          )
+          .evaluate()) {
     final label = (element.widget as Semantics).properties.label ?? '';
     if (!label.contains(', free')) continue;
 
@@ -91,23 +94,34 @@ Future<void> _tapTile(WidgetTester tester, int slot) async {
 
 /// Every free slot currently on screen.
 List<int> _freeSlotsOnScreen(WidgetTester tester) => [
-      for (final element in find
-          .byWidgetPredicate((w) =>
-              w is Semantics && (w.properties.label ?? '').startsWith('Tile '))
+  for (final element
+      in find
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Tile '),
+          )
           .evaluate())
-        if (((element.widget as Semantics).properties.label ?? '')
-            .contains(', free'))
-          int.parse(((element.widget as Semantics).properties.label ?? '')
-              .split(', ')[0]
-              .substring(5)),
-    ];
+    if (((element.widget as Semantics).properties.label ?? '').contains(
+      ', free',
+    ))
+      int.parse(
+        ((element.widget as Semantics).properties.label ?? '')
+            .split(', ')[0]
+            .substring(5),
+      ),
+];
 
 /// Any blocked slot currently on screen.
 int _blockedSlotOnScreen(WidgetTester tester) {
-  for (final element in find
-      .byWidgetPredicate((w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith('Tile '))
-      .evaluate()) {
+  for (final element
+      in find
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Tile '),
+          )
+          .evaluate()) {
     final label = (element.widget as Semantics).properties.label ?? '';
     if (label.contains(', blocked')) {
       return int.parse(label.split(', ')[0].substring(5));
@@ -120,10 +134,8 @@ int _blockedSlotOnScreen(WidgetTester tester) {
 ///
 /// Some of these icons also appear inside score pills, so a bare
 /// find.byIcon is ambiguous.
-Finder _action(IconData icon) => find.descendant(
-      of: find.byType(AppBar),
-      matching: find.byIcon(icon),
-    );
+Finder _action(IconData icon) =>
+    find.descendant(of: find.byType(AppBar), matching: find.byIcon(icon));
 
 void main() {
   setUp(() {
@@ -184,8 +196,7 @@ void main() {
 
     expect(_tileExists(pair.$1), isFalse);
     expect(_tileExists(pair.$2), isFalse);
-    expect(_pillValue(tester, 'LEFT'),
-        '${kSmallLayout.tileCount - 2}');
+    expect(_pillValue(tester, 'LEFT'), '${kSmallLayout.tileCount - 2}');
     expect(_pillValue(tester, 'PAIRS'), '1');
   });
 
@@ -229,17 +240,13 @@ void main() {
     await _pumpGame(tester, layout: kSmallLayout);
 
     final button = tester.widget<IconButton>(
-      find.ancestor(
-        of: _action(Icons.undo),
-        matching: find.byType(IconButton),
-      ),
+      find.ancestor(of: _action(Icons.undo), matching: find.byType(IconButton)),
     );
 
     expect(button.onPressed, isNull);
   });
 
-  testWidgets('shuffle keeps the tile count and counts itself',
-      (tester) async {
+  testWidgets('shuffle keeps the tile count and counts itself', (tester) async {
     await _pumpGame(tester, layout: kSmallLayout);
 
     await tester.tap(_action(Icons.shuffle));
@@ -260,11 +267,14 @@ void main() {
       await tester.pump();
 
       final hinted = <int>[];
-      for (final element in find
-          .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Tile '))
-          .evaluate()) {
+      for (final element
+          in find
+              .byWidgetPredicate(
+                (w) =>
+                    w is Semantics &&
+                    (w.properties.label ?? '').startsWith('Tile '),
+              )
+              .evaluate()) {
         final label = (element.widget as Semantics).properties.label ?? '';
         if (label.contains(', hinted')) {
           hinted.add(int.parse(label.split(', ')[0].substring(5)));
@@ -317,8 +327,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the full turtle does not overflow a small screen',
-      (tester) async {
+  testWidgets('the full turtle does not overflow a small screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

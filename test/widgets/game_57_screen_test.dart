@@ -31,10 +31,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -65,7 +68,8 @@ bool _isNumberLabel(String label, int value) {
 
 Future<void> _tapNumber(WidgetTester tester, int value) async {
   Finder finder() => find.byWidgetPredicate(
-      (w) => w is Semantics && _isNumberLabel(w.properties.label ?? '', value));
+    (w) => w is Semantics && _isNumberLabel(w.properties.label ?? '', value),
+  );
 
   if (finder().evaluate().isEmpty) {
     await tester.scrollUntilVisible(
@@ -84,7 +88,8 @@ Future<void> _tapNumber(WidgetTester tester, int value) async {
 
 int _cellCount() => find
     .byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+    )
     .evaluate()
     .length;
 
@@ -154,8 +159,9 @@ void main() {
     expect(reference.solutionIsValid, isTrue);
   });
 
-  testWidgets('the puzzle it opens with has exactly one answer',
-      (tester) async {
+  testWidgets('the puzzle it opens with has exactly one answer', (
+    tester,
+  ) async {
     final reference = HidatoGame(
       difficulty: Difficulty.easy,
       random: Random(1),
@@ -178,17 +184,21 @@ void main() {
 
     expect(_cellLabel(tester, one.row, one.col), contains('number 1'));
     expect(_cellLabel(tester, one.row, one.col), contains('given'));
-    expect(_cellLabel(tester, top.row, top.col),
-        contains('number ${reference.highest}'));
+    expect(
+      _cellLabel(tester, top.row, top.col),
+      contains('number ${reference.highest}'),
+    );
   });
 
-  testWidgets('a number can only be entered after picking a cell',
-      (tester) async {
+  testWidgets('a number can only be entered after picking a cell', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final pad = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && _isNumberLabel(w.properties.label ?? '', 1))
+        .byWidgetPredicate(
+          (w) => w is Semantics && _isNumberLabel(w.properties.label ?? '', 1),
+        )
         .evaluate();
     if (pad.isEmpty) return;
     expect(
@@ -231,8 +241,7 @@ void main() {
     expect(_cellLabel(tester, empty.$1, empty.$2), contains('empty'));
   });
 
-  testWidgets('the status line names the next number needed',
-      (tester) async {
+  testWidgets('the status line names the next number needed', (tester) async {
     // Read from the board rather than assumed to be 2: which numbers are
     // given varies with the puzzle, so the lowest missing one does too.
     final reference = HidatoGame(
@@ -499,24 +508,28 @@ void main() {
     expect(_cellCount(), 49);
   });
 
-  testWidgets('the number pad scrolls to reach the far numbers',
-      (tester) async {
+  testWidgets('the number pad scrolls to reach the far numbers', (
+    tester,
+  ) async {
     // A 7×7 needs 49 buttons; the pad is a lazy list, so the high numbers
     // only exist once scrolled to.
     await _pumpGame(tester, difficulty: Difficulty.hard);
 
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics && _isNumberLabel(w.properties.label ?? '', 49))
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics && _isNumberLabel(w.properties.label ?? '', 49),
+          )
           .evaluate(),
       isEmpty,
       reason: 'not built until scrolled to',
     );
 
     await tester.scrollUntilVisible(
-      find.byWidgetPredicate((w) =>
-          w is Semantics && _isNumberLabel(w.properties.label ?? '', 49)),
+      find.byWidgetPredicate(
+        (w) => w is Semantics && _isNumberLabel(w.properties.label ?? '', 49),
+      ),
       60,
       scrollable: find.descendant(
         of: find.byType(ListView),
@@ -527,8 +540,10 @@ void main() {
 
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics && _isNumberLabel(w.properties.label ?? '', 49))
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics && _isNumberLabel(w.properties.label ?? '', 49),
+          )
           .evaluate(),
       isNotEmpty,
     );

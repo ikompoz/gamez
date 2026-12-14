@@ -43,11 +43,11 @@ int _drawnCount(WidgetTester tester) =>
 
 Finder _segment(Edge edge) {
   final ((r1, c1), (r2, c2)) = edge.ends;
-  final prefix = 'Segment between row ${r1 + 1} column ${c1 + 1} and row '
+  final prefix =
+      'Segment between row ${r1 + 1} column ${c1 + 1} and row '
       '${r2 + 1} column ${c2 + 1}';
   return find.byWidgetPredicate(
-    (w) =>
-        w is Semantics && (w.properties.label ?? '').startsWith(prefix),
+    (w) => w is Semantics && (w.properties.label ?? '').startsWith(prefix),
   );
 }
 
@@ -57,10 +57,7 @@ Future<void> _tapSegment(WidgetTester tester, Edge edge) async {
 }
 
 /// Draws the generator's loop through the UI.
-Future<void> _solveThroughUi(
-  WidgetTester tester,
-  MasyuGame reference,
-) async {
+Future<void> _solveThroughUi(WidgetTester tester, MasyuGame reference) async {
   for (final edge in reference.solution) {
     await _tapSegment(tester, edge);
   }
@@ -81,8 +78,10 @@ void main() {
     });
 
     testWidgets('offers a tap target for every segment', (tester) async {
-      final reference =
-          MasyuGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = MasyuGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
@@ -98,8 +97,10 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final reference =
-          MasyuGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = MasyuGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       await _pumpGame(tester);
 
       for (final edge in reference.allEdges) {
@@ -118,8 +119,10 @@ void main() {
     });
 
     testWidgets('shows the circles it was dealt', (tester) async {
-      final reference =
-          MasyuGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = MasyuGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       expect(reference.clueCount, greaterThan(0));
 
       await _pumpGame(tester);
@@ -134,8 +137,7 @@ void main() {
   });
 
   group('drawing', () {
-    testWidgets('a tap draws a segment and another erases it',
-        (tester) async {
+    testWidgets('a tap draws a segment and another erases it', (tester) async {
       await _pumpGame(tester);
       const edge = Edge(0, 0, horizontal: true);
 
@@ -153,8 +155,10 @@ void main() {
       await _tapSegment(tester, edge);
 
       expect(
-        _segmentLabels(tester).firstWhere((l) =>
-            l.startsWith('Segment between row 1 column 1 and row 1 column 2')),
+        _segmentLabels(tester).firstWhere(
+          (l) =>
+              l.startsWith('Segment between row 1 column 1 and row 1 column 2'),
+        ),
         endsWith(', drawn'),
       );
     });
@@ -180,12 +184,14 @@ void main() {
 
       await _tapSegment(tester, const Edge(0, 0, horizontal: true));
 
-      expect(find.textContaining('loose ends'), findsOneWidget,
-          reason: 'one segment leaves two');
+      expect(
+        find.textContaining('loose ends'),
+        findsOneWidget,
+        reason: 'one segment leaves two',
+      );
     });
 
-    testWidgets('an untouched board is not reported as wrong',
-        (tester) async {
+    testWidgets('an untouched board is not reported as wrong', (tester) async {
       // Every circle is unsatisfied until the loop closes, so marking
       // them during play is noise: the status line read "12 circles are
       // not satisfied" before the player had done anything.
@@ -230,8 +236,10 @@ void main() {
     testWidgets('drawing the loop wins', (tester) async {
       // The shipped screen could never reach this: it rejected the
       // generator's own answer on every board.
-      final reference =
-          MasyuGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = MasyuGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -242,8 +250,10 @@ void main() {
     });
 
     testWidgets('a win records a best score', (tester) async {
-      final reference =
-          MasyuGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = MasyuGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -253,10 +263,11 @@ void main() {
       expect(prefs.getInt('game_64_bestscore_easy'), isNotNull);
     });
 
-    testWidgets('solving after a hint does not record a best',
-        (tester) async {
-      final reference =
-          MasyuGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('solving after a hint does not record a best', (tester) async {
+      final reference = MasyuGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await tester.tap(find.text('Reveal a segment'));
@@ -265,8 +276,10 @@ void main() {
       for (final edge in reference.solution) {
         final label = _segmentLabels(tester).firstWhere((l) {
           final ((r1, c1), (r2, c2)) = edge.ends;
-          return l.startsWith('Segment between row ${r1 + 1} column '
-              '${c1 + 1} and row ${r2 + 1} column ${c2 + 1}');
+          return l.startsWith(
+            'Segment between row ${r1 + 1} column '
+            '${c1 + 1} and row ${r2 + 1} column ${c2 + 1}',
+          );
         });
         if (label.endsWith(', drawn')) continue;
         await _tapSegment(tester, edge);
@@ -283,9 +296,7 @@ void main() {
 
   group('best scores', () {
     testWidgets('a stored best is shown', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'game_64_bestscore_easy': 41,
-      });
+      SharedPreferences.setMockInitialValues({'game_64_bestscore_easy': 41});
 
       await _pumpGame(tester);
       await tester.pump();
@@ -355,8 +366,9 @@ void main() {
       expect(pill.value, '0');
     });
 
-    testWidgets('changing difficulty deals a board of the new size',
-        (tester) async {
+    testWidgets('changing difficulty deals a board of the new size', (
+      tester,
+    ) async {
       await _pumpGame(tester, difficulty: Difficulty.easy);
       expect(_segmentLabels(tester).length, 60);
 
@@ -442,8 +454,9 @@ void main() {
       expect(_segmentLabels(tester).length, 180);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump();

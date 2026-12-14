@@ -36,10 +36,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -47,7 +50,8 @@ String _cellLabel(WidgetTester tester, int row, int col) =>
 
 int _cellCount() => find
     .byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+    )
     .evaluate()
     .length;
 
@@ -68,8 +72,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('renders the shared game shell under its own name',
-      (tester) async {
+  testWidgets('renders the shared game shell under its own name', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
@@ -95,8 +100,9 @@ void main() {
     expect(_cellCount(), 25);
   });
 
-  testWidgets('the chain it opens with is orthogonal and complete',
-      (tester) async {
+  testWidgets('the chain it opens with is orthogonal and complete', (
+    tester,
+  ) async {
     // The failure this replaced: one greedy walk in 200 covered a 5×5,
     // with a median of 16 of 25 cells.
     final reference = newNumbrixGame(
@@ -114,8 +120,11 @@ void main() {
     for (var value = 1; value < reference.highest; value++) {
       final here = _findInSolution(reference, value);
       final next = _findInSolution(reference, value + 1);
-      expect((here.row - next.row).abs() + (here.col - next.col).abs(), 1,
-          reason: '$value to ${value + 1} is not orthogonal');
+      expect(
+        (here.row - next.row).abs() + (here.col - next.col).abs(),
+        1,
+        reason: '$value to ${value + 1} is not orthogonal',
+      );
     }
   });
 
@@ -178,8 +187,9 @@ void main() {
     expect(_cellCount(), 49);
   });
 
-  testWidgets('best scores use the Numbrix keys, not Hidato ones',
-      (tester) async {
+  testWidgets('best scores use the Numbrix keys, not Hidato ones', (
+    tester,
+  ) async {
     // The two games share a screen, so their scores must not share
     // storage.
     SharedPreferences.setMockInitialValues({

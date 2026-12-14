@@ -14,7 +14,9 @@ Future<void> _pumpGame(
   int size = 11,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed), size: size)),
+    MaterialApp(
+      home: GameScreen(random: Random(seed), size: size),
+    ),
   );
   await tester.pump();
 }
@@ -89,8 +91,9 @@ void main() {
     expect(_pillValue(tester, 'BEST'), '—');
   });
 
-  testWidgets('the arrow pad moves the player through an opening',
-      (tester) async {
+  testWidgets('the arrow pad moves the player through an opening', (
+    tester,
+  ) async {
     final reference = MazeGame(size: 11, random: Random(1));
     final open = reference.availableMoves.first;
 
@@ -102,8 +105,9 @@ void main() {
 
   testWidgets('walking into a wall costs no step', (tester) async {
     final reference = MazeGame(size: 11, random: Random(1));
-    final blocked =
-        Dir.values.firstWhere((d) => !reference.availableMoves.contains(d));
+    final blocked = Dir.values.firstWhere(
+      (d) => !reference.availableMoves.contains(d),
+    );
 
     await _pumpGame(tester);
     await _tap(tester, 'Move ${blocked.label}');
@@ -113,8 +117,9 @@ void main() {
 
   testWidgets('the arrow pad marks blocked directions', (tester) async {
     final reference = MazeGame(size: 11, random: Random(1));
-    final blocked =
-        Dir.values.firstWhere((d) => !reference.availableMoves.contains(d));
+    final blocked = Dir.values.firstWhere(
+      (d) => !reference.availableMoves.contains(d),
+    );
     final open = reference.availableMoves.first;
 
     await _pumpGame(tester);
@@ -215,8 +220,11 @@ void main() {
     }
 
     final after = _painter(tester);
-    expect(after.shouldRepaint(before), isTrue,
-        reason: 'a fresh maze must redraw');
+    expect(
+      after.shouldRepaint(before),
+      isTrue,
+      reason: 'a fresh maze must redraw',
+    );
   });
 
   testWidgets('moving repaints', (tester) async {
@@ -230,8 +238,9 @@ void main() {
     expect(_painter(tester).shouldRepaint(before), isTrue);
   });
 
-  testWidgets('back to start keeps the maze but clears the steps',
-      (tester) async {
+  testWidgets('back to start keeps the maze but clears the steps', (
+    tester,
+  ) async {
     final reference = MazeGame(size: 11, random: Random(1));
 
     await _pumpGame(tester);
@@ -249,8 +258,11 @@ void main() {
     await tester.pump();
 
     expect(_pillValue(tester, 'STEPS'), '0');
-    expect(_pillValue(tester, 'SHORTEST'), '${reference.optimalSteps}',
-        reason: 'the maze itself should be unchanged');
+    expect(
+      _pillValue(tester, 'SHORTEST'),
+      '${reference.optimalSteps}',
+      reason: 'the maze itself should be unchanged',
+    );
   });
 
   testWidgets('changing size regenerates at the new size', (tester) async {
@@ -313,8 +325,9 @@ void main() {
     );
   });
 
-  testWidgets('the maze reports its position to a screen reader',
-      (tester) async {
+  testWidgets('the maze reports its position to a screen reader', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     expect(_label(tester, 'Maze, 11 by 11'), contains('row 1, column 1'));
@@ -340,8 +353,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the arrow pad stays reachable on a small screen',
-      (tester) async {
+  testWidgets('the arrow pad stays reachable on a small screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -351,10 +365,13 @@ void main() {
     for (final direction in Dir.values) {
       expect(
         find
-            .byWidgetPredicate((w) =>
-                w is Semantics &&
-                (w.properties.label ?? '')
-                    .startsWith('Move ${direction.label}'))
+            .byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  (w.properties.label ?? '').startsWith(
+                    'Move ${direction.label}',
+                  ),
+            )
             .evaluate(),
         isNotEmpty,
         reason: direction.label,

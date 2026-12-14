@@ -51,10 +51,14 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
+    // Settings is a page now; the support entries are near its end.
+    await tester.scrollUntilVisible(find.text('Send feedback'), 200);
     expect(find.text('Report a problem'), findsOneWidget);
     expect(find.text('Suggest a feature'), findsOneWidget);
     expect(find.text('Send feedback'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Suggest a feature'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Suggest a feature'));
     await tester.pumpAndSettle();
     expect(find.byType(FeedbackScreen), findsOneWidget);

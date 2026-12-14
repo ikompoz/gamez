@@ -39,8 +39,9 @@ Finder _squareFinder(int row, int col) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1}, column ${col + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1}, column ${col + 1},',
+          ),
     )
     .first;
 
@@ -91,8 +92,9 @@ void main() {
     expect(_squareLabel(tester, 7, 0), isNot(contains('movable')));
   });
 
-  testWidgets('tapping a piece selects it and marks destinations',
-      (tester) async {
+  testWidgets('tapping a piece selects it and marks destinations', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapSquare(tester, 5, 0);

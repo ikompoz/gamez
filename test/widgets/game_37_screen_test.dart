@@ -40,8 +40,9 @@ Finder _cellFinder(int row, int col) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1}, column ${col + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1}, column ${col + 1},',
+          ),
     )
     .first;
 
@@ -75,19 +76,27 @@ void main() {
     expect(_pillValue(tester, 'BEST'), '0');
   });
 
-  testWidgets('every intersection of the 15x15 board is addressable',
-      (tester) async {
+  testWidgets('every intersection of the 15x15 board is addressable', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     // Corners and centre stand in for the whole lattice.
-    for (final (row, col) in const [(0, 0), (0, 14), (14, 0), (14, 14), (7, 7)]) {
+    for (final (row, col) in const [
+      (0, 0),
+      (0, 14),
+      (14, 0),
+      (14, 14),
+      (7, 7),
+    ]) {
       expect(_cellFinder(row, col), findsOneWidget, reason: '($row,$col)');
       expect(_cellLabel(tester, row, col), endsWith('empty'));
     }
   });
 
-  testWidgets('tapping places a black stone and the computer replies',
-      (tester) async {
+  testWidgets('tapping places a black stone and the computer replies', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapCell(tester, 7, 7);
@@ -110,8 +119,9 @@ void main() {
     expect(_cellLabel(tester, 7, 7), contains('black'));
   });
 
-  testWidgets('intersections are inert while the computer thinks',
-      (tester) async {
+  testWidgets('intersections are inert while the computer thinks', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapCell(tester, 7, 7);
@@ -137,9 +147,7 @@ void main() {
     );
     final step = board.width / GomokuGame.size;
 
-    await tester.tapAt(
-      Offset(board.left + step * 7.5, board.top + step * 7.5),
-    );
+    await tester.tapAt(Offset(board.left + step * 7.5, board.top + step * 7.5));
     await tester.pump();
 
     expect(_cellLabel(tester, 7, 7), contains('black'));
@@ -147,8 +155,9 @@ void main() {
     await tester.pump(_thinking);
   });
 
-  testWidgets('a finished game shows the banner and marks the line',
-      (tester) async {
+  testWidgets('a finished game shows the banner and marks the line', (
+    tester,
+  ) async {
     // Plays until somebody makes five. The computer defends well, so
     // which side wins is not fixed — but a finished game must always show
     // the banner and mark the line that ended it.
@@ -169,16 +178,21 @@ void main() {
       await tester.pump(_thinking);
     }
 
-    expect(find.byType(WinBanner), findsOneWidget,
-        reason: 'the game has to reach a result');
+    expect(
+      find.byType(WinBanner),
+      findsOneWidget,
+      reason: 'the game has to reach a result',
+    );
 
     final marked = find.byWidgetPredicate(
       (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').contains('winning line'),
+          w is Semantics && (w.properties.label ?? '').contains('winning line'),
     );
-    expect(marked, findsWidgets,
-        reason: 'the five stones that ended it are highlighted');
+    expect(
+      marked,
+      findsWidgets,
+      reason: 'the five stones that ended it are highlighted',
+    );
   });
 
   testWidgets('undo takes back the move and the reply', (tester) async {

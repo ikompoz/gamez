@@ -31,8 +31,10 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 List<String> _islandLabels() => find
-    .byWidgetPredicate((w) =>
-        w is Semantics && (w.properties.label ?? '').startsWith('Island at '))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics && (w.properties.label ?? '').startsWith('Island at '),
+    )
     .evaluate()
     .map((e) => (e.widget as Semantics).properties.label!)
     .toList();
@@ -40,8 +42,7 @@ List<String> _islandLabels() => find
 /// The semantics label of the island at a puzzle index.
 String _islandLabel(WidgetTester tester, BridgesGame reference, int index) {
   final island = reference.islands[index];
-  final prefix =
-      'Island at row ${island.row + 1} column ${island.col + 1}';
+  final prefix = 'Island at row ${island.row + 1} column ${island.col + 1}';
   return _islandLabels().firstWhere((l) => l.startsWith(prefix));
 }
 
@@ -52,11 +53,11 @@ Future<void> _tapIsland(
   int index,
 ) async {
   final island = reference.islands[index];
-  final prefix =
-      'Island at row ${island.row + 1} column ${island.col + 1}';
+  final prefix = 'Island at row ${island.row + 1} column ${island.col + 1}';
   final finder = find
-      .byWidgetPredicate((w) =>
-          w is Semantics && (w.properties.label ?? '').startsWith(prefix))
+      .byWidgetPredicate(
+        (w) => w is Semantics && (w.properties.label ?? '').startsWith(prefix),
+      )
       .first;
   tester.widget<Semantics>(finder).properties.onTap!();
   await tester.pump();
@@ -156,9 +157,11 @@ void main() {
   testWidgets('a second bridge doubles the pair', (tester) async {
     final reference = BridgesGame(random: Random(1));
     // A span whose islands can both take two bridges.
-    final span = reference.spans.firstWhere((s) =>
-        reference.islands[s.a].required >= 2 &&
-        reference.islands[s.b].required >= 2);
+    final span = reference.spans.firstWhere(
+      (s) =>
+          reference.islands[s.a].required >= 2 &&
+          reference.islands[s.b].required >= 2,
+    );
 
     await _pumpGame(tester);
     await _tapIsland(tester, reference, span.a);
@@ -172,7 +175,8 @@ void main() {
   testWidgets('an island reports when it is done', (tester) async {
     final reference = BridgesGame(random: Random(1));
     final span = reference.spans.firstWhere(
-        (s) => reference.islands[s.a].required == 1);
+      (s) => reference.islands[s.a].required == 1,
+    );
 
     await _pumpGame(tester);
     await _tapIsland(tester, reference, span.a);
@@ -181,11 +185,11 @@ void main() {
     expect(_islandLabel(tester, reference, span.a), contains('done'));
   });
 
-  testWidgets('finishing an island lowers the remaining count',
-      (tester) async {
+  testWidgets('finishing an island lowers the remaining count', (tester) async {
     final reference = BridgesGame(random: Random(1));
     final span = reference.spans.firstWhere(
-        (s) => reference.islands[s.a].required == 1);
+      (s) => reference.islands[s.a].required == 1,
+    );
     final before = reference.islands.length;
 
     await _pumpGame(tester);
@@ -218,8 +222,9 @@ void main() {
     expect(_pillValue(tester, 'BEST'), isNot('—'));
   });
 
-  testWidgets('clear bridges resets the board without a new puzzle',
-      (tester) async {
+  testWidgets('clear bridges resets the board without a new puzzle', (
+    tester,
+  ) async {
     final reference = BridgesGame(random: Random(1));
     final span = reference.spans.first;
 
@@ -240,8 +245,11 @@ void main() {
     await tester.pump();
 
     expect(_pillValue(tester, 'MOVES'), '0');
-    expect(_islandLabels().length, islands,
-        reason: 'the same puzzle should remain');
+    expect(
+      _islandLabels().length,
+      islands,
+      reason: 'the same puzzle should remain',
+    );
   });
 
   testWidgets('a new puzzle replaces the board', (tester) async {
@@ -343,8 +351,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('every island stays reachable on a small screen',
-      (tester) async {
+  testWidgets('every island stays reachable on a small screen', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

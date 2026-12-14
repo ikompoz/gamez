@@ -41,21 +41,23 @@ List<String> _cellLabels(WidgetTester tester) => tester
     .toList();
 
 Finder _cellAt(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
+      ),
+);
 
-String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(tester)
-    .firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
+String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(
+  tester,
+).firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
 
 /// Selects a galaxy in the picker.
 Finder _galaxyButton(int galaxy) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Galaxy ${galaxy + 1}'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith('Galaxy ${galaxy + 1}'),
+);
 
 Future<void> _selectGalaxy(WidgetTester tester, int galaxy) async {
   // The picker is a horizontal list, so a galaxy may be off-screen. Its
@@ -85,10 +87,7 @@ Future<void> _selectGalaxy(WidgetTester tester, int galaxy) async {
 /// cell's mirror, so tapping the mirror later undoes the first cell. In
 /// the logic alone, with no widgets involved, cycling left 5 of 25 cells
 /// wrong and 10 breaking rules.
-Future<int> _solveThroughUi(
-  WidgetTester tester,
-  GalaxiesGame reference,
-) async {
+Future<int> _solveThroughUi(WidgetTester tester, GalaxiesGame reference) async {
   var taps = 0;
 
   for (var galaxy = 0; galaxy < reference.galaxyCount; galaxy++) {
@@ -142,23 +141,26 @@ void main() {
     });
 
     testWidgets('opens with only the dot cells claimed', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
       // Matched on the claim field, not on "galaxy" anywhere in the
       // label: an unclaimed cell also says "out of reach for galaxy N".
-      final claimed = _cellLabels(tester)
-          .where((l) => !l.contains(', unclaimed'))
-          .length;
+      final claimed = _cellLabels(
+        tester,
+      ).where((l) => !l.contains(', unclaimed')).length;
       expect(claimed, 25 - reference.unclaimedCount);
       expect(claimed, greaterThan(0), reason: 'dots show their own galaxy');
       expect(claimed, lessThan(25), reason: 'there is something to solve');
     });
 
-    testWidgets('every cell says how many galaxies could take it',
-        (tester) async {
+    testWidgets('every cell says how many galaxies could take it', (
+      tester,
+    ) async {
       // This is the information the old interface hid: it offered all of
       // them, so a tap meant nothing.
       await _pumpGame(tester);
@@ -177,8 +179,10 @@ void main() {
 
   group('claiming cells', () {
     testWidgets('a tap claims the cell and its mirror', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       final open = [
         for (var r = 0; r < reference.size; r++)
@@ -186,24 +190,32 @@ void main() {
             if (!reference.isDotCell(r, c)) (r, c),
       ].first;
       final galaxy = reference.candidatesFor(open.$1, open.$2).first;
-      final (mirrorRow, mirrorCol) =
-          reference.dots[galaxy].opposite(open.$1, open.$2);
+      final (mirrorRow, mirrorCol) = reference.dots[galaxy].opposite(
+        open.$1,
+        open.$2,
+      );
 
       await _pumpGame(tester);
       await _selectGalaxy(tester, galaxy);
       await tester.tap(_cellAt(open.$1, open.$2).first);
       await tester.pump();
 
-      expect(_labelAt(tester, open.$1, open.$2),
-          contains('galaxy ${galaxy + 1}'));
-      expect(_labelAt(tester, mirrorRow, mirrorCol),
-          contains('galaxy ${galaxy + 1}'),
-          reason: 'one tap places a symmetric pair');
+      expect(
+        _labelAt(tester, open.$1, open.$2),
+        contains('galaxy ${galaxy + 1}'),
+      );
+      expect(
+        _labelAt(tester, mirrorRow, mirrorCol),
+        contains('galaxy ${galaxy + 1}'),
+        reason: 'one tap places a symmetric pair',
+      );
     });
 
     testWidgets('the picker chooses which galaxy a tap fills', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // A cell more than one galaxy could take, so the selection is
       // what decides, not the cell.
@@ -224,20 +236,27 @@ void main() {
       await _selectGalaxy(tester, options[0]);
       await tester.tap(_cellAt(choice.$1, choice.$2).first);
       await tester.pump();
-      expect(_labelAt(tester, choice.$1, choice.$2),
-          contains('galaxy ${options[0] + 1}'));
+      expect(
+        _labelAt(tester, choice.$1, choice.$2),
+        contains('galaxy ${options[0] + 1}'),
+      );
 
       await _selectGalaxy(tester, options[1]);
       await tester.tap(_cellAt(choice.$1, choice.$2).first);
       await tester.pump();
-      expect(_labelAt(tester, choice.$1, choice.$2),
-          contains('galaxy ${options[1] + 1}'));
+      expect(
+        _labelAt(tester, choice.$1, choice.$2),
+        contains('galaxy ${options[1] + 1}'),
+      );
     });
 
-    testWidgets('a cell the selected galaxy cannot reach is marked',
-        (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('a cell the selected galaxy cannot reach is marked', (
+      tester,
+    ) async {
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // Galaxy 0 cannot reach every cell: its mirror would be off-grid.
       (int, int)? unreachable;
@@ -254,8 +273,10 @@ void main() {
       await _pumpGame(tester);
       await _selectGalaxy(tester, 0);
 
-      expect(_labelAt(tester, unreachable!.$1, unreachable.$2),
-          contains('out of reach'));
+      expect(
+        _labelAt(tester, unreachable!.$1, unreachable.$2),
+        contains('out of reach'),
+      );
 
       // And tapping it changes nothing.
       final before = _labelAt(tester, unreachable.$1, unreachable.$2);
@@ -265,8 +286,10 @@ void main() {
     });
 
     testWidgets('a long press clears a cell', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -275,7 +298,9 @@ void main() {
 
       await _pumpGame(tester);
       await _selectGalaxy(
-          tester, reference.candidatesFor(open.$1, open.$2).first);
+        tester,
+        reference.candidatesFor(open.$1, open.$2).first,
+      );
       await tester.tap(_cellAt(open.$1, open.$2).first);
       await tester.pump();
       expect(_labelAt(tester, open.$1, open.$2), contains('galaxy '));
@@ -287,8 +312,10 @@ void main() {
     });
 
     testWidgets('a dot cell cannot be reassigned', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final dotCell = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -308,26 +335,37 @@ void main() {
       // The interface defect, measured. The old screen needed a median
       // of 142 taps and up to 240 for a 36-cell board; this one should
       // need no more than a couple per unclaimed cell.
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final toClaim = reference.unclaimedCount;
 
       await _pumpGame(tester);
       final taps = await _solveThroughUi(tester, reference);
       await tester.pumpAndSettle();
 
-      expect(find.byType(WinBanner), findsOneWidget,
-          reason: 'the solve must actually finish');
-      expect(taps, lessThan(toClaim * 3),
-          reason: '$taps taps for $toClaim cells — the old screen needed a '
-              'median of 142 for 36');
+      expect(
+        find.byType(WinBanner),
+        findsOneWidget,
+        reason: 'the solve must actually finish',
+      );
+      expect(
+        taps,
+        lessThan(toClaim * 3),
+        reason:
+            '$taps taps for $toClaim cells — the old screen needed a '
+            'median of 142 for 36',
+      );
     });
   });
 
   group('mistakes', () {
     testWidgets('a disconnected galaxy is reported', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.medium, random: Random(2));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.medium,
+        random: Random(2),
+      );
 
       // A cell far from a galaxy it can still legally reach.
       (int, int)? far;
@@ -364,8 +402,10 @@ void main() {
     });
 
     testWidgets('mistake marking can be turned off', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.medium, random: Random(2));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.medium,
+        random: Random(2),
+      );
 
       (int, int)? far;
       int? galaxy;
@@ -418,8 +458,10 @@ void main() {
     });
 
     testWidgets('claiming the whole grid correctly wins', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
@@ -431,8 +473,10 @@ void main() {
     });
 
     testWidgets('a win records a best score', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -443,8 +487,10 @@ void main() {
     });
 
     testWidgets('solving after a hint does not record a best', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await tester.tap(find.text('Reveal a cell'));
@@ -463,9 +509,7 @@ void main() {
 
   group('best scores', () {
     testWidgets('a stored best is shown', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'game_61_bestscore_easy': 14,
-      });
+      SharedPreferences.setMockInitialValues({'game_61_bestscore_easy': 14});
 
       await _pumpGame(tester);
       await tester.pump();
@@ -511,8 +555,9 @@ void main() {
   group('controls', () {
     testWidgets('the hint button claims a cell', (tester) async {
       await _pumpGame(tester);
-      final before =
-          _cellLabels(tester).where((l) => l.contains('unclaimed')).length;
+      final before = _cellLabels(
+        tester,
+      ).where((l) => l.contains('unclaimed')).length;
 
       await tester.tap(find.text('Reveal a cell'));
       await tester.pump();
@@ -523,10 +568,13 @@ void main() {
       );
     });
 
-    testWidgets('clearing resets the claims but keeps the dots',
-        (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('clearing resets the claims but keeps the dots', (
+      tester,
+    ) async {
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -535,7 +583,9 @@ void main() {
 
       await _pumpGame(tester);
       await _selectGalaxy(
-          tester, reference.candidatesFor(open.$1, open.$2).first);
+        tester,
+        reference.candidatesFor(open.$1, open.$2).first,
+      );
       await tester.tap(_cellAt(open.$1, open.$2).first);
       await tester.pump();
 
@@ -558,8 +608,9 @@ void main() {
       }
     });
 
-    testWidgets('changing difficulty deals a board of the new size',
-        (tester) async {
+    testWidgets('changing difficulty deals a board of the new size', (
+      tester,
+    ) async {
       await _pumpGame(tester, difficulty: Difficulty.easy);
       expect(_cellLabels(tester).length, 25);
 
@@ -605,8 +656,10 @@ void main() {
 
   group('status line', () {
     testWidgets('counts the cells left to claim', (tester) async {
-      final reference =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
@@ -649,8 +702,9 @@ void main() {
       expect(_cellLabels(tester).length, 81);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump();

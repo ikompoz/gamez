@@ -100,8 +100,7 @@ void main() {
     await _pumpGame(tester);
 
     for (var col = 1; col <= SpiderGame.columnCount; col++) {
-      final faceUp =
-          _cards(col).where((l) => !l.contains('face down')).length;
+      final faceUp = _cards(col).where((l) => !l.contains('face down')).length;
       expect(faceUp, 1, reason: 'column $col');
     }
   });
@@ -134,8 +133,9 @@ void main() {
     expect(_cards(1).last, isNot(contains('selected')));
   });
 
-  testWidgets('a legal move transfers the card and counts once',
-      (tester) async {
+  testWidgets('a legal move transfers the card and counts once', (
+    tester,
+  ) async {
     final move = _firstMove(1);
     expect(move, isNotNull, reason: 'seed 1 should open with a move');
     final (from, to) = move!;
@@ -148,8 +148,11 @@ void main() {
     await _tap(tester, 'Column $to card $beforeTo');
 
     expect(_cards(to).length, greaterThan(beforeTo));
-    expect(_pillValue(tester, 'SCORE'), '499',
-        reason: 'one move costs one point');
+    expect(
+      _pillValue(tester, 'SCORE'),
+      '499',
+      reason: 'one move costs one point',
+    );
   });
 
   testWidgets('an illegal move changes nothing', (tester) async {
@@ -342,8 +345,11 @@ void main() {
 
     final scrollables = find.byType(Scrollable).evaluate();
     expect(scrollables, isNotEmpty);
-    expect(_exists('Column 10 card 1'), isTrue,
-        reason: 'the last column must still be built');
+    expect(
+      _exists('Column 10 card 1'),
+      isTrue,
+      reason: 'the last column must still be built',
+    );
   });
 
   testWidgets('survives disposal while loading the best', (tester) async {

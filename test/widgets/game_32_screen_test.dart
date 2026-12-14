@@ -16,9 +16,7 @@ MagicSquareGame get _reference =>
     MagicSquareGame(level: MagicLevel.three, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -35,8 +33,9 @@ Finder _cellFinder(int row, int col) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1}, column ${col + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1}, column ${col + 1},',
+          ),
     )
     .first;
 

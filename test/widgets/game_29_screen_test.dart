@@ -15,9 +15,7 @@ SliceGame get _reference =>
     SliceGame(level: SliceLevel.medium, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,8 +32,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -110,8 +109,11 @@ void main() {
 
     for (var r = 0; r < ref.size; r++) {
       for (var c = 0; c < ref.size; c++) {
-        expect(_cellLabel(tester, (r, c)), endsWith('undecided'),
-            reason: 'cell ($r,$c)');
+        expect(
+          _cellLabel(tester, (r, c)),
+          endsWith('undecided'),
+          reason: 'cell ($r,$c)',
+        );
       }
     }
   });

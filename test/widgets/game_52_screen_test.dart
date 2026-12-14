@@ -32,10 +32,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -48,7 +51,8 @@ Future<void> _tapCell(WidgetTester tester, int row, int col) async {
 
 int _cellCount() => find
     .byWidgetPredicate(
-        (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+    )
     .evaluate()
     .length;
 
@@ -66,10 +70,7 @@ Future<void> _chooseDifficulty(
 }
 
 /// Places every star of the answer through the screen.
-Future<void> _playAnswer(
-  WidgetTester tester,
-  StarBattleGame reference,
-) async {
+Future<void> _playAnswer(WidgetTester tester, StarBattleGame reference) async {
   for (var r = 0; r < reference.size; r++) {
     for (var c = 0; c < reference.size; c++) {
       if (reference.solutionAt(r, c)) await _tapCell(tester, r, c);
@@ -154,8 +155,11 @@ void main() {
 
     await _tapCell(tester, 0, 0);
     await _tapCell(tester, 0, 2);
-    expect(_cellLabel(tester, 0, 0), isNot(contains('breaks a rule')),
-        reason: 'two stars in a row is the quota');
+    expect(
+      _cellLabel(tester, 0, 0),
+      isNot(contains('breaks a rule')),
+      reason: 'two stars in a row is the quota',
+    );
 
     await _tapCell(tester, 0, 4);
 
@@ -256,8 +260,11 @@ void main() {
 
     expect(_pillValue(tester, 'MOVES'), '0');
     expect(_pillValue(tester, 'STARS'), '0/16');
-    expect(_cellLabel(tester, 3, 3), region,
-        reason: 'the same puzzle should remain');
+    expect(
+      _cellLabel(tester, 3, 3),
+      region,
+      reason: 'the same puzzle should remain',
+    );
   });
 
   testWidgets('a new puzzle replaces the board', (tester) async {

@@ -1,74 +1,101 @@
 import 'package:flutter/material.dart';
-import '../core/game_registry.dart';
-import 'game_icon.dart';
 
+import '../app/looks/kit/default_kit.dart';
+import '../app/looks/look_theme.dart';
+import '../core/feel/game_feel.dart';
+import '../core/game_registry.dart';
+
+/// A game on Home: its comic icon fills the card, its name sits in a caption
+/// strip under it. The card is a box of the look (in Comic Chaos an ink
+/// outline and a hard shadow) and sinks in when pressed.
 class GameCard extends StatelessWidget {
   final GameMeta game;
 
   const GameCard({super.key, required this.game});
 
+  /// Height of the caption strip for the given text scaler.
+  static double captionHeight(TextScaler scaler) => scaler.scale(18) * 1.2 + 14;
+
+  void _open(BuildContext context) {
+    GameFeel.tap();
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => game.builder()));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => game.builder())),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                game.color.withValues(alpha: 0.8),
-                game.color.withValues(alpha: 0.4),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          padding: const EdgeInsets.all(12),
+    final look = context.look;
+    final colors = look.colors;
+    final kit = look.kit as DefaultKit;
+    final style = kit.boxStyle(
+      look,
+      LookBoxRequest(radius: look.radiusLarge, boxed: true),
+    );
+    final line = look.shape.borderWidth;
+    final inner = BorderRadius.circular(
+      (look.shape.radiusLarge - line).clamp(0, double.infinity).toDouble(),
+    );
+
+    return LookPressRegion(
+      onTap: () => _open(context),
+      button: true,
+      semanticLabel: game.name,
+      pressedScale: look.motion.pressScale,
+      duration: look.motion.fast,
+      curve: look.motion.enter,
+      builder: (context, pressed) => LookBox(
+        style: style,
+        pressed: pressed,
+        duration: look.motion.fast,
+        curve: look.motion.enter,
+        child: ClipRRect(
+          borderRadius: inner,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GameIcon(game: game),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black26,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '#${game.id.toString().padLeft(2, '0')}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.white70,
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => Image.asset(
+                    game.iconAsset,
+                    fit: BoxFit.cover,
+                    cacheWidth:
+                        (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
+                            .round(),
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => ColoredBox(
+                      color: game.color,
+                      child: Center(
+                        child: Icon(game.icon, size: 40, color: colors.ink),
                       ),
                     ),
                   ),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                game.name,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 2),
-              Text(
-                game.category,
-                style: const TextStyle(fontSize: 11, color: Colors.white70),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.surfaceVariant,
+                  border: Border(
+                    top: BorderSide(color: colors.outline, width: line),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    game.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: look.text.display(
+                      18,
+                      color: colors.ink,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

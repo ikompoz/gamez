@@ -12,8 +12,12 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.3.2
-  provider: ^6.1.2
   url_launcher: ^6.3.3
+  provider: ^6.1.5+1
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.2
+  auto_size_text: ^3.0.0
+  audioplayers: ^6.5.1
   package_info_plus: ^10.2.2
 
 dev_dependencies:
@@ -28,5 +32,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Flutter asset folders are not recursive: every folder needs its own line.
   assets:
     - assets/icons/
+    # Bundled fonts only; runtime fetching is off in main().
+    - assets/google_fonts/
+    # Comic Chaos sound set, the same files as Quizl's and Thinkletz's.
+    - assets/sounds/comic/

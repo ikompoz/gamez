@@ -68,8 +68,9 @@ void main() {
     await _disposeGame(tester);
   });
 
-  testWidgets('tapping a column drops a disc and hands over to the AI',
-      (tester) async {
+  testWidgets('tapping a column drops a disc and hands over to the AI', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapColumn(tester, 3);
@@ -85,8 +86,9 @@ void main() {
     await _disposeGame(tester);
   });
 
-  testWidgets('the player cannot move while the AI is thinking',
-      (tester) async {
+  testWidgets('the player cannot move while the AI is thinking', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapColumn(tester, 3);
@@ -137,8 +139,9 @@ void main() {
     await _disposeGame(tester);
   });
 
-  testWidgets('disposing while the AI is thinking cancels the timer',
-      (tester) async {
+  testWidgets('disposing while the AI is thinking cancels the timer', (
+    tester,
+  ) async {
     await _pumpGame(tester);
     await _tapColumn(tester, 3);
 

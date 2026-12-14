@@ -11,10 +11,8 @@ Future<void> _pumpGame(WidgetTester tester) async {
 }
 
 /// Finds the number-pad key for [digit], which lives outside the grid.
-Finder _padKey(String digit) => find.descendant(
-      of: find.byType(InkWell),
-      matching: find.text(digit),
-    );
+Finder _padKey(String digit) =>
+    find.descendant(of: find.byType(InkWell), matching: find.text(digit));
 
 void main() {
   setUp(() {
@@ -42,8 +40,9 @@ void main() {
     expect(find.text('Erase'), findsOneWidget);
   });
 
-  testWidgets('pre-selects the first empty cell so the pad is usable at once',
-      (tester) async {
+  testWidgets('pre-selects the first empty cell so the pad is usable at once', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     // Without a pre-selection the pad reads as broken on first open.
@@ -60,9 +59,7 @@ void main() {
     await _pumpGame(tester);
 
     final before = tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.value.contains('left'),
-      ),
+      find.byWidgetPredicate((w) => w is ScorePill && w.value.contains('left')),
     );
     final remainingBefore = int.parse(before.value.split(' ').first);
 
@@ -82,14 +79,13 @@ void main() {
     fail('no digit entry reduced the remaining count');
   });
 
-  testWidgets('a hint fills a cell and reduces the remaining count',
-      (tester) async {
+  testWidgets('a hint fills a cell and reduces the remaining count', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final before = tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.value.contains('left'),
-      ),
+      find.byWidgetPredicate((w) => w is ScorePill && w.value.contains('left')),
     );
     final remainingBefore = int.parse(before.value.split(' ').first);
 
@@ -97,9 +93,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final after = tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.value.contains('left'),
-      ),
+      find.byWidgetPredicate((w) => w is ScorePill && w.value.contains('left')),
     );
     final remainingAfter = int.parse(after.value.split(' ').first);
 

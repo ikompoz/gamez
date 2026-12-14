@@ -14,9 +14,7 @@ const int _seed = 2;
 KakuroGame get _reference => KakuroGame(random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -33,8 +31,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -50,9 +49,7 @@ Future<void> _tapDigit(WidgetTester tester, int digit) async {
   await tester.tap(
     find
         .byWidgetPredicate(
-          (w) =>
-              w is Semantics &&
-              (w.properties.label ?? '') == 'Digit $digit',
+          (w) => w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
         )
         .first,
   );
@@ -93,8 +90,7 @@ void main() {
     for (var digit = 1; digit <= 9; digit++) {
       expect(
         find.byWidgetPredicate(
-          (w) =>
-              w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
+          (w) => w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
         ),
         findsOneWidget,
         reason: 'digit $digit',
@@ -121,8 +117,7 @@ void main() {
 
     expect(
       find.byWidgetPredicate(
-        (w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Clue:'),
+        (w) => w is Semantics && (w.properties.label ?? '').startsWith('Clue:'),
       ),
       findsWidgets,
     );

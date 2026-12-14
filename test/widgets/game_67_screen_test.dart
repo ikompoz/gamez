@@ -34,8 +34,7 @@ Future<void> _pumpGame(
 ShakashakaGame _reference({
   int seed = 1,
   Difficulty difficulty = Difficulty.easy,
-}) =>
-    ShakashakaGame(difficulty: difficulty, random: Random(seed));
+}) => ShakashakaGame(difficulty: difficulty, random: Random(seed));
 
 List<String> _cellLabels(WidgetTester tester) => tester
     .widgetList<Semantics>(find.byType(Semantics))
@@ -45,14 +44,16 @@ List<String> _cellLabels(WidgetTester tester) => tester
     .toList();
 
 Finder _cellAt(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
+      ),
+);
 
-String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(tester)
-    .firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
+String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(
+  tester,
+).firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
 
 /// Where in a cell to tap for [state].
 const _aim = {
@@ -95,10 +96,10 @@ Future<void> _solveThroughUi(
 }
 
 (int, int) _firstWhiteCell(ShakashakaGame game) => [
-      for (var r = 0; r < game.size; r++)
-        for (var c = 0; c < game.size; c++)
-          if (!game.isWall(r, c)) (r, c),
-    ].first;
+  for (var r = 0; r < game.size; r++)
+    for (var c = 0; c < game.size; c++)
+      if (!game.isWall(r, c)) (r, c),
+].first;
 
 /// A triangle the logic says is wrong beyond repair once the white cells
 /// around it are dotted: the cell, its triangle, and the dots.
@@ -142,12 +143,11 @@ Future<void> _playUnfixable(
   }
 }
 
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
-      ),
-    );
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 void main() {
   setUp(() {
@@ -176,8 +176,7 @@ void main() {
       for (var r = 0; r < reference.size; r++) {
         for (var c = 0; c < reference.size; c++) {
           final label = _labelAt(tester, r, c);
-          expect(label.contains('wall'), reference.isWall(r, c),
-              reason: label);
+          expect(label.contains('wall'), reference.isWall(r, c), reason: label);
           if (reference.hasClue(r, c)) {
             expect(label, contains('numbered ${reference.clueAt(r, c)}'));
           }
@@ -188,12 +187,10 @@ void main() {
     testWidgets('opens with no triangles placed', (tester) async {
       await _pumpGame(tester);
 
-      expect(_cellLabels(tester).where((l) => l.contains('triangle')),
-          isEmpty);
+      expect(_cellLabels(tester).where((l) => l.contains('triangle')), isEmpty);
     });
 
-    testWidgets('every white cell answers in all four corners',
-        (tester) async {
+    testWidgets('every white cell answers in all four corners', (tester) async {
       // The corner decides the triangle, so each corner of each cell has
       // to reach that cell and no other.
       final reference = _reference();
@@ -204,8 +201,11 @@ void main() {
           if (reference.isWall(r, c)) continue;
           for (final state in kTriangles) {
             await _tapFor(tester, r, c, state);
-            expect(_labelAt(tester, r, c), contains(_words[state]!),
-                reason: 'row $r col $c');
+            expect(
+              _labelAt(tester, r, c),
+              contains(_words[state]!),
+              reason: 'row $r col $c',
+            );
           }
           // The last corner again takes it off.
           await _tapFor(tester, r, c, kTriangles.last);
@@ -263,19 +263,18 @@ void main() {
   });
 
   group('feedback', () {
-    testWidgets('an untouched board is not reported as wrong',
-        (tester) async {
+    testWidgets('an untouched board is not reported as wrong', (tester) async {
       await _pumpGame(tester);
 
       expect(
-        _cellLabels(tester)
-            .where((l) => l.contains('cannot') || l.contains('breaks')),
+        _cellLabels(
+          tester,
+        ).where((l) => l.contains('cannot') || l.contains('breaks')),
         isEmpty,
       );
     });
 
-    testWidgets('a number given too many triangles is marked',
-        (tester) async {
+    testWidgets('a number given too many triangles is marked', (tester) async {
       // Find a numbered wall with more white neighbours than its number,
       // and fill them all.
       for (var seed = 1; seed < 30; seed++) {
@@ -313,8 +312,10 @@ void main() {
       await _playUnfixable(tester, move);
 
       expect(_labelAt(tester, r, c), contains('breaks a rectangle'));
-      expect(find.textContaining('can no longer be a rectangle'),
-          findsOneWidget);
+      expect(
+        find.textContaining('can no longer be a rectangle'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('mistake marking can be turned off', (tester) async {
@@ -322,8 +323,11 @@ void main() {
       final (r, c) = move.$1;
       await _pumpGame(tester);
       await _playUnfixable(tester, move);
-      expect(_labelAt(tester, r, c), contains('breaks a rectangle'),
-          reason: 'there is a mistake to hide');
+      expect(
+        _labelAt(tester, r, c),
+        contains('breaks a rectangle'),
+        reason: 'there is a mistake to hide',
+      );
 
       await tester.tap(find.byIcon(Icons.visibility));
       await tester.pump();
@@ -372,8 +376,7 @@ void main() {
       expect(prefs.getInt('game_67_bestscore_easy'), isNotNull);
     });
 
-    testWidgets('solving after a hint does not record a best',
-        (tester) async {
+    testWidgets('solving after a hint does not record a best', (tester) async {
       await _pumpGame(tester);
       await tester.tap(find.text('Reveal a cell'));
       await tester.pump();
@@ -431,8 +434,9 @@ void main() {
   group('controls', () {
     testWidgets('the hint button settles a cell', (tester) async {
       await _pumpGame(tester);
-      final before =
-          _cellLabels(tester).where((l) => l.contains(', empty')).length;
+      final before = _cellLabels(
+        tester,
+      ).where((l) => l.contains(', empty')).length;
 
       await tester.tap(find.text('Reveal a cell'));
       await tester.pump();
@@ -451,13 +455,13 @@ void main() {
       await tester.tap(find.byIcon(Icons.restart_alt));
       await tester.pump();
 
-      expect(_cellLabels(tester).where((l) => l.contains('triangle')),
-          isEmpty);
+      expect(_cellLabels(tester).where((l) => l.contains('triangle')), isEmpty);
       expect(_pill(tester, 'MOVES').value, '0');
     });
 
-    testWidgets('changing difficulty deals a board of the new size',
-        (tester) async {
+    testWidgets('changing difficulty deals a board of the new size', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       final picker = tester.widget<SegmentedButton<Difficulty>>(
@@ -488,8 +492,7 @@ void main() {
         await tester.pump();
       }
 
-      expect(_cellLabels(tester).where((l) => l.contains('triangle')),
-          isEmpty);
+      expect(_cellLabels(tester).where((l) => l.contains('triangle')), isEmpty);
       expect(_pill(tester, 'MOVES').value, '0');
     });
 
@@ -536,8 +539,9 @@ void main() {
       expect(_cellLabels(tester).length, 100);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump();

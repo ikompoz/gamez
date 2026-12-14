@@ -13,9 +13,15 @@ import 'package:gamez/games/game_70_pentomino/game_screen.dart';
 import 'package:gamez/games/game_70_pentomino/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pumpGame(WidgetTester tester, {Board board = Board.sixByTen}) async {
+Future<void> _pumpGame(
+  WidgetTester tester, {
+  Board board = Board.sixByTen,
+}) async {
   await tester.pumpWidget(
-      MaterialApp(home: GameScreen(key: ValueKey(board), board: board)));
+    MaterialApp(
+      home: GameScreen(key: ValueKey(board), board: board),
+    ),
+  );
   await tester.pump();
 }
 
@@ -27,37 +33,40 @@ List<String> _labels(WidgetTester tester, String prefix) => tester
     .toList();
 
 Finder _piece(String letter) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Piece $letter,'),
-    );
+  (w) =>
+      w is Semantics && (w.properties.label ?? '').startsWith('Piece $letter,'),
+);
 
 String _pieceLabel(WidgetTester tester, String letter) =>
     _labels(tester, 'Piece $letter,').single;
 
 Finder _square(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
+      ),
+);
 
 String _squareLabel(WidgetTester tester, int row, int col) =>
     _labels(tester, 'Row ${row + 1} column ${col + 1},').single;
 
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
-      ),
-    );
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 int _turnOf(WidgetTester tester, String letter) => int.parse(
-    RegExp(r'turn (\d)').firstMatch(_pieceLabel(tester, letter))!.group(1)!);
+  RegExp(r'turn (\d)').firstMatch(_pieceLabel(tester, letter))!.group(1)!,
+);
 
 /// Selects a tray piece and turns it to [orientation] with the buttons.
 Future<void> _selectAndOrient(
-    WidgetTester tester, String letter, int orientation) async {
+  WidgetTester tester,
+  String letter,
+  int orientation,
+) async {
   if (!_pieceLabel(tester, letter).contains('selected')) {
     await tester.tap(_piece(letter).first);
     await tester.pump();
@@ -84,11 +93,14 @@ Future<void> _dragTo(
 ) async {
   final corner = tester.getRect(_square(0, 0).first);
   final cell = corner.width;
-  final drop = corner.topLeft +
+  final drop =
+      corner.topLeft +
       Offset(left * cell, top * cell) +
       Offset(shape.width * cell / 2, shape.height * cell + cell);
 
-  final gesture = await tester.startGesture(tester.getCenter(_piece(letter).first));
+  final gesture = await tester.startGesture(
+    tester.getCenter(_piece(letter).first),
+  );
   await gesture.moveBy(const Offset(0, -30));
   await tester.pump();
   await gesture.moveTo(drop);
@@ -118,8 +130,9 @@ void main() {
       expect(find.text('Pentomino Fit'), findsOneWidget);
     });
 
-    testWidgets('opens on a 6×10 board with all twelve pieces in the tray',
-        (tester) async {
+    testWidgets('opens on a 6×10 board with all twelve pieces in the tray', (
+      tester,
+    ) async {
       // The shipped board was 5×10, too small for the twelve pieces.
       await _pumpGame(tester);
 
@@ -133,7 +146,8 @@ void main() {
     testWidgets('each board is offered and holds 60 squares', (tester) async {
       await _pumpGame(tester);
       final picker = tester.widget<SegmentedButton<Board>>(
-          find.byType(SegmentedButton<Board>));
+        find.byType(SegmentedButton<Board>),
+      );
       picker.onSelectionChanged!({Board.threeByTwenty});
       await tester.pumpAndSettle();
 
@@ -149,7 +163,8 @@ void main() {
       expect(
         tester
             .widget<IconButton>(
-                find.widgetWithIcon(IconButton, Icons.rotate_right))
+              find.widgetWithIcon(IconButton, Icons.rotate_right),
+            )
             .onPressed,
         isNull,
       );
@@ -183,8 +198,9 @@ void main() {
       expect(_pill(tester, 'PLACED').value, '1');
     });
 
-    testWidgets('a piece dragged from the tray lands under the drop',
-        (tester) async {
+    testWidgets('a piece dragged from the tray lands under the drop', (
+      tester,
+    ) async {
       await _pumpGame(tester);
       final shape = orientationsOf('P').first;
 
@@ -205,12 +221,14 @@ void main() {
       expect(_pieceLabel(tester, 'I'), contains('row 6 column 1'));
     });
 
-    testWidgets('a piece dropped back on the tray is not an attempt',
-        (tester) async {
+    testWidgets('a piece dropped back on the tray is not an attempt', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
-      final gesture =
-          await tester.startGesture(tester.getCenter(_piece('F').first));
+      final gesture = await tester.startGesture(
+        tester.getCenter(_piece('F').first),
+      );
       await gesture.moveBy(const Offset(0, -10));
       await tester.pump();
       await gesture.moveBy(const Offset(0, 20));
@@ -284,8 +302,7 @@ void main() {
       expect(find.byType(WinBanner), findsNothing);
     });
 
-    testWidgets('filling the board wins and records the time',
-        (tester) async {
+    testWidgets('filling the board wins and records the time', (tester) async {
       final plan = PentominoGame().solve()!;
       await _pumpGame(tester);
 
@@ -321,8 +338,9 @@ void main() {
       expect(prefs.getInt('game_70_besttime_sixByTen'), isNull);
     });
 
-    testWidgets('a hint says when the pieces down cannot be completed',
-        (tester) async {
+    testWidgets('a hint says when the pieces down cannot be completed', (
+      tester,
+    ) async {
       await _pumpGame(tester);
       await tester.tap(_piece('X').first);
       await tester.pump();
@@ -384,8 +402,7 @@ void main() {
       expect(_pill(tester, 'TIME').value, '0:00');
     });
 
-    testWidgets('the help sheet explains turning and flipping',
-        (tester) async {
+    testWidgets('the help sheet explains turning and flipping', (tester) async {
       await _pumpGame(tester);
 
       await tester.tap(find.byIcon(Icons.help_outline));
@@ -405,7 +422,9 @@ void main() {
       for (final board in Board.values) {
         await _pumpGame(tester, board: board);
         expect(tester.takeException(), isNull, reason: board.label);
-        final last = tester.getRect(_square(board.rows - 1, board.cols - 1).first);
+        final last = tester.getRect(
+          _square(board.rows - 1, board.cols - 1).first,
+        );
         expect(last.right, lessThanOrEqualTo(320), reason: board.label);
       }
     });
@@ -433,8 +452,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('survives disposal while loading, with its clock stopped',
-        (tester) async {
+    testWidgets('survives disposal while loading, with its clock stopped', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump(const Duration(seconds: 2));

@@ -15,9 +15,7 @@ AkariGame get _reference =>
     AkariGame(level: AkariLevel.easy, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,8 +32,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -92,9 +91,11 @@ void main() {
     final ref = _reference;
 
     for (final entry in ref.clues.entries) {
-      expect(_cellLabel(tester, entry.key),
-          contains('wall needing ${entry.value}'),
-          reason: 'wall at ${entry.key}');
+      expect(
+        _cellLabel(tester, entry.key),
+        contains('wall needing ${entry.value}'),
+        reason: 'wall at ${entry.key}',
+      );
     }
   });
 
@@ -136,10 +137,7 @@ void main() {
 
     expect(_pillValue(tester, 'BULBS'), '1');
     // Fewer squares are dark than before.
-    expect(
-      int.parse(_pillValue(tester, 'DARK')),
-      lessThan(ref.whiteCount),
-    );
+    expect(int.parse(_pillValue(tester, 'DARK')), lessThan(ref.whiteCount));
   });
 
   testWidgets('a crossed square places no bulb', (tester) async {

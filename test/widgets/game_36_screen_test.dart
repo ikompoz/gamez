@@ -33,8 +33,9 @@ Finder _cellFinder(int row, int col) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1}, column ${col + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1}, column ${col + 1},',
+          ),
     )
     .first;
 
@@ -71,14 +72,16 @@ void main() {
 
     for (var r = 0; r < 3; r++) {
       for (var c = 0; c < 3; c++) {
-        expect(_cellLabel(tester, r, c), endsWith('empty'),
-            reason: 'cell ($r,$c)');
+        expect(
+          _cellLabel(tester, r, c),
+          endsWith('empty'),
+          reason: 'cell ($r,$c)',
+        );
       }
     }
   });
 
-  testWidgets('tapping places an X and the computer replies',
-      (tester) async {
+  testWidgets('tapping places an X and the computer replies', (tester) async {
     await _pumpGame(tester);
 
     await _tapCell(tester, 1, 1);
@@ -109,8 +112,9 @@ void main() {
     expect(_cellLabel(tester, 0, 0), contains('X'));
   });
 
-  testWidgets('cells cannot be tapped while the computer thinks',
-      (tester) async {
+  testWidgets('cells cannot be tapped while the computer thinks', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapCell(tester, 0, 0);
@@ -169,8 +173,7 @@ void main() {
     // If the computer won, its line is marked. A draw marks nothing.
     final marked = find.byWidgetPredicate(
       (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').contains('winning line'),
+          w is Semantics && (w.properties.label ?? '').contains('winning line'),
     );
     final drew = find.textContaining('draw').evaluate().isNotEmpty;
 

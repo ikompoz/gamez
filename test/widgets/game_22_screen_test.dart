@@ -16,9 +16,7 @@ SlidingPuzzle get _reference =>
     SlidingPuzzle(size: kEightPuzzleSize, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -120,8 +118,10 @@ void main() {
     await _pumpGame(tester);
 
     final board = _reference;
-    final movable = List.generate(9, (i) => i)
-        .firstWhere((i) => board.tiles[i] != 0 && board.canMove(i));
+    final movable = List.generate(
+      9,
+      (i) => i,
+    ).firstWhere((i) => board.tiles[i] != 0 && board.canMove(i));
 
     await _tapTile(tester, board.tiles[movable]);
 
@@ -132,9 +132,10 @@ void main() {
     await _pumpGame(tester);
 
     final board = _reference;
-    final stuck = List.generate(9, (i) => i)
-        .where((i) => board.tiles[i] != 0 && !board.canMove(i))
-        .toList();
+    final stuck = List.generate(
+      9,
+      (i) => i,
+    ).where((i) => board.tiles[i] != 0 && !board.canMove(i)).toList();
 
     expect(stuck, isNotEmpty, reason: 'some tile should be unreachable');
     await _tapTile(tester, board.tiles[stuck.first]);
@@ -148,15 +149,13 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (w) =>
-            w is Semantics &&
-            (w.properties.label ?? '').contains('can move'),
+            w is Semantics && (w.properties.label ?? '').contains('can move'),
       ),
       findsWidgets,
     );
   });
 
-  testWidgets('solving optimally wins with a perfect message',
-      (tester) async {
+  testWidgets('solving optimally wins with a perfect message', (tester) async {
     await _pumpGame(tester);
 
     await _solve(tester);
@@ -175,8 +174,7 @@ void main() {
     expect(_pillValue(tester, 'MOVES'), '$optimal');
   });
 
-  testWidgets('a new board resets and recomputes the target',
-      (tester) async {
+  testWidgets('a new board resets and recomputes the target', (tester) async {
     await _pumpGame(tester);
     await _solve(tester);
 

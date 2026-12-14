@@ -43,22 +43,19 @@ List<String> _cellLabels(WidgetTester tester) => _labels(tester, 'Row ');
 List<String> _clueLabels(WidgetTester tester) => _labels(tester, 'Corner ');
 
 Finder _cellAt(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
+      ),
+);
 
-String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(tester)
-    .firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
+String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(
+  tester,
+).firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
 
 /// Taps a cell until it shows the state wanted.
-Future<void> _setCell(
-  WidgetTester tester,
-  int row,
-  int col,
-  int state,
-) async {
+Future<void> _setCell(WidgetTester tester, int row, int col, int state) async {
   final wanted = state == kShaded ? 'shaded' : 'clear';
   for (var taps = 0; taps < 4; taps++) {
     if (_labelAt(tester, row, col).contains(', $wanted')) return;
@@ -68,10 +65,7 @@ Future<void> _setCell(
 }
 
 /// Plays the generator's shading through the UI.
-Future<void> _solveThroughUi(
-  WidgetTester tester,
-  CreekGame reference,
-) async {
+Future<void> _solveThroughUi(WidgetTester tester, CreekGame reference) async {
   for (var r = 0; r < reference.size; r++) {
     for (var c = 0; c < reference.size; c++) {
       await _setCell(tester, r, c, reference.solutionAt(r, c));
@@ -102,8 +96,10 @@ void main() {
     testWidgets('clues sit on corners, not in cells', (tester) async {
       // Creek's defining feature: the numbers belong to the lattice
       // between cells, so there is one more corner per side than cells.
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
@@ -111,16 +107,19 @@ void main() {
       expect(reference.cornerSize, reference.size + 1);
     });
 
-    testWidgets('every cell is tappable despite the clue discs',
-        (tester) async {
+    testWidgets('every cell is tappable despite the clue discs', (
+      tester,
+    ) async {
       // The discs are drawn over the cell borders, so this checks they
       // do not swallow taps.
       tester.view.physicalSize = const Size(400, 820);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       await _pumpGame(tester);
 
       for (var r = 0; r < reference.size; r++) {
@@ -128,8 +127,11 @@ void main() {
           final before = _labelAt(tester, r, c);
           await tester.tap(_cellAt(r, c).first, warnIfMissed: false);
           await tester.pump();
-          expect(_labelAt(tester, r, c), isNot(before),
-              reason: 'cell ($r,$c) did not respond');
+          expect(
+            _labelAt(tester, r, c),
+            isNot(before),
+            reason: 'cell ($r,$c) did not respond',
+          );
         }
       }
     });
@@ -137,15 +139,19 @@ void main() {
     testWidgets('opens with every cell blank', (tester) async {
       await _pumpGame(tester);
 
-      expect(_cellLabels(tester).where((l) => l.contains(', blank')).length,
-          25);
+      expect(
+        _cellLabels(tester).where((l) => l.contains(', blank')).length,
+        25,
+      );
       expect(find.textContaining('cells left to decide'), findsOneWidget);
     });
 
     testWidgets('the board has something shaded to find', (tester) async {
       // The fallback defect: 9 of 25 shipped boards had nothing shaded.
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
@@ -208,10 +214,11 @@ void main() {
   });
 
   group('corner feedback', () {
-    testWidgets('a corner that cannot be satisfied is marked',
-        (tester) async {
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('a corner that cannot be satisfied is marked', (tester) async {
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // Find a corner with a clue below the number of cells it touches,
       // then over-shade it.
@@ -225,8 +232,11 @@ void main() {
           break;
         }
       }
-      expect(corner, isNotNull,
-          reason: 'the board needs a corner that can be over-shaded');
+      expect(
+        corner,
+        isNotNull,
+        reason: 'the board needs a corner that can be over-shaded',
+      );
 
       await _pumpGame(tester);
       for (final (r, c) in reference.cellsAroundCorner(corner!.$1, corner.$2)) {
@@ -234,16 +244,17 @@ void main() {
       }
 
       expect(
-        _clueLabels(tester)
-            .where((l) => l.contains('cannot be satisfied')),
+        _clueLabels(tester).where((l) => l.contains('cannot be satisfied')),
         isNotEmpty,
       );
       expect(find.textContaining('cannot be satisfied now'), findsOneWidget);
     });
 
     testWidgets('a corner exactly met is marked satisfied', (tester) async {
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // A grid corner touches one cell, so one tap settles it.
       (int, int)? single;
@@ -280,8 +291,7 @@ void main() {
       );
     });
 
-    testWidgets('an untouched board is not reported as wrong',
-        (tester) async {
+    testWidgets('an untouched board is not reported as wrong', (tester) async {
       // A corner that is merely unfinished must not be flagged, or the
       // whole board would look wrong before any play.
       await _pumpGame(tester);
@@ -294,8 +304,10 @@ void main() {
     });
 
     testWidgets('mistake marking can be turned off', (tester) async {
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       (int, int)? corner;
       for (var r = 0; r < reference.cornerSize && corner == null; r++) {
@@ -335,8 +347,10 @@ void main() {
     });
 
     testWidgets('shading the grid correctly wins', (tester) async {
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -347,8 +361,10 @@ void main() {
     });
 
     testWidgets('a win records a best score', (tester) async {
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -358,10 +374,11 @@ void main() {
       expect(prefs.getInt('game_65_bestscore_easy'), isNotNull);
     });
 
-    testWidgets('solving after a hint does not record a best',
-        (tester) async {
-      final reference =
-          CreekGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('solving after a hint does not record a best', (tester) async {
+      final reference = CreekGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await tester.tap(find.text('Reveal a cell'));
@@ -379,9 +396,7 @@ void main() {
 
   group('best scores', () {
     testWidgets('a stored best is shown', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'game_65_bestscore_easy': 31,
-      });
+      SharedPreferences.setMockInitialValues({'game_65_bestscore_easy': 31});
 
       await _pumpGame(tester);
       await tester.pump();
@@ -427,8 +442,9 @@ void main() {
   group('controls', () {
     testWidgets('the hint button decides a cell', (tester) async {
       await _pumpGame(tester);
-      final before =
-          _cellLabels(tester).where((l) => l.contains(', blank')).length;
+      final before = _cellLabels(
+        tester,
+      ).where((l) => l.contains(', blank')).length;
 
       await tester.tap(find.text('Reveal a cell'));
       await tester.pump();
@@ -447,8 +463,10 @@ void main() {
       await tester.tap(find.byIcon(Icons.restart_alt));
       await tester.pump();
 
-      expect(_cellLabels(tester).where((l) => l.contains(', blank')).length,
-          25);
+      expect(
+        _cellLabels(tester).where((l) => l.contains(', blank')).length,
+        25,
+      );
 
       final pill = tester.widget<ScorePill>(
         find.byWidgetPredicate(
@@ -458,8 +476,9 @@ void main() {
       expect(pill.value, '0');
     });
 
-    testWidgets('changing difficulty deals a board of the new size',
-        (tester) async {
+    testWidgets('changing difficulty deals a board of the new size', (
+      tester,
+    ) async {
       await _pumpGame(tester, difficulty: Difficulty.easy);
       expect(_cellLabels(tester).length, 25);
 
@@ -491,8 +510,11 @@ void main() {
         await tester.pump();
       }
 
-      expect(_cellLabels(tester).where((l) => l.contains(', blank')).length,
-          25, reason: 'a fresh board is untouched');
+      expect(
+        _cellLabels(tester).where((l) => l.contains(', blank')).length,
+        25,
+        reason: 'a fresh board is untouched',
+      );
     });
 
     testWidgets('the help sheet explains the corner rule', (tester) async {
@@ -538,8 +560,9 @@ void main() {
       expect(_cellLabels(tester).length, 81);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump();

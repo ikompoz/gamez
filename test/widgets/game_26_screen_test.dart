@@ -16,9 +16,7 @@ SlitherlinkGame get _reference =>
     SlitherlinkGame(level: SlitherLevel.easy, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,7 +32,8 @@ String _pillValue(WidgetTester tester, String label) {
 /// Finds an edge by its semantic prefix.
 Finder _edgeFinder(Edge edge) {
   final orientation = edge.kind == EdgeKind.horizontal ? 'across' : 'down';
-  final prefix = 'Edge $orientation from row ${edge.from.$1 + 1}, '
+  final prefix =
+      'Edge $orientation from row ${edge.from.$1 + 1}, '
       'column ${edge.from.$2 + 1},';
 
   return find
@@ -217,10 +216,7 @@ void main() {
 
     expect(find.byType(WinBanner), findsOneWidget);
     expect(find.textContaining('One clean loop'), findsOneWidget);
-    expect(
-      _pillValue(tester, 'LINES'),
-      '${_reference.requiredCount}',
-    );
+    expect(_pillValue(tester, 'LINES'), '${_reference.requiredCount}');
   });
 
   testWidgets('solving records a completed board', (tester) async {

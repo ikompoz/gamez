@@ -54,12 +54,16 @@ void main() {
     await _pumpGame(tester);
 
     // The first tap is guaranteed safe and always opens more than one cell.
-    await tester.tapAt(tester.getTopLeft(find.byType(GridView)) +
-        const Offset(10, 10));
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(GridView)) + const Offset(10, 10),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.byType(WinBanner), findsNothing,
-        reason: 'the opening tap must never lose the round');
+    expect(
+      find.byType(WinBanner),
+      findsNothing,
+      reason: 'the opening tap must never lose the round',
+    );
     // The clock only runs once the board is live.
     final time = tester.widget<ScorePill>(
       find.byWidgetPredicate((w) => w is ScorePill && w.label == 'Time'),
@@ -82,8 +86,9 @@ void main() {
     expect(toggle.selected, {true});
   });
 
-  testWidgets('flagging in flag mode decrements the mine counter',
-      (tester) async {
+  testWidgets('flagging in flag mode decrements the mine counter', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await tester.tap(find.text('Flag'));
@@ -91,8 +96,9 @@ void main() {
 
     // Tap the top-left cell specifically: tapping the GridView's centre can
     // land on the gap between cells.
-    await tester.tapAt(tester.getTopLeft(find.byType(GridView)) +
-        const Offset(10, 10));
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(GridView)) + const Offset(10, 10),
+    );
     await tester.pumpAndSettle();
 
     expect(_pillValue(tester, 'MINES'), 9);
@@ -131,8 +137,9 @@ void main() {
     expect(best.value, '2:05');
   });
 
-  testWidgets('the wide hard board scrolls instead of overflowing',
-      (tester) async {
+  testWidgets('the wide hard board scrolls instead of overflowing', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

@@ -57,8 +57,7 @@ void main() {
     expect(find.bySemanticsLabel('Pink'), findsNothing);
   });
 
-  testWidgets('submit is disabled until the draft is complete',
-      (tester) async {
+  testWidgets('submit is disabled until the draft is complete', (tester) async {
     await _pumpGame(tester);
 
     final button = tester.widget<FilledButton>(
@@ -70,8 +69,9 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
-  testWidgets('tapping colours fills the draft and enables submit',
-      (tester) async {
+  testWidgets('tapping colours fills the draft and enables submit', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     for (var i = 0; i < 4; i++) {
@@ -88,8 +88,9 @@ void main() {
     expect(button.onPressed, isNotNull);
   });
 
-  testWidgets('submitting consumes a try and records the guess',
-      (tester) async {
+  testWidgets('submitting consumes a try and records the guess', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _playHintedGuess(tester);
@@ -111,12 +112,16 @@ void main() {
         matching: find.byType(FilledButton),
       ),
     );
-    expect(button.onPressed, isNotNull,
-        reason: 'a hint should leave the draft complete');
+    expect(
+      button.onPressed,
+      isNotNull,
+      reason: 'a hint should leave the draft complete',
+    );
   });
 
-  testWidgets('playing hints to the end wins and shows a banner',
-      (tester) async {
+  testWidgets('playing hints to the end wins and shows a banner', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     for (var i = 0; i < 10; i++) {
@@ -176,8 +181,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the best score',
-      (tester) async {
+  testWidgets('survives disposal while loading the best score', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();

@@ -58,8 +58,9 @@ void main() {
     await _disposeGame(tester);
   });
 
-  testWidgets('pressing start begins the run and hides the prompt',
-      (tester) async {
+  testWidgets('pressing start begins the run and hides the prompt', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await tester.tap(find.text('Start'));

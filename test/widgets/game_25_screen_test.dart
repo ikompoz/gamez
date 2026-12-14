@@ -15,9 +15,7 @@ NurikabeGame get _reference =>
     NurikabeGame(level: NurikabeLevel.easy, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,8 +32,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -92,9 +91,11 @@ void main() {
     final ref = _reference;
 
     for (final entry in ref.clues.entries) {
-      expect(_cellLabel(tester, entry.key),
-          contains('island of ${entry.value}'),
-          reason: 'clue at ${entry.key}');
+      expect(
+        _cellLabel(tester, entry.key),
+        contains('island of ${entry.value}'),
+        reason: 'clue at ${entry.key}',
+      );
     }
   });
 
@@ -161,7 +162,10 @@ void main() {
     expect(corner, isNotNull, reason: 'the board should have a clear 2x2');
     final (row, col) = corner!;
     for (final cell in [
-      (row, col), (row, col + 1), (row + 1, col), (row + 1, col + 1),
+      (row, col),
+      (row, col + 1),
+      (row + 1, col),
+      (row + 1, col + 1),
     ]) {
       await _tapCell(tester, cell);
     }
@@ -186,8 +190,10 @@ void main() {
     await _solve(tester);
 
     expect(find.byType(WinBanner), findsOneWidget);
-    expect(find.textContaining('Every island is the right size'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Every island is the right size'),
+      findsOneWidget,
+    );
     expect(_pillValue(tester, 'LEFT'), '0');
   });
 

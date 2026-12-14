@@ -32,10 +32,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -99,16 +102,19 @@ void main() {
     await _pumpGame(tester);
 
     final cells = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+        )
         .evaluate()
         .length;
 
     expect(cells, reference.size * reference.size);
   });
 
-  testWidgets('the puzzle it opens with has exactly one answer',
-      (tester) async {
+  testWidgets('the puzzle it opens with has exactly one answer', (
+    tester,
+  ) async {
     // The shipped generator blanked 40% of cells at random: a quarter of
     // easy boards and a third of medium ones had several solutions.
     final reference = BinaryPuzzleGame(random: Random(1));
@@ -141,8 +147,9 @@ void main() {
     );
   });
 
-  testWidgets('tapping a cell cycles it through empty, zero and one',
-      (tester) async {
+  testWidgets('tapping a cell cycles it through empty, zero and one', (
+    tester,
+  ) async {
     final reference = BinaryPuzzleGame(random: Random(1));
     final (row, col) = _firstEmpty(reference);
 
@@ -278,8 +285,11 @@ void main() {
     for (var r = 0; r < reference.size; r++) {
       for (var c = 0; c < reference.size; c++) {
         if (reference.isFixed(r, c)) continue;
-        while (!_cellLabel(tester, r, c)
-            .contains(', ${reference.solutionAt(r, c)}')) {
+        while (!_cellLabel(
+          tester,
+          r,
+          c,
+        ).contains(', ${reference.solutionAt(r, c)}')) {
           await _tapCell(tester, r, c);
         }
       }
@@ -342,8 +352,10 @@ void main() {
   testWidgets('changing size makes a bigger grid', (tester) async {
     await _pumpGame(tester);
     final small = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+        )
         .evaluate()
         .length;
     expect(small, 36);
@@ -351,8 +363,10 @@ void main() {
     await _chooseDifficulty(tester, Difficulty.medium);
 
     final large = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+        )
         .evaluate()
         .length;
     expect(large, 64);
@@ -422,8 +436,10 @@ void main() {
     await _pumpGame(tester, difficulty: Difficulty.hard);
 
     final cells = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+        )
         .evaluate()
         .length;
     expect(cells, 100);

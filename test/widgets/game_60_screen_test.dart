@@ -52,34 +52,33 @@ bool _isNumberLabel(String label, int value) {
 }
 
 Finder _padButton(int value) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          w.properties.label != null &&
-          _isNumberLabel(w.properties.label!, value),
-    );
+  (w) =>
+      w is Semantics &&
+      w.properties.label != null &&
+      _isNumberLabel(w.properties.label!, value),
+);
 
 Finder _cellAt(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
+      ),
+);
 
 /// Plays the whole solution through the UI, tapping cell then number.
 ///
 /// Only cells the screen still shows as empty are filled. A revealed
 /// cell already holds its answer, and tapping that number again would
 /// toggle it back off — which left the grid one cell short and no win.
-Future<void> _solveThroughUi(
-  WidgetTester tester,
-  SuguruGame reference,
-) async {
+Future<void> _solveThroughUi(WidgetTester tester, SuguruGame reference) async {
   for (var r = 0; r < reference.size; r++) {
     for (var c = 0; c < reference.size; c++) {
       if (reference.isFixed(r, c)) continue;
 
-      final label = _cellLabels(tester)
-          .firstWhere((l) => l.startsWith('Row ${r + 1} column ${c + 1},'));
+      final label = _cellLabels(
+        tester,
+      ).firstWhere((l) => l.startsWith('Row ${r + 1} column ${c + 1},'));
       if (!label.contains('empty')) continue;
 
       await tester.tap(_cellAt(r, c).first);
@@ -113,20 +112,23 @@ void main() {
     testWidgets('shows the clues it was dealt', (tester) async {
       // The shipped screen showed none: its clues came off an all-zero
       // solution grid.
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       expect(reference.clueCount, greaterThan(0));
 
       await _pumpGame(tester);
 
-      final given = _cellLabels(tester)
-          .where((label) => label.contains(', given'))
-          .length;
+      final given = _cellLabels(
+        tester,
+      ).where((label) => label.contains(', given')).length;
       expect(given, reference.clueCount);
     });
 
-    testWidgets('every cell names its region and that region\'s size',
-        (tester) async {
+    testWidgets('every cell names its region and that region\'s size', (
+      tester,
+    ) async {
       // Region shape is most of the information in a Suguru, so it has to
       // reach a screen reader as well as the eye.
       await _pumpGame(tester);
@@ -149,8 +151,10 @@ void main() {
 
   group('entering numbers', () {
     testWidgets('a cell can be selected and filled', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -171,8 +175,9 @@ void main() {
 
       expect(
         _cellLabels(tester)
-            .where((l) =>
-                l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'))
+            .where(
+              (l) => l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'),
+            )
             .single,
         contains('number 1'),
       );
@@ -185,12 +190,15 @@ void main() {
       expect(button.properties.enabled, isFalse);
     });
 
-    testWidgets('a number too large for the region is disabled',
-        (tester) async {
+    testWidgets('a number too large for the region is disabled', (
+      tester,
+    ) async {
       // A two-cell region holds only 1 and 2, so the rest of the pad must
       // be unavailable while such a cell is selected.
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       (int, int)? small;
       for (var region = 0; region < reference.regionCount; region++) {
@@ -208,15 +216,21 @@ void main() {
       await tester.tap(_cellAt(small!.$1, small.$2).first);
       await tester.pump();
 
-      expect(tester.widget<Semantics>(_padButton(2).first).properties.enabled,
-          isTrue);
-      expect(tester.widget<Semantics>(_padButton(3).first).properties.enabled,
-          isFalse);
+      expect(
+        tester.widget<Semantics>(_padButton(2).first).properties.enabled,
+        isTrue,
+      );
+      expect(
+        tester.widget<Semantics>(_padButton(3).first).properties.enabled,
+        isFalse,
+      );
     });
 
     testWidgets('a clue cannot be selected', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final clue = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -233,10 +247,13 @@ void main() {
       );
     });
 
-    testWidgets('tapping the same number twice clears the cell',
-        (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('tapping the same number twice clears the cell', (
+      tester,
+    ) async {
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -253,16 +270,19 @@ void main() {
 
       expect(
         _cellLabels(tester)
-            .where((l) =>
-                l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'))
+            .where(
+              (l) => l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'),
+            )
             .single,
         contains('empty'),
       );
     });
 
     testWidgets('the move count rises as numbers go in', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -285,10 +305,13 @@ void main() {
   });
 
   group('mistakes', () {
-    testWidgets('two touching cells with the same number are marked',
-        (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('two touching cells with the same number are marked', (
+      tester,
+    ) async {
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       // Two side-by-side open cells in different regions.
       (int, int)? first;
@@ -304,8 +327,11 @@ void main() {
           break;
         }
       }
-      expect(second, isNotNull,
-          reason: 'the board needs two adjacent open cells across a border');
+      expect(
+        second,
+        isNotNull,
+        reason: 'the board needs two adjacent open cells across a border',
+      );
 
       await _pumpGame(tester);
       for (final cell in [first!, second!]) {
@@ -322,8 +348,10 @@ void main() {
     });
 
     testWidgets('mistake marking can be turned off', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       (int, int)? first;
       (int, int)? second;
@@ -371,8 +399,10 @@ void main() {
     });
 
     testWidgets('filling the grid correctly wins', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -383,8 +413,10 @@ void main() {
     });
 
     testWidgets('a win records a best score', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await _solveThroughUi(tester, reference);
@@ -395,8 +427,10 @@ void main() {
     });
 
     testWidgets('solving with a hint does not record a best', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
       await tester.tap(find.text('Reveal a cell'));
@@ -414,9 +448,7 @@ void main() {
 
   group('best scores', () {
     testWidgets('a stored best is shown', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'game_60_bestscore_easy': 19,
-      });
+      SharedPreferences.setMockInitialValues({'game_60_bestscore_easy': 19});
 
       await _pumpGame(tester);
       await tester.pump();
@@ -464,9 +496,9 @@ void main() {
   group('controls', () {
     testWidgets('the hint button fills a cell', (tester) async {
       await _pumpGame(tester);
-      final before = _cellLabels(tester)
-          .where((l) => l.contains('empty'))
-          .length;
+      final before = _cellLabels(
+        tester,
+      ).where((l) => l.contains('empty')).length;
 
       await tester.tap(find.text('Reveal a cell'));
       await tester.pump();
@@ -477,10 +509,13 @@ void main() {
       );
     });
 
-    testWidgets('clearing entries empties the board but keeps the clues',
-        (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('clearing entries empties the board but keeps the clues', (
+      tester,
+    ) async {
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -496,9 +531,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.restart_alt));
       await tester.pump();
 
-      final given = _cellLabels(tester)
-          .where((label) => label.contains(', given'))
-          .length;
+      final given = _cellLabels(
+        tester,
+      ).where((label) => label.contains(', given')).length;
       expect(given, reference.clueCount, reason: 'clues stay');
 
       final pill = tester.widget<ScorePill>(
@@ -509,10 +544,13 @@ void main() {
       expect(pill.value, '0');
     });
 
-    testWidgets('the backspace button clears the selected cell',
-        (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+    testWidgets('the backspace button clears the selected cell', (
+      tester,
+    ) async {
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -526,29 +564,31 @@ void main() {
       await tester.pump();
 
       await tester.tap(
-        find.byWidgetPredicate(
-          (w) =>
-              w is Semantics && w.properties.label == 'Clear this cell',
-        ).first,
+        find
+            .byWidgetPredicate(
+              (w) => w is Semantics && w.properties.label == 'Clear this cell',
+            )
+            .first,
       );
       await tester.pump();
 
       expect(
         _cellLabels(tester)
-            .where((l) =>
-                l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'))
+            .where(
+              (l) => l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'),
+            )
             .single,
         contains('empty'),
       );
     });
 
-    testWidgets('changing difficulty deals a board of the new size',
-        (tester) async {
+    testWidgets('changing difficulty deals a board of the new size', (
+      tester,
+    ) async {
       await _pumpGame(tester, difficulty: Difficulty.easy);
       expect(_cellLabels(tester).length, 25);
 
-      final picker =
-          tester.widget<SegmentedButton<Difficulty>>(
+      final picker = tester.widget<SegmentedButton<Difficulty>>(
         find.byType(SegmentedButton<Difficulty>),
       );
       picker.onSelectionChanged!({Difficulty.medium});
@@ -590,8 +630,10 @@ void main() {
 
   group('status line', () {
     testWidgets('counts the cells left', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
 
       await _pumpGame(tester);
 
@@ -602,8 +644,10 @@ void main() {
     });
 
     testWidgets('names the range once a cell is chosen', (tester) async {
-      final reference =
-          SuguruGame(difficulty: Difficulty.easy, random: Random(1));
+      final reference = SuguruGame(
+        difficulty: Difficulty.easy,
+        random: Random(1),
+      );
       final open = [
         for (var r = 0; r < reference.size; r++)
           for (var c = 0; c < reference.size; c++)
@@ -651,8 +695,9 @@ void main() {
       expect(_cellLabels(tester).length, 49);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       await tester.pump();

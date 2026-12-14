@@ -12,9 +12,7 @@ import 'package:gamez/games/game_43_freecell/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester, {int seed = 1}) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(seed))));
   await tester.pump();
 }
 
@@ -102,8 +100,9 @@ void main() {
 
     var total = 0;
     for (var col = 1; col <= FreeCellGame.columnCount; col++) {
-      final cards =
-          _labels().where((l) => l.startsWith('Column $col card ')).length;
+      final cards = _labels()
+          .where((l) => l.startsWith('Column $col card '))
+          .length;
       expect(cards, greaterThan(0), reason: 'column $col');
       total += cards;
     }
@@ -208,12 +207,16 @@ void main() {
     await _tap(tester, 'Column $other card 1');
     await _tap(tester, 'Free cell 1');
 
-    expect(_pillValue(tester, 'MOVES'), after,
-        reason: 'the cell was already taken');
+    expect(
+      _pillValue(tester, 'MOVES'),
+      after,
+      reason: 'the cell was already taken',
+    );
   });
 
-  testWidgets('aces go home by themselves without counting as moves',
-      (tester) async {
+  testWidgets('aces go home by themselves without counting as moves', (
+    tester,
+  ) async {
     // Auto-play sends only cards that can never be needed again. Seed 1
     // deals an ace on top of a column, so it goes up after the first
     // move — but the player did not make that move, so it must not be
@@ -232,8 +235,11 @@ void main() {
     await _tap(tester, 'Free cell 1');
 
     expect(int.parse(_pillValue(tester, 'HOME')), greaterThan(0));
-    expect(_pillValue(tester, 'MOVES'), '1',
-        reason: 'only the player move counts');
+    expect(
+      _pillValue(tester, 'MOVES'),
+      '1',
+      reason: 'only the player move counts',
+    );
   });
 
   testWidgets('a new deal resets the board', (tester) async {

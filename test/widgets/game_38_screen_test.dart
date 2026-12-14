@@ -39,8 +39,9 @@ Finder _cellFinder(int row, int col) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1}, column ${col + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1}, column ${col + 1},',
+          ),
     )
     .first;
 
@@ -88,8 +89,11 @@ void main() {
     await _pumpGame(tester);
 
     for (final (row, col) in const [(2, 3), (3, 2), (4, 5), (5, 4)]) {
-      expect(_cellLabel(tester, row, col), endsWith('playable'),
-          reason: '($row,$col) is a legal opening move');
+      expect(
+        _cellLabel(tester, row, col),
+        endsWith('playable'),
+        reason: '($row,$col) is a legal opening move',
+      );
     }
     expect(_cellLabel(tester, 0, 0), endsWith('empty'));
   });
@@ -100,8 +104,11 @@ void main() {
     await _tapCell(tester, 2, 3);
 
     expect(_cellLabel(tester, 2, 3), contains('black'));
-    expect(_cellLabel(tester, 3, 3), contains('black'),
-        reason: 'the white disc between two black ones flips');
+    expect(
+      _cellLabel(tester, 3, 3),
+      contains('black'),
+      reason: 'the white disc between two black ones flips',
+    );
     expect(_pillValue(tester, 'YOU ●'), '4');
 
     await tester.pump(_thinking);

@@ -15,15 +15,20 @@ import 'package:gamez/games/game_71_color_sort/game_screen.dart';
 import 'package:gamez/games/game_71_color_sort/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pumpGame(WidgetTester tester,
-    {int seed = 2, int difficulty = 0}) async {
-  await tester.pumpWidget(MaterialApp(
-    home: GameScreen(
-      key: ValueKey('$seed/$difficulty'),
-      random: Random(seed),
-      difficulty: difficulty,
+Future<void> _pumpGame(
+  WidgetTester tester, {
+  int seed = 2,
+  int difficulty = 0,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: GameScreen(
+        key: ValueKey('$seed/$difficulty'),
+        random: Random(seed),
+        difficulty: difficulty,
+      ),
     ),
-  ));
+  );
   await tester.pump();
 }
 
@@ -38,10 +43,10 @@ List<String> _tubeLabels(WidgetTester tester) => tester
     .toList();
 
 Finder _tube(int i) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Tube ${i + 1} of'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith('Tube ${i + 1} of'),
+);
 
 String _label(WidgetTester tester, int i) =>
     _tubeLabels(tester).firstWhere((l) => l.startsWith('Tube ${i + 1} of'));
@@ -58,12 +63,11 @@ String _contents(SortGame game, int i) {
       : 'bottom to top: ${units.map((c) => names[c]).join(", ")}';
 }
 
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
-      ),
-    );
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 Future<void> _move(WidgetTester tester, int from, int to) async {
   await tester.tap(_tube(from).first);
@@ -99,8 +103,11 @@ void main() {
     testWidgets('each difficulty deals its own size', (tester) async {
       for (final (difficulty, tubes) in [(0, 6), (1, 8), (2, 7)]) {
         await _pumpGame(tester, difficulty: difficulty);
-        expect(_tubeLabels(tester).length, tubes,
-            reason: GameScreen.levels[difficulty].label);
+        expect(
+          _tubeLabels(tester).length,
+          tubes,
+          reason: GameScreen.levels[difficulty].label,
+        );
       }
     });
 
@@ -115,8 +122,9 @@ void main() {
   });
 
   group('pouring', () {
-    testWidgets('a tap chooses a tube and a second tap lets it go',
-        (tester) async {
+    testWidgets('a tap chooses a tube and a second tap lets it go', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(_tube(0).first);
@@ -139,8 +147,7 @@ void main() {
       expect(_label(tester, empty), isNot(contains('selected')));
     });
 
-    testWidgets('a pour moves the top colour as the rules say',
-        (tester) async {
+    testWidgets('a pour moves the top colour as the rules say', (tester) async {
       final reference = _reference();
       final (from, to) = reference.usefulMoves.first;
       reference.move(from, to);
@@ -154,8 +161,9 @@ void main() {
       expect(_pill(tester, 'MOVES').value, '1');
     });
 
-    testWidgets('tapping a tube that cannot take the pour chooses it instead',
-        (tester) async {
+    testWidgets('tapping a tube that cannot take the pour chooses it instead', (
+      tester,
+    ) async {
       final reference = _reference();
       (int, int)? pair;
       for (var a = 0; a < reference.tubeCount && pair == null; a++) {
@@ -222,8 +230,7 @@ void main() {
       expect(find.byType(WinBanner), findsNothing);
     });
 
-    testWidgets('sorting the tubes wins and records the moves',
-        (tester) async {
+    testWidgets('sorting the tubes wins and records the moves', (tester) async {
       final plan = _reference().solve()!;
       await _pumpGame(tester);
       for (final (a, b) in plan) {

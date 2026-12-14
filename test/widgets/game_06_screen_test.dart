@@ -36,8 +36,11 @@ void main() {
 
     expect(_pillValue(tester, 'MOVES'), '0');
     expect(_pillValue(tester, 'PLACED'), contains('/15'));
-    expect(_pillValue(tester, 'BEST'), '—',
-        reason: 'no record yet should read as a dash, not zero');
+    expect(
+      _pillValue(tester, 'BEST'),
+      '—',
+      reason: 'no record yet should read as a dash, not zero',
+    );
   });
 
   testWidgets('renders fifteen tiles and one gap', (tester) async {
@@ -51,8 +54,9 @@ void main() {
     expect(tester.widgetList(tiles).length, 15);
   });
 
-  testWidgets('tapping a movable tile increments the move counter',
-      (tester) async {
+  testWidgets('tapping a movable tile increments the move counter', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     // Tap tiles until one of them is a legal move.
@@ -70,8 +74,9 @@ void main() {
     fail('no tile tap registered as a move');
   });
 
-  testWidgets('tapping a tile out of line with the gap does nothing',
-      (tester) async {
+  testWidgets('tapping a tile out of line with the gap does nothing', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final tiles = find.descendant(
@@ -132,8 +137,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the best score',
-      (tester) async {
+  testWidgets('survives disposal while loading the best score', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();

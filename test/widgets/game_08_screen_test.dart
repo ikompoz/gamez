@@ -72,8 +72,7 @@ void main() {
     final after = _pillValue(tester, 'LEFT');
 
     // Either the count dropped (correct fill) or a mistake was recorded.
-    final changed =
-        after != before || _pillValue(tester, 'MISTAKES') != '0';
+    final changed = after != before || _pillValue(tester, 'MISTAKES') != '0';
     expect(changed, isTrue);
   });
 
@@ -151,8 +150,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the solve count',
-      (tester) async {
+  testWidgets('survives disposal while loading the solve count', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();

@@ -32,10 +32,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -48,9 +51,11 @@ Future<void> _tapCell(WidgetTester tester, int row, int col) async {
 
 Future<void> _tapValue(WidgetTester tester, int value) async {
   final finder = find
-      .byWidgetPredicate((w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Value $value'))
+      .byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            (w.properties.label ?? '').startsWith('Value $value'),
+      )
       .first;
   tester.widget<Semantics>(finder).properties.onTap!();
   await tester.pump();
@@ -61,14 +66,18 @@ Future<void> _tapValue(WidgetTester tester, int value) async {
 /// Sign labels also read "... row 1 column 2 ...", so matching on
 /// " column " alone counted them too — a 4×4 reported 19.
 int _cellCount() => find
-    .byWidgetPredicate((w) =>
-        w is Semantics && (w.properties.label ?? '').startsWith('Row '))
+    .byWidgetPredicate(
+      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Row '),
+    )
     .evaluate()
     .length;
 
 int _signCount() => find
-    .byWidgetPredicate((w) =>
-        w is Semantics && (w.properties.label ?? '').startsWith('Sign between'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith('Sign between'),
+    )
     .evaluate()
     .length;
 
@@ -140,8 +149,9 @@ void main() {
     expect(_signCount(), reference.inequalities.length);
   });
 
-  testWidgets('the puzzle it opens with has exactly one answer',
-      (tester) async {
+  testWidgets('the puzzle it opens with has exactly one answer', (
+    tester,
+  ) async {
     // The shipped version gave 15-17% of the possible signs and checked
     // nothing: 44 of 80 puzzles were ambiguous.
     final reference = FutoshikiGame(
@@ -166,23 +176,30 @@ void main() {
 
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith(
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith(
                   'Sign between row ${sign.smaller.row + 1} column '
-                  '${sign.smaller.col + 1}'))
+                  '${sign.smaller.col + 1}',
+                ),
+          )
           .evaluate(),
       isNotEmpty,
     );
   });
 
-  testWidgets('a value can only be entered after picking a cell',
-      (tester) async {
+  testWidgets('a value can only be entered after picking a cell', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     final pad = find
-        .byWidgetPredicate((w) =>
-            w is Semantics && (w.properties.label ?? '').startsWith('Value 1'))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').startsWith('Value 1'),
+        )
         .first;
     expect(
       tester.widget<Semantics>(pad).properties.label,
@@ -236,9 +253,11 @@ void main() {
     await _tapValue(tester, 4);
 
     final clear = find
-        .byWidgetPredicate((w) =>
-            w is Semantics &&
-            (w.properties.label ?? '').startsWith('Clear the cell'))
+        .byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label ?? '').startsWith('Clear the cell'),
+        )
         .first;
     tester.widget<Semantics>(clear).properties.onTap!();
     await tester.pump();
@@ -301,8 +320,7 @@ void main() {
         );
         probe.setValue(sign.smaller.row, sign.smaller.col, a);
         probe.setValue(sign.larger.row, sign.larger.col, b);
-        if (probe.duplicates.isEmpty &&
-            probe.brokenInequalities.isNotEmpty) {
+        if (probe.duplicates.isEmpty && probe.brokenInequalities.isNotEmpty) {
           low = a;
           high = b;
           found = true;
@@ -310,8 +328,11 @@ void main() {
         }
       }
     }
-    expect(found, isTrue,
-        reason: 'seed 1 should allow breaking a sign on its own');
+    expect(
+      found,
+      isTrue,
+      reason: 'seed 1 should allow breaking a sign on its own',
+    );
 
     await _pumpGame(tester);
     await _tapCell(tester, sign.smaller.row, sign.smaller.col);
@@ -467,9 +488,11 @@ void main() {
     await _pumpGame(tester);
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Value 5'))
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Value 5'),
+          )
           .evaluate(),
       isEmpty,
       reason: 'a 4×4 has no value 5',
@@ -479,9 +502,11 @@ void main() {
 
     expect(
       find
-          .byWidgetPredicate((w) =>
-              w is Semantics &&
-              (w.properties.label ?? '').startsWith('Value 6'))
+          .byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label ?? '').startsWith('Value 6'),
+          )
           .evaluate(),
       isNotEmpty,
     );
@@ -543,8 +568,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('every cell and value stays reachable on a small screen',
-      (tester) async {
+  testWidgets('every cell and value stays reachable on a small screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -555,9 +581,11 @@ void main() {
     for (var value = 1; value <= 6; value++) {
       expect(
         find
-            .byWidgetPredicate((w) =>
-                w is Semantics &&
-                (w.properties.label ?? '').startsWith('Value $value'))
+            .byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  (w.properties.label ?? '').startsWith('Value $value'),
+            )
             .evaluate(),
         isNotEmpty,
         reason: 'value $value',

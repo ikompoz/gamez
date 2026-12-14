@@ -32,10 +32,13 @@ String _pillValue(WidgetTester tester, String label) {
 }
 
 Finder _cellFinder(int row, int col) => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '')
-            .startsWith('Row ${row + 1} column ${col + 1},'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').startsWith(
+            'Row ${row + 1} column ${col + 1},',
+          ),
+    )
     .first;
 
 String _cellLabel(WidgetTester tester, int row, int col) =>
@@ -51,10 +54,12 @@ Future<void> _tapCell(WidgetTester tester, int row, int col) async {
 /// The row clues are labelled "Row 1 needs ..." and would otherwise be
 /// counted as cells — a 5×5 board reported 30.
 int _cellCount() => find
-    .byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '').contains(' column ') &&
-        (w.properties.label ?? '').contains('thermometer'))
+    .byWidgetPredicate(
+      (w) =>
+          w is Semantics &&
+          (w.properties.label ?? '').contains(' column ') &&
+          (w.properties.label ?? '').contains('thermometer'),
+    )
     .evaluate()
     .length;
 
@@ -130,7 +135,8 @@ void main() {
     final label = _cellLabel(tester, 0, 0);
     expect(label, contains('thermometer'));
     expect(
-      label.contains('bulb') || label.contains('tip') ||
+      label.contains('bulb') ||
+          label.contains('tip') ||
           label.contains('middle'),
       isTrue,
     );
@@ -181,9 +187,11 @@ void main() {
     await _pumpGame(tester);
     await _tapCell(tester, second.row, second.col);
 
-    expect(_cellLabel(tester, tube.bulb.row, tube.bulb.col),
-        contains('filled'),
-        reason: 'mercury never leaves a gap');
+    expect(
+      _cellLabel(tester, tube.bulb.row, tube.bulb.col),
+      contains('filled'),
+      reason: 'mercury never leaves a gap',
+    );
     expect(_cellLabel(tester, second.row, second.col), contains('filled'));
   });
 
@@ -198,20 +206,26 @@ void main() {
     for (var i = 0; i < reference.size; i++) {
       expect(
         find
-            .byWidgetPredicate((w) =>
-                w is Semantics &&
-                (w.properties.label ?? '')
-                    .startsWith('Row ${i + 1} needs ${reference.rowClues[i]}'))
+            .byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  (w.properties.label ?? '').startsWith(
+                    'Row ${i + 1} needs ${reference.rowClues[i]}',
+                  ),
+            )
             .evaluate(),
         isNotEmpty,
         reason: 'row $i clue',
       );
       expect(
         find
-            .byWidgetPredicate((w) =>
-                w is Semantics &&
-                (w.properties.label ?? '').startsWith(
-                    'Column ${i + 1} needs ${reference.colClues[i]}'))
+            .byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  (w.properties.label ?? '').startsWith(
+                    'Column ${i + 1} needs ${reference.colClues[i]}',
+                  ),
+            )
             .evaluate(),
         isNotEmpty,
         reason: 'column $i clue',
@@ -261,7 +275,8 @@ void main() {
     await _pumpGame(tester);
 
     await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Fill one thermometer'));
+      find.widgetWithText(OutlinedButton, 'Fill one thermometer'),
+    );
     await tester.pump();
 
     expect(_pillValue(tester, 'MOVES'), '1');
@@ -275,14 +290,16 @@ void main() {
 
     await _pumpGame(tester);
     await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Fill one thermometer'));
+      find.widgetWithText(OutlinedButton, 'Fill one thermometer'),
+    );
     await tester.pump();
 
     // Finish with hints.
     for (var i = 0; i < 40; i++) {
       if (find.byType(WinBanner).evaluate().isNotEmpty) break;
       await tester.tap(
-          find.widgetWithText(OutlinedButton, 'Fill one thermometer'));
+        find.widgetWithText(OutlinedButton, 'Fill one thermometer'),
+      );
       await tester.pump();
     }
 
@@ -315,8 +332,11 @@ void main() {
     await tester.pump();
 
     expect(_pillValue(tester, 'MOVES'), '0');
-    expect(_pillValue(tester, 'LINES LEFT'), clue,
-        reason: 'the same puzzle should remain');
+    expect(
+      _pillValue(tester, 'LINES LEFT'),
+      clue,
+      reason: 'the same puzzle should remain',
+    );
   });
 
   testWidgets('a new puzzle replaces the board', (tester) async {

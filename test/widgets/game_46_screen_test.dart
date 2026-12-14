@@ -79,14 +79,16 @@ void main() {
     await _pumpGame(tester);
 
     double yOf(String disc) {
-      final box = find
-          .descendant(
-            of: find.byType(GameBoard),
-            matching: find.text(disc),
-          )
-          .evaluate()
-          .first
-          .renderObject! as RenderBox;
+      final box =
+          find
+                  .descendant(
+                    of: find.byType(GameBoard),
+                    matching: find.text(disc),
+                  )
+                  .evaluate()
+                  .first
+                  .renderObject!
+              as RenderBox;
       return box.localToGlobal(Offset.zero).dy;
     }
 
@@ -94,8 +96,9 @@ void main() {
     expect(yOf('2'), greaterThan(yOf('1')));
   });
 
-  testWidgets('a tap picks a peg up and a second one moves the disc',
-      (tester) async {
+  testWidgets('a tap picks a peg up and a second one moves the disc', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tap(tester, 'Peg A');
@@ -201,7 +204,13 @@ void main() {
 
     // The optimal seven-move route that finishes on B rather than C.
     const route = [
-      [0, 1], [0, 2], [1, 2], [0, 1], [2, 0], [2, 1], [0, 1],
+      [0, 1],
+      [0, 2],
+      [1, 2],
+      [0, 1],
+      [2, 0],
+      [2, 1],
+      [0, 1],
     ];
     for (final step in route) {
       await _tap(tester, 'Peg ${HanoiMove.pegName(step[0])}');
@@ -243,8 +252,7 @@ void main() {
     expect(_label(tester, 'Peg A'), contains('discs 1, 2, 3, 4, 5'));
   });
 
-  testWidgets('best scores are kept separately per disc count',
-      (tester) async {
+  testWidgets('best scores are kept separately per disc count', (tester) async {
     // The shipped version shared one key, so a 7-move three-disc win became
     // a record a six-disc game could never beat — its own optimum is 63.
     SharedPreferences.setMockInitialValues({
@@ -259,8 +267,11 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, '5'));
     await tester.pumpAndSettle();
 
-    expect(_pillValue(tester, 'BEST'), '31',
-        reason: 'the five-disc record, not the three-disc one');
+    expect(
+      _pillValue(tester, 'BEST'),
+      '31',
+      reason: 'the five-disc record, not the three-disc one',
+    );
   });
 
   testWidgets('a disc count with no record shows a dash', (tester) async {
@@ -350,9 +361,11 @@ void main() {
     for (final peg in ['A', 'B', 'C']) {
       expect(
         find
-            .byWidgetPredicate((w) =>
-                w is Semantics &&
-                (w.properties.label ?? '').startsWith('Peg $peg'))
+            .byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  (w.properties.label ?? '').startsWith('Peg $peg'),
+            )
             .evaluate(),
         isNotEmpty,
         reason: 'peg $peg',

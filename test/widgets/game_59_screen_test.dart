@@ -14,9 +14,7 @@ import 'package:gamez/games/game_59_calcudoku/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester, {int seed = 1}) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(seed))));
   await tester.pump();
 }
 
@@ -25,8 +23,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('renders the shared game shell under its own name',
-      (tester) async {
+  testWidgets('renders the shared game shell under its own name', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
@@ -42,10 +41,16 @@ void main() {
 
     await _pumpGame(tester);
 
-    expect(find.text(calcudokuCageLabel(cage)), findsWidgets,
-        reason: 'the Calcudoku form should be on screen');
-    expect(find.text(cage.label), findsNothing,
-        reason: 'the KenKen form should not');
+    expect(
+      find.text(calcudokuCageLabel(cage)),
+      findsWidgets,
+      reason: 'the Calcudoku form should be on screen',
+    );
+    expect(
+      find.text(cage.label),
+      findsNothing,
+      reason: 'the KenKen form should not',
+    );
   });
 
   testWidgets('a single-cell cage shows a bare digit', (tester) async {
@@ -87,8 +92,9 @@ void main() {
     expect(given * 100 / reference.cellCount, lessThan(40));
   });
 
-  testWidgets('the help sheet explains the Calcudoku labelling',
-      (tester) async {
+  testWidgets('the help sheet explains the Calcudoku labelling', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await tester.tap(find.byIcon(Icons.help_outline));
@@ -97,8 +103,9 @@ void main() {
     expect(find.textContaining('operator first'), findsWidgets);
   });
 
-  testWidgets('best scores use the Calcudoku key, not the KenKen one',
-      (tester) async {
+  testWidgets('best scores use the Calcudoku key, not the KenKen one', (
+    tester,
+  ) async {
     // The two games share a screen, so their scores must not share
     // storage.
     SharedPreferences.setMockInitialValues({

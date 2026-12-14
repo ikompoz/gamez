@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/game_registry.dart';
 import 'package:gamez/home/game_card.dart';
-import 'package:gamez/home/game_icon.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -46,15 +45,19 @@ void main() {
     }
   });
 
-  testWidgets('the card shows the icon, fitting the smallest card', (
+  testWidgets('the card shows the icon full-width, fitting the smallest card', (
     tester,
   ) async {
     final game = kGames.first;
     await tester.pumpWidget(
       MaterialApp(
         home: Center(
-          // A card on a 320 px phone: two columns, 12 px gaps.
-          child: SizedBox(width: 142, height: 129, child: GameCard(game: game)),
+          // A card on a 320 px phone: two columns, 16 px margins, 14 px gap.
+          child: SizedBox(
+            width: 137,
+            height: 137 + GameCard.captionHeight(TextScaler.noScaling) + 4,
+            child: GameCard(game: game),
+          ),
         ),
       ),
     );
@@ -66,9 +69,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(GameIcon), findsOneWidget);
     final image = tester.widget<Image>(find.byType(Image));
     expect((image.image as ResizeImage).imageProvider, isA<AssetImage>());
+    // The art fills the card from edge to edge.
+    expect(image.fit, BoxFit.cover);
+    expect(tester.getSize(find.byType(Image)).width, greaterThan(130));
     expect(find.byIcon(game.icon), findsNothing);
     expect(find.text(game.name), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -15,9 +15,11 @@ import 'package:gamez/games/game_72_water_sort/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester, {int level = 0}) async {
-  await tester.pumpWidget(MaterialApp(
-    home: GameScreen(key: ValueKey(level), level: level),
-  ));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: GameScreen(key: ValueKey(level), level: level),
+    ),
+  );
   await tester.pump();
 }
 
@@ -34,17 +36,16 @@ List<String> _tubeLabels(WidgetTester tester) => tester
     .toList();
 
 Finder _tube(int i) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Tube ${i + 1} of'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith('Tube ${i + 1} of'),
+);
 
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
-      ),
-    );
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 Future<void> _solve(WidgetTester tester, int level) async {
   for (final (a, b) in _reference(level).solve()!) {
@@ -68,8 +69,9 @@ void main() {
     expect(find.text('Water Sort'), findsOneWidget);
   });
 
-  testWidgets('opens on level 1 with six colours and two spares',
-      (tester) async {
+  testWidgets('opens on level 1 with six colours and two spares', (
+    tester,
+  ) async {
     // The shipped screen had five colours and no levels.
     await _pumpGame(tester);
 
@@ -82,7 +84,9 @@ void main() {
     await _pumpGame(tester);
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left))
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.chevron_left),
+          )
           .onPressed,
       isNull,
     );
@@ -103,8 +107,9 @@ void main() {
     expect(_tubeLabels(tester).length, 14);
   });
 
-  testWidgets('a level is the same puzzle when you come back to it',
-      (tester) async {
+  testWidgets('a level is the same puzzle when you come back to it', (
+    tester,
+  ) async {
     await _pumpGame(tester);
     final first = _tubeLabels(tester);
 
@@ -116,8 +121,7 @@ void main() {
     expect(_tubeLabels(tester), first);
   });
 
-  testWidgets('solving a level records it and offers the next',
-      (tester) async {
+  testWidgets('solving a level records it and offers the next', (tester) async {
     await _pumpGame(tester);
     await _solve(tester, 0);
 
@@ -132,8 +136,9 @@ void main() {
     expect(find.byType(WinBanner), findsNothing);
   });
 
-  testWidgets('stored bests show per level, with a solved mark',
-      (tester) async {
+  testWidgets('stored bests show per level, with a solved mark', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'game_72_bestscore_1': 21,
       'game_72_bestscore_5': 40,

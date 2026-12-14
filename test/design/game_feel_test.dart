@@ -88,6 +88,56 @@ void main() {
       expect(GameFeel.hapticsEnabled, isTrue);
     });
 
+    testWidgets('each kind of feedback plays its comic sound', (
+      tester,
+    ) async {
+      _recordHaptics(tester);
+      final played = <Sfx>[];
+      GameFeel.debugSoundSink = played.add;
+      addTearDown(() => GameFeel.debugSoundSink = null);
+
+      GameFeel.tick();
+      GameFeel.tap();
+      GameFeel.success();
+      GameFeel.impact();
+      GameFeel.error();
+      GameFeel.win();
+      GameFeel.lose();
+      GameFeel.start();
+
+      expect(played, [
+        Sfx.tap,
+        Sfx.tap,
+        Sfx.correct,
+        Sfx.correct,
+        Sfx.wrong,
+        Sfx.victory,
+        Sfx.end,
+        Sfx.start,
+      ]);
+    });
+
+    testWidgets('turning sounds off silences them, and is saved', (
+      tester,
+    ) async {
+      _recordHaptics(tester);
+      final played = <Sfx>[];
+      GameFeel.debugSoundSink = played.add;
+      addTearDown(() => GameFeel.debugSoundSink = null);
+
+      await GameFeel.setSound(false);
+      GameFeel.success();
+      GameFeel.win();
+      expect(played, isEmpty);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(GameFeel.soundKey), isFalse);
+
+      SharedPreferences.setMockInitialValues({GameFeel.soundKey: false});
+      await GameFeel.load();
+      expect(GameFeel.soundEnabled, isFalse);
+      await GameFeel.setSound(true);
+    });
+
     test('an error is signalled even with vibration off', () async {
       await GameFeel.setHaptics(false);
       final before = GameFeel.errors.value;

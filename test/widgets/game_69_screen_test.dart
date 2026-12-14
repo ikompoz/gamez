@@ -25,26 +25,25 @@ List<String> _labels(WidgetTester tester, String prefix) => tester
     .toList();
 
 Finder _piece(int i) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Piece ${i + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith('Piece ${i + 1},'),
+);
 
 String _pieceLabel(WidgetTester tester, int i) =>
     _labels(tester, 'Piece ${i + 1},').single;
 
 Finder _board() => find.byWidgetPredicate(
-      (w) => w is Semantics && (w.properties.label ?? '').startsWith('Board'),
-    );
+  (w) => w is Semantics && (w.properties.label ?? '').startsWith('Board'),
+);
 
 Rect _boardRect(WidgetTester tester) => tester.getRect(_board().first);
 
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
-      ),
-    );
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 /// Board point, in grid units, to screen position.
 Offset _at(WidgetTester tester, double x, double y) {
@@ -56,7 +55,8 @@ Offset _at(WidgetTester tester, double x, double y) {
 /// Turns piece [i] through the buttons until it has [orientation].
 Future<void> _orient(WidgetTester tester, int i, int orientation) async {
   int current() => int.parse(
-      RegExp(r'turn (\d)').firstMatch(_pieceLabel(tester, i))!.group(1)!);
+    RegExp(r'turn (\d)').firstMatch(_pieceLabel(tester, i))!.group(1)!,
+  );
   if ((current() >= 4) != (orientation >= 4)) {
     await tester.tap(find.byTooltip('Flip'));
     await tester.pump();
@@ -70,11 +70,7 @@ Future<void> _orient(WidgetTester tester, int i, int orientation) async {
 /// Places piece [i] with the given orientation and top-left by selecting
 /// it and tapping the board inside its own target area, within half a
 /// cell of its centre so the screen centres it on the intended square.
-Future<void> _placeByTap(
-  WidgetTester tester,
-  int i,
-  Placement spot,
-) async {
+Future<void> _placeByTap(WidgetTester tester, int i, Placement spot) async {
   await tester.tap(_piece(i).first);
   await tester.pump();
   if (!_pieceLabel(tester, i).contains('selected')) {
@@ -125,8 +121,9 @@ void main() {
       expect(find.text('Tangram'), findsOneWidget);
     });
 
-    testWidgets('opens on the first puzzle with all seven pieces in the tray',
-        (tester) async {
+    testWidgets('opens on the first puzzle with all seven pieces in the tray', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       expect(find.text('1. Square'), findsOneWidget);
@@ -148,8 +145,9 @@ void main() {
   });
 
   group('placing', () {
-    testWidgets('a tap on a piece selects it and a second lets it go',
-        (tester) async {
+    testWidgets('a tap on a piece selects it and a second lets it go', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(_piece(2).first);
@@ -161,8 +159,9 @@ void main() {
       expect(_pieceLabel(tester, 2), isNot(contains('selected')));
     });
 
-    testWidgets('a selected piece goes where the board is tapped',
-        (tester) async {
+    testWidgets('a selected piece goes where the board is tapped', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(_piece(5).first); // the square, 1×1
@@ -170,21 +169,28 @@ void main() {
       await tester.tapAt(_at(tester, 3.5, 2.5));
       await tester.pump();
 
-      expect(_pieceLabel(tester, 5), contains('on the board at row 3 column 4'));
+      expect(
+        _pieceLabel(tester, 5),
+        contains('on the board at row 3 column 4'),
+      );
       expect(_pill(tester, 'MOVES').value, '1');
     });
 
-    testWidgets('a piece dragged from the tray lands under the drop',
-        (tester) async {
+    testWidgets('a piece dragged from the tray lands under the drop', (
+      tester,
+    ) async {
       await _pumpGame(tester);
       final rect = _boardRect(tester);
       final cell = rect.width / TangramGame.boardSize;
       // A large triangle, 2×2; it rides a cell above the finger.
       const top = 3, left = 1;
-      final drop = _at(tester, left.toDouble(), top.toDouble()) +
+      final drop =
+          _at(tester, left.toDouble(), top.toDouble()) +
           Offset(2 * cell / 2, 2 * cell + cell);
 
-      final gesture = await tester.startGesture(tester.getCenter(_piece(0).first));
+      final gesture = await tester.startGesture(
+        tester.getCenter(_piece(0).first),
+      );
       await gesture.moveBy(const Offset(0, -30));
       await tester.pump();
       await gesture.moveTo(drop);
@@ -192,8 +198,10 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(_pieceLabel(tester, 0),
-          contains('on the board at row ${top + 1} column ${left + 1}'));
+      expect(
+        _pieceLabel(tester, 0),
+        contains('on the board at row ${top + 1} column ${left + 1}'),
+      );
     });
 
     testWidgets('a dragged piece can land on the bottom row', (tester) async {
@@ -203,11 +211,13 @@ void main() {
       final rect = _boardRect(tester);
       final cell = rect.width / TangramGame.boardSize;
       const top = TangramGame.boardSize - 2, left = 0; // a large triangle
-      final drop = _at(tester, left.toDouble(), top.toDouble()) +
+      final drop =
+          _at(tester, left.toDouble(), top.toDouble()) +
           Offset(2 * cell / 2, 2 * cell + cell);
 
-      final gesture =
-          await tester.startGesture(tester.getCenter(_piece(0).first));
+      final gesture = await tester.startGesture(
+        tester.getCenter(_piece(0).first),
+      );
       await gesture.moveBy(const Offset(0, -30));
       await tester.pump();
       await gesture.moveTo(drop);
@@ -215,12 +225,13 @@ void main() {
       await gesture.up();
       await tester.pump();
 
-      expect(_pieceLabel(tester, 0),
-          contains('on the board at row ${top + 1} column ${left + 1}'));
+      expect(
+        _pieceLabel(tester, 0),
+        contains('on the board at row ${top + 1} column ${left + 1}'),
+      );
     });
 
-    testWidgets('a placed piece can be dragged to a new spot',
-        (tester) async {
+    testWidgets('a placed piece can be dragged to a new spot', (tester) async {
       await _pumpGame(tester);
       await tester.tap(_piece(5).first);
       await tester.pump();
@@ -259,7 +270,9 @@ void main() {
 
       expect(
         tester
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.rotate_right))
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.rotate_right),
+            )
             .onPressed,
         isNull,
       );
@@ -329,8 +342,9 @@ void main() {
       expect(find.byType(WinBanner), findsNothing);
     });
 
-    testWidgets('filling the silhouette wins and records a best',
-        (tester) async {
+    testWidgets('filling the silhouette wins and records a best', (
+      tester,
+    ) async {
       await _pumpGame(tester);
       await _solveThroughUi(tester, 0);
 
@@ -339,8 +353,10 @@ void main() {
       expect(_pill(tester, 'SOLVED').value, '1/20');
 
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt('game_69_bestscore_1'),
-          int.parse(_pill(tester, 'MOVES').value));
+      expect(
+        prefs.getInt('game_69_bestscore_1'),
+        int.parse(_pill(tester, 'MOVES').value),
+      );
     });
 
     testWidgets('a hint means the solve is not recorded', (tester) async {
@@ -366,8 +382,10 @@ void main() {
 
       expect(find.text('2. Rectangle'), findsOneWidget);
       expect(find.byType(WinBanner), findsNothing);
-      expect(_labels(tester, 'Piece ').every((l) => l.contains('in the tray')),
-          isTrue);
+      expect(
+        _labels(tester, 'Piece ').every((l) => l.contains('in the tray')),
+        isTrue,
+      );
     });
   });
 
@@ -376,7 +394,9 @@ void main() {
       await _pumpGame(tester);
       expect(
         tester
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left))
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.chevron_left),
+            )
             .onPressed,
         isNull,
       );

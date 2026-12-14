@@ -32,9 +32,7 @@ List<int> get _deal =>
 }
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -67,8 +65,9 @@ bool _isFaceDown(WidgetTester tester, int index) {
       .byWidgetPredicate(
         (w) =>
             w is Semantics &&
-            (w.properties.label ?? '')
-                .startsWith('Card ${index + 1}, face down'),
+            (w.properties.label ?? '').startsWith(
+              'Card ${index + 1}, face down',
+            ),
       )
       .evaluate()
       .isNotEmpty;
@@ -124,8 +123,11 @@ void main() {
     await _tapCard(tester, 0);
 
     expect(_isFaceDown(tester, 0), isFalse);
-    expect(_pillValue(tester, 'MOVES'), '0',
-        reason: 'one card is not yet a move');
+    expect(
+      _pillValue(tester, 'MOVES'),
+      '0',
+      reason: 'one card is not yet a move',
+    );
   });
 
   testWidgets('a matching pair stays up and scores', (tester) async {
@@ -161,13 +163,13 @@ void main() {
     expect(_pillValue(tester, 'PAIRS'), '0/8');
   });
 
-  testWidgets('a third card is refused while two are showing',
-      (tester) async {
+  testWidgets('a third card is refused while two are showing', (tester) async {
     await _pumpGame(tester);
     final (a, b) = _mismatch;
-    final third = List.generate(16, (i) => i).firstWhere(
-      (i) => i != a && i != b,
-    );
+    final third = List.generate(
+      16,
+      (i) => i,
+    ).firstWhere((i) => i != a && i != b);
 
     await _tapCard(tester, a);
     await _tapCard(tester, b);
@@ -178,8 +180,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1000));
   });
 
-  testWidgets('the board is not ticking before the first flip',
-      (tester) async {
+  testWidgets('the board is not ticking before the first flip', (tester) async {
     // Staring at the board is free. Note that a real Stopwatch reads
     // wall-clock time, so pumping fake durations cannot prove the clock
     // *advances* — only that no ticker was scheduled. The elapsed-time

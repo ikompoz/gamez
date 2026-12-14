@@ -15,9 +15,7 @@ KenKenGame get _reference =>
     KenKenGame(level: KenKenLevel.easy, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,8 +32,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -51,8 +50,7 @@ Future<void> _tapDigit(WidgetTester tester, int digit) async {
   await tester.tap(
     find
         .byWidgetPredicate(
-          (w) =>
-              w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
+          (w) => w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
         )
         .first,
   );
@@ -94,8 +92,7 @@ void main() {
     for (var digit = 1; digit <= _reference.size; digit++) {
       expect(
         find.byWidgetPredicate(
-          (w) =>
-              w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
+          (w) => w is Semantics && (w.properties.label ?? '') == 'Digit $digit',
         ),
         findsOneWidget,
         reason: 'digit $digit',
@@ -117,8 +114,11 @@ void main() {
 
     for (final cage in ref.cages) {
       final anchor = cage.cells.firstWhere(ref.isCageAnchor);
-      expect(_cellLabel(tester, anchor), contains('cage ${cage.label}'),
-          reason: 'cage ${cage.label}');
+      expect(
+        _cellLabel(tester, anchor),
+        contains('cage ${cage.label}'),
+        reason: 'cage ${cage.label}',
+      );
     }
   });
 

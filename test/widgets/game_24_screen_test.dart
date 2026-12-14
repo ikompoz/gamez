@@ -15,9 +15,7 @@ HitoriGame get _reference =>
     HitoriGame(level: HitoriLevel.easy, random: Random(_seed));
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -34,8 +32,9 @@ Finder _cellFinder(Cell cell) => find
     .byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${cell.$1 + 1}, column ${cell.$2 + 1},'),
+          (w.properties.label ?? '').startsWith(
+            'Row ${cell.$1 + 1}, column ${cell.$2 + 1},',
+          ),
     )
     .first;
 
@@ -73,8 +72,11 @@ void main() {
 
     for (var r = 0; r < ref.size; r++) {
       for (var c = 0; c < ref.size; c++) {
-        expect(_cellLabel(tester, (r, c)), contains('${ref.valueAt((r, c))}'),
-            reason: 'cell ($r,$c)');
+        expect(
+          _cellLabel(tester, (r, c)),
+          contains('${ref.valueAt((r, c))}'),
+          reason: 'cell ($r,$c)',
+        );
       }
     }
   });
@@ -143,8 +145,10 @@ void main() {
     }
 
     expect(find.byType(WinBanner), findsOneWidget);
-    expect(find.textContaining('Every row and column is clean'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Every row and column is clean'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('solving records a completed board', (tester) async {
@@ -159,8 +163,9 @@ void main() {
     expect(_pillValue(tester, 'SOLVED'), '1');
   });
 
-  testWidgets('any legal shading wins, not just the stored one',
-      (tester) async {
+  testWidgets('any legal shading wins, not just the stored one', (
+    tester,
+  ) async {
     // The old screen compared against a hardcoded answer and rejected every
     // other legal solution. Winning is now judged by the rules.
     await _pumpGame(tester);

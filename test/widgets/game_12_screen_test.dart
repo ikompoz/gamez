@@ -54,23 +54,27 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Current colour'));
     await tester.pumpAndSettle();
 
-    expect(_pillValue(tester, 'MOVES'), before,
-        reason: 'replaying the current colour would waste a move');
+    expect(
+      _pillValue(tester, 'MOVES'),
+      before,
+      reason: 'replaying the current colour would waste a move',
+    );
   });
 
-  testWidgets('the hint button plays a move and claims cells',
-      (tester) async {
+  testWidgets('the hint button plays a move and claims cells', (tester) async {
     await _pumpGame(tester);
 
-    final claimedBefore =
-        int.parse(_pillValue(tester, 'CLAIMED').replaceAll('%', ''));
+    final claimedBefore = int.parse(
+      _pillValue(tester, 'CLAIMED').replaceAll('%', ''),
+    );
 
     await tester.tap(find.byIcon(Icons.lightbulb_outline));
     await tester.pumpAndSettle();
 
     expect(_pillValue(tester, 'MOVES'), '1/25');
-    final claimedAfter =
-        int.parse(_pillValue(tester, 'CLAIMED').replaceAll('%', ''));
+    final claimedAfter = int.parse(
+      _pillValue(tester, 'CLAIMED').replaceAll('%', ''),
+    );
     expect(claimedAfter, greaterThanOrEqualTo(claimedBefore));
   });
 
@@ -109,8 +113,11 @@ void main() {
     await tester.tap(find.byIcon(Icons.refresh));
     await tester.pumpAndSettle();
 
-    expect(_pillValue(tester, 'MOVES'), '0/32',
-        reason: 'a plain restart must not drop back to the default level');
+    expect(
+      _pillValue(tester, 'MOVES'),
+      '0/32',
+      reason: 'a plain restart must not drop back to the default level',
+    );
   });
 
   testWidgets('help sheet explains the rules', (tester) async {
@@ -144,8 +151,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('survives disposal while loading the best score',
-      (tester) async {
+  testWidgets('survives disposal while loading the best score', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen()));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.pumpAndSettle();

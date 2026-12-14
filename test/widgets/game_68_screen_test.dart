@@ -15,9 +15,7 @@ import 'package:gamez/games/game_68_block_puzzle/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester, {int seed = 3}) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(seed))));
   await tester.pump();
 }
 
@@ -32,32 +30,32 @@ int _filled(WidgetTester tester) =>
     _labels(tester, 'Row ').where((l) => l.endsWith('filled')).length;
 
 Finder _piece(int index) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Piece ${index + 1} of 3,'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith('Piece ${index + 1} of 3,'),
+);
 
 String _pieceLabel(WidgetTester tester, int index) =>
     _labels(tester, 'Piece ${index + 1} of 3,').single;
 
 Finder _square(int row, int col) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '')
-              .startsWith('Row ${row + 1} column ${col + 1},'),
-    );
-
-bool _isFilled(WidgetTester tester, int row, int col) =>
-    _labels(tester, 'Row ${row + 1} column ${col + 1},')
-        .single
-        .endsWith('filled');
-
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith(
+        'Row ${row + 1} column ${col + 1},',
       ),
-    );
+);
+
+bool _isFilled(WidgetTester tester, int row, int col) => _labels(
+  tester,
+  'Row ${row + 1} column ${col + 1},',
+).single.endsWith('filled');
+
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 /// Places a hand piece through the UI by tapping it, then the square its
 /// middle should land on.
@@ -70,10 +68,9 @@ Future<void> _placeByTap(
 ) async {
   await tester.tap(_piece(index).first);
   await tester.pump();
-  await tester.tap(_square(
-    top + (piece.height - 1) ~/ 2,
-    left + (piece.width - 1) ~/ 2,
-  ).first);
+  await tester.tap(
+    _square(top + (piece.height - 1) ~/ 2, left + (piece.width - 1) ~/ 2).first,
+  );
   await tester.pump();
 }
 
@@ -153,8 +150,9 @@ void main() {
   });
 
   group('placing by tap', () {
-    testWidgets('a tap selects a piece and a second tap lets it go',
-        (tester) async {
+    testWidgets('a tap selects a piece and a second tap lets it go', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(_piece(1).first);
@@ -180,14 +178,18 @@ void main() {
         expect(_isFilled(tester, top + r, left + c), isTrue);
       }
       expect(_filled(tester), piece.size);
-      expect(_isFilled(tester, 0, 0), isFalse,
-          reason: 'not dropped at the first fit');
+      expect(
+        _isFilled(tester, 0, 0),
+        isFalse,
+        reason: 'not dropped at the first fit',
+      );
       expect(_pieceLabel(tester, 0), contains('placed'));
       expect(_pill(tester, 'SCORE').value, '${piece.size}');
     });
 
-    testWidgets('a square tapped with no piece chosen asks for one',
-        (tester) async {
+    testWidgets('a square tapped with no piece chosen asks for one', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(_square(4, 4).first);
@@ -215,18 +217,25 @@ void main() {
 
       reference.place(0, 4, 4);
       final (top, left) = BlockPuzzleGame.originFor(second, 4 + r0, 4 + c0);
-      expect(reference.canPlace(second, top, left), isFalse,
-          reason: 'the fixture really overlaps');
+      expect(
+        reference.canPlace(second, top, left),
+        isFalse,
+        reason: 'the fixture really overlaps',
+      );
       expect(_filled(tester), before);
       expect(find.text('That piece does not fit there.'), findsOneWidget);
-      expect(_pieceLabel(tester, 1), contains('selected'),
-          reason: 'the piece stays in hand to try again');
+      expect(
+        _pieceLabel(tester, 1),
+        contains('selected'),
+        reason: 'the piece stays in hand to try again',
+      );
     });
   });
 
   group('placing by drag', () {
-    testWidgets('a dragged piece lands under where it is dropped',
-        (tester) async {
+    testWidgets('a dragged piece lands under where it is dropped', (
+      tester,
+    ) async {
       final reference = BlockPuzzleGame(random: Random(3));
       final piece = reference.pieceAt(2)!;
       const top = 2, left = 3;
@@ -242,8 +251,9 @@ void main() {
       );
       final drop = corner.topLeft + Offset(left * cell, top * cell) + anchor;
 
-      final gesture =
-          await tester.startGesture(tester.getCenter(_piece(2).first));
+      final gesture = await tester.startGesture(
+        tester.getCenter(_piece(2).first),
+      );
       await gesture.moveBy(const Offset(0, -30));
       await tester.pump();
       await gesture.moveTo(drop);
@@ -252,8 +262,11 @@ void main() {
       await tester.pump();
 
       for (final (r, c) in piece.cells) {
-        expect(_isFilled(tester, top + r, left + c), isTrue,
-            reason: 'square ${top + r},${left + c}');
+        expect(
+          _isFilled(tester, top + r, left + c),
+          isTrue,
+          reason: 'square ${top + r},${left + c}',
+        );
       }
       expect(_filled(tester), piece.size);
     });
@@ -270,12 +283,14 @@ void main() {
       await _pumpGame(tester);
       final corner = tester.getRect(_square(0, 0).first);
       final cell = corner.width;
-      final drop = corner.topLeft +
+      final drop =
+          corner.topLeft +
           Offset(left * cell, top * cell) +
           Offset(piece.width * cell / 2, piece.height * cell + cell * 1.5);
 
-      final gesture =
-          await tester.startGesture(tester.getCenter(_piece(0).first));
+      final gesture = await tester.startGesture(
+        tester.getCenter(_piece(0).first),
+      );
       await gesture.moveBy(const Offset(0, -30));
       await tester.pump();
       await gesture.moveTo(drop);
@@ -288,12 +303,12 @@ void main() {
       }
     });
 
-    testWidgets('a piece dropped off the board stays in hand',
-        (tester) async {
+    testWidgets('a piece dropped off the board stays in hand', (tester) async {
       await _pumpGame(tester);
 
-      final gesture =
-          await tester.startGesture(tester.getCenter(_piece(0).first));
+      final gesture = await tester.startGesture(
+        tester.getCenter(_piece(0).first),
+      );
       await gesture.moveBy(const Offset(0, -10));
       await tester.pump();
       await gesture.moveBy(const Offset(0, 20));
@@ -307,13 +322,17 @@ void main() {
   });
 
   group('scoring', () {
-    testWidgets('a cleared line empties its squares and counts',
-        (tester) async {
+    testWidgets('a cleared line empties its squares and counts', (
+      tester,
+    ) async {
       var cleared = false;
-      final moves = _botGame(3, stopAfter: (game, last) {
-        cleared = last.linesCleared > 0;
-        return cleared;
-      });
+      final moves = _botGame(
+        3,
+        stopAfter: (game, last) {
+          cleared = last.linesCleared > 0;
+          return cleared;
+        },
+      );
       expect(cleared, isTrue, reason: 'the bot should clear a line');
 
       await _pumpGame(tester);
@@ -351,8 +370,9 @@ void main() {
       expect(find.byType(WinBanner), findsNothing);
     });
 
-    testWidgets('running out of room ends the game and records the best',
-        (tester) async {
+    testWidgets('running out of room ends the game and records the best', (
+      tester,
+    ) async {
       final moves = _botGame(3);
 
       await _pumpGame(tester);
@@ -412,14 +432,17 @@ void main() {
       expect(prefs.getInt('game_68_bestscore'), piece.size);
     });
 
-    testWidgets('a score below the old best is not a new record', (tester) async {
+    testWidgets('a score below the old best is not a new record', (
+      tester,
+    ) async {
       final moves = _botGame(3);
       final replay = BlockPuzzleGame(random: Random(3));
       for (final (_, i, r, c) in moves) {
         replay.place(i, r, c);
       }
-      SharedPreferences.setMockInitialValues(
-          {'game_68_bestscore': replay.score + 100});
+      SharedPreferences.setMockInitialValues({
+        'game_68_bestscore': replay.score + 100,
+      });
 
       await _pumpGame(tester);
       await tester.pump();
@@ -458,8 +481,9 @@ void main() {
       expect(_pill(tester, 'SCORE').value, '0');
     });
 
-    testWidgets('the help sheet explains rows, columns and dragging',
-        (tester) async {
+    testWidgets('the help sheet explains rows, columns and dragging', (
+      tester,
+    ) async {
       await _pumpGame(tester);
 
       await tester.tap(find.byIcon(Icons.help_outline));
@@ -509,8 +533,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('survives disposal while loading the best score',
-        (tester) async {
+    testWidgets('survives disposal while loading the best score', (
+      tester,
+    ) async {
       // The shipped screen called setState after an await with no
       // mounted check.
       await tester.pumpWidget(const MaterialApp(home: GameScreen()));

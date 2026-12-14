@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Gallery pictures (GALLERY=1 flutter test test/gallery --update-goldens)
+test/gallery/shots/

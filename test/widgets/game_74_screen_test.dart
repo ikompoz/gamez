@@ -27,20 +27,20 @@ List<String> _labels(WidgetTester tester) => tester
     .toList();
 
 Finder _hole(int r, int c) => find.byWidgetPredicate(
-      (w) =>
-          w is Semantics &&
-          (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
-    );
+  (w) =>
+      w is Semantics &&
+      (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
+);
 
-String _label(WidgetTester tester, int r, int c) => _labels(tester)
-    .firstWhere((l) => l.startsWith('Row ${r + 1} column ${c + 1},'));
+String _label(WidgetTester tester, int r, int c) => _labels(
+  tester,
+).firstWhere((l) => l.startsWith('Row ${r + 1} column ${c + 1},'));
 
-ScorePill _pill(WidgetTester tester, String label) =>
-    tester.widget<ScorePill>(
-      find.byWidgetPredicate(
-        (w) => w is ScorePill && w.label.toUpperCase().contains(label),
-      ),
-    );
+ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
+  find.byWidgetPredicate(
+    (w) => w is ScorePill && w.label.toUpperCase().contains(label),
+  ),
+);
 
 Future<void> _jump(WidgetTester tester, (int, int) from, (int, int) to) async {
   await tester.tap(_hole(from.$1, from.$2).first);
@@ -51,7 +51,7 @@ Future<void> _jump(WidgetTester tester, (int, int) from, (int, int) to) async {
 
 /// A random game played on the logic until it sticks, unsolved.
 List<Jump> _stuckGame() {
-  for (var seed = 0;; seed++) {
+  for (var seed = 0; ; seed++) {
     final random = Random(seed);
     final game = PegGame(kEnglishBoard);
     final path = <Jump>[];
@@ -97,8 +97,10 @@ void main() {
 
       expect(_label(tester, 1, 3), contains('selected'));
       expect(_label(tester, 3, 3), contains('can land here'));
-      expect(_labels(tester).where((l) => l.contains('can land here')).length,
-          1);
+      expect(
+        _labels(tester).where((l) => l.contains('can land here')).length,
+        1,
+      );
     });
 
     testWidgets('a jump removes the peg jumped over', (tester) async {
@@ -146,8 +148,9 @@ void main() {
   });
 
   group('the end of the game', () {
-    testWidgets('one peg in the centre wins and records a best of 1',
-        (tester) async {
+    testWidgets('one peg in the centre wins and records a best of 1', (
+      tester,
+    ) async {
       final plan = PegGame(kEnglishBoard).solve()!;
       await _pumpGame(tester);
       for (final j in plan) {
@@ -161,8 +164,9 @@ void main() {
       expect(prefs.getInt('game_74_bestscore'), 1);
     });
 
-    testWidgets('a game with no jump left ends and records what is left',
-        (tester) async {
+    testWidgets('a game with no jump left ends and records what is left', (
+      tester,
+    ) async {
       // The shipped screen never ended a stuck game.
       final path = _stuckGame();
       final left = 32 - path.length;
@@ -192,8 +196,9 @@ void main() {
       expect(prefs.getInt('game_74_bestscore'), isNull);
     });
 
-    testWidgets('a hint says when the position cannot be finished',
-        (tester) async {
+    testWidgets('a hint says when the position cannot be finished', (
+      tester,
+    ) async {
       // Ten jumps that lose the puzzle while jumps remain, found by search
       // and fixed here so the test stays fast: proving an early position
       // lost can take a second or more.

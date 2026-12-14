@@ -20,9 +20,7 @@ List<int> get _piles => NimGame(random: Random(_seed)).piles;
 const _thinking = Duration(milliseconds: 700);
 
 Future<void> _pumpGame(WidgetTester tester) async {
-  await tester.pumpWidget(
-    MaterialApp(home: GameScreen(random: Random(_seed))),
-  );
+  await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
   await tester.pump();
 }
 
@@ -77,8 +75,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(_pillValue(tester, 'STREAK'), '0');
-    expect(_pillValue(tester, 'LEFT'),
-        '${_piles.fold(0, (a, b) => a + b)}');
+    expect(_pillValue(tester, 'LEFT'), '${_piles.fold(0, (a, b) => a + b)}');
     expect(_pillValue(tester, 'BEST'), '0');
   });
 
@@ -96,8 +93,11 @@ void main() {
     final piles = _piles;
 
     for (var i = 0; i < piles.length; i++) {
-      expect(_pileLabel(tester, i), contains('${piles[i]} object'),
-          reason: 'pile $i');
+      expect(
+        _pileLabel(tester, i),
+        contains('${piles[i]} object'),
+        reason: 'pile $i',
+      );
     }
   });
 
@@ -136,8 +136,9 @@ void main() {
     );
   });
 
-  testWidgets('taking removes objects and the computer replies',
-      (tester) async {
+  testWidgets('taking removes objects and the computer replies', (
+    tester,
+  ) async {
     await _pumpGame(tester);
     final total = _piles.fold(0, (a, b) => a + b);
 
@@ -153,8 +154,9 @@ void main() {
     expect(find.textContaining('The computer took'), findsOneWidget);
   });
 
-  testWidgets('piles cannot be tapped while the computer thinks',
-      (tester) async {
+  testWidgets('piles cannot be tapped while the computer thinks', (
+    tester,
+  ) async {
     await _pumpGame(tester);
 
     await _tapPile(tester, 0);
@@ -170,16 +172,17 @@ void main() {
   testWidgets('the rule menu switches scoring', (tester) async {
     await _pumpGame(tester);
 
-    expect(find.textContaining('Take the final object to win'),
-        findsOneWidget);
+    expect(find.textContaining('Take the final object to win'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.rule));
     await tester.pumpAndSettle();
     await tester.tap(find.text(NimRule.misere.label).last);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('forced to take the final object loses'),
-        findsOneWidget);
+    expect(
+      find.textContaining('forced to take the final object loses'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the computer wins a lost game', (tester) async {
@@ -196,9 +199,12 @@ void main() {
       for (var p = 0; p < NimGame.pileCount && !taken; p++) {
         if (_pileLabel(tester, p).contains('0 objects')) continue;
         await _tapPile(tester, p);
-        if (find.byWidgetPredicate(
-          (w) => w is Semantics && (w.properties.label ?? '') == 'Take 1',
-        ).evaluate().isNotEmpty) {
+        if (find
+            .byWidgetPredicate(
+              (w) => w is Semantics && (w.properties.label ?? '') == 'Take 1',
+            )
+            .evaluate()
+            .isNotEmpty) {
           await _take(tester, 1);
           taken = true;
         }

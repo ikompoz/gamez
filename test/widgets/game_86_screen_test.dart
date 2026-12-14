@@ -76,8 +76,9 @@ void main() {
     expect(paint.size.height, greaterThan(20));
   });
 
-  testWidgets('attacking queens and attacked squares are marked',
-      (tester) async {
+  testWidgets('attacking queens and attacked squares are marked', (
+    tester,
+  ) async {
     await _pumpGame(tester, size: 8);
     await tester.tap(_sq(0, 0).first);
     await tester.pump();
