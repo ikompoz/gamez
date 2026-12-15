@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L12 done: every game is localized. Next: L13 (final pass).
+**Status:** done. Every game is in all 11 languages; the guards in `test/l10n` keep it that way.
 
 ## Decisions (user, 2026-12-15)
 
@@ -34,7 +34,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L10 | games 81–90 | done |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content and all of Cipher in L12) | done |
 | L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | done |
-| L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
+| L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | done |
 
 ## Per game
 
@@ -197,3 +197,14 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   any letter can be typed. A puzzle not yet begun reopens in a new
   language. The two puzzle files are on the strings guard's allowlist as
   word content. `kNotYetLocalized` now holds only `game_placeholder`.
+- 2026-12-15 L13: `lib/games/game_placeholder/` (a "coming soon" screen
+  nothing used since all 100 games were built) is deleted, and with it
+  `kNotYetLocalized`: the strings guard now allows English only in its
+  short list of files, and `games_in_locales_test` opens all 100 games in
+  all 11 languages. CLAUDE.md names the word-content files. Spot-checked
+  screenshots: Einstein's Riddle (hi), Odd One Out (zh), Stroop (ar), Logic
+  Gates (de), and the word games in ru, de, fr, es, ar. Test fonts have no
+  fallback, so ♥ (Odd One Out's lives) and chess glyphs draw as boxes in
+  the gallery only; devices fall back to a system font. `flutter analyze`
+  of the whole project still reports the two errors in
+  `integration_test/perf_test.dart` noted under L0.

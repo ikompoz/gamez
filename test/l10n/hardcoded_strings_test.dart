@@ -1,10 +1,8 @@
 // Guards CLAUDE.md's localization rule: what the player reads comes from
 // lib/l10n/app_<locale>.arb, never from English written into the code.
 //
-// The games are being moved onto the ARB files in batches (docs/L10N_PLAN.md).
-// [kNotYetLocalized] lists the game folders still to do. When a folder is
-// done the second test fails until it is taken off, so the list only ever
-// shrinks. Nothing may be added to it.
+// Every game is localized (docs/L10N_PLAN.md), so no file may hold English
+// copy except the few below that do so on purpose.
 //
 // A literal that is not copy (a key, a symbol, a font name) can be marked
 // with a trailing `// l10n-ignore` comment on its line.
@@ -13,11 +11,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'hardcoded_strings.dart';
-
-/// Game folders under lib/games/ whose strings are still English in code.
-const kNotYetLocalized = <String>{
-  'game_placeholder', //
-};
 
 /// Files that hold English on purpose, and why.
 const _english = <String, String>{
@@ -36,19 +29,12 @@ const _english = <String, String>{
   'lib/app/looks/specs/comic_look.dart': 'font family names',
 };
 
-String? _gameFolder(String path) =>
-    RegExp(r'^lib/games/([^/]+)/').firstMatch(path)?.group(1);
-
 void main() {
   final root = Directory.current.path;
   final findings = [for (final f in uiFiles(root)) ...scanFile(f, root: root)];
 
-  test('no English in code outside the games still to localize', () {
-    final stray = findings.where((f) {
-      if (_english.containsKey(f.file)) return false;
-      final folder = _gameFolder(f.file);
-      return folder == null || !kNotYetLocalized.contains(folder);
-    }).toList();
+  test('no English in code', () {
+    final stray = findings.where((f) => !_english.containsKey(f.file)).toList();
     expect(
       stray,
       isEmpty,
@@ -60,27 +46,9 @@ void main() {
     );
   });
 
-  test('every folder on the pending list still has English to move', () {
-    final pending = {
-      for (final f in findings) ?_gameFolder(f.file),
-    }.intersection(kNotYetLocalized);
-    final done = kNotYetLocalized.difference(pending);
-    expect(
-      done,
-      isEmpty,
-      reason:
-          'These folders are localized: take them off kNotYetLocalized: '
-          '${(done.toList()..sort()).join(', ')}',
-    );
-  });
-
-  test('every pending folder exists', () {
-    for (final folder in kNotYetLocalized) {
-      expect(
-        Directory('lib/games/$folder').existsSync(),
-        isTrue,
-        reason: '$folder is on kNotYetLocalized but not in lib/games/',
-      );
+  test('every file allowed to hold English exists', () {
+    for (final file in _english.keys) {
+      expect(File(file).existsSync(), isTrue, reason: '$file is gone');
     }
   });
 }

@@ -1,7 +1,6 @@
-// Every localized game, opened in every language on a phone with the real
-// fonts: its title is the translated name, and nothing overflows (an
-// overflow fails the test as an exception). A game joins once it leaves
-// kNotYetLocalized. In Arabic, every paragraph with Arabic in it reads right
+// Every game, opened in every language on a phone with the real fonts:
+// its title is the translated name, and nothing overflows (an overflow
+// fails the test as an exception). In Arabic, every paragraph with Arabic in it reads right
 // to left — GameScaffold lays the board and footer out left to right, so a
 // sentence there sets its own direction (`context.languageDirection`).
 import 'package:flutter/material.dart';
@@ -15,17 +14,11 @@ import 'package:gamez/services/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fonts.dart';
-import 'hardcoded_strings_test.dart' show kNotYetLocalized;
-
-bool _localized(GameMeta game) {
-  final prefix = 'game_${game.id.toString().padLeft(2, '0')}_';
-  return !kNotYetLocalized.any((folder) => folder.startsWith(prefix));
-}
 
 void main() {
   setUpAll(loadBundledFontsForTest);
 
-  for (final game in kGames.where(_localized)) {
+  for (final game in kGames) {
     testWidgets('#${game.id} ${game.name} in every language', (tester) async {
       tester.view.physicalSize = const Size(390, 844) * 3;
       tester.view.devicePixelRatio = 3;
