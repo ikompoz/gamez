@@ -23,26 +23,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Watch two search algorithms find the shortest route through the same '
-      'grid, and see how differently they work.',
-  rules: [
-    'Drag on the grid to draw walls, or tap one to remove it.',
-    'The green corner is the start and the red corner is the goal.',
-    'Breadth-first search spreads out evenly in every direction.',
-    'A* uses the distance left to go as a guide, so it aims at the goal.',
-    'Both always return a shortest route — the difference is how much '
-        'work they do to find it.',
-  ],
-  tips: [
-    'Run both on one grid to see the difference: A* usually looks at '
-        'little more than half as many cells.',
-    'Wall off a corridor and A* loses its advantage — the guess only helps '
-        'when the direct line is roughly right.',
-    'Random grids always keep a route open, so a search never fails '
-        'unless you close one yourself.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g48Objective,
+  rules: [l.g48Rule1, l.g48Rule2, l.g48Rule3, l.g48Rule4, l.g48Rule5],
+  tips: [l.g48Tip1, l.g48Tip2, l.g48Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -200,54 +184,52 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_running) return 'Searching…';
+  String _status(AppLocalizations l) {
+    if (_running) return l.g48Searching;
     final result = _result;
     if (result == null) {
       return _game.hasRoute
-          ? 'Draw walls, then run ${_game.algorithm.label}.'
-          : 'No route — remove a wall or randomise.';
+          ? l.g48DrawWalls(_game.algorithm.label)
+          : l.g48NoRouteRemove;
     }
-    if (!result.found) return 'No route to the goal.';
+    if (!result.found) return l.g48NoRoute;
 
     final other = _comparison;
     if (other != null && other.found) {
       final saved = other.expanded - result.expanded;
       if (saved > 0) {
-        return '${result.algorithm.label} looked at $saved fewer cells '
-            'than ${other.algorithm.label}.';
+        return l.g48Fewer(result.algorithm.label, saved, other.algorithm.label);
       }
       if (saved < 0) {
-        return '${result.algorithm.label} looked at ${-saved} more cells '
-            'than ${other.algorithm.label}.';
+        return l.g48More(result.algorithm.label, -saved, other.algorithm.label);
       }
-      return 'Both looked at the same number of cells.';
+      return l.g48Same;
     }
-    return 'Route found in ${result.steps} steps, '
-        'after looking at ${result.expanded} cells.';
+    return l.g48Found(result.steps, result.expanded);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final result = _result;
 
     return GameScaffold(
-      title: 'Shortest Path',
-      rules: _rules,
+      title: l.game48Name,
+      rules: _rules(l),
       onRestart: _randomise,
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Looked at',
+            label: l.g48LookedAt,
             value: result == null ? '—' : '${_expanded.length}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Route',
+            label: l.g48Route,
             value: result == null || !result.found ? '—' : '${result.steps}',
           ),
           ScorePill(
-            label: 'Best A*',
+            label: l.g48BestAStar,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -276,9 +258,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           Row(
@@ -289,8 +272,9 @@ class _GameScreenState extends State<GameScreen> {
                   onPressed: _running ? null : _run,
                   icon: const Icon(Icons.play_arrow, size: 18),
                   label: Text(
-                    'Run ${_game.algorithm.label}',
+                    l.g48Run(_game.algorithm.label),
                     overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -299,7 +283,11 @@ class _GameScreenState extends State<GameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _running ? null : _randomise,
                   icon: const Icon(Icons.shuffle, size: 18),
-                  label: const Text('Random', overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    l.g48Random,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
               const SizedBox(width: Insets.sm),
@@ -307,7 +295,11 @@ class _GameScreenState extends State<GameScreen> {
                 child: TextButton.icon(
                   onPressed: _running ? null : _clearWalls,
                   icon: const Icon(Icons.grid_off, size: 18),
-                  label: const Text('Clear', overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    l.g48Clear,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
             ],
@@ -338,7 +330,13 @@ class _AlgorithmPicker extends StatelessWidget {
           SegmentedButton<Algorithm>(
             segments: [
               for (final algorithm in Algorithm.values)
-                ButtonSegment(value: algorithm, label: Text(algorithm.label)),
+                ButtonSegment(
+                  value: algorithm,
+                  label: Text(
+                    algorithm.label,
+                    textDirection: context.languageDirection,
+                  ),
+                ),
             ],
             selected: {selected},
             onSelectionChanged: enabled
@@ -348,9 +346,10 @@ class _AlgorithmPicker extends StatelessWidget {
           ),
           const SizedBox(height: Insets.xs),
           Text(
-            selected.description,
+            algorithmDescription(context.l10n, selected),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
+            textDirection: context.languageDirection,
           ),
         ],
       ),
@@ -368,18 +367,21 @@ class _Comparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall;
+    final l = context.l10n;
 
     Widget line(SearchResult result, bool isCurrent) => Semantics(
-      label:
-          '${result.algorithm.label} looked at '
-          '${result.expanded} cells, route ${result.steps} steps',
+      label: l.g48Summary(
+        result.algorithm.label,
+        result.expanded,
+        result.steps,
+      ),
       excludeSemantics: true,
       child: Text(
-        '${result.algorithm.label}: ${result.expanded} cells · '
-        '${result.steps} steps',
+        l.g48Line(result.algorithm.label, result.expanded, result.steps),
         style: style?.copyWith(
           fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w400,
         ),
+        textDirection: context.languageDirection,
       ),
     );
 
@@ -441,10 +443,8 @@ class _Grid extends StatelessWidget {
                 },
                 child: Semantics(
                   label:
-                      'Grid, ${game.wallCount} walls. '
-                      '${expanded.length} cells searched. '
-                      '${path.isEmpty ? "No route shown" : "Route of "
-                                "${path.length - 1} steps"}.',
+                      '${context.l10n.g48Grid(game.wallCount, expanded.length)} '
+                      '${path.isEmpty ? context.l10n.g48NoRouteShown : context.l10n.g48RouteOf(path.length - 1)}',
                   excludeSemantics: true,
                   child: CustomPaint(
                     painter: _GridPainter(
@@ -567,3 +567,10 @@ class _GridPainter extends CustomPainter {
       old.cellColor != cellColor ||
       old.wallColor != wallColor;
 }
+
+/// What [algorithm] does, in a sentence.
+String algorithmDescription(AppLocalizations l, Algorithm algorithm) =>
+    switch (algorithm) {
+      Algorithm.breadthFirst => l.g48BfsDesc,
+      Algorithm.aStar => l.g48AStarDesc,
+    };

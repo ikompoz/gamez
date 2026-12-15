@@ -16,8 +16,7 @@ List<int> board({
   int southStore = 0,
   List<int> north = const [0, 0, 0, 0, 0, 0],
   int northStore = 0,
-}) =>
-    [...south, southStore, ...north, northStore];
+}) => [...south, southStore, ...north, northStore];
 
 void main() {
   group('setup', () {
@@ -101,8 +100,11 @@ void main() {
 
     test('the store cannot be sown', () {
       final game = MancalaGame.fromBoard(
-        board(south: [1, 1, 1, 1, 1, 1], southStore: 5,
-            north: [1, 1, 1, 1, 1, 1]),
+        board(
+          south: [1, 1, 1, 1, 1, 1],
+          southStore: 5,
+          north: [1, 1, 1, 1, 1, 1],
+        ),
       );
 
       expect(game.canSow(MancalaGame.southStore), isFalse);
@@ -117,10 +119,16 @@ void main() {
 
       game.sow(5);
 
-      expect(game.stonesAt(MancalaGame.northStore), 0,
-          reason: 'the opponent store must be skipped');
-      expect(game.stonesAt(MancalaGame.southStore), 4,
-          reason: 'three carried over plus the one sown on the way past');
+      expect(
+        game.stonesAt(MancalaGame.northStore),
+        0,
+        reason: 'the opponent store must be skipped',
+      );
+      expect(
+        game.stonesAt(MancalaGame.southStore),
+        4,
+        reason: 'three carried over plus the one sown on the way past',
+      );
     });
 
     test('north skips the south store', () {
@@ -135,28 +143,42 @@ void main() {
       expect(game.stonesAt(MancalaGame.northStore), 4);
     });
 
-    test('a full lap gives every position but the opponent store one stone',
-        () {
-      // Thirteen stones cover the thirteen positions that are not north's
-      // store, so the last one returns to the pit that was sown. That pit
-      // is empty by then, so the lap ends in a capture — which is correct
-      // Kalah, not an accident of this fixture.
-      final game = MancalaGame.fromBoard(
-        board(south: [13, 2, 0, 0, 0, 0], north: [1, 1, 1, 1, 1, 1]),
-      );
+    test(
+      'a full lap gives every position but the opponent store one stone',
+      () {
+        // Thirteen stones cover the thirteen positions that are not north's
+        // store, so the last one returns to the pit that was sown. That pit
+        // is empty by then, so the lap ends in a capture — which is correct
+        // Kalah, not an accident of this fixture.
+        final game = MancalaGame.fromBoard(
+          board(south: [13, 2, 0, 0, 0, 0], north: [1, 1, 1, 1, 1, 1]),
+        );
 
-      final result = game.sow(0);
+        final result = game.sow(0);
 
-      expect(game.board.sublist(0, 6), [0, 3, 1, 1, 1, 1]);
-      expect(game.board.sublist(7, 13), [2, 2, 2, 2, 2, 0],
-          reason: 'pit 12 is captured, the rest each gained one');
-      expect(game.stonesAt(MancalaGame.northStore), 0,
-          reason: 'the opponent store is stepped over');
-      expect(result!.captured, 2, reason: 'pit 12 held two after the lap');
-      expect(game.stonesAt(MancalaGame.southStore), 4,
-          reason: 'one sown on the way past, plus the capture of three');
-      expect(game.board.fold(0, (a, b) => a + b), 21);
-    });
+        expect(game.board.sublist(0, 6), [0, 3, 1, 1, 1, 1]);
+        expect(game.board.sublist(7, 13), [
+          2,
+          2,
+          2,
+          2,
+          2,
+          0,
+        ], reason: 'pit 12 is captured, the rest each gained one');
+        expect(
+          game.stonesAt(MancalaGame.northStore),
+          0,
+          reason: 'the opponent store is stepped over',
+        );
+        expect(result!.captured, 2, reason: 'pit 12 held two after the lap');
+        expect(
+          game.stonesAt(MancalaGame.southStore),
+          4,
+          reason: 'one sown on the way past, plus the capture of three',
+        );
+        expect(game.board.fold(0, (a, b) => a + b), 21);
+      },
+    );
 
     test('a lap of twelve stops one short of the sown pit', () {
       // Twelve stones reach every other position and leave the sown pit
@@ -169,10 +191,19 @@ void main() {
 
       expect(game.stonesAt(0), 0);
       expect(game.board.sublist(0, 6), [0, 3, 1, 1, 1, 1]);
-      expect(game.board.sublist(7, 13), [2, 2, 2, 2, 2, 2],
-          reason: 'every north pit gains exactly one');
-      expect(game.stonesAt(MancalaGame.southStore), 1,
-          reason: 'exactly one stone is sown into the mover store');
+      expect(game.board.sublist(7, 13), [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+      ], reason: 'every north pit gains exactly one');
+      expect(
+        game.stonesAt(MancalaGame.southStore),
+        1,
+        reason: 'exactly one stone is sown into the mover store',
+      );
       expect(game.stonesAt(MancalaGame.northStore), 0);
       expect(result!.captured, 0);
     });
@@ -318,8 +349,11 @@ void main() {
         final opposite = MancalaGame.oppositePit(pit);
         expect(opposite, greaterThanOrEqualTo(7));
         expect(opposite, lessThan(MancalaGame.northStore));
-        expect(MancalaGame.oppositePit(opposite), pit,
-            reason: 'the mapping must be its own inverse');
+        expect(
+          MancalaGame.oppositePit(opposite),
+          pit,
+          reason: 'the mapping must be its own inverse',
+        );
       }
     });
   });
@@ -327,8 +361,12 @@ void main() {
   group('ending', () {
     test('emptying your side ends the game', () {
       final game = MancalaGame.fromBoard(
-        board(south: [0, 0, 0, 0, 0, 1], southStore: 20,
-            north: [2, 2, 2, 2, 2, 2], northStore: 13),
+        board(
+          south: [0, 0, 0, 0, 0, 1],
+          southStore: 20,
+          north: [2, 2, 2, 2, 2, 2],
+          northStore: 13,
+        ),
       );
 
       final result = game.sow(5);
@@ -339,14 +377,22 @@ void main() {
 
     test('the other side keeps the stones it still holds', () {
       final game = MancalaGame.fromBoard(
-        board(south: [0, 0, 0, 0, 0, 1], southStore: 20,
-            north: [2, 2, 2, 2, 2, 2], northStore: 13),
+        board(
+          south: [0, 0, 0, 0, 0, 1],
+          southStore: 20,
+          north: [2, 2, 2, 2, 2, 2],
+          northStore: 13,
+        ),
       );
 
       game.sow(5);
 
       expect(game.southScore, 21, reason: '20 plus the sown stone');
-      expect(game.northScore, 25, reason: '13 plus the twelve left in its pits');
+      expect(
+        game.northScore,
+        25,
+        reason: '13 plus the twelve left in its pits',
+      );
       expect(game.board.fold(0, (a, b) => a + b), 46);
       for (var i = 0; i < MancalaGame.pitsPerSide; i++) {
         expect(game.stonesAt(i + 7), 0, reason: 'north pit $i is swept');
@@ -354,9 +400,7 @@ void main() {
     });
 
     test('the higher score wins', () {
-      final game = MancalaGame.fromBoard(
-        board(southStore: 30, northStore: 18),
-      );
+      final game = MancalaGame.fromBoard(board(southStore: 30, northStore: 18));
 
       expect(game.isGameOver, isTrue);
       expect(game.winner, Side.south);
@@ -364,9 +408,7 @@ void main() {
     });
 
     test('an equal score is a draw and reports no winner', () {
-      final game = MancalaGame.fromBoard(
-        board(southStore: 24, northStore: 24),
-      );
+      final game = MancalaGame.fromBoard(board(southStore: 24, northStore: 24));
 
       expect(game.isDraw, isTrue);
       expect(game.winner, isNull);
@@ -376,14 +418,15 @@ void main() {
       final game = MancalaGame(random: Random(10));
 
       expect(game.winner, isNull);
-      expect(game.isDraw, isFalse,
-          reason: 'a null winner must not be read as a draw');
+      expect(
+        game.isDraw,
+        isFalse,
+        reason: 'a null winner must not be read as a draw',
+      );
     });
 
     test('a finished game refuses further moves', () {
-      final game = MancalaGame.fromBoard(
-        board(southStore: 30, northStore: 18),
-      );
+      final game = MancalaGame.fromBoard(board(southStore: 30, northStore: 18));
 
       expect(game.legalMoves(Side.south), isEmpty);
       expect(game.sow(0), isNull);
@@ -403,10 +446,16 @@ void main() {
         }
 
         expect(game.isGameOver, isTrue, reason: 'seed $seed did not finish');
-        expect(game.board.fold(0, (a, b) => a + b), MancalaGame.totalStones,
-            reason: 'seed $seed lost or gained stones');
-        expect(game.southScore + game.northScore, MancalaGame.totalStones,
-            reason: 'seed $seed: every stone should be in a store');
+        expect(
+          game.board.fold(0, (a, b) => a + b),
+          MancalaGame.totalStones,
+          reason: 'seed $seed lost or gained stones',
+        );
+        expect(
+          game.southScore + game.northScore,
+          MancalaGame.totalStones,
+          reason: 'seed $seed: every stone should be in a store',
+        );
       }
     });
   });
@@ -415,7 +464,10 @@ void main() {
     test('never picks an empty or illegal pit', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 20; seed++) {
-          final game = MancalaGame(random: Random(seed), difficulty: difficulty);
+          final game = MancalaGame(
+            random: Random(seed),
+            difficulty: difficulty,
+          );
           final rng = Random(seed);
 
           while (!game.isGameOver) {
@@ -427,8 +479,11 @@ void main() {
             }
             final choice = game.chooseMove(Side.north);
             if (choice == null) break;
-            expect(MancalaGame.isPitOf(Side.north, choice), isTrue,
-                reason: '${difficulty.label} seed $seed picked $choice');
+            expect(
+              MancalaGame.isPitOf(Side.north, choice),
+              isTrue,
+              reason: '${difficulty.name} seed $seed picked $choice',
+            );
             expect(game.stonesAt(choice), greaterThan(0));
             game.sow(choice);
           }
@@ -497,8 +552,10 @@ void main() {
       for (final difficulty in Difficulty.values) {
         var wins = 0;
         for (var seed = 0; seed < 60; seed++) {
-          final game =
-              MancalaGame(random: Random(seed), difficulty: difficulty);
+          final game = MancalaGame(
+            random: Random(seed),
+            difficulty: difficulty,
+          );
           final rng = Random(seed * 31 + 7);
 
           var turns = 0;
@@ -517,8 +574,7 @@ void main() {
             var pick = moves.first;
             var best = -1;
             for (final move in moves) {
-              final probe =
-                  MancalaGame.fromBoard(game.board, turn: Side.south);
+              final probe = MancalaGame.fromBoard(game.board, turn: Side.south);
               final result = probe.sow(move)!;
               final value = result.extraTurn ? 100 : result.gained;
               if (value > best) {
@@ -533,12 +589,21 @@ void main() {
         rates[difficulty] = wins / 60;
       }
 
-      expect(rates[Difficulty.medium]!, greaterThan(rates[Difficulty.easy]!),
-          reason: 'medium searches two plies, easy none');
-      expect(rates[Difficulty.hard]!, greaterThan(rates[Difficulty.medium]!),
-          reason: 'hard searches four plies');
-      expect(rates[Difficulty.hard]!, greaterThan(0.8),
-          reason: 'four plies should dominate a greedy opponent');
+      expect(
+        rates[Difficulty.medium]!,
+        greaterThan(rates[Difficulty.easy]!),
+        reason: 'medium searches two plies, easy none',
+      );
+      expect(
+        rates[Difficulty.hard]!,
+        greaterThan(rates[Difficulty.medium]!),
+        reason: 'hard searches four plies',
+      );
+      expect(
+        rates[Difficulty.hard]!,
+        greaterThan(0.8),
+        reason: 'four plies should dominate a greedy opponent',
+      );
     });
 
     test('hard beats easy head to head', () {
@@ -546,8 +611,10 @@ void main() {
       // fromBoard, so both sides really are the shipped opponent code.
       var hardWins = 0;
       for (var seed = 0; seed < 40; seed++) {
-        final game =
-            MancalaGame(random: Random(seed), difficulty: Difficulty.hard);
+        final game = MancalaGame(
+          random: Random(seed),
+          difficulty: Difficulty.hard,
+        );
 
         var turns = 0;
         while (!game.isGameOver && turns < 400) {
@@ -569,8 +636,11 @@ void main() {
         if (game.northScore > game.southScore) hardWins++;
       }
 
-      expect(hardWins, greaterThan(24),
-          reason: 'four plies should beat the greedy rule most of the time');
+      expect(
+        hardWins,
+        greaterThan(24),
+        reason: 'four plies should beat the greedy rule most of the time',
+      );
     });
 
     test('a search is fast enough to run on the UI thread', () {
@@ -582,8 +652,11 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(500),
-          reason: '50 hard searches should not take half a second');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(500),
+        reason: '50 hard searches should not take half a second',
+      );
     });
   });
 
@@ -615,15 +688,22 @@ void main() {
 
     test('the final move is not also an extra turn', () {
       final game = MancalaGame.fromBoard(
-        board(south: [0, 0, 0, 0, 0, 1], southStore: 20,
-            north: [2, 2, 2, 2, 2, 2], northStore: 13),
+        board(
+          south: [0, 0, 0, 0, 0, 1],
+          southStore: 20,
+          north: [2, 2, 2, 2, 2, 2],
+          northStore: 13,
+        ),
       );
 
       final result = game.sow(5)!;
 
       expect(result.endedGame, isTrue);
-      expect(result.extraTurn, isFalse,
-          reason: 'there is no turn left to take');
+      expect(
+        result.extraTurn,
+        isFalse,
+        reason: 'there is no turn left to take',
+      );
     });
   });
 

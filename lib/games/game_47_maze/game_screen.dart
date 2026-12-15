@@ -22,21 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Walk from the top-left corner to the star in the bottom-right.',
-  rules: [
-    'Swipe on the maze, or use the arrow pad, to move one cell.',
-    'Walls block movement — you can only step through an opening.',
-    'Every maze has exactly one route between any two cells.',
-    'Steps count going backwards too, so a wrong turn costs you twice.',
-  ],
-  tips: [
-    'The hint shows the next move on the shortest route from wherever you '
-        'are, not from the start.',
-    'A run that used a hint is not recorded as a best score.',
-    'Following the wall on one side always gets you out of a perfect maze, '
-        'though rarely by the shortest route.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g47Objective,
+  rules: [l.g47Rule1, l.g47Rule2, l.g47Rule3, l.g47Rule4],
+  tips: [l.g47Tip1, l.g47Tip2, l.g47Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -149,20 +138,22 @@ class _GameScreenState extends State<GameScreen> {
     _move(direction);
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isSolved) {
       final optimal = _game.optimalSteps;
       if (_game.steps == optimal) {
-        return 'Solved in ${_game.steps} steps — the fewest possible.';
+        return l.g47SolvedPerfect(_game.steps);
       }
-      return 'Solved in ${_game.steps} steps — $optimal was possible.';
+      return l.g47SolvedOptimal(_game.steps, optimal);
     }
-    if (_shownPath.length > 2) return 'The route is shown.';
+    if (_shownPath.length > 2) return l.g47RouteShown;
     if (_shownPath.length == 2) {
       final next = _directionOfHint();
-      return next == null ? 'Keep going.' : 'Try moving ${next.label}.';
+      return next == null
+          ? l.g47KeepGoing
+          : l.g47TryMoving(directionName(l, next));
     }
-    return '${_game.movesRemaining} steps from here at best.';
+    return l.g47StepsLeft(_game.movesRemaining);
   }
 
   Dir? _directionOfHint() {
@@ -175,30 +166,31 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final optimal = _game.optimalSteps;
 
     return GameScaffold(
-      title: 'Maze',
-      rules: _rules,
+      title: l.game47Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.steps > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Back to start',
+          tooltip: l.g47BackToStart,
           onPressed: _game.steps > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Steps',
+            label: l.g47Steps,
             value: _game.steps,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Shortest', value: optimal),
+          ScorePill.number(label: l.g47Shortest, value: optimal),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -208,14 +200,14 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: GameOutcome.won,
               message: _game.steps == optimal
-                  ? 'Perfect route — ${_game.steps} steps'
-                  : 'Solved in ${_game.steps} steps',
+                  ? l.g47PerfectBanner(_game.steps)
+                  : l.g47SolvedBanner(_game.steps),
               detail: _game.usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '$optimal steps was the shortest route',
+                  ? l.commonNotRecordedHint
+                  : l.g47ShortestWas(optimal),
               isNewRecord: !_game.usedHint && _best == _game.steps,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Maze',
+              playAgainLabel: l.g47NewMaze,
             )
           : null,
       body: Column(
@@ -227,11 +219,12 @@ class _GameScreenState extends State<GameScreen> {
               onVerticalDragEnd: _onSwipe,
               behavior: HitTestBehavior.opaque,
               child: Semantics(
-                label:
-                    'Maze, ${_game.size} by ${_game.size}. '
-                    'You are at row ${_game.player.row + 1}, '
-                    'column ${_game.player.col + 1}. '
-                    '${_game.movesRemaining} steps from the goal.',
+                label: l.g47Semantics(
+                  _game.size,
+                  _game.player.row + 1,
+                  _game.player.col + 1,
+                  _game.movesRemaining,
+                ),
                 excludeSemantics: true,
                 child: _MazeView(game: _game, shownPath: _shownPath),
               ),
@@ -243,9 +236,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           _Controls(
@@ -277,7 +271,10 @@ class _SizePicker extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: Insets.xs),
               child: ChoiceChip(
-                label: Text('$size×$size'),
+                label: Text(
+                  '$size×$size',
+                  textDirection: context.languageDirection,
+                ),
                 selected: selected == size,
                 onSelected: (_) => onChanged(size),
               ),
@@ -316,13 +313,21 @@ class _Controls extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onHint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: const Text('Hint', overflow: TextOverflow.ellipsis),
+                label: Text(
+                  context.l10n.commonHint,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: context.languageDirection,
+                ),
               ),
               const SizedBox(height: Insets.xs),
               TextButton.icon(
                 onPressed: onSolve,
                 icon: const Icon(Icons.map_outlined, size: 18),
-                label: const Text('Solve', overflow: TextOverflow.ellipsis),
+                label: Text(
+                  context.l10n.g47Solve,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: context.languageDirection,
+                ),
               ),
             ],
           ),
@@ -344,7 +349,12 @@ class _ArrowPad extends StatelessWidget {
     Widget button(Dir direction, IconData icon) {
       final open = game.canMove(direction);
       return Semantics(
-        label: 'Move ${direction.label}${open ? "" : ", blocked"}',
+        label: open
+            ? context.l10n.g47Move(directionName(context.l10n, direction))
+            : context.l10n.commonCellState(
+                context.l10n.g47Move(directionName(context.l10n, direction)),
+                context.l10n.g47Blocked,
+              ),
         button: true,
         excludeSemantics: true,
         onTap: () => onMove(direction),
@@ -584,3 +594,11 @@ class _MazePainter extends CustomPainter {
       old.wallColor != wallColor ||
       old.cellColor != cellColor;
 }
+
+/// [direction] as a word, for hints and screen readers.
+String directionName(AppLocalizations l, Dir direction) => switch (direction) {
+  Dir.north => l.commonDirUp,
+  Dir.south => l.commonDirDown,
+  Dir.east => l.commonDirRight,
+  Dir.west => l.commonDirLeft,
+};

@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L5 done (game 21 moved to L12). Next: L6 (games 41–50).
+**Status:** L0–L6 done (game 21 moved to L12). Next: L7 (games 51–60).
 
 ## Decisions (user, 2026-12-15)
 
@@ -27,7 +27,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L3 | games 11–20 (UI; word content in L12) | done |
 | L4 | games 22–30 (21, Mini Crossword, moves to L12: its clues, puzzles and keyboard are word content) | done |
 | L5 | games 31–40 | done |
-| L6 | games 41–50 | |
+| L6 | games 41–50 | done |
 | L7 | games 51–60 | |
 | L8 | games 61–70 | |
 | L9 | games 71–80 | |
@@ -92,3 +92,12 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   games 1–40 now sets `textDirection: context.languageDirection`, and
   `games_in_locales_test` fails on any Arabic paragraph laid out left to
   right.
+- 2026-12-15 L6: games 41–50, 243 keys. Card games share `cardRankName`,
+  `cardSuitName` and `cardName` in `lib/l10n/l10n.dart` (`commonRankAce`…,
+  `commonSuitSpades`…, `commonColumnCard`, `commonFoundation`), plus
+  `commonNewDeal`, `commonHint`, `commonLeft`, `commonGiven`,
+  `commonPlayingLevel` and `commonNotRecordedHint`. Maze directions and
+  Shortest Path's algorithm descriptions move from the logic enums to the
+  screens; BFS and A* stay as notation. Words in the board and footer of
+  games 41–50 set their own direction. Binairo's logic test followed the
+  Binary Puzzle `Difficulty`, which lost its English label.

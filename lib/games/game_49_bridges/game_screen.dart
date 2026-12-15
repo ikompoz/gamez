@@ -22,25 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Join every island with bridges so each has exactly its number, and '
-      'all islands are linked into one group.',
-  rules: [
-    'Tap one island, then another, to build a bridge between them.',
-    'Tap the same pair again for a double bridge, and once more to clear.',
-    'Bridges run straight across or straight down — never diagonally.',
-    'Bridges may not cross each other or pass over an island.',
-    'An island is done when its bridge count matches its number.',
-  ],
-  tips: [
-    'An island showing 8 must take two bridges in all four directions, '
-        'so those are always safe to draw first.',
-    'A 1 next to a 1 can never be joined — that would strand the pair '
-        'from everything else.',
-    'Finishing every number is not enough: the islands must all connect '
-        'into a single group.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g49Objective,
+  rules: [l.g49Rule1, l.g49Rule2, l.g49Rule3, l.g49Rule4, l.g49Rule5],
+  tips: [l.g49Tip1, l.g49Tip2, l.g49Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -127,51 +112,49 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  String get _status {
-    if (_generating) return 'Building a puzzle…';
-    if (_game.isSolved) return 'Every island connected.';
+  String _status(AppLocalizations l) {
+    if (_generating) return l.g49Building;
+    if (_game.isSolved) return l.g49Connected;
 
     final held = _game.selected;
     if (held != null) {
       final island = _game.islands[held];
       final left = island.required - _game.degreeOf(held);
-      return left > 0
-          ? 'Tap another island — this one needs $left more.'
-          : 'This island is done. Tap another to connect elsewhere.';
+      return left > 0 ? l.g49NeedsMore(left) : l.g49IslandDone;
     }
 
     final remaining = _game.unsatisfiedCount;
     if (remaining == 0) {
-      return 'All numbers met, but the islands are not all connected.';
+      return l.g49NotConnected;
     }
-    return '$remaining ${remaining == 1 ? "island" : "islands"} still '
-        'needs bridges.';
+    return l.g49IslandsLeft(remaining);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Bridges',
-      rules: _rules,
+      title: l.game49Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear bridges',
+          tooltip: l.g49ClearBridges,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.unsatisfiedCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -180,11 +163,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
-              detail: 'Playing ${_game.difficulty.label}',
+              message: l.commonSolvedInMoves(_game.moves),
+              detail: l.commonPlayingLevel(levelName(l, _game.difficulty)),
               isNewRecord: _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -199,9 +182,10 @@ class _GameScreenState extends State<GameScreen> {
         ],
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -220,7 +204,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.label)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                levelName(context.l10n, difficulty),
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -332,17 +322,23 @@ class _IslandDot extends StatelessWidget {
         ? ink.on(background)
         : scheme.onSurface;
 
+    final l = context.l10n;
+    var label = l.g49Island(
+      island.row + 1,
+      island.col + 1,
+      island.required,
+      built,
+    );
+    if (satisfied) label = l.commonCellState(label, l.g49Done);
+    if (selected) label = l.commonCellState(label, l.commonSelected);
+
     return Positioned(
       left: centre.dx - radius,
       top: centre.dy - radius,
       width: radius * 2,
       height: radius * 2,
       child: Semantics(
-        label:
-            'Island at row ${island.row + 1} column ${island.col + 1}, '
-            'needs ${island.required}, has $built'
-            '${satisfied ? ", done" : ""}'
-            '${selected ? ", selected" : ""}',
+        label: label,
         button: true,
         selected: selected,
         excludeSemantics: true,

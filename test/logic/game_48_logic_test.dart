@@ -21,7 +21,12 @@ Map<Cell, int> floodFill(PathFinderGame game) {
   while (frontier.isNotEmpty) {
     final next = <Cell>[];
     for (final cell in frontier) {
-      for (final step in const [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      for (final step in const [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ]) {
         final neighbour = Cell(cell.row + step[0], cell.col + step[1]);
         if (!PathFinderGame.contains(neighbour)) continue;
         if (game.isWall(neighbour)) continue;
@@ -106,16 +111,16 @@ void main() {
     });
 
     test('fromRows reads a picture', () {
-      final game = PathFinderGame.fromRows([
-        '.#.',
-        '##.',
-      ]);
+      final game = PathFinderGame.fromRows(['.#.', '##.']);
 
       expect(game.isWall(const Cell(0, 1)), isTrue);
       expect(game.isWall(const Cell(1, 0)), isTrue);
       expect(game.isWall(const Cell(0, 0)), isFalse);
-      expect(game.isWall(const Cell(5, 5)), isFalse,
-          reason: 'rows beyond the picture are open');
+      expect(
+        game.isWall(const Cell(5, 5)),
+        isFalse,
+        reason: 'rows beyond the picture are open',
+      );
     });
 
     test('fromRows never walls off the corners', () {
@@ -146,7 +151,9 @@ void main() {
       game.randomise();
 
       final target =
-          (PathFinderGame.rows * PathFinderGame.cols * PathFinderGame.wallDensity)
+          (PathFinderGame.rows *
+                  PathFinderGame.cols *
+                  PathFinderGame.wallDensity)
               .round();
       expect(game.wallCount, target);
     });
@@ -213,25 +220,27 @@ void main() {
         final distance = floodFill(game);
         final result = game.searchWith(Algorithm.breadthFirst);
 
-        expect(result.steps, distance[PathFinderGame.goal],
-            reason: 'seed $seed');
+        expect(
+          result.steps,
+          distance[PathFinderGame.goal],
+          reason: 'seed $seed',
+        );
       }
     });
 
     test('reports failure when the goal is walled off', () {
-      final game = PathFinderGame.fromRows([
-        '..#',
-        '..#',
-        '###',
-      ]);
+      final game = PathFinderGame.fromRows(['..#', '..#', '###']);
 
       final result = game.searchWith(Algorithm.breadthFirst);
 
       expect(result.found, isFalse);
       expect(result.path, isEmpty);
       expect(result.steps, 0);
-      expect(result.expanded, greaterThan(0),
-          reason: 'it still explored what it could reach');
+      expect(
+        result.expanded,
+        greaterThan(0),
+        reason: 'it still explored what it could reach',
+      );
     });
 
     test('the expansion order is the search working, not the answer', () {
@@ -243,8 +252,11 @@ void main() {
 
       expect(result.expanded, greaterThan(result.pathLength));
       expect(result.expansion, isNot(contains(PathFinderGame.start)));
-      expect(result.expansion.last, PathFinderGame.goal,
-          reason: 'the search stops when it reaches the goal');
+      expect(
+        result.expansion.last,
+        PathFinderGame.goal,
+        reason: 'the search stops when it reaches the goal',
+      );
     });
 
     test('expands nearer cells before farther ones', () {
@@ -309,17 +321,16 @@ void main() {
         final distance = floodFill(game);
         final result = game.searchWith(Algorithm.aStar);
 
-        expect(result.steps, distance[PathFinderGame.goal],
-            reason: 'seed $seed');
+        expect(
+          result.steps,
+          distance[PathFinderGame.goal],
+          reason: 'seed $seed',
+        );
       }
     });
 
     test('reports failure when the goal is walled off', () {
-      final game = PathFinderGame.fromRows([
-        '..#',
-        '..#',
-        '###',
-      ]);
+      final game = PathFinderGame.fromRows(['..#', '..#', '###']);
 
       final result = game.searchWith(Algorithm.aStar);
 
@@ -335,7 +346,10 @@ void main() {
       final result = game.searchWith(Algorithm.aStar);
 
       expect(result.found, isTrue);
-      expect(result.expanded, lessThan(PathFinderGame.rows * PathFinderGame.cols));
+      expect(
+        result.expanded,
+        lessThan(PathFinderGame.rows * PathFinderGame.cols),
+      );
     });
   });
 
@@ -352,8 +366,11 @@ void main() {
           expect(result.path.last, PathFinderGame.goal);
 
           for (final cell in result.path) {
-            expect(game.isWall(cell), isFalse,
-                reason: '${algorithm.label} seed $seed walked into $cell');
+            expect(
+              game.isWall(cell),
+              isFalse,
+              reason: '${algorithm.label} seed $seed walked into $cell',
+            );
           }
         }
       }
@@ -366,10 +383,14 @@ void main() {
         for (final algorithm in Algorithm.values) {
           final path = game.searchWith(algorithm).path;
           for (var i = 1; i < path.length; i++) {
-            final distance = (path[i].row - path[i - 1].row).abs() +
+            final distance =
+                (path[i].row - path[i - 1].row).abs() +
                 (path[i].col - path[i - 1].col).abs();
-            expect(distance, 1,
-                reason: '${algorithm.label} jumped ${path[i - 1]} → ${path[i]}');
+            expect(
+              distance,
+              1,
+              reason: '${algorithm.label} jumped ${path[i - 1]} → ${path[i]}',
+            );
           }
         }
       }
@@ -426,8 +447,10 @@ void main() {
       final results = game.compare();
 
       expect(results.keys, containsAll(Algorithm.values));
-      expect(results[Algorithm.breadthFirst]!.algorithm,
-          Algorithm.breadthFirst);
+      expect(
+        results[Algorithm.breadthFirst]!.algorithm,
+        Algorithm.breadthFirst,
+      );
       expect(results[Algorithm.aStar]!.algorithm, Algorithm.aStar);
     });
 
@@ -441,12 +464,9 @@ void main() {
       expect(game.hasRoute, isTrue);
     });
 
-    test('each algorithm names and describes itself', () {
+    test('each algorithm names itself', () {
       expect(Algorithm.breadthFirst.label, 'BFS');
       expect(Algorithm.aStar.label, 'A*');
-      for (final algorithm in Algorithm.values) {
-        expect(algorithm.description, isNotEmpty);
-      }
     });
   });
 

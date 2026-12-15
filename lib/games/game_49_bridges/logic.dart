@@ -35,7 +35,7 @@ class Island {
   int get hashCode => Object.hash(row, col, required);
 
   @override
-  String toString() => '($row,$col)=$required';
+  String toString() => '($row,$col)=$required'; // l10n-ignore
 }
 
 /// A possible bridge between two islands, identified by their indices.
@@ -74,12 +74,6 @@ enum Difficulty {
   final int islandCount;
 
   const Difficulty({required this.gridSize, required this.islandCount});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 }
 
 /// A Hashiwokakero puzzle and the bridges built on it so far.

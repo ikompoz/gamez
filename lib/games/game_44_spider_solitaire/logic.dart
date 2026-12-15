@@ -44,7 +44,7 @@ class SpiderCard {
   String get label => kRankLabels[rank];
 
   @override
-  String toString() => faceUp ? '$label♠' : '##';
+  String toString() => faceUp ? '$label♠' : '##'; // l10n-ignore
 }
 
 /// A record of one reversible action, used by [SpiderGame.undo].

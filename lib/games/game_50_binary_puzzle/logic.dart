@@ -27,12 +27,6 @@ enum Difficulty {
   final int size;
 
   const Difficulty({required this.size});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 }
 
 /// A Binary Puzzle and the player's progress through it.

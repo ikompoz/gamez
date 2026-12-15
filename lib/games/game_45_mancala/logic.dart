@@ -60,12 +60,6 @@ enum Difficulty {
   final int searchDepth;
 
   const Difficulty({required this.searchDepth});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 }
 
 /// Mancala, Kalah rules.

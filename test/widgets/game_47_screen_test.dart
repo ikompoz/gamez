@@ -8,6 +8,9 @@ import 'package:gamez/games/game_47_maze/game_screen.dart';
 import 'package:gamez/games/game_47_maze/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _en = lookupAppLocalizations(const Locale('en'));
+String _dir(Dir direction) => directionName(_en, direction);
+
 Future<void> _pumpGame(
   WidgetTester tester, {
   int seed = 1,
@@ -59,7 +62,7 @@ CustomPainter _painter(WidgetTester tester) => tester
 /// Walks the maze optimally through the arrow pad.
 Future<void> _solve(WidgetTester tester, MazeGame reference) async {
   for (final direction in _directions(reference)) {
-    await _tap(tester, 'Move ${direction.label}');
+    await _tap(tester, 'Move ${_dir(direction)}');
   }
 }
 
@@ -98,7 +101,7 @@ void main() {
     final open = reference.availableMoves.first;
 
     await _pumpGame(tester);
-    await _tap(tester, 'Move ${open.label}');
+    await _tap(tester, 'Move ${_dir(open)}');
 
     expect(_pillValue(tester, 'STEPS'), '1');
   });
@@ -110,7 +113,7 @@ void main() {
     );
 
     await _pumpGame(tester);
-    await _tap(tester, 'Move ${blocked.label}');
+    await _tap(tester, 'Move ${_dir(blocked)}');
 
     expect(_pillValue(tester, 'STEPS'), '0');
   });
@@ -124,8 +127,8 @@ void main() {
 
     await _pumpGame(tester);
 
-    expect(_label(tester, 'Move ${blocked.label}'), contains('blocked'));
-    expect(_label(tester, 'Move ${open.label}'), isNot(contains('blocked')));
+    expect(_label(tester, 'Move ${_dir(blocked)}'), contains('blocked'));
+    expect(_label(tester, 'Move ${_dir(open)}'), isNot(contains('blocked')));
   });
 
   testWidgets('a swipe moves the player', (tester) async {
@@ -233,7 +236,7 @@ void main() {
     await _pumpGame(tester);
     final before = _painter(tester);
 
-    await _tap(tester, 'Move ${reference.availableMoves.first.label}');
+    await _tap(tester, 'Move ${_dir(reference.availableMoves.first)}');
 
     expect(_painter(tester).shouldRepaint(before), isTrue);
   });
@@ -244,7 +247,7 @@ void main() {
     final reference = MazeGame(size: 11, random: Random(1));
 
     await _pumpGame(tester);
-    await _tap(tester, 'Move ${reference.availableMoves.first.label}');
+    await _tap(tester, 'Move ${_dir(reference.availableMoves.first)}');
     expect(_pillValue(tester, 'STEPS'), '1');
 
     await tester.tap(
@@ -369,12 +372,12 @@ void main() {
               (w) =>
                   w is Semantics &&
                   (w.properties.label ?? '').startsWith(
-                    'Move ${direction.label}',
+                    'Move ${_dir(direction)}',
                   ),
             )
             .evaluate(),
         isNotEmpty,
-        reason: direction.label,
+        reason: direction.name,
       );
     }
   });

@@ -51,6 +51,31 @@ String paletteColorName(AppLocalizations l, int index) =>
       _ => l.commonColorNavy,
     };
 
+/// A playing card's rank, 0 for Ace up to 12 for King, as a screen reader
+/// says it. Number cards stay digits.
+String cardRankName(AppLocalizations l, int rank) => switch (rank) {
+  0 => l.commonRankAce,
+  10 => l.commonRankJack,
+  11 => l.commonRankQueen,
+  12 => l.commonRankKing,
+  _ => '${rank + 1}',
+};
+
+/// A suit, from the card games' `spades`, `hearts`, `diamonds` and `clubs`
+/// enum values, in the form [AppLocalizations.commonCardName] and
+/// [AppLocalizations.commonFoundation] take.
+String cardSuitName(AppLocalizations l, Enum suit) => switch (suit.name) {
+  'spades' => l.commonSuitSpades,
+  'hearts' => l.commonSuitHearts,
+  'diamonds' => l.commonSuitDiamonds,
+  'clubs' => l.commonSuitClubs,
+  _ => throw ArgumentError.value(suit, 'suit'),
+};
+
+/// A card by name, e.g. "Queen of hearts".
+String cardName(AppLocalizations l, int rank, Enum suit) =>
+    l.commonCardName(cardRankName(l, rank), cardSuitName(l, suit));
+
 final AppLocalizations _english = lookupAppLocalizations(const Locale('en'));
 
 extension L10nContext on BuildContext {

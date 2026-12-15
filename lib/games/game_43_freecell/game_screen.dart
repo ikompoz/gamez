@@ -19,24 +19,17 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Build all four foundations from Ace up to King.',
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g43Objective,
   rules: [
-    'Every card is face up from the start — nothing is hidden.',
-    'Undo takes back a move; it counts as a move itself.',
-    'On the tableau, cards stack down in alternating colours.',
-    'Any card may start an empty column.',
-    'A free cell holds one card.',
-    'A run moves only if the free cells could carry it one at a time.',
+    l.g43Rule1,
+    l.g43Rule2,
+    l.g43Rule3,
+    l.g43Rule4,
+    l.g43Rule5,
+    l.g43Rule6,
   ],
-  tips: [
-    'The move limit is (free cells + 1) × 2 for each empty column, so '
-        'keeping cells free is what lets you move anything at all.',
-    'Emptying a column is worth more than it looks — it doubles what you '
-        'can shift.',
-    'Almost every deal is winnable, so a dead end is usually a wrong '
-        'turn rather than bad luck.',
-  ],
+  tips: [l.g43Tip1, l.g43Tip2, l.g43Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -119,30 +112,28 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isWon) return 'All four foundations complete.';
-    if (!_game.hasMoves) return 'No moves left — deal again.';
+  String _status(AppLocalizations l) {
+    if (_game.isWon) return l.commonAllFoundations;
+    if (!_game.hasMoves) return l.g43NoMoves;
     if (_game.selection != null) {
       final held = _game.selection!.count;
-      return held == 1
-          ? 'Tap where the card should go.'
-          : 'Holding $held cards — tap a destination.';
+      return held == 1 ? l.commonTapDestination : l.g43Holding(held);
     }
-    return 'Can move ${_game.maxMoveSize} '
-        '${_game.maxMoveSize == 1 ? "card" : "cards"} at once.';
+    return l.g43CanMove(_game.maxMoveSize);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'FreeCell',
-      rules: _rules,
+      title: l.game43Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo && !_game.isWon
               ? () => setState(() => _game.undo())
               : null,
@@ -151,13 +142,13 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Home',
+            label: l.commonHome,
             value: _game.foundationCount,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestMoves < 0 ? '—' : '$_bestMoves',
             icon: Icons.emoji_events,
           ),
@@ -166,10 +157,10 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isWon
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Cleared in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               isNewRecord: _bestMoves == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Deal',
+              playAgainLabel: l.commonNewDeal,
             )
           : null,
       body: SingleChildScrollView(
@@ -195,9 +186,10 @@ class _GameScreenState extends State<GameScreen> {
         ),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -290,9 +282,15 @@ class _FreeCell extends StatelessWidget {
 
     return Semantics(
       label: card == null
-          ? 'Free cell ${index + 1}, empty'
-          : 'Free cell ${index + 1}, ${_describe(card)}'
-                '${selected ? ', selected' : ''}',
+          ? context.l10n.commonCellState(
+              context.l10n.g43FreeCell(index + 1),
+              context.l10n.commonEmpty,
+            )
+          : [
+              context.l10n.g43FreeCell(index + 1),
+              _describe(context.l10n, card),
+              if (selected) context.l10n.commonSelected,
+            ].join(', '),
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -327,8 +325,14 @@ class _Foundation extends StatelessWidget {
 
     return Semantics(
       label: top < 0
-          ? 'Foundation ${suit.name}, empty'
-          : 'Foundation ${suit.name}, ${kRankLabels[top]}',
+          ? context.l10n.commonCellState(
+              context.l10n.commonFoundation(cardSuitName(context.l10n, suit)),
+              context.l10n.commonEmpty,
+            )
+          : context.l10n.commonCellState(
+              context.l10n.commonFoundation(cardSuitName(context.l10n, suit)),
+              cardRankName(context.l10n, top),
+            ),
       button: true,
       excludeSemantics: true,
       onTap: () => onTap(pile),
@@ -428,7 +432,10 @@ class _Column extends StatelessWidget {
           width: cardWidth,
           height: cardHeight,
           child: Semantics(
-            label: 'Column ${index + 1}, empty',
+            label: context.l10n.commonCellState(
+              context.l10n.commonColumn(index + 1),
+              context.l10n.commonEmpty,
+            ),
             button: true,
             excludeSemantics: true,
             onTap: () => onTap(pile),
@@ -456,10 +463,11 @@ class _Column extends StatelessWidget {
             width: cardWidth,
             height: cardHeight,
             child: Semantics(
-              label:
-                  'Column ${index + 1} card ${i + 1}, '
-                  '${_describe(cards[i])}'
-                  '${i >= heldFrom ? ', selected' : ''}',
+              label: [
+                context.l10n.commonColumnCard(index + 1, i + 1),
+                _describe(context.l10n, cards[i]),
+                if (i >= heldFrom) context.l10n.commonSelected,
+              ].join(', '),
               button: true,
               selected: i >= heldFrom,
               excludeSemantics: true,
@@ -476,7 +484,8 @@ class _Column extends StatelessWidget {
   }
 }
 
-String _describe(PlayingCard card) => '${card.label} of ${card.suit.name}';
+String _describe(AppLocalizations l, PlayingCard card) =>
+    cardName(l, card.rank, card.suit);
 
 /// A face-up card. Every card in FreeCell is face up.
 class _CardFace extends StatelessWidget {
@@ -507,6 +516,7 @@ class _CardFace extends StatelessWidget {
                 style: context.look.text
                     .display(15, color: ink)
                     .copyWith(height: 1),
+                textDirection: context.languageDirection,
               ),
               Text(
                 card.suit.symbol,
@@ -516,6 +526,7 @@ class _CardFace extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                   color: ink,
                 ),
+                textDirection: context.languageDirection,
               ),
             ],
           ),
@@ -560,6 +571,7 @@ class _EmptySlot extends StatelessWidget {
                                   : ComicInk.of(context).line)
                               .withValues(alpha: 0.35),
                     ),
+                    textDirection: context.languageDirection,
                   ),
           ),
         ),

@@ -3687,4 +3687,922 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get g40Movable => '可移动';
+
+  @override
+  String commonColumn(Object column) {
+    return '第 $column 列';
+  }
+
+  @override
+  String commonColumnCard(Object column, Object position) {
+    return '第 $column 列第 $position 张';
+  }
+
+  @override
+  String get commonFaceDown => '背面朝上';
+
+  @override
+  String commonFoundation(Object suit) {
+    return '$suit收牌区';
+  }
+
+  @override
+  String commonCardName(Object rank, Object suit) {
+    return '$suit$rank';
+  }
+
+  @override
+  String get commonRankAce => 'A';
+
+  @override
+  String get commonRankJack => 'J';
+
+  @override
+  String get commonRankQueen => 'Q';
+
+  @override
+  String get commonRankKing => 'K';
+
+  @override
+  String get commonSuitSpades => '黑桃';
+
+  @override
+  String get commonSuitHearts => '红桃';
+
+  @override
+  String get commonSuitDiamonds => '方块';
+
+  @override
+  String get commonSuitClubs => '梅花';
+
+  @override
+  String get commonHome => '已收';
+
+  @override
+  String get commonNewDeal => '重新发牌';
+
+  @override
+  String get commonAllFoundations => '四个收牌区都已完成。';
+
+  @override
+  String get commonTapDestination => '点击这张牌要去的位置。';
+
+  @override
+  String get commonHint => '提示';
+
+  @override
+  String get commonOpponent => '对手';
+
+  @override
+  String commonPlayingLevel(Object level) {
+    return '难度：$level';
+  }
+
+  @override
+  String get commonNotRecordedHint => '不计入记录——你用了提示';
+
+  @override
+  String get commonLeft => '剩余';
+
+  @override
+  String get commonGiven => '给定';
+
+  @override
+  String get commonPlayable => '可走';
+
+  @override
+  String get g41Objective => '成对取走相同的牌，清空全部 144 张。';
+
+  @override
+  String get g41Rule1 => '上面没有压牌、且左边或右边空着的牌才是可取的。';
+
+  @override
+  String get g41Rule2 => '点两张相同的可取牌即可取走。';
+
+  @override
+  String get g41Rule3 => '任意花牌可互配，任意季牌也可互配。';
+
+  @override
+  String get g41Rule4 => '无牌可取时，“洗牌”会重新摆放剩下的牌。';
+
+  @override
+  String get g41Tip1 => '每局都能清空，但并非每步合法操作都能通向胜利。';
+
+  @override
+  String get g41Tip2 => '先取最上层和两端的牌——它们能解锁最多。';
+
+  @override
+  String get g41Tip3 => '走进死路可以撤销；提示会给出仍能通关的一对。';
+
+  @override
+  String get g41Cleared => '牌面已清空。';
+
+  @override
+  String get g41NoMovesUndo => '无牌可取——撤销或洗牌。';
+
+  @override
+  String get g41NoMovesShuffle => '无牌可取——洗牌后继续。';
+
+  @override
+  String g41TilesLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $count 张。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g41Shuffle => '洗牌';
+
+  @override
+  String get g41Shuffles => '洗牌次数';
+
+  @override
+  String get g41NoShuffle => '未洗牌即清空';
+
+  @override
+  String g41ClearedShuffles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '洗牌 $count 次后清空',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g41Tile(Object slot) {
+    return '第 $slot 张牌';
+  }
+
+  @override
+  String get g41Free => '可取';
+
+  @override
+  String get g41Blocked => '被压住';
+
+  @override
+  String get g41Hinted => '提示中';
+
+  @override
+  String g41Circles(Object number) {
+    return '筒子 $number';
+  }
+
+  @override
+  String g41Bamboo(Object number) {
+    return '条子 $number';
+  }
+
+  @override
+  String g41Characters(Object number) {
+    return '万子 $number';
+  }
+
+  @override
+  String get g41WindEast => '东风';
+
+  @override
+  String get g41WindSouth => '南风';
+
+  @override
+  String get g41WindWest => '西风';
+
+  @override
+  String get g41WindNorth => '北风';
+
+  @override
+  String get g41DragonRed => '红中';
+
+  @override
+  String get g41DragonGreen => '发财';
+
+  @override
+  String get g41DragonWhite => '白板';
+
+  @override
+  String g41Flower(Object number) {
+    return '花牌 $number';
+  }
+
+  @override
+  String g41Season(Object number) {
+    return '季牌 $number';
+  }
+
+  @override
+  String get g42Objective => '把四个收牌区从 A 依次收到 K。';
+
+  @override
+  String get g42Rule1 => '点一张牌拿起，再点它要去的位置。撤销会退回一步，但本身也算一步。';
+
+  @override
+  String get g42Rule2 => '牌桌上按从大到小、红黑交替叠放。';
+
+  @override
+  String get g42Rule3 => '只有 K 能放进空列。';
+
+  @override
+  String get g42Rule4 => '一串牌只有已经排好序才能整体移动。';
+
+  @override
+  String get g42Rule5 => '点牌堆翻一张牌——若在菜单中选“翻三张”，则一次翻三张、只能用最上面那张。牌堆用完会重新循环。';
+
+  @override
+  String get g42Tip1 => '尽早翻开背面朝上的牌——被埋住的列就是累赘。';
+
+  @override
+  String get g42Tip2 => '过早把牌收走，可能让需要它的牌无处可放。收走的牌随时可以拿回来。';
+
+  @override
+  String get g42Tip3 => '所有牌都翻开后，“自动完成”会接手。';
+
+  @override
+  String get g42EveryCardUp => '所有牌都已翻开——完成它吧。';
+
+  @override
+  String g42HomeCount(Object count) {
+    return '已收 $count/52 张。';
+  }
+
+  @override
+  String get g42Draw => '翻牌';
+
+  @override
+  String get g42DrawOne => '一次翻一张';
+
+  @override
+  String get g42DrawThree => '一次翻三张——更难';
+
+  @override
+  String get g42Finish => '自动完成';
+
+  @override
+  String get g42StockRecycle => '牌堆已空，点按重新循环';
+
+  @override
+  String g42Stock(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '牌堆，$count 张',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g42Waste => '弃牌堆';
+
+  @override
+  String get g43Objective => '把四个收牌区从 A 依次收到 K。';
+
+  @override
+  String get g43Rule1 => '所有牌一开始就是正面朝上——没有隐藏的牌。';
+
+  @override
+  String get g43Rule2 => '撤销会退回一步，但本身也算一步。';
+
+  @override
+  String get g43Rule3 => '牌桌上按从大到小、红黑交替叠放。';
+
+  @override
+  String get g43Rule4 => '任何牌都可以放进空列。';
+
+  @override
+  String get g43Rule5 => '每个空当只能放一张牌。';
+
+  @override
+  String get g43Rule6 => '一串牌能否移动，取决于空当能否一张张地搬运它。';
+
+  @override
+  String get g43Tip1 => '每有一个空列，可移动张数为（空当数 + 1）× 2，所以保持空当才能移动牌。';
+
+  @override
+  String get g43Tip2 => '清空一列比看上去更有价值——能让可移动的张数翻倍。';
+
+  @override
+  String get g43Tip3 => '几乎每局都能获胜，走进死路通常是走错了，而不是运气差。';
+
+  @override
+  String get g43NoMoves => '无路可走——重新发牌。';
+
+  @override
+  String g43Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '拿着 $count 张牌——点目标位置。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43CanMove(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '一次可移动 $count 张牌。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43FreeCell(Object number) {
+    return '空当 $number';
+  }
+
+  @override
+  String get g44Objective => '凑齐八组从 K 到 A 的顺子。每完成一组就会离开牌桌。';
+
+  @override
+  String get g44Rule1 => '牌只能放在大一级的牌上——7 放在 8 上。';
+
+  @override
+  String get g44Rule2 => '递减的一串牌上面没压牌时，可以整体移动。';
+
+  @override
+  String get g44Rule3 => '任何牌都可以放进空列。';
+
+  @override
+  String get g44Rule4 => '发牌会给每列加一张，但只能在没有空列时发。';
+
+  @override
+  String get g44Rule5 => '背面朝上的牌露出来后会自动翻开。';
+
+  @override
+  String get g44Tip1 => '能清空一列就清空——K 只能放在空列里。';
+
+  @override
+  String get g44Tip2 => '发牌前先确认每列都能接住将要发到的牌；用不上的发牌很难挽回。';
+
+  @override
+  String get g44Tip3 => '上次发牌之后可无限撤销，所以尝试没有代价。';
+
+  @override
+  String get g44AllRuns => '八组顺子全部完成。';
+
+  @override
+  String get g44HoldingOne => '拿着一张牌——点它要去的位置。';
+
+  @override
+  String g44Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '拿着 $count 张牌——点它们要去的位置。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Stuck => '无路可走，也没有可撤销的步骤。';
+
+  @override
+  String get g44FillEmpty => '发牌前先填满空列。';
+
+  @override
+  String get g44NoMoves => '无路可走——撤销或再发一轮。';
+
+  @override
+  String g44DealsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还能发 $count 轮',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g44FaceDownCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张牌背面朝上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Runs => '顺子';
+
+  @override
+  String g44RunsCompleted(Object done, Object total) {
+    return '已完成 $done/$total 组';
+  }
+
+  @override
+  String g44Deal(Object count) {
+    return '发牌（$count）';
+  }
+
+  @override
+  String get g44CanDrop => '可以放在这里';
+
+  @override
+  String get g45Objective => '终局时你仓里的子要比对手多。';
+
+  @override
+  String get g45Rule1 => '点你六个坑中的一个，拿起里面的子。';
+
+  @override
+  String get g45Rule2 => '子按逆时针方向逐坑播下，会进自己的仓，但不会进对手的仓。';
+
+  @override
+  String get g45Rule3 => '最后一颗子落进自己的仓，就再走一次。';
+
+  @override
+  String get g45Rule4 => '若落进己方的空坑，就吃掉这颗子和对面坑里的所有子。';
+
+  @override
+  String get g45Rule5 => '一方的子走完时，另一方收下剩余的子。';
+
+  @override
+  String get g45Tip1 => '额外回合可以连环——找一个子数刚好落进仓里的坑，然后再找。';
+
+  @override
+  String get g45Tip2 => '己方的空坑就是等着吃子的陷阱。';
+
+  @override
+  String get g45Tip3 => '注意你的走法会在对手空坑的对面留下什么。';
+
+  @override
+  String g45YouWin(Object you, Object opponent) {
+    return '你以 $you–$opponent 获胜。';
+  }
+
+  @override
+  String g45OpponentWins(Object opponent, Object you) {
+    return '对手以 $opponent–$you 获胜。';
+  }
+
+  @override
+  String g45Draw(Object count) {
+    return '平局，各 $count 子。';
+  }
+
+  @override
+  String get g45Thinking => '对手思考中…';
+
+  @override
+  String g45Captured(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '吃掉 $count 颗子。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45FreeTurn => '额外回合——再走一次。';
+
+  @override
+  String get g45OpponentFreeTurn => '对手获得额外回合。';
+
+  @override
+  String get g45YourTurn => '轮到你了——点你的一个坑。';
+
+  @override
+  String g45OpponentPit(Object number) {
+    return '对手的坑 $number';
+  }
+
+  @override
+  String g45YourPit(Object number) {
+    return '你的坑 $number';
+  }
+
+  @override
+  String g45Stones(num count, Object place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$place，$count 颗子',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45YourStore => '你的仓';
+
+  @override
+  String get g45OpponentStore => '对手的仓';
+
+  @override
+  String get g46Objective => '把整座塔移到另一根柱子上。';
+
+  @override
+  String get g46Rule1 => '点一根柱子拿起最上面的圆盘，再点它要去的柱子。';
+
+  @override
+  String get g46Rule2 => '每次只能移动一个圆盘。';
+
+  @override
+  String get g46Rule3 => '大盘永远不能压在小盘上。';
+
+  @override
+  String get g46Rule4 => '移到另外两根柱子中的任意一根都算完成。';
+
+  @override
+  String get g46Tip1 => 'N 个圆盘最少需要 2^N − 1 步：三个要 7 步，六个要 63 步。';
+
+  @override
+  String get g46Tip2 => '要移动 N 个圆盘，得先把 N−1 个挪开——这一句话就是整个谜题。';
+
+  @override
+  String get g46Tip3 => '撤销不计步——撤回的那步也会从计数中扣掉。';
+
+  @override
+  String g46SolvedPerfect(Object count) {
+    return '用 $count 步解开——已是最少。';
+  }
+
+  @override
+  String g46SolvedWasted(Object moves, Object wasted) {
+    return '用 $moves 步解开，多走了 $wasted 步。';
+  }
+
+  @override
+  String g46TryDisc(Object disc, Object from, Object to) {
+    return '试试圆盘 $disc：$from → $to。';
+  }
+
+  @override
+  String get g46TapPeg => '点一根柱子放下圆盘。';
+
+  @override
+  String g46MovesLeft(Object count) {
+    return '从这里起最少还需 $count 步。';
+  }
+
+  @override
+  String get g46BestPossible => '最少步数';
+
+  @override
+  String g46PerfectBanner(Object count) {
+    return '完美——$count 步';
+  }
+
+  @override
+  String g46FewestFor(Object count) {
+    return '$count 个圆盘的最少步数';
+  }
+
+  @override
+  String g46FewestIs(Object count) {
+    return '最少是 $count 步';
+  }
+
+  @override
+  String get g46Discs => '圆盘数';
+
+  @override
+  String g46Peg(Object name) {
+    return '柱子 $name';
+  }
+
+  @override
+  String g46PegDiscs(Object list) {
+    return '圆盘 $list';
+  }
+
+  @override
+  String get g46HintTarget => '提示目标';
+
+  @override
+  String get g47Objective => '从左上角走到右下角的星星。';
+
+  @override
+  String get g47Rule1 => '在迷宫上滑动或使用方向键，每次移动一格。';
+
+  @override
+  String get g47Rule2 => '墙会挡路——只能从开口处通过。';
+
+  @override
+  String get g47Rule3 => '每个迷宫中任意两格之间都只有一条路。';
+
+  @override
+  String get g47Rule4 => '往回走也计步，走错一次要付双倍代价。';
+
+  @override
+  String get g47Tip1 => '提示会给出从你当前位置出发的最短路线的下一步，而不是从起点算。';
+
+  @override
+  String get g47Tip2 => '使用过提示的一局不计入最佳成绩。';
+
+  @override
+  String get g47Tip3 => '沿着一侧的墙走总能走出完美迷宫，但很少是最短路线。';
+
+  @override
+  String g47SolvedPerfect(Object count) {
+    return '用 $count 步走出——已是最少。';
+  }
+
+  @override
+  String g47SolvedOptimal(Object steps, Object optimal) {
+    return '用 $steps 步走出——本可以只用 $optimal 步。';
+  }
+
+  @override
+  String get g47RouteShown => '已显示路线。';
+
+  @override
+  String get g47KeepGoing => '继续走。';
+
+  @override
+  String g47TryMoving(Object direction) {
+    return '试试往$direction走。';
+  }
+
+  @override
+  String g47StepsLeft(Object count) {
+    return '从这里起最少还需 $count 步。';
+  }
+
+  @override
+  String get g47BackToStart => '回到起点';
+
+  @override
+  String get g47Steps => '步数';
+
+  @override
+  String get g47Shortest => '最短';
+
+  @override
+  String g47PerfectBanner(Object count) {
+    return '完美路线——$count 步';
+  }
+
+  @override
+  String g47SolvedBanner(Object count) {
+    return '用 $count 步走出';
+  }
+
+  @override
+  String g47ShortestWas(Object count) {
+    return '最短路线是 $count 步';
+  }
+
+  @override
+  String get g47NewMaze => '新迷宫';
+
+  @override
+  String g47Semantics(Object size, Object row, Object col, Object steps) {
+    return '迷宫，$size×$size。你在第 $row 行第 $col 列，距终点 $steps 步。';
+  }
+
+  @override
+  String get g47Solve => '求解';
+
+  @override
+  String g47Move(Object direction) {
+    return '向$direction走';
+  }
+
+  @override
+  String get g47Blocked => '被挡住';
+
+  @override
+  String get g48Objective => '看两种搜索算法在同一网格中寻找最短路径，比较它们的工作方式有多不同。';
+
+  @override
+  String get g48Rule1 => '在网格上拖动画墙，点一下墙可将其移除。';
+
+  @override
+  String get g48Rule2 => '绿色角是起点，红色角是终点。';
+
+  @override
+  String get g48Rule3 => '广度优先搜索向各个方向均匀扩散。';
+
+  @override
+  String get g48Rule4 => 'A* 以剩余距离为指引，因此会朝终点方向搜索。';
+
+  @override
+  String get g48Rule5 => '两者总能给出最短路径——区别在于找到它要做多少工作。';
+
+  @override
+  String get g48Tip1 => '在同一网格上分别运行即可看出差别：A* 通常只查看一半多一点的格子。';
+
+  @override
+  String get g48Tip2 => '堵住一条通道，A* 就失去优势——只有直线方向大致正确时，估算才有帮助。';
+
+  @override
+  String get g48Tip3 => '随机网格总会留一条通路，除非你自己堵死，否则搜索不会失败。';
+
+  @override
+  String get g48Searching => '搜索中…';
+
+  @override
+  String g48DrawWalls(Object algorithm) {
+    return '画好墙，然后运行 $algorithm。';
+  }
+
+  @override
+  String get g48NoRouteRemove => '无路可走——移除一面墙或随机生成。';
+
+  @override
+  String get g48NoRoute => '没有通往终点的路。';
+
+  @override
+  String g48Fewer(Object algorithm, Object count, Object other) {
+    return '$algorithm 比 $other 少查看了 $count 个格子。';
+  }
+
+  @override
+  String g48More(Object algorithm, Object count, Object other) {
+    return '$algorithm 比 $other 多查看了 $count 个格子。';
+  }
+
+  @override
+  String get g48Same => '两者查看的格子数相同。';
+
+  @override
+  String g48Found(Object steps, Object cells) {
+    return '查看 $cells 个格子后找到 $steps 步的路线。';
+  }
+
+  @override
+  String get g48LookedAt => '已查看';
+
+  @override
+  String get g48Route => '路线';
+
+  @override
+  String get g48BestAStar => 'A* 最佳';
+
+  @override
+  String g48Run(Object algorithm) {
+    return '运行 $algorithm';
+  }
+
+  @override
+  String get g48Random => '随机';
+
+  @override
+  String get g48Clear => '清除';
+
+  @override
+  String g48Summary(Object algorithm, Object cells, Object steps) {
+    return '$algorithm 查看了 $cells 个格子，路线 $steps 步';
+  }
+
+  @override
+  String g48Line(Object algorithm, Object cells, Object steps) {
+    return '$algorithm：$cells 格 · $steps 步';
+  }
+
+  @override
+  String g48Grid(Object walls, Object cells) {
+    return '网格，$walls 面墙。已搜索 $cells 格。';
+  }
+
+  @override
+  String get g48NoRouteShown => '未显示路线。';
+
+  @override
+  String g48RouteOf(Object steps) {
+    return '路线 $steps 步。';
+  }
+
+  @override
+  String get g48BfsDesc => '向各个方向均匀探索。';
+
+  @override
+  String get g48AStarDesc => '用曼哈顿距离朝终点搜索。';
+
+  @override
+  String get g49Objective => '用桥连接所有岛，使每个岛的桥数正好等于它的数字，且所有岛连成一体。';
+
+  @override
+  String get g49Rule1 => '先点一个岛，再点另一个岛，在它们之间架桥。';
+
+  @override
+  String get g49Rule2 => '再点同一对岛变成双桥，再点一次则清除。';
+
+  @override
+  String get g49Rule3 => '桥只能横向或纵向——不能斜着架。';
+
+  @override
+  String get g49Rule4 => '桥不能交叉，也不能越过岛。';
+
+  @override
+  String get g49Rule5 => '岛的桥数等于它的数字时就算完成。';
+
+  @override
+  String get g49Tip1 => '显示 8 的岛四个方向都要双桥，所以先画它们总没错。';
+
+  @override
+  String get g49Tip2 => '相邻的两个 1 永远不能相连——否则它们会和其他岛隔绝。';
+
+  @override
+  String get g49Tip3 => '满足所有数字还不够：所有岛必须连成一个整体。';
+
+  @override
+  String get g49Building => '正在生成谜题…';
+
+  @override
+  String get g49Connected => '所有岛都已连通。';
+
+  @override
+  String g49NeedsMore(Object count) {
+    return '点另一个岛——这个岛还需要 $count 座桥。';
+  }
+
+  @override
+  String get g49IslandDone => '这个岛已完成。点其他岛在别处连接。';
+
+  @override
+  String get g49NotConnected => '数字都满足了，但岛并未全部连通。';
+
+  @override
+  String g49IslandsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个岛需要架桥。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g49ClearBridges => '清除桥';
+
+  @override
+  String g49Island(Object row, Object col, Object needed, Object built) {
+    return '第 $row 行第 $col 列的岛，需要 $needed，已有 $built';
+  }
+
+  @override
+  String get g49Done => '已完成';
+
+  @override
+  String get g50Objective => '在每个空格里填 0 或 1，且不违反任何规则。';
+
+  @override
+  String get g50Rule1 => '点格子循环切换：空、0、1、再到空。';
+
+  @override
+  String get g50Rule2 => '横向或纵向都不能有三个相同数字相邻。';
+
+  @override
+  String get g50Rule3 => '每行每列中 0 和 1 的个数相等。';
+
+  @override
+  String get g50Rule4 => '任意两行不能相同，任意两列也不能相同。';
+
+  @override
+  String get g50Rule5 => '给定数字带底色，不能修改。';
+
+  @override
+  String get g50Tip1 => '像 0 0 这样的一对，两边必须是 1——先找这种位置。';
+
+  @override
+  String get g50Tip2 => '两个相同数字中间的空格（1 _ 1）必须填另一个数字。';
+
+  @override
+  String get g50Tip3 => '一行的 1 已经填满时，剩下的格子都是 0。';
+
+  @override
+  String get g50AllRules => '所有规则均已满足。';
+
+  @override
+  String g50Breaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 格违反规则。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50FullWrong => '格子已填满，但有地方不对。';
+
+  @override
+  String g50CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 格待填。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50HideMistakes => '隐藏错误';
+
+  @override
+  String get g50ShowMistakes => '显示错误';
+
+  @override
+  String get g50ClearEntries => '清除我填的数字';
+
+  @override
+  String get g50RevealCell => '揭示一格';
+
+  @override
+  String get g50BreaksRule => '违反规则';
 }

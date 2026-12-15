@@ -16,14 +16,7 @@ import 'package:gamez/games/game_50_binary_puzzle/logic.dart';
 /// Taken from the generator and checked through [BinaryPuzzleGame.conflicts]
 /// rather than written by hand — my first attempt had columns 2 and 5
 /// identical, which is exactly the rule this fixture exists to satisfy.
-const _solved6 = [
-  '101001',
-  '011010',
-  '010101',
-  '100101',
-  '101010',
-  '010110',
-];
+const _solved6 = ['101001', '011010', '010101', '100101', '101010', '010110'];
 
 void main() {
   group('rules', () {
@@ -176,8 +169,11 @@ void main() {
         '101010',
       ]);
 
-      expect(game.conflicts(), isNotEmpty,
-          reason: 'alternating rows repeat, so this was never a valid board');
+      expect(
+        game.conflicts(),
+        isNotEmpty,
+        reason: 'alternating rows repeat, so this was never a valid board',
+      );
       expect(game.isSolved, isFalse);
     });
 
@@ -298,8 +294,11 @@ void main() {
         for (var r = 0; r < game.size; r++) {
           for (var c = 0; c < game.size; c++) {
             if (!game.isFixed(r, c)) continue;
-            expect(game.valueAt(r, c), game.solutionAt(r, c),
-                reason: 'seed $seed clue at $r,$c');
+            expect(
+              game.valueAt(r, c),
+              game.solutionAt(r, c),
+              reason: 'seed $seed clue at $r,$c',
+            );
           }
         }
       }
@@ -312,8 +311,7 @@ void main() {
       game.setCell(empty.$1, empty.$2, game.solutionAt(empty.$1, empty.$2));
       expect(game.matchesSolution, isTrue);
 
-      game.setCell(
-          empty.$1, empty.$2, 1 - game.solutionAt(empty.$1, empty.$2));
+      game.setCell(empty.$1, empty.$2, 1 - game.solutionAt(empty.$1, empty.$2));
       expect(game.matchesSolution, isFalse);
     });
 
@@ -341,8 +339,7 @@ void main() {
     test('revealCell corrects a wrong entry', () {
       final game = BinaryPuzzleGame(random: Random(9));
       final empty = _firstEmpty(game);
-      game.setCell(
-          empty.$1, empty.$2, 1 - game.solutionAt(empty.$1, empty.$2));
+      game.setCell(empty.$1, empty.$2, 1 - game.solutionAt(empty.$1, empty.$2));
 
       var guard = 0;
       while (game.revealCell() != null && guard++ < 200) {}
@@ -392,8 +389,10 @@ void main() {
       // distinguishable from finding nothing.
       final grid = List.generate(10, (_) => List.filled(10, kEmpty));
 
-      expect(BinaryPuzzleGame.countCompletions(grid, 10, maxSteps: 5),
-          BinaryPuzzleGame.exhausted);
+      expect(
+        BinaryPuzzleGame.countCompletions(grid, 10, maxSteps: 5),
+        BinaryPuzzleGame.exhausted,
+      );
       expect(BinaryPuzzleGame.exhausted, isNot(0));
     });
   });
@@ -404,11 +403,16 @@ void main() {
       // ones had several solutions.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              BinaryPuzzleGame(difficulty: difficulty, random: Random(seed));
+          final game = BinaryPuzzleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -416,8 +420,10 @@ void main() {
     test('the stored answer obeys every rule', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              BinaryPuzzleGame(difficulty: difficulty, random: Random(seed));
+          final game = BinaryPuzzleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           for (var r = 0; r < game.size; r++) {
             for (var c = 0; c < game.size; c++) {
@@ -425,19 +431,28 @@ void main() {
             }
           }
 
-          expect(game.conflicts(), isEmpty,
-              reason: '${difficulty.label} seed $seed has an invalid answer');
+          expect(
+            game.conflicts(),
+            isEmpty,
+            reason: '${difficulty.name} seed $seed has an invalid answer',
+          );
         }
       }
     });
 
     test('leaves enough blanks to be a puzzle', () {
       for (final difficulty in Difficulty.values) {
-        final game = BinaryPuzzleGame(difficulty: difficulty, random: Random(1));
+        final game = BinaryPuzzleGame(
+          difficulty: difficulty,
+          random: Random(1),
+        );
         final cells = game.size * game.size;
 
-        expect(game.clueCount, lessThan(cells ~/ 2),
-            reason: '${difficulty.label} gives away too much');
+        expect(
+          game.clueCount,
+          lessThan(cells ~/ 2),
+          reason: '${difficulty.name} gives away too much',
+        );
         expect(game.clueCount, greaterThan(0));
       }
     });
@@ -448,8 +463,11 @@ void main() {
       expect(game.moves, 0);
       expect(game.matchesSolution, isTrue);
       expect(game.isSolved, isFalse);
-      expect(game.conflicts(), isEmpty,
-          reason: 'the clues alone should never conflict');
+      expect(
+        game.conflicts(),
+        isEmpty,
+        reason: 'the clues alone should never conflict',
+      );
     });
 
     test('harder settings give bigger grids', () {
@@ -469,7 +487,7 @@ void main() {
 
     test('every grid size is even so rows can balance', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.size.isEven, isTrue, reason: difficulty.label);
+        expect(difficulty.size.isEven, isTrue, reason: difficulty.name);
       }
     });
 
@@ -524,40 +542,46 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(4000),
-          reason: 'four hard puzzles should not take four seconds');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(4000),
+        reason: 'four hard puzzles should not take four seconds',
+      );
     });
 
     test('never hands out a board that breaks its own rules', () {
       // The shipped fallback was a checkerboard, whose rows all repeat.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              BinaryPuzzleGame(difficulty: difficulty, random: Random(seed));
+          final game = BinaryPuzzleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           final rows = <String>{};
           final cols = <String>{};
           for (var i = 0; i < game.size; i++) {
             expect(
-                rows.add([
+              rows.add(
+                [
                   for (var c = 0; c < game.size; c++) game.solutionAt(i, c),
-                ].join()),
-                isTrue,
-                reason: '${difficulty.label} seed $seed row $i repeats');
+                ].join(),
+              ),
+              isTrue,
+              reason: '${difficulty.name} seed $seed row $i repeats',
+            );
             expect(
-                cols.add([
+              cols.add(
+                [
                   for (var r = 0; r < game.size; r++) game.solutionAt(r, i),
-                ].join()),
-                isTrue,
-                reason: '${difficulty.label} seed $seed column $i repeats');
+                ].join(),
+              ),
+              isTrue,
+              reason: '${difficulty.name} seed $seed column $i repeats',
+            );
           }
         }
       }
-    });
-
-    test('each difficulty names itself', () {
-      expect(Difficulty.easy.label, 'Easy');
-      expect(Difficulty.hard.label, 'Hard');
     });
   });
 }

@@ -95,8 +95,11 @@ void main() {
         for (var seed = 0; seed < 25; seed++) {
           final game = MazeGame(size: size, random: Random(seed));
           expect(game.isPerfect, isTrue, reason: 'size $size seed $seed');
-          expect(game.reachableCells, size * size,
-              reason: 'size $size seed $seed');
+          expect(
+            game.reachableCells,
+            size * size,
+            reason: 'size $size seed $seed',
+          );
         }
       }
     });
@@ -111,10 +114,16 @@ void main() {
           final here = Point(row, col);
           for (final direction in game.passagesAt(here)) {
             final there = here.step(direction);
-            expect(game.contains(there), isTrue,
-                reason: '$here opens off the grid going ${direction.label}');
-            expect(game.passagesAt(there), contains(direction.opposite),
-                reason: '$here → $there is open one way only');
+            expect(
+              game.contains(there),
+              isTrue,
+              reason: '$here opens off the grid going ${direction.name}',
+            );
+            expect(
+              game.passagesAt(there),
+              contains(direction.opposite),
+              reason: '$here → $there is open one way only',
+            );
           }
         }
       }
@@ -124,16 +133,28 @@ void main() {
       final game = MazeGame(size: 11, random: Random(4));
 
       for (var col = 0; col < game.size; col++) {
-        expect(game.hasWall(Point(0, col), Dir.north), isTrue,
-            reason: 'top edge at column $col');
-        expect(game.hasWall(Point(game.size - 1, col), Dir.south), isTrue,
-            reason: 'bottom edge at column $col');
+        expect(
+          game.hasWall(Point(0, col), Dir.north),
+          isTrue,
+          reason: 'top edge at column $col',
+        );
+        expect(
+          game.hasWall(Point(game.size - 1, col), Dir.south),
+          isTrue,
+          reason: 'bottom edge at column $col',
+        );
       }
       for (var row = 0; row < game.size; row++) {
-        expect(game.hasWall(Point(row, 0), Dir.west), isTrue,
-            reason: 'left edge at row $row');
-        expect(game.hasWall(Point(row, game.size - 1), Dir.east), isTrue,
-            reason: 'right edge at row $row');
+        expect(
+          game.hasWall(Point(row, 0), Dir.west),
+          isTrue,
+          reason: 'left edge at row $row',
+        );
+        expect(
+          game.hasWall(Point(row, game.size - 1), Dir.east),
+          isTrue,
+          reason: 'right edge at row $row',
+        );
       }
     });
 
@@ -329,8 +350,11 @@ void main() {
       expect(game.player, const Point(0, 0));
       expect(game.steps, 0);
       expect(game.visited, {const Point(0, 0)});
-      expect(game.passagesAt(const Point(5, 5)), before,
-          reason: 'the maze itself should not change');
+      expect(
+        game.passagesAt(const Point(5, 5)),
+        before,
+        reason: 'the maze itself should not change',
+      );
     });
 
     test('every move the maze offers is legal', () {
@@ -354,8 +378,9 @@ void main() {
     test('the path from a cell to itself is that cell', () {
       final game = corridor();
 
-      expect(game.pathBetween(const Point(0, 0), const Point(0, 0)),
-          [const Point(0, 0)]);
+      expect(game.pathBetween(const Point(0, 0), const Point(0, 0)), [
+        const Point(0, 0),
+      ]);
     });
 
     test('the route to the goal is walkable end to end', () {
@@ -367,11 +392,13 @@ void main() {
       for (var i = 1; i < path.length; i++) {
         final from = path[i - 1];
         final to = path[i];
-        final direction =
-            Dir.values.where((d) => from.step(d) == to).toList();
+        final direction = Dir.values.where((d) => from.step(d) == to).toList();
         expect(direction, hasLength(1), reason: '$from → $to is not a step');
-        expect(game.passagesAt(from), contains(direction.single),
-            reason: '$from → $to crosses a wall');
+        expect(
+          game.passagesAt(from),
+          contains(direction.single),
+          reason: '$from → $to crosses a wall',
+        );
       }
     });
 
@@ -402,8 +429,11 @@ void main() {
           for (var col = 0; col < game.size; col++) {
             final point = Point(row, col);
             final path = game.pathBetween(point, game.goal);
-            expect(path.length - 1, distance[point],
-                reason: 'seed $seed at $point');
+            expect(
+              path.length - 1,
+              distance[point],
+              reason: 'seed $seed at $point',
+            );
           }
         }
       }
@@ -456,8 +486,11 @@ void main() {
         while (!game.isSolved && guard++ < 2000) {
           final direction = game.hint();
           expect(direction, isNotNull, reason: 'size $size');
-          expect(game.canMove(direction!), isTrue,
-              reason: 'size $size suggested a walled direction');
+          expect(
+            game.canMove(direction!),
+            isTrue,
+            reason: 'size $size suggested a walled direction',
+          );
           game.move(direction);
         }
       }
@@ -546,9 +579,11 @@ void main() {
         for (var col = 0; col < game.size; col++) {
           final point = Point(row, col);
           for (final direction in Dir.values) {
-            expect(game.hasWall(point, direction),
-                !game.passagesAt(point).contains(direction),
-                reason: '$point ${direction.label}');
+            expect(
+              game.hasWall(point, direction),
+              !game.passagesAt(point).contains(direction),
+              reason: '$point ${direction.name}',
+            );
           }
         }
       }
@@ -557,8 +592,10 @@ void main() {
     test('the passage view cannot be edited', () {
       final game = MazeGame(size: 11, random: Random(21));
 
-      expect(() => game.passagesAt(const Point(0, 0)).add(Dir.north),
-          throwsUnsupportedError);
+      expect(
+        () => game.passagesAt(const Point(0, 0)).add(Dir.north),
+        throwsUnsupportedError,
+      );
     });
 
     test('contains rejects points outside the grid', () {

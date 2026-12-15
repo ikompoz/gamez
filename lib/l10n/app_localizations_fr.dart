@@ -4036,4 +4036,1021 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get g40Movable => 'déplaçable';
+
+  @override
+  String commonColumn(Object column) {
+    return 'Colonne $column';
+  }
+
+  @override
+  String commonColumnCard(Object column, Object position) {
+    return 'Colonne $column, carte $position';
+  }
+
+  @override
+  String get commonFaceDown => 'face cachée';
+
+  @override
+  String commonFoundation(Object suit) {
+    return 'Fondation de $suit';
+  }
+
+  @override
+  String commonCardName(Object rank, Object suit) {
+    return '$rank de $suit';
+  }
+
+  @override
+  String get commonRankAce => 'As';
+
+  @override
+  String get commonRankJack => 'Valet';
+
+  @override
+  String get commonRankQueen => 'Dame';
+
+  @override
+  String get commonRankKing => 'Roi';
+
+  @override
+  String get commonSuitSpades => 'pique';
+
+  @override
+  String get commonSuitHearts => 'cœur';
+
+  @override
+  String get commonSuitDiamonds => 'carreau';
+
+  @override
+  String get commonSuitClubs => 'trèfle';
+
+  @override
+  String get commonHome => 'Rangées';
+
+  @override
+  String get commonNewDeal => 'Nouvelle donne';
+
+  @override
+  String get commonAllFoundations => 'Les quatre fondations sont complètes.';
+
+  @override
+  String get commonTapDestination =>
+      'Touchez l\'endroit où doit aller la carte.';
+
+  @override
+  String get commonHint => 'Indice';
+
+  @override
+  String get commonOpponent => 'Adversaire';
+
+  @override
+  String commonPlayingLevel(Object level) {
+    return 'Niveau : $level';
+  }
+
+  @override
+  String get commonNotRecordedHint =>
+      'Non enregistré — vous avez utilisé un indice';
+
+  @override
+  String get commonLeft => 'Restants';
+
+  @override
+  String get commonGiven => 'donnée';
+
+  @override
+  String get commonPlayable => 'jouable';
+
+  @override
+  String get g41Objective =>
+      'Retirez les 144 tuiles en prenant des paires identiques.';
+
+  @override
+  String get g41Rule1 =>
+      'Une tuile est libre si rien ne la recouvre et que son côté gauche ou droit est dégagé.';
+
+  @override
+  String get g41Rule2 =>
+      'Touchez deux tuiles libres identiques pour les retirer.';
+
+  @override
+  String get g41Rule3 =>
+      'N\'importe quelle fleur va avec une autre fleur, et une saison avec une saison.';
+
+  @override
+  String get g41Rule4 =>
+      'Quand vous êtes bloqué, Mélanger redistribue les tuiles restantes.';
+
+  @override
+  String get g41Tip1 =>
+      'Chaque donne peut être résolue, mais tous les coups légaux ne mènent pas à la victoire.';
+
+  @override
+  String get g41Tip2 =>
+      'Prenez d\'abord les tuiles du haut et des extrémités : elles en libèrent le plus.';
+
+  @override
+  String get g41Tip3 =>
+      'Annuler vous tire d\'une impasse ; un indice montre une paire qui mène encore à la fin.';
+
+  @override
+  String get g41Cleared => 'Plateau vidé.';
+
+  @override
+  String get g41NoMovesUndo => 'Plus aucun coup — annulez ou mélangez.';
+
+  @override
+  String get g41NoMovesShuffle => 'Plus aucun coup — mélangez pour continuer.';
+
+  @override
+  String g41TilesLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tuiles restantes.',
+      one: '$count tuile restante.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g41Shuffle => 'Mélanger';
+
+  @override
+  String get g41Shuffles => 'Mélanges';
+
+  @override
+  String get g41NoShuffle => 'Vidé sans mélanger';
+
+  @override
+  String g41ClearedShuffles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vidé avec $count mélanges',
+      one: 'Vidé avec $count mélange',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g41Tile(Object slot) {
+    return 'Tuile $slot';
+  }
+
+  @override
+  String get g41Free => 'libre';
+
+  @override
+  String get g41Blocked => 'bloquée';
+
+  @override
+  String get g41Hinted => 'suggérée';
+
+  @override
+  String g41Circles(Object number) {
+    return 'Cercles $number';
+  }
+
+  @override
+  String g41Bamboo(Object number) {
+    return 'Bambou $number';
+  }
+
+  @override
+  String g41Characters(Object number) {
+    return 'Caractères $number';
+  }
+
+  @override
+  String get g41WindEast => 'Vent d\'est';
+
+  @override
+  String get g41WindSouth => 'Vent du sud';
+
+  @override
+  String get g41WindWest => 'Vent d\'ouest';
+
+  @override
+  String get g41WindNorth => 'Vent du nord';
+
+  @override
+  String get g41DragonRed => 'Dragon rouge';
+
+  @override
+  String get g41DragonGreen => 'Dragon vert';
+
+  @override
+  String get g41DragonWhite => 'Dragon blanc';
+
+  @override
+  String g41Flower(Object number) {
+    return 'Fleur $number';
+  }
+
+  @override
+  String g41Season(Object number) {
+    return 'Saison $number';
+  }
+
+  @override
+  String get g42Objective => 'Montez les quatre fondations de l\'As au Roi.';
+
+  @override
+  String get g42Rule1 =>
+      'Touchez une carte pour la prendre, puis sa destination. Annuler reprend un coup, mais compte comme un coup.';
+
+  @override
+  String get g42Rule2 =>
+      'Sur le tableau, les cartes s\'empilent en descendant, en alternant les couleurs.';
+
+  @override
+  String get g42Rule3 => 'Seul un Roi peut occuper une colonne vide.';
+
+  @override
+  String get g42Rule4 =>
+      'Une suite de cartes ne se déplace d\'un bloc que si elle est déjà en ordre.';
+
+  @override
+  String get g42Rule5 =>
+      'Touchez la pioche pour retourner une carte — ou trois à la fois, seule celle du dessus étant jouable, si vous choisissez Piocher trois dans le menu. La pioche se recycle quand elle est vide.';
+
+  @override
+  String get g42Tip1 =>
+      'Retournez tôt les cartes cachées : une colonne enfouie est un poids mort.';
+
+  @override
+  String get g42Tip2 =>
+      'Envoyer une carte trop tôt sur une fondation peut bloquer celle qui en avait besoin. Vous pouvez toujours la redescendre.';
+
+  @override
+  String get g42Tip3 =>
+      'Une fois toutes les cartes visibles, Terminer prend le relais.';
+
+  @override
+  String get g42EveryCardUp => 'Toutes les cartes sont visibles — terminez.';
+
+  @override
+  String g42HomeCount(Object count) {
+    return '$count sur 52 rangées.';
+  }
+
+  @override
+  String get g42Draw => 'Pioche';
+
+  @override
+  String get g42DrawOne => 'Piocher une carte';
+
+  @override
+  String get g42DrawThree => 'Piocher trois — plus dur';
+
+  @override
+  String get g42Finish => 'Terminer';
+
+  @override
+  String get g42StockRecycle => 'Pioche vide, touchez pour recycler';
+
+  @override
+  String g42Stock(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pioche, $count cartes',
+      one: 'Pioche, $count carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g42Waste => 'Défausse';
+
+  @override
+  String get g43Objective => 'Montez les quatre fondations de l\'As au Roi.';
+
+  @override
+  String get g43Rule1 =>
+      'Toutes les cartes sont visibles dès le départ — rien n\'est caché.';
+
+  @override
+  String get g43Rule2 => 'Annuler reprend un coup, mais compte comme un coup.';
+
+  @override
+  String get g43Rule3 =>
+      'Sur le tableau, les cartes s\'empilent en descendant, en alternant les couleurs.';
+
+  @override
+  String get g43Rule4 =>
+      'N\'importe quelle carte peut occuper une colonne vide.';
+
+  @override
+  String get g43Rule5 => 'Une cellule libre contient une carte.';
+
+  @override
+  String get g43Rule6 =>
+      'Une suite ne se déplace que si les cellules libres pouvaient la porter carte par carte.';
+
+  @override
+  String get g43Tip1 =>
+      'La limite est (cellules libres + 1) × 2 par colonne vide : garder des cellules libres est ce qui permet de bouger quoi que ce soit.';
+
+  @override
+  String get g43Tip2 =>
+      'Vider une colonne vaut plus qu\'il n\'y paraît : cela double ce que vous pouvez déplacer.';
+
+  @override
+  String get g43Tip3 =>
+      'Presque toutes les donnes se gagnent : une impasse vient en général d\'une erreur, pas de la malchance.';
+
+  @override
+  String get g43NoMoves => 'Plus aucun coup — redonnez.';
+
+  @override
+  String g43Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartes en main — touchez une destination.',
+      one: '$count carte en main — touchez une destination.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43CanMove(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vous pouvez déplacer $count cartes à la fois.',
+      one: 'Vous pouvez déplacer $count carte à la fois.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43FreeCell(Object number) {
+    return 'Cellule libre $number';
+  }
+
+  @override
+  String get g44Objective =>
+      'Formez huit suites du Roi à l\'As. Chaque suite complète quitte le plateau.';
+
+  @override
+  String get g44Rule1 =>
+      'Posez une carte sur une autre d\'un rang juste au-dessus : un 7 sur un 8.';
+
+  @override
+  String get g44Rule2 =>
+      'Une suite descendante se déplace d\'un bloc si rien n\'est posé dessus.';
+
+  @override
+  String get g44Rule3 =>
+      'N\'importe quelle carte peut occuper une colonne vide.';
+
+  @override
+  String get g44Rule4 =>
+      'Distribuer ajoute une carte à chaque colonne, mais seulement si aucune n\'est vide.';
+
+  @override
+  String get g44Rule5 =>
+      'Une carte cachée qui se retrouve dégagée se retourne.';
+
+  @override
+  String get g44Tip1 =>
+      'Videz une colonne dès que possible : c\'est le seul endroit où un Roi peut aller.';
+
+  @override
+  String get g44Tip2 =>
+      'Avant de distribuer, vérifiez que chaque colonne peut accueillir la carte qu\'elle va recevoir ; une donne inutilisable se rattrape mal.';
+
+  @override
+  String get g44Tip3 =>
+      'Annuler est illimité jusqu\'à la dernière donne : essayer ne coûte rien.';
+
+  @override
+  String get g44AllRuns => 'Les huit suites sont complètes.';
+
+  @override
+  String get g44HoldingOne => 'Une carte en main — touchez sa destination.';
+
+  @override
+  String g44Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartes en main — touchez leur destination.',
+      one: '$count carte en main — touchez sa destination.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Stuck => 'Plus aucun coup et rien à annuler.';
+
+  @override
+  String get g44FillEmpty => 'Remplissez la colonne vide avant de distribuer.';
+
+  @override
+  String get g44NoMoves => 'Plus aucun coup — annulez ou distribuez.';
+
+  @override
+  String g44DealsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count donnes restantes',
+      one: '$count donne restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g44FaceDownCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartes face cachée.',
+      one: '$count carte face cachée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Runs => 'Suites';
+
+  @override
+  String g44RunsCompleted(Object done, Object total) {
+    return '$done suites sur $total terminées';
+  }
+
+  @override
+  String g44Deal(Object count) {
+    return 'Distribuer ($count)';
+  }
+
+  @override
+  String get g44CanDrop => 'dépôt possible ici';
+
+  @override
+  String get g45Objective =>
+      'Terminez avec plus de graines dans votre grenier que l\'adversaire.';
+
+  @override
+  String get g45Rule1 =>
+      'Touchez l\'un de vos six trous pour en prendre les graines.';
+
+  @override
+  String get g45Rule2 =>
+      'Les graines sont semées une par trou dans le sens antihoraire, dans votre grenier mais jamais dans celui de l\'adversaire.';
+
+  @override
+  String get g45Rule3 =>
+      'Si la dernière graine tombe dans votre grenier, vous rejouez.';
+
+  @override
+  String get g45Rule4 =>
+      'Si elle tombe dans un trou vide de votre côté, vous capturez cette graine et tout le trou d\'en face.';
+
+  @override
+  String get g45Rule5 =>
+      'Quand un camp n\'a plus de graines, l\'autre garde ce qui reste.';
+
+  @override
+  String get g45Tip1 =>
+      'Les tours gratuits s\'enchaînent : cherchez un trou dont les graines tombent pile dans votre grenier, puis recommencez.';
+
+  @override
+  String get g45Tip2 =>
+      'Un trou vide de votre côté est un piège qui attend une capture.';
+
+  @override
+  String get g45Tip3 =>
+      'Surveillez ce que votre coup laisse en face des trous vides de l\'adversaire.';
+
+  @override
+  String g45YouWin(Object you, Object opponent) {
+    return 'Vous gagnez $you–$opponent.';
+  }
+
+  @override
+  String g45OpponentWins(Object opponent, Object you) {
+    return 'L\'adversaire gagne $opponent–$you.';
+  }
+
+  @override
+  String g45Draw(Object count) {
+    return 'Égalité à $count partout.';
+  }
+
+  @override
+  String get g45Thinking => 'L\'adversaire réfléchit…';
+
+  @override
+  String g45Captured(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count graines capturées.',
+      one: '$count graine capturée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45FreeTurn => 'Tour gratuit — rejouez.';
+
+  @override
+  String get g45OpponentFreeTurn => 'L\'adversaire obtient un tour gratuit.';
+
+  @override
+  String get g45YourTurn => 'À vous — touchez l\'un de vos trous.';
+
+  @override
+  String g45OpponentPit(Object number) {
+    return 'Trou adverse $number';
+  }
+
+  @override
+  String g45YourPit(Object number) {
+    return 'Votre trou $number';
+  }
+
+  @override
+  String g45Stones(num count, Object place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$place, $count graines',
+      one: '$place, $count graine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45YourStore => 'Votre grenier';
+
+  @override
+  String get g45OpponentStore => 'Grenier adverse';
+
+  @override
+  String get g46Objective => 'Déplacez toute la pile sur un autre piquet.';
+
+  @override
+  String get g46Rule1 =>
+      'Touchez un piquet pour prendre son disque du haut, puis sa destination.';
+
+  @override
+  String get g46Rule2 => 'Un seul disque se déplace à la fois.';
+
+  @override
+  String get g46Rule3 => 'Un disque ne peut jamais reposer sur un plus petit.';
+
+  @override
+  String get g46Rule4 =>
+      'Terminer sur l\'un ou l\'autre des deux autres piquets compte.';
+
+  @override
+  String get g46Tip1 =>
+      'N disques demandent au mieux 2^N − 1 coups : 7 pour trois, 63 pour six.';
+
+  @override
+  String get g46Tip2 =>
+      'Pour déplacer N disques, il faut d\'abord écarter N−1 disques : tout le puzzle en une phrase.';
+
+  @override
+  String get g46Tip3 =>
+      'Annuler est gratuit : le coup est aussi retiré du compteur.';
+
+  @override
+  String g46SolvedPerfect(Object count) {
+    return 'Résolu en $count — le minimum possible.';
+  }
+
+  @override
+  String g46SolvedWasted(Object moves, Object wasted) {
+    return 'Résolu en $moves, $wasted de plus que nécessaire.';
+  }
+
+  @override
+  String g46TryDisc(Object disc, Object from, Object to) {
+    return 'Essayez le disque $disc : $from → $to.';
+  }
+
+  @override
+  String get g46TapPeg => 'Touchez un piquet pour le poser.';
+
+  @override
+  String g46MovesLeft(Object count) {
+    return 'Au mieux $count coups d\'ici.';
+  }
+
+  @override
+  String get g46BestPossible => 'Minimum';
+
+  @override
+  String g46PerfectBanner(Object count) {
+    return 'Parfait — $count coups';
+  }
+
+  @override
+  String g46FewestFor(Object count) {
+    return 'Le minimum possible pour $count disques';
+  }
+
+  @override
+  String g46FewestIs(Object count) {
+    return 'Le minimum possible est $count';
+  }
+
+  @override
+  String get g46Discs => 'Disques';
+
+  @override
+  String g46Peg(Object name) {
+    return 'Piquet $name';
+  }
+
+  @override
+  String g46PegDiscs(Object list) {
+    return 'disques $list';
+  }
+
+  @override
+  String get g46HintTarget => 'cible suggérée';
+
+  @override
+  String get g47Objective =>
+      'Allez du coin en haut à gauche jusqu\'à l\'étoile en bas à droite.';
+
+  @override
+  String get g47Rule1 =>
+      'Balayez le labyrinthe ou utilisez les flèches pour avancer d\'une case.';
+
+  @override
+  String get g47Rule2 =>
+      'Les murs bloquent le passage : on ne traverse que par une ouverture.';
+
+  @override
+  String get g47Rule3 =>
+      'Chaque labyrinthe a exactement un chemin entre deux cases.';
+
+  @override
+  String get g47Rule4 =>
+      'Les pas en arrière comptent aussi : une erreur coûte double.';
+
+  @override
+  String get g47Tip1 =>
+      'L\'indice montre le prochain pas sur le chemin le plus court depuis votre position, pas depuis le départ.';
+
+  @override
+  String get g47Tip2 =>
+      'Une partie avec indice n\'est pas enregistrée comme record.';
+
+  @override
+  String get g47Tip3 =>
+      'Longer un mur d\'un côté fait toujours sortir d\'un labyrinthe parfait, mais rarement par le plus court chemin.';
+
+  @override
+  String g47SolvedPerfect(Object count) {
+    return 'Résolu en $count pas — le minimum possible.';
+  }
+
+  @override
+  String g47SolvedOptimal(Object steps, Object optimal) {
+    return 'Résolu en $steps pas — $optimal était possible.';
+  }
+
+  @override
+  String get g47RouteShown => 'Le chemin est affiché.';
+
+  @override
+  String get g47KeepGoing => 'Continuez.';
+
+  @override
+  String g47TryMoving(Object direction) {
+    return 'Essayez : $direction.';
+  }
+
+  @override
+  String g47StepsLeft(Object count) {
+    return 'Au mieux $count pas d\'ici.';
+  }
+
+  @override
+  String get g47BackToStart => 'Retour au départ';
+
+  @override
+  String get g47Steps => 'Pas';
+
+  @override
+  String get g47Shortest => 'Plus court';
+
+  @override
+  String g47PerfectBanner(Object count) {
+    return 'Chemin parfait — $count pas';
+  }
+
+  @override
+  String g47SolvedBanner(Object count) {
+    return 'Résolu en $count pas';
+  }
+
+  @override
+  String g47ShortestWas(Object count) {
+    return 'Le chemin le plus court faisait $count pas';
+  }
+
+  @override
+  String get g47NewMaze => 'Nouveau labyrinthe';
+
+  @override
+  String g47Semantics(Object size, Object row, Object col, Object steps) {
+    return 'Labyrinthe de $size sur $size. Vous êtes ligne $row, colonne $col. À $steps pas de l\'arrivée.';
+  }
+
+  @override
+  String get g47Solve => 'Résoudre';
+
+  @override
+  String g47Move(Object direction) {
+    return 'Déplacer : $direction';
+  }
+
+  @override
+  String get g47Blocked => 'bloqué';
+
+  @override
+  String get g48Objective =>
+      'Regardez deux algorithmes de recherche trouver le plus court chemin dans la même grille, et voyez à quel point ils diffèrent.';
+
+  @override
+  String get g48Rule1 =>
+      'Glissez sur la grille pour tracer des murs, ou touchez-en un pour l\'enlever.';
+
+  @override
+  String get g48Rule2 =>
+      'Le coin vert est le départ, le coin rouge l\'arrivée.';
+
+  @override
+  String get g48Rule3 =>
+      'Le parcours en largeur s\'étend uniformément dans toutes les directions.';
+
+  @override
+  String get g48Rule4 =>
+      'A* se guide sur la distance restante, il vise donc l\'arrivée.';
+
+  @override
+  String get g48Rule5 =>
+      'Les deux trouvent toujours un plus court chemin — la différence est le travail nécessaire.';
+
+  @override
+  String get g48Tip1 =>
+      'Lancez les deux sur la même grille : A* examine en général à peine plus de la moitié des cases.';
+
+  @override
+  String get g48Tip2 =>
+      'Murez un couloir et A* perd son avantage : l\'estimation n\'aide que si la ligne droite est à peu près juste.';
+
+  @override
+  String get g48Tip3 =>
+      'Les grilles aléatoires laissent toujours un chemin ouvert : la recherche n\'échoue que si vous le fermez.';
+
+  @override
+  String get g48Searching => 'Recherche…';
+
+  @override
+  String g48DrawWalls(Object algorithm) {
+    return 'Tracez des murs, puis lancez $algorithm.';
+  }
+
+  @override
+  String get g48NoRouteRemove =>
+      'Aucun chemin — enlevez un mur ou tirez au hasard.';
+
+  @override
+  String get g48NoRoute => 'Aucun chemin jusqu\'à l\'arrivée.';
+
+  @override
+  String g48Fewer(Object algorithm, Object count, Object other) {
+    return '$algorithm a examiné $count cases de moins que $other.';
+  }
+
+  @override
+  String g48More(Object algorithm, Object count, Object other) {
+    return '$algorithm a examiné $count cases de plus que $other.';
+  }
+
+  @override
+  String get g48Same => 'Les deux ont examiné autant de cases.';
+
+  @override
+  String g48Found(Object steps, Object cells) {
+    return 'Chemin de $steps pas trouvé après $cells cases examinées.';
+  }
+
+  @override
+  String get g48LookedAt => 'Examinées';
+
+  @override
+  String get g48Route => 'Chemin';
+
+  @override
+  String get g48BestAStar => 'Record A*';
+
+  @override
+  String g48Run(Object algorithm) {
+    return 'Lancer $algorithm';
+  }
+
+  @override
+  String get g48Random => 'Aléatoire';
+
+  @override
+  String get g48Clear => 'Effacer';
+
+  @override
+  String g48Summary(Object algorithm, Object cells, Object steps) {
+    return '$algorithm a examiné $cells cases, chemin de $steps pas';
+  }
+
+  @override
+  String g48Line(Object algorithm, Object cells, Object steps) {
+    return '$algorithm : $cells cases · $steps pas';
+  }
+
+  @override
+  String g48Grid(Object walls, Object cells) {
+    return 'Grille, $walls murs. $cells cases examinées.';
+  }
+
+  @override
+  String get g48NoRouteShown => 'Aucun chemin affiché.';
+
+  @override
+  String g48RouteOf(Object steps) {
+    return 'Chemin de $steps pas.';
+  }
+
+  @override
+  String get g48BfsDesc => 'Explore uniformément dans toutes les directions.';
+
+  @override
+  String get g48AStarDesc =>
+      'Vise l\'arrivée grâce à la distance de Manhattan.';
+
+  @override
+  String get g49Objective =>
+      'Reliez les îles par des ponts pour que chacune ait exactement son nombre et que toutes forment un seul groupe.';
+
+  @override
+  String get g49Rule1 =>
+      'Touchez une île puis une autre pour construire un pont entre elles.';
+
+  @override
+  String get g49Rule2 =>
+      'Touchez la même paire à nouveau pour un pont double, et encore une fois pour l\'effacer.';
+
+  @override
+  String get g49Rule3 =>
+      'Les ponts sont horizontaux ou verticaux — jamais en diagonale.';
+
+  @override
+  String get g49Rule4 =>
+      'Les ponts ne peuvent pas se croiser ni passer sur une île.';
+
+  @override
+  String get g49Rule5 =>
+      'Une île est terminée quand son nombre de ponts correspond à son chiffre.';
+
+  @override
+  String get g49Tip1 =>
+      'Une île marquée 8 prend deux ponts dans les quatre directions : on peut toujours les tracer d\'abord.';
+
+  @override
+  String get g49Tip2 =>
+      'Un 1 à côté d\'un 1 ne peut jamais être relié : la paire serait coupée du reste.';
+
+  @override
+  String get g49Tip3 =>
+      'Remplir tous les nombres ne suffit pas : les îles doivent toutes former un seul groupe.';
+
+  @override
+  String get g49Building => 'Création du puzzle…';
+
+  @override
+  String get g49Connected => 'Toutes les îles sont reliées.';
+
+  @override
+  String g49NeedsMore(Object count) {
+    return 'Touchez une autre île — celle-ci en demande encore $count.';
+  }
+
+  @override
+  String get g49IslandDone =>
+      'Cette île est terminée. Touchez-en une autre pour relier ailleurs.';
+
+  @override
+  String get g49NotConnected =>
+      'Tous les nombres sont atteints, mais les îles ne sont pas toutes reliées.';
+
+  @override
+  String g49IslandsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count îles ont encore besoin de ponts.',
+      one: '$count île a encore besoin de ponts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g49ClearBridges => 'Effacer les ponts';
+
+  @override
+  String g49Island(Object row, Object col, Object needed, Object built) {
+    return 'Île ligne $row colonne $col, demande $needed, a $built';
+  }
+
+  @override
+  String get g49Done => 'terminée';
+
+  @override
+  String get g50Objective =>
+      'Remplissez chaque case vide avec un 0 ou un 1 sans enfreindre de règle.';
+
+  @override
+  String get g50Rule1 =>
+      'Touchez une case pour alterner : vide, 0, 1, puis vide.';
+
+  @override
+  String get g50Rule2 =>
+      'Pas trois chiffres identiques côte à côte, horizontalement ou verticalement.';
+
+  @override
+  String get g50Rule3 =>
+      'Chaque ligne et chaque colonne contient autant de 0 que de 1.';
+
+  @override
+  String get g50Rule4 =>
+      'Deux lignes ne peuvent pas être identiques, ni deux colonnes.';
+
+  @override
+  String get g50Rule5 =>
+      'Les chiffres donnés sont grisés et ne peuvent pas être modifiés.';
+
+  @override
+  String get g50Tip1 =>
+      'Une paire comme 0 0 impose un 1 de chaque côté : c\'est le coup à chercher en premier.';
+
+  @override
+  String get g50Tip2 =>
+      'Un trou entre deux chiffres identiques, 1 _ 1, prend l\'autre chiffre.';
+
+  @override
+  String get g50Tip3 =>
+      'Quand une ligne a déjà tous ses 1, les cases restantes sont des 0.';
+
+  @override
+  String get g50AllRules => 'Toutes les règles sont respectées.';
+
+  @override
+  String g50Breaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cases enfreignent une règle.',
+      one: '$count case enfreint une règle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50FullWrong => 'La grille est pleine, mais quelque chose cloche.';
+
+  @override
+  String g50CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count cases à remplir.',
+      one: 'Encore $count case à remplir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50HideMistakes => 'Masquer les erreurs';
+
+  @override
+  String get g50ShowMistakes => 'Afficher les erreurs';
+
+  @override
+  String get g50ClearEntries => 'Effacer mes saisies';
+
+  @override
+  String get g50RevealCell => 'Révéler une case';
+
+  @override
+  String get g50BreaksRule => 'enfreint une règle';
 }

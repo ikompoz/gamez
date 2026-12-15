@@ -443,8 +443,8 @@ class MahjongGame {
       // Flowers and seasons pair across the group, so bucket them by
       // suit rather than by id.
       final key = switch (kind.suit) {
-        TileSuit.flowers => 'flowers',
-        TileSuit.seasons => 'seasons',
+        TileSuit.flowers => 'flowers', // l10n-ignore
+        TileSuit.seasons => 'seasons', // l10n-ignore
         _ => kind.id,
       };
       byId.putIfAbsent(key, () => []).add(kind);

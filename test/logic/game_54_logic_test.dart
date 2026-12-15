@@ -24,10 +24,16 @@ void main() {
 
       for (var r = 0; r < morning.puzzle.size; r++) {
         for (var c = 0; c < morning.puzzle.size; c++) {
-          expect(morning.puzzle.solutionAt(r, c), evening.puzzle.solutionAt(r, c),
-              reason: 'cell $r,$c');
-          expect(morning.puzzle.isFixed(r, c), evening.puzzle.isFixed(r, c),
-              reason: 'clue at $r,$c');
+          expect(
+            morning.puzzle.solutionAt(r, c),
+            evening.puzzle.solutionAt(r, c),
+            reason: 'cell $r,$c',
+          );
+          expect(
+            morning.puzzle.isFixed(r, c),
+            evening.puzzle.isFixed(r, c),
+            reason: 'clue at $r,$c',
+          );
         }
       }
     });
@@ -55,7 +61,8 @@ void main() {
         var same = true;
         for (var r = 0; r < first.puzzle.size && same; r++) {
           for (var c = 0; c < first.puzzle.size; c++) {
-            if (first.puzzle.solutionAt(r, c) != second.puzzle.solutionAt(r, c)) {
+            if (first.puzzle.solutionAt(r, c) !=
+                second.puzzle.solutionAt(r, c)) {
               same = false;
               break;
             }
@@ -64,20 +71,18 @@ void main() {
         if (same) identical++;
       }
 
-      expect(identical, 0,
-          reason: 'consecutive days must not share a board');
+      expect(identical, 0, reason: 'consecutive days must not share a board');
     });
 
     test('the day number counts from the epoch', () {
       expect(BinairoGame.dayNumberFor(BinairoGame.epoch), 0);
       expect(
-        BinairoGame.dayNumberFor(BinairoGame.epoch.add(const Duration(days: 1))),
+        BinairoGame.dayNumberFor(
+          BinairoGame.epoch.add(const Duration(days: 1)),
+        ),
         1,
       );
-      expect(
-        BinairoGame.dayNumberFor(DateTime.utc(2024, 1, 31)),
-        30,
-      );
+      expect(BinairoGame.dayNumberFor(DateTime.utc(2024, 1, 31)), 30);
     });
 
     test('the seed spreads consecutive days apart', () {
@@ -90,8 +95,11 @@ void main() {
 
       expect(seeds.toSet().length, 10, reason: 'no two days share a seed');
       for (var i = 1; i < seeds.length; i++) {
-        expect((seeds[i] - seeds[i - 1]).abs(), greaterThan(1000),
-            reason: 'day $i sits too close to day ${i - 1}');
+        expect(
+          (seeds[i] - seeds[i - 1]).abs(),
+          greaterThan(1000),
+          reason: 'day $i sits too close to day ${i - 1}',
+        );
       }
     });
 
@@ -188,7 +196,7 @@ void main() {
           random: Random(1),
         );
 
-        expect(game.puzzle.size, size.size, reason: size.label);
+        expect(game.puzzle.size, size.size, reason: size.name);
         expect(game.mode, PuzzleMode.practice);
       }
     });
@@ -197,14 +205,16 @@ void main() {
       final game = BinairoGame(mode: PuzzleMode.practice, random: Random(2));
       final before = [
         for (var r = 0; r < game.puzzle.size; r++)
-          for (var c = 0; c < game.puzzle.size; c++) game.puzzle.solutionAt(r, c),
+          for (var c = 0; c < game.puzzle.size; c++)
+            game.puzzle.solutionAt(r, c),
       ];
 
       game.newPractice();
 
       final after = [
         for (var r = 0; r < game.puzzle.size; r++)
-          for (var c = 0; c < game.puzzle.size; c++) game.puzzle.solutionAt(r, c),
+          for (var c = 0; c < game.puzzle.size; c++)
+            game.puzzle.solutionAt(r, c),
       ];
       expect(after, isNot(equals(before)));
     });
@@ -228,8 +238,11 @@ void main() {
             random: Random(seed),
           );
 
-          expect(game.puzzle.hasUniqueSolution, isTrue,
-              reason: '${size.label} seed $seed');
+          expect(
+            game.puzzle.hasUniqueSolution,
+            isTrue,
+            reason: '${size.name} seed $seed',
+          );
         }
       }
     });
@@ -264,8 +277,11 @@ void main() {
 
       game.setMode(PuzzleMode.daily, today: DateTime.utc(2026, 7, 4));
 
-      expect(game.puzzle.moves, moves,
-          reason: 'progress should not be thrown away for nothing');
+      expect(
+        game.puzzle.moves,
+        moves,
+        reason: 'progress should not be thrown away for nothing',
+      );
     });
   });
 
@@ -309,8 +325,11 @@ void main() {
         );
       }
 
-      expect(keys.length, Difficulty.values.length,
-          reason: 'a 6×6 board and a 10×10 are not comparable');
+      expect(
+        keys.length,
+        Difficulty.values.length,
+        reason: 'a 6×6 board and a 10×10 are not comparable',
+      );
     });
 
     test('each mode names itself', () {
@@ -346,8 +365,11 @@ void main() {
         puzzle.setCell(row!, start! + i, 0);
       }
 
-      expect(puzzle.conflicts(), isNotEmpty,
-          reason: 'three in a row is a conflict');
+      expect(
+        puzzle.conflicts(),
+        isNotEmpty,
+        reason: 'three in a row is a conflict',
+      );
     });
 
     test('solving the daily wins', () {

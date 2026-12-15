@@ -23,21 +23,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Clear all 144 tiles by taking matching pairs.',
-  rules: [
-    'A tile is free when nothing rests on it and its left or right side '
-        'is clear.',
-    'Tap two free tiles of the same kind to take them.',
-    'Any flower matches any other flower, and any season any season.',
-    'Shuffle redeals the tiles still on the board when you run out.',
-  ],
-  tips: [
-    'Every deal can be cleared, but not every legal move leads to a win.',
-    'Take tiles from the top and the ends first — they unlock the most.',
-    'Undo steps back if you strand yourself; a hint shows a pair that '
-        'still leads to a finish.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g41Objective,
+  rules: [l.g41Rule1, l.g41Rule2, l.g41Rule3, l.g41Rule4],
+  tips: [l.g41Tip1, l.g41Tip2, l.g41Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -127,50 +116,49 @@ class _GameScreenState extends State<GameScreen> {
     GameFeel.tick();
   }
 
-  String get _status {
-    if (_game.isWon) return 'Board cleared.';
+  String _status(AppLocalizations l) {
+    if (_game.isWon) return l.g41Cleared;
     if (_game.isStuck) {
-      return _game.canUndo
-          ? 'No moves left — undo or shuffle.'
-          : 'No moves left — shuffle to carry on.';
+      return _game.canUndo ? l.g41NoMovesUndo : l.g41NoMovesShuffle;
     }
-    return '${_game.remaining} tiles left.';
+    return l.g41TilesLeft(_game.remaining);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Mahjong Solitaire',
-      rules: _rules,
+      title: l.game41Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.matchesMade > 0 && !_game.isWon,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo ? _undo : null,
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Hint',
+          tooltip: l.commonHint,
           onPressed: _game.isWon || _game.hint == null ? null : _showHint,
         ),
         IconButton(
           icon: const Icon(Icons.shuffle),
-          tooltip: 'Shuffle',
+          tooltip: l.g41Shuffle,
           onPressed: _game.isWon ? null : _shuffle,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Left',
+            label: l.commonLeft,
             value: _game.remaining,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Pairs', value: _game.matchesMade),
+          ScorePill.number(label: l.commonPairs, value: _game.matchesMade),
           ScorePill(
-            label: 'Shuffles',
+            label: l.g41Shuffles,
             value: '${_game.shufflesUsed}',
             icon: Icons.shuffle,
           ),
@@ -180,11 +168,11 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: GameOutcome.won,
               message: _game.shufflesUsed == 0
-                  ? 'Cleared without a shuffle'
-                  : 'Cleared in ${_game.shufflesUsed} shuffles',
+                  ? l.g41NoShuffle
+                  : l.g41ClearedShuffles(_game.shufflesUsed),
               isNewRecord: _bestShuffles == _game.shufflesUsed,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -192,9 +180,10 @@ class _GameScreenState extends State<GameScreen> {
         child: _TableauView(game: _game, hinted: _hinted, onTap: _onSlotTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -318,7 +307,7 @@ class _TileView extends StatelessWidget {
         : Color.alphaBlend(Colors.black.withValues(alpha: 0.28), base);
 
     return Semantics(
-      label: _describe(),
+      label: _describe(context.l10n),
       button: isFree,
       selected: isSelected,
       excludeSemantics: true,
@@ -360,6 +349,7 @@ class _TileView extends StatelessWidget {
                           ? GameColors.ink
                           : GameColors.ink.withValues(alpha: 0.55),
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -370,13 +360,36 @@ class _TileView extends StatelessWidget {
     );
   }
 
-  String _describe() {
-    final buffer = StringBuffer('Tile ${tile.slot}, ${tile.kind.id}');
-
-    buffer.write(isFree ? ', free' : ', blocked');
-    if (isSelected) buffer.write(', selected');
-    if (isHinted) buffer.write(', hinted');
-
-    return buffer.toString();
+  String _describe(AppLocalizations l) {
+    return [
+      l.g41Tile(tile.slot),
+      tileKindName(l, tile.kind),
+      isFree ? l.g41Free : l.g41Blocked,
+      if (isSelected) l.commonSelected,
+      if (isHinted) l.g41Hinted,
+    ].join(', ');
   }
+}
+
+/// [kind] as a screen reader says it, e.g. "Bamboo 3" or "East wind".
+String tileKindName(AppLocalizations l, TileKind kind) {
+  final mark = kind.id.substring(1);
+  return switch (kind.suit) {
+    TileSuit.circles => l.g41Circles(mark),
+    TileSuit.bamboo => l.g41Bamboo(mark),
+    TileSuit.characters => l.g41Characters(mark),
+    TileSuit.flowers => l.g41Flower(mark),
+    TileSuit.seasons => l.g41Season(mark),
+    TileSuit.winds => switch (mark) {
+      'E' => l.g41WindEast,
+      'S' => l.g41WindSouth,
+      'W' => l.g41WindWest,
+      _ => l.g41WindNorth,
+    },
+    TileSuit.dragons => switch (mark) {
+      'R' => l.g41DragonRed,
+      'G' => l.g41DragonGreen,
+      _ => l.g41DragonWhite,
+    },
+  };
 }

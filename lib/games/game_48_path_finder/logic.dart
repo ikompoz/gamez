@@ -38,11 +38,9 @@ enum Algorithm {
   /// Expands the cell with the lowest estimated total cost first.
   aStar;
 
-  String get label => this == Algorithm.breadthFirst ? 'BFS' : 'A*';
-
-  String get description => this == Algorithm.breadthFirst
-      ? 'Explores evenly in all directions.'
-      : 'Aims at the goal using Manhattan distance.';
+  /// Notation, the same in every language.
+  String get label =>
+      this == Algorithm.breadthFirst ? 'BFS' : 'A*'; // l10n-ignore
 }
 
 /// What a search found.

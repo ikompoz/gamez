@@ -3955,4 +3955,997 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get g40Movable => 'bisa digerakkan';
+
+  @override
+  String commonColumn(Object column) {
+    return 'Kolom $column';
+  }
+
+  @override
+  String commonColumnCard(Object column, Object position) {
+    return 'Kolom $column, kartu $position';
+  }
+
+  @override
+  String get commonFaceDown => 'tertutup';
+
+  @override
+  String commonFoundation(Object suit) {
+    return 'Fondasi $suit';
+  }
+
+  @override
+  String commonCardName(Object rank, Object suit) {
+    return '$rank $suit';
+  }
+
+  @override
+  String get commonRankAce => 'As';
+
+  @override
+  String get commonRankJack => 'Jack';
+
+  @override
+  String get commonRankQueen => 'Ratu';
+
+  @override
+  String get commonRankKing => 'Raja';
+
+  @override
+  String get commonSuitSpades => 'sekop';
+
+  @override
+  String get commonSuitHearts => 'hati';
+
+  @override
+  String get commonSuitDiamonds => 'wajik';
+
+  @override
+  String get commonSuitClubs => 'keriting';
+
+  @override
+  String get commonHome => 'Di fondasi';
+
+  @override
+  String get commonNewDeal => 'Bagikan Baru';
+
+  @override
+  String get commonAllFoundations => 'Keempat fondasi sudah lengkap.';
+
+  @override
+  String get commonTapDestination => 'Ketuk tempat tujuan kartu.';
+
+  @override
+  String get commonHint => 'Petunjuk';
+
+  @override
+  String get commonOpponent => 'Lawan';
+
+  @override
+  String commonPlayingLevel(Object level) {
+    return 'Tingkat: $level';
+  }
+
+  @override
+  String get commonNotRecordedHint => 'Tidak dicatat — kamu memakai petunjuk';
+
+  @override
+  String get commonLeft => 'Sisa';
+
+  @override
+  String get commonGiven => 'diberikan';
+
+  @override
+  String get commonPlayable => 'bisa dimainkan';
+
+  @override
+  String get g41Objective =>
+      'Bersihkan ke-144 ubin dengan mengambil pasangan yang sama.';
+
+  @override
+  String get g41Rule1 =>
+      'Ubin bebas jika tak ada yang menindihnya dan sisi kiri atau kanannya kosong.';
+
+  @override
+  String get g41Rule2 =>
+      'Ketuk dua ubin bebas yang sejenis untuk mengambilnya.';
+
+  @override
+  String get g41Rule3 =>
+      'Bunga apa pun cocok dengan bunga lain, dan musim apa pun dengan musim lain.';
+
+  @override
+  String get g41Rule4 => 'Saat buntu, Acak membagikan ulang ubin yang tersisa.';
+
+  @override
+  String get g41Tip1 =>
+      'Setiap susunan bisa diselesaikan, tetapi tak setiap langkah sah menuju kemenangan.';
+
+  @override
+  String get g41Tip2 =>
+      'Ambil ubin dari atas dan ujung lebih dulu — itu membuka paling banyak.';
+
+  @override
+  String get g41Tip3 =>
+      'Urungkan membantumu saat buntu; petunjuk menunjukkan pasangan yang masih menuju akhir.';
+
+  @override
+  String get g41Cleared => 'Papan bersih.';
+
+  @override
+  String get g41NoMovesUndo => 'Tak ada langkah — urungkan atau acak.';
+
+  @override
+  String get g41NoMovesShuffle => 'Tak ada langkah — acak untuk lanjut.';
+
+  @override
+  String g41TilesLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sisa $count ubin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g41Shuffle => 'Acak';
+
+  @override
+  String get g41Shuffles => 'Acakan';
+
+  @override
+  String get g41NoShuffle => 'Bersih tanpa mengacak';
+
+  @override
+  String g41ClearedShuffles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bersih dengan $count kali acak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g41Tile(Object slot) {
+    return 'Ubin $slot';
+  }
+
+  @override
+  String get g41Free => 'bebas';
+
+  @override
+  String get g41Blocked => 'terhalang';
+
+  @override
+  String get g41Hinted => 'disarankan';
+
+  @override
+  String g41Circles(Object number) {
+    return 'Bulatan $number';
+  }
+
+  @override
+  String g41Bamboo(Object number) {
+    return 'Bambu $number';
+  }
+
+  @override
+  String g41Characters(Object number) {
+    return 'Karakter $number';
+  }
+
+  @override
+  String get g41WindEast => 'Angin timur';
+
+  @override
+  String get g41WindSouth => 'Angin selatan';
+
+  @override
+  String get g41WindWest => 'Angin barat';
+
+  @override
+  String get g41WindNorth => 'Angin utara';
+
+  @override
+  String get g41DragonRed => 'Naga merah';
+
+  @override
+  String get g41DragonGreen => 'Naga hijau';
+
+  @override
+  String get g41DragonWhite => 'Naga putih';
+
+  @override
+  String g41Flower(Object number) {
+    return 'Bunga $number';
+  }
+
+  @override
+  String g41Season(Object number) {
+    return 'Musim $number';
+  }
+
+  @override
+  String get g42Objective => 'Susun keempat fondasi dari As sampai Raja.';
+
+  @override
+  String get g42Rule1 =>
+      'Ketuk kartu untuk mengambilnya, lalu ketuk tujuannya. Urungkan membatalkan langkah, tapi dihitung sebagai langkah.';
+
+  @override
+  String get g42Rule2 =>
+      'Di meja, kartu disusun menurun dengan warna berselang-seling.';
+
+  @override
+  String get g42Rule3 => 'Hanya Raja yang boleh mengisi kolom kosong.';
+
+  @override
+  String get g42Rule4 =>
+      'Deretan kartu hanya bisa dipindah bersama jika sudah urut.';
+
+  @override
+  String get g42Rule5 =>
+      'Ketuk tumpukan untuk membuka satu kartu — atau tiga sekaligus, hanya yang teratas bisa dimainkan, jika memilih Ambil tiga di menu. Tumpukan dipakai ulang saat habis.';
+
+  @override
+  String get g42Tip1 =>
+      'Buka kartu tertutup sejak awal — kolom yang terkubur hanya jadi beban.';
+
+  @override
+  String get g42Tip2 =>
+      'Mengirim kartu ke fondasi terlalu cepat bisa menelantarkan kartu yang membutuhkannya. Kamu selalu bisa menurunkannya lagi.';
+
+  @override
+  String get g42Tip3 =>
+      'Setelah semua kartu terbuka, Selesaikan mengambil alih.';
+
+  @override
+  String get g42EveryCardUp => 'Semua kartu terbuka — selesaikan.';
+
+  @override
+  String g42HomeCount(Object count) {
+    return '$count dari 52 di fondasi.';
+  }
+
+  @override
+  String get g42Draw => 'Ambil';
+
+  @override
+  String get g42DrawOne => 'Ambil satu kartu';
+
+  @override
+  String get g42DrawThree => 'Ambil tiga — lebih sulit';
+
+  @override
+  String get g42Finish => 'Selesaikan';
+
+  @override
+  String get g42StockRecycle => 'Tumpukan kosong, ketuk untuk memakai ulang';
+
+  @override
+  String g42Stock(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tumpukan, $count kartu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g42Waste => 'Buangan';
+
+  @override
+  String get g43Objective => 'Susun keempat fondasi dari As sampai Raja.';
+
+  @override
+  String get g43Rule1 =>
+      'Semua kartu terbuka sejak awal — tidak ada yang tersembunyi.';
+
+  @override
+  String get g43Rule2 =>
+      'Urungkan membatalkan langkah, tapi dihitung sebagai langkah.';
+
+  @override
+  String get g43Rule3 =>
+      'Di meja, kartu disusun menurun dengan warna berselang-seling.';
+
+  @override
+  String get g43Rule4 => 'Kartu apa pun boleh mengisi kolom kosong.';
+
+  @override
+  String get g43Rule5 => 'Satu sel bebas memuat satu kartu.';
+
+  @override
+  String get g43Rule6 =>
+      'Deretan hanya bisa dipindah jika sel bebas sanggup memindahkannya satu per satu.';
+
+  @override
+  String get g43Tip1 =>
+      'Batas pindah adalah (sel bebas + 1) × 2 untuk setiap kolom kosong, jadi menjaga sel tetap bebas itulah yang membuatmu bisa memindah apa pun.';
+
+  @override
+  String get g43Tip2 =>
+      'Mengosongkan kolom lebih berharga dari kelihatannya — itu menggandakan yang bisa kamu pindahkan.';
+
+  @override
+  String get g43Tip3 =>
+      'Hampir setiap susunan bisa dimenangkan, jadi jalan buntu biasanya salah langkah, bukan sial.';
+
+  @override
+  String get g43NoMoves => 'Tak ada langkah — bagikan lagi.';
+
+  @override
+  String g43Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Memegang $count kartu — ketuk tujuan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43CanMove(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bisa memindah $count kartu sekaligus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43FreeCell(Object number) {
+    return 'Sel bebas $number';
+  }
+
+  @override
+  String get g44Objective =>
+      'Susun delapan deret dari Raja ke As. Setiap deret lengkap keluar dari papan.';
+
+  @override
+  String get g44Rule1 =>
+      'Taruh kartu di atas kartu yang tepat satu tingkat lebih tinggi — 7 di atas 8.';
+
+  @override
+  String get g44Rule2 =>
+      'Deret menurun bisa dipindah sekaligus jika tak ada yang menindihnya.';
+
+  @override
+  String get g44Rule3 => 'Kartu apa pun boleh mengisi kolom kosong.';
+
+  @override
+  String get g44Rule4 =>
+      'Membagikan menambah satu kartu ke setiap kolom, tapi hanya jika tak ada kolom kosong.';
+
+  @override
+  String get g44Rule5 => 'Kartu tertutup yang tersingkap akan dibalik.';
+
+  @override
+  String get g44Tip1 =>
+      'Kosongkan kolom bila bisa — hanya di sana Raja bisa ditaruh.';
+
+  @override
+  String get g44Tip2 =>
+      'Sebelum membagikan, pastikan tiap kolom bisa memakai kartu yang akan diterimanya; bagian yang tak terpakai sulit dipulihkan.';
+
+  @override
+  String get g44Tip3 =>
+      'Urungkan tak terbatas sampai pembagian terakhir, jadi mencoba tak ada ruginya.';
+
+  @override
+  String get g44AllRuns => 'Kedelapan deret selesai.';
+
+  @override
+  String get g44HoldingOne => 'Memegang satu kartu — ketuk tujuannya.';
+
+  @override
+  String g44Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Memegang $count kartu — ketuk tujuannya.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Stuck => 'Tak ada langkah dan tak ada yang bisa diurungkan.';
+
+  @override
+  String get g44FillEmpty => 'Isi kolom kosong sebelum membagikan.';
+
+  @override
+  String get g44NoMoves => 'Tak ada langkah — urungkan atau bagikan lagi.';
+
+  @override
+  String g44DealsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sisa $count pembagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g44FaceDownCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kartu tertutup.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Runs => 'Deret';
+
+  @override
+  String g44RunsCompleted(Object done, Object total) {
+    return '$done dari $total deret selesai';
+  }
+
+  @override
+  String g44Deal(Object count) {
+    return 'Bagikan ($count)';
+  }
+
+  @override
+  String get g44CanDrop => 'bisa ditaruh di sini';
+
+  @override
+  String get g45Objective =>
+      'Akhiri dengan lebih banyak biji di lumbungmu daripada lawan.';
+
+  @override
+  String get g45Rule1 =>
+      'Ketuk salah satu dari enam lubangmu untuk mengambil bijinya.';
+
+  @override
+  String get g45Rule2 =>
+      'Biji dijatuhkan satu per lubang berlawanan arah jarum jam, ke lumbungmu tapi tak pernah ke lumbung lawan.';
+
+  @override
+  String get g45Rule3 =>
+      'Jika biji terakhir jatuh di lumbungmu, kamu jalan lagi.';
+
+  @override
+  String get g45Rule4 =>
+      'Jika jatuh di lubang kosong di sisimu, kamu merebut biji itu dan semua isi lubang di seberangnya.';
+
+  @override
+  String get g45Rule5 =>
+      'Jika satu sisi kehabisan biji, sisi lain menyimpan sisanya.';
+
+  @override
+  String get g45Tip1 =>
+      'Giliran bebas bisa berantai — cari lubang yang bijinya pas mencapai lumbungmu, lalu cari lagi.';
+
+  @override
+  String get g45Tip2 =>
+      'Lubang kosong di sisimu adalah jebakan yang menunggu rebutan.';
+
+  @override
+  String get g45Tip3 =>
+      'Perhatikan apa yang ditinggalkan langkahmu di seberang lubang kosong lawan.';
+
+  @override
+  String g45YouWin(Object you, Object opponent) {
+    return 'Kamu menang $you–$opponent.';
+  }
+
+  @override
+  String g45OpponentWins(Object opponent, Object you) {
+    return 'Lawan menang $opponent–$you.';
+  }
+
+  @override
+  String g45Draw(Object count) {
+    return 'Seri, masing-masing $count.';
+  }
+
+  @override
+  String get g45Thinking => 'Lawan sedang berpikir…';
+
+  @override
+  String g45Captured(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Merebut $count biji.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45FreeTurn => 'Giliran bebas — jalan lagi.';
+
+  @override
+  String get g45OpponentFreeTurn => 'Lawan mendapat giliran bebas.';
+
+  @override
+  String get g45YourTurn => 'Giliranmu — ketuk salah satu lubangmu.';
+
+  @override
+  String g45OpponentPit(Object number) {
+    return 'Lubang lawan $number';
+  }
+
+  @override
+  String g45YourPit(Object number) {
+    return 'Lubangmu $number';
+  }
+
+  @override
+  String g45Stones(num count, Object place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$place, $count biji',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45YourStore => 'Lumbungmu';
+
+  @override
+  String get g45OpponentStore => 'Lumbung lawan';
+
+  @override
+  String get g46Objective => 'Pindahkan seluruh tumpukan ke tiang lain.';
+
+  @override
+  String get g46Rule1 =>
+      'Ketuk tiang untuk mengangkat cakram teratas, lalu ketuk tujuannya.';
+
+  @override
+  String get g46Rule2 => 'Hanya satu cakram yang bergerak setiap kali.';
+
+  @override
+  String get g46Rule3 =>
+      'Cakram tak boleh berada di atas cakram yang lebih kecil.';
+
+  @override
+  String get g46Rule4 =>
+      'Selesai di salah satu dari dua tiang lainnya tetap dihitung.';
+
+  @override
+  String get g46Tip1 =>
+      'N cakram selalu butuh minimal 2^N − 1 langkah: 7 untuk tiga, 63 untuk enam.';
+
+  @override
+  String get g46Tip2 =>
+      'Untuk memindah N cakram, kamu harus memindah N−1 dulu — itulah seluruh teka-tekinya dalam satu kalimat.';
+
+  @override
+  String get g46Tip3 =>
+      'Urungkan gratis — langkahnya juga dikurangi dari hitunganmu.';
+
+  @override
+  String g46SolvedPerfect(Object count) {
+    return 'Selesai dalam $count — paling sedikit.';
+  }
+
+  @override
+  String g46SolvedWasted(Object moves, Object wasted) {
+    return 'Selesai dalam $moves, $wasted lebih dari yang perlu.';
+  }
+
+  @override
+  String g46TryDisc(Object disc, Object from, Object to) {
+    return 'Coba cakram $disc: $from → $to.';
+  }
+
+  @override
+  String get g46TapPeg => 'Ketuk tiang untuk menaruhnya.';
+
+  @override
+  String g46MovesLeft(Object count) {
+    return 'Dari sini paling sedikit $count langkah.';
+  }
+
+  @override
+  String get g46BestPossible => 'Minimal';
+
+  @override
+  String g46PerfectBanner(Object count) {
+    return 'Sempurna — $count langkah';
+  }
+
+  @override
+  String g46FewestFor(Object count) {
+    return 'Paling sedikit untuk $count cakram';
+  }
+
+  @override
+  String g46FewestIs(Object count) {
+    return 'Paling sedikit $count';
+  }
+
+  @override
+  String get g46Discs => 'Cakram';
+
+  @override
+  String g46Peg(Object name) {
+    return 'Tiang $name';
+  }
+
+  @override
+  String g46PegDiscs(Object list) {
+    return 'cakram $list';
+  }
+
+  @override
+  String get g46HintTarget => 'tujuan petunjuk';
+
+  @override
+  String get g47Objective =>
+      'Berjalanlah dari sudut kiri atas ke bintang di kanan bawah.';
+
+  @override
+  String get g47Rule1 =>
+      'Geser di labirin, atau pakai tombol panah, untuk bergerak satu sel.';
+
+  @override
+  String get g47Rule2 => 'Dinding menghalangi — kamu hanya bisa lewat celah.';
+
+  @override
+  String get g47Rule3 =>
+      'Setiap labirin punya tepat satu rute antara dua sel mana pun.';
+
+  @override
+  String get g47Rule4 =>
+      'Langkah mundur juga dihitung, jadi salah belok merugikanmu dua kali.';
+
+  @override
+  String get g47Tip1 =>
+      'Petunjuk menunjukkan langkah berikutnya di rute terpendek dari posisimu, bukan dari awal.';
+
+  @override
+  String get g47Tip2 =>
+      'Permainan yang memakai petunjuk tidak dicatat sebagai skor terbaik.';
+
+  @override
+  String get g47Tip3 =>
+      'Menyusuri dinding di satu sisi selalu membawamu keluar dari labirin sempurna, meski jarang lewat rute terpendek.';
+
+  @override
+  String g47SolvedPerfect(Object count) {
+    return 'Selesai dalam $count langkah — paling sedikit.';
+  }
+
+  @override
+  String g47SolvedOptimal(Object steps, Object optimal) {
+    return 'Selesai dalam $steps langkah — bisa $optimal.';
+  }
+
+  @override
+  String get g47RouteShown => 'Rute ditampilkan.';
+
+  @override
+  String get g47KeepGoing => 'Terus maju.';
+
+  @override
+  String g47TryMoving(Object direction) {
+    return 'Coba bergerak ke $direction.';
+  }
+
+  @override
+  String g47StepsLeft(Object count) {
+    return 'Dari sini paling sedikit $count langkah.';
+  }
+
+  @override
+  String get g47BackToStart => 'Kembali ke awal';
+
+  @override
+  String get g47Steps => 'Langkah';
+
+  @override
+  String get g47Shortest => 'Terpendek';
+
+  @override
+  String g47PerfectBanner(Object count) {
+    return 'Rute sempurna — $count langkah';
+  }
+
+  @override
+  String g47SolvedBanner(Object count) {
+    return 'Selesai dalam $count langkah';
+  }
+
+  @override
+  String g47ShortestWas(Object count) {
+    return 'Rute terpendek $count langkah';
+  }
+
+  @override
+  String get g47NewMaze => 'Labirin Baru';
+
+  @override
+  String g47Semantics(Object size, Object row, Object col, Object steps) {
+    return 'Labirin $size kali $size. Kamu di baris $row, kolom $col. $steps langkah dari tujuan.';
+  }
+
+  @override
+  String get g47Solve => 'Pecahkan';
+
+  @override
+  String g47Move(Object direction) {
+    return 'Bergerak ke $direction';
+  }
+
+  @override
+  String get g47Blocked => 'terhalang';
+
+  @override
+  String get g48Objective =>
+      'Saksikan dua algoritme pencarian menemukan rute terpendek di kisi yang sama, dan lihat betapa berbeda cara kerjanya.';
+
+  @override
+  String get g48Rule1 =>
+      'Seret di kisi untuk menggambar dinding, atau ketuk dinding untuk menghapusnya.';
+
+  @override
+  String get g48Rule2 =>
+      'Sudut hijau adalah awal dan sudut merah adalah tujuan.';
+
+  @override
+  String get g48Rule3 => 'Pencarian melebar menyebar rata ke segala arah.';
+
+  @override
+  String get g48Rule4 =>
+      'A* memakai sisa jarak sebagai panduan, jadi ia membidik tujuan.';
+
+  @override
+  String get g48Rule5 =>
+      'Keduanya selalu menghasilkan rute terpendek — bedanya seberapa banyak kerja untuk menemukannya.';
+
+  @override
+  String get g48Tip1 =>
+      'Jalankan keduanya di satu kisi untuk melihat bedanya: A* biasanya memeriksa sedikit lebih dari separuh sel.';
+
+  @override
+  String get g48Tip2 =>
+      'Tutup sebuah lorong dan A* kehilangan keunggulannya — perkiraannya hanya membantu bila garis lurusnya kira-kira benar.';
+
+  @override
+  String get g48Tip3 =>
+      'Kisi acak selalu menyisakan rute terbuka, jadi pencarian tak pernah gagal kecuali kamu sendiri menutupnya.';
+
+  @override
+  String get g48Searching => 'Mencari…';
+
+  @override
+  String g48DrawWalls(Object algorithm) {
+    return 'Gambar dinding, lalu jalankan $algorithm.';
+  }
+
+  @override
+  String get g48NoRouteRemove =>
+      'Tak ada rute — hapus dinding atau acak ulang.';
+
+  @override
+  String get g48NoRoute => 'Tak ada rute ke tujuan.';
+
+  @override
+  String g48Fewer(Object algorithm, Object count, Object other) {
+    return '$algorithm memeriksa $count sel lebih sedikit dari $other.';
+  }
+
+  @override
+  String g48More(Object algorithm, Object count, Object other) {
+    return '$algorithm memeriksa $count sel lebih banyak dari $other.';
+  }
+
+  @override
+  String get g48Same => 'Keduanya memeriksa jumlah sel yang sama.';
+
+  @override
+  String g48Found(Object steps, Object cells) {
+    return 'Rute $steps langkah ditemukan setelah memeriksa $cells sel.';
+  }
+
+  @override
+  String get g48LookedAt => 'Diperiksa';
+
+  @override
+  String get g48Route => 'Rute';
+
+  @override
+  String get g48BestAStar => 'Terbaik A*';
+
+  @override
+  String g48Run(Object algorithm) {
+    return 'Jalankan $algorithm';
+  }
+
+  @override
+  String get g48Random => 'Acak';
+
+  @override
+  String get g48Clear => 'Bersihkan';
+
+  @override
+  String g48Summary(Object algorithm, Object cells, Object steps) {
+    return '$algorithm memeriksa $cells sel, rute $steps langkah';
+  }
+
+  @override
+  String g48Line(Object algorithm, Object cells, Object steps) {
+    return '$algorithm: $cells sel · $steps langkah';
+  }
+
+  @override
+  String g48Grid(Object walls, Object cells) {
+    return 'Kisi, $walls dinding. $cells sel dicari.';
+  }
+
+  @override
+  String get g48NoRouteShown => 'Tak ada rute ditampilkan.';
+
+  @override
+  String g48RouteOf(Object steps) {
+    return 'Rute $steps langkah.';
+  }
+
+  @override
+  String get g48BfsDesc => 'Menjelajah rata ke segala arah.';
+
+  @override
+  String get g48AStarDesc => 'Membidik tujuan dengan jarak Manhattan.';
+
+  @override
+  String get g49Objective =>
+      'Hubungkan pulau dengan jembatan agar tiap pulau punya tepat sejumlah angkanya, dan semua pulau tersambung jadi satu kelompok.';
+
+  @override
+  String get g49Rule1 =>
+      'Ketuk satu pulau, lalu pulau lain, untuk membangun jembatan di antaranya.';
+
+  @override
+  String get g49Rule2 =>
+      'Ketuk pasangan yang sama lagi untuk jembatan ganda, dan sekali lagi untuk menghapus.';
+
+  @override
+  String get g49Rule3 =>
+      'Jembatan lurus mendatar atau menurun — tak pernah diagonal.';
+
+  @override
+  String get g49Rule4 => 'Jembatan tak boleh bersilangan atau melewati pulau.';
+
+  @override
+  String get g49Rule5 =>
+      'Pulau selesai saat jumlah jembatannya sama dengan angkanya.';
+
+  @override
+  String get g49Tip1 =>
+      'Pulau berangka 8 harus punya dua jembatan di keempat arah, jadi itu selalu aman digambar duluan.';
+
+  @override
+  String get g49Tip2 =>
+      'Angka 1 di sebelah 1 tak boleh dihubungkan — pasangan itu akan terputus dari yang lain.';
+
+  @override
+  String get g49Tip3 =>
+      'Memenuhi semua angka belum cukup: semua pulau harus tersambung jadi satu kelompok.';
+
+  @override
+  String get g49Building => 'Membuat teka-teki…';
+
+  @override
+  String get g49Connected => 'Semua pulau tersambung.';
+
+  @override
+  String g49NeedsMore(Object count) {
+    return 'Ketuk pulau lain — pulau ini butuh $count lagi.';
+  }
+
+  @override
+  String get g49IslandDone =>
+      'Pulau ini selesai. Ketuk pulau lain untuk menghubungkan di tempat lain.';
+
+  @override
+  String get g49NotConnected =>
+      'Semua angka terpenuhi, tapi belum semua pulau tersambung.';
+
+  @override
+  String g49IslandsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pulau masih butuh jembatan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g49ClearBridges => 'Hapus jembatan';
+
+  @override
+  String g49Island(Object row, Object col, Object needed, Object built) {
+    return 'Pulau di baris $row kolom $col, butuh $needed, ada $built';
+  }
+
+  @override
+  String get g49Done => 'selesai';
+
+  @override
+  String get g50Objective =>
+      'Isi setiap sel kosong dengan 0 atau 1 tanpa melanggar aturan.';
+
+  @override
+  String get g50Rule1 => 'Ketuk sel untuk berganti: kosong, 0, 1, kosong lagi.';
+
+  @override
+  String get g50Rule2 =>
+      'Tak boleh ada tiga angka sama berdampingan, mendatar atau menurun.';
+
+  @override
+  String get g50Rule3 => 'Setiap baris dan kolom berisi 0 dan 1 sama banyak.';
+
+  @override
+  String get g50Rule4 =>
+      'Tak boleh ada dua baris yang sama, maupun dua kolom yang sama.';
+
+  @override
+  String get g50Rule5 => 'Angka yang diberikan diarsir dan tak bisa diubah.';
+
+  @override
+  String get g50Tip1 =>
+      'Pasangan seperti 0 0 memaksa angka 1 di kedua sisinya — cari langkah ini lebih dulu.';
+
+  @override
+  String get g50Tip2 =>
+      'Celah di antara dua angka sama, 1 _ 1, harus diisi angka yang lain.';
+
+  @override
+  String get g50Tip3 =>
+      'Saat satu baris sudah punya semua angka 1, sisa selnya 0.';
+
+  @override
+  String get g50AllRules => 'Semua aturan terpenuhi.';
+
+  @override
+  String g50Breaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sel melanggar aturan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50FullWrong => 'Kisi sudah penuh, tapi ada yang salah.';
+
+  @override
+  String g50CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sel lagi harus diisi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50HideMistakes => 'Sembunyikan kesalahan';
+
+  @override
+  String get g50ShowMistakes => 'Tampilkan kesalahan';
+
+  @override
+  String get g50ClearEntries => 'Hapus isianku';
+
+  @override
+  String get g50RevealCell => 'Buka satu sel';
+
+  @override
+  String get g50BreaksRule => 'melanggar aturan';
 }

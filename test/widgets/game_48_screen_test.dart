@@ -311,11 +311,14 @@ void main() {
   testWidgets('each algorithm describes itself', (tester) async {
     await _pumpGame(tester);
 
-    expect(find.text(Algorithm.breadthFirst.description), findsOneWidget);
+    expect(find.text('Explores evenly in all directions.'), findsOneWidget);
 
     await _select(tester, 'A*');
 
-    expect(find.text(Algorithm.aStar.description), findsOneWidget);
+    expect(
+      find.text('Aims at the goal using Manhattan distance.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('help sheet explains both algorithms', (tester) async {

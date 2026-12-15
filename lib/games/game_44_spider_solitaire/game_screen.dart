@@ -19,24 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Build eight runs from King down to Ace. Each completed run leaves '
-      'the board.',
-  rules: [
-    'Move a card onto one exactly one rank higher — a 7 goes on an 8.',
-    'A descending run moves as a single unit if nothing sits on top of it.',
-    'Any card may start an empty column.',
-    'Dealing adds one card to every column, but only when no column is '
-        'empty.',
-    'Uncovering a face-down card turns it over.',
-  ],
-  tips: [
-    'Empty a column when you can — it is the only place a King will go.',
-    'Before dealing, check that every column can take the card it is about '
-        'to get; a deal you cannot use is hard to recover from.',
-    'Undo is unlimited up to your last deal, so trying a line costs nothing.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g44Objective,
+  rules: [l.g44Rule1, l.g44Rule2, l.g44Rule3, l.g44Rule4, l.g44Rule5],
+  tips: [l.g44Tip1, l.g44Tip2, l.g44Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -131,48 +117,46 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  String get _status {
-    if (_game.isWon) return 'All eight runs complete.';
+  String _status(AppLocalizations l) {
+    if (_game.isWon) return l.g44AllRuns;
     if (_game.selectedCount > 0) {
       final held = _game.selectedCount;
-      return held == 1
-          ? 'Holding a card — tap where it goes.'
-          : 'Holding $held cards — tap where they go.';
+      return held == 1 ? l.g44HoldingOne : l.g44Holding(held);
     }
-    if (_game.isStuck) return 'No moves left and nothing to undo.';
+    if (_game.isStuck) return l.g44Stuck;
     if (_game.isBlockedByEmptyColumn) {
-      return 'Fill the empty column before dealing.';
+      return l.g44FillEmpty;
     }
-    if (!_game.hasMoves) return 'No moves left — undo, or deal again.';
-    return '${_game.stockDealsLeft} '
-        '${_game.stockDealsLeft == 1 ? "deal" : "deals"} left · '
-        '${_game.hiddenCards} cards face down.';
+    if (!_game.hasMoves) return l.g44NoMoves;
+    return '${l.g44DealsLeft(_game.stockDealsLeft)} · '
+        '${l.g44FaceDownCount(_game.hiddenCards)}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Spider Solitaire',
-      rules: _rules,
+      title: l.game44Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Runs',
+            label: l.g44Runs,
             value: '${_game.completedRuns}/${SpiderGame.runsToWin}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Score', value: _game.score),
+          ScorePill.number(label: l.commonScore, value: _game.score),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -181,21 +165,22 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isWon
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
-              detail: 'Score ${_game.score}',
+              message: l.commonSolvedInMoves(_game.moves),
+              detail: l.commonFinalScore(_game.score),
               isNewRecord: _best == _game.score,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Deal',
+              playAgainLabel: l.commonNewDeal,
             )
           : _game.isStuck
           ? WinBanner(
               outcome: GameOutcome.lost,
-              message: 'No moves left',
-              detail:
-                  '${_game.completedRuns} of '
-                  '${SpiderGame.runsToWin} runs completed',
+              message: l.commonNoMovesLeft,
+              detail: l.g44RunsCompleted(
+                _game.completedRuns,
+                SpiderGame.runsToWin,
+              ),
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Deal',
+              playAgainLabel: l.commonNewDeal,
             )
           : null,
       body: _Tableau(
@@ -207,9 +192,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           // Flexible rather than fixed: at 320px the two buttons and their
@@ -221,7 +207,11 @@ class _GameScreenState extends State<GameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _game.canUndo ? _undo : null,
                   icon: const Icon(Icons.undo, size: 18),
-                  label: const Text('Undo', overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    l.commonUndo,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
               const SizedBox(width: Insets.md),
@@ -230,8 +220,9 @@ class _GameScreenState extends State<GameScreen> {
                   onPressed: _game.canDeal ? _deal : null,
                   icon: const Icon(Icons.style, size: 18),
                   label: Text(
-                    'Deal (${_game.stockDealsLeft})',
+                    l.g44Deal(_game.stockDealsLeft),
                     overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -353,10 +344,11 @@ class _Column extends StatelessWidget {
             width: cardWidth,
             height: cardHeight,
             child: Semantics(
-              label:
-                  'Column ${index + 1}'
-                  '${cards.isEmpty ? ', empty' : ''}'
-                  '${isDropTarget ? ', can drop here' : ''}',
+              label: [
+                context.l10n.commonColumn(index + 1),
+                if (cards.isEmpty) context.l10n.commonEmpty,
+                if (isDropTarget) context.l10n.g44CanDrop,
+              ].join(', '),
               button: true,
               excludeSemantics: true,
               onTap: () => onColumnTap(index),
@@ -411,11 +403,13 @@ class _CardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label =
-        'Column ${column + 1} card ${indexInColumn + 1}, '
-        '${card.faceUp ? card.label : "face down"}'
-        '${selected ? ', selected' : ''}'
-        '${isDropTarget ? ', can drop here' : ''}';
+    final l = context.l10n;
+    final label = [
+      l.commonColumnCard(column + 1, indexInColumn + 1),
+      if (card.faceUp) cardRankName(l, card.rank) else l.commonFaceDown,
+      if (selected) l.commonSelected,
+      if (isDropTarget) l.g44CanDrop,
+    ].join(', ');
 
     return Semantics(
       label: label,
@@ -473,6 +467,7 @@ class _FaceUp extends StatelessWidget {
                       style: context.look.text
                           .display(size * 1.1, color: GameColors.ink)
                           .copyWith(height: 1.1),
+                      textDirection: context.languageDirection,
                     ),
                   ),
                 ),

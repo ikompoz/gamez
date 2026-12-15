@@ -27,13 +27,6 @@ enum Dir {
     Dir.east => Dir.west,
     Dir.west => Dir.east,
   };
-
-  String get label => switch (this) {
-    Dir.north => 'up',
-    Dir.south => 'down',
-    Dir.east => 'right',
-    Dir.west => 'left',
-  };
 }
 
 /// A position on the grid.

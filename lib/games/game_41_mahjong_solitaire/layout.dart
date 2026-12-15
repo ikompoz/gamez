@@ -72,7 +72,7 @@ List<SlotPosition> _row(int startX, int y, int layer, int count) => [
 /// Layer 0 is a wide base of 87 tiles plus the three outliers; layers 1–3
 /// are progressively smaller rectangles; layer 4 is the single capstone.
 final TurtleLayout kTurtleLayout = TurtleLayout(
-  name: 'Turtle',
+  name: 'Turtle', // l10n-ignore: an id, not shown
   slots: [
     // ---- Layer 0: the shell ----
     ..._row(2, 0, 0, 12),
@@ -114,7 +114,7 @@ final TurtleLayout kTurtleLayout = TurtleLayout(
 
 /// A smaller layout, used by tests and by the quick game.
 final TurtleLayout kSmallLayout = TurtleLayout(
-  name: 'Small',
+  name: 'Small', // l10n-ignore: an id, not shown
   slots: [
     ..._row(0, 0, 0, 6),
     ..._row(0, 2, 0, 6),

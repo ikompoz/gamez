@@ -57,18 +57,18 @@ const _shippedHard = [
 
 /// Four islands in a square, each needing two — a ring.
 BridgesGame square() => BridgesGame.fromIslands(const [
-      Island(row: 0, col: 0, required: 2),
-      Island(row: 0, col: 3, required: 2),
-      Island(row: 3, col: 3, required: 2),
-      Island(row: 3, col: 0, required: 2),
-    ]);
+  Island(row: 0, col: 0, required: 2),
+  Island(row: 0, col: 3, required: 2),
+  Island(row: 3, col: 3, required: 2),
+  Island(row: 3, col: 0, required: 2),
+]);
 
 /// A row of three: 1 — 2 — 1.
 BridgesGame line() => BridgesGame.fromIslands(const [
-      Island(row: 0, col: 0, required: 1),
-      Island(row: 0, col: 2, required: 2),
-      Island(row: 0, col: 4, required: 1),
-    ]);
+  Island(row: 0, col: 0, required: 1),
+  Island(row: 0, col: 2, required: 2),
+  Island(row: 0, col: 4, required: 1),
+]);
 
 void main() {
   group('the shipped puzzles', () {
@@ -81,8 +81,11 @@ void main() {
         'Hard': _shippedHard,
       }.entries) {
         final game = BridgesGame.fromIslands(entry.value);
-        expect(game.isSolvable, isFalse,
-            reason: '${entry.key} was claimed to be valid');
+        expect(
+          game.isSolvable,
+          isFalse,
+          reason: '${entry.key} was claimed to be valid',
+        );
       }
     });
   });
@@ -98,8 +101,11 @@ void main() {
     test('an island in between blocks the line', () {
       final game = line();
 
-      expect(game.spans, isNot(contains(Span(0, 2))),
-          reason: 'the middle island is in the way');
+      expect(
+        game.spans,
+        isNot(contains(Span(0, 2))),
+        reason: 'the middle island is in the way',
+      );
     });
 
     test('islands on neither a row nor a column cannot be joined', () {
@@ -197,8 +203,11 @@ void main() {
       expect(game.canAddBridge(0, 1), isFalse);
 
       game.cycleBridge(0, 1);
-      expect(game.bridgesOn(Span(0, 1)), 0,
-          reason: 'a blocked span clears rather than going dead');
+      expect(
+        game.bridgesOn(Span(0, 1)),
+        0,
+        reason: 'a blocked span clears rather than going dead',
+      );
     });
 
     test('islands that do not face each other cannot be joined', () {
@@ -227,8 +236,11 @@ void main() {
         game.cycleBridge(span.a, span.b);
 
         for (var i = 0; i < game.islands.length; i++) {
-          expect(game.isOverloaded(i), isFalse,
-              reason: 'island $i went over at step $step');
+          expect(
+            game.isOverloaded(i),
+            isFalse,
+            reason: 'island $i went over at step $step',
+          );
         }
       }
     });
@@ -475,22 +487,35 @@ void main() {
     test('solve returns bridges that actually win the puzzle', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 8; seed++) {
-          final game = BridgesGame(difficulty: difficulty, random: Random(seed));
+          final game = BridgesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           final solution = game.solve();
 
-          expect(solution, isNotNull,
-              reason: '${difficulty.label} seed $seed had no solution');
+          expect(
+            solution,
+            isNotNull,
+            reason: '${difficulty.name} seed $seed had no solution',
+          );
 
           for (final entry in solution!.entries) {
             for (var i = 0; i < entry.value; i++) {
-              expect(game.cycleBridge(entry.key.a, entry.key.b), isTrue,
-                  reason: '${difficulty.label} seed $seed refused '
-                      '${entry.key}');
+              expect(
+                game.cycleBridge(entry.key.a, entry.key.b),
+                isTrue,
+                reason:
+                    '${difficulty.name} seed $seed refused '
+                    '${entry.key}',
+              );
             }
           }
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed did not finish');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed did not finish',
+          );
         }
       }
     });
@@ -511,8 +536,11 @@ void main() {
       final game = BridgesGame(difficulty: Difficulty.hard, random: Random(3));
 
       expect(game.countSolutions(maxSteps: 1), BridgesGame.exhausted);
-      expect(BridgesGame.exhausted, isNot(0),
-          reason: 'exhausted must not look like "no solutions"');
+      expect(
+        BridgesGame.exhausted,
+        isNot(0),
+        reason: 'exhausted must not look like "no solutions"',
+      );
     });
   });
 
@@ -522,10 +550,16 @@ void main() {
       // no solution at all.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 12; seed++) {
-          final game = BridgesGame(difficulty: difficulty, random: Random(seed));
+          final game = BridgesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.isSolvable, isTrue,
-              reason: '${difficulty.label} seed $seed has no solution');
+          expect(
+            game.isSolvable,
+            isTrue,
+            reason: '${difficulty.name} seed $seed has no solution',
+          );
         }
       }
     });
@@ -533,10 +567,16 @@ void main() {
     test('every generated puzzle has exactly one solution', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 12; seed++) {
-          final game = BridgesGame(difficulty: difficulty, random: Random(seed));
+          final game = BridgesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -544,11 +584,17 @@ void main() {
     test('no island asks for nothing', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 10; seed++) {
-          final game = BridgesGame(difficulty: difficulty, random: Random(seed));
+          final game = BridgesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           for (final island in game.islands) {
-            expect(island.required, greaterThan(0),
-                reason: '${difficulty.label} seed $seed: $island');
+            expect(
+              island.required,
+              greaterThan(0),
+              reason: '${difficulty.name} seed $seed: $island',
+            );
           }
         }
       }
@@ -557,13 +603,20 @@ void main() {
     test('no island asks for more than its neighbours can give', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 10; seed++) {
-          final game = BridgesGame(difficulty: difficulty, random: Random(seed));
+          final game = BridgesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           for (var i = 0; i < game.islands.length; i++) {
-            final reachable = game.spans.where((s) => s.touches(i)).length *
+            final reachable =
+                game.spans.where((s) => s.touches(i)).length *
                 BridgesGame.maxBridgesPerSpan;
-            expect(game.islands[i].required, lessThanOrEqualTo(reachable),
-                reason: '${difficulty.label} seed $seed island $i');
+            expect(
+              game.islands[i].required,
+              lessThanOrEqualTo(reachable),
+              reason: '${difficulty.name} seed $seed island $i',
+            );
           }
         }
       }
@@ -572,12 +625,18 @@ void main() {
     test('islands never sit next to each other', () {
       // Two adjacent islands leave no room to draw a bridge between them.
       for (var seed = 0; seed < 10; seed++) {
-        final game = BridgesGame(difficulty: Difficulty.medium, random: Random(seed));
+        final game = BridgesGame(
+          difficulty: Difficulty.medium,
+          random: Random(seed),
+        );
 
         for (final island in game.islands) {
           for (final (dRow, dCol) in const [(0, 1), (1, 0)]) {
-            expect(game.islandAt(island.row + dRow, island.col + dCol), isNull,
-                reason: 'seed $seed: $island has a neighbour touching it');
+            expect(
+              game.islandAt(island.row + dRow, island.col + dCol),
+              isNull,
+              reason: 'seed $seed: $island has a neighbour touching it',
+            );
           }
         }
       }
@@ -598,9 +657,10 @@ void main() {
       int averageIslands(Difficulty difficulty) {
         var total = 0;
         for (var seed = 0; seed < 10; seed++) {
-          total += BridgesGame(difficulty: difficulty, random: Random(seed))
-              .islands
-              .length;
+          total += BridgesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          ).islands.length;
         }
         return total ~/ 10;
       }
@@ -621,12 +681,18 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(4000),
-          reason: '10 hard puzzles should not take four seconds');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(4000),
+        reason: '10 hard puzzles should not take four seconds',
+      );
     });
 
     test('a new game replaces the puzzle', () {
-      final game = BridgesGame(difficulty: Difficulty.medium, random: Random(5));
+      final game = BridgesGame(
+        difficulty: Difficulty.medium,
+        random: Random(5),
+      );
       final before = game.islands;
       game.cycleBridge(game.spans.first.a, game.spans.first.b);
 
@@ -647,9 +713,7 @@ void main() {
       expect(game.isSolvable, isTrue);
     });
 
-    test('each difficulty names itself', () {
-      expect(Difficulty.easy.label, 'Easy');
-      expect(Difficulty.hard.label, 'Hard');
+    test('each difficulty has a usable size', () {
       for (final difficulty in Difficulty.values) {
         expect(difficulty.gridSize, greaterThan(4));
         expect(difficulty.islandCount, greaterThan(3));
@@ -661,8 +725,10 @@ void main() {
     test('the island list cannot be edited', () {
       final game = square();
 
-      expect(() => game.islands.add(const Island(row: 9, col: 9, required: 1)),
-          throwsUnsupportedError);
+      expect(
+        () => game.islands.add(const Island(row: 9, col: 9, required: 1)),
+        throwsUnsupportedError,
+      );
     });
 
     test('the bridge map cannot be edited', () {

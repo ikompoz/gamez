@@ -17,7 +17,7 @@ class HanoiMove {
   const HanoiMove({required this.from, required this.to, required this.disc});
 
   @override
-  String toString() => 'disc $disc: ${pegName(from)}→${pegName(to)}';
+  String toString() => 'disc $disc: ${pegName(from)}→${pegName(to)}'; // l10n-ignore
 
   /// Peg labels A, B, C.
   static String pegName(int index) => const ['A', 'B', 'C'][index];

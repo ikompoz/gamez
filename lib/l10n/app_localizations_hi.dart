@@ -3908,4 +3908,998 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get g40Movable => 'चल सकती है';
+
+  @override
+  String commonColumn(Object column) {
+    return 'कॉलम $column';
+  }
+
+  @override
+  String commonColumnCard(Object column, Object position) {
+    return 'कॉलम $column, पत्ता $position';
+  }
+
+  @override
+  String get commonFaceDown => 'उल्टा';
+
+  @override
+  String commonFoundation(Object suit) {
+    return '$suit की नींव';
+  }
+
+  @override
+  String commonCardName(Object rank, Object suit) {
+    return '$suit का $rank';
+  }
+
+  @override
+  String get commonRankAce => 'इक्का';
+
+  @override
+  String get commonRankJack => 'गुलाम';
+
+  @override
+  String get commonRankQueen => 'बेगम';
+
+  @override
+  String get commonRankKing => 'बादशाह';
+
+  @override
+  String get commonSuitSpades => 'हुकुम';
+
+  @override
+  String get commonSuitHearts => 'पान';
+
+  @override
+  String get commonSuitDiamonds => 'ईंट';
+
+  @override
+  String get commonSuitClubs => 'चिड़ी';
+
+  @override
+  String get commonHome => 'नींव पर';
+
+  @override
+  String get commonNewDeal => 'नया बँटवारा';
+
+  @override
+  String get commonAllFoundations => 'चारों नींव पूरी हो गईं।';
+
+  @override
+  String get commonTapDestination => 'जहाँ पत्ता जाना है, वहाँ टैप करें।';
+
+  @override
+  String get commonHint => 'संकेत';
+
+  @override
+  String get commonOpponent => 'विरोधी';
+
+  @override
+  String commonPlayingLevel(Object level) {
+    return 'स्तर: $level';
+  }
+
+  @override
+  String get commonNotRecordedHint => 'दर्ज नहीं — आपने संकेत लिया';
+
+  @override
+  String get commonLeft => 'बचे';
+
+  @override
+  String get commonGiven => 'दिया हुआ';
+
+  @override
+  String get commonPlayable => 'चल सकते हैं';
+
+  @override
+  String get g41Objective => 'मिलते-जुलते जोड़े उठाकर सभी 144 टाइलें हटाइए।';
+
+  @override
+  String get g41Rule1 =>
+      'टाइल तब खाली है जब उस पर कुछ न हो और उसका बायाँ या दायाँ हिस्सा खुला हो।';
+
+  @override
+  String get g41Rule2 =>
+      'एक ही तरह की दो खाली टाइलों पर टैप करके उन्हें उठाइए।';
+
+  @override
+  String get g41Rule3 =>
+      'कोई भी फूल किसी भी फूल से मिलता है, और कोई भी मौसम किसी भी मौसम से।';
+
+  @override
+  String get g41Rule4 =>
+      'चालें ख़त्म होने पर ‘फेंटें’ बची टाइलें फिर से बाँट देता है।';
+
+  @override
+  String get g41Tip1 =>
+      'हर बँटवारा हल हो सकता है, पर हर वैध चाल जीत तक नहीं ले जाती।';
+
+  @override
+  String get g41Tip2 =>
+      'पहले ऊपर और किनारों की टाइलें उठाएँ — वे सबसे ज़्यादा खोलती हैं।';
+
+  @override
+  String get g41Tip3 =>
+      'फँस जाएँ तो पूर्ववत करें; संकेत ऐसा जोड़ा दिखाता है जो अब भी अंत तक ले जाता है।';
+
+  @override
+  String get g41Cleared => 'बोर्ड साफ़।';
+
+  @override
+  String get g41NoMovesUndo => 'कोई चाल नहीं बची — पूर्ववत करें या फेंटें।';
+
+  @override
+  String get g41NoMovesShuffle => 'कोई चाल नहीं बची — आगे बढ़ने के लिए फेंटें।';
+
+  @override
+  String g41TilesLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count टाइलें बचीं।',
+      one: '$count टाइल बची।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g41Shuffle => 'फेंटें';
+
+  @override
+  String get g41Shuffles => 'फेंट';
+
+  @override
+  String get g41NoShuffle => 'बिना फेंटे साफ़';
+
+  @override
+  String g41ClearedShuffles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बार फेंटकर साफ़',
+      one: '$count बार फेंटकर साफ़',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g41Tile(Object slot) {
+    return 'टाइल $slot';
+  }
+
+  @override
+  String get g41Free => 'खाली';
+
+  @override
+  String get g41Blocked => 'रुकी हुई';
+
+  @override
+  String get g41Hinted => 'संकेतित';
+
+  @override
+  String g41Circles(Object number) {
+    return 'गोले $number';
+  }
+
+  @override
+  String g41Bamboo(Object number) {
+    return 'बाँस $number';
+  }
+
+  @override
+  String g41Characters(Object number) {
+    return 'अक्षर $number';
+  }
+
+  @override
+  String get g41WindEast => 'पूर्वी हवा';
+
+  @override
+  String get g41WindSouth => 'दक्षिणी हवा';
+
+  @override
+  String get g41WindWest => 'पश्चिमी हवा';
+
+  @override
+  String get g41WindNorth => 'उत्तरी हवा';
+
+  @override
+  String get g41DragonRed => 'लाल ड्रैगन';
+
+  @override
+  String get g41DragonGreen => 'हरा ड्रैगन';
+
+  @override
+  String get g41DragonWhite => 'सफ़ेद ड्रैगन';
+
+  @override
+  String g41Flower(Object number) {
+    return 'फूल $number';
+  }
+
+  @override
+  String g41Season(Object number) {
+    return 'मौसम $number';
+  }
+
+  @override
+  String get g42Objective => 'चारों नींव इक्के से बादशाह तक बनाइए।';
+
+  @override
+  String get g42Rule1 =>
+      'पत्ता उठाने के लिए उस पर टैप करें, फिर जहाँ रखना है वहाँ। पूर्ववत एक चाल वापस लेता है, पर ख़ुद भी एक चाल गिना जाता है।';
+
+  @override
+  String get g42Rule2 =>
+      'झांकी पर पत्ते घटते क्रम में, बारी-बारी रंगों में रखे जाते हैं।';
+
+  @override
+  String get g42Rule3 => 'ख़ाली कॉलम सिर्फ़ बादशाह से शुरू हो सकता है।';
+
+  @override
+  String get g42Rule4 =>
+      'पत्तों की कतार तभी साथ चलती है जब वह पहले से क्रम में हो।';
+
+  @override
+  String get g42Rule5 =>
+      'एक पत्ता पलटने के लिए गड्डी पर टैप करें — या मेन्यू में ‘तीन खींचें’ चुनें तो तीन एक साथ, जिनमें सिर्फ़ ऊपर वाला चल सकता है। गड्डी ख़त्म होने पर फिर से शुरू होती है।';
+
+  @override
+  String get g42Tip1 => 'उल्टे पत्ते जल्दी खोलें — दबा हुआ कॉलम बेकार बोझ है।';
+
+  @override
+  String get g42Tip2 =>
+      'पत्ता जल्दी नींव पर भेजने से वह पत्ता अटक सकता है जिसे उसकी ज़रूरत थी। आप उसे हमेशा वापस ला सकते हैं।';
+
+  @override
+  String get g42Tip3 => 'सारे पत्ते खुलते ही ‘पूरा करें’ बाक़ी काम कर देता है।';
+
+  @override
+  String get g42EveryCardUp => 'सारे पत्ते खुले हैं — पूरा करें।';
+
+  @override
+  String g42HomeCount(Object count) {
+    return '52 में से $count नींव पर।';
+  }
+
+  @override
+  String get g42Draw => 'खींचना';
+
+  @override
+  String get g42DrawOne => 'एक पत्ता खींचें';
+
+  @override
+  String get g42DrawThree => 'तीन खींचें — ज़्यादा कठिन';
+
+  @override
+  String get g42Finish => 'पूरा करें';
+
+  @override
+  String get g42StockRecycle => 'गड्डी ख़ाली, फिर से शुरू करने के लिए टैप करें';
+
+  @override
+  String g42Stock(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'गड्डी, $count पत्ते',
+      one: 'गड्डी, $count पत्ता',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g42Waste => 'फेंके पत्ते';
+
+  @override
+  String get g43Objective => 'चारों नींव इक्के से बादशाह तक बनाइए।';
+
+  @override
+  String get g43Rule1 => 'शुरू से सारे पत्ते खुले हैं — कुछ छिपा नहीं।';
+
+  @override
+  String get g43Rule2 =>
+      'पूर्ववत एक चाल वापस लेता है, पर ख़ुद भी एक चाल गिना जाता है।';
+
+  @override
+  String get g43Rule3 =>
+      'झांकी पर पत्ते घटते क्रम में, बारी-बारी रंगों में रखे जाते हैं।';
+
+  @override
+  String get g43Rule4 => 'कोई भी पत्ता ख़ाली कॉलम शुरू कर सकता है।';
+
+  @override
+  String get g43Rule5 => 'एक खाली खाने में एक पत्ता रहता है।';
+
+  @override
+  String get g43Rule6 =>
+      'कतार तभी चलती है जब खाली खाने उसे एक-एक करके ले जा सकें।';
+
+  @override
+  String get g43Tip1 =>
+      'हर ख़ाली कॉलम पर चाल की सीमा (खाली खाने + 1) × 2 है, इसलिए खाने खाली रखना ही कुछ भी चलाने देता है।';
+
+  @override
+  String get g43Tip2 =>
+      'एक कॉलम ख़ाली करना दिखने से ज़्यादा क़ीमती है — इससे आप दोगुना खिसका सकते हैं।';
+
+  @override
+  String get g43Tip3 =>
+      'लगभग हर बँटवारा जीता जा सकता है, इसलिए फँसना अक्सर ग़लत चाल है, बदक़िस्मती नहीं।';
+
+  @override
+  String get g43NoMoves => 'कोई चाल नहीं बची — फिर से बाँटें।';
+
+  @override
+  String g43Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पत्ते उठाए — मंज़िल पर टैप करें।',
+      one: '$count पत्ता उठाया — मंज़िल पर टैप करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43CanMove(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'एक साथ $count पत्ते चल सकते हैं।',
+      one: 'एक साथ $count पत्ता चल सकता है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g43FreeCell(Object number) {
+    return 'खाली खाना $number';
+  }
+
+  @override
+  String get g44Objective =>
+      'बादशाह से इक्के तक आठ कतारें बनाइए। हर पूरी कतार बोर्ड से हट जाती है।';
+
+  @override
+  String get g44Rule1 => 'पत्ता ठीक एक दर्जा बड़े पत्ते पर रखें — 7 को 8 पर।';
+
+  @override
+  String get g44Rule2 => 'घटती कतार एक साथ चलती है अगर उसके ऊपर कुछ न हो।';
+
+  @override
+  String get g44Rule3 => 'कोई भी पत्ता ख़ाली कॉलम शुरू कर सकता है।';
+
+  @override
+  String get g44Rule4 =>
+      'बाँटने से हर कॉलम में एक पत्ता जुड़ता है, पर तभी जब कोई कॉलम ख़ाली न हो।';
+
+  @override
+  String get g44Rule5 => 'उल्टा पत्ता खुलते ही सीधा हो जाता है।';
+
+  @override
+  String get g44Tip1 =>
+      'जब हो सके कॉलम ख़ाली करें — बादशाह सिर्फ़ वहीं जा सकता है।';
+
+  @override
+  String get g44Tip2 =>
+      'बाँटने से पहले देखें कि हर कॉलम आने वाला पत्ता ले सके; बेकार बँटवारे से उबरना मुश्किल है।';
+
+  @override
+  String get g44Tip3 =>
+      'आख़िरी बँटवारे तक पूर्ववत की कोई सीमा नहीं, इसलिए आज़माने में कुछ नहीं जाता।';
+
+  @override
+  String get g44AllRuns => 'आठों कतारें पूरी।';
+
+  @override
+  String get g44HoldingOne => 'एक पत्ता उठाया — जहाँ जाना है वहाँ टैप करें।';
+
+  @override
+  String g44Holding(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पत्ते उठाए — जहाँ जाना है वहाँ टैप करें।',
+      one: '$count पत्ता उठाया — जहाँ जाना है वहाँ टैप करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Stuck => 'कोई चाल नहीं बची और पूर्ववत करने को कुछ नहीं।';
+
+  @override
+  String get g44FillEmpty => 'बाँटने से पहले ख़ाली कॉलम भरें।';
+
+  @override
+  String get g44NoMoves => 'कोई चाल नहीं बची — पूर्ववत करें या फिर से बाँटें।';
+
+  @override
+  String g44DealsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बँटवारे बचे',
+      one: '$count बँटवारा बचा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g44FaceDownCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पत्ते उल्टे।',
+      one: '$count पत्ता उल्टा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g44Runs => 'कतारें';
+
+  @override
+  String g44RunsCompleted(Object done, Object total) {
+    return '$total में से $done कतारें पूरी';
+  }
+
+  @override
+  String g44Deal(Object count) {
+    return 'बाँटें ($count)';
+  }
+
+  @override
+  String get g44CanDrop => 'यहाँ रख सकते हैं';
+
+  @override
+  String get g45Objective =>
+      'खेल के अंत में अपने भंडार में विरोधी से ज़्यादा पत्थर रखिए।';
+
+  @override
+  String get g45Rule1 =>
+      'अपने छह गड्ढों में से किसी पर टैप करके उसके पत्थर उठाइए।';
+
+  @override
+  String get g45Rule2 =>
+      'पत्थर घड़ी की उलटी दिशा में हर गड्ढे में एक-एक डाले जाते हैं, अपने भंडार में भी, पर विरोधी के में कभी नहीं।';
+
+  @override
+  String get g45Rule3 => 'आख़िरी पत्थर आपके भंडार में गिरे तो आप फिर चलते हैं।';
+
+  @override
+  String get g45Rule4 =>
+      'अगर वह आपकी तरफ़ के ख़ाली गड्ढे में गिरे, तो आप वह पत्थर और सामने वाले गड्ढे का सब कुछ ले लेते हैं।';
+
+  @override
+  String get g45Rule5 =>
+      'एक तरफ़ के पत्थर ख़त्म होने पर दूसरी तरफ़ बचे हुए पत्थर रख लेती है।';
+
+  @override
+  String get g45Tip1 =>
+      'मुफ़्त चालें जुड़ती जाती हैं — ऐसा गड्ढा खोजें जिसके पत्थर ठीक आपके भंडार तक पहुँचें, फिर दोबारा देखें।';
+
+  @override
+  String get g45Tip2 =>
+      'आपकी तरफ़ का ख़ाली गड्ढा पकड़ के इंतज़ार में बैठा जाल है।';
+
+  @override
+  String get g45Tip3 =>
+      'देखें कि आपकी चाल विरोधी के ख़ाली गड्ढों के सामने क्या छोड़ती है।';
+
+  @override
+  String g45YouWin(Object you, Object opponent) {
+    return 'आप $you–$opponent से जीते।';
+  }
+
+  @override
+  String g45OpponentWins(Object opponent, Object you) {
+    return 'विरोधी $opponent–$you से जीता।';
+  }
+
+  @override
+  String g45Draw(Object count) {
+    return 'बराबरी — दोनों के $count।';
+  }
+
+  @override
+  String get g45Thinking => 'विरोधी सोच रहा है…';
+
+  @override
+  String g45Captured(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पत्थर पकड़े।',
+      one: '$count पत्थर पकड़ा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45FreeTurn => 'मुफ़्त चाल — फिर चलिए।';
+
+  @override
+  String get g45OpponentFreeTurn => 'विरोधी को मुफ़्त चाल मिली।';
+
+  @override
+  String get g45YourTurn => 'आपकी बारी — अपने किसी गड्ढे पर टैप करें।';
+
+  @override
+  String g45OpponentPit(Object number) {
+    return 'विरोधी का गड्ढा $number';
+  }
+
+  @override
+  String g45YourPit(Object number) {
+    return 'आपका गड्ढा $number';
+  }
+
+  @override
+  String g45Stones(num count, Object place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$place, $count पत्थर',
+      one: '$place, $count पत्थर',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g45YourStore => 'आपका भंडार';
+
+  @override
+  String get g45OpponentStore => 'विरोधी का भंडार';
+
+  @override
+  String get g46Objective => 'पूरी मीनार को दूसरी खूँटी पर ले जाइए।';
+
+  @override
+  String get g46Rule1 =>
+      'किसी खूँटी पर टैप करके ऊपर की चकती उठाइए, फिर जहाँ रखनी है वहाँ टैप करें।';
+
+  @override
+  String get g46Rule2 => 'एक बार में सिर्फ़ एक चकती चलती है।';
+
+  @override
+  String get g46Rule3 => 'कोई चकती कभी अपने से छोटी पर नहीं रखी जा सकती।';
+
+  @override
+  String get g46Rule4 =>
+      'बाक़ी दोनों में से किसी भी खूँटी पर ख़त्म करना मान्य है।';
+
+  @override
+  String get g46Tip1 =>
+      'N चकतियों के लिए कम से कम 2^N − 1 चालें लगती हैं: तीन के लिए 7, छह के लिए 63।';
+
+  @override
+  String get g46Tip2 =>
+      'N चकतियाँ ले जाने के लिए पहले N−1 को रास्ते से हटाना पड़ता है — पूरी पहेली एक वाक्य में।';
+
+  @override
+  String get g46Tip3 => 'पूर्ववत मुफ़्त है — वह चाल गिनती से भी हट जाती है।';
+
+  @override
+  String g46SolvedPerfect(Object count) {
+    return '$count में हल — इससे कम संभव नहीं।';
+  }
+
+  @override
+  String g46SolvedWasted(Object moves, Object wasted) {
+    return '$moves में हल, ज़रूरत से $wasted ज़्यादा।';
+  }
+
+  @override
+  String g46TryDisc(Object disc, Object from, Object to) {
+    return 'चकती $disc आज़माएँ: $from → $to।';
+  }
+
+  @override
+  String get g46TapPeg => 'रखने के लिए किसी खूँटी पर टैप करें।';
+
+  @override
+  String g46MovesLeft(Object count) {
+    return 'यहाँ से कम से कम $count चालें।';
+  }
+
+  @override
+  String get g46BestPossible => 'न्यूनतम';
+
+  @override
+  String g46PerfectBanner(Object count) {
+    return 'बेहतरीन — $count चालें';
+  }
+
+  @override
+  String g46FewestFor(Object count) {
+    return '$count चकतियों के लिए न्यूनतम';
+  }
+
+  @override
+  String g46FewestIs(Object count) {
+    return 'न्यूनतम $count है';
+  }
+
+  @override
+  String get g46Discs => 'चकतियाँ';
+
+  @override
+  String g46Peg(Object name) {
+    return 'खूँटी $name';
+  }
+
+  @override
+  String g46PegDiscs(Object list) {
+    return 'चकतियाँ $list';
+  }
+
+  @override
+  String get g46HintTarget => 'संकेत की मंज़िल';
+
+  @override
+  String get g47Objective => 'ऊपर बाएँ कोने से नीचे दाएँ वाले तारे तक चलिए।';
+
+  @override
+  String get g47Rule1 =>
+      'एक खाना चलने के लिए भूलभुलैया पर स्वाइप करें या तीर बटन दबाएँ।';
+
+  @override
+  String get g47Rule2 =>
+      'दीवारें रोकती हैं — आप सिर्फ़ खुले रास्ते से निकल सकते हैं।';
+
+  @override
+  String get g47Rule3 =>
+      'हर भूलभुलैया में किन्हीं दो खानों के बीच ठीक एक रास्ता है।';
+
+  @override
+  String get g47Rule4 =>
+      'पीछे के क़दम भी गिने जाते हैं, इसलिए ग़लत मोड़ दोगुना महँगा है।';
+
+  @override
+  String get g47Tip1 =>
+      'संकेत आपकी मौजूदा जगह से सबसे छोटे रास्ते की अगली चाल दिखाता है, शुरुआत से नहीं।';
+
+  @override
+  String get g47Tip2 => 'संकेत वाली दौड़ सर्वश्रेष्ठ स्कोर में दर्ज नहीं होती।';
+
+  @override
+  String get g47Tip3 =>
+      'एक तरफ़ की दीवार के साथ चलते रहने से आप हमेशा परफ़ेक्ट भूलभुलैया से निकल जाते हैं, पर शायद ही सबसे छोटे रास्ते से।';
+
+  @override
+  String g47SolvedPerfect(Object count) {
+    return '$count क़दमों में हल — इससे कम संभव नहीं।';
+  }
+
+  @override
+  String g47SolvedOptimal(Object steps, Object optimal) {
+    return '$steps क़दमों में हल — $optimal में हो सकता था।';
+  }
+
+  @override
+  String get g47RouteShown => 'रास्ता दिखाया गया है।';
+
+  @override
+  String get g47KeepGoing => 'चलते रहिए।';
+
+  @override
+  String g47TryMoving(Object direction) {
+    return '$direction चलकर देखें।';
+  }
+
+  @override
+  String g47StepsLeft(Object count) {
+    return 'यहाँ से कम से कम $count क़दम।';
+  }
+
+  @override
+  String get g47BackToStart => 'शुरुआत पर लौटें';
+
+  @override
+  String get g47Steps => 'क़दम';
+
+  @override
+  String get g47Shortest => 'सबसे छोटा';
+
+  @override
+  String g47PerfectBanner(Object count) {
+    return 'बेहतरीन रास्ता — $count क़दम';
+  }
+
+  @override
+  String g47SolvedBanner(Object count) {
+    return '$count क़दमों में हल';
+  }
+
+  @override
+  String g47ShortestWas(Object count) {
+    return 'सबसे छोटा रास्ता $count क़दम का था';
+  }
+
+  @override
+  String get g47NewMaze => 'नई भूलभुलैया';
+
+  @override
+  String g47Semantics(Object size, Object row, Object col, Object steps) {
+    return 'भूलभुलैया, $size गुणा $size। आप पंक्ति $row, कॉलम $col पर हैं। लक्ष्य से $steps क़दम दूर।';
+  }
+
+  @override
+  String get g47Solve => 'हल करें';
+
+  @override
+  String g47Move(Object direction) {
+    return '$direction चलें';
+  }
+
+  @override
+  String get g47Blocked => 'बंद';
+
+  @override
+  String get g48Objective =>
+      'देखिए कि दो खोज एल्गोरिदम एक ही ग्रिड में सबसे छोटा रास्ता कैसे ढूँढते हैं, और कितने अलग ढंग से काम करते हैं।';
+
+  @override
+  String get g48Rule1 =>
+      'दीवारें बनाने के लिए ग्रिड पर खींचें, या हटाने के लिए किसी दीवार पर टैप करें।';
+
+  @override
+  String get g48Rule2 => 'हरा कोना शुरुआत है और लाल कोना लक्ष्य।';
+
+  @override
+  String get g48Rule3 => 'चौड़ाई-पहले खोज हर दिशा में बराबर फैलती है।';
+
+  @override
+  String get g48Rule4 =>
+      'A* बची दूरी को दिशा-सूचक मानता है, इसलिए लक्ष्य की ओर बढ़ता है।';
+
+  @override
+  String get g48Rule5 =>
+      'दोनों हमेशा सबसे छोटा रास्ता देते हैं — फ़र्क़ यह है कि उसे ढूँढने में कितनी मेहनत लगती है।';
+
+  @override
+  String get g48Tip1 =>
+      'फ़र्क़ देखने के लिए दोनों को एक ही ग्रिड पर चलाएँ: A* आम तौर पर आधे से थोड़े ज़्यादा खाने देखता है।';
+
+  @override
+  String get g48Tip2 =>
+      'किसी गलियारे को दीवार से बंद करें और A* की बढ़त ख़त्म — अनुमान तभी काम आता है जब सीधी रेखा लगभग सही हो।';
+
+  @override
+  String get g48Tip3 =>
+      'रैंडम ग्रिड में हमेशा एक रास्ता खुला रहता है, इसलिए खोज तभी विफल होती है जब आप ख़ुद उसे बंद करें।';
+
+  @override
+  String get g48Searching => 'खोज जारी…';
+
+  @override
+  String g48DrawWalls(Object algorithm) {
+    return 'दीवारें बनाइए, फिर $algorithm चलाइए।';
+  }
+
+  @override
+  String get g48NoRouteRemove =>
+      'कोई रास्ता नहीं — एक दीवार हटाएँ या रैंडम बनाएँ।';
+
+  @override
+  String get g48NoRoute => 'लक्ष्य तक कोई रास्ता नहीं।';
+
+  @override
+  String g48Fewer(Object algorithm, Object count, Object other) {
+    return '$algorithm ने $other से $count खाने कम देखे।';
+  }
+
+  @override
+  String g48More(Object algorithm, Object count, Object other) {
+    return '$algorithm ने $other से $count खाने ज़्यादा देखे।';
+  }
+
+  @override
+  String get g48Same => 'दोनों ने बराबर खाने देखे।';
+
+  @override
+  String g48Found(Object steps, Object cells) {
+    return '$cells खाने देखने के बाद $steps क़दम का रास्ता मिला।';
+  }
+
+  @override
+  String get g48LookedAt => 'देखे गए';
+
+  @override
+  String get g48Route => 'रास्ता';
+
+  @override
+  String get g48BestAStar => 'सर्वश्रेष्ठ A*';
+
+  @override
+  String g48Run(Object algorithm) {
+    return '$algorithm चलाएँ';
+  }
+
+  @override
+  String get g48Random => 'रैंडम';
+
+  @override
+  String get g48Clear => 'साफ़ करें';
+
+  @override
+  String g48Summary(Object algorithm, Object cells, Object steps) {
+    return '$algorithm ने $cells खाने देखे, रास्ता $steps क़दम';
+  }
+
+  @override
+  String g48Line(Object algorithm, Object cells, Object steps) {
+    return '$algorithm: $cells खाने · $steps क़दम';
+  }
+
+  @override
+  String g48Grid(Object walls, Object cells) {
+    return 'ग्रिड, $walls दीवारें। $cells खाने खोजे गए।';
+  }
+
+  @override
+  String get g48NoRouteShown => 'कोई रास्ता नहीं दिखाया गया।';
+
+  @override
+  String g48RouteOf(Object steps) {
+    return '$steps क़दम का रास्ता।';
+  }
+
+  @override
+  String get g48BfsDesc => 'हर दिशा में बराबर खोजता है।';
+
+  @override
+  String get g48AStarDesc => 'मैनहटन दूरी से लक्ष्य की ओर बढ़ता है।';
+
+  @override
+  String get g49Objective =>
+      'हर द्वीप को पुलों से जोड़िए ताकि हर एक में ठीक उसकी संख्या जितने पुल हों और सारे द्वीप एक समूह में जुड़ें।';
+
+  @override
+  String get g49Rule1 => 'पुल बनाने के लिए एक द्वीप पर टैप करें, फिर दूसरे पर।';
+
+  @override
+  String get g49Rule2 =>
+      'दोहरे पुल के लिए वही जोड़ा फिर टैप करें, और हटाने के लिए एक बार और।';
+
+  @override
+  String get g49Rule3 => 'पुल सीधे आड़े या खड़े बनते हैं — कभी तिरछे नहीं।';
+
+  @override
+  String get g49Rule4 =>
+      'पुल एक-दूसरे को काट नहीं सकते और न किसी द्वीप के ऊपर से गुज़र सकते हैं।';
+
+  @override
+  String get g49Rule5 =>
+      'द्वीप तब पूरा है जब उसके पुलों की गिनती उसकी संख्या के बराबर हो।';
+
+  @override
+  String get g49Tip1 =>
+      '8 वाले द्वीप को चारों दिशाओं में दो-दो पुल चाहिए, इसलिए उन्हें पहले बनाना हमेशा सुरक्षित है।';
+
+  @override
+  String get g49Tip2 =>
+      '1 के बगल वाले 1 को कभी नहीं जोड़ा जा सकता — इससे वह जोड़ा बाक़ी सब से कट जाएगा।';
+
+  @override
+  String get g49Tip3 =>
+      'सभी संख्याएँ पूरी करना काफ़ी नहीं: सारे द्वीप एक ही समूह में जुड़ने चाहिए।';
+
+  @override
+  String get g49Building => 'पहेली बन रही है…';
+
+  @override
+  String get g49Connected => 'सारे द्वीप जुड़ गए।';
+
+  @override
+  String g49NeedsMore(Object count) {
+    return 'दूसरे द्वीप पर टैप करें — इसे $count और चाहिए।';
+  }
+
+  @override
+  String get g49IslandDone =>
+      'यह द्वीप पूरा है। कहीं और जोड़ने के लिए दूसरे पर टैप करें।';
+
+  @override
+  String get g49NotConnected =>
+      'सारी संख्याएँ पूरी, पर सारे द्वीप जुड़े नहीं हैं।';
+
+  @override
+  String g49IslandsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count द्वीपों को अभी पुल चाहिए।',
+      one: '$count द्वीप को अभी पुल चाहिए।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g49ClearBridges => 'पुल हटाएँ';
+
+  @override
+  String g49Island(Object row, Object col, Object needed, Object built) {
+    return 'पंक्ति $row कॉलम $col पर द्वीप, चाहिए $needed, हैं $built';
+  }
+
+  @override
+  String get g49Done => 'पूरा';
+
+  @override
+  String get g50Objective =>
+      'हर ख़ाली खाने में 0 या 1 भरिए, बिना कोई नियम तोड़े।';
+
+  @override
+  String get g50Rule1 => 'खाने पर टैप करके बदलें: ख़ाली, 0, 1, फिर ख़ाली।';
+
+  @override
+  String get g50Rule2 => 'एक जैसे तीन अंक आड़े या खड़े लगातार नहीं हो सकते।';
+
+  @override
+  String get g50Rule3 => 'हर पंक्ति और हर कॉलम में जितने 0 हों उतने ही 1।';
+
+  @override
+  String get g50Rule4 =>
+      'कोई दो पंक्तियाँ और कोई दो कॉलम एक जैसे नहीं हो सकते।';
+
+  @override
+  String get g50Rule5 => 'दिए गए अंक छायांकित हैं और बदले नहीं जा सकते।';
+
+  @override
+  String get g50Tip1 =>
+      '0 0 जैसा जोड़ा दोनों ओर 1 को मजबूर करता है — सबसे पहले यही चाल खोजें।';
+
+  @override
+  String get g50Tip2 =>
+      'दो एक जैसे अंकों के बीच की जगह, 1 _ 1, में दूसरा अंक आता है।';
+
+  @override
+  String get g50Tip3 =>
+      'जब किसी पंक्ति में सारे 1 आ चुके हों, बाक़ी हर खाना 0 है।';
+
+  @override
+  String get g50AllRules => 'सारे नियम पूरे।';
+
+  @override
+  String g50Breaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने एक नियम तोड़ते हैं।',
+      one: '$count खाना एक नियम तोड़ता है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50FullWrong => 'ग्रिड भरा है पर कुछ ग़लत है।';
+
+  @override
+  String g50CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने भरने बाक़ी।',
+      one: '$count खाना भरना बाक़ी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g50HideMistakes => 'ग़लतियाँ छिपाएँ';
+
+  @override
+  String get g50ShowMistakes => 'ग़लतियाँ दिखाएँ';
+
+  @override
+  String get g50ClearEntries => 'मेरी प्रविष्टियाँ मिटाएँ';
+
+  @override
+  String get g50RevealCell => 'एक खाना दिखाएँ';
+
+  @override
+  String get g50BreaksRule => 'नियम तोड़ता है';
 }

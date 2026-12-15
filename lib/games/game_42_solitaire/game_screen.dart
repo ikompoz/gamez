@@ -22,24 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Build all four foundations from Ace up to King.',
-  rules: [
-    'Tap a card to pick it up, then tap where it should go. Undo takes '
-        'back a move; it counts as a move itself.',
-    'On the tableau, cards stack down in alternating colours.',
-    'Only a King may start an empty column.',
-    'A run of cards moves together only if it is already in order.',
-    'Tap the stock to turn a card — or three at a time, with only the '
-        'top one playable, if you pick Draw three from the menu. The stock '
-        'recycles when it runs out.',
-  ],
-  tips: [
-    'Turn up the face-down cards early — a buried column is dead weight.',
-    'Sending a card to a foundation too soon can strand the one that '
-        'needed it. You can always take it back down.',
-    'Once every card is face up, finish takes over.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g42Objective,
+  rules: [l.g42Rule1, l.g42Rule2, l.g42Rule3, l.g42Rule4, l.g42Rule5],
+  tips: [l.g42Tip1, l.g42Tip2, l.g42Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -154,55 +140,68 @@ class _GameScreenState extends State<GameScreen> {
     _afterMove(moved: true);
   }
 
-  String get _status {
-    if (_game.isWon) return 'All four foundations complete.';
-    if (_game.canAutoComplete) return 'Every card is up — finish it.';
-    if (_game.selection != null) return 'Tap where the card should go.';
-    return '${_game.foundationCount} of 52 home.';
+  String _status(AppLocalizations l) {
+    if (_game.isWon) return l.commonAllFoundations;
+    if (_game.canAutoComplete) return l.g42EveryCardUp;
+    if (_game.selection != null) return l.commonTapDestination;
+    return l.g42HomeCount(_game.foundationCount);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Klondike Solitaire',
-      rules: _rules,
+      title: l.game42Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo && !_game.isWon
               ? () => setState(() => _game.undo())
               : null,
         ),
         PopupMenuButton<int>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Draw',
+          tooltip: l.g42Draw,
           initialValue: _drawCount,
           onSelected: _setDraw,
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 1, child: Text('Draw one card')),
-            PopupMenuItem(value: 3, child: Text('Draw three — harder')),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: 1,
+              child: Text(
+                l.g42DrawOne,
+                textDirection: context.languageDirection,
+              ),
+            ),
+            PopupMenuItem(
+              value: 3,
+              child: Text(
+                l.g42DrawThree,
+                textDirection: context.languageDirection,
+              ),
+            ),
           ],
         ),
         if (_game.canAutoComplete)
           IconButton(
             icon: const Icon(Icons.fast_forward),
-            tooltip: 'Finish',
+            tooltip: l.g42Finish,
             onPressed: _autoComplete,
           ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Home',
+            label: l.commonHome,
             value: _game.foundationCount,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestMoves < 0 ? '—' : '$_bestMoves',
             icon: Icons.emoji_events,
           ),
@@ -211,10 +210,10 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isWon
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Cleared in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               isNewRecord: _bestMoves == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Deal',
+              playAgainLabel: l.commonNewDeal,
             )
           : null,
       body: SingleChildScrollView(
@@ -241,9 +240,10 @@ class _GameScreenState extends State<GameScreen> {
         ),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -340,8 +340,8 @@ class _StockPile extends StatelessWidget {
 
     return Semantics(
       label: empty
-          ? 'Stock, empty, tap to recycle'
-          : 'Stock, ${game.stockCount} cards',
+          ? context.l10n.g42StockRecycle
+          : context.l10n.g42Stock(game.stockCount),
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -372,7 +372,10 @@ class _WastePile extends StatelessWidget {
 
     if (card == null) {
       return Semantics(
-        label: 'Waste, empty',
+        label: context.l10n.commonCellState(
+          context.l10n.g42Waste,
+          context.l10n.commonEmpty,
+        ),
         excludeSemantics: true,
         child: const _EmptySlot(),
       );
@@ -381,7 +384,11 @@ class _WastePile extends StatelessWidget {
     final selected = game.selection?.from == const PileRef(PileKind.waste);
 
     return Semantics(
-      label: 'Waste, ${_describe(card)}${selected ? ', selected' : ''}',
+      label: [
+        context.l10n.g42Waste,
+        _describe(context.l10n, card),
+        if (selected) context.l10n.commonSelected,
+      ].join(', '),
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -414,8 +421,14 @@ class _FoundationPile extends StatelessWidget {
 
     return Semantics(
       label: top == null
-          ? 'Foundation ${suit.name}, empty'
-          : 'Foundation ${suit.name}, ${_describe(top)}',
+          ? context.l10n.commonCellState(
+              context.l10n.commonFoundation(cardSuitName(context.l10n, suit)),
+              context.l10n.commonEmpty,
+            )
+          : context.l10n.commonCellState(
+              context.l10n.commonFoundation(cardSuitName(context.l10n, suit)),
+              _describe(context.l10n, top),
+            ),
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -526,7 +539,10 @@ class _Column extends StatelessWidget {
           width: cardWidth,
           height: cardHeight,
           child: Semantics(
-            label: 'Column ${index + 1}, empty',
+            label: context.l10n.commonCellState(
+              context.l10n.commonColumn(index + 1),
+              context.l10n.commonEmpty,
+            ),
             button: true,
             excludeSemantics: true,
             onTap: () => onPileTap(pile),
@@ -592,10 +608,14 @@ class _TableauCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label:
-          'Column ${column + 1} card ${position + 1}, '
-          '${card.faceUp ? _describe(card) : 'face down'}'
-          '${isSelected ? ', selected' : ''}',
+      label: [
+        context.l10n.commonColumnCard(column + 1, position + 1),
+        if (card.faceUp)
+          _describe(context.l10n, card)
+        else
+          context.l10n.commonFaceDown,
+        if (isSelected) context.l10n.commonSelected,
+      ].join(', '),
       button: card.faceUp,
       selected: isSelected,
       excludeSemantics: true,
@@ -611,7 +631,8 @@ class _TableauCard extends StatelessWidget {
   }
 }
 
-String _describe(PlayingCard card) => '${card.label} of ${card.suit.name}';
+String _describe(AppLocalizations l, PlayingCard card) =>
+    cardName(l, card.rank, card.suit);
 
 /// A face-up card.
 class _CardFace extends StatelessWidget {
@@ -642,6 +663,7 @@ class _CardFace extends StatelessWidget {
                 style: context.look.text
                     .display(15, color: ink)
                     .copyWith(height: 1),
+                textDirection: context.languageDirection,
               ),
               Text(
                 card.suit.symbol,
@@ -651,6 +673,7 @@ class _CardFace extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                   color: ink,
                 ),
+                textDirection: context.languageDirection,
               ),
             ],
           ),
@@ -695,6 +718,7 @@ class _EmptySlot extends StatelessWidget {
                                   : ComicInk.of(context).line)
                               .withValues(alpha: 0.35),
                     ),
+                    textDirection: context.languageDirection,
                   ),
           ),
         ),

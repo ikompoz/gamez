@@ -23,23 +23,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Finish with more stones in your store than your opponent.',
-  rules: [
-    'Tap one of your six pits to pick up its stones.',
-    'Stones are dropped one per pit going anticlockwise, into your own '
-        'store but never your opponent’s.',
-    'If the last stone lands in your store, you play again.',
-    'If it lands in an empty pit on your side, you capture that stone and '
-        'everything in the pit opposite.',
-    'When one side runs out of stones, the other keeps what is left.',
-  ],
-  tips: [
-    'Free turns chain — look for a pit whose count reaches your store '
-        'exactly, then look again.',
-    'An empty pit on your side is a trap waiting for a capture.',
-    'Watch what a move leaves opposite your opponent’s empty pits.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g45Objective,
+  rules: [l.g45Rule1, l.g45Rule2, l.g45Rule3, l.g45Rule4, l.g45Rule5],
+  tips: [l.g45Tip1, l.g45Tip2, l.g45Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -155,46 +142,51 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isGameOver) {
-      return switch (_game.winner) {
-        Side.south => 'You win ${_game.southScore}–${_game.northScore}.',
-        Side.north => 'Opponent wins ${_game.northScore}–${_game.southScore}.',
-        null => 'A draw at ${_game.southScore} each.',
-      };
+      return _result(l);
     }
-    if (_thinking) return 'Opponent thinking…';
+    if (_thinking) return l.g45Thinking;
 
     final last = _game.lastMove;
     if (last != null && last.captured > 0) {
-      return 'Captured ${last.captured} stones.';
+      return l.g45Captured(last.captured);
     }
     if (last != null && last.extraTurn) {
-      return _game.turn == Side.south
-          ? 'Free turn — go again.'
-          : 'Opponent earned a free turn.';
+      return _game.turn == Side.south ? l.g45FreeTurn : l.g45OpponentFreeTurn;
     }
-    return 'Your turn — tap one of your pits.';
+    return l.g45YourTurn;
   }
+
+  /// How the game ended.
+  String _result(AppLocalizations l) => switch (_game.winner) {
+    Side.south => l.g45YouWin(_game.southScore, _game.northScore),
+    Side.north => l.g45OpponentWins(_game.northScore, _game.southScore),
+    null => l.g45Draw(_game.southScore),
+  };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Mancala',
-      rules: _rules,
+      title: l.game45Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.lastMove != null && !_game.isGameOver,
       actions: [
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           onSelected: _setDifficulty,
           itemBuilder: (context) => [
             for (final level in Difficulty.values)
               CheckedPopupMenuItem(
                 value: level,
                 checked: _game.difficulty == level,
-                child: Text(level.label),
+                child: Text(
+                  levelName(l, level),
+                  textDirection: context.languageDirection,
+                ),
               ),
           ],
         ),
@@ -202,13 +194,13 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'You',
+            label: l.commonYou,
             value: _game.southScore,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Opponent', value: _game.northScore),
+          ScorePill.number(label: l.commonOpponent, value: _game.northScore),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -221,13 +213,8 @@ class _GameScreenState extends State<GameScreen> {
                 Side.north => GameOutcome.lost,
                 null => GameOutcome.draw,
               },
-              message: switch (_game.winner) {
-                Side.south => 'You win ${_game.southScore}–${_game.northScore}',
-                Side.north =>
-                  'Opponent wins ${_game.northScore}–${_game.southScore}',
-                null => 'Drawn at ${_game.southScore} each',
-              },
-              detail: 'Playing ${_game.difficulty.label}',
+              message: _result(l),
+              detail: l.commonPlayingLevel(levelName(l, _game.difficulty)),
               isNewRecord:
                   _game.winner == Side.south && _best == _game.southScore,
               onPlayAgain: _newGame,
@@ -239,9 +226,10 @@ class _GameScreenState extends State<GameScreen> {
         enabled: !_thinking && !_game.isGameOver,
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -292,7 +280,7 @@ class _Board extends StatelessWidget {
                             Expanded(
                               child: _Pit(
                                 index: MancalaGame.pitIndex(Side.north, i),
-                                label: 'Opponent pit ${i + 1}',
+                                label: context.l10n.g45OpponentPit(i + 1),
                                 count: game.stonesAt(
                                   MancalaGame.pitIndex(Side.north, i),
                                 ),
@@ -322,7 +310,7 @@ class _Board extends StatelessWidget {
                             Expanded(
                               child: _Pit(
                                 index: MancalaGame.pitIndex(Side.south, i),
-                                label: 'Your pit ${i + 1}',
+                                label: context.l10n.g45YourPit(i + 1),
                                 count: game.stonesAt(
                                   MancalaGame.pitIndex(Side.south, i),
                                 ),
@@ -389,9 +377,12 @@ class _Pit extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     return Semantics(
-      label:
-          '$label, $count ${count == 1 ? "stone" : "stones"}'
-          '${playable ? ", playable" : ""}',
+      label: playable
+          ? context.l10n.commonCellState(
+              context.l10n.g45Stones(count, label),
+              context.l10n.commonPlayable,
+            )
+          : context.l10n.g45Stones(count, label),
       button: playable,
       excludeSemantics: true,
       onTap: playable ? onTap : null,
@@ -461,10 +452,12 @@ class _Store extends StatelessWidget {
     final surface = GameSurface.of(context);
     final ink = ComicInk.of(context);
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final name = side == Side.south ? 'Your store' : 'Opponent store';
+    final name = side == Side.south
+        ? context.l10n.g45YourStore
+        : context.l10n.g45OpponentStore;
 
     return Semantics(
-      label: '$name, $count ${count == 1 ? "stone" : "stones"}',
+      label: context.l10n.g45Stones(count, name),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.all(Insets.xs),

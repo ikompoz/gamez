@@ -6751,6 +6751,1464 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'movable'**
   String get g40Movable;
+
+  /// No description provided for @commonColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {column}'**
+  String commonColumn(Object column);
+
+  /// No description provided for @commonColumnCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {column} card {position}'**
+  String commonColumnCard(Object column, Object position);
+
+  /// No description provided for @commonFaceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'face down'**
+  String get commonFaceDown;
+
+  /// No description provided for @commonFoundation.
+  ///
+  /// In en, this message translates to:
+  /// **'Foundation {suit}'**
+  String commonFoundation(Object suit);
+
+  /// No description provided for @commonCardName.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank} of {suit}'**
+  String commonCardName(Object rank, Object suit);
+
+  /// No description provided for @commonRankAce.
+  ///
+  /// In en, this message translates to:
+  /// **'Ace'**
+  String get commonRankAce;
+
+  /// No description provided for @commonRankJack.
+  ///
+  /// In en, this message translates to:
+  /// **'Jack'**
+  String get commonRankJack;
+
+  /// No description provided for @commonRankQueen.
+  ///
+  /// In en, this message translates to:
+  /// **'Queen'**
+  String get commonRankQueen;
+
+  /// No description provided for @commonRankKing.
+  ///
+  /// In en, this message translates to:
+  /// **'King'**
+  String get commonRankKing;
+
+  /// No description provided for @commonSuitSpades.
+  ///
+  /// In en, this message translates to:
+  /// **'spades'**
+  String get commonSuitSpades;
+
+  /// No description provided for @commonSuitHearts.
+  ///
+  /// In en, this message translates to:
+  /// **'hearts'**
+  String get commonSuitHearts;
+
+  /// No description provided for @commonSuitDiamonds.
+  ///
+  /// In en, this message translates to:
+  /// **'diamonds'**
+  String get commonSuitDiamonds;
+
+  /// No description provided for @commonSuitClubs.
+  ///
+  /// In en, this message translates to:
+  /// **'clubs'**
+  String get commonSuitClubs;
+
+  /// No description provided for @commonHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get commonHome;
+
+  /// No description provided for @commonNewDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'New Deal'**
+  String get commonNewDeal;
+
+  /// No description provided for @commonAllFoundations.
+  ///
+  /// In en, this message translates to:
+  /// **'All four foundations complete.'**
+  String get commonAllFoundations;
+
+  /// No description provided for @commonTapDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap where the card should go.'**
+  String get commonTapDestination;
+
+  /// No description provided for @commonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get commonHint;
+
+  /// No description provided for @commonOpponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get commonOpponent;
+
+  /// No description provided for @commonPlayingLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing {level}'**
+  String commonPlayingLevel(Object level);
+
+  /// No description provided for @commonNotRecordedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded — you used a hint'**
+  String get commonNotRecordedHint;
+
+  /// No description provided for @commonLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get commonLeft;
+
+  /// No description provided for @commonGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'given'**
+  String get commonGiven;
+
+  /// No description provided for @commonPlayable.
+  ///
+  /// In en, this message translates to:
+  /// **'playable'**
+  String get commonPlayable;
+
+  /// No description provided for @g41Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all 144 tiles by taking matching pairs.'**
+  String get g41Objective;
+
+  /// No description provided for @g41Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A tile is free when nothing rests on it and its left or right side is clear.'**
+  String get g41Rule1;
+
+  /// No description provided for @g41Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap two free tiles of the same kind to take them.'**
+  String get g41Rule2;
+
+  /// No description provided for @g41Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Any flower matches any other flower, and any season any season.'**
+  String get g41Rule3;
+
+  /// No description provided for @g41Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle redeals the tiles still on the board when you run out.'**
+  String get g41Rule4;
+
+  /// No description provided for @g41Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every deal can be cleared, but not every legal move leads to a win.'**
+  String get g41Tip1;
+
+  /// No description provided for @g41Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Take tiles from the top and the ends first — they unlock the most.'**
+  String get g41Tip2;
+
+  /// No description provided for @g41Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo steps back if you strand yourself; a hint shows a pair that still leads to a finish.'**
+  String get g41Tip3;
+
+  /// No description provided for @g41Cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Board cleared.'**
+  String get g41Cleared;
+
+  /// No description provided for @g41NoMovesUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left — undo or shuffle.'**
+  String get g41NoMovesUndo;
+
+  /// No description provided for @g41NoMovesShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left — shuffle to carry on.'**
+  String get g41NoMovesShuffle;
+
+  /// No description provided for @g41TilesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tile left.} other{{count} tiles left.}}'**
+  String g41TilesLeft(num count);
+
+  /// No description provided for @g41Shuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get g41Shuffle;
+
+  /// No description provided for @g41Shuffles.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffles'**
+  String get g41Shuffles;
+
+  /// No description provided for @g41NoShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared without a shuffle'**
+  String get g41NoShuffle;
+
+  /// No description provided for @g41ClearedShuffles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Cleared in {count} shuffle} other{Cleared in {count} shuffles}}'**
+  String g41ClearedShuffles(num count);
+
+  /// No description provided for @g41Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile {slot}'**
+  String g41Tile(Object slot);
+
+  /// No description provided for @g41Free.
+  ///
+  /// In en, this message translates to:
+  /// **'free'**
+  String get g41Free;
+
+  /// No description provided for @g41Blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'blocked'**
+  String get g41Blocked;
+
+  /// No description provided for @g41Hinted.
+  ///
+  /// In en, this message translates to:
+  /// **'hinted'**
+  String get g41Hinted;
+
+  /// No description provided for @g41Circles.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles {number}'**
+  String g41Circles(Object number);
+
+  /// No description provided for @g41Bamboo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bamboo {number}'**
+  String g41Bamboo(Object number);
+
+  /// No description provided for @g41Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters {number}'**
+  String g41Characters(Object number);
+
+  /// No description provided for @g41WindEast.
+  ///
+  /// In en, this message translates to:
+  /// **'East wind'**
+  String get g41WindEast;
+
+  /// No description provided for @g41WindSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'South wind'**
+  String get g41WindSouth;
+
+  /// No description provided for @g41WindWest.
+  ///
+  /// In en, this message translates to:
+  /// **'West wind'**
+  String get g41WindWest;
+
+  /// No description provided for @g41WindNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'North wind'**
+  String get g41WindNorth;
+
+  /// No description provided for @g41DragonRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red dragon'**
+  String get g41DragonRed;
+
+  /// No description provided for @g41DragonGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green dragon'**
+  String get g41DragonGreen;
+
+  /// No description provided for @g41DragonWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White dragon'**
+  String get g41DragonWhite;
+
+  /// No description provided for @g41Flower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower {number}'**
+  String g41Flower(Object number);
+
+  /// No description provided for @g41Season.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {number}'**
+  String g41Season(Object number);
+
+  /// No description provided for @g42Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Build all four foundations from Ace up to King.'**
+  String get g42Objective;
+
+  /// No description provided for @g42Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to pick it up, then tap where it should go. Undo takes back a move; it counts as a move itself.'**
+  String get g42Rule1;
+
+  /// No description provided for @g42Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'On the tableau, cards stack down in alternating colours.'**
+  String get g42Rule2;
+
+  /// No description provided for @g42Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a King may start an empty column.'**
+  String get g42Rule3;
+
+  /// No description provided for @g42Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A run of cards moves together only if it is already in order.'**
+  String get g42Rule4;
+
+  /// No description provided for @g42Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the stock to turn a card — or three at a time, with only the top one playable, if you pick Draw three from the menu. The stock recycles when it runs out.'**
+  String get g42Rule5;
+
+  /// No description provided for @g42Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn up the face-down cards early — a buried column is dead weight.'**
+  String get g42Tip1;
+
+  /// No description provided for @g42Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending a card to a foundation too soon can strand the one that needed it. You can always take it back down.'**
+  String get g42Tip2;
+
+  /// No description provided for @g42Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Once every card is face up, finish takes over.'**
+  String get g42Tip3;
+
+  /// No description provided for @g42EveryCardUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every card is up — finish it.'**
+  String get g42EveryCardUp;
+
+  /// No description provided for @g42HomeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 52 home.'**
+  String g42HomeCount(Object count);
+
+  /// No description provided for @g42Draw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get g42Draw;
+
+  /// No description provided for @g42DrawOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw one card'**
+  String get g42DrawOne;
+
+  /// No description provided for @g42DrawThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw three — harder'**
+  String get g42DrawThree;
+
+  /// No description provided for @g42Finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get g42Finish;
+
+  /// No description provided for @g42StockRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock, empty, tap to recycle'**
+  String get g42StockRecycle;
+
+  /// No description provided for @g42Stock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Stock, {count} card} other{Stock, {count} cards}}'**
+  String g42Stock(num count);
+
+  /// No description provided for @g42Waste.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste'**
+  String get g42Waste;
+
+  /// No description provided for @g43Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Build all four foundations from Ace up to King.'**
+  String get g43Objective;
+
+  /// No description provided for @g43Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every card is face up from the start — nothing is hidden.'**
+  String get g43Rule1;
+
+  /// No description provided for @g43Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back a move; it counts as a move itself.'**
+  String get g43Rule2;
+
+  /// No description provided for @g43Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'On the tableau, cards stack down in alternating colours.'**
+  String get g43Rule3;
+
+  /// No description provided for @g43Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Any card may start an empty column.'**
+  String get g43Rule4;
+
+  /// No description provided for @g43Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'A free cell holds one card.'**
+  String get g43Rule5;
+
+  /// No description provided for @g43Rule6.
+  ///
+  /// In en, this message translates to:
+  /// **'A run moves only if the free cells could carry it one at a time.'**
+  String get g43Rule6;
+
+  /// No description provided for @g43Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'The move limit is (free cells + 1) × 2 for each empty column, so keeping cells free is what lets you move anything at all.'**
+  String get g43Tip1;
+
+  /// No description provided for @g43Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Emptying a column is worth more than it looks — it doubles what you can shift.'**
+  String get g43Tip2;
+
+  /// No description provided for @g43Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost every deal is winnable, so a dead end is usually a wrong turn rather than bad luck.'**
+  String get g43Tip3;
+
+  /// No description provided for @g43NoMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left — deal again.'**
+  String get g43NoMoves;
+
+  /// No description provided for @g43Holding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Holding {count} card — tap a destination.} other{Holding {count} cards — tap a destination.}}'**
+  String g43Holding(num count);
+
+  /// No description provided for @g43CanMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Can move {count} card at once.} other{Can move {count} cards at once.}}'**
+  String g43CanMove(num count);
+
+  /// No description provided for @g43FreeCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cell {number}'**
+  String g43FreeCell(Object number);
+
+  /// No description provided for @g44Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Build eight runs from King down to Ace. Each completed run leaves the board.'**
+  String get g44Objective;
+
+  /// No description provided for @g44Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Move a card onto one exactly one rank higher — a 7 goes on an 8.'**
+  String get g44Rule1;
+
+  /// No description provided for @g44Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A descending run moves as a single unit if nothing sits on top of it.'**
+  String get g44Rule2;
+
+  /// No description provided for @g44Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Any card may start an empty column.'**
+  String get g44Rule3;
+
+  /// No description provided for @g44Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealing adds one card to every column, but only when no column is empty.'**
+  String get g44Rule4;
+
+  /// No description provided for @g44Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncovering a face-down card turns it over.'**
+  String get g44Rule5;
+
+  /// No description provided for @g44Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty a column when you can — it is the only place a King will go.'**
+  String get g44Tip1;
+
+  /// No description provided for @g44Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Before dealing, check that every column can take the card it is about to get; a deal you cannot use is hard to recover from.'**
+  String get g44Tip2;
+
+  /// No description provided for @g44Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo is unlimited up to your last deal, so trying a line costs nothing.'**
+  String get g44Tip3;
+
+  /// No description provided for @g44AllRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'All eight runs complete.'**
+  String get g44AllRuns;
+
+  /// No description provided for @g44HoldingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding a card — tap where it goes.'**
+  String get g44HoldingOne;
+
+  /// No description provided for @g44Holding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Holding {count} card — tap where it goes.} other{Holding {count} cards — tap where they go.}}'**
+  String g44Holding(num count);
+
+  /// No description provided for @g44Stuck.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left and nothing to undo.'**
+  String get g44Stuck;
+
+  /// No description provided for @g44FillEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the empty column before dealing.'**
+  String get g44FillEmpty;
+
+  /// No description provided for @g44NoMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left — undo, or deal again.'**
+  String get g44NoMoves;
+
+  /// No description provided for @g44DealsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} deal left} other{{count} deals left}}'**
+  String g44DealsLeft(num count);
+
+  /// No description provided for @g44FaceDownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} card face down.} other{{count} cards face down.}}'**
+  String g44FaceDownCount(num count);
+
+  /// No description provided for @g44Runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get g44Runs;
+
+  /// No description provided for @g44RunsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} runs completed'**
+  String g44RunsCompleted(Object done, Object total);
+
+  /// No description provided for @g44Deal.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal ({count})'**
+  String g44Deal(Object count);
+
+  /// No description provided for @g44CanDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'can drop here'**
+  String get g44CanDrop;
+
+  /// No description provided for @g45Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with more stones in your store than your opponent.'**
+  String get g45Objective;
+
+  /// No description provided for @g45Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one of your six pits to pick up its stones.'**
+  String get g45Rule1;
+
+  /// No description provided for @g45Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones are dropped one per pit going anticlockwise, into your own store but never your opponent’s.'**
+  String get g45Rule2;
+
+  /// No description provided for @g45Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'If the last stone lands in your store, you play again.'**
+  String get g45Rule3;
+
+  /// No description provided for @g45Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'If it lands in an empty pit on your side, you capture that stone and everything in the pit opposite.'**
+  String get g45Rule4;
+
+  /// No description provided for @g45Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'When one side runs out of stones, the other keeps what is left.'**
+  String get g45Rule5;
+
+  /// No description provided for @g45Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Free turns chain — look for a pit whose count reaches your store exactly, then look again.'**
+  String get g45Tip1;
+
+  /// No description provided for @g45Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'An empty pit on your side is a trap waiting for a capture.'**
+  String get g45Tip2;
+
+  /// No description provided for @g45Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch what a move leaves opposite your opponent’s empty pits.'**
+  String get g45Tip3;
+
+  /// No description provided for @g45YouWin.
+  ///
+  /// In en, this message translates to:
+  /// **'You win {you}–{opponent}.'**
+  String g45YouWin(Object you, Object opponent);
+
+  /// No description provided for @g45OpponentWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent wins {opponent}–{you}.'**
+  String g45OpponentWins(Object opponent, Object you);
+
+  /// No description provided for @g45Draw.
+  ///
+  /// In en, this message translates to:
+  /// **'A draw at {count} each.'**
+  String g45Draw(Object count);
+
+  /// No description provided for @g45Thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent thinking…'**
+  String get g45Thinking;
+
+  /// No description provided for @g45Captured.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Captured {count} stone.} other{Captured {count} stones.}}'**
+  String g45Captured(num count);
+
+  /// No description provided for @g45FreeTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Free turn — go again.'**
+  String get g45FreeTurn;
+
+  /// No description provided for @g45OpponentFreeTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent earned a free turn.'**
+  String get g45OpponentFreeTurn;
+
+  /// No description provided for @g45YourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — tap one of your pits.'**
+  String get g45YourTurn;
+
+  /// No description provided for @g45OpponentPit.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent pit {number}'**
+  String g45OpponentPit(Object number);
+
+  /// No description provided for @g45YourPit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pit {number}'**
+  String g45YourPit(Object number);
+
+  /// No description provided for @g45Stones.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{place}, {count} stone} other{{place}, {count} stones}}'**
+  String g45Stones(num count, Object place);
+
+  /// No description provided for @g45YourStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your store'**
+  String get g45YourStore;
+
+  /// No description provided for @g45OpponentStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent store'**
+  String get g45OpponentStore;
+
+  /// No description provided for @g46Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the whole stack onto another peg.'**
+  String get g46Objective;
+
+  /// No description provided for @g46Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a peg to lift its top disc, then tap where it should go.'**
+  String get g46Rule1;
+
+  /// No description provided for @g46Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one disc moves at a time.'**
+  String get g46Rule2;
+
+  /// No description provided for @g46Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A disc may never rest on a smaller one.'**
+  String get g46Rule3;
+
+  /// No description provided for @g46Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing on either of the other two pegs counts.'**
+  String get g46Rule4;
+
+  /// No description provided for @g46Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'N discs always take 2^N − 1 moves at best: 7 for three, 63 for six.'**
+  String get g46Tip1;
+
+  /// No description provided for @g46Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'To move N discs you first have to move N−1 out of the way, which is the whole puzzle in one sentence.'**
+  String get g46Tip2;
+
+  /// No description provided for @g46Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo is free — it takes the move back off your count too.'**
+  String get g46Tip3;
+
+  /// No description provided for @g46SolvedPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {count} — the fewest possible.'**
+  String g46SolvedPerfect(Object count);
+
+  /// No description provided for @g46SolvedWasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {moves}, {wasted} more than needed.'**
+  String g46SolvedWasted(Object moves, Object wasted);
+
+  /// No description provided for @g46TryDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try disc {disc}: {from} → {to}.'**
+  String g46TryDisc(Object disc, Object from, Object to);
+
+  /// No description provided for @g46TapPeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a peg to place it.'**
+  String get g46TapPeg;
+
+  /// No description provided for @g46MovesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} moves from here at best.'**
+  String g46MovesLeft(Object count);
+
+  /// No description provided for @g46BestPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Best possible'**
+  String get g46BestPossible;
+
+  /// No description provided for @g46PerfectBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect — {count} moves'**
+  String g46PerfectBanner(Object count);
+
+  /// No description provided for @g46FewestFor.
+  ///
+  /// In en, this message translates to:
+  /// **'The fewest possible for {count} discs'**
+  String g46FewestFor(Object count);
+
+  /// No description provided for @g46FewestIs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} is the fewest possible'**
+  String g46FewestIs(Object count);
+
+  /// No description provided for @g46Discs.
+  ///
+  /// In en, this message translates to:
+  /// **'Discs'**
+  String get g46Discs;
+
+  /// No description provided for @g46Peg.
+  ///
+  /// In en, this message translates to:
+  /// **'Peg {name}'**
+  String g46Peg(Object name);
+
+  /// No description provided for @g46PegDiscs.
+  ///
+  /// In en, this message translates to:
+  /// **'discs {list}'**
+  String g46PegDiscs(Object list);
+
+  /// No description provided for @g46HintTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'hint target'**
+  String get g46HintTarget;
+
+  /// No description provided for @g47Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk from the top-left corner to the star in the bottom-right.'**
+  String get g47Objective;
+
+  /// No description provided for @g47Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe on the maze, or use the arrow pad, to move one cell.'**
+  String get g47Rule1;
+
+  /// No description provided for @g47Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls block movement — you can only step through an opening.'**
+  String get g47Rule2;
+
+  /// No description provided for @g47Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every maze has exactly one route between any two cells.'**
+  String get g47Rule3;
+
+  /// No description provided for @g47Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps count going backwards too, so a wrong turn costs you twice.'**
+  String get g47Rule4;
+
+  /// No description provided for @g47Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'The hint shows the next move on the shortest route from wherever you are, not from the start.'**
+  String get g47Tip1;
+
+  /// No description provided for @g47Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A run that used a hint is not recorded as a best score.'**
+  String get g47Tip2;
+
+  /// No description provided for @g47Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Following the wall on one side always gets you out of a perfect maze, though rarely by the shortest route.'**
+  String get g47Tip3;
+
+  /// No description provided for @g47SolvedPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {count} steps — the fewest possible.'**
+  String g47SolvedPerfect(Object count);
+
+  /// No description provided for @g47SolvedOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {steps} steps — {optimal} was possible.'**
+  String g47SolvedOptimal(Object steps, Object optimal);
+
+  /// No description provided for @g47RouteShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The route is shown.'**
+  String get g47RouteShown;
+
+  /// No description provided for @g47KeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going.'**
+  String get g47KeepGoing;
+
+  /// No description provided for @g47TryMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Try moving {direction}.'**
+  String g47TryMoving(Object direction);
+
+  /// No description provided for @g47StepsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps from here at best.'**
+  String g47StepsLeft(Object count);
+
+  /// No description provided for @g47BackToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to start'**
+  String get g47BackToStart;
+
+  /// No description provided for @g47Steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get g47Steps;
+
+  /// No description provided for @g47Shortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get g47Shortest;
+
+  /// No description provided for @g47PerfectBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect route — {count} steps'**
+  String g47PerfectBanner(Object count);
+
+  /// No description provided for @g47SolvedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {count} steps'**
+  String g47SolvedBanner(Object count);
+
+  /// No description provided for @g47ShortestWas.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps was the shortest route'**
+  String g47ShortestWas(Object count);
+
+  /// No description provided for @g47NewMaze.
+  ///
+  /// In en, this message translates to:
+  /// **'New Maze'**
+  String get g47NewMaze;
+
+  /// No description provided for @g47Semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Maze, {size} by {size}. You are at row {row}, column {col}. {steps} steps from the goal.'**
+  String g47Semantics(Object size, Object row, Object col, Object steps);
+
+  /// No description provided for @g47Solve.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve'**
+  String get g47Solve;
+
+  /// No description provided for @g47Move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {direction}'**
+  String g47Move(Object direction);
+
+  /// No description provided for @g47Blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'blocked'**
+  String get g47Blocked;
+
+  /// No description provided for @g48Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch two search algorithms find the shortest route through the same grid, and see how differently they work.'**
+  String get g48Objective;
+
+  /// No description provided for @g48Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the grid to draw walls, or tap one to remove it.'**
+  String get g48Rule1;
+
+  /// No description provided for @g48Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'The green corner is the start and the red corner is the goal.'**
+  String get g48Rule2;
+
+  /// No description provided for @g48Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Breadth-first search spreads out evenly in every direction.'**
+  String get g48Rule3;
+
+  /// No description provided for @g48Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A* uses the distance left to go as a guide, so it aims at the goal.'**
+  String get g48Rule4;
+
+  /// No description provided for @g48Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Both always return a shortest route — the difference is how much work they do to find it.'**
+  String get g48Rule5;
+
+  /// No description provided for @g48Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Run both on one grid to see the difference: A* usually looks at little more than half as many cells.'**
+  String get g48Tip1;
+
+  /// No description provided for @g48Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall off a corridor and A* loses its advantage — the guess only helps when the direct line is roughly right.'**
+  String get g48Tip2;
+
+  /// No description provided for @g48Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Random grids always keep a route open, so a search never fails unless you close one yourself.'**
+  String get g48Tip3;
+
+  /// No description provided for @g48Searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get g48Searching;
+
+  /// No description provided for @g48DrawWalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw walls, then run {algorithm}.'**
+  String g48DrawWalls(Object algorithm);
+
+  /// No description provided for @g48NoRouteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'No route — remove a wall or randomise.'**
+  String get g48NoRouteRemove;
+
+  /// No description provided for @g48NoRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'No route to the goal.'**
+  String get g48NoRoute;
+
+  /// No description provided for @g48Fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'{algorithm} looked at {count} fewer cells than {other}.'**
+  String g48Fewer(Object algorithm, Object count, Object other);
+
+  /// No description provided for @g48More.
+  ///
+  /// In en, this message translates to:
+  /// **'{algorithm} looked at {count} more cells than {other}.'**
+  String g48More(Object algorithm, Object count, Object other);
+
+  /// No description provided for @g48Same.
+  ///
+  /// In en, this message translates to:
+  /// **'Both looked at the same number of cells.'**
+  String get g48Same;
+
+  /// No description provided for @g48Found.
+  ///
+  /// In en, this message translates to:
+  /// **'Route found in {steps} steps, after looking at {cells} cells.'**
+  String g48Found(Object steps, Object cells);
+
+  /// No description provided for @g48LookedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked at'**
+  String get g48LookedAt;
+
+  /// No description provided for @g48Route.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get g48Route;
+
+  /// No description provided for @g48BestAStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Best A*'**
+  String get g48BestAStar;
+
+  /// No description provided for @g48Run.
+  ///
+  /// In en, this message translates to:
+  /// **'Run {algorithm}'**
+  String g48Run(Object algorithm);
+
+  /// No description provided for @g48Random.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get g48Random;
+
+  /// No description provided for @g48Clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get g48Clear;
+
+  /// No description provided for @g48Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{algorithm} looked at {cells} cells, route {steps} steps'**
+  String g48Summary(Object algorithm, Object cells, Object steps);
+
+  /// No description provided for @g48Line.
+  ///
+  /// In en, this message translates to:
+  /// **'{algorithm}: {cells} cells · {steps} steps'**
+  String g48Line(Object algorithm, Object cells, Object steps);
+
+  /// No description provided for @g48Grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid, {walls} walls. {cells} cells searched.'**
+  String g48Grid(Object walls, Object cells);
+
+  /// No description provided for @g48NoRouteShown.
+  ///
+  /// In en, this message translates to:
+  /// **'No route shown.'**
+  String get g48NoRouteShown;
+
+  /// No description provided for @g48RouteOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Route of {steps} steps.'**
+  String g48RouteOf(Object steps);
+
+  /// No description provided for @g48BfsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Explores evenly in all directions.'**
+  String get g48BfsDesc;
+
+  /// No description provided for @g48AStarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Aims at the goal using Manhattan distance.'**
+  String get g48AStarDesc;
+
+  /// No description provided for @g49Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Join every island with bridges so each has exactly its number, and all islands are linked into one group.'**
+  String get g49Objective;
+
+  /// No description provided for @g49Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one island, then another, to build a bridge between them.'**
+  String get g49Rule1;
+
+  /// No description provided for @g49Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the same pair again for a double bridge, and once more to clear.'**
+  String get g49Rule2;
+
+  /// No description provided for @g49Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridges run straight across or straight down — never diagonally.'**
+  String get g49Rule3;
+
+  /// No description provided for @g49Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridges may not cross each other or pass over an island.'**
+  String get g49Rule4;
+
+  /// No description provided for @g49Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'An island is done when its bridge count matches its number.'**
+  String get g49Rule5;
+
+  /// No description provided for @g49Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'An island showing 8 must take two bridges in all four directions, so those are always safe to draw first.'**
+  String get g49Tip1;
+
+  /// No description provided for @g49Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A 1 next to a 1 can never be joined — that would strand the pair from everything else.'**
+  String get g49Tip2;
+
+  /// No description provided for @g49Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing every number is not enough: the islands must all connect into a single group.'**
+  String get g49Tip3;
+
+  /// No description provided for @g49Building.
+  ///
+  /// In en, this message translates to:
+  /// **'Building a puzzle…'**
+  String get g49Building;
+
+  /// No description provided for @g49Connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Every island connected.'**
+  String get g49Connected;
+
+  /// No description provided for @g49NeedsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap another island — this one needs {count} more.'**
+  String g49NeedsMore(Object count);
+
+  /// No description provided for @g49IslandDone.
+  ///
+  /// In en, this message translates to:
+  /// **'This island is done. Tap another to connect elsewhere.'**
+  String get g49IslandDone;
+
+  /// No description provided for @g49NotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'All numbers met, but the islands are not all connected.'**
+  String get g49NotConnected;
+
+  /// No description provided for @g49IslandsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} island still needs bridges.} other{{count} islands still need bridges.}}'**
+  String g49IslandsLeft(num count);
+
+  /// No description provided for @g49ClearBridges.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear bridges'**
+  String get g49ClearBridges;
+
+  /// No description provided for @g49Island.
+  ///
+  /// In en, this message translates to:
+  /// **'Island at row {row} column {col}, needs {needed}, has {built}'**
+  String g49Island(Object row, Object col, Object needed, Object built);
+
+  /// No description provided for @g49Done.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get g49Done;
+
+  /// No description provided for @g50Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every empty cell with a 0 or a 1 without breaking a rule.'**
+  String get g50Objective;
+
+  /// No description provided for @g50Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle it: empty, 0, 1, empty again.'**
+  String get g50Rule1;
+
+  /// No description provided for @g50Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'No three of the same digit may sit next to each other, across or down.'**
+  String get g50Rule2;
+
+  /// No description provided for @g50Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Each row and each column holds as many 0s as 1s.'**
+  String get g50Rule3;
+
+  /// No description provided for @g50Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'No two rows may be identical, and no two columns may be identical.'**
+  String get g50Rule4;
+
+  /// No description provided for @g50Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Given digits are shaded and cannot be changed.'**
+  String get g50Rule5;
+
+  /// No description provided for @g50Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A pair like 0 0 forces a 1 on both sides — that is the move to look for first.'**
+  String get g50Tip1;
+
+  /// No description provided for @g50Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A gap between two matching digits, 1 _ 1, must take the other digit.'**
+  String get g50Tip2;
+
+  /// No description provided for @g50Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'When a row already has all its 1s, every remaining cell is a 0.'**
+  String get g50Tip3;
+
+  /// No description provided for @g50AllRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rule satisfied.'**
+  String get g50AllRules;
+
+  /// No description provided for @g50Breaking.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell breaks a rule.} other{{count} cells break a rule.}}'**
+  String g50Breaking(num count);
+
+  /// No description provided for @g50FullWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The grid is full but something is wrong.'**
+  String get g50FullWrong;
+
+  /// No description provided for @g50CellsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left to fill.} other{{count} cells left to fill.}}'**
+  String g50CellsLeft(num count);
+
+  /// No description provided for @g50HideMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide mistakes'**
+  String get g50HideMistakes;
+
+  /// No description provided for @g50ShowMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mistakes'**
+  String get g50ShowMistakes;
+
+  /// No description provided for @g50ClearEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my entries'**
+  String get g50ClearEntries;
+
+  /// No description provided for @g50RevealCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal a cell'**
+  String get g50RevealCell;
+
+  /// No description provided for @g50BreaksRule.
+  ///
+  /// In en, this message translates to:
+  /// **'breaks a rule'**
+  String get g50BreaksRule;
 }
 
 class _AppLocalizationsDelegate

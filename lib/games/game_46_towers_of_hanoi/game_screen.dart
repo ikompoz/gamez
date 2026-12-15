@@ -17,20 +17,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Move the whole stack onto another peg.',
-  rules: [
-    'Tap a peg to lift its top disc, then tap where it should go.',
-    'Only one disc moves at a time.',
-    'A disc may never rest on a smaller one.',
-    'Finishing on either of the other two pegs counts.',
-  ],
-  tips: [
-    'N discs always take 2^N − 1 moves at best: 7 for three, 63 for six.',
-    'To move N discs you first have to move N−1 out of the way, which is '
-        'the whole puzzle in one sentence.',
-    'Undo is free — it takes the move back off your count too.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g46Objective,
+  rules: [l.g46Rule1, l.g46Rule2, l.g46Rule3, l.g46Rule4],
+  tips: [l.g46Tip1, l.g46Tip2, l.g46Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -128,46 +118,50 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isSolved) {
       return _game.isPerfect
-          ? 'Solved in ${_game.moves} — the fewest possible.'
-          : 'Solved in ${_game.moves}, ${_game.wastedMoves} more than needed.';
+          ? l.g46SolvedPerfect(_game.moves)
+          : l.g46SolvedWasted(_game.moves, _game.wastedMoves);
     }
     if (_hint != null) {
-      return 'Try disc ${_hint!.disc}: '
-          '${HanoiMove.pegName(_hint!.from)} → ${HanoiMove.pegName(_hint!.to)}.';
+      return l.g46TryDisc(
+        _hint!.disc,
+        HanoiMove.pegName(_hint!.from),
+        HanoiMove.pegName(_hint!.to),
+      );
     }
     if (_game.selected != null) {
-      return 'Tap a peg to place it.';
+      return l.g46TapPeg;
     }
-    return '${_game.movesRemaining} moves from here at best.';
+    return l.g46MovesLeft(_game.movesRemaining);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Towers of Hanoi',
-      rules: _rules,
+      title: l.game46Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo && !_game.isSolved ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Best possible', value: _game.optimalMoves),
+          ScorePill.number(label: l.g46BestPossible, value: _game.optimalMoves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -177,11 +171,11 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: GameOutcome.won,
               message: _game.isPerfect
-                  ? 'Perfect — ${_game.moves} moves'
-                  : 'Solved in ${_game.moves} moves',
+                  ? l.g46PerfectBanner(_game.moves)
+                  : l.commonSolvedInMoves(_game.moves),
               detail: _game.isPerfect
-                  ? 'The fewest possible for ${_game.discs} discs'
-                  : '${_game.optimalMoves} is the fewest possible',
+                  ? l.g46FewestFor(_game.discs)
+                  : l.g46FewestIs(_game.optimalMoves),
               isNewRecord: _best == _game.moves,
               onPlayAgain: _newGame,
             )
@@ -198,9 +192,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           Row(
@@ -210,7 +205,11 @@ class _GameScreenState extends State<GameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _game.canUndo && !_game.isSolved ? _undo : null,
                   icon: const Icon(Icons.undo, size: 18),
-                  label: const Text('Undo', overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    l.commonUndo,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
               const SizedBox(width: Insets.md),
@@ -218,7 +217,11 @@ class _GameScreenState extends State<GameScreen> {
                 child: FilledButton.tonalIcon(
                   onPressed: _game.isSolved ? null : _showHint,
                   icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: const Text('Hint', overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    l.commonHint,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
             ],
@@ -242,7 +245,11 @@ class _DiscPicker extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Insets.md),
       child: Row(
         children: [
-          Text('Discs', style: Theme.of(context).textTheme.labelLarge),
+          Text(
+            context.l10n.g46Discs,
+            style: Theme.of(context).textTheme.labelLarge,
+            textDirection: context.languageDirection,
+          ),
           const SizedBox(width: Insets.sm),
           for (final count in HanoiGame.discOptions)
             Padding(
@@ -321,11 +328,15 @@ class _Peg extends StatelessWidget {
     final name = HanoiMove.pegName(index);
 
     return Semantics(
-      label:
-          'Peg $name, '
-          '${discs.isEmpty ? "empty" : "discs ${discs.reversed.join(", ")}"}'
-          '${selected ? ", selected" : ""}'
-          '${isHintTarget ? ", hint target" : ""}',
+      label: [
+        context.l10n.g46Peg(name),
+        if (discs.isEmpty)
+          context.l10n.commonEmpty
+        else
+          context.l10n.g46PegDiscs(discs.reversed.join(', ')),
+        if (selected) context.l10n.commonSelected,
+        if (isHintTarget) context.l10n.g46HintTarget,
+      ].join(', '),
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -416,6 +427,7 @@ class _Peg extends StatelessWidget {
                       child: Text(
                         name,
                         style: Theme.of(context).textTheme.labelMedium,
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ],
