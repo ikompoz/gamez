@@ -26,7 +26,8 @@ library;
 
 /// A board: its holes, where the pegs start, and where it should finish.
 class PegBoard {
-  final String name;
+  /// A stable id; the screen names the board from it.
+  final String id;
 
   /// Rows of `o` (a hole) and `.` (no hole).
   final List<String> layout;
@@ -43,7 +44,7 @@ class PegBoard {
   final (int, int) finish;
 
   const PegBoard({
-    required this.name,
+    required this.id,
     required this.layout,
     required this.startEmpty,
     required this.finish,
@@ -53,11 +54,11 @@ class PegBoard {
   /// A pattern puzzle from a picture: `o` a peg, `_` an empty hole, `.`
   /// no hole.
   factory PegBoard.picture(
-    String name,
+    String id,
     List<String> rows, {
     required (int, int) finish,
   }) => PegBoard(
-    name: name,
+    id: id,
     layout: [for (final row in rows) row.replaceAll('_', 'o')],
     startEmpty: const [],
     startPegs: [
@@ -82,7 +83,7 @@ class PegBoard {
 /// The classic 33-hole English board: start with the centre empty,
 /// finish with one peg in the centre.
 const kEnglishBoard = PegBoard(
-  name: 'English',
+  id: 'english',
   layout: [
     '..ooo..',
     '..ooo..',
@@ -140,7 +141,7 @@ class PegGame {
   /// A game from a picture: `o` a peg, `_` an empty hole, `.` no hole.
   /// For tests.
   factory PegGame.fromRows(List<String> rows, {required (int, int) finish}) =>
-      PegGame(PegBoard.picture('Test', rows, finish: finish));
+      PegGame(PegBoard.picture('test', rows, finish: finish));
 
   // ── Reading ────────────────────────────────────────────────────────────
 

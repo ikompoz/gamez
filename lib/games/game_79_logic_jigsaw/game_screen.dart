@@ -23,20 +23,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Place and turn the pieces so that every pair of touching '
-      'edges matches, with the flat edges all round the outside.',
-  rules: [
-    'Tap a piece to turn it a quarter clockwise.',
-    'Drag a piece onto another to swap them — or long-press one, then tap '
-        'where it should go.',
-    'Edges match when they have the same colour and symbol.',
-  ],
-  tips: [
-    'Pieces with two flat edges are corners; one flat edge, a side.',
-    'Build the border first, then work inwards.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g79Objective,
+  rules: [l.g79Rule1, l.g79Rule2, l.g79Rule3],
+  tips: [l.g79Tip1, l.g79Tip2],
 );
 
 /// Edge kinds: a colour and a symbol, so colour is never the only cue.
@@ -45,12 +35,6 @@ const _kindColors = [
   Color(0xFF1E88E5),
   Color(0xFFFDD835),
   Color(0xFF43A047),
-];
-const _kindNames = [
-  'red circle',
-  'blue triangle',
-  'yellow square',
-  'green diamond',
 ];
 
 class _GameScreenState extends State<GameScreen> {
@@ -155,54 +139,56 @@ class _GameScreenState extends State<GameScreen> {
     _afterMove();
   });
 
-  String get _status {
-    if (_game.isSolved) return 'Every edge matches.';
-    if (_held != null) return 'Tap where this piece should go.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g79AllMatch;
+    if (_held != null) return l.g79TapWhere;
     if (_checkWork) {
       final wrong = _game.mismatches.length;
       final rough = _game.roughBorder.length;
       if (wrong + rough > 0) {
-        return '$wrong ${wrong == 1 ? "edge does" : "edges do"} not match; '
-            '$rough shaped ${rough == 1 ? "edge is" : "edges are"} on the '
-            'border.';
+        return [
+          if (wrong > 0) l.g79EdgesWrong(wrong),
+          if (rough > 0) l.g79RoughBorder(rough),
+        ].join(' ');
       }
     }
-    return 'Tap to turn, drag to swap.';
+    return l.g79TapTurn;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final n = _game.size;
     final wrong = _checkWork && !_game.isSolved
         ? _game.mismatches
         : const <(int, int, int)>{};
 
     return GameScaffold(
-      title: 'Logic Jigsaw',
-      rules: _rules,
+      title: l.game79Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mismatches' : 'Show mismatches',
+          tooltip: _checkWork ? l.g79HideMismatches : l.g79ShowMismatches,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Start this deal again',
+          tooltip: l.commonRestartDeal,
           onPressed: _game.moves > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -211,13 +197,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -227,7 +213,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<Difficulty>(
               segments: [
                 for (final d in Difficulty.values)
-                  ButtonSegment(value: d, label: Text(d.summary)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      d.summary,
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_game.difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -284,15 +276,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Place a piece'),
+            label: Text(
+              l.g79PlacePiece,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -300,7 +296,13 @@ class _GameScreenState extends State<GameScreen> {
   }
 }
 
-String _describe(int kind) => kind == kFlat ? 'flat' : _kindNames[kind];
+String _describe(AppLocalizations l, int kind) => switch (kind) {
+  kFlat => l.g79Flat,
+  0 => l.g79RedCircle,
+  1 => l.g79BlueTriangle,
+  2 => l.g79YellowSquare,
+  _ => l.g79GreenDiamond,
+};
 
 class _Square extends StatelessWidget {
   final int row;
@@ -337,12 +339,18 @@ class _Square extends StatelessWidget {
       ),
     );
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, piece with '
-          'north ${_describe(edges[0])}, east ${_describe(edges[1])}, '
-          'south ${_describe(edges[2])}, west ${_describe(edges[3])}'
-          '${held ? ", picked up" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        l.g79PieceEdges(
+          _describe(l, edges[0]),
+          _describe(l, edges[1]),
+          _describe(l, edges[2]),
+          _describe(l, edges[3]),
+        ),
+        if (held) l.g79PickedUp,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,

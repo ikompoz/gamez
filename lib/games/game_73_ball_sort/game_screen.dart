@@ -19,26 +19,16 @@ class GameScreen extends StatelessWidget {
 
   const GameScreen({super.key, this.random, this.difficulty = 0});
 
-  static const rules = GameRules(
-    objective: 'Move the balls until every tube holds a single colour.',
-    rules: [
-      'Tap a tube, then tap where its top ball goes. One ball moves at a '
-          'time.',
-      'A ball can go onto a ball of the same colour or into an empty tube.',
-      'Undo takes back a move. Every deal can be solved.',
-    ],
-    tips: [
-      'Moving one ball at a time takes more moves than pouring — plan the '
-          'order before you fill a spare tube.',
-      'If you get stuck, the hint says whether the position can still be '
-          'solved.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g73Objective,
+    rules: [l.g73Rule1, l.g73Rule2, l.g71Rule3],
+    tips: [l.g73Tip1, l.g71Tip2],
   );
 
   @override
   Widget build(BuildContext context) => SortScreen(
-    title: 'Ball Sort',
-    rules: rules,
+    title: context.l10n.game73Name,
+    rules: rules(context.l10n),
     levels: kBallSortLevels,
     bestKeyPrefix: 'game_73_bestscore_',
     balls: true,

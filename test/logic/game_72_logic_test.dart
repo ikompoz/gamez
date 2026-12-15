@@ -37,7 +37,7 @@ void main() {
   test('each level has its own label, key and seed', () {
     expect(kWaterSortLevels.map((l) => l.key).toSet().length, 28);
     expect(kWaterSortLevels.map((l) => l.seed).toSet().length, 28);
-    expect(kWaterSortLevels[8].label, 'Level 9');
+    expect(kWaterSortLevels[8].key, '9');
   });
 
   test('a level is the same puzzle every time', () {
@@ -45,7 +45,7 @@ void main() {
       final a = SortGame(level.config, random: Random(level.seed));
       final b = SortGame(level.config, random: Random(level.seed));
       for (var t = 0; t < a.tubeCount; t++) {
-        expect(a.tube(t), b.tube(t), reason: level.label);
+        expect(a.tube(t), b.tube(t), reason: level.key);
       }
     }
   });
@@ -54,11 +54,11 @@ void main() {
     for (final level in kWaterSortLevels) {
       final game = SortGame(level.config, random: Random(level.seed));
       final plan = game.solve(within: const Duration(seconds: 10));
-      expect(plan, isNotNull, reason: level.label);
+      expect(plan, isNotNull, reason: level.key);
       for (final (a, b) in plan!) {
         game.move(a, b);
       }
-      expect(game.isSolved, isTrue, reason: level.label);
+      expect(game.isSolved, isTrue, reason: level.key);
     }
   });
 

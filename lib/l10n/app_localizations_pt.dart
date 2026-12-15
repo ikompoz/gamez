@@ -6896,7 +6896,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Essas peças não podem ficar todas — nenhuma resposta as mantém.';
 
   @override
-  String get g70HintTimeout =>
+  String get commonHintTimeout =>
       'Nenhuma dica encontrada a tempo. Tente de novo.';
 
   @override
@@ -6905,4 +6905,589 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get g70TurnHint =>
       'Gire ou vire, depois arraste ou toque onde ela vai.';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return 'Nível $number';
+  }
+
+  @override
+  String get commonLevelPrevious => 'Nível anterior';
+
+  @override
+  String get commonLevelNext => 'Próximo nível';
+
+  @override
+  String get commonRestartDeal => 'Recomeçar esta rodada';
+
+  @override
+  String get commonPar => 'Par';
+
+  @override
+  String commonParIs(Object par) {
+    return 'O par é $par.';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return 'Uma solução perfeita — o par é $par.';
+  }
+
+  @override
+  String get commonColorTeal => 'Verde-azulado';
+
+  @override
+  String get commonColorIndigo => 'Índigo';
+
+  @override
+  String get commonColorBrown => 'Marrom';
+
+  @override
+  String get commonColorSilver => 'Prata';
+
+  @override
+  String get g71Objective => 'Despeje até cada tubo ter uma só cor.';
+
+  @override
+  String get g71Rule1 =>
+      'Toque num tubo e depois onde despejar. A cor de cima é despejada, o quanto couber.';
+
+  @override
+  String get g71Rule2 =>
+      'Você pode despejar sobre a mesma cor ou num tubo vazio.';
+
+  @override
+  String get g71Rule3 =>
+      'Desfazer volta um movimento. Toda rodada tem solução.';
+
+  @override
+  String get g71Tip1 =>
+      'Mantenha um tubo vazio de reserva pelo maior tempo possível.';
+
+  @override
+  String get g71Tip2 => 'Se travar, a dica diz se a posição ainda tem solução.';
+
+  @override
+  String get g71BallNoFit => 'Essa bola não pode ir ali.';
+
+  @override
+  String get g71PourNoFit => 'Isso não pode ser despejado ali.';
+
+  @override
+  String get g71DeadEnd =>
+      'Esta posição não tem solução — desfaça alguns movimentos.';
+
+  @override
+  String get g71AllSorted => 'Todos os tubos estão ordenados.';
+
+  @override
+  String get g71NoMoves => 'Sem movimentos — desfaça ou recomece.';
+
+  @override
+  String get g71TapBallTarget => 'Agora toque onde vai a bola de cima.';
+
+  @override
+  String get g71TapPourTarget => 'Agora toque onde despejar.';
+
+  @override
+  String get g71TapTube =>
+      'Toque num tubo e depois no tubo para onde levar a cor de cima.';
+
+  @override
+  String g71SortedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ordenado em $count movimentos',
+      one: 'Ordenado em $count movimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return 'Tubo $number de $count';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return 'de baixo para cima: $colours';
+  }
+
+  @override
+  String get g71Complete => 'completo';
+
+  @override
+  String get g72Objective =>
+      'Despeje até cada tubo ter uma só cor, nível a nível.';
+
+  @override
+  String get g72Rule3 =>
+      'Cada nível é um quebra-cabeça fixo — seis cores no início, doze no fim. Todos têm solução.';
+
+  @override
+  String get g72Tip1 =>
+      'Encha cedo um tubo com uma só cor: isso libera espaço para o resto.';
+
+  @override
+  String get g72Tip2 =>
+      'Use a dica para conferir se uma posição ainda tem solução.';
+
+  @override
+  String get g73Objective => 'Mova as bolas até cada tubo ter uma só cor.';
+
+  @override
+  String get g73Rule1 =>
+      'Toque num tubo e depois onde vai a bola de cima. Uma bola se move de cada vez.';
+
+  @override
+  String get g73Rule2 =>
+      'Uma bola pode ir sobre outra da mesma cor ou num tubo vazio.';
+
+  @override
+  String get g73Tip1 =>
+      'Mover uma bola por vez exige mais movimentos que despejar — planeje a ordem antes de encher um tubo vazio.';
+
+  @override
+  String get g74Objective => 'Pule pinos até sobrar um — no buraco central.';
+
+  @override
+  String get g74Rule1 =>
+      'Toque num pino e depois num buraco vazio a duas casas, para cima, baixo, esquerda ou direita. O pino pulado é retirado.';
+
+  @override
+  String get g74Rule2 =>
+      'O jogo acaba quando não há mais pulos. Um pino no centro é o final perfeito; quanto menos sobrar, melhor.';
+
+  @override
+  String get g74Rule3 => 'Desfazer volta um pulo.';
+
+  @override
+  String get g74Tip1 => 'Esvazie os braços da cruz antes do meio.';
+
+  @override
+  String get g74Tip2 =>
+      'Pinos isolados num canto de um braço nunca mais podem ser alcançados.';
+
+  @override
+  String get g74NoJump => 'Esse pino não tem pulo.';
+
+  @override
+  String get g74BadJump =>
+      'Um pino pula sobre um vizinho para um buraco vazio.';
+
+  @override
+  String get g74DeadEnd =>
+      'Esta posição não pode ser concluída — desfaça alguns pulos.';
+
+  @override
+  String get g74HintTimeout =>
+      'Nenhuma dica encontrada a tempo daqui. Desfaça e tente de novo.';
+
+  @override
+  String get g74Solved => 'Sobrou um pino, no buraco final.';
+
+  @override
+  String get g74NotOnFinish => 'Sobrou um pino — mas não no buraco final.';
+
+  @override
+  String g74Stuck(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sem pulos. Restam $count pinos.',
+      one: 'Sem pulos. Resta $count pino.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74TapHole => 'Toque num buraco destacado para pular até ele.';
+
+  @override
+  String get g74TapPeg =>
+      'Toque num pino e depois no buraco para onde ele pula.';
+
+  @override
+  String get g74Pegs => 'Pinos';
+
+  @override
+  String get g74Jumps => 'Pulos';
+
+  @override
+  String g74LeftCount(Object count) {
+    return '$count restantes';
+  }
+
+  @override
+  String get g74SolvedBang => 'Resolvido!';
+
+  @override
+  String g74PegsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restam $count pinos',
+      one: 'Resta $count pino',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74LastPegFinish => 'O último pino está no buraco final.';
+
+  @override
+  String get g74UndoTryAnother => 'Desfaça para tentar outro caminho.';
+
+  @override
+  String get g74NextPattern => 'Próximo padrão';
+
+  @override
+  String get g74PatternPrevious => 'Padrão anterior';
+
+  @override
+  String get g74PatternNext => 'Próximo padrão';
+
+  @override
+  String get g74Peg => 'pino';
+
+  @override
+  String get g74FinishHole => 'buraco final';
+
+  @override
+  String get g74CanLand => 'dá para pousar aqui';
+
+  @override
+  String get g75Objective =>
+      'Reduza cada padrão a um só pino, no centro do losango.';
+
+  @override
+  String get g75Rule2 =>
+      'Cada nível começa com um padrão diferente. O buraco circulado no meio é onde o último pino deve ficar.';
+
+  @override
+  String get g75Rule3 => 'Desfazer volta um pulo. Todo padrão tem solução.';
+
+  @override
+  String get g75Tip1 =>
+      'Trabalhe de fora para dentro: pinos longe do centro precisam de mais ajuda para voltar.';
+
+  @override
+  String get g75Tip2 =>
+      'A dica também avisa quando uma posição não pode mais ser concluída.';
+
+  @override
+  String get g75Cross => 'Cruz';
+
+  @override
+  String get g75LowCross => 'Cruz baixa';
+
+  @override
+  String get g75LongCross => 'Cruz longa';
+
+  @override
+  String get g75Plus => 'Mais';
+
+  @override
+  String get g75Tee => 'Tê';
+
+  @override
+  String get g75Arrow => 'Seta';
+
+  @override
+  String get g75Fountain => 'Fonte';
+
+  @override
+  String get g75Ring => 'Anel';
+
+  @override
+  String get g75Pyramid => 'Pirâmide';
+
+  @override
+  String get g75Hourglass => 'Ampulheta';
+
+  @override
+  String get g75Window => 'Janela';
+
+  @override
+  String get g75Diamond => 'Losango';
+
+  @override
+  String get g75Square => 'Quadrado';
+
+  @override
+  String get g76Objective =>
+      'Tire os outros carros do caminho para o carro vermelho sair pela saída à direita.';
+
+  @override
+  String get g76Rule1 =>
+      'Os carros só deslizam para frente e para trás, na própria faixa.';
+
+  @override
+  String get g76Rule2 =>
+      'Arraste um carro para deslizá-lo, ou toque nele e depois numa casa da faixa.';
+
+  @override
+  String get g76Rule3 =>
+      'Um movimento é um deslize, qualquer que seja a distância. O par é o mínimo de movimentos do nível.';
+
+  @override
+  String get g76Tip1 =>
+      'Pense de trás para frente: o que precisa se mover antes do carro que bloqueia o vermelho?';
+
+  @override
+  String get g76Tip2 =>
+      'A dica sempre mostra o primeiro movimento de uma solução mais curta.';
+
+  @override
+  String get g76CarBlocked =>
+      'Esse carro está bloqueado à frente. Dê ré ou libere o caminho.';
+
+  @override
+  String get g76BlockNoSlide => 'Esse bloco não pode deslizar até ali.';
+
+  @override
+  String get g76WayOut => 'A saída está livre!';
+
+  @override
+  String get g76LotEmpty => 'O estacionamento está vazio!';
+
+  @override
+  String get g76DragCar =>
+      'Arraste um carro pela faixa, ou toque nele e depois numa casa.';
+
+  @override
+  String get g76DragBlock =>
+      'Arraste um bloco pela faixa, ou toque nele e depois numa casa.';
+
+  @override
+  String get g76TapLane => 'Toque numa casa da faixa para deslizá-lo até lá.';
+
+  @override
+  String g76TapCar(Object count) {
+    return 'Toque num carro para ele avançar, ou arraste-o. Restam $count.';
+  }
+
+  @override
+  String get g76FacingRight => 'virado para a direita';
+
+  @override
+  String get g76FacingLeft => 'virado para a esquerda';
+
+  @override
+  String get g76FacingDown => 'virado para baixo';
+
+  @override
+  String get g76FacingUp => 'virado para cima';
+
+  @override
+  String get g76LyingAcross => 'na horizontal';
+
+  @override
+  String get g76StandingUp => 'na vertical';
+
+  @override
+  String g76Target(Object letter) {
+    return 'Alvo $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return 'Veículo $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return 'da linha $row1 coluna $col1 à linha $row2 coluna $col2';
+  }
+
+  @override
+  String get g77Objective =>
+      'Deslize os blocos de madeira até o bloco vermelho sair pela abertura à direita.';
+
+  @override
+  String get g77Rule1 =>
+      'Blocos deitados deslizam para os lados; blocos em pé, para cima e para baixo.';
+
+  @override
+  String get g77Rule2 =>
+      'Arraste um bloco para deslizá-lo, ou toque nele e depois numa casa da faixa.';
+
+  @override
+  String get g77Rule3 =>
+      'Um movimento é um deslize, qualquer que seja a distância. O par é o mínimo de movimentos de um nível.';
+
+  @override
+  String get g77Tip1 =>
+      'Ache o bloco no caminho do vermelho e depois pergunte o que bloqueia esse.';
+
+  @override
+  String get g77Tip2 => 'Trinta níveis, de dois a vinte e cinco movimentos.';
+
+  @override
+  String get g78Objective => 'Tire todos os carros do estacionamento.';
+
+  @override
+  String get g78Rule1 =>
+      'Um carro sai para frente — para onde apontam os faróis — quando nada o bloqueia até a borda.';
+
+  @override
+  String get g78Rule2 =>
+      'Toque num carro para ele avançar o máximo possível, saindo se o caminho estiver livre. Arraste para dar ré ou movê-lo na faixa.';
+
+  @override
+  String get g78Rule3 =>
+      'Um movimento é um avanço ou um deslize. O par é o mínimo de movimentos de um nível.';
+
+  @override
+  String get g78Tip1 =>
+      'Um carro bloqueado à frente pode precisar dar ré para deixar passar um carro que cruza.';
+
+  @override
+  String get g78Tip2 =>
+      'Carros virados para uma faixa vazia sempre podem sair primeiro.';
+
+  @override
+  String get g79Objective =>
+      'Posicione e gire as peças para que cada par de bordas em contato combine, com as bordas lisas por todo o contorno.';
+
+  @override
+  String get g79Rule1 =>
+      'Toque numa peça para girá-la um quarto no sentido horário.';
+
+  @override
+  String get g79Rule2 =>
+      'Arraste uma peça sobre outra para trocá-las — ou toque e segure uma e depois toque onde ela deve ir.';
+
+  @override
+  String get g79Rule3 =>
+      'As bordas combinam quando têm a mesma cor e o mesmo símbolo.';
+
+  @override
+  String get g79Tip1 =>
+      'Peças com duas bordas lisas são cantos; com uma, laterais.';
+
+  @override
+  String get g79Tip2 => 'Monte a borda primeiro e depois vá para dentro.';
+
+  @override
+  String get g79RedCircle => 'círculo vermelho';
+
+  @override
+  String get g79BlueTriangle => 'triângulo azul';
+
+  @override
+  String get g79YellowSquare => 'quadrado amarelo';
+
+  @override
+  String get g79GreenDiamond => 'losango verde';
+
+  @override
+  String get g79Flat => 'liso';
+
+  @override
+  String get g79AllMatch => 'Todas as bordas combinam.';
+
+  @override
+  String get g79TapWhere => 'Toque onde esta peça deve ir.';
+
+  @override
+  String g79EdgesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bordas não combinam.',
+      one: '$count borda não combina.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bordas com forma estão no contorno.',
+      one: '$count borda com forma está no contorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g79TapTurn => 'Toque para girar, arraste para trocar.';
+
+  @override
+  String get g79HideMismatches => 'Ocultar erros';
+
+  @override
+  String get g79ShowMismatches => 'Mostrar erros';
+
+  @override
+  String get g79PlacePiece => 'Colocar uma peça';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return 'peça com norte $north, leste $east, sul $south, oeste $west';
+  }
+
+  @override
+  String get g79PickedUp => 'pega';
+
+  @override
+  String get g80Objective =>
+      'Coloque espelhos para o laser passar por todos os alvos.';
+
+  @override
+  String get g80Rule1 =>
+      'Toque numa casa vazia para pôr um espelho; toque de novo para girá-lo e uma terceira vez para tirá-lo.';
+
+  @override
+  String get g80Rule2 =>
+      'Cada nível dá exatamente os espelhos de que precisa — nem um a mais.';
+
+  @override
+  String get g80Rule3 =>
+      'Paredes param o raio. Espelhos cinza são fixos. Os alvos deixam o raio passar.';
+
+  @override
+  String get g80Tip1 =>
+      'Siga o raio de trás para frente a partir do último alvo.';
+
+  @override
+  String get g80Tip2 => 'Um espelho fixo pode poupar um dos seus.';
+
+  @override
+  String get g80NoMirrors => 'Sem espelhos — mova um que você colocou.';
+
+  @override
+  String get g80AllLit => 'Todos os alvos estão iluminados.';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: '$lit de $all alvos iluminados.',
+      one: '$lit de $all alvo iluminado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g80Mirrors => 'Espelhos';
+
+  @override
+  String get g80Lit => 'Iluminados';
+
+  @override
+  String get g80Target => 'alvo';
+
+  @override
+  String get g80TargetLit => 'iluminado';
+
+  @override
+  String get g80YourMirror => 'seu espelho';
+
+  @override
+  String get g80FixedMirror => 'espelho fixo';
 }

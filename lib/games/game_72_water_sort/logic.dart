@@ -23,7 +23,6 @@ const int kLevelsPerStep = 4;
 final List<SortLevel> kWaterSortLevels = [
   for (var n = 1; n <= 7 * kLevelsPerStep; n++)
     SortLevel(
-      label: 'Level $n',
       key: '$n',
       seed: 7200 + n,
       config: SortConfig(colors: 6 + (n - 1) ~/ kLevelsPerStep),

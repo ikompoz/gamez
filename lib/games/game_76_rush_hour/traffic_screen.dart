@@ -66,7 +66,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
   bool _recorded = false;
   bool _usedHint = false;
   int? _selected;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   /// A vehicle being dragged, and how far, in squares, along its lane.
   int? _dragging;
@@ -157,7 +157,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
       (o) => v.facing > 0 ? o > v.offset : o < v.offset,
     );
     if (ahead.isEmpty) {
-      _notice = 'That car is blocked ahead. Back it up, or clear the way.';
+      _notice = (l) => l.g76CarBlocked;
       GameFeel.tap();
       return;
     }
@@ -184,7 +184,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
       if (offset != null && _game.slide(i, offset)) {
         _afterMove();
       } else {
-        _notice = 'That block cannot slide there.';
+        _notice = (l) => l.g76BlockNoSlide;
         GameFeel.tap();
       }
     });
@@ -237,22 +237,20 @@ class _TrafficScreenState extends State<TrafficScreen> {
     });
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isSolved) {
-      return _escape ? 'The way out is clear!' : 'The lot is empty!';
+      return _escape ? l.g76WayOut : l.g76LotEmpty;
     }
-    if (_notice != null) return _notice!;
+    if (_notice case final notice?) return notice(l);
     if (_escape) {
-      return _selected == null
-          ? 'Drag a ${widget.blocks ? "block" : "car"} along its lane, or tap '
-                'it and then a square.'
-          : 'Tap a square in its lane to slide it there.';
+      if (_selected != null) return l.g76TapLane;
+      return widget.blocks ? l.g76DragBlock : l.g76DragCar;
     }
     final left = [
       for (var i = 0; i < _game.vehicleCount; i++)
         if (!_game.isGone(i)) i,
     ].length;
-    return 'Tap a car to drive it forward, or drag it. $left left.';
+    return l.g76TapCar(left);
   }
 
   @override
@@ -260,6 +258,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
     final best = _bests[_level];
     final solvedCount = _bests.length;
     final hasNext = _level + 1 < widget.levels.length;
+    final l = context.l10n;
 
     return GameScaffold(
       title: widget.title,
@@ -269,25 +268,25 @@ class _TrafficScreenState extends State<TrafficScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo && !_game.isSolved ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Par', value: _par),
+          ScorePill.number(label: l.commonPar, value: _par),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : '$best',
             icon: Icons.emoji_events,
           ),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$solvedCount/${widget.levels.length}',
           ),
         ],
@@ -295,15 +294,15 @@ class _TrafficScreenState extends State<TrafficScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.moves == _par
-                  ? 'A perfect solve — par is $_par.'
-                  : 'Par is $_par.',
+                  ? l.commonPerfectPar(_par)
+                  : l.commonParIs(_par),
               isNewRecord: !_usedHint && best == _game.moves,
               onPlayAgain: hasNext ? () => _setLevel(_level + 1) : _reset,
-              playAgainLabel: hasNext ? 'Next Level' : 'Play Again',
+              playAgainLabel: hasNext ? l.commonNextLevel : l.commonPlayAgain,
             )
           : null,
       body: Column(
@@ -312,13 +311,14 @@ class _TrafficScreenState extends State<TrafficScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'Previous level',
+                tooltip: l.commonLevelPrevious,
                 onPressed: _level > 0 ? () => _setLevel(_level - 1) : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               Text(
-                'Level ${_level + 1}',
+                l.commonLevelNumber(_level + 1),
                 style: Theme.of(context).textTheme.titleMedium,
+                textDirection: context.languageDirection,
               ),
               if (best != null) ...[
                 const SizedBox(width: Insets.xs),
@@ -329,7 +329,7 @@ class _TrafficScreenState extends State<TrafficScreen> {
                 ),
               ],
               IconButton(
-                tooltip: 'Next level',
+                tooltip: l.commonLevelNext,
                 onPressed: hasNext ? () => _setLevel(_level + 1) : null,
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -370,15 +370,16 @@ class _TrafficScreenState extends State<TrafficScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -432,9 +433,10 @@ class _Lot extends StatelessWidget {
               width: cell,
               height: cell,
               child: Semantics(
-                label:
-                    'Row ${r + 1} column ${c + 1}'
-                    '${game.vehicleAt(r, c) == null ? ", empty" : ""}',
+                label: joinStates(context.l10n, [
+                  context.l10n.commonCellAt(r + 1, c + 1),
+                  if (game.vehicleAt(r, c) == null) context.l10n.commonEmpty,
+                ]),
                 button: true,
                 excludeSemantics: true,
                 onTap: () => onTapSquare(r, c),
@@ -487,12 +489,13 @@ class _Lot extends StatelessWidget {
         : _vehicleColors[i % _vehicleColors.length];
     final letter = game.puzzle.letters[i];
     final cells = v.cells;
+    final l = context.l10n;
     final facing = switch ((v.horizontal, v.facing)) {
-      (true, 1) => 'facing right',
-      (true, -1) => 'facing left',
-      (false, 1) => 'facing down',
-      (false, -1) => 'facing up',
-      _ => v.horizontal ? 'lying across' : 'standing up',
+      (true, 1) => l.g76FacingRight,
+      (true, -1) => l.g76FacingLeft,
+      (false, 1) => l.g76FacingDown,
+      (false, -1) => l.g76FacingUp,
+      _ => v.horizontal ? l.g76LyingAcross : l.g76StandingUp,
     };
 
     return AnimatedPositioned(
@@ -504,11 +507,17 @@ class _Lot extends StatelessWidget {
       width: width,
       height: height,
       child: Semantics(
-        label:
-            '${isTarget ? "Target" : "Vehicle"} $letter, $facing, '
-            'from row ${cells.first.$1 + 1} column ${cells.first.$2 + 1} '
-            'to row ${cells.last.$1 + 1} column ${cells.last.$2 + 1}'
-            '${selected == i ? ", selected" : ""}',
+        label: joinStates(l, [
+          if (isTarget) l.g76Target(letter) else l.g76Vehicle(letter),
+          facing,
+          l.g76FromTo(
+            cells.first.$1 + 1,
+            cells.first.$2 + 1,
+            cells.last.$1 + 1,
+            cells.last.$2 + 1,
+          ),
+          if (selected == i) l.commonSelected,
+        ]),
         button: true,
         excludeSemantics: true,
         onTap: () => onTapSquare(v.row, v.col),

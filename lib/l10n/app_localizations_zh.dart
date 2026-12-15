@@ -6164,11 +6164,507 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g70NoAnswer => '这些拼块不可能都留着——没有任何解法包含它们。';
 
   @override
-  String get g70HintTimeout => '没能及时找到提示，请再试一次。';
+  String get commonHintTimeout => '没能及时找到提示，请再试一次。';
 
   @override
   String get g70AllFit => '十二块全部放好了。';
 
   @override
   String get g70TurnHint => '旋转或翻转它，然后拖过去或点按要放的位置。';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return '第 $number 关';
+  }
+
+  @override
+  String get commonLevelPrevious => '上一关';
+
+  @override
+  String get commonLevelNext => '下一关';
+
+  @override
+  String get commonRestartDeal => '重新开始这一局';
+
+  @override
+  String get commonPar => '标准步数';
+
+  @override
+  String commonParIs(Object par) {
+    return '标准步数为 $par。';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return '完美解法——标准步数为 $par。';
+  }
+
+  @override
+  String get commonColorTeal => '蓝绿';
+
+  @override
+  String get commonColorIndigo => '靛蓝';
+
+  @override
+  String get commonColorBrown => '棕色';
+
+  @override
+  String get commonColorSilver => '银色';
+
+  @override
+  String get g71Objective => '不断倒色，直到每根试管里只有一种颜色。';
+
+  @override
+  String get g71Rule1 => '点一根试管，再点要倒入的位置。最上面的颜色会倒过去，能装多少倒多少。';
+
+  @override
+  String get g71Rule2 => '可以倒在相同颜色上，或倒进空试管。';
+
+  @override
+  String get g71Rule3 => '撤销可退回一步。每一局都有解。';
+
+  @override
+  String get g71Tip1 => '尽量长时间保留一根空试管。';
+
+  @override
+  String get g71Tip2 => '卡住时，提示会告诉你当前局面是否还有解。';
+
+  @override
+  String get g71BallNoFit => '那个球不能放到那里。';
+
+  @override
+  String get g71PourNoFit => '不能倒到那里。';
+
+  @override
+  String get g71DeadEnd => '这个局面无解——撤销几步吧。';
+
+  @override
+  String get g71AllSorted => '所有试管都排好了。';
+
+  @override
+  String get g71NoMoves => '无路可走——撤销或重新开始。';
+
+  @override
+  String get g71TapBallTarget => '现在点最上面的球要去的位置。';
+
+  @override
+  String get g71TapPourTarget => '现在点要倒入的位置。';
+
+  @override
+  String get g71TapTube => '点一根试管，再点要把它顶部颜色移过去的试管。';
+
+  @override
+  String g71SortedIn(num count) {
+    return '$count 步排好';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return '第 $number 根试管（共 $count 根）';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return '从下到上：$colours';
+  }
+
+  @override
+  String get g71Complete => '已完成';
+
+  @override
+  String get g72Objective => '一关接一关，倒到每根试管里只有一种颜色。';
+
+  @override
+  String get g72Rule3 => '每关都是固定的谜题——开始六种颜色，到最后十二种。每关都有解。';
+
+  @override
+  String get g72Tip1 => '尽早把一根试管装满同一种颜色，这样能为其余颜色腾出空间。';
+
+  @override
+  String get g72Tip2 => '用提示来检查当前局面是否还有解。';
+
+  @override
+  String get g73Objective => '移动小球，直到每根试管里只有一种颜色。';
+
+  @override
+  String get g73Rule1 => '点一根试管，再点它最上面的球要去的位置。一次只移动一个球。';
+
+  @override
+  String get g73Rule2 => '球可以放在同色的球上，或放进空试管。';
+
+  @override
+  String get g73Tip1 => '一次移一个球比倒色费步数——在装满空余试管前先想好顺序。';
+
+  @override
+  String get g74Objective => '让棋子跳吃，直到只剩一枚——且在中心孔里。';
+
+  @override
+  String get g74Rule1 => '点一枚棋子，再点上下左右隔一格的空孔。被跳过的棋子会被拿掉。';
+
+  @override
+  String get g74Rule2 => '无子可跳时游戏结束。中心只剩一枚是完美结局；剩得越少越好。';
+
+  @override
+  String get g74Rule3 => '撤销可退回一跳。';
+
+  @override
+  String get g74Tip1 => '先清空十字的四臂，再清中间。';
+
+  @override
+  String get g74Tip2 => '困在某一臂角落的棋子再也够不到了。';
+
+  @override
+  String get g74NoJump => '那枚棋子无处可跳。';
+
+  @override
+  String get g74BadJump => '棋子要跳过一枚相邻棋子，落进空孔。';
+
+  @override
+  String get g74DeadEnd => '这个局面无法完成——撤销几跳吧。';
+
+  @override
+  String get g74HintTimeout => '从这里没能及时找到提示。撤销后再试一次。';
+
+  @override
+  String get g74Solved => '只剩一枚，正在终点孔上。';
+
+  @override
+  String get g74NotOnFinish => '只剩一枚——但不在终点孔上。';
+
+  @override
+  String g74Stuck(num count) {
+    return '无子可跳。还剩 $count 枚。';
+  }
+
+  @override
+  String get g74TapHole => '点高亮的孔跳过去。';
+
+  @override
+  String get g74TapPeg => '点一枚棋子，再点它要跳到的孔。';
+
+  @override
+  String get g74Pegs => '棋子';
+
+  @override
+  String get g74Jumps => '跳数';
+
+  @override
+  String g74LeftCount(Object count) {
+    return '剩 $count';
+  }
+
+  @override
+  String get g74SolvedBang => '解开了！';
+
+  @override
+  String g74PegsLeft(num count) {
+    return '剩 $count 枚';
+  }
+
+  @override
+  String get g74LastPegFinish => '最后一枚棋子停在终点孔上。';
+
+  @override
+  String get g74UndoTryAnother => '撤销后换一种走法试试。';
+
+  @override
+  String get g74NextPattern => '下一个图案';
+
+  @override
+  String get g74PatternPrevious => '上一个图案';
+
+  @override
+  String get g74PatternNext => '下一个图案';
+
+  @override
+  String get g74Peg => '有棋子';
+
+  @override
+  String get g74FinishHole => '终点孔';
+
+  @override
+  String get g74CanLand => '可以落在这里';
+
+  @override
+  String get g75Objective => '把每个图案清到只剩一枚，且在菱形中心。';
+
+  @override
+  String get g75Rule2 => '每关从不同的图案开始。中间带圈的孔就是最后一枚棋子要停的地方。';
+
+  @override
+  String get g75Rule3 => '撤销可退回一跳。每个图案都有解。';
+
+  @override
+  String get g75Tip1 => '从外往里清：离中心远的棋子最难回来。';
+
+  @override
+  String get g75Tip2 => '提示还会告诉你局面何时已无法完成。';
+
+  @override
+  String get g75Cross => '十字';
+
+  @override
+  String get g75LowCross => '低十字';
+
+  @override
+  String get g75LongCross => '长十字';
+
+  @override
+  String get g75Plus => '加号';
+
+  @override
+  String get g75Tee => 'T 形';
+
+  @override
+  String get g75Arrow => '箭头';
+
+  @override
+  String get g75Fountain => '喷泉';
+
+  @override
+  String get g75Ring => '圆环';
+
+  @override
+  String get g75Pyramid => '金字塔';
+
+  @override
+  String get g75Hourglass => '沙漏';
+
+  @override
+  String get g75Window => '窗户';
+
+  @override
+  String get g75Diamond => '菱形';
+
+  @override
+  String get g75Square => '正方形';
+
+  @override
+  String get g76Objective => '把其他车挪开，让红车从右边的出口开出去。';
+
+  @override
+  String get g76Rule1 => '车只能沿自己的车道前后滑动。';
+
+  @override
+  String get g76Rule2 => '拖动车来滑动它，或先点车再点它车道上的格子。';
+
+  @override
+  String get g76Rule3 => '一次滑动算一步，不论多远。标准步数是本关所需的最少步数。';
+
+  @override
+  String get g76Tip1 => '倒着想：挡住红车的那辆车要动之前，得先挪开什么？';
+
+  @override
+  String get g76Tip2 => '提示总是给出最短解法的第一步。';
+
+  @override
+  String get g76CarBlocked => '那辆车前方被挡住了。往后倒，或者先清出路来。';
+
+  @override
+  String get g76BlockNoSlide => '那块木块滑不到那里。';
+
+  @override
+  String get g76WayOut => '出口畅通了！';
+
+  @override
+  String get g76LotEmpty => '停车场空了！';
+
+  @override
+  String get g76DragCar => '沿车道拖动一辆车，或先点车再点一个格子。';
+
+  @override
+  String get g76DragBlock => '沿轨道拖动一块木块，或先点木块再点一个格子。';
+
+  @override
+  String get g76TapLane => '点它车道上的格子，把它滑过去。';
+
+  @override
+  String g76TapCar(Object count) {
+    return '点一辆车让它向前开，或拖动它。还剩 $count 辆。';
+  }
+
+  @override
+  String get g76FacingRight => '朝右';
+
+  @override
+  String get g76FacingLeft => '朝左';
+
+  @override
+  String get g76FacingDown => '朝下';
+
+  @override
+  String get g76FacingUp => '朝上';
+
+  @override
+  String get g76LyingAcross => '横放';
+
+  @override
+  String get g76StandingUp => '竖放';
+
+  @override
+  String g76Target(Object letter) {
+    return '目标 $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return '车辆 $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return '从第 $row1 行第 $col1 列到第 $row2 行第 $col2 列';
+  }
+
+  @override
+  String get g77Objective => '滑动木块，直到红色木块能从右边的缺口滑出去。';
+
+  @override
+  String get g77Rule1 => '横放的木块左右滑，竖放的木块上下滑。';
+
+  @override
+  String get g77Rule2 => '拖动木块来滑动它，或先点木块再点它轨道上的格子。';
+
+  @override
+  String get g77Rule3 => '一次滑动算一步，不论多远。标准步数是一关所需的最少步数。';
+
+  @override
+  String get g77Tip1 => '找出挡住红木块的那块，再看是什么挡住了它。';
+
+  @override
+  String get g77Tip2 => '共三十关，从两步到二十五步。';
+
+  @override
+  String get g78Objective => '把所有车都开出停车场。';
+
+  @override
+  String get g78Rule1 => '车朝车头灯方向向前开出，前提是到边缘之前没有阻挡。';
+
+  @override
+  String get g78Rule2 => '点车让它尽量往前开，路通就直接开出去。拖动车可以倒车或沿车道挪动。';
+
+  @override
+  String get g78Rule3 => '开一次或挪一次算一步。标准步数是一关所需的最少步数。';
+
+  @override
+  String get g78Tip1 => '前方被挡的车可能需要先倒车，让横穿的车过去。';
+
+  @override
+  String get g78Tip2 => '车头朝向空车道的车总能先走。';
+
+  @override
+  String get g79Objective => '摆放并旋转拼块，使每对相接的边都吻合，平边全部朝外围一圈。';
+
+  @override
+  String get g79Rule1 => '点拼块可顺时针转四分之一圈。';
+
+  @override
+  String get g79Rule2 => '把一块拖到另一块上可交换位置——或长按一块，再点它要去的位置。';
+
+  @override
+  String get g79Rule3 => '颜色和符号都相同的边才算吻合。';
+
+  @override
+  String get g79Tip1 => '有两条平边的是角块，有一条平边的是边块。';
+
+  @override
+  String get g79Tip2 => '先拼外框，再往里拼。';
+
+  @override
+  String get g79RedCircle => '红色圆形';
+
+  @override
+  String get g79BlueTriangle => '蓝色三角形';
+
+  @override
+  String get g79YellowSquare => '黄色正方形';
+
+  @override
+  String get g79GreenDiamond => '绿色菱形';
+
+  @override
+  String get g79Flat => '平边';
+
+  @override
+  String get g79AllMatch => '所有边都吻合了。';
+
+  @override
+  String get g79TapWhere => '点这块拼块要去的位置。';
+
+  @override
+  String g79EdgesWrong(num count) {
+    return '有 $count 条边不吻合。';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    return '有 $count 条带图案的边在外框上。';
+  }
+
+  @override
+  String get g79TapTurn => '点按旋转，拖动交换。';
+
+  @override
+  String get g79HideMismatches => '隐藏不吻合处';
+
+  @override
+  String get g79ShowMismatches => '显示不吻合处';
+
+  @override
+  String get g79PlacePiece => '放一块';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return '拼块：北 $north，东 $east，南 $south，西 $west';
+  }
+
+  @override
+  String get g79PickedUp => '已拿起';
+
+  @override
+  String get g80Objective => '摆放镜子，让激光穿过每个目标。';
+
+  @override
+  String get g80Rule1 => '点空格放一面镜子；再点旋转，第三次点移除。';
+
+  @override
+  String get g80Rule2 => '每关给的镜子恰好够用——不多一面。';
+
+  @override
+  String get g80Rule3 => '墙会挡住光束。灰色镜子是固定的。目标会让光束穿过。';
+
+  @override
+  String get g80Tip1 => '从最后一个目标往回追光束。';
+
+  @override
+  String get g80Tip2 => '一面固定镜子能帮你省下一面自己的。';
+
+  @override
+  String get g80NoMirrors => '镜子用完了——挪一面你放过的。';
+
+  @override
+  String get g80AllLit => '所有目标都亮了。';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    return '$all 个目标中已点亮 $lit 个。';
+  }
+
+  @override
+  String get g80Mirrors => '镜子';
+
+  @override
+  String get g80Lit => '已亮';
+
+  @override
+  String get g80Target => '目标';
+
+  @override
+  String get g80TargetLit => '已点亮';
+
+  @override
+  String get g80YourMirror => '你的镜子';
+
+  @override
+  String get g80FixedMirror => '固定镜子';
 }

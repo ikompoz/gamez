@@ -6790,7 +6790,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'ये सारे टुकड़े नहीं रह सकते — कोई हल इन्हें नहीं रखता।';
 
   @override
-  String get g70HintTimeout => 'समय पर कोई संकेत नहीं मिला। फिर कोशिश करें।';
+  String get commonHintTimeout => 'समय पर कोई संकेत नहीं मिला। फिर कोशिश करें।';
 
   @override
   String get g70AllFit => 'बारहों टुकड़े फ़िट हो गए।';
@@ -6798,4 +6798,585 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get g70TurnHint =>
       'उसे घुमाएँ या पलटें, फिर खींचें या वहाँ टैप करें जहाँ वह जाएगा।';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return 'स्तर $number';
+  }
+
+  @override
+  String get commonLevelPrevious => 'पिछला स्तर';
+
+  @override
+  String get commonLevelNext => 'अगला स्तर';
+
+  @override
+  String get commonRestartDeal => 'यही खेल फिर से शुरू करें';
+
+  @override
+  String get commonPar => 'पार';
+
+  @override
+  String commonParIs(Object par) {
+    return 'पार $par है।';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return 'एकदम सही हल — पार $par है।';
+  }
+
+  @override
+  String get commonColorTeal => 'हरा-नीला';
+
+  @override
+  String get commonColorIndigo => 'नील';
+
+  @override
+  String get commonColorBrown => 'भूरा';
+
+  @override
+  String get commonColorSilver => 'चाँदी';
+
+  @override
+  String get g71Objective =>
+      'तब तक उड़ेलें जब तक हर नली में एक ही रंग न रह जाए।';
+
+  @override
+  String get g71Rule1 =>
+      'एक नली पर टैप करें, फिर जहाँ उड़ेलना है। ऊपर का रंग उड़ेला जाता है, जितना समा सके।';
+
+  @override
+  String get g71Rule2 => 'आप उसी रंग पर या खाली नली में उड़ेल सकते हैं।';
+
+  @override
+  String get g71Rule3 => 'पूर्ववत एक चाल वापस लेता है। हर खेल हल हो सकता है।';
+
+  @override
+  String get g71Tip1 => 'जितनी देर हो सके एक अतिरिक्त नली खाली रखें।';
+
+  @override
+  String get g71Tip2 =>
+      'अटक जाएँ तो संकेत बताता है कि स्थिति अब भी हल हो सकती है या नहीं।';
+
+  @override
+  String get g71BallNoFit => 'वह गेंद वहाँ नहीं जा सकती।';
+
+  @override
+  String get g71PourNoFit => 'वह वहाँ नहीं उड़ेला जा सकता।';
+
+  @override
+  String get g71DeadEnd =>
+      'यह स्थिति हल नहीं हो सकती — कुछ चालें पूर्ववत करें।';
+
+  @override
+  String get g71AllSorted => 'हर नली छँट गई है।';
+
+  @override
+  String get g71NoMoves => 'कोई चाल नहीं बची — पूर्ववत करें या फिर शुरू करें।';
+
+  @override
+  String get g71TapBallTarget => 'अब वहाँ टैप करें जहाँ ऊपर की गेंद जाएगी।';
+
+  @override
+  String get g71TapPourTarget => 'अब वहाँ टैप करें जहाँ उड़ेलना है।';
+
+  @override
+  String get g71TapTube =>
+      'एक नली पर टैप करें, फिर उस नली पर जिसमें उसका ऊपरी रंग ले जाना है।';
+
+  @override
+  String g71SortedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चालों में छँटा',
+      one: '$count चाल में छँटा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return '$count में से नली $number';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return 'नीचे से ऊपर: $colours';
+  }
+
+  @override
+  String get g71Complete => 'पूरी';
+
+  @override
+  String get g72Objective =>
+      'स्तर दर स्तर, तब तक उड़ेलें जब तक हर नली में एक ही रंग न रह जाए।';
+
+  @override
+  String get g72Rule3 =>
+      'हर स्तर एक तय पहेली है — शुरू में छह रंग, अंत तक बारह। हर एक हल हो सकती है।';
+
+  @override
+  String get g72Tip1 =>
+      'जल्दी एक नली को एक रंग से भर दें: इससे बाकी के लिए जगह बनती है।';
+
+  @override
+  String get g72Tip2 =>
+      'संकेत से जाँचें कि स्थिति अब भी हल हो सकती है या नहीं।';
+
+  @override
+  String get g73Objective =>
+      'गेंदें तब तक खिसकाएँ जब तक हर नली में एक ही रंग न रह जाए।';
+
+  @override
+  String get g73Rule1 =>
+      'एक नली पर टैप करें, फिर जहाँ उसकी ऊपरी गेंद जाएगी। एक बार में एक गेंद चलती है।';
+
+  @override
+  String get g73Rule2 => 'गेंद उसी रंग की गेंद पर या खाली नली में जा सकती है।';
+
+  @override
+  String get g73Tip1 =>
+      'एक-एक गेंद खिसकाने में उड़ेलने से ज़्यादा चालें लगती हैं — अतिरिक्त नली भरने से पहले क्रम सोच लें।';
+
+  @override
+  String get g74Objective =>
+      'खूँटियों से कूदते रहें जब तक एक न बचे — बीच वाले छेद में।';
+
+  @override
+  String get g74Rule1 =>
+      'एक खूँटी पर टैप करें, फिर दो कदम दूर ऊपर, नीचे, बाएँ या दाएँ खाली छेद पर। जिस खूँटी पर से कूदी, वह हट जाती है।';
+
+  @override
+  String get g74Rule2 =>
+      'कोई छलाँग न बचे तो खेल ख़त्म। बीच में एक खूँटी सबसे अच्छा अंत है; जितनी कम बचें, उतना अच्छा।';
+
+  @override
+  String get g74Rule3 => 'पूर्ववत एक छलाँग वापस लेता है।';
+
+  @override
+  String get g74Tip1 => 'बीच से पहले क्रॉस की भुजाएँ खाली करें।';
+
+  @override
+  String get g74Tip2 =>
+      'किसी भुजा के कोने में अकेली छूटी खूँटियाँ फिर कभी नहीं पहुँची जा सकतीं।';
+
+  @override
+  String get g74NoJump => 'उस खूँटी के लिए कोई छलाँग नहीं।';
+
+  @override
+  String get g74BadJump => 'खूँटी एक पड़ोसी के ऊपर से खाली छेद में कूदती है।';
+
+  @override
+  String get g74DeadEnd =>
+      'यह स्थिति पूरी नहीं हो सकती — कुछ छलाँगें पूर्ववत करें।';
+
+  @override
+  String get g74HintTimeout =>
+      'यहाँ से समय पर कोई संकेत नहीं मिला। पूर्ववत करके फिर कोशिश करें।';
+
+  @override
+  String get g74Solved => 'एक खूँटी बची, अंतिम छेद पर।';
+
+  @override
+  String get g74NotOnFinish => 'एक खूँटी बची — पर अंतिम छेद पर नहीं।';
+
+  @override
+  String g74Stuck(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'कोई छलाँग नहीं बची। $count खूँटियाँ बची हैं।',
+      one: 'कोई छलाँग नहीं बची। $count खूँटी बची है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74TapHole => 'वहाँ कूदने के लिए किसी चमकते छेद पर टैप करें।';
+
+  @override
+  String get g74TapPeg => 'एक खूँटी पर टैप करें, फिर उस छेद पर जहाँ वह कूदेगी।';
+
+  @override
+  String get g74Pegs => 'खूँटियाँ';
+
+  @override
+  String get g74Jumps => 'छलाँगें';
+
+  @override
+  String g74LeftCount(Object count) {
+    return '$count बचीं';
+  }
+
+  @override
+  String get g74SolvedBang => 'हल हो गया!';
+
+  @override
+  String g74PegsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खूँटियाँ बचीं',
+      one: '$count खूँटी बची',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74LastPegFinish => 'आख़िरी खूँटी अंतिम छेद पर है।';
+
+  @override
+  String get g74UndoTryAnother => 'दूसरा तरीका आज़माने के लिए पूर्ववत करें।';
+
+  @override
+  String get g74NextPattern => 'अगला पैटर्न';
+
+  @override
+  String get g74PatternPrevious => 'पिछला पैटर्न';
+
+  @override
+  String get g74PatternNext => 'अगला पैटर्न';
+
+  @override
+  String get g74Peg => 'खूँटी';
+
+  @override
+  String get g74FinishHole => 'अंतिम छेद';
+
+  @override
+  String get g74CanLand => 'यहाँ उतर सकते हैं';
+
+  @override
+  String get g75Objective =>
+      'हर पैटर्न को एक खूँटी तक साफ़ करें, हीरे के बीच में।';
+
+  @override
+  String get g75Rule2 =>
+      'हर स्तर एक अलग पैटर्न से शुरू होता है। बीच का घेरे वाला छेद वह जगह है जहाँ आख़िरी खूँटी खड़ी होनी चाहिए।';
+
+  @override
+  String get g75Rule3 =>
+      'पूर्ववत एक छलाँग वापस लेता है। हर पैटर्न हल हो सकता है।';
+
+  @override
+  String get g75Tip1 =>
+      'बाहर से अंदर की ओर चलें: बीच से दूर की खूँटियों को लौटने में सबसे ज़्यादा मदद चाहिए।';
+
+  @override
+  String get g75Tip2 =>
+      'संकेत यह भी बताता है कि कब कोई स्थिति अब पूरी नहीं हो सकती।';
+
+  @override
+  String get g75Cross => 'क्रॉस';
+
+  @override
+  String get g75LowCross => 'नीचा क्रॉस';
+
+  @override
+  String get g75LongCross => 'लंबा क्रॉस';
+
+  @override
+  String get g75Plus => 'प्लस';
+
+  @override
+  String get g75Tee => 'टी';
+
+  @override
+  String get g75Arrow => 'तीर';
+
+  @override
+  String get g75Fountain => 'फव्वारा';
+
+  @override
+  String get g75Ring => 'छल्ला';
+
+  @override
+  String get g75Pyramid => 'पिरामिड';
+
+  @override
+  String get g75Hourglass => 'रेतघड़ी';
+
+  @override
+  String get g75Window => 'खिड़की';
+
+  @override
+  String get g75Diamond => 'हीरा';
+
+  @override
+  String get g75Square => 'वर्ग';
+
+  @override
+  String get g76Objective =>
+      'दूसरी गाड़ियों को रास्ते से हटाएँ ताकि लाल गाड़ी दाईं ओर के निकास से बाहर जा सके।';
+
+  @override
+  String get g76Rule1 => 'गाड़ियाँ सिर्फ़ अपनी लेन में आगे-पीछे खिसकती हैं।';
+
+  @override
+  String get g76Rule2 =>
+      'गाड़ी खिसकाने के लिए उसे खींचें, या उस पर टैप करके फिर उसकी लेन के किसी खाने पर।';
+
+  @override
+  String get g76Rule3 =>
+      'एक चाल एक बार खिसकाना है, चाहे जितनी दूर। पार स्तर के लिए ज़रूरी सबसे कम चालें हैं।';
+
+  @override
+  String get g76Tip1 =>
+      'उल्टा सोचें: लाल गाड़ी को रोकने वाली गाड़ी के हिलने से पहले क्या हिलना ज़रूरी है?';
+
+  @override
+  String get g76Tip2 => 'संकेत हमेशा सबसे छोटे हल की पहली चाल बताता है।';
+
+  @override
+  String get g76CarBlocked =>
+      'उस गाड़ी के आगे रुकावट है। उसे पीछे करें या रास्ता खाली करें।';
+
+  @override
+  String get g76BlockNoSlide => 'वह ब्लॉक वहाँ नहीं खिसक सकता।';
+
+  @override
+  String get g76WayOut => 'बाहर का रास्ता खुला है!';
+
+  @override
+  String get g76LotEmpty => 'पार्किंग खाली है!';
+
+  @override
+  String get g76DragCar =>
+      'किसी गाड़ी को उसकी लेन में खींचें, या उस पर टैप करके फिर किसी खाने पर।';
+
+  @override
+  String get g76DragBlock =>
+      'किसी ब्लॉक को उसकी लेन में खींचें, या उस पर टैप करके फिर किसी खाने पर।';
+
+  @override
+  String get g76TapLane =>
+      'उसे वहाँ खिसकाने के लिए उसकी लेन के किसी खाने पर टैप करें।';
+
+  @override
+  String g76TapCar(Object count) {
+    return 'गाड़ी को आगे चलाने के लिए उस पर टैप करें, या खींचें। $count बचीं।';
+  }
+
+  @override
+  String get g76FacingRight => 'दाईं ओर मुँह';
+
+  @override
+  String get g76FacingLeft => 'बाईं ओर मुँह';
+
+  @override
+  String get g76FacingDown => 'नीचे की ओर मुँह';
+
+  @override
+  String get g76FacingUp => 'ऊपर की ओर मुँह';
+
+  @override
+  String get g76LyingAcross => 'आड़ा पड़ा';
+
+  @override
+  String get g76StandingUp => 'खड़ा';
+
+  @override
+  String g76Target(Object letter) {
+    return 'लक्ष्य $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return 'वाहन $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return 'पंक्ति $row1 स्तंभ $col1 से पंक्ति $row2 स्तंभ $col2 तक';
+  }
+
+  @override
+  String get g77Objective =>
+      'लकड़ी के ब्लॉक खिसकाएँ ताकि लाल ब्लॉक दाईं ओर के खाली स्थान से बाहर निकल सके।';
+
+  @override
+  String get g77Rule1 =>
+      'लेटे ब्लॉक बाएँ-दाएँ खिसकते हैं; खड़े ब्लॉक ऊपर-नीचे।';
+
+  @override
+  String get g77Rule2 =>
+      'ब्लॉक खिसकाने के लिए उसे खींचें, या उस पर टैप करके फिर उसकी लेन के किसी खाने पर।';
+
+  @override
+  String get g77Rule3 =>
+      'एक चाल एक बार खिसकाना है, चाहे जितनी दूर। पार किसी स्तर के लिए ज़रूरी सबसे कम चालें हैं।';
+
+  @override
+  String get g77Tip1 =>
+      'लाल ब्लॉक के रास्ते का ब्लॉक ढूँढें, फिर देखें कि उसे क्या रोक रहा है।';
+
+  @override
+  String get g77Tip2 => 'तीस स्तर, दो चालों से पच्चीस तक।';
+
+  @override
+  String get g78Objective => 'हर गाड़ी को पार्किंग से बाहर निकालें।';
+
+  @override
+  String get g78Rule1 =>
+      'गाड़ी आगे की ओर — जिधर उसकी हेडलाइट हैं — तब निकलती है जब किनारे तक कुछ रास्ते में न हो।';
+
+  @override
+  String get g78Rule2 =>
+      'गाड़ी पर टैप करें ताकि वह जितना हो सके आगे जाए, और रास्ता खुला हो तो बाहर निकल जाए। पीछे करने या लेन में खिसकाने के लिए खींचें।';
+
+  @override
+  String get g78Rule3 =>
+      'एक चाल एक बार चलाना या खिसकाना है। पार किसी स्तर के लिए ज़रूरी सबसे कम चालें हैं।';
+
+  @override
+  String get g78Tip1 =>
+      'आगे से रुकी गाड़ी को शायद पीछे होना पड़े ताकि आर-पार जाने वाली गाड़ी निकल सके।';
+
+  @override
+  String get g78Tip2 =>
+      'खाली लेन की ओर मुँह वाली गाड़ियाँ हमेशा पहले जा सकती हैं।';
+
+  @override
+  String get g79Objective =>
+      'टुकड़ों को रखें और घुमाएँ ताकि छूते किनारों की हर जोड़ी मेल खाए, और सपाट किनारे पूरे बाहर की ओर हों।';
+
+  @override
+  String get g79Rule1 =>
+      'टुकड़े को घड़ी की दिशा में चौथाई घुमाने के लिए उस पर टैप करें।';
+
+  @override
+  String get g79Rule2 =>
+      'दो टुकड़ों की जगह बदलने के लिए एक को दूसरे पर खींचें — या एक को देर तक दबाकर फिर वहाँ टैप करें जहाँ उसे जाना है।';
+
+  @override
+  String get g79Rule3 => 'किनारे तब मेल खाते हैं जब उनका रंग और चिह्न एक हो।';
+
+  @override
+  String get g79Tip1 =>
+      'दो सपाट किनारों वाले टुकड़े कोने हैं; एक सपाट किनारे वाले, किनारे।';
+
+  @override
+  String get g79Tip2 => 'पहले किनारा बनाएँ, फिर अंदर की ओर बढ़ें।';
+
+  @override
+  String get g79RedCircle => 'लाल गोला';
+
+  @override
+  String get g79BlueTriangle => 'नीला त्रिकोण';
+
+  @override
+  String get g79YellowSquare => 'पीला वर्ग';
+
+  @override
+  String get g79GreenDiamond => 'हरा हीरा';
+
+  @override
+  String get g79Flat => 'सपाट';
+
+  @override
+  String get g79AllMatch => 'हर किनारा मेल खाता है।';
+
+  @override
+  String get g79TapWhere => 'वहाँ टैप करें जहाँ यह टुकड़ा जाना चाहिए।';
+
+  @override
+  String g79EdgesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count किनारे मेल नहीं खाते।',
+      one: '$count किनारा मेल नहीं खाता।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आकार वाले किनारे बाहरी सीमा पर हैं।',
+      one: '$count आकार वाला किनारा बाहरी सीमा पर है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g79TapTurn => 'घुमाने के लिए टैप करें, बदलने के लिए खींचें।';
+
+  @override
+  String get g79HideMismatches => 'बेमेल छिपाएँ';
+
+  @override
+  String get g79ShowMismatches => 'बेमेल दिखाएँ';
+
+  @override
+  String get g79PlacePiece => 'एक टुकड़ा रखें';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return 'टुकड़ा: उत्तर $north, पूर्व $east, दक्षिण $south, पश्चिम $west';
+  }
+
+  @override
+  String get g79PickedUp => 'उठाया गया';
+
+  @override
+  String get g80Objective => 'दर्पण रखें ताकि लेज़र हर लक्ष्य से होकर गुज़रे।';
+
+  @override
+  String get g80Rule1 =>
+      'दर्पण रखने के लिए खाली खाने पर टैप करें; घुमाने के लिए फिर टैप करें, और हटाने के लिए तीसरी बार।';
+
+  @override
+  String get g80Rule2 =>
+      'हर स्तर उतने ही दर्पण देता है जितने ज़रूरी हैं — ज़्यादा नहीं।';
+
+  @override
+  String get g80Rule3 =>
+      'दीवारें किरण रोकती हैं। धूसर दर्पण स्थिर हैं। लक्ष्य किरण को गुज़रने देते हैं।';
+
+  @override
+  String get g80Tip1 => 'आख़िरी लक्ष्य से किरण को उल्टा ट्रेस करें।';
+
+  @override
+  String get g80Tip2 => 'एक स्थिर दर्पण आपका एक दर्पण बचा सकता है।';
+
+  @override
+  String get g80NoMirrors =>
+      'कोई दर्पण नहीं बचा — रखे हुए किसी दर्पण को हटाएँ।';
+
+  @override
+  String get g80AllLit => 'हर लक्ष्य रोशन है।';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: '$all में से $lit लक्ष्य रोशन।',
+      one: '$all में से $lit लक्ष्य रोशन।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g80Mirrors => 'दर्पण';
+
+  @override
+  String get g80Lit => 'रोशन';
+
+  @override
+  String get g80Target => 'लक्ष्य';
+
+  @override
+  String get g80TargetLit => 'रोशन';
+
+  @override
+  String get g80YourMirror => 'आपका दर्पण';
+
+  @override
+  String get g80FixedMirror => 'स्थिर दर्पण';
 }

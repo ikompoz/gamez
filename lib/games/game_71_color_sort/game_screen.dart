@@ -22,34 +22,21 @@ class GameScreen extends StatelessWidget {
   /// deals with one spare cannot be solved, so the solver deals only
   /// those that can — which are the ones that take real planning.
   static const levels = [
-    SortLevel(label: 'Easy', key: 'easy', config: SortConfig(colors: 4)),
-    SortLevel(label: 'Medium', key: 'medium', config: SortConfig(colors: 6)),
-    SortLevel(
-      label: 'Hard',
-      key: 'hard',
-      config: SortConfig(colors: 6, spareTubes: 1),
-    ),
+    SortLevel(key: 'easy', config: SortConfig(colors: 4)),
+    SortLevel(key: 'medium', config: SortConfig(colors: 6)),
+    SortLevel(key: 'hard', config: SortConfig(colors: 6, spareTubes: 1)),
   ];
 
-  static const rules = GameRules(
-    objective: 'Pour until every tube holds a single colour.',
-    rules: [
-      'Tap a tube, then tap where to pour. The top colour pours, as much '
-          'of it as fits.',
-      'You can pour onto the same colour or into an empty tube.',
-      'Undo takes back a move. Every deal can be solved.',
-    ],
-    tips: [
-      'Keep a spare tube empty for as long as you can.',
-      'If you get stuck, the hint says whether the position can still be '
-          'solved.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g71Objective,
+    rules: [l.g71Rule1, l.g71Rule2, l.g71Rule3],
+    tips: [l.g71Tip1, l.g71Tip2],
   );
 
   @override
   Widget build(BuildContext context) => SortScreen(
-    title: 'Color Sort',
-    rules: rules,
+    title: context.l10n.game71Name,
+    rules: rules(context.l10n),
     levels: levels,
     bestKeyPrefix: 'game_71_bestscore_',
     initialLevel: difficulty,

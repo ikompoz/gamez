@@ -6,6 +6,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/design/design.dart';
 import 'logic.dart';
 
+/// A board's name, from its id.
+String pegBoardName(AppLocalizations l, PegBoard board) => switch (board.id) {
+  'cross' => l.g75Cross,
+  'lowCross' => l.g75LowCross,
+  'longCross' => l.g75LongCross,
+  'plus' => l.g75Plus,
+  'tee' => l.g75Tee,
+  'arrow' => l.g75Arrow,
+  'fountain' => l.g75Fountain,
+  'ring' => l.g75Ring,
+  'pyramid' => l.g75Pyramid,
+  'hourglass' => l.g75Hourglass,
+  'window' => l.g75Window,
+  'diamond' => l.g75Diamond,
+  'square' => l.g75Square,
+  _ => l.game74Name,
+};
+
 /// The screen shared by Peg Solitaire and Hi-Q.
 ///
 /// Presentation only; the rules live in [PegGame].
@@ -48,7 +66,7 @@ class _PegScreenState extends State<PegScreen> {
   bool _recorded = false;
   bool _usedHint = false;
   (int, int)? _selected;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -123,7 +141,7 @@ class _PegScreenState extends State<PegScreen> {
       if (_game.hasPeg(row, col)) {
         _selected = from == (row, col) ? null : (row, col);
         if (_selected != null && _game.jumpsFrom(row, col).isEmpty) {
-          _notice = 'That peg has no jump.';
+          _notice = (l) => l.g74NoJump;
         }
         return;
       }
@@ -133,7 +151,7 @@ class _PegScreenState extends State<PegScreen> {
         GameFeel.tick();
         _afterJump();
       } else {
-        _notice = 'A peg jumps over one neighbour into an empty hole.';
+        _notice = (l) => l.g74BadJump;
         GameFeel.tap();
       }
     });
@@ -151,26 +169,24 @@ class _PegScreenState extends State<PegScreen> {
           GameFeel.success();
           _afterJump();
         case PegHint.deadEnd:
-          _notice = 'This position cannot be finished — undo some jumps.';
+          _notice = (l) => l.g74DeadEnd;
         case PegHint.unknown:
-          _notice = 'No hint found in time from here. Undo and try again.';
+          _notice = (l) => l.g74HintTimeout;
         case PegHint.solved:
           break;
       }
     });
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     final left = _game.pegCount;
-    if (_game.isSolved) return 'One peg left, on the finish hole.';
+    if (_game.isSolved) return l.g74Solved;
     if (_game.isStuck) {
-      return left == 1
-          ? 'One peg left — but not on the finish hole.'
-          : 'No jumps left. $left pegs remain.';
+      return left == 1 ? l.g74NotOnFinish : l.g74Stuck(left);
     }
-    if (_notice != null) return _notice!;
-    if (_selected != null) return 'Tap a highlighted hole to jump there.';
-    return 'Tap a peg, then the hole it jumps to.';
+    if (_notice case final notice?) return notice(l);
+    if (_selected != null) return l.g74TapHole;
+    return l.g74TapPeg;
   }
 
   @override
@@ -183,6 +199,7 @@ class _PegScreenState extends State<PegScreen> {
     final hasNext = ladder && _level + 1 < widget.levels.length;
     final solvedCount = _bests.values.where((v) => v == 1).length;
 
+    final l = context.l10n;
     return GameScaffold(
       title: widget.title,
       rules: widget.rules,
@@ -191,26 +208,26 @@ class _PegScreenState extends State<PegScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Pegs',
+            label: l.g74Pegs,
             value: _game.pegCount,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Jumps', value: _game.moves),
+          ScorePill.number(label: l.g74Jumps, value: _game.moves),
           ScorePill(
-            label: 'Best',
-            value: _best == 0 ? '—' : '$_best left',
+            label: l.commonBest,
+            value: _best == 0 ? '—' : l.g74LeftCount(_best),
             icon: Icons.emoji_events,
           ),
           if (ladder)
             ScorePill(
-              label: 'Solved',
+              label: l.commonSolved,
               value: '$solvedCount/${widget.levels.length}',
             ),
         ],
@@ -219,21 +236,20 @@ class _PegScreenState extends State<PegScreen> {
           ? WinBanner(
               outcome: _game.isSolved ? GameOutcome.won : GameOutcome.lost,
               message: _game.isSolved
-                  ? 'Solved!'
-                  : '${_game.pegCount} '
-                        '${_game.pegCount == 1 ? "peg" : "pegs"} left',
+                  ? l.g74SolvedBang
+                  : l.g74PegsLeft(_game.pegCount),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.isSolved
-                  ? 'The last peg stands on the finish hole.'
-                  : 'Undo to try another way.',
+                  ? l.g74LastPegFinish
+                  : l.g74UndoTryAnother,
               isNewRecord: !_usedHint && _best == _game.pegCount,
               onPlayAgain: _game.isSolved && hasNext
                   ? () => _setLevel(_level + 1)
                   : _reset,
               playAgainLabel: _game.isSolved && hasNext
-                  ? 'Next Pattern'
-                  : 'Play Again',
+                  ? l.g74NextPattern
+                  : l.commonPlayAgain,
             )
           : null,
       body: Column(
@@ -242,7 +258,7 @@ class _PegScreenState extends State<PegScreen> {
             _PatternPicker(
               index: _level,
               count: widget.levels.length,
-              name: _board.name,
+              name: pegBoardName(l, _board),
               solved: _best == 1,
               onChanged: _setLevel,
             ),
@@ -295,15 +311,16 @@ class _PegScreenState extends State<PegScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: over ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -332,7 +349,7 @@ class _PatternPicker extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          tooltip: 'Previous pattern',
+          tooltip: context.l10n.g74PatternPrevious,
           onPressed: index > 0 ? () => onChanged(index - 1) : null,
           icon: const Icon(Icons.chevron_left),
         ),
@@ -341,6 +358,7 @@ class _PatternPicker extends StatelessWidget {
             '${index + 1}. $name',
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium,
+            textDirection: context.languageDirection,
           ),
         ),
         if (solved) ...[
@@ -352,7 +370,7 @@ class _PatternPicker extends StatelessWidget {
           ),
         ],
         IconButton(
-          tooltip: 'Next pattern',
+          tooltip: context.l10n.g74PatternNext,
           onPressed: index + 1 < count ? () => onChanged(index + 1) : null,
           icon: const Icon(Icons.chevron_right),
         ),
@@ -385,13 +403,15 @@ class _Hole extends StatelessWidget {
     final surface = GameSurface.of(context);
     final ink = ComicInk.of(context);
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${peg ? "peg" : "empty"}'
-          '${finish ? ", finish hole" : ""}'
-          '${selected ? ", selected" : ""}'
-          '${target ? ", can land here" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (peg) l.g74Peg else l.commonEmpty,
+        if (finish) l.g74FinishHole,
+        if (selected) l.commonSelected,
+        if (target) l.g74CanLand,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,

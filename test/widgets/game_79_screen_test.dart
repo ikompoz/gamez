@@ -32,7 +32,7 @@ Future<void> _pumpGame(
 Finder _square(int r, int c) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
-      (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
+      (w.properties.label ?? '').startsWith('Row ${r + 1}, column ${c + 1},'),
 );
 
 String _label(WidgetTester tester, int r, int c) =>

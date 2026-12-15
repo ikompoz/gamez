@@ -17,17 +17,14 @@ export '../game_71_color_sort/logic.dart';
 /// so the solver deals only those that can.
 const List<SortLevel> kBallSortLevels = [
   SortLevel(
-    label: 'Easy',
     key: 'easy',
     config: SortConfig(colors: 4, mode: MoveMode.single),
   ),
   SortLevel(
-    label: 'Medium',
     key: 'medium',
     config: SortConfig(colors: 7, mode: MoveMode.single),
   ),
   SortLevel(
-    label: 'Hard',
     key: 'hard',
     config: SortConfig(colors: 7, spareTubes: 1, mode: MoveMode.single),
   ),

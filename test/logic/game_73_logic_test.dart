@@ -12,7 +12,7 @@ import 'package:gamez/games/game_73_ball_sort/logic.dart';
 void main() {
   test('every difficulty moves one ball at a time', () {
     for (final level in kBallSortLevels) {
-      expect(level.config.mode, MoveMode.single, reason: level.label);
+      expect(level.config.mode, MoveMode.single, reason: level.key);
     }
   });
 
@@ -42,7 +42,7 @@ void main() {
       for (var seed = 0; seed < 5; seed++) {
         final game = SortGame(level.config, random: Random(seed));
         final plan = game.solve();
-        expect(plan, isNotNull, reason: '${level.label} seed $seed');
+        expect(plan, isNotNull, reason: '${level.key} seed $seed');
         for (final (a, b) in plan!) {
           expect(game.amount(a, b), 1);
           game.move(a, b);

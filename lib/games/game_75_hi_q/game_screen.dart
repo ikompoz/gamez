@@ -15,28 +15,16 @@ class GameScreen extends StatelessWidget {
 
   const GameScreen({super.key, this.pattern = 0});
 
-  static const rules = GameRules(
-    objective:
-        'Clear each pattern down to one peg, in the centre of the '
-        'diamond.',
-    rules: [
-      'Tap a peg, then an empty hole two steps away, up, down, left or '
-          'right. The peg it jumps over is removed.',
-      'Each level starts from a different pattern. The ringed hole in the '
-          'middle is where the last peg must stand.',
-      'Undo takes back a jump. Every pattern can be solved.',
-    ],
-    tips: [
-      'Work from the outside in: pegs far from the centre need the most '
-          'help to get back.',
-      'The hint also tells you when a position can no longer be finished.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g75Objective,
+    rules: [l.g74Rule1, l.g75Rule2, l.g75Rule3],
+    tips: [l.g75Tip1, l.g75Tip2],
   );
 
   @override
   Widget build(BuildContext context) => PegScreen(
-    title: 'Hi-Q',
-    rules: rules,
+    title: context.l10n.game75Name,
+    rules: rules(context.l10n),
     levels: kHiQPatterns,
     bestKey: (level) => 'game_75_bestscore_${level + 1}',
     initialLevel: pattern,

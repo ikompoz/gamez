@@ -15,27 +15,16 @@ class GameScreen extends StatelessWidget {
 
   const GameScreen({super.key, this.level = 0});
 
-  static const rules = GameRules(
-    objective:
-        'Pour until every tube holds a single colour, level by '
-        'level.',
-    rules: [
-      'Tap a tube, then tap where to pour. The top colour pours, as much '
-          'of it as fits.',
-      'You can pour onto the same colour or into an empty tube.',
-      'Each level is a fixed puzzle — six colours at first, twelve by the '
-          'end. Every one can be solved.',
-    ],
-    tips: [
-      'Fill a tube with one colour early: it frees space for the rest.',
-      'Use the hint to check whether a position can still be solved.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g72Objective,
+    rules: [l.g71Rule1, l.g71Rule2, l.g72Rule3],
+    tips: [l.g72Tip1, l.g72Tip2],
   );
 
   @override
   Widget build(BuildContext context) => SortScreen(
-    title: 'Water Sort',
-    rules: rules,
+    title: context.l10n.game72Name,
+    rules: rules(context.l10n),
     levels: kWaterSortLevels,
     bestKeyPrefix: 'game_72_bestscore_',
     ladder: true,

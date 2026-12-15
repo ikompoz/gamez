@@ -11012,11 +11012,11 @@ abstract class AppLocalizations {
   /// **'These pieces cannot all stay — no answer keeps them.'**
   String get g70NoAnswer;
 
-  /// No description provided for @g70HintTimeout.
+  /// No description provided for @commonHintTimeout.
   ///
   /// In en, this message translates to:
   /// **'No hint found in time. Try again.'**
-  String get g70HintTimeout;
+  String get commonHintTimeout;
 
   /// No description provided for @g70AllFit.
   ///
@@ -11029,6 +11029,930 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn or flip it, then drag it on or tap where it goes.'**
   String get g70TurnHint;
+
+  /// No description provided for @commonLevelNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String commonLevelNumber(Object number);
+
+  /// No description provided for @commonLevelPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous level'**
+  String get commonLevelPrevious;
+
+  /// No description provided for @commonLevelNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next level'**
+  String get commonLevelNext;
+
+  /// No description provided for @commonRestartDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this deal again'**
+  String get commonRestartDeal;
+
+  /// No description provided for @commonPar.
+  ///
+  /// In en, this message translates to:
+  /// **'Par'**
+  String get commonPar;
+
+  /// No description provided for @commonParIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Par is {par}.'**
+  String commonParIs(Object par);
+
+  /// No description provided for @commonPerfectPar.
+  ///
+  /// In en, this message translates to:
+  /// **'A perfect solve — par is {par}.'**
+  String commonPerfectPar(Object par);
+
+  /// No description provided for @commonColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get commonColorTeal;
+
+  /// No description provided for @commonColorIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get commonColorIndigo;
+
+  /// No description provided for @commonColorBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get commonColorBrown;
+
+  /// No description provided for @commonColorSilver.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get commonColorSilver;
+
+  /// No description provided for @g71Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Pour until every tube holds a single colour.'**
+  String get g71Objective;
+
+  /// No description provided for @g71Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tube, then tap where to pour. The top colour pours, as much of it as fits.'**
+  String get g71Rule1;
+
+  /// No description provided for @g71Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pour onto the same colour or into an empty tube.'**
+  String get g71Rule2;
+
+  /// No description provided for @g71Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back a move. Every deal can be solved.'**
+  String get g71Rule3;
+
+  /// No description provided for @g71Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a spare tube empty for as long as you can.'**
+  String get g71Tip1;
+
+  /// No description provided for @g71Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you get stuck, the hint says whether the position can still be solved.'**
+  String get g71Tip2;
+
+  /// No description provided for @g71BallNoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'That ball cannot go there.'**
+  String get g71BallNoFit;
+
+  /// No description provided for @g71PourNoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'That cannot be poured there.'**
+  String get g71PourNoFit;
+
+  /// No description provided for @g71DeadEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'This position cannot be solved — undo some moves.'**
+  String get g71DeadEnd;
+
+  /// No description provided for @g71AllSorted.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tube is sorted.'**
+  String get g71AllSorted;
+
+  /// No description provided for @g71NoMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left — undo or restart.'**
+  String get g71NoMoves;
+
+  /// No description provided for @g71TapBallTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap where the top ball goes.'**
+  String get g71TapBallTarget;
+
+  /// No description provided for @g71TapPourTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap where to pour.'**
+  String get g71TapPourTarget;
+
+  /// No description provided for @g71TapTube.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tube, then the tube to move its top colour to.'**
+  String get g71TapTube;
+
+  /// No description provided for @g71SortedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Sorted in {count} move} other{Sorted in {count} moves}}'**
+  String g71SortedIn(num count);
+
+  /// No description provided for @g71Tube.
+  ///
+  /// In en, this message translates to:
+  /// **'Tube {number} of {count}'**
+  String g71Tube(Object number, Object count);
+
+  /// No description provided for @g71BottomToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'bottom to top: {colours}'**
+  String g71BottomToTop(Object colours);
+
+  /// No description provided for @g71Complete.
+  ///
+  /// In en, this message translates to:
+  /// **'complete'**
+  String get g71Complete;
+
+  /// No description provided for @g72Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Pour until every tube holds a single colour, level by level.'**
+  String get g72Objective;
+
+  /// No description provided for @g72Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Each level is a fixed puzzle — six colours at first, twelve by the end. Every one can be solved.'**
+  String get g72Rule3;
+
+  /// No description provided for @g72Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill a tube with one colour early: it frees space for the rest.'**
+  String get g72Tip1;
+
+  /// No description provided for @g72Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the hint to check whether a position can still be solved.'**
+  String get g72Tip2;
+
+  /// No description provided for @g73Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the balls until every tube holds a single colour.'**
+  String get g73Objective;
+
+  /// No description provided for @g73Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tube, then tap where its top ball goes. One ball moves at a time.'**
+  String get g73Rule1;
+
+  /// No description provided for @g73Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A ball can go onto a ball of the same colour or into an empty tube.'**
+  String get g73Rule2;
+
+  /// No description provided for @g73Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving one ball at a time takes more moves than pouring — plan the order before you fill a spare tube.'**
+  String get g73Tip1;
+
+  /// No description provided for @g74Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump pegs until one is left — in the centre hole.'**
+  String get g74Objective;
+
+  /// No description provided for @g74Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a peg, then an empty hole two steps away, up, down, left or right. The peg it jumps over is removed.'**
+  String get g74Rule1;
+
+  /// No description provided for @g74Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'The game ends when no jump is left. One peg in the centre is a perfect finish; fewer pegs left is better.'**
+  String get g74Rule2;
+
+  /// No description provided for @g74Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back a jump.'**
+  String get g74Rule3;
+
+  /// No description provided for @g74Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the arms of the cross before the middle.'**
+  String get g74Tip1;
+
+  /// No description provided for @g74Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pegs left stranded in a corner of an arm can never be reached again.'**
+  String get g74Tip2;
+
+  /// No description provided for @g74NoJump.
+  ///
+  /// In en, this message translates to:
+  /// **'That peg has no jump.'**
+  String get g74NoJump;
+
+  /// No description provided for @g74BadJump.
+  ///
+  /// In en, this message translates to:
+  /// **'A peg jumps over one neighbour into an empty hole.'**
+  String get g74BadJump;
+
+  /// No description provided for @g74DeadEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'This position cannot be finished — undo some jumps.'**
+  String get g74DeadEnd;
+
+  /// No description provided for @g74HintTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'No hint found in time from here. Undo and try again.'**
+  String get g74HintTimeout;
+
+  /// No description provided for @g74Solved.
+  ///
+  /// In en, this message translates to:
+  /// **'One peg left, on the finish hole.'**
+  String get g74Solved;
+
+  /// No description provided for @g74NotOnFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'One peg left — but not on the finish hole.'**
+  String get g74NotOnFinish;
+
+  /// No description provided for @g74Stuck.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{No jumps left. {count} peg remains.} other{No jumps left. {count} pegs remain.}}'**
+  String g74Stuck(num count);
+
+  /// No description provided for @g74TapHole.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a highlighted hole to jump there.'**
+  String get g74TapHole;
+
+  /// No description provided for @g74TapPeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a peg, then the hole it jumps to.'**
+  String get g74TapPeg;
+
+  /// No description provided for @g74Pegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Pegs'**
+  String get g74Pegs;
+
+  /// No description provided for @g74Jumps.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumps'**
+  String get g74Jumps;
+
+  /// No description provided for @g74LeftCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String g74LeftCount(Object count);
+
+  /// No description provided for @g74SolvedBang.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved!'**
+  String get g74SolvedBang;
+
+  /// No description provided for @g74PegsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} peg left} other{{count} pegs left}}'**
+  String g74PegsLeft(num count);
+
+  /// No description provided for @g74LastPegFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'The last peg stands on the finish hole.'**
+  String get g74LastPegFinish;
+
+  /// No description provided for @g74UndoTryAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo to try another way.'**
+  String get g74UndoTryAnother;
+
+  /// No description provided for @g74NextPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Pattern'**
+  String get g74NextPattern;
+
+  /// No description provided for @g74PatternPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous pattern'**
+  String get g74PatternPrevious;
+
+  /// No description provided for @g74PatternNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next pattern'**
+  String get g74PatternNext;
+
+  /// No description provided for @g74Peg.
+  ///
+  /// In en, this message translates to:
+  /// **'peg'**
+  String get g74Peg;
+
+  /// No description provided for @g74FinishHole.
+  ///
+  /// In en, this message translates to:
+  /// **'finish hole'**
+  String get g74FinishHole;
+
+  /// No description provided for @g74CanLand.
+  ///
+  /// In en, this message translates to:
+  /// **'can land here'**
+  String get g74CanLand;
+
+  /// No description provided for @g75Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear each pattern down to one peg, in the centre of the diamond.'**
+  String get g75Objective;
+
+  /// No description provided for @g75Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each level starts from a different pattern. The ringed hole in the middle is where the last peg must stand.'**
+  String get g75Rule2;
+
+  /// No description provided for @g75Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back a jump. Every pattern can be solved.'**
+  String get g75Rule3;
+
+  /// No description provided for @g75Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Work from the outside in: pegs far from the centre need the most help to get back.'**
+  String get g75Tip1;
+
+  /// No description provided for @g75Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The hint also tells you when a position can no longer be finished.'**
+  String get g75Tip2;
+
+  /// No description provided for @g75Cross.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross'**
+  String get g75Cross;
+
+  /// No description provided for @g75LowCross.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Cross'**
+  String get g75LowCross;
+
+  /// No description provided for @g75LongCross.
+  ///
+  /// In en, this message translates to:
+  /// **'Long Cross'**
+  String get g75LongCross;
+
+  /// No description provided for @g75Plus.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus'**
+  String get g75Plus;
+
+  /// No description provided for @g75Tee.
+  ///
+  /// In en, this message translates to:
+  /// **'Tee'**
+  String get g75Tee;
+
+  /// No description provided for @g75Arrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get g75Arrow;
+
+  /// No description provided for @g75Fountain.
+  ///
+  /// In en, this message translates to:
+  /// **'Fountain'**
+  String get g75Fountain;
+
+  /// No description provided for @g75Ring.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get g75Ring;
+
+  /// No description provided for @g75Pyramid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pyramid'**
+  String get g75Pyramid;
+
+  /// No description provided for @g75Hourglass.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourglass'**
+  String get g75Hourglass;
+
+  /// No description provided for @g75Window.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get g75Window;
+
+  /// No description provided for @g75Diamond.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamond'**
+  String get g75Diamond;
+
+  /// No description provided for @g75Square.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get g75Square;
+
+  /// No description provided for @g76Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide the other cars out of the way so the red car can drive out through the exit on the right.'**
+  String get g76Objective;
+
+  /// No description provided for @g76Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars slide only forwards and backwards, along their own lane.'**
+  String get g76Rule1;
+
+  /// No description provided for @g76Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a car to slide it, or tap it and then a square in its lane.'**
+  String get g76Rule2;
+
+  /// No description provided for @g76Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A move is one slide, however far. Par is the fewest moves the level needs.'**
+  String get g76Rule3;
+
+  /// No description provided for @g76Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Work backwards: what must move before the car that blocks the red one can?'**
+  String get g76Tip1;
+
+  /// No description provided for @g76Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The hint always gives the first move of a shortest solution.'**
+  String get g76Tip2;
+
+  /// No description provided for @g76CarBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'That car is blocked ahead. Back it up, or clear the way.'**
+  String get g76CarBlocked;
+
+  /// No description provided for @g76BlockNoSlide.
+  ///
+  /// In en, this message translates to:
+  /// **'That block cannot slide there.'**
+  String get g76BlockNoSlide;
+
+  /// No description provided for @g76WayOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The way out is clear!'**
+  String get g76WayOut;
+
+  /// No description provided for @g76LotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The lot is empty!'**
+  String get g76LotEmpty;
+
+  /// No description provided for @g76DragCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a car along its lane, or tap it and then a square.'**
+  String get g76DragCar;
+
+  /// No description provided for @g76DragBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a block along its lane, or tap it and then a square.'**
+  String get g76DragBlock;
+
+  /// No description provided for @g76TapLane.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square in its lane to slide it there.'**
+  String get g76TapLane;
+
+  /// No description provided for @g76TapCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a car to drive it forward, or drag it. {count} left.'**
+  String g76TapCar(Object count);
+
+  /// No description provided for @g76FacingRight.
+  ///
+  /// In en, this message translates to:
+  /// **'facing right'**
+  String get g76FacingRight;
+
+  /// No description provided for @g76FacingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'facing left'**
+  String get g76FacingLeft;
+
+  /// No description provided for @g76FacingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'facing down'**
+  String get g76FacingDown;
+
+  /// No description provided for @g76FacingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'facing up'**
+  String get g76FacingUp;
+
+  /// No description provided for @g76LyingAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'lying across'**
+  String get g76LyingAcross;
+
+  /// No description provided for @g76StandingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'standing up'**
+  String get g76StandingUp;
+
+  /// No description provided for @g76Target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {letter}'**
+  String g76Target(Object letter);
+
+  /// No description provided for @g76Vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle {letter}'**
+  String g76Vehicle(Object letter);
+
+  /// No description provided for @g76FromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'from row {row1} column {col1} to row {row2} column {col2}'**
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2);
+
+  /// No description provided for @g77Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide the wooden blocks until the red block can slide out through the gap on the right.'**
+  String get g77Objective;
+
+  /// No description provided for @g77Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Long blocks slide left and right; tall blocks slide up and down.'**
+  String get g77Rule1;
+
+  /// No description provided for @g77Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a block to slide it, or tap it and then a square in its lane.'**
+  String get g77Rule2;
+
+  /// No description provided for @g77Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A move is one slide, however far. Par is the fewest moves a level needs.'**
+  String get g77Rule3;
+
+  /// No description provided for @g77Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the block in the red block\'s way, then ask what blocks that.'**
+  String get g77Tip1;
+
+  /// No description provided for @g77Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Thirty levels, from two moves up to twenty-five.'**
+  String get g77Tip2;
+
+  /// No description provided for @g78Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Get every car out of the lot.'**
+  String get g78Objective;
+
+  /// No description provided for @g78Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A car drives out forwards — the way its headlights face — once nothing is in its way to the edge.'**
+  String get g78Rule1;
+
+  /// No description provided for @g78Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a car to drive it forwards as far as it can go, out if the way is clear. Drag a car to back it up or move it along its lane.'**
+  String get g78Rule2;
+
+  /// No description provided for @g78Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A move is one drive or one slide. Par is the fewest moves a level needs.'**
+  String get g78Rule3;
+
+  /// No description provided for @g78Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A car blocked ahead may need to back up to let a crossing car through.'**
+  String get g78Tip1;
+
+  /// No description provided for @g78Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cars facing an empty lane can always go first.'**
+  String get g78Tip2;
+
+  /// No description provided for @g79Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Place and turn the pieces so that every pair of touching edges matches, with the flat edges all round the outside.'**
+  String get g79Objective;
+
+  /// No description provided for @g79Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a piece to turn it a quarter clockwise.'**
+  String get g79Rule1;
+
+  /// No description provided for @g79Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece onto another to swap them — or long-press one, then tap where it should go.'**
+  String get g79Rule2;
+
+  /// No description provided for @g79Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges match when they have the same colour and symbol.'**
+  String get g79Rule3;
+
+  /// No description provided for @g79Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces with two flat edges are corners; one flat edge, a side.'**
+  String get g79Tip1;
+
+  /// No description provided for @g79Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the border first, then work inwards.'**
+  String get g79Tip2;
+
+  /// No description provided for @g79RedCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'red circle'**
+  String get g79RedCircle;
+
+  /// No description provided for @g79BlueTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'blue triangle'**
+  String get g79BlueTriangle;
+
+  /// No description provided for @g79YellowSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'yellow square'**
+  String get g79YellowSquare;
+
+  /// No description provided for @g79GreenDiamond.
+  ///
+  /// In en, this message translates to:
+  /// **'green diamond'**
+  String get g79GreenDiamond;
+
+  /// No description provided for @g79Flat.
+  ///
+  /// In en, this message translates to:
+  /// **'flat'**
+  String get g79Flat;
+
+  /// No description provided for @g79AllMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Every edge matches.'**
+  String get g79AllMatch;
+
+  /// No description provided for @g79TapWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap where this piece should go.'**
+  String get g79TapWhere;
+
+  /// No description provided for @g79EdgesWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} edge does not match.} other{{count} edges do not match.}}'**
+  String g79EdgesWrong(num count);
+
+  /// No description provided for @g79RoughBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} shaped edge is on the border.} other{{count} shaped edges are on the border.}}'**
+  String g79RoughBorder(num count);
+
+  /// No description provided for @g79TapTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to turn, drag to swap.'**
+  String get g79TapTurn;
+
+  /// No description provided for @g79HideMismatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide mismatches'**
+  String get g79HideMismatches;
+
+  /// No description provided for @g79ShowMismatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mismatches'**
+  String get g79ShowMismatches;
+
+  /// No description provided for @g79PlacePiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Place a piece'**
+  String get g79PlacePiece;
+
+  /// No description provided for @g79PieceEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'piece with north {north}, east {east}, south {south}, west {west}'**
+  String g79PieceEdges(Object north, Object east, Object south, Object west);
+
+  /// No description provided for @g79PickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'picked up'**
+  String get g79PickedUp;
+
+  /// No description provided for @g80Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Place mirrors so the laser passes through every target.'**
+  String get g80Objective;
+
+  /// No description provided for @g80Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an empty square to place a mirror; tap again to turn it, and a third time to take it away.'**
+  String get g80Rule1;
+
+  /// No description provided for @g80Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each level gives exactly as many mirrors as it needs — no more.'**
+  String get g80Rule2;
+
+  /// No description provided for @g80Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls stop the beam. Grey mirrors are fixed. Targets let it through.'**
+  String get g80Rule3;
+
+  /// No description provided for @g80Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Trace the beam backwards from the last target.'**
+  String get g80Tip1;
+
+  /// No description provided for @g80Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A fixed mirror can save you one of your own.'**
+  String get g80Tip2;
+
+  /// No description provided for @g80NoMirrors.
+  ///
+  /// In en, this message translates to:
+  /// **'No mirrors left — move one you have placed.'**
+  String get g80NoMirrors;
+
+  /// No description provided for @g80AllLit.
+  ///
+  /// In en, this message translates to:
+  /// **'Every target is lit.'**
+  String get g80AllLit;
+
+  /// No description provided for @g80TargetsLit.
+  ///
+  /// In en, this message translates to:
+  /// **'{all, plural, one{{lit} of {all} target lit.} other{{lit} of {all} targets lit.}}'**
+  String g80TargetsLit(num all, Object lit);
+
+  /// No description provided for @g80Mirrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrors'**
+  String get g80Mirrors;
+
+  /// No description provided for @g80Lit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lit'**
+  String get g80Lit;
+
+  /// No description provided for @g80Target.
+  ///
+  /// In en, this message translates to:
+  /// **'target'**
+  String get g80Target;
+
+  /// No description provided for @g80TargetLit.
+  ///
+  /// In en, this message translates to:
+  /// **'lit'**
+  String get g80TargetLit;
+
+  /// No description provided for @g80YourMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'your mirror'**
+  String get g80YourMirror;
+
+  /// No description provided for @g80FixedMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'fixed mirror'**
+  String get g80FixedMirror;
 }
 
 class _AppLocalizationsDelegate

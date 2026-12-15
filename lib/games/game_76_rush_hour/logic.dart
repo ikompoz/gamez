@@ -99,7 +99,7 @@ class TrafficPuzzle {
         throw ArgumentError.value(
           rows,
           'rows',
-          '$letter is not a straight vehicle',
+          '$letter is not a straight vehicle', // l10n-ignore
         );
       }
       final top = rowsUsed.reduce((a, b) => a < b ? a : b);
@@ -114,7 +114,7 @@ class TrafficPuzzle {
           throw ArgumentError.value(
             rows,
             'rows',
-            '$letter front is mid-vehicle',
+            '$letter front is mid-vehicle', // l10n-ignore
           );
         }
         facing = front == (top, left) ? -1 : 1;

@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L8 done (game 21 moved to L12). Next: L9 (games 71–80).
+**Status:** L0–L9 done (game 21 moved to L12). Next: L10 (games 81–90).
 
 ## Decisions (user, 2026-12-15)
 
@@ -30,7 +30,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L6 | games 41–50 | done |
 | L7 | games 51–60 | done |
 | L8 | games 61–70 | done |
-| L9 | games 71–80 | |
+| L9 | games 71–80 | done |
 | L10 | games 81–90 | |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content in L12) | |
 | L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Stroop + Odd One Out (11) | |
@@ -127,3 +127,13 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   `commonFlip`, `commonPickPieceFirst`, `commonPieceNoFit`, `commonPiece`,
   `commonInTray`, `commonOnBoardAt`, `commonTurnNumber`,
   `commonPiecesPlaced`.
+- 2026-12-15 L9: games 71–80, 154 keys. The shared Sort, Peg and Traffic
+  screens take their title and rules from each game's wrapper, which builds
+  them from the strings (`static GameRules rules(l)`). `SortLevel` lost its
+  English label (the screen names a level from its key: a difficulty or a
+  number); `PegBoard.name` became `id` and the peg screen names Hi-Q's
+  patterns from it. Colour names in Sort's screen-reader labels use the
+  `commonColor*` keys (new Teal, Indigo, Brown, Silver). `g70HintTimeout`
+  became `commonHintTimeout`; new `commonLevelNumber`,
+  `commonLevelPrevious`, `commonLevelNext`, `commonRestartDeal`,
+  `commonPar`, `commonParIs`, `commonPerfectPar`.

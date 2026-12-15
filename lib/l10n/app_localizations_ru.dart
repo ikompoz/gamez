@@ -7000,7 +7000,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Все эти фигуры остаться не могут — ни одно решение их не сохраняет.';
 
   @override
-  String get g70HintTimeout =>
+  String get commonHintTimeout =>
       'Подсказку не удалось найти вовремя. Попробуйте ещё раз.';
 
   @override
@@ -7009,4 +7009,597 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get g70TurnHint =>
       'Поверните или отразите её, затем перетащите или нажмите, куда поставить.';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return 'Уровень $number';
+  }
+
+  @override
+  String get commonLevelPrevious => 'Предыдущий уровень';
+
+  @override
+  String get commonLevelNext => 'Следующий уровень';
+
+  @override
+  String get commonRestartDeal => 'Начать эту раскладку заново';
+
+  @override
+  String get commonPar => 'Норма';
+
+  @override
+  String commonParIs(Object par) {
+    return 'Норма — $par.';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return 'Идеальное решение — норма $par.';
+  }
+
+  @override
+  String get commonColorTeal => 'Бирюзовый';
+
+  @override
+  String get commonColorIndigo => 'Индиго';
+
+  @override
+  String get commonColorBrown => 'Коричневый';
+
+  @override
+  String get commonColorSilver => 'Серебристый';
+
+  @override
+  String get g71Objective =>
+      'Переливайте, пока в каждой пробирке не останется один цвет.';
+
+  @override
+  String get g71Rule1 =>
+      'Нажмите на пробирку, затем туда, куда переливать. Переливается верхний цвет — столько, сколько поместится.';
+
+  @override
+  String get g71Rule2 =>
+      'Переливать можно на тот же цвет или в пустую пробирку.';
+
+  @override
+  String get g71Rule3 => 'Отмена возвращает ход. Каждая раскладка решаема.';
+
+  @override
+  String get g71Tip1 => 'Держите одну пробирку пустой как можно дольше.';
+
+  @override
+  String get g71Tip2 =>
+      'Если застряли, подсказка скажет, решаема ли ещё позиция.';
+
+  @override
+  String get g71BallNoFit => 'Этот шарик туда нельзя.';
+
+  @override
+  String get g71PourNoFit => 'Туда это не перелить.';
+
+  @override
+  String get g71DeadEnd => 'Эта позиция нерешаема — отмените несколько ходов.';
+
+  @override
+  String get g71AllSorted => 'Все пробирки рассортированы.';
+
+  @override
+  String get g71NoMoves => 'Ходов нет — отмените или начните заново.';
+
+  @override
+  String get g71TapBallTarget => 'Теперь нажмите, куда положить верхний шарик.';
+
+  @override
+  String get g71TapPourTarget => 'Теперь нажмите, куда переливать.';
+
+  @override
+  String get g71TapTube =>
+      'Нажмите на пробирку, затем на ту, куда переместить её верхний цвет.';
+
+  @override
+  String g71SortedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Рассортировано за $count хода',
+      many: 'Рассортировано за $count ходов',
+      few: 'Рассортировано за $count хода',
+      one: 'Рассортировано за $count ход',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return 'Пробирка $number из $count';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return 'снизу вверх: $colours';
+  }
+
+  @override
+  String get g71Complete => 'готова';
+
+  @override
+  String get g72Objective =>
+      'Переливайте, пока в каждой пробирке не останется один цвет, уровень за уровнем.';
+
+  @override
+  String get g72Rule3 =>
+      'Каждый уровень — постоянная головоломка: сначала шесть цветов, к концу двенадцать. Все решаемы.';
+
+  @override
+  String get g72Tip1 =>
+      'Заполните пробирку одним цветом пораньше — это освободит место для остальных.';
+
+  @override
+  String get g72Tip2 => 'Подсказка покажет, решаема ли ещё позиция.';
+
+  @override
+  String get g73Objective =>
+      'Перекладывайте шарики, пока в каждой пробирке не останется один цвет.';
+
+  @override
+  String get g73Rule1 =>
+      'Нажмите на пробирку, затем туда, куда пойдёт её верхний шарик. За ход перемещается один шарик.';
+
+  @override
+  String get g73Rule2 =>
+      'Шарик можно положить на шарик того же цвета или в пустую пробирку.';
+
+  @override
+  String get g73Tip1 =>
+      'По одному шарику — это больше ходов, чем переливание; продумайте порядок, прежде чем занять запасную пробирку.';
+
+  @override
+  String get g74Objective =>
+      'Перепрыгивайте фишками, пока не останется одна — в центральной лунке.';
+
+  @override
+  String get g74Rule1 =>
+      'Нажмите на фишку, затем на пустую лунку через одну — вверх, вниз, влево или вправо. Перепрыгнутая фишка снимается.';
+
+  @override
+  String get g74Rule2 =>
+      'Игра заканчивается, когда прыжков нет. Одна фишка в центре — идеальный финал; чем меньше фишек осталось, тем лучше.';
+
+  @override
+  String get g74Rule3 => 'Отмена возвращает прыжок.';
+
+  @override
+  String get g74Tip1 => 'Очистите лучи креста раньше середины.';
+
+  @override
+  String get g74Tip2 => 'Фишки, застрявшие в углу луча, уже не достать.';
+
+  @override
+  String get g74NoJump => 'Этой фишке некуда прыгнуть.';
+
+  @override
+  String get g74BadJump => 'Фишка прыгает через соседнюю в пустую лунку.';
+
+  @override
+  String get g74DeadEnd =>
+      'Эту позицию не довести до конца — отмените несколько прыжков.';
+
+  @override
+  String get g74HintTimeout =>
+      'Отсюда подсказку не удалось найти вовремя. Отмените ход и попробуйте снова.';
+
+  @override
+  String get g74Solved => 'Осталась одна фишка — в финишной лунке.';
+
+  @override
+  String get g74NotOnFinish => 'Осталась одна фишка — но не в финишной лунке.';
+
+  @override
+  String g74Stuck(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Прыжков нет. Осталось $count фишки.',
+      many: 'Прыжков нет. Осталось $count фишек.',
+      few: 'Прыжков нет. Осталось $count фишки.',
+      one: 'Прыжков нет. Осталась $count фишка.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74TapHole =>
+      'Нажмите на подсвеченную лунку, чтобы прыгнуть туда.';
+
+  @override
+  String get g74TapPeg => 'Нажмите на фишку, затем на лунку, куда она прыгнет.';
+
+  @override
+  String get g74Pegs => 'Фишки';
+
+  @override
+  String get g74Jumps => 'Прыжки';
+
+  @override
+  String g74LeftCount(Object count) {
+    return 'осталось $count';
+  }
+
+  @override
+  String get g74SolvedBang => 'Решено!';
+
+  @override
+  String g74PegsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count фишки',
+      many: 'Осталось $count фишек',
+      few: 'Осталось $count фишки',
+      one: 'Осталась $count фишка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74LastPegFinish => 'Последняя фишка стоит в финишной лунке.';
+
+  @override
+  String get g74UndoTryAnother => 'Отмените ход, чтобы попробовать иначе.';
+
+  @override
+  String get g74NextPattern => 'Следующая фигура';
+
+  @override
+  String get g74PatternPrevious => 'Предыдущая фигура';
+
+  @override
+  String get g74PatternNext => 'Следующая фигура';
+
+  @override
+  String get g74Peg => 'фишка';
+
+  @override
+  String get g74FinishHole => 'финишная лунка';
+
+  @override
+  String get g74CanLand => 'можно прыгнуть сюда';
+
+  @override
+  String get g75Objective =>
+      'Сведите каждую фигуру к одной фишке в центре ромба.';
+
+  @override
+  String get g75Rule2 =>
+      'Каждый уровень начинается с другой фигуры. Последняя фишка должна оказаться в обведённой лунке в центре.';
+
+  @override
+  String get g75Rule3 => 'Отмена возвращает прыжок. Каждая фигура решаема.';
+
+  @override
+  String get g75Tip1 =>
+      'Двигайтесь снаружи внутрь: фишкам вдали от центра труднее всего вернуться.';
+
+  @override
+  String get g75Tip2 =>
+      'Подсказка также сообщит, если позицию уже не довести до конца.';
+
+  @override
+  String get g75Cross => 'Крест';
+
+  @override
+  String get g75LowCross => 'Низкий крест';
+
+  @override
+  String get g75LongCross => 'Длинный крест';
+
+  @override
+  String get g75Plus => 'Плюс';
+
+  @override
+  String get g75Tee => 'Тавр';
+
+  @override
+  String get g75Arrow => 'Стрела';
+
+  @override
+  String get g75Fountain => 'Фонтан';
+
+  @override
+  String get g75Ring => 'Кольцо';
+
+  @override
+  String get g75Pyramid => 'Пирамида';
+
+  @override
+  String get g75Hourglass => 'Песочные часы';
+
+  @override
+  String get g75Window => 'Окно';
+
+  @override
+  String get g75Diamond => 'Ромб';
+
+  @override
+  String get g75Square => 'Квадрат';
+
+  @override
+  String get g76Objective =>
+      'Раздвиньте другие машины, чтобы красная выехала через выезд справа.';
+
+  @override
+  String get g76Rule1 =>
+      'Машины двигаются только вперёд и назад по своему ряду.';
+
+  @override
+  String get g76Rule2 =>
+      'Перетащите машину или нажмите на неё, а затем на клетку в её ряду.';
+
+  @override
+  String get g76Rule3 =>
+      'Ход — это один сдвиг на любое расстояние. Норма — наименьшее число ходов для уровня.';
+
+  @override
+  String get g76Tip1 =>
+      'Думайте с конца: что должно сдвинуться, прежде чем сможет уехать машина, загораживающая красную?';
+
+  @override
+  String get g76Tip2 => 'Подсказка всегда даёт первый ход кратчайшего решения.';
+
+  @override
+  String get g76CarBlocked =>
+      'Этой машине мешают спереди. Сдайте назад или освободите путь.';
+
+  @override
+  String get g76BlockNoSlide => 'Этот блок туда не сдвинуть.';
+
+  @override
+  String get g76WayOut => 'Путь свободен!';
+
+  @override
+  String get g76LotEmpty => 'Стоянка пуста!';
+
+  @override
+  String get g76DragCar =>
+      'Перетащите машину по её ряду или нажмите на неё, а затем на клетку.';
+
+  @override
+  String get g76DragBlock =>
+      'Перетащите блок по его ряду или нажмите на него, а затем на клетку.';
+
+  @override
+  String get g76TapLane => 'Нажмите клетку в его ряду, чтобы сдвинуть туда.';
+
+  @override
+  String g76TapCar(Object count) {
+    return 'Нажмите на машину, чтобы она поехала вперёд, или перетащите её. Осталось: $count.';
+  }
+
+  @override
+  String get g76FacingRight => 'смотрит вправо';
+
+  @override
+  String get g76FacingLeft => 'смотрит влево';
+
+  @override
+  String get g76FacingDown => 'смотрит вниз';
+
+  @override
+  String get g76FacingUp => 'смотрит вверх';
+
+  @override
+  String get g76LyingAcross => 'лежит поперёк';
+
+  @override
+  String get g76StandingUp => 'стоит вертикально';
+
+  @override
+  String g76Target(Object letter) {
+    return 'Цель $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return 'Машина $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return 'от строки $row1 столбца $col1 до строки $row2 столбца $col2';
+  }
+
+  @override
+  String get g77Objective =>
+      'Двигайте деревянные блоки, пока красный не сможет выскользнуть через проём справа.';
+
+  @override
+  String get g77Rule1 =>
+      'Горизонтальные блоки двигаются влево-вправо, вертикальные — вверх-вниз.';
+
+  @override
+  String get g77Rule2 =>
+      'Перетащите блок или нажмите на него, а затем на клетку в его ряду.';
+
+  @override
+  String get g77Rule3 =>
+      'Ход — это один сдвиг на любое расстояние. Норма — наименьшее число ходов для уровня.';
+
+  @override
+  String get g77Tip1 =>
+      'Найдите блок на пути красного, а затем — что мешает ему.';
+
+  @override
+  String get g77Tip2 => 'Тридцать уровней — от двух ходов до двадцати пяти.';
+
+  @override
+  String get g78Objective => 'Выведите все машины со стоянки.';
+
+  @override
+  String get g78Rule1 =>
+      'Машина выезжает вперёд — туда, куда смотрят фары, — когда до края ничего не мешает.';
+
+  @override
+  String get g78Rule2 =>
+      'Нажмите на машину, чтобы она проехала вперёд как можно дальше и выехала, если путь свободен. Перетащите, чтобы сдать назад или сдвинуть по ряду.';
+
+  @override
+  String get g78Rule3 =>
+      'Ход — это один проезд или один сдвиг. Норма — наименьшее число ходов для уровня.';
+
+  @override
+  String get g78Tip1 =>
+      'Машине, которой мешают спереди, иногда нужно сдать назад, чтобы пропустить пересекающую.';
+
+  @override
+  String get g78Tip2 =>
+      'Машины, смотрящие на пустой ряд, всегда могут ехать первыми.';
+
+  @override
+  String get g79Objective =>
+      'Расставьте и поверните фрагменты так, чтобы все соприкасающиеся края совпадали, а ровные края шли по всему внешнему контуру.';
+
+  @override
+  String get g79Rule1 =>
+      'Нажмите на фрагмент, чтобы повернуть его на четверть по часовой стрелке.';
+
+  @override
+  String get g79Rule2 =>
+      'Перетащите фрагмент на другой, чтобы поменять их местами, или удерживайте его и нажмите, куда поставить.';
+
+  @override
+  String get g79Rule3 => 'Края совпадают, если у них одинаковые цвет и символ.';
+
+  @override
+  String get g79Tip1 =>
+      'Фрагменты с двумя ровными краями — углы, с одним — края.';
+
+  @override
+  String get g79Tip2 => 'Сначала соберите рамку, затем идите внутрь.';
+
+  @override
+  String get g79RedCircle => 'красный круг';
+
+  @override
+  String get g79BlueTriangle => 'синий треугольник';
+
+  @override
+  String get g79YellowSquare => 'жёлтый квадрат';
+
+  @override
+  String get g79GreenDiamond => 'зелёный ромб';
+
+  @override
+  String get g79Flat => 'ровный';
+
+  @override
+  String get g79AllMatch => 'Все края совпадают.';
+
+  @override
+  String get g79TapWhere => 'Нажмите, куда поставить этот фрагмент.';
+
+  @override
+  String g79EdgesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не совпадают $count края.',
+      many: 'Не совпадают $count краёв.',
+      few: 'Не совпадают $count края.',
+      one: 'Не совпадает $count край.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фигурного края на внешнем контуре.',
+      many: '$count фигурных краёв на внешнем контуре.',
+      few: '$count фигурных края на внешнем контуре.',
+      one: '$count фигурный край на внешнем контуре.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g79TapTurn => 'Нажмите — повернуть, перетащите — поменять.';
+
+  @override
+  String get g79HideMismatches => 'Скрыть несовпадения';
+
+  @override
+  String get g79ShowMismatches => 'Показать несовпадения';
+
+  @override
+  String get g79PlacePiece => 'Поставить фрагмент';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return 'фрагмент: север $north, восток $east, юг $south, запад $west';
+  }
+
+  @override
+  String get g79PickedUp => 'поднят';
+
+  @override
+  String get g80Objective =>
+      'Расставьте зеркала так, чтобы лазер прошёл через каждую мишень.';
+
+  @override
+  String get g80Rule1 =>
+      'Нажмите на пустую клетку, чтобы поставить зеркало; ещё раз — повернуть, третий раз — убрать.';
+
+  @override
+  String get g80Rule2 =>
+      'Каждый уровень даёт ровно столько зеркал, сколько нужно, — не больше.';
+
+  @override
+  String get g80Rule3 =>
+      'Стены останавливают луч. Серые зеркала закреплены. Мишени пропускают луч.';
+
+  @override
+  String get g80Tip1 => 'Проследите луч назад от последней мишени.';
+
+  @override
+  String get g80Tip2 => 'Закреплённое зеркало может сэкономить одно ваше.';
+
+  @override
+  String get g80NoMirrors =>
+      'Зеркал не осталось — переставьте одно из поставленных.';
+
+  @override
+  String get g80AllLit => 'Все мишени освещены.';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: 'Освещено $lit из $all мишени.',
+      many: 'Освещено $lit из $all мишеней.',
+      few: 'Освещено $lit из $all мишеней.',
+      one: 'Освещено $lit из $all мишени.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g80Mirrors => 'Зеркала';
+
+  @override
+  String get g80Lit => 'Освещено';
+
+  @override
+  String get g80Target => 'мишень';
+
+  @override
+  String get g80TargetLit => 'освещена';
+
+  @override
+  String get g80YourMirror => 'ваше зеркало';
+
+  @override
+  String get g80FixedMirror => 'закреплённое зеркало';
 }

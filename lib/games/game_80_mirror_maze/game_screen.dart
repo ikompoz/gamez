@@ -19,18 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Place mirrors so the laser passes through every target.',
-  rules: [
-    'Tap an empty square to place a mirror; tap again to turn it, and a '
-        'third time to take it away.',
-    'Each level gives exactly as many mirrors as it needs — no more.',
-    'Walls stop the beam. Grey mirrors are fixed. Targets let it through.',
-  ],
-  tips: [
-    'Trace the beam backwards from the last target.',
-    'A fixed mirror can save you one of your own.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g80Objective,
+  rules: [l.g80Rule1, l.g80Rule2, l.g80Rule3],
+  tips: [l.g80Tip1, l.g80Tip2],
 );
 
 const _beamColor = Color(0xFFFF5252);
@@ -41,7 +33,7 @@ class _GameScreenState extends State<GameScreen> {
   final Map<int, int> _bests = {};
   bool _recorded = false;
   bool _usedHint = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -108,7 +100,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.cycle(r, c)) {
         _afterMove();
       } else if (!_game.isPlaced(r, c) && _game.mirrorsLeft <= 0) {
-        _notice = 'No mirrors left — move one you have placed.';
+        _notice = (l) => l.g80NoMirrors;
         GameFeel.tap();
       }
     });
@@ -121,40 +113,41 @@ class _GameScreenState extends State<GameScreen> {
     _afterMove();
   });
 
-  String get _status {
-    if (_game.isSolved) return 'Every target is lit.';
-    if (_notice != null) return _notice!;
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g80AllLit;
+    if (_notice case final notice?) return notice(l);
     final lit = _game.litTargets.length;
     final all = _game.targets.length;
-    return '$lit of $all ${all == 1 ? "target" : "targets"} lit.';
+    return l.g80TargetsLit(all, lit);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final best = _bests[_level];
     final hasNext = _level + 1 < kMirrorLevels.length;
     final beam = _game.beam;
     final lit = _game.litTargets;
 
     return GameScaffold(
-      title: 'Mirror Maze',
-      rules: _rules,
+      title: l.game80Name,
+      rules: _rules(l),
       onRestart: _reset,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Mirrors',
+            label: l.g80Mirrors,
             value: _game.mirrorsLeft,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Lit',
+            label: l.g80Lit,
             value: '${lit.length}/${_game.targets.length}',
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : '$best',
             icon: Icons.emoji_events,
           ),
@@ -163,13 +156,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : 'Level ${_level + 1}',
+                  ? l.commonNotRecordedHint
+                  : l.commonLevelNumber(_level + 1),
               isNewRecord: !_usedHint && best == _game.moves,
               onPlayAgain: hasNext ? () => _setLevel(_level + 1) : _reset,
-              playAgainLabel: hasNext ? 'Next Level' : 'Play Again',
+              playAgainLabel: hasNext ? l.commonNextLevel : l.commonPlayAgain,
             )
           : null,
       body: Column(
@@ -178,13 +171,14 @@ class _GameScreenState extends State<GameScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'Previous level',
+                tooltip: l.commonLevelPrevious,
                 onPressed: _level > 0 ? () => _setLevel(_level - 1) : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               Text(
-                'Level ${_level + 1}',
+                l.commonLevelNumber(_level + 1),
                 style: Theme.of(context).textTheme.titleMedium,
+                textDirection: context.languageDirection,
               ),
               if (best != null) ...[
                 const SizedBox(width: Insets.xs),
@@ -195,7 +189,7 @@ class _GameScreenState extends State<GameScreen> {
                 ),
               ],
               IconButton(
-                tooltip: 'Next level',
+                tooltip: l.commonLevelNext,
                 onPressed: hasNext ? () => _setLevel(_level + 1) : null,
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -256,15 +250,16 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -294,16 +289,18 @@ class _Square extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = GameSurface.of(context);
+    final l = context.l10n;
+    final mirror = placed ? l.g80YourMirror : l.g80FixedMirror;
     final what = switch (cell) {
-      Cell.wall => 'wall',
-      Cell.target => lit ? 'target, lit' : 'target',
-      Cell.slash => placed ? 'your mirror /' : 'fixed mirror /',
-      Cell.backslash => placed ? 'your mirror \\' : 'fixed mirror \\',
-      Cell.empty => 'empty',
+      Cell.wall => [l.commonWall],
+      Cell.target => [l.g80Target, if (lit) l.g80TargetLit],
+      Cell.slash => ['$mirror /'],
+      Cell.backslash => ['$mirror \\'],
+      Cell.empty => [l.commonEmpty],
     };
 
     return Semantics(
-      label: 'Row ${row + 1} column ${col + 1}, $what',
+      label: joinStates(l, [l.commonCellAt(row + 1, col + 1), ...what]),
       button: free,
       excludeSemantics: true,
       onTap: free ? onTap : null,

@@ -30,7 +30,7 @@ List<String> _labels(WidgetTester tester) => tester
 Finder _hole(int r, int c) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
-      (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
+      (w.properties.label ?? '').startsWith('Row ${r + 1}, column ${c + 1},'),
 );
 
 ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
@@ -71,7 +71,7 @@ void main() {
     expect(_labels(tester).length, 41);
     expect(
       _labels(tester).where((l) => l.contains('finish hole')).single,
-      startsWith('Row 5 column 5,'),
+      startsWith('Row 5, column 5,'),
     );
   });
 

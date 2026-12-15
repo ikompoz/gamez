@@ -26,60 +26,60 @@ export '../game_74_peg_solitaire/logic.dart';
 /// The 41-hole diamond's centre, where every pattern must finish.
 const (int, int) kDiamondCentre = (4, 4);
 
-PegBoard _pattern(String name, List<String> rows) =>
-    PegBoard.picture(name, rows, finish: kDiamondCentre);
+PegBoard _pattern(String id, List<String> rows) =>
+    PegBoard.picture(id, rows, finish: kDiamondCentre);
 
 /// The patterns, fewest pegs first.
 final List<PegBoard> kHiQPatterns = [
-  _pattern('Cross', [
+  _pattern('cross', [
     '...._....', '...___...', '..__o__..', '.__ooo__.', '____o____', //
     '.___o___.', '.._____..', '...___...', '...._....',
   ]),
-  _pattern('Low Cross', [
+  _pattern('lowCross', [
     '...._....', '...___...', '.._____..', '._______.', '_________', //
     '.___o___.', '.._ooo_..', '..._o_...', '....o....',
   ]),
-  _pattern('Long Cross', [
+  _pattern('longCross', [
     '...._....', '...___...', '.._____..', '.___o___.', '___ooo___', //
     '.___o___.', '..__o__..', '..._o_...', '....o....',
   ]),
-  _pattern('Plus', [
+  _pattern('plus', [
     '...._....', '...___...', '..__o__..', '.___o___.', '__ooooo__', //
     '.___o___.', '..__o__..', '...___...', '...._....',
   ]),
-  _pattern('Tee', [
+  _pattern('tee', [
     '...._....', '...___...', '..ooooo..', '.___o___.', '____o____', //
     '.___o___.', '..__o__..', '...___...', '...._....',
   ]),
-  _pattern('Arrow', [
+  _pattern('arrow', [
     '...._....', '..._o_...', '.._ooo_..', '._ooooo_.', '____o____', //
     '.___o___.', '.._____..', '...___...', '...._....',
   ]),
-  _pattern('Fountain', [
+  _pattern('fountain', [
     '...._....', '...___...', '.._____..', '._______.', '____o____', //
     '.__ooo__.', '..ooooo..', '..._o_...', '....o....',
   ]),
-  _pattern('Ring', [
+  _pattern('ring', [
     '...._....', '...___...', '..__o__..', '.__ooo__.', '__oo_oo__', //
     '.__ooo__.', '..__o__..', '...___...', '...._....',
   ]),
-  _pattern('Pyramid', [
+  _pattern('pyramid', [
     '...._....', '...___...', '..__o__..', '.__ooo__.', '__ooooo__', //
     '.ooooooo.', '.._____..', '...___...', '...._....',
   ]),
-  _pattern('Hourglass', [
+  _pattern('hourglass', [
     '...._....', '...___...', '..ooooo..', '.__ooo__.', '_________', //
     '.__ooo__.', '..ooooo..', '...___...', '...._....',
   ]),
-  _pattern('Window', [
+  _pattern('window', [
     '...._....', '...___...', '..ooooo..', '._o_o_o_.', '__oo_oo__', //
     '._o_o_o_.', '..ooooo..', '...___...', '...._....',
   ]),
-  _pattern('Diamond', [
+  _pattern('diamond', [
     '...._....', '..._o_...', '.._ooo_..', '._ooooo_.', '_ooo_ooo_', //
     '._ooooo_.', '.._ooo_..', '..._o_...', '...._....',
   ]),
-  _pattern('Square', [
+  _pattern('square', [
     '...._....', '...___...', '..ooooo..', '._ooooo_.', '__ooooo__', //
     '._ooooo_.', '..ooooo..', '...___...', '...._....',
   ]),

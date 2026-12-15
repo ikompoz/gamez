@@ -6968,7 +6968,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Teile können nicht alle bleiben – keine Lösung behält sie.';
 
   @override
-  String get g70HintTimeout =>
+  String get commonHintTimeout =>
       'Kein Hinweis rechtzeitig gefunden. Versuch es noch einmal.';
 
   @override
@@ -6977,4 +6977,595 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get g70TurnHint =>
       'Drehe oder spiegle es, dann ziehe es hinein oder tippe dorthin, wo es hin soll.';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return 'Level $number';
+  }
+
+  @override
+  String get commonLevelPrevious => 'Vorheriges Level';
+
+  @override
+  String get commonLevelNext => 'Nächstes Level';
+
+  @override
+  String get commonRestartDeal => 'Diese Runde neu beginnen';
+
+  @override
+  String get commonPar => 'Par';
+
+  @override
+  String commonParIs(Object par) {
+    return 'Par ist $par.';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return 'Perfekt gelöst – Par ist $par.';
+  }
+
+  @override
+  String get commonColorTeal => 'Petrol';
+
+  @override
+  String get commonColorIndigo => 'Indigo';
+
+  @override
+  String get commonColorBrown => 'Braun';
+
+  @override
+  String get commonColorSilver => 'Silber';
+
+  @override
+  String get g71Objective =>
+      'Gieße um, bis jedes Röhrchen nur eine Farbe enthält.';
+
+  @override
+  String get g71Rule1 =>
+      'Tippe ein Röhrchen an, dann das Ziel. Die oberste Farbe fließt hinüber, so viel hineinpasst.';
+
+  @override
+  String get g71Rule2 =>
+      'Du kannst auf dieselbe Farbe oder in ein leeres Röhrchen gießen.';
+
+  @override
+  String get g71Rule3 =>
+      'Rückgängig nimmt einen Zug zurück. Jede Runde ist lösbar.';
+
+  @override
+  String get g71Tip1 => 'Halte so lange wie möglich ein Röhrchen leer.';
+
+  @override
+  String get g71Tip2 =>
+      'Steckst du fest, sagt dir der Hinweis, ob die Stellung noch lösbar ist.';
+
+  @override
+  String get g71BallNoFit => 'Die Kugel kann dort nicht hin.';
+
+  @override
+  String get g71PourNoFit => 'Das lässt sich dort nicht hineingießen.';
+
+  @override
+  String get g71DeadEnd =>
+      'Diese Stellung ist nicht lösbar – nimm ein paar Züge zurück.';
+
+  @override
+  String get g71AllSorted => 'Alle Röhrchen sind sortiert.';
+
+  @override
+  String get g71NoMoves => 'Keine Züge mehr – nimm zurück oder starte neu.';
+
+  @override
+  String get g71TapBallTarget =>
+      'Tippe jetzt dorthin, wo die oberste Kugel hin soll.';
+
+  @override
+  String get g71TapPourTarget => 'Tippe jetzt das Ziel an.';
+
+  @override
+  String get g71TapTube =>
+      'Tippe ein Röhrchen an, dann das, in das seine oberste Farbe soll.';
+
+  @override
+  String g71SortedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sortiert in $count Zügen',
+      one: 'Sortiert in $count Zug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return 'Röhrchen $number von $count';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return 'von unten nach oben: $colours';
+  }
+
+  @override
+  String get g71Complete => 'fertig';
+
+  @override
+  String get g72Objective =>
+      'Gieße um, bis jedes Röhrchen nur eine Farbe enthält – Level für Level.';
+
+  @override
+  String get g72Rule3 =>
+      'Jedes Level ist ein festes Rätsel – anfangs sechs Farben, am Ende zwölf. Jedes ist lösbar.';
+
+  @override
+  String get g72Tip1 =>
+      'Fülle früh ein Röhrchen mit einer Farbe: Das schafft Platz für den Rest.';
+
+  @override
+  String get g72Tip2 =>
+      'Nutze den Hinweis, um zu prüfen, ob eine Stellung noch lösbar ist.';
+
+  @override
+  String get g73Objective =>
+      'Verschiebe die Kugeln, bis jedes Röhrchen nur eine Farbe enthält.';
+
+  @override
+  String get g73Rule1 =>
+      'Tippe ein Röhrchen an, dann das Ziel seiner obersten Kugel. Es bewegt sich immer nur eine Kugel.';
+
+  @override
+  String get g73Rule2 =>
+      'Eine Kugel darf auf eine gleichfarbige Kugel oder in ein leeres Röhrchen.';
+
+  @override
+  String get g73Tip1 =>
+      'Kugel für Kugel braucht mehr Züge als Gießen – plane die Reihenfolge, bevor du ein freies Röhrchen füllst.';
+
+  @override
+  String get g74Objective =>
+      'Überspringe Stifte, bis einer übrig ist – im mittleren Loch.';
+
+  @override
+  String get g74Rule1 =>
+      'Tippe einen Stift an, dann ein leeres Loch zwei Schritte entfernt, nach oben, unten, links oder rechts. Der übersprungene Stift wird entfernt.';
+
+  @override
+  String get g74Rule2 =>
+      'Das Spiel endet, wenn kein Sprung mehr geht. Ein Stift in der Mitte ist das perfekte Ende; je weniger übrig, desto besser.';
+
+  @override
+  String get g74Rule3 => 'Rückgängig nimmt einen Sprung zurück.';
+
+  @override
+  String get g74Tip1 => 'Räume die Arme des Kreuzes vor der Mitte.';
+
+  @override
+  String get g74Tip2 =>
+      'Stifte, die in einer Ecke eines Arms stranden, sind nie wieder erreichbar.';
+
+  @override
+  String get g74NoJump => 'Dieser Stift kann nicht springen.';
+
+  @override
+  String get g74BadJump =>
+      'Ein Stift springt über einen Nachbarn in ein leeres Loch.';
+
+  @override
+  String get g74DeadEnd =>
+      'Diese Stellung ist nicht zu Ende zu bringen – nimm ein paar Sprünge zurück.';
+
+  @override
+  String get g74HintTimeout =>
+      'Von hier aus kein Hinweis rechtzeitig gefunden. Nimm zurück und versuch es noch einmal.';
+
+  @override
+  String get g74Solved => 'Ein Stift übrig, auf dem Zielloch.';
+
+  @override
+  String get g74NotOnFinish => 'Ein Stift übrig – aber nicht auf dem Zielloch.';
+
+  @override
+  String g74Stuck(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keine Sprünge mehr. $count Stifte bleiben.',
+      one: 'Keine Sprünge mehr. $count Stift bleibt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74TapHole =>
+      'Tippe ein markiertes Loch an, um dorthin zu springen.';
+
+  @override
+  String get g74TapPeg =>
+      'Tippe einen Stift an, dann das Loch, in das er springt.';
+
+  @override
+  String get g74Pegs => 'Stifte';
+
+  @override
+  String get g74Jumps => 'Sprünge';
+
+  @override
+  String g74LeftCount(Object count) {
+    return '$count übrig';
+  }
+
+  @override
+  String get g74SolvedBang => 'Gelöst!';
+
+  @override
+  String g74PegsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Stifte übrig',
+      one: '$count Stift übrig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74LastPegFinish => 'Der letzte Stift steht auf dem Zielloch.';
+
+  @override
+  String get g74UndoTryAnother => 'Nimm zurück und versuch einen anderen Weg.';
+
+  @override
+  String get g74NextPattern => 'Nächstes Muster';
+
+  @override
+  String get g74PatternPrevious => 'Vorheriges Muster';
+
+  @override
+  String get g74PatternNext => 'Nächstes Muster';
+
+  @override
+  String get g74Peg => 'Stift';
+
+  @override
+  String get g74FinishHole => 'Zielloch';
+
+  @override
+  String get g74CanLand => 'hier kann man landen';
+
+  @override
+  String get g75Objective =>
+      'Räume jedes Muster bis auf einen Stift ab, in der Mitte der Raute.';
+
+  @override
+  String get g75Rule2 =>
+      'Jedes Level beginnt mit einem anderen Muster. Im umrandeten Loch in der Mitte muss der letzte Stift stehen.';
+
+  @override
+  String get g75Rule3 =>
+      'Rückgängig nimmt einen Sprung zurück. Jedes Muster ist lösbar.';
+
+  @override
+  String get g75Tip1 =>
+      'Arbeite von außen nach innen: Stifte weit von der Mitte brauchen die meiste Hilfe zurück.';
+
+  @override
+  String get g75Tip2 =>
+      'Der Hinweis sagt dir auch, wenn eine Stellung nicht mehr zu Ende zu bringen ist.';
+
+  @override
+  String get g75Cross => 'Kreuz';
+
+  @override
+  String get g75LowCross => 'Tiefes Kreuz';
+
+  @override
+  String get g75LongCross => 'Langes Kreuz';
+
+  @override
+  String get g75Plus => 'Plus';
+
+  @override
+  String get g75Tee => 'T-Form';
+
+  @override
+  String get g75Arrow => 'Pfeil';
+
+  @override
+  String get g75Fountain => 'Brunnen';
+
+  @override
+  String get g75Ring => 'Ring';
+
+  @override
+  String get g75Pyramid => 'Pyramide';
+
+  @override
+  String get g75Hourglass => 'Sanduhr';
+
+  @override
+  String get g75Window => 'Fenster';
+
+  @override
+  String get g75Diamond => 'Raute';
+
+  @override
+  String get g75Square => 'Quadrat';
+
+  @override
+  String get g76Objective =>
+      'Schiebe die anderen Autos aus dem Weg, damit das rote Auto rechts durch die Ausfahrt fahren kann.';
+
+  @override
+  String get g76Rule1 =>
+      'Autos fahren nur vor und zurück, auf ihrer eigenen Spur.';
+
+  @override
+  String get g76Rule2 =>
+      'Ziehe ein Auto, um es zu verschieben, oder tippe es und dann ein Feld in seiner Spur an.';
+
+  @override
+  String get g76Rule3 =>
+      'Ein Zug ist ein Verschieben, egal wie weit. Par ist die geringste Zugzahl für das Level.';
+
+  @override
+  String get g76Tip1 =>
+      'Denk rückwärts: Was muss sich bewegen, bevor das Auto, das das rote blockiert, wegkann?';
+
+  @override
+  String get g76Tip2 =>
+      'Der Hinweis gibt immer den ersten Zug einer kürzesten Lösung.';
+
+  @override
+  String get g76CarBlocked =>
+      'Das Auto ist vorne blockiert. Setz es zurück oder mach den Weg frei.';
+
+  @override
+  String get g76BlockNoSlide => 'Der Block kann dort nicht hingleiten.';
+
+  @override
+  String get g76WayOut => 'Der Weg nach draußen ist frei!';
+
+  @override
+  String get g76LotEmpty => 'Der Parkplatz ist leer!';
+
+  @override
+  String get g76DragCar =>
+      'Ziehe ein Auto entlang seiner Spur oder tippe es und dann ein Feld an.';
+
+  @override
+  String get g76DragBlock =>
+      'Ziehe einen Block entlang seiner Bahn oder tippe ihn und dann ein Feld an.';
+
+  @override
+  String get g76TapLane =>
+      'Tippe ein Feld in seiner Spur an, um es dorthin zu schieben.';
+
+  @override
+  String g76TapCar(Object count) {
+    return 'Tippe ein Auto an, damit es vorwärts fährt, oder ziehe es. Noch $count.';
+  }
+
+  @override
+  String get g76FacingRight => 'nach rechts gerichtet';
+
+  @override
+  String get g76FacingLeft => 'nach links gerichtet';
+
+  @override
+  String get g76FacingDown => 'nach unten gerichtet';
+
+  @override
+  String get g76FacingUp => 'nach oben gerichtet';
+
+  @override
+  String get g76LyingAcross => 'waagerecht';
+
+  @override
+  String get g76StandingUp => 'senkrecht';
+
+  @override
+  String g76Target(Object letter) {
+    return 'Ziel $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return 'Fahrzeug $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return 'von Zeile $row1 Spalte $col1 bis Zeile $row2 Spalte $col2';
+  }
+
+  @override
+  String get g77Objective =>
+      'Verschiebe die Holzblöcke, bis der rote Block rechts durch die Lücke hinausgleiten kann.';
+
+  @override
+  String get g77Rule1 =>
+      'Liegende Blöcke gleiten nach links und rechts, stehende nach oben und unten.';
+
+  @override
+  String get g77Rule2 =>
+      'Ziehe einen Block, um ihn zu verschieben, oder tippe ihn und dann ein Feld in seiner Bahn an.';
+
+  @override
+  String get g77Rule3 =>
+      'Ein Zug ist ein Verschieben, egal wie weit. Par ist die geringste Zugzahl für ein Level.';
+
+  @override
+  String get g77Tip1 =>
+      'Finde den Block, der dem roten im Weg ist, und frag dann, was diesen blockiert.';
+
+  @override
+  String get g77Tip2 => 'Dreißig Level, von zwei bis fünfundzwanzig Zügen.';
+
+  @override
+  String get g78Objective => 'Hol alle Autos vom Parkplatz.';
+
+  @override
+  String get g78Rule1 =>
+      'Ein Auto fährt vorwärts hinaus – in Scheinwerferrichtung –, sobald bis zum Rand nichts im Weg ist.';
+
+  @override
+  String get g78Rule2 =>
+      'Tippe ein Auto an, damit es so weit wie möglich vorfährt – hinaus, wenn der Weg frei ist. Ziehe es, um zurückzusetzen oder es in seiner Spur zu verschieben.';
+
+  @override
+  String get g78Rule3 =>
+      'Ein Zug ist ein Fahren oder ein Verschieben. Par ist die geringste Zugzahl für ein Level.';
+
+  @override
+  String get g78Tip1 =>
+      'Ein vorne blockiertes Auto muss vielleicht zurücksetzen, um ein kreuzendes Auto durchzulassen.';
+
+  @override
+  String get g78Tip2 =>
+      'Autos, die auf eine freie Spur zeigen, können immer zuerst fahren.';
+
+  @override
+  String get g79Objective =>
+      'Lege und drehe die Teile so, dass jedes Paar sich berührender Kanten passt und die glatten Kanten ringsum außen liegen.';
+
+  @override
+  String get g79Rule1 =>
+      'Tippe ein Teil an, um es eine Vierteldrehung im Uhrzeigersinn zu drehen.';
+
+  @override
+  String get g79Rule2 =>
+      'Ziehe ein Teil auf ein anderes, um sie zu tauschen – oder halte eines gedrückt und tippe dann auf sein Ziel.';
+
+  @override
+  String get g79Rule3 => 'Kanten passen, wenn Farbe und Symbol gleich sind.';
+
+  @override
+  String get g79Tip1 =>
+      'Teile mit zwei glatten Kanten sind Ecken, mit einer Randstücke.';
+
+  @override
+  String get g79Tip2 => 'Baue zuerst den Rand, dann arbeite nach innen.';
+
+  @override
+  String get g79RedCircle => 'roter Kreis';
+
+  @override
+  String get g79BlueTriangle => 'blaues Dreieck';
+
+  @override
+  String get g79YellowSquare => 'gelbes Quadrat';
+
+  @override
+  String get g79GreenDiamond => 'grüne Raute';
+
+  @override
+  String get g79Flat => 'glatt';
+
+  @override
+  String get g79AllMatch => 'Alle Kanten passen.';
+
+  @override
+  String get g79TapWhere => 'Tippe dorthin, wo dieses Teil hin soll.';
+
+  @override
+  String g79EdgesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kanten passen nicht.',
+      one: '$count Kante passt nicht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geformte Kanten liegen am Rand.',
+      one: '$count geformte Kante liegt am Rand.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g79TapTurn => 'Tippen zum Drehen, Ziehen zum Tauschen.';
+
+  @override
+  String get g79HideMismatches => 'Fehlpassungen ausblenden';
+
+  @override
+  String get g79ShowMismatches => 'Fehlpassungen zeigen';
+
+  @override
+  String get g79PlacePiece => 'Ein Teil legen';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return 'Teil mit Norden $north, Osten $east, Süden $south, Westen $west';
+  }
+
+  @override
+  String get g79PickedUp => 'aufgenommen';
+
+  @override
+  String get g80Objective =>
+      'Stelle Spiegel so, dass der Laser jedes Ziel durchquert.';
+
+  @override
+  String get g80Rule1 =>
+      'Tippe ein leeres Feld an, um einen Spiegel zu setzen; erneut zum Drehen, ein drittes Mal zum Entfernen.';
+
+  @override
+  String get g80Rule2 =>
+      'Jedes Level gibt genau so viele Spiegel, wie es braucht – nicht mehr.';
+
+  @override
+  String get g80Rule3 =>
+      'Wände stoppen den Strahl. Graue Spiegel sind fest. Ziele lassen ihn durch.';
+
+  @override
+  String get g80Tip1 => 'Verfolge den Strahl rückwärts vom letzten Ziel.';
+
+  @override
+  String get g80Tip2 => 'Ein fester Spiegel kann dir einen eigenen sparen.';
+
+  @override
+  String get g80NoMirrors =>
+      'Keine Spiegel mehr – versetze einen, den du gesetzt hast.';
+
+  @override
+  String get g80AllLit => 'Alle Ziele leuchten.';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: '$lit von $all Zielen leuchten.',
+      one: '$lit von $all Ziel leuchtet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g80Mirrors => 'Spiegel';
+
+  @override
+  String get g80Lit => 'Leuchten';
+
+  @override
+  String get g80Target => 'Ziel';
+
+  @override
+  String get g80TargetLit => 'leuchtet';
+
+  @override
+  String get g80YourMirror => 'dein Spiegel';
+
+  @override
+  String get g80FixedMirror => 'fester Spiegel';
 }

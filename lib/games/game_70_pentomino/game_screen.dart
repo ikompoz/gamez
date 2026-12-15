@@ -204,7 +204,7 @@ class _GameScreenState extends State<GameScreen> {
         case HintResult.deadEnd:
           _notice = (l) => l.g70NoAnswer;
         case HintResult.unknown:
-          _notice = (l) => l.g70HintTimeout;
+          _notice = (l) => l.commonHintTimeout;
         case HintResult.solved:
           break;
       }

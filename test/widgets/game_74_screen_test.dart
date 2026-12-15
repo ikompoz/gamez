@@ -29,12 +29,12 @@ List<String> _labels(WidgetTester tester) => tester
 Finder _hole(int r, int c) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
-      (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
+      (w.properties.label ?? '').startsWith('Row ${r + 1}, column ${c + 1},'),
 );
 
 String _label(WidgetTester tester, int r, int c) => _labels(
   tester,
-).firstWhere((l) => l.startsWith('Row ${r + 1} column ${c + 1},'));
+).firstWhere((l) => l.startsWith('Row ${r + 1}, column ${c + 1},'));
 
 ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
   find.byWidgetPredicate(

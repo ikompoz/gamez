@@ -100,7 +100,7 @@ void main() {
       expect(
         _tubeLabels(tester).length,
         tubes,
-        reason: kBallSortLevels[difficulty].label,
+        reason: kBallSortLevels[difficulty].key,
       );
     }
   });

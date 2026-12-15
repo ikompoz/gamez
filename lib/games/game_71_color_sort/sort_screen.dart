@@ -22,6 +22,32 @@ const List<(Color, String)> kSortPalette = [
   (Color(0xFFC0CA33), 'lime'),
 ];
 
+/// The name of the colour a unit of [colour] is drawn in.
+String sortColourName(AppLocalizations l, int colour) =>
+    switch (kSortPalette[colour % kSortPalette.length].$2) {
+      'red' => l.commonColorRed,
+      'orange' => l.commonColorOrange,
+      'yellow' => l.commonColorYellow,
+      'green' => l.commonColorGreen,
+      'teal' => l.commonColorTeal,
+      'blue' => l.commonColorBlue,
+      'indigo' => l.commonColorIndigo,
+      'purple' => l.commonColorPurple,
+      'pink' => l.commonColorPink,
+      'brown' => l.commonColorBrown,
+      'silver' => l.commonColorSilver,
+      _ => l.commonColorLime,
+    };
+
+/// A level's name: its difficulty, or its number on a ladder.
+String sortLevelName(AppLocalizations l, SortLevel level) =>
+    switch (level.key) {
+      'easy' => l.commonEasy,
+      'medium' => l.commonMedium,
+      'hard' => l.commonHard,
+      final number => l.commonLevelNumber(number),
+    };
+
 /// The screen shared by Color Sort, Water Sort and Ball Sort.
 ///
 /// Presentation only; the rules live in [SortGame].
@@ -68,7 +94,7 @@ class _SortScreenState extends State<SortScreen> {
 
   final Map<String, int> _bests = {};
   int? _selected;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
   bool _recorded = false;
   bool _usedHint = false;
 
@@ -179,9 +205,7 @@ class _SortScreenState extends State<SortScreen> {
       if (_canPick(tube)) {
         _selected = tube;
       } else {
-        _notice = widget.balls
-            ? 'That ball cannot go there.'
-            : 'That cannot be poured there.';
+        _notice = widget.balls ? (l) => l.g71BallNoFit : (l) => l.g71PourNoFit;
         GameFeel.tap();
       }
     });
@@ -199,25 +223,23 @@ class _SortScreenState extends State<SortScreen> {
           GameFeel.success();
           _afterMove();
         case SortHint.deadEnd:
-          _notice = 'This position cannot be solved — undo some moves.';
+          _notice = (l) => l.g71DeadEnd;
         case SortHint.unknown:
-          _notice = 'No hint found in time. Try again.';
+          _notice = (l) => l.commonHintTimeout;
         case SortHint.solved:
           break;
       }
     });
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every tube is sorted.';
-    if (_notice != null) return _notice!;
-    if (!_game.hasMoves) return 'No moves left — undo or restart.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g71AllSorted;
+    if (_notice case final notice?) return notice(l);
+    if (!_game.hasMoves) return l.g71NoMoves;
     if (_selected != null) {
-      return widget.balls
-          ? 'Now tap where the top ball goes.'
-          : 'Now tap where to pour.';
+      return widget.balls ? l.g71TapBallTarget : l.g71TapPourTarget;
     }
-    return 'Tap a tube, then the tube to move its top colour to.';
+    return l.g71TapTube;
   }
 
   @override
@@ -227,6 +249,7 @@ class _SortScreenState extends State<SortScreen> {
         .where((l) => _bests.containsKey(l.key))
         .length;
     final hasNext = widget.ladder && _level + 1 < widget.levels.length;
+    final l = context.l10n;
 
     return GameScaffold(
       title: widget.title,
@@ -236,30 +259,30 @@ class _SortScreenState extends State<SortScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.canUndo && !_game.isSolved ? _undo : null,
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Start this deal again',
+          tooltip: l.commonRestartDeal,
           onPressed: _game.moves > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : '$best',
             icon: Icons.emoji_events,
           ),
           if (widget.ladder)
             ScorePill(
-              label: 'Solved',
+              label: l.commonSolved,
               value: '$solvedCount/${widget.levels.length}',
             ),
         ],
@@ -267,17 +290,17 @@ class _SortScreenState extends State<SortScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Sorted in ${_game.moves} moves',
+              message: l.g71SortedIn(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : _current.label,
+                  ? l.commonNotRecordedHint
+                  : sortLevelName(l, _current),
               isNewRecord: !_usedHint && best == _game.moves,
               onPlayAgain: hasNext ? () => _setLevel(_level + 1) : _newDeal,
               playAgainLabel: hasNext
-                  ? 'Next Level'
+                  ? l.commonNextLevel
                   : widget.ladder
-                  ? 'Play Again'
-                  : 'New Puzzle',
+                  ? l.commonPlayAgain
+                  : l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -286,7 +309,7 @@ class _SortScreenState extends State<SortScreen> {
             _LadderPicker(
               index: _level,
               count: widget.levels.length,
-              label: _current.label,
+              label: sortLevelName(l, _current),
               solved: best != null,
               onChanged: _setLevel,
             )
@@ -298,7 +321,10 @@ class _SortScreenState extends State<SortScreen> {
                   for (var i = 0; i < widget.levels.length; i++)
                     ButtonSegment(
                       value: i,
-                      label: Text(widget.levels[i].label),
+                      label: Text(
+                        sortLevelName(l, widget.levels[i]),
+                        textDirection: context.languageDirection,
+                      ),
                     ),
                 ],
                 selected: {_level},
@@ -320,15 +346,16 @@ class _SortScreenState extends State<SortScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -357,11 +384,15 @@ class _LadderPicker extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          tooltip: 'Previous level',
+          tooltip: context.l10n.commonLevelPrevious,
           onPressed: index > 0 ? () => onChanged(index - 1) : null,
           icon: const Icon(Icons.chevron_left),
         ),
-        Text(label, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.titleMedium,
+          textDirection: context.languageDirection,
+        ),
         if (solved) ...[
           const SizedBox(width: Insets.xs),
           Icon(
@@ -371,7 +402,7 @@ class _LadderPicker extends StatelessWidget {
           ),
         ],
         IconButton(
-          tooltip: 'Next level',
+          tooltip: context.l10n.commonLevelNext,
           onPressed: index + 1 < count ? () => onChanged(index + 1) : null,
           icon: const Icon(Icons.chevron_right),
         ),
@@ -483,14 +514,19 @@ class _Tube extends StatelessWidget {
     final unit = width * 0.85;
     final height = unit * capacity + width * 0.25;
     final lift = width * 0.3;
-    final names = units.map((c) => kSortPalette[c % kSortPalette.length].$2);
+    final l = context.l10n;
+    final names = units.map((c) => sortColourName(l, c));
 
     return Semantics(
-      label:
-          'Tube ${index + 1} of $count, '
-          '${units.isEmpty ? "empty" : "bottom to top: ${names.join(", ")}"}'
-          '${complete ? ", complete" : ""}'
-          '${selected ? ", selected" : ""}',
+      label: joinStates(l, [
+        l.g71Tube(index + 1, count),
+        if (units.isEmpty)
+          l.commonEmpty
+        else
+          l.g71BottomToTop(names.join(', ')),
+        if (complete) l.g71Complete,
+        if (selected) l.commonSelected,
+      ]),
       button: true,
       selected: selected,
       excludeSemantics: true,

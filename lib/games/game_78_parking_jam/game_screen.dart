@@ -14,27 +14,16 @@ class GameScreen extends StatelessWidget {
 
   const GameScreen({super.key, this.level = 0});
 
-  static const rules = GameRules(
-    objective: 'Get every car out of the lot.',
-    rules: [
-      'A car drives out forwards — the way its headlights face — once '
-          'nothing is in its way to the edge.',
-      'Tap a car to drive it forwards as far as it can go, out if the way '
-          'is clear. Drag a car to back it up or move it along its lane.',
-      'A move is one drive or one slide. Par is the fewest moves a level '
-          'needs.',
-    ],
-    tips: [
-      'A car blocked ahead may need to back up to let a crossing car '
-          'through.',
-      'Cars facing an empty lane can always go first.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g78Objective,
+    rules: [l.g78Rule1, l.g78Rule2, l.g78Rule3],
+    tips: [l.g78Tip1, l.g78Tip2],
   );
 
   @override
   Widget build(BuildContext context) => TrafficScreen(
-    title: 'Parking Jam',
-    rules: rules,
+    title: context.l10n.game78Name,
+    rules: rules(context.l10n),
     goal: TrafficGoal.clearAll,
     levels: kParkingLevels,
     bestKeyPrefix: 'game_78_bestscore_',

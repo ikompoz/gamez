@@ -6662,7 +6662,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Keping-keping ini tidak bisa tetap semua — tidak ada jawaban yang mempertahankannya.';
 
   @override
-  String get g70HintTimeout =>
+  String get commonHintTimeout =>
       'Petunjuk tidak ditemukan tepat waktu. Coba lagi.';
 
   @override
@@ -6671,4 +6671,556 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get g70TurnHint =>
       'Putar atau balikkan, lalu seret atau ketuk tempatnya.';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return 'Level $number';
+  }
+
+  @override
+  String get commonLevelPrevious => 'Level sebelumnya';
+
+  @override
+  String get commonLevelNext => 'Level berikutnya';
+
+  @override
+  String get commonRestartDeal => 'Mulai ulang permainan ini';
+
+  @override
+  String get commonPar => 'Par';
+
+  @override
+  String commonParIs(Object par) {
+    return 'Par-nya $par.';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return 'Penyelesaian sempurna — par-nya $par.';
+  }
+
+  @override
+  String get commonColorTeal => 'Hijau toska';
+
+  @override
+  String get commonColorIndigo => 'Nila';
+
+  @override
+  String get commonColorBrown => 'Cokelat';
+
+  @override
+  String get commonColorSilver => 'Perak';
+
+  @override
+  String get g71Objective =>
+      'Tuang hingga setiap tabung hanya berisi satu warna.';
+
+  @override
+  String get g71Rule1 =>
+      'Ketuk tabung, lalu ketuk tujuan. Warna teratas dituang sebanyak yang muat.';
+
+  @override
+  String get g71Rule2 =>
+      'Kamu boleh menuang ke warna yang sama atau ke tabung kosong.';
+
+  @override
+  String get g71Rule3 =>
+      'Urungkan membatalkan satu langkah. Setiap permainan bisa diselesaikan.';
+
+  @override
+  String get g71Tip1 => 'Biarkan satu tabung cadangan kosong selama mungkin.';
+
+  @override
+  String get g71Tip2 =>
+      'Jika buntu, petunjuk memberi tahu apakah posisi ini masih bisa diselesaikan.';
+
+  @override
+  String get g71BallNoFit => 'Bola itu tidak bisa ke sana.';
+
+  @override
+  String get g71PourNoFit => 'Itu tidak bisa dituang ke sana.';
+
+  @override
+  String get g71DeadEnd =>
+      'Posisi ini tidak bisa diselesaikan — urungkan beberapa langkah.';
+
+  @override
+  String get g71AllSorted => 'Semua tabung sudah tersusun.';
+
+  @override
+  String get g71NoMoves =>
+      'Tidak ada langkah lagi — urungkan atau mulai ulang.';
+
+  @override
+  String get g71TapBallTarget => 'Sekarang ketuk tujuan bola teratas.';
+
+  @override
+  String get g71TapPourTarget => 'Sekarang ketuk tempat menuang.';
+
+  @override
+  String get g71TapTube => 'Ketuk tabung, lalu tabung tujuan warna teratasnya.';
+
+  @override
+  String g71SortedIn(num count) {
+    return 'Tersusun dalam $count langkah';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return 'Tabung $number dari $count';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return 'dari bawah ke atas: $colours';
+  }
+
+  @override
+  String get g71Complete => 'lengkap';
+
+  @override
+  String get g72Objective =>
+      'Tuang hingga setiap tabung hanya berisi satu warna, level demi level.';
+
+  @override
+  String get g72Rule3 =>
+      'Setiap level adalah teka-teki tetap — enam warna di awal, dua belas di akhir. Semuanya bisa diselesaikan.';
+
+  @override
+  String get g72Tip1 =>
+      'Isi satu tabung dengan satu warna sejak awal: itu memberi ruang untuk sisanya.';
+
+  @override
+  String get g72Tip2 =>
+      'Gunakan petunjuk untuk memeriksa apakah posisi masih bisa diselesaikan.';
+
+  @override
+  String get g73Objective =>
+      'Pindahkan bola hingga setiap tabung hanya berisi satu warna.';
+
+  @override
+  String get g73Rule1 =>
+      'Ketuk tabung, lalu tujuan bola teratasnya. Satu bola bergerak setiap kali.';
+
+  @override
+  String get g73Rule2 =>
+      'Bola bisa ditaruh di atas bola berwarna sama atau di tabung kosong.';
+
+  @override
+  String get g73Tip1 =>
+      'Memindahkan satu bola sekali butuh lebih banyak langkah daripada menuang — rencanakan urutannya sebelum mengisi tabung cadangan.';
+
+  @override
+  String get g74Objective =>
+      'Lompati pasak sampai tersisa satu — di lubang tengah.';
+
+  @override
+  String get g74Rule1 =>
+      'Ketuk pasak, lalu lubang kosong dua langkah jauhnya ke atas, bawah, kiri, atau kanan. Pasak yang dilompati dibuang.';
+
+  @override
+  String get g74Rule2 =>
+      'Permainan berakhir saat tidak ada lompatan lagi. Satu pasak di tengah adalah akhir sempurna; makin sedikit sisa, makin baik.';
+
+  @override
+  String get g74Rule3 => 'Urungkan membatalkan satu lompatan.';
+
+  @override
+  String get g74Tip1 => 'Kosongkan lengan salib sebelum bagian tengah.';
+
+  @override
+  String get g74Tip2 =>
+      'Pasak yang terdampar di sudut lengan tidak akan pernah bisa dijangkau lagi.';
+
+  @override
+  String get g74NoJump => 'Pasak itu tidak bisa melompat.';
+
+  @override
+  String get g74BadJump => 'Pasak melompati satu tetangga ke lubang kosong.';
+
+  @override
+  String get g74DeadEnd =>
+      'Posisi ini tidak bisa diselesaikan — urungkan beberapa lompatan.';
+
+  @override
+  String get g74HintTimeout =>
+      'Petunjuk tidak ditemukan tepat waktu dari sini. Urungkan dan coba lagi.';
+
+  @override
+  String get g74Solved => 'Tersisa satu pasak, di lubang akhir.';
+
+  @override
+  String get g74NotOnFinish =>
+      'Tersisa satu pasak — tetapi tidak di lubang akhir.';
+
+  @override
+  String g74Stuck(num count) {
+    return 'Tidak ada lompatan lagi. Tersisa $count pasak.';
+  }
+
+  @override
+  String get g74TapHole => 'Ketuk lubang yang disorot untuk melompat ke sana.';
+
+  @override
+  String get g74TapPeg => 'Ketuk pasak, lalu lubang tujuan lompatannya.';
+
+  @override
+  String get g74Pegs => 'Pasak';
+
+  @override
+  String get g74Jumps => 'Lompatan';
+
+  @override
+  String g74LeftCount(Object count) {
+    return 'sisa $count';
+  }
+
+  @override
+  String get g74SolvedBang => 'Selesai!';
+
+  @override
+  String g74PegsLeft(num count) {
+    return 'Sisa $count pasak';
+  }
+
+  @override
+  String get g74LastPegFinish => 'Pasak terakhir berada di lubang akhir.';
+
+  @override
+  String get g74UndoTryAnother => 'Urungkan untuk mencoba cara lain.';
+
+  @override
+  String get g74NextPattern => 'Pola berikutnya';
+
+  @override
+  String get g74PatternPrevious => 'Pola sebelumnya';
+
+  @override
+  String get g74PatternNext => 'Pola berikutnya';
+
+  @override
+  String get g74Peg => 'pasak';
+
+  @override
+  String get g74FinishHole => 'lubang akhir';
+
+  @override
+  String get g74CanLand => 'bisa mendarat di sini';
+
+  @override
+  String get g75Objective =>
+      'Habiskan setiap pola hingga tersisa satu pasak, di tengah belah ketupat.';
+
+  @override
+  String get g75Rule2 =>
+      'Setiap level dimulai dari pola berbeda. Lubang berlingkar di tengah adalah tempat pasak terakhir harus berada.';
+
+  @override
+  String get g75Rule3 =>
+      'Urungkan membatalkan satu lompatan. Setiap pola bisa diselesaikan.';
+
+  @override
+  String get g75Tip1 =>
+      'Kerjakan dari luar ke dalam: pasak yang jauh dari tengah paling butuh bantuan untuk kembali.';
+
+  @override
+  String get g75Tip2 =>
+      'Petunjuk juga memberi tahu jika suatu posisi tidak bisa diselesaikan lagi.';
+
+  @override
+  String get g75Cross => 'Salib';
+
+  @override
+  String get g75LowCross => 'Salib rendah';
+
+  @override
+  String get g75LongCross => 'Salib panjang';
+
+  @override
+  String get g75Plus => 'Plus';
+
+  @override
+  String get g75Tee => 'Huruf T';
+
+  @override
+  String get g75Arrow => 'Panah';
+
+  @override
+  String get g75Fountain => 'Air mancur';
+
+  @override
+  String get g75Ring => 'Cincin';
+
+  @override
+  String get g75Pyramid => 'Piramida';
+
+  @override
+  String get g75Hourglass => 'Jam pasir';
+
+  @override
+  String get g75Window => 'Jendela';
+
+  @override
+  String get g75Diamond => 'Belah ketupat';
+
+  @override
+  String get g75Square => 'Persegi';
+
+  @override
+  String get g76Objective =>
+      'Geser mobil lain dari jalan agar mobil merah bisa keluar lewat pintu di kanan.';
+
+  @override
+  String get g76Rule1 =>
+      'Mobil hanya bergeser maju dan mundur di lajurnya sendiri.';
+
+  @override
+  String get g76Rule2 =>
+      'Seret mobil untuk menggesernya, atau ketuk lalu ketuk kotak di lajurnya.';
+
+  @override
+  String get g76Rule3 =>
+      'Satu langkah adalah satu geseran, sejauh apa pun. Par adalah jumlah langkah tersedikit untuk level itu.';
+
+  @override
+  String get g76Tip1 =>
+      'Pikirkan mundur: apa yang harus bergerak sebelum mobil yang menghalangi mobil merah bisa bergerak?';
+
+  @override
+  String get g76Tip2 =>
+      'Petunjuk selalu memberi langkah pertama dari penyelesaian terpendek.';
+
+  @override
+  String get g76CarBlocked =>
+      'Mobil itu terhalang di depan. Mundurkan, atau kosongkan jalannya.';
+
+  @override
+  String get g76BlockNoSlide => 'Balok itu tidak bisa digeser ke sana.';
+
+  @override
+  String get g76WayOut => 'Jalan keluar sudah bebas!';
+
+  @override
+  String get g76LotEmpty => 'Tempat parkir kosong!';
+
+  @override
+  String get g76DragCar =>
+      'Seret mobil di lajurnya, atau ketuk lalu ketuk sebuah kotak.';
+
+  @override
+  String get g76DragBlock =>
+      'Seret balok di lajurnya, atau ketuk lalu ketuk sebuah kotak.';
+
+  @override
+  String get g76TapLane =>
+      'Ketuk kotak di lajurnya untuk menggesernya ke sana.';
+
+  @override
+  String g76TapCar(Object count) {
+    return 'Ketuk mobil untuk memajukannya, atau seret. Sisa $count.';
+  }
+
+  @override
+  String get g76FacingRight => 'menghadap kanan';
+
+  @override
+  String get g76FacingLeft => 'menghadap kiri';
+
+  @override
+  String get g76FacingDown => 'menghadap bawah';
+
+  @override
+  String get g76FacingUp => 'menghadap atas';
+
+  @override
+  String get g76LyingAcross => 'melintang';
+
+  @override
+  String get g76StandingUp => 'tegak';
+
+  @override
+  String g76Target(Object letter) {
+    return 'Target $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return 'Kendaraan $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return 'dari baris $row1 kolom $col1 ke baris $row2 kolom $col2';
+  }
+
+  @override
+  String get g77Objective =>
+      'Geser balok kayu sampai balok merah bisa keluar lewat celah di kanan.';
+
+  @override
+  String get g77Rule1 =>
+      'Balok mendatar bergeser ke kiri dan kanan; balok tegak bergeser ke atas dan bawah.';
+
+  @override
+  String get g77Rule2 =>
+      'Seret balok untuk menggesernya, atau ketuk lalu ketuk kotak di lajurnya.';
+
+  @override
+  String get g77Rule3 =>
+      'Satu langkah adalah satu geseran, sejauh apa pun. Par adalah jumlah langkah tersedikit untuk suatu level.';
+
+  @override
+  String get g77Tip1 =>
+      'Temukan balok yang menghalangi balok merah, lalu cari apa yang menghalangi balok itu.';
+
+  @override
+  String get g77Tip2 =>
+      'Tiga puluh level, dari dua langkah hingga dua puluh lima.';
+
+  @override
+  String get g78Objective => 'Keluarkan semua mobil dari tempat parkir.';
+
+  @override
+  String get g78Rule1 =>
+      'Mobil keluar maju — ke arah lampu depannya — begitu tidak ada yang menghalangi sampai tepi.';
+
+  @override
+  String get g78Rule2 =>
+      'Ketuk mobil untuk memajukannya sejauh mungkin, keluar jika jalan bebas. Seret mobil untuk memundurkan atau menggesernya di lajur.';
+
+  @override
+  String get g78Rule3 =>
+      'Satu langkah adalah satu kali jalan atau geser. Par adalah jumlah langkah tersedikit untuk suatu level.';
+
+  @override
+  String get g78Tip1 =>
+      'Mobil yang terhalang di depan mungkin perlu mundur untuk memberi jalan mobil yang melintas.';
+
+  @override
+  String get g78Tip2 =>
+      'Mobil yang menghadap lajur kosong selalu bisa jalan duluan.';
+
+  @override
+  String get g79Objective =>
+      'Letakkan dan putar keping agar setiap pasang tepi yang bersentuhan cocok, dengan tepi datar di sepanjang bagian luar.';
+
+  @override
+  String get g79Rule1 =>
+      'Ketuk keping untuk memutarnya seperempat searah jarum jam.';
+
+  @override
+  String get g79Rule2 =>
+      'Seret keping ke keping lain untuk menukarnya — atau tekan lama satu keping, lalu ketuk tujuannya.';
+
+  @override
+  String get g79Rule3 => 'Tepi cocok jika warna dan simbolnya sama.';
+
+  @override
+  String get g79Tip1 =>
+      'Keping dengan dua tepi datar adalah sudut; dengan satu tepi datar, sisi.';
+
+  @override
+  String get g79Tip2 => 'Susun bingkainya dulu, lalu kerjakan ke dalam.';
+
+  @override
+  String get g79RedCircle => 'lingkaran merah';
+
+  @override
+  String get g79BlueTriangle => 'segitiga biru';
+
+  @override
+  String get g79YellowSquare => 'persegi kuning';
+
+  @override
+  String get g79GreenDiamond => 'belah ketupat hijau';
+
+  @override
+  String get g79Flat => 'datar';
+
+  @override
+  String get g79AllMatch => 'Semua tepi cocok.';
+
+  @override
+  String get g79TapWhere => 'Ketuk tempat keping ini seharusnya.';
+
+  @override
+  String g79EdgesWrong(num count) {
+    return '$count tepi tidak cocok.';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    return '$count tepi berbentuk ada di bingkai luar.';
+  }
+
+  @override
+  String get g79TapTurn => 'Ketuk untuk memutar, seret untuk menukar.';
+
+  @override
+  String get g79HideMismatches => 'Sembunyikan yang tidak cocok';
+
+  @override
+  String get g79ShowMismatches => 'Tampilkan yang tidak cocok';
+
+  @override
+  String get g79PlacePiece => 'Pasang satu keping';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return 'keping dengan utara $north, timur $east, selatan $south, barat $west';
+  }
+
+  @override
+  String get g79PickedUp => 'diambil';
+
+  @override
+  String get g80Objective => 'Pasang cermin agar laser melewati setiap target.';
+
+  @override
+  String get g80Rule1 =>
+      'Ketuk kotak kosong untuk memasang cermin; ketuk lagi untuk memutarnya, dan ketiga kalinya untuk melepasnya.';
+
+  @override
+  String get g80Rule2 =>
+      'Setiap level memberi cermin tepat sebanyak yang dibutuhkan — tidak lebih.';
+
+  @override
+  String get g80Rule3 =>
+      'Dinding menghentikan sinar. Cermin abu-abu tetap. Target membiarkannya lewat.';
+
+  @override
+  String get g80Tip1 => 'Telusuri sinar mundur dari target terakhir.';
+
+  @override
+  String get g80Tip2 => 'Cermin tetap bisa menghemat salah satu cerminmu.';
+
+  @override
+  String get g80NoMirrors =>
+      'Cermin habis — pindahkan salah satu yang sudah kamu pasang.';
+
+  @override
+  String get g80AllLit => 'Semua target menyala.';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    return '$lit dari $all target menyala.';
+  }
+
+  @override
+  String get g80Mirrors => 'Cermin';
+
+  @override
+  String get g80Lit => 'Menyala';
+
+  @override
+  String get g80Target => 'target';
+
+  @override
+  String get g80TargetLit => 'menyala';
+
+  @override
+  String get g80YourMirror => 'cerminmu';
+
+  @override
+  String get g80FixedMirror => 'cermin tetap';
 }

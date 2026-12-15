@@ -10,26 +10,16 @@ import 'peg_screen.dart';
 class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
 
-  static const rules = GameRules(
-    objective: 'Jump pegs until one is left — in the centre hole.',
-    rules: [
-      'Tap a peg, then an empty hole two steps away, up, down, left or '
-          'right. The peg it jumps over is removed.',
-      'The game ends when no jump is left. One peg in the centre is a '
-          'perfect finish; fewer pegs left is better.',
-      'Undo takes back a jump.',
-    ],
-    tips: [
-      'Clear the arms of the cross before the middle.',
-      'Pegs left stranded in a corner of an arm can never be reached '
-          'again.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g74Objective,
+    rules: [l.g74Rule1, l.g74Rule2, l.g74Rule3],
+    tips: [l.g74Tip1, l.g74Tip2],
   );
 
   @override
   Widget build(BuildContext context) => PegScreen(
-    title: 'Peg Solitaire',
-    rules: rules,
+    title: context.l10n.game74Name,
+    rules: rules(context.l10n),
     levels: const [kEnglishBoard],
     bestKey: (_) => 'game_74_bestscore',
   );

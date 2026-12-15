@@ -54,8 +54,8 @@ String _label(WidgetTester tester, int i) =>
 /// The colours a reference tube holds, as the screen names them.
 String _contents(SortGame game, int i) {
   const names = [
-    'red', 'orange', 'yellow', 'green', 'teal', 'blue', //
-    'indigo', 'purple', 'pink', 'brown', 'silver', 'lime',
+    'Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', //
+    'Indigo', 'Purple', 'Pink', 'Brown', 'Silver', 'Lime',
   ];
   final units = game.tube(i);
   return units.isEmpty
@@ -106,7 +106,7 @@ void main() {
         expect(
           _tubeLabels(tester).length,
           tubes,
-          reason: GameScreen.levels[difficulty].label,
+          reason: GameScreen.levels[difficulty].key,
         );
       }
     });

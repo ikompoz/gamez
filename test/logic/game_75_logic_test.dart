@@ -13,7 +13,7 @@ void main() {
     // 37-hole French board, centre empty, finish in the centre.
     final shipped = PegGame(
       const PegBoard(
-        name: 'French',
+        id: 'French',
         layout: [
           '..ooo..', '.ooooo.', 'ooooooo', 'ooooooo', 'ooooooo', //
           '.ooooo.', '..ooo..',
@@ -36,7 +36,7 @@ void main() {
   test('every pattern is on the 41-hole diamond', () {
     for (final board in kHiQPatterns) {
       final game = PegGame(board);
-      expect(game.holeCount, 41, reason: board.name);
+      expect(game.holeCount, 41, reason: board.id);
       expect(board.finish, kDiamondCentre);
     }
   });
@@ -45,11 +45,11 @@ void main() {
     for (final board in kHiQPatterns) {
       final game = PegGame(board);
       final plan = game.solve();
-      expect(plan, isNotNull, reason: board.name);
+      expect(plan, isNotNull, reason: board.id);
       for (final j in plan!) {
         expect(game.jump(j.$1, j.$3), isTrue);
       }
-      expect(game.isSolved, isTrue, reason: board.name);
+      expect(game.isSolved, isTrue, reason: board.id);
     }
   });
 
@@ -60,7 +60,7 @@ void main() {
     }
     expect(counts.first, 6);
     expect(counts.last, 25);
-    expect(kHiQPatterns.map((b) => b.name).toSet().length, kHiQPatterns.length);
+    expect(kHiQPatterns.map((b) => b.id).toSet().length, kHiQPatterns.length);
     final starts = {
       for (final b in kHiQPatterns)
         (b.startPegs!.toList()
@@ -74,14 +74,14 @@ void main() {
     for (final board in kHiQPatterns) {
       final pegs = board.startPegs!.toSet();
       for (final (r, c) in pegs) {
-        expect(pegs, contains((r, 8 - c)), reason: board.name);
+        expect(pegs, contains((r, 8 - c)), reason: board.id);
       }
     }
   });
 
   test('no pattern starts with the centre already finished', () {
     for (final board in kHiQPatterns) {
-      expect(PegGame(board).isSolved, isFalse, reason: board.name);
+      expect(PegGame(board).isSolved, isFalse, reason: board.id);
     }
   });
 }

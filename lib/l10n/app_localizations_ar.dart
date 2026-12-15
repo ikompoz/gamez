@@ -6909,7 +6909,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get g70NoAnswer => 'لا يمكن أن تبقى هذه القطع كلها، فلا حل يحتفظ بها.';
 
   @override
-  String get g70HintTimeout =>
+  String get commonHintTimeout =>
       'لم يُعثر على تلميح في الوقت المحدد. حاول مجددًا.';
 
   @override
@@ -6917,4 +6917,597 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get g70TurnHint => 'دوّرها أو اقلبها، ثم اسحبها أو اضغط حيث تذهب.';
+
+  @override
+  String commonLevelNumber(Object number) {
+    return 'المستوى $number';
+  }
+
+  @override
+  String get commonLevelPrevious => 'المستوى السابق';
+
+  @override
+  String get commonLevelNext => 'المستوى التالي';
+
+  @override
+  String get commonRestartDeal => 'ابدأ هذه الجولة من جديد';
+
+  @override
+  String get commonPar => 'المعيار';
+
+  @override
+  String commonParIs(Object par) {
+    return 'المعيار $par.';
+  }
+
+  @override
+  String commonPerfectPar(Object par) {
+    return 'حل مثالي، والمعيار $par.';
+  }
+
+  @override
+  String get commonColorTeal => 'أزرق مخضر';
+
+  @override
+  String get commonColorIndigo => 'نيلي';
+
+  @override
+  String get commonColorBrown => 'بني';
+
+  @override
+  String get commonColorSilver => 'فضي';
+
+  @override
+  String get g71Objective => 'اسكب حتى يحوي كل أنبوب لونًا واحدًا.';
+
+  @override
+  String get g71Rule1 =>
+      'اضغط أنبوبًا ثم مكان السكب، فيُسكب اللون العلوي بقدر ما يتسع.';
+
+  @override
+  String get g71Rule2 => 'يمكنك السكب فوق اللون نفسه أو في أنبوب فارغ.';
+
+  @override
+  String get g71Rule3 => 'التراجع يلغي نقلة، وكل جولة قابلة للحل.';
+
+  @override
+  String get g71Tip1 => 'أبقِ أنبوبًا احتياطيًا فارغًا أطول وقت ممكن.';
+
+  @override
+  String get g71Tip2 =>
+      'إن علقت فسيخبرك التلميح إن كان الوضع ما زال قابلًا للحل.';
+
+  @override
+  String get g71BallNoFit => 'لا يمكن وضع هذه الكرة هناك.';
+
+  @override
+  String get g71PourNoFit => 'لا يمكن السكب هناك.';
+
+  @override
+  String get g71DeadEnd => 'هذا الوضع غير قابل للحل، فتراجع عن بعض النقلات.';
+
+  @override
+  String get g71AllSorted => 'كل الأنابيب مرتبة.';
+
+  @override
+  String get g71NoMoves => 'لا نقلات متبقية، فتراجع أو أعد البدء.';
+
+  @override
+  String get g71TapBallTarget => 'اضغط الآن حيث تذهب الكرة العلوية.';
+
+  @override
+  String get g71TapPourTarget => 'اضغط الآن مكان السكب.';
+
+  @override
+  String get g71TapTube =>
+      'اضغط أنبوبًا ثم الأنبوب الذي تنقل إليه لونه العلوي.';
+
+  @override
+  String g71SortedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رُتّبت في $count نقلة',
+      many: 'رُتّبت في $count نقلة',
+      few: 'رُتّبت في $count نقلات',
+      two: 'رُتّبت في نقلتين',
+      one: 'رُتّبت في نقلة واحدة',
+      zero: 'رُتّبت دون نقلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g71Tube(Object number, Object count) {
+    return 'الأنبوب $number من $count';
+  }
+
+  @override
+  String g71BottomToTop(Object colours) {
+    return 'من الأسفل إلى الأعلى: $colours';
+  }
+
+  @override
+  String get g71Complete => 'مكتمل';
+
+  @override
+  String get g72Objective =>
+      'اسكب حتى يحوي كل أنبوب لونًا واحدًا، مستوى بعد مستوى.';
+
+  @override
+  String get g72Rule3 =>
+      'كل مستوى لغز ثابت: ستة ألوان في البداية واثنا عشر في النهاية، وكلها قابلة للحل.';
+
+  @override
+  String get g72Tip1 =>
+      'املأ أنبوبًا بلون واحد مبكرًا، فهذا يفسح المجال للبقية.';
+
+  @override
+  String get g72Tip2 =>
+      'استخدم التلميح لتتحقق إن كان الوضع ما زال قابلًا للحل.';
+
+  @override
+  String get g73Objective => 'انقل الكرات حتى يحوي كل أنبوب لونًا واحدًا.';
+
+  @override
+  String get g73Rule1 =>
+      'اضغط أنبوبًا ثم مكان كرته العلوية. تتحرك كرة واحدة كل مرة.';
+
+  @override
+  String get g73Rule2 =>
+      'يمكن وضع الكرة فوق كرة من اللون نفسه أو في أنبوب فارغ.';
+
+  @override
+  String get g73Tip1 =>
+      'نقل كرة واحدة كل مرة يتطلب نقلات أكثر من السكب، فخطط للترتيب قبل أن تملأ أنبوبًا احتياطيًا.';
+
+  @override
+  String get g74Objective => 'اقفز بالأوتاد حتى يبقى واحد فقط في الثقب الأوسط.';
+
+  @override
+  String get g74Rule1 =>
+      'اضغط وتدًا ثم ثقبًا فارغًا على بعد خطوتين للأعلى أو الأسفل أو اليسار أو اليمين، فيُزال الوتد الذي قُفز فوقه.';
+
+  @override
+  String get g74Rule2 =>
+      'تنتهي اللعبة حين لا تبقى قفزات. وتد واحد في الوسط نهاية مثالية، وكلما قلّت الأوتاد المتبقية كان أفضل.';
+
+  @override
+  String get g74Rule3 => 'التراجع يلغي قفزة.';
+
+  @override
+  String get g74Tip1 => 'أفرغ أذرع الصليب قبل الوسط.';
+
+  @override
+  String get g74Tip2 =>
+      'الأوتاد العالقة في ركن من ذراع لا يمكن الوصول إليها مجددًا.';
+
+  @override
+  String get g74NoJump => 'لا قفزة متاحة لهذا الوتد.';
+
+  @override
+  String get g74BadJump => 'يقفز الوتد فوق جاره إلى ثقب فارغ.';
+
+  @override
+  String get g74DeadEnd => 'لا يمكن إنهاء هذا الوضع، فتراجع عن بعض القفزات.';
+
+  @override
+  String get g74HintTimeout =>
+      'لم يُعثر على تلميح من هنا في الوقت المحدد. تراجع وحاول مجددًا.';
+
+  @override
+  String get g74Solved => 'بقي وتد واحد، على ثقب النهاية.';
+
+  @override
+  String get g74NotOnFinish => 'بقي وتد واحد، لكنه ليس على ثقب النهاية.';
+
+  @override
+  String g74Stuck(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لا قفزات متبقية. بقي $count وتد.',
+      many: 'لا قفزات متبقية. بقي $count وتدًا.',
+      few: 'لا قفزات متبقية. بقيت $count أوتاد.',
+      two: 'لا قفزات متبقية. بقي وتدان.',
+      one: 'لا قفزات متبقية. بقي وتد واحد.',
+      zero: 'لا قفزات متبقية.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74TapHole => 'اضغط ثقبًا مميزًا للقفز إليه.';
+
+  @override
+  String get g74TapPeg => 'اضغط وتدًا ثم الثقب الذي يقفز إليه.';
+
+  @override
+  String get g74Pegs => 'الأوتاد';
+
+  @override
+  String get g74Jumps => 'القفزات';
+
+  @override
+  String g74LeftCount(Object count) {
+    return 'بقي $count';
+  }
+
+  @override
+  String get g74SolvedBang => 'حُلّت!';
+
+  @override
+  String g74PegsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count وتد',
+      many: 'بقي $count وتدًا',
+      few: 'بقيت $count أوتاد',
+      two: 'بقي وتدان',
+      one: 'بقي وتد واحد',
+      zero: 'لم يبقَ أي وتد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g74LastPegFinish => 'الوتد الأخير على ثقب النهاية.';
+
+  @override
+  String get g74UndoTryAnother => 'تراجع لتجرب طريقة أخرى.';
+
+  @override
+  String get g74NextPattern => 'النمط التالي';
+
+  @override
+  String get g74PatternPrevious => 'النمط السابق';
+
+  @override
+  String get g74PatternNext => 'النمط التالي';
+
+  @override
+  String get g74Peg => 'وتد';
+
+  @override
+  String get g74FinishHole => 'ثقب النهاية';
+
+  @override
+  String get g74CanLand => 'يمكن الهبوط هنا';
+
+  @override
+  String get g75Objective => 'اختصر كل نمط إلى وتد واحد في وسط المعيّن.';
+
+  @override
+  String get g75Rule2 =>
+      'يبدأ كل مستوى بنمط مختلف، والثقب المحاط بحلقة في الوسط هو مكان الوتد الأخير.';
+
+  @override
+  String get g75Rule3 => 'التراجع يلغي قفزة، وكل نمط قابل للحل.';
+
+  @override
+  String get g75Tip1 =>
+      'اعمل من الخارج إلى الداخل، فالأوتاد البعيدة عن الوسط تحتاج أكثر مساعدة للعودة.';
+
+  @override
+  String get g75Tip2 => 'يخبرك التلميح أيضًا حين يصبح إنهاء الوضع مستحيلًا.';
+
+  @override
+  String get g75Cross => 'صليب';
+
+  @override
+  String get g75LowCross => 'صليب منخفض';
+
+  @override
+  String get g75LongCross => 'صليب طويل';
+
+  @override
+  String get g75Plus => 'علامة الجمع';
+
+  @override
+  String get g75Tee => 'حرف T';
+
+  @override
+  String get g75Arrow => 'سهم';
+
+  @override
+  String get g75Fountain => 'نافورة';
+
+  @override
+  String get g75Ring => 'حلقة';
+
+  @override
+  String get g75Pyramid => 'هرم';
+
+  @override
+  String get g75Hourglass => 'ساعة رملية';
+
+  @override
+  String get g75Window => 'نافذة';
+
+  @override
+  String get g75Diamond => 'معيّن';
+
+  @override
+  String get g75Square => 'مربع';
+
+  @override
+  String get g76Objective =>
+      'أزح السيارات الأخرى من الطريق لتخرج السيارة الحمراء من المخرج على اليمين.';
+
+  @override
+  String get g76Rule1 => 'تنزلق السيارات للأمام والخلف فقط على مسارها.';
+
+  @override
+  String get g76Rule2 =>
+      'اسحب سيارة لتحريكها، أو اضغط عليها ثم على مربع في مسارها.';
+
+  @override
+  String get g76Rule3 =>
+      'النقلة انزلاق واحد مهما بلغت مسافته، والمعيار هو أقل عدد نقلات يحتاجه المستوى.';
+
+  @override
+  String get g76Tip1 =>
+      'فكّر بالعكس: ما الذي يجب أن يتحرك قبل أن تتحرك السيارة التي تسد الحمراء؟';
+
+  @override
+  String get g76Tip2 => 'يعطي التلميح دائمًا النقلة الأولى من أقصر حل.';
+
+  @override
+  String get g76CarBlocked =>
+      'هذه السيارة محجوبة من الأمام. أرجعها للخلف أو أفسح الطريق.';
+
+  @override
+  String get g76BlockNoSlide => 'لا يمكن لهذه الكتلة الانزلاق إلى هناك.';
+
+  @override
+  String get g76WayOut => 'طريق الخروج مفتوح!';
+
+  @override
+  String get g76LotEmpty => 'الموقف فارغ!';
+
+  @override
+  String get g76DragCar => 'اسحب سيارة على مسارها، أو اضغط عليها ثم على مربع.';
+
+  @override
+  String get g76DragBlock => 'اسحب كتلة على مسارها، أو اضغط عليها ثم على مربع.';
+
+  @override
+  String get g76TapLane => 'اضغط مربعًا في مساره لتحريكه إليه.';
+
+  @override
+  String g76TapCar(Object count) {
+    return 'اضغط سيارة لتتقدم، أو اسحبها. المتبقي: $count.';
+  }
+
+  @override
+  String get g76FacingRight => 'متجهة يمينًا';
+
+  @override
+  String get g76FacingLeft => 'متجهة يسارًا';
+
+  @override
+  String get g76FacingDown => 'متجهة للأسفل';
+
+  @override
+  String get g76FacingUp => 'متجهة للأعلى';
+
+  @override
+  String get g76LyingAcross => 'أفقية';
+
+  @override
+  String get g76StandingUp => 'عمودية';
+
+  @override
+  String g76Target(Object letter) {
+    return 'الهدف $letter';
+  }
+
+  @override
+  String g76Vehicle(Object letter) {
+    return 'المركبة $letter';
+  }
+
+  @override
+  String g76FromTo(Object row1, Object col1, Object row2, Object col2) {
+    return 'من الصف $row1 العمود $col1 إلى الصف $row2 العمود $col2';
+  }
+
+  @override
+  String get g77Objective =>
+      'حرّك الكتل الخشبية حتى تنزلق الكتلة الحمراء خارجة من الفتحة على اليمين.';
+
+  @override
+  String get g77Rule1 =>
+      'تنزلق الكتل الأفقية يمينًا ويسارًا، والعمودية للأعلى والأسفل.';
+
+  @override
+  String get g77Rule2 =>
+      'اسحب كتلة لتحريكها، أو اضغط عليها ثم على مربع في مسارها.';
+
+  @override
+  String get g77Rule3 =>
+      'النقلة انزلاق واحد مهما بلغت مسافته، والمعيار هو أقل عدد نقلات يحتاجه المستوى.';
+
+  @override
+  String get g77Tip1 =>
+      'جد الكتلة التي تعترض الحمراء، ثم اسأل ما الذي يعترض تلك.';
+
+  @override
+  String get g77Tip2 => 'ثلاثون مستوى، من نقلتين حتى خمس وعشرين.';
+
+  @override
+  String get g78Objective => 'أخرج كل السيارات من الموقف.';
+
+  @override
+  String get g78Rule1 =>
+      'تخرج السيارة للأمام، في اتجاه مصابيحها، متى خلا طريقها إلى الحافة.';
+
+  @override
+  String get g78Rule2 =>
+      'اضغط سيارة لتتقدم أبعد ما يمكن وتخرج إن كان الطريق خاليًا، واسحبها لترجعها أو تحركها على مسارها.';
+
+  @override
+  String get g78Rule3 =>
+      'النقلة قيادة واحدة أو انزلاق واحد، والمعيار هو أقل عدد نقلات يحتاجه المستوى.';
+
+  @override
+  String get g78Tip1 =>
+      'قد تحتاج سيارة محجوبة من الأمام إلى الرجوع لتمرير سيارة عابرة.';
+
+  @override
+  String get g78Tip2 =>
+      'السيارات المتجهة إلى مسار فارغ يمكنها دائمًا الخروج أولًا.';
+
+  @override
+  String get g79Objective =>
+      'ضع القطع ودوّرها بحيث يتطابق كل زوج من الحواف المتلامسة، وتكون الحواف المستوية على الإطار الخارجي كله.';
+
+  @override
+  String get g79Rule1 => 'اضغط قطعة لتدويرها ربع دورة باتجاه عقارب الساعة.';
+
+  @override
+  String get g79Rule2 =>
+      'اسحب قطعة فوق أخرى لتبديلهما، أو اضغط مطولًا على إحداها ثم اضغط حيث يجب أن تذهب.';
+
+  @override
+  String get g79Rule3 => 'تتطابق الحواف إذا كان لها اللون والرمز نفسهما.';
+
+  @override
+  String get g79Tip1 =>
+      'القطع ذات الحافتين المستويتين أركان، وذات الحافة الواحدة جوانب.';
+
+  @override
+  String get g79Tip2 => 'ابنِ الإطار أولًا ثم اعمل نحو الداخل.';
+
+  @override
+  String get g79RedCircle => 'دائرة حمراء';
+
+  @override
+  String get g79BlueTriangle => 'مثلث أزرق';
+
+  @override
+  String get g79YellowSquare => 'مربع أصفر';
+
+  @override
+  String get g79GreenDiamond => 'معيّن أخضر';
+
+  @override
+  String get g79Flat => 'مستوٍ';
+
+  @override
+  String get g79AllMatch => 'كل الحواف متطابقة.';
+
+  @override
+  String get g79TapWhere => 'اضغط حيث يجب أن تذهب هذه القطعة.';
+
+  @override
+  String g79EdgesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حافة غير متطابقة.',
+      many: '$count حافة غير متطابقة.',
+      few: '$count حواف غير متطابقة.',
+      two: 'حافتان غير متطابقتين.',
+      one: 'حافة واحدة غير متطابقة.',
+      zero: 'كل الحواف متطابقة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g79RoughBorder(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حافة مشكّلة على الإطار.',
+      many: '$count حافة مشكّلة على الإطار.',
+      few: '$count حواف مشكّلة على الإطار.',
+      two: 'حافتان مشكّلتان على الإطار.',
+      one: 'حافة مشكّلة واحدة على الإطار.',
+      zero: 'لا حواف مشكّلة على الإطار.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g79TapTurn => 'اضغط للتدوير، واسحب للتبديل.';
+
+  @override
+  String get g79HideMismatches => 'أخفِ عدم التطابق';
+
+  @override
+  String get g79ShowMismatches => 'أظهر عدم التطابق';
+
+  @override
+  String get g79PlacePiece => 'ضع قطعة';
+
+  @override
+  String g79PieceEdges(Object north, Object east, Object south, Object west) {
+    return 'قطعة شمالها $north، وشرقها $east، وجنوبها $south، وغربها $west';
+  }
+
+  @override
+  String get g79PickedUp => 'مرفوعة';
+
+  @override
+  String get g80Objective => 'ضع المرايا بحيث يمر الليزر بكل هدف.';
+
+  @override
+  String get g80Rule1 =>
+      'اضغط مربعًا فارغًا لوضع مرآة، ومرة ثانية لتدويرها، وثالثة لإزالتها.';
+
+  @override
+  String get g80Rule2 =>
+      'يعطيك كل مستوى عدد المرايا الذي يحتاجه بالضبط، لا أكثر.';
+
+  @override
+  String get g80Rule3 =>
+      'الجدران توقف الشعاع، والمرايا الرمادية ثابتة، والأهداف تمرره.';
+
+  @override
+  String get g80Tip1 => 'تتبّع الشعاع بالعكس من الهدف الأخير.';
+
+  @override
+  String get g80Tip2 => 'قد توفر عليك مرآة ثابتة واحدة من مراياك.';
+
+  @override
+  String get g80NoMirrors => 'لم تبقَ مرايا، فانقل واحدة وضعتها.';
+
+  @override
+  String get g80AllLit => 'كل الأهداف مضاءة.';
+
+  @override
+  String g80TargetsLit(num all, Object lit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: 'أُضيء $lit من $all هدف.',
+      many: 'أُضيء $lit من $all هدفًا.',
+      few: 'أُضيء $lit من $all أهداف.',
+      two: 'أُضيء $lit من هدفين.',
+      one: 'أُضيء $lit من هدف واحد.',
+      zero: 'لا أهداف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g80Mirrors => 'المرايا';
+
+  @override
+  String get g80Lit => 'المضاءة';
+
+  @override
+  String get g80Target => 'هدف';
+
+  @override
+  String get g80TargetLit => 'مضاء';
+
+  @override
+  String get g80YourMirror => 'مرآتك';
+
+  @override
+  String get g80FixedMirror => 'مرآة ثابتة';
 }

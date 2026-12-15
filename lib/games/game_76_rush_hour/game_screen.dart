@@ -14,27 +14,16 @@ class GameScreen extends StatelessWidget {
 
   const GameScreen({super.key, this.level = 0});
 
-  static const rules = GameRules(
-    objective:
-        'Slide the other cars out of the way so the red car can '
-        'drive out through the exit on the right.',
-    rules: [
-      'Cars slide only forwards and backwards, along their own lane.',
-      'Drag a car to slide it, or tap it and then a square in its lane.',
-      'A move is one slide, however far. Par is the fewest moves the '
-          'level needs.',
-    ],
-    tips: [
-      'Work backwards: what must move before the car that blocks the red '
-          'one can?',
-      'The hint always gives the first move of a shortest solution.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g76Objective,
+    rules: [l.g76Rule1, l.g76Rule2, l.g76Rule3],
+    tips: [l.g76Tip1, l.g76Tip2],
   );
 
   @override
   Widget build(BuildContext context) => TrafficScreen(
-    title: 'Rush Hour',
-    rules: rules,
+    title: context.l10n.game76Name,
+    rules: rules(context.l10n),
     goal: TrafficGoal.escape,
     levels: kRushHourLevels,
     bestKeyPrefix: 'game_76_bestscore_',

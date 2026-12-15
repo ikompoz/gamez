@@ -14,26 +14,16 @@ class GameScreen extends StatelessWidget {
 
   const GameScreen({super.key, this.level = 0});
 
-  static const rules = GameRules(
-    objective:
-        'Slide the wooden blocks until the red block can slide out '
-        'through the gap on the right.',
-    rules: [
-      'Long blocks slide left and right; tall blocks slide up and down.',
-      'Drag a block to slide it, or tap it and then a square in its lane.',
-      'A move is one slide, however far. Par is the fewest moves a level '
-          'needs.',
-    ],
-    tips: [
-      'Find the block in the red block\'s way, then ask what blocks that.',
-      'Thirty levels, from two moves up to twenty-five.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g77Objective,
+    rules: [l.g77Rule1, l.g77Rule2, l.g77Rule3],
+    tips: [l.g77Tip1, l.g77Tip2],
   );
 
   @override
   Widget build(BuildContext context) => TrafficScreen(
-    title: 'Unblock Me',
-    rules: rules,
+    title: context.l10n.game77Name,
+    rules: rules(context.l10n),
     goal: TrafficGoal.escape,
     levels: kUnblockLevels,
     bestKeyPrefix: 'game_77_bestscore_',
