@@ -241,8 +241,11 @@ void main() {
 
       game.setValue(0, 0, 1);
 
-      expect(game.brokenLinks, isEmpty,
-          reason: 'the 2 is not down yet, so nothing is settled');
+      expect(
+        game.brokenLinks,
+        isEmpty,
+        reason: 'the 2 is not down yet, so nothing is settled',
+      );
     });
 
     test('an empty board breaks nothing', () {
@@ -306,8 +309,11 @@ void main() {
       // With only the ends given, this 3×3 admits several chains. Both the
       // stored one and a reversed-middle variant are valid.
       final game = HidatoGame.fromSolution(_snake3, given: endsOnly(_snake3));
-      expect(game.countSolutions(limit: 3), greaterThan(1),
-          reason: 'this fixture must be ambiguous to prove anything');
+      expect(
+        game.countSolutions(limit: 3),
+        greaterThan(1),
+        reason: 'this fixture must be ambiguous to prove anything',
+      );
 
       // A chain found by the solver rather than written by hand: walk 1 to
       // 9 anticlockwise instead.
@@ -326,12 +332,17 @@ void main() {
 
       // Only assert a win if this really is a legal chain; what matters is
       // that the rules decide.
-      final legal =
-          game.duplicates.isEmpty && game.brokenLinks.isEmpty;
-      expect(legal, isTrue,
-          reason: 'the anticlockwise walk should be a valid chain');
-      expect(game.isSolved, isTrue,
-          reason: 'the rules decide a win, not the stored path');
+      final legal = game.duplicates.isEmpty && game.brokenLinks.isEmpty;
+      expect(
+        legal,
+        isTrue,
+        reason: 'the anticlockwise walk should be a valid chain',
+      );
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'the rules decide a win, not the stored path',
+      );
     });
   });
 
@@ -407,8 +418,11 @@ void main() {
       game.countSolutions(limit: 2, maxSteps: 1);
 
       expect(game.lastSearchExhausted, isTrue);
-      expect(game.hasUniqueSolution, isTrue,
-          reason: 'the real check uses the full budget');
+      expect(
+        game.hasUniqueSolution,
+        isTrue,
+        reason: 'the real check uses the full budget',
+      );
     });
   });
 
@@ -418,11 +432,13 @@ void main() {
       // and the median left 15 cells dead.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              HidatoGame(difficulty: difficulty, random: Random(seed));
+          final game = HidatoGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.highest, difficulty.size * difficulty.size,
-              reason: '${difficulty.label} seed $seed left cells unused');
+          expect(
+            game.highest,
+            difficulty.size * difficulty.size,
+            reason: '${difficulty.name} seed $seed left cells unused',
+          );
           expect(game.playableCount, difficulty.size * difficulty.size);
         }
       }
@@ -431,11 +447,13 @@ void main() {
     test('the path is an unbroken chain', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              HidatoGame(difficulty: difficulty, random: Random(seed));
+          final game = HidatoGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -444,11 +462,13 @@ void main() {
       // The failure this replaced: 33 of 40 puzzles were ambiguous.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              HidatoGame(difficulty: difficulty, random: Random(seed));
+          final game = HidatoGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -457,13 +477,12 @@ void main() {
       // Without the 1 there is nowhere to start the chain.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              HidatoGame(difficulty: difficulty, random: Random(seed));
+          final game = HidatoGame(difficulty: difficulty, random: Random(seed));
 
           final one = game.cellOf(1);
           final top = game.cellOf(game.highest);
-          expect(one, isNotNull, reason: '${difficulty.label} seed $seed');
-          expect(top, isNotNull, reason: '${difficulty.label} seed $seed');
+          expect(one, isNotNull, reason: '${difficulty.name} seed $seed');
+          expect(top, isNotNull, reason: '${difficulty.name} seed $seed');
           expect(game.isFixed(one!.row, one.col), isTrue);
           expect(game.isFixed(top!.row, top.col), isTrue);
         }
@@ -475,8 +494,11 @@ void main() {
         final game = HidatoGame(difficulty: difficulty, random: Random(1));
         final cells = difficulty.size * difficulty.size;
 
-        expect(game.clueCount, lessThan(cells ~/ 2),
-            reason: '${difficulty.label} gives away too much');
+        expect(
+          game.clueCount,
+          lessThan(cells ~/ 2),
+          reason: '${difficulty.name} gives away too much',
+        );
         expect(game.emptyCount, greaterThan(0));
       }
     });
@@ -507,7 +529,7 @@ void main() {
           }
         }
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
 
@@ -517,7 +539,8 @@ void main() {
 
       final same = [
         for (var r = 0; r < a.size; r++)
-          for (var c = 0; c < a.size; c++) a.solutionAt(r, c) == b.solutionAt(r, c),
+          for (var c = 0; c < a.size; c++)
+            a.solutionAt(r, c) == b.solutionAt(r, c),
       ].every((equal) => equal);
       expect(same, isFalse);
     });
@@ -540,8 +563,7 @@ void main() {
     });
 
     test('changing difficulty generates at the new size', () {
-      final game =
-          HidatoGame(difficulty: Difficulty.easy, random: Random(6));
+      final game = HidatoGame(difficulty: Difficulty.easy, random: Random(6));
       expect(game.size, 5);
 
       game.setDifficulty(Difficulty.hard);
@@ -560,16 +582,16 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(4000),
-          reason: 'five 7×7 puzzles should not take four seconds');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(4000),
+        reason: 'five 7×7 puzzles should not take four seconds',
+      );
     });
 
     test('each difficulty describes itself', () {
       expect(Difficulty.easy.summary, '5×5');
       expect(Difficulty.hard.summary, '7×7');
-      for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
-      }
     });
 
     test('Hidato allows all eight directions', () {

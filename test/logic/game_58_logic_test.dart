@@ -46,10 +46,16 @@ void main() {
         Cell(2, 0),
         Cell(2, 2),
       ]) {
-        expect(centre.touchesUnder(corner, Movement.rook), isFalse,
-            reason: '$corner is diagonal');
-        expect(centre.touchesUnder(corner, Movement.king), isTrue,
-            reason: 'but Hidato allows it');
+        expect(
+          centre.touchesUnder(corner, Movement.rook),
+          isFalse,
+          reason: '$corner is diagonal',
+        );
+        expect(
+          centre.touchesUnder(corner, Movement.king),
+          isTrue,
+          reason: 'but Hidato allows it',
+        );
       }
     });
 
@@ -58,19 +64,16 @@ void main() {
       expect(Movement.rook.steps, isNot(contains((0, 0))));
       expect(Movement.rook.steps, isNot(contains((1, 1))));
     });
-
-    test('the movement names itself', () {
-      expect(Movement.rook.label, contains('no diagonals'));
-      expect(Movement.king.label, contains('diagonals allowed'));
-    });
   });
 
   group('the generator', () {
     test('the chain never steps diagonally', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              newNumbrixGame(difficulty: difficulty, random: Random(seed));
+          final game = newNumbrixGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           for (var value = 1; value < game.highest; value++) {
             final here = findInSolution(game, value);
@@ -78,9 +81,13 @@ void main() {
             final distance =
                 (here.row - next.row).abs() + (here.col - next.col).abs();
 
-            expect(distance, 1,
-                reason: '${difficulty.label} seed $seed: $value to '
-                    '${value + 1} is not orthogonal');
+            expect(
+              distance,
+              1,
+              reason:
+                  '${difficulty.name} seed $seed: $value to '
+                  '${value + 1} is not orthogonal',
+            );
           }
         }
       }
@@ -91,11 +98,16 @@ void main() {
       // and the median left nine cells dead.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              newNumbrixGame(difficulty: difficulty, random: Random(seed));
+          final game = newNumbrixGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.highest, difficulty.size * difficulty.size,
-              reason: '${difficulty.label} seed $seed left cells unused');
+          expect(
+            game.highest,
+            difficulty.size * difficulty.size,
+            reason: '${difficulty.name} seed $seed left cells unused',
+          );
           expect(game.solutionIsValid, isTrue);
         }
       }
@@ -104,11 +116,16 @@ void main() {
     test('every puzzle has exactly one answer', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              newNumbrixGame(difficulty: difficulty, random: Random(seed));
+          final game = newNumbrixGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -123,15 +140,23 @@ void main() {
         if (difficulty.size.isEven) continue;
 
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              newNumbrixGame(difficulty: difficulty, random: Random(seed));
+          final game = newNumbrixGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           final start = findInSolution(game, 1);
           final end = findInSolution(game, game.highest);
 
-          expect((start.row + start.col).isEven, isTrue,
-              reason: '${difficulty.label} seed $seed starts off-parity');
-          expect((end.row + end.col).isEven, isTrue,
-              reason: '${difficulty.label} seed $seed ends off-parity');
+          expect(
+            (start.row + start.col).isEven,
+            isTrue,
+            reason: '${difficulty.name} seed $seed starts off-parity',
+          );
+          expect(
+            (end.row + end.col).isEven,
+            isTrue,
+            reason: '${difficulty.name} seed $seed ends off-parity',
+          );
         }
       }
     });
@@ -163,7 +188,7 @@ void main() {
         final game = newNumbrixGame(difficulty: difficulty, random: Random(1));
         final cells = difficulty.size * difficulty.size;
 
-        expect(game.clueCount, lessThan(cells ~/ 2), reason: difficulty.label);
+        expect(game.clueCount, lessThan(cells ~/ 2), reason: difficulty.name);
         expect(game.emptyCount, greaterThan(0));
       }
     });
@@ -202,11 +227,13 @@ void main() {
       game.setValue(0, 0, 1);
       game.setValue(1, 1, 2);
 
-      expect(game.brokenLinks, contains(1),
-          reason: 'a diagonal step is not allowed here');
+      expect(
+        game.brokenLinks,
+        contains(1),
+        reason: 'a diagonal step is not allowed here',
+      );
 
-      final hidato =
-          HidatoGame.fromSolution(solution, movement: Movement.king);
+      final hidato = HidatoGame.fromSolution(solution, movement: Movement.king);
       hidato.setValue(0, 0, 1);
       hidato.setValue(1, 1, 2);
       expect(hidato.brokenLinks, isEmpty, reason: 'Hidato allows diagonals');
@@ -234,7 +261,7 @@ void main() {
           }
         }
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
 
@@ -264,8 +291,11 @@ void main() {
       // Every step must be a king step, or the board is not a valid
       // Hidato either and the comparison says nothing.
       for (var value = 1; value < 9; value++) {
-        expect(at(value).touchesUnder(at(value + 1), Movement.king), isTrue,
-            reason: '$value to ${value + 1} is not even king-adjacent');
+        expect(
+          at(value).touchesUnder(at(value + 1), Movement.king),
+          isTrue,
+          reason: '$value to ${value + 1} is not even king-adjacent',
+        );
       }
 
       // Exactly one step is diagonal, and it is 1 → 2.
@@ -273,8 +303,9 @@ void main() {
         for (var value = 1; value < 9; value++)
           if (!at(value).touchesUnder(at(value + 1), Movement.rook)) value,
       ];
-      expect(diagonalSteps, [1],
-          reason: 'the fixture must contain a diagonal step to prove anything');
+      expect(diagonalSteps, [
+        1,
+      ], reason: 'the fixture must contain a diagonal step to prove anything');
 
       final hidato = HidatoGame.fromSolution(chain, movement: Movement.king);
       for (var r = 0; r < 3; r++) {
@@ -301,7 +332,7 @@ void main() {
         var guard = 0;
         while (game.revealCell() != null && guard++ < 200) {}
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
   });
@@ -316,8 +347,10 @@ void main() {
     });
 
     test('changing difficulty keeps the orthogonal rule', () {
-      final game =
-          newNumbrixGame(difficulty: Difficulty.easy, random: Random(7));
+      final game = newNumbrixGame(
+        difficulty: Difficulty.easy,
+        random: Random(7),
+      );
 
       game.setDifficulty(Difficulty.hard);
 

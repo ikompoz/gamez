@@ -22,25 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill every region with the numbers 1 up to its size, so no '
-      'two touching cells hold the same number.',
-  rules: [
-    'A region of three cells holds 1, 2 and 3 — each exactly once.',
-    'Touching includes diagonals, so a number has up to eight neighbours '
-        'it may not repeat in.',
-    'Tap a cell, then a number. Tap the same number again to clear it.',
-    'Given numbers are printed in bold and cannot be changed.',
-  ],
-  tips: [
-    'Start with the smallest regions. A two-cell region only has two '
-        'arrangements.',
-    'A 1 rules out 1 in all eight cells around it, which often settles a '
-        'neighbouring region at once.',
-    'Where a large region wraps around a small one, the small one usually '
-        'resolves first.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g60Objective,
+  rules: [l.g60Rule1, l.g60Rule2, l.g57Rule3, l.g60Rule4],
+  tips: [l.g60Tip1, l.g60Tip2, l.g60Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -198,64 +183,63 @@ class _GameScreenState extends State<GameScreen> {
     return _game.highestFor(row, col);
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every region is filled correctly.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g60AllRegions;
 
     if (_checkWork) {
       final repeats = _game.regionRepeats.length;
       if (repeats > 0) {
-        return 'A number is repeated inside a region.';
+        return l.g60RepeatedInRegion;
       }
       final touching = _game.touchingRepeats.length;
       if (touching > 0) {
-        return '${touching ~/ 2 + touching % 2} '
-            '${touching <= 2 ? "pair" : "pairs"} of touching cells share a '
-            'number.';
+        return l.g60PairsTouching(touching ~/ 2 + touching % 2);
       }
     }
 
     final row = _selectedRow;
     if (row != null) {
       final highest = _selectedHighest!;
-      return 'That region holds 1 to $highest — choose one.';
+      return l.g60RegionHolds(highest);
     }
 
     final left = _game.emptyCount;
-    return '$left ${left == 1 ? "cell" : "cells"} left.';
+    return l.g60CellsLeft(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
     final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
 
     return GameScaffold(
-      title: 'Suguru',
-      rules: _rules,
+      title: l.game60Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my entries',
+          tooltip: l.commonClearEntries,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.emptyCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -264,13 +248,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -294,9 +278,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           _NumberPad(
@@ -310,7 +295,10 @@ class _GameScreenState extends State<GameScreen> {
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -331,7 +319,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -373,14 +367,17 @@ class _NumberPad extends StatelessWidget {
         for (var value = 1; value <= highest; value++)
           _PadButton(
             label: '$value',
-            semanticLabel:
-                'Number $value'
-                '${value > limit ? ", too large for this region" : ""}',
+            semanticLabel: value > limit
+                ? context.l10n.commonCellState(
+                    context.l10n.commonNumberButton(value),
+                    context.l10n.g60TooLarge,
+                  )
+                : context.l10n.commonNumberButton(value),
             onPressed: enabled && value <= limit ? () => onValue(value) : null,
           ),
         _PadButton(
           icon: Icons.backspace_outlined,
-          semanticLabel: 'Clear this cell',
+          semanticLabel: context.l10n.commonClearCell,
           onPressed: enabled ? onClear : null,
         ),
       ],
@@ -543,14 +540,20 @@ class _Cell extends StatelessWidget {
         ? BorderSide(color: ink.line.withValues(alpha: 0.3), width: 0.75)
         : BorderSide(color: ink.line, width: 2.5);
 
+    final l = context.l10n;
+    var label = l.commonCellState(
+      l.commonCellState(
+        l.commonCellAt(row + 1, col + 1),
+        l.g60Region(region + 1, game.sizeOfRegion(region)),
+      ),
+      value == kEmpty ? l.commonEmpty : l.commonNumberCell(value),
+    );
+    if (fixed) label = l.commonCellState(label, l.commonGiven);
+    if (selected) label = l.commonCellState(label, l.commonSelected);
+    if (wrong) label = l.commonCellState(label, l.commonBreaksRule);
+
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, region ${region + 1} of '
-          '${game.sizeOfRegion(region)} cells, '
-          '${value == kEmpty ? "empty" : "number $value"}'
-          '${fixed ? ", given" : ""}'
-          '${selected ? ", selected" : ""}'
-          '${wrong ? ", breaks a rule" : ""}',
+      label: label,
       button: !fixed,
       selected: selected,
       excludeSemantics: true,
@@ -586,6 +589,7 @@ class _Cell extends StatelessWidget {
                         ? scheme.onSurface
                         : GameColors.info,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
             ),

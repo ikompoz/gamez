@@ -1643,12 +1643,12 @@
   "g50AllRules": "Every rule satisfied.",
   "g50Breaking": "{count, plural, one{{count} cell breaks a rule.} other{{count} cells break a rule.}}",
   "g50FullWrong": "The grid is full but something is wrong.",
-  "g50CellsLeft": "{count, plural, one{{count} cell left to fill.} other{{count} cells left to fill.}}",
-  "g50HideMistakes": "Hide mistakes",
-  "g50ShowMistakes": "Show mistakes",
-  "g50ClearEntries": "Clear my entries",
-  "g50RevealCell": "Reveal a cell",
-  "g50BreaksRule": "breaks a rule",
+  "commonCellsLeftToFill": "{count, plural, one{{count} cell left to fill.} other{{count} cells left to fill.}}",
+  "commonHideMistakes": "Hide mistakes",
+  "commonShowMistakes": "Show mistakes",
+  "commonClearEntries": "Clear my entries",
+  "commonRevealCell": "Reveal a cell",
+  "commonBreaksRule": "breaks a rule",
   "@commonColumnCard": {
     "placeholders": {
       "column": {},
@@ -1758,6 +1758,380 @@
       "col": {},
       "needed": {},
       "built": {}
+    }
+  },
+  "g51Objective": "Work out which house holds each value of every category — then answer the question.",
+  "g51Rule1": "The houses stand in a row, numbered from 1 on the left.",
+  "g51Rule2": "Classic is the famous five-house riddle. Easy, Medium and Hard deal a new riddle of 3, 4 or 5 houses each time.",
+  "g51Rule3": "Every value appears in exactly one house, so no value repeats in a row of the grid.",
+  "g51Rule4": "Tap a cell to cycle through that category’s values.",
+  "g51Rule5": "The clues are enough to pin down one arrangement and no other.",
+  "g51Tip1": "\"The Norwegian lives in the first house\" and \"the centre house drinks milk\" each fix a cell outright — start there.",
+  "g51Tip2": "\"Next to\" means either side; \"immediately left of\" does not.",
+  "g51Tip3": "The clue list is always a tap away, and highlights the ones your grid currently contradicts.",
+  "g51Solved": "{question} {answer}.",
+  "g51CluesBroken": "{count, plural, one{{count} clue is contradicted.} other{{count} clues are contradicted.}}",
+  "g51ValueTwice": "A value is used twice in the same row.",
+  "g51CellsLeft": "{count, plural, one{{count} cell left to work out.} other{{count} cells left to work out.}}",
+  "g51RiddleMenu": "Riddle",
+  "g51ClassicOption": "Classic (5 houses)",
+  "g51SizeOption": "{level} ({houses} houses, new each time)",
+  "g51ClearGrid": "Clear the grid",
+  "g51StopChecking": "Stop checking",
+  "g51CheckWork": "Check my work",
+  "g51StartOver": "Start Over",
+  "g51NewRiddle": "New Riddle",
+  "g51ClassicLine": "Classic riddle · 5 houses",
+  "g51SizeLine": "{level} riddle · {houses} houses",
+  "g51Grid": "Grid",
+  "g51Clues": "Clues",
+  "g51ClueLabel": "Clue {number}. {clue}",
+  "g51Contradicts": "Your grid contradicts this.",
+  "g51House": "House {number}",
+  "g51CellLabel": "{category}, house {house}",
+  "g51UsedTwice": "used twice",
+  "g51Wrong": "wrong",
+  "g51ClueAtHouse": "{who} lives in house {house}.",
+  "g51ClueSame": "{a} is {b}.",
+  "g51ClueLeftOf": "{a} lives directly left of {b}.",
+  "g51ClueNextTo": "{a} lives next to {b}.",
+  "g51Question": "Who is {who}?",
+  "g51ClassicQuestion": "Who owns the fish?",
+  "g51Classic1": "The Brit lives in the red house.",
+  "g51Classic2": "The Swede keeps dogs.",
+  "g51Classic3": "The Dane drinks tea.",
+  "g51Classic4": "The green house is immediately left of the white house.",
+  "g51Classic5": "The green house’s owner drinks coffee.",
+  "g51Classic6": "The person who smokes Marlboro keeps birds.",
+  "g51Classic7": "The owner of the yellow house smokes Dunhill.",
+  "g51Classic8": "The man in the centre house drinks milk.",
+  "g51Classic9": "The Norwegian lives in the first house.",
+  "g51Classic10": "The man who smokes Blend lives next to the cat owner.",
+  "g51Classic11": "The man who keeps horses lives next to the Dunhill smoker.",
+  "g51Classic12": "The BlueMaster smoker drinks beer.",
+  "g51Classic13": "The German smokes Prince.",
+  "g51Classic14": "The Norwegian lives next to the blue house.",
+  "g51Classic15": "The Blend smoker has a neighbour who drinks water.",
+  "g51CatNationality": "Nationality",
+  "g51CatColour": "Colour",
+  "g51CatPet": "Pet",
+  "g51CatDrink": "Drink",
+  "g51CatHobby": "Hobby",
+  "g51CatSmoke": "Smoke",
+  "g51VBrit": "Brit",
+  "g51VSwede": "Swede",
+  "g51VDane": "Dane",
+  "g51VNorwegian": "Norwegian",
+  "g51VGerman": "German",
+  "g51VItalian": "Italian",
+  "g51VRed": "Red",
+  "g51VGreen": "Green",
+  "g51VWhite": "White",
+  "g51VYellow": "Yellow",
+  "g51VBlue": "Blue",
+  "g51VOrange": "Orange",
+  "g51VDog": "Dog",
+  "g51VCat": "Cat",
+  "g51VBird": "Bird",
+  "g51VHorse": "Horse",
+  "g51VFish": "Fish",
+  "g51VRabbit": "Rabbit",
+  "g51VTea": "Tea",
+  "g51VCoffee": "Coffee",
+  "g51VMilk": "Milk",
+  "g51VJuice": "Juice",
+  "g51VWater": "Water",
+  "g51VCocoa": "Cocoa",
+  "g51VBeer": "Beer",
+  "g51VChess": "Chess",
+  "g51VPainting": "Painting",
+  "g51VGardening": "Gardening",
+  "g51VCycling": "Cycling",
+  "g51VMusic": "Music",
+  "g51VReading": "Reading",
+  "g51PBrit": "the Brit",
+  "g51PSwede": "the Swede",
+  "g51PDane": "the Dane",
+  "g51PNorwegian": "the Norwegian",
+  "g51PGerman": "the German",
+  "g51PItalian": "the Italian",
+  "g51PRed": "the person in the red house",
+  "g51PGreen": "the person in the green house",
+  "g51PWhite": "the person in the white house",
+  "g51PYellow": "the person in the yellow house",
+  "g51PBlue": "the person in the blue house",
+  "g51POrange": "the person in the orange house",
+  "g51PDog": "the dog owner",
+  "g51PCat": "the cat owner",
+  "g51PBird": "the bird owner",
+  "g51PHorse": "the horse owner",
+  "g51PFish": "the fish owner",
+  "g51PRabbit": "the rabbit owner",
+  "g51PTea": "the tea drinker",
+  "g51PCoffee": "the coffee drinker",
+  "g51PMilk": "the milk drinker",
+  "g51PJuice": "the juice drinker",
+  "g51PWater": "the water drinker",
+  "g51PCocoa": "the cocoa drinker",
+  "g51PChess": "the chess player",
+  "g51PPainting": "the painter",
+  "g51PGardening": "the gardener",
+  "g51PCycling": "the cyclist",
+  "g51PMusic": "the musician",
+  "g51PReading": "the reader",
+  "commonClearCell": "Clear the cell",
+  "commonPickCellFirst": "pick a cell first",
+  "commonRepeated": "repeated",
+  "commonNumberButton": "Number {number}",
+  "commonNumberCell": "number {number}",
+  "g52Objective": "Place two stars in every row, every column and every outlined region.",
+  "g52Rule1": "Tap a cell once for a star, again to mark it as ruled out, again to clear it.",
+  "g52Rule2": "No two stars may touch — not even diagonally.",
+  "g52Rule3": "Every row, column and region takes exactly two stars, no more.",
+  "g52Rule4": "The dots are only your own notes; they do not affect the rules.",
+  "g52Tip1": "A region squeezed into two rows must use both of them, so every other cell in those rows is ruled out.",
+  "g52Tip2": "Once a row has its two stars, rule out the rest of it — that usually settles a neighbouring region.",
+  "g52Tip3": "A star rules out all eight cells around it, which is the strongest single deduction on the board.",
+  "g52AllStars": "Every row, column and region has two stars.",
+  "g52StarsBreaking": "{count, plural, one{{count} star breaks a rule.} other{{count} stars break a rule.}}",
+  "g52AllPlacedWrong": "All stars placed, but something is wrong.",
+  "g52StarsLeft": "{count, plural, one{{count} star left to place.} other{{count} stars left to place.}}",
+  "g52ClearMarks": "Clear my marks",
+  "g52Stars": "Stars",
+  "g52Summary": "{count, plural, one{{size}×{size}, {count} star} other{{size}×{size}, {count} stars}}",
+  "g52RevealStar": "Reveal a star",
+  "g52Region": "region {region}",
+  "g52Star": "star",
+  "g52RuledOut": "ruled out",
+  "g53Objective": "Fill every thermometer so the number beside each row and column matches how many of its cells hold mercury.",
+  "g53Rule1": "Mercury rises from the round bulb end and never leaves a gap.",
+  "g53Rule2": "Tap a cell to fill up to it; tap it again to drain back below it.",
+  "g53Rule3": "A thermometer may be left empty, filled to the top, or anywhere between.",
+  "g53Rule4": "Every cell on the board belongs to exactly one thermometer.",
+  "g53Tip1": "A row whose clue equals its width must be completely full, which fixes the bottom of every thermometer crossing it.",
+  "g53Tip2": "A clue of zero empties every bulb in that line — and a bulb that cannot fill means nothing above it can either.",
+  "g53Tip3": "Work from the bulbs: mercury has to reach a cell before anything past it can fill.",
+  "g53AllMatch": "Every row and column matches.",
+  "g53TooMuch": "{count, plural, one{{count} line has too much mercury.} other{{count} lines have too much mercury.}}",
+  "g53NotMatching": "{count, plural, one{{count} line does not match yet.} other{{count} lines do not match yet.}}",
+  "g53DrainAll": "Drain every thermometer",
+  "g53LinesLeft": "Lines left",
+  "g53FillOne": "Fill one thermometer",
+  "g53ColumnClue": "Column {column} needs {needed}, has {has}",
+  "g53RowClue": "Row {row} needs {needed}, has {has}",
+  "g53Thermometer": "thermometer {number}",
+  "g53Bulb": "bulb",
+  "g53Tip": "tip",
+  "g53Middle": "middle",
+  "g53Filled": "filled",
+  "g54Rule2": "No three of the same digit may sit together, across or down.",
+  "g54Rule5": "Shaded digits are given and cannot be changed.",
+  "g54Tip1": "A pair like 1 1 forces a 0 on both sides — look for those first.",
+  "g54Tip2": "A gap between matching digits, 0 _ 0, must take the other digit.",
+  "g54Tip3": "Everyone gets the same daily puzzle, so a solved one stays solved until tomorrow.",
+  "g54DailyDone": "Today’s puzzle is done. A new one tomorrow.",
+  "g54Today": "Today",
+  "g54Daily": "Daily",
+  "g54Practice": "Practice",
+  "g54DailyNumber": "Daily #{day}",
+  "g55Objective": "Fill the grid with building heights so every edge number matches how many buildings are visible from that side.",
+  "g55Rule1": "Each row and column uses every height from 1 to the grid size once.",
+  "g55Rule2": "A building is visible unless something taller stands in front of it.",
+  "g55Rule3": "Tap a cell, then a height. Tap the same height again to clear it.",
+  "g55Rule4": "The numbers outside the grid count visible buildings looking in.",
+  "g55Tip1": "A clue of 1 means the tallest building is right at that edge.",
+  "g55Tip2": "A clue equal to the grid size means the line climbs steadily: 1, 2, 3, and so on.",
+  "g55Tip3": "A clue of 2 on a 4×4 rules out the tallest building from the two cells nearest that edge.",
+  "g55AllClues": "Every clue matches.",
+  "g55HeightRepeated": "A height is repeated in a row or column.",
+  "g55LinesWrong": "{count, plural, one{{count} line does not match its clue.} other{{count} lines do not match their clues.}}",
+  "g55ChooseHeight": "Choose a height for that cell.",
+  "g55HeightButton": "Height {height}",
+  "g55HeightCell": "height {height}",
+  "g55ClueTop": "Top clue {number}: {clue} visible, currently {visible}",
+  "g55ClueBottom": "Bottom clue {number}: {clue} visible, currently {visible}",
+  "g55ClueLeft": "Left clue {number}: {clue} visible, currently {visible}",
+  "g55ClueRight": "Right clue {number}: {clue} visible, currently {visible}",
+  "g55NoMatch": "does not match",
+  "g56Objective": "Fill the grid so each row and column uses every value once, and every inequality sign between two cells holds.",
+  "g56Rule1": "A row or column of an N×N grid uses each value from 1 to N once.",
+  "g56Rule2": "The signs between cells point at the smaller value.",
+  "g56Rule3": "Tap a cell, then a value. Tap the same value again to clear it.",
+  "g56Rule4": "Only some cells are given — the signs carry most of the puzzle.",
+  "g56Tip1": "A chain of signs all pointing the same way fixes the whole run: on a 5×5, a < b < c < d < e can only be 1 2 3 4 5.",
+  "g56Tip2": "A cell on the large side of a sign can never be 1, and one on the small side can never be N.",
+  "g56Tip3": "Every sign in the puzzle is needed — if you can ignore one, you have made a mistake somewhere.",
+  "g56AllSigns": "Every sign holds.",
+  "g56ValueRepeated": "A value is repeated in a row or column.",
+  "g56SignsBroken": "{count, plural, one{{count} sign is contradicted.} other{{count} signs are contradicted.}}",
+  "g56ChooseValue": "Choose a value for that cell.",
+  "g56ValueButton": "Value {value}",
+  "g56ValueCell": "value {value}",
+  "g56Sign": "Sign between row {row1} column {col1} and row {row2} column {col2}: the first is smaller",
+  "g56Contradicted": "contradicted",
+  "g57Objective": "Fill the grid with the numbers 1 upwards so each number touches the next.",
+  "g57Rule1": "Touching includes diagonals, so a number has up to eight neighbours.",
+  "g57Rule2": "Every cell is used exactly once, and every number appears once.",
+  "g57Rule3": "Tap a cell, then a number. Tap the same number again to clear it.",
+  "g57Rule4": "The first and last numbers are always given.",
+  "g57Tip1": "Work outwards from a given number — its neighbours are the only places the next number can go.",
+  "g57Tip2": "When two givens are a few apart, count the cells between them: the gap has to be bridged exactly.",
+  "g57Tip3": "A corner cell has only three neighbours, so the chain usually has to pass straight through it.",
+  "g57ChainDone": "The chain runs all the way through.",
+  "g57NumberTwice": "A number is used more than once.",
+  "g57NotTouching": "{count, plural, one{{count} number does not touch the next.} other{{count} numbers do not touch the next.}}",
+  "g57ChooseNumber": "Choose a number for that cell.",
+  "g57LeftNext": "{count, plural, one{{count} cell left — next is {next}.} other{{count} cells left — next is {next}.}}",
+  "g57AlreadyPlaced": "already placed",
+  "g57NextNeeded": "next needed",
+  "g57NotTouchingNext": "does not touch the next",
+  "g58Objective": "Fill the grid with the numbers 1 upwards so each number sits next to the one after it.",
+  "g58Rule1": "Next to means across or down only — diagonals do not count.",
+  "g58Tip1": "With only four directions, a corner cell has two neighbours — the chain has to turn there.",
+  "g58Tip2": "Two givens that differ by two have exactly one cell between them, and it must touch both.",
+  "g58Tip3": "This is Hidato without diagonals, which makes each step far more forced.",
+  "g59Objective": "Fill the grid so every row and column holds each digit once, and every cage hits its target.",
+  "g59Rule1": "Tap a cell, then tap a digit to place it.",
+  "g59Rule2": "A cage is the group outlined in bold; its label reads operator first, as in +12 or ×24.",
+  "g59Rule3": "Subtraction and division work either way round.",
+  "g59Rule4": "A cage with a bare number simply holds that digit.",
+  "g59Tip1": "A two-cell cage with a large product usually has only one pair that fits.",
+  "g59Tip2": "Start where a cage and a nearly full row cross — the cage narrows the digit and the row rules out the rest.",
+  "g59Tip3": "Calcudoku is KenKen with the operator written first; the puzzle is the same.",
+  "g60Objective": "Fill every region with the numbers 1 up to its size, so no two touching cells hold the same number.",
+  "g60Rule1": "A region of three cells holds 1, 2 and 3 — each exactly once.",
+  "g60Rule2": "Touching includes diagonals, so a number has up to eight neighbours it may not repeat in.",
+  "g60Rule4": "Given numbers are printed in bold and cannot be changed.",
+  "g60Tip1": "Start with the smallest regions. A two-cell region only has two arrangements.",
+  "g60Tip2": "A 1 rules out 1 in all eight cells around it, which often settles a neighbouring region at once.",
+  "g60Tip3": "Where a large region wraps around a small one, the small one usually resolves first.",
+  "g60AllRegions": "Every region is filled correctly.",
+  "g60RepeatedInRegion": "A number is repeated inside a region.",
+  "g60PairsTouching": "{count, plural, one{{count} pair of touching cells shares a number.} other{{count} pairs of touching cells share a number.}}",
+  "g60RegionHolds": "That region holds 1 to {highest} — choose one.",
+  "g60CellsLeft": "{count, plural, one{{count} cell left.} other{{count} cells left.}}",
+  "g60TooLarge": "too large for this region",
+  "g60Region": "region {region} of {size} cells",
+  "@g51Solved": {
+    "placeholders": {
+      "question": {},
+      "answer": {}
+    }
+  },
+  "@g51SizeOption": {
+    "placeholders": {
+      "level": {},
+      "houses": {}
+    }
+  },
+  "@g51SizeLine": {
+    "placeholders": {
+      "level": {},
+      "houses": {}
+    }
+  },
+  "@g51ClueLabel": {
+    "placeholders": {
+      "number": {},
+      "clue": {}
+    }
+  },
+  "@g51CellLabel": {
+    "placeholders": {
+      "category": {},
+      "house": {}
+    }
+  },
+  "@g51ClueAtHouse": {
+    "placeholders": {
+      "who": {},
+      "house": {}
+    }
+  },
+  "@g51ClueSame": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g51ClueLeftOf": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g51ClueNextTo": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g52Summary": {
+    "placeholders": {
+      "count": {},
+      "size": {}
+    }
+  },
+  "@g53ColumnClue": {
+    "placeholders": {
+      "column": {},
+      "needed": {},
+      "has": {}
+    }
+  },
+  "@g53RowClue": {
+    "placeholders": {
+      "row": {},
+      "needed": {},
+      "has": {}
+    }
+  },
+  "@g55ClueTop": {
+    "placeholders": {
+      "number": {},
+      "clue": {},
+      "visible": {}
+    }
+  },
+  "@g55ClueBottom": {
+    "placeholders": {
+      "number": {},
+      "clue": {},
+      "visible": {}
+    }
+  },
+  "@g55ClueLeft": {
+    "placeholders": {
+      "number": {},
+      "clue": {},
+      "visible": {}
+    }
+  },
+  "@g55ClueRight": {
+    "placeholders": {
+      "number": {},
+      "clue": {},
+      "visible": {}
+    }
+  },
+  "@g56Sign": {
+    "placeholders": {
+      "row1": {},
+      "col1": {},
+      "row2": {},
+      "col2": {}
+    }
+  },
+  "@g57LeftNext": {
+    "placeholders": {
+      "count": {},
+      "next": {}
+    }
+  },
+  "@g60Region": {
+    "placeholders": {
+      "region": {},
+      "size": {}
     }
   }
 }

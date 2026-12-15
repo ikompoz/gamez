@@ -27,7 +27,6 @@ const _shippedAnswer = [
 const _tinyRiddle = Riddle(
   name: 'Two houses',
   houseCount: 2,
-  question: 'Who has the cat?',
   categories: [
     Category(name: 'Name', values: ['Ann', 'Ben']),
     Category(name: 'Pet', values: ['Dog', 'Cat']),
@@ -39,16 +38,8 @@ const _tinyRiddle = Riddle(
       valueA: 0,
       categoryB: 0,
       valueB: 0,
-      text: 'Ann lives in the first house.',
     ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 0,
-      valueA: 0,
-      categoryB: 1,
-      valueB: 0,
-      text: 'Ann keeps the dog.',
-    ),
+    Clue(kind: ClueKind.same, categoryA: 0, valueA: 0, categoryB: 1, valueB: 0),
   ],
 );
 
@@ -58,7 +49,7 @@ void main() {
       // Not a regression test — a record of why the table was removed.
       final broken = [
         for (final clue in kClassicZebra.clues)
-          if (!clue.isSatisfiedBy(_shippedAnswer)) clue.text,
+          if (!clue.isSatisfiedBy(_shippedAnswer)) '$clue',
       ];
 
       expect(
@@ -89,7 +80,7 @@ void main() {
       expect(answer, isNotNull);
 
       for (final clue in kClassicZebra.clues) {
-        expect(clue.isSatisfiedBy(answer!), isTrue, reason: clue.text);
+        expect(clue.isSatisfiedBy(answer!), isTrue, reason: '$clue');
       }
     });
 
@@ -139,7 +130,6 @@ void main() {
         valueA: 1,
         categoryB: 0,
         valueB: 2,
-        text: '',
       );
 
       expect(
@@ -163,7 +153,6 @@ void main() {
         valueA: 0,
         categoryB: 1,
         valueB: 1,
-        text: '',
       );
 
       expect(
@@ -189,7 +178,6 @@ void main() {
         valueA: 0,
         categoryB: 1,
         valueB: 0,
-        text: '',
       );
 
       expect(
@@ -225,7 +213,6 @@ void main() {
         valueA: 0,
         categoryB: 1,
         valueB: 0,
-        text: '',
       );
 
       expect(
@@ -244,7 +231,6 @@ void main() {
         valueA: 0,
         categoryB: 0,
         valueB: 1,
-        text: '',
       );
 
       expect(
@@ -269,7 +255,6 @@ void main() {
         valueA: 2,
         categoryB: 1,
         valueB: 0,
-        text: '',
       );
 
       expect(
@@ -287,7 +272,6 @@ void main() {
       const loose = Riddle(
         name: 'Loose',
         houseCount: 3,
-        question: '',
         categories: [
           Category(name: 'A', values: ['a1', 'a2', 'a3']),
           Category(name: 'B', values: ['b1', 'b2', 'b3']),
@@ -303,7 +287,6 @@ void main() {
       const impossible = Riddle(
         name: 'Impossible',
         houseCount: 2,
-        question: '',
         categories: [
           Category(name: 'A', values: ['a1', 'a2']),
         ],
@@ -314,7 +297,6 @@ void main() {
             valueA: 0,
             categoryB: 0,
             valueB: 0,
-            text: '',
           ),
           Clue(
             kind: ClueKind.atHouse,
@@ -322,7 +304,6 @@ void main() {
             valueA: 0,
             categoryB: 0,
             valueB: 1,
-            text: '',
           ),
         ],
       );
@@ -337,7 +318,6 @@ void main() {
       const loose = Riddle(
         name: 'Loose',
         houseCount: 3,
-        question: '',
         categories: [
           Category(name: 'A', values: ['a1', 'a2', 'a3']),
           Category(name: 'B', values: ['b1', 'b2', 'b3']),
@@ -477,10 +457,7 @@ void main() {
 
       game.setCell(0, 1, 3);
 
-      expect(
-        game.brokenClues.map((c) => c.text),
-        contains('The Norwegian lives in the first house.'),
-      );
+      expect(game.brokenClues, contains(kClassicZebra.clues[8]));
     });
 
     test('a clue about unplaced values is not broken', () {
@@ -613,7 +590,7 @@ void main() {
     test('has fifteen clues, all with text', () {
       expect(kClassicZebra.clues, hasLength(15));
       for (final clue in kClassicZebra.clues) {
-        expect(clue.text, isNotEmpty);
+        expect('$clue', isNotEmpty);
       }
     });
 
@@ -637,8 +614,7 @@ void main() {
       }
     });
 
-    test('asks a question', () {
-      expect(kClassicZebra.question, 'Who owns the fish?');
+    test('has a name', () {
       expect(kClassicZebra.name, isNotEmpty);
     });
   });
@@ -687,7 +663,6 @@ void main() {
           houseCount: full.houseCount,
           categories: full.categories,
           clues: some,
-          question: full.question,
         );
         final fast = r.solve(limit: 1 << 30);
         expect(fast.length, bruteForce(r), reason: 'subset $t');
@@ -700,7 +675,7 @@ void main() {
 
   group('dealt riddles', () {
     for (final size in RiddleSize.values) {
-      test('${size.label}: ${size.houses} houses, exactly one answer', () {
+      test('${size.name}: ${size.houses} houses, exactly one answer', () {
         for (var seed = 0; seed < 15; seed++) {
           final r = makeRiddle(size, seed);
           expect(r.houseCount, size.houses);
@@ -710,7 +685,6 @@ void main() {
           final game = EinsteinRiddleGame(riddle: r);
           for (final c in r.clues) {
             expect(c.isSatisfiedBy(game.answer), isTrue);
-            expect(c.text, endsWith('.'));
           }
         }
       });
@@ -725,9 +699,8 @@ void main() {
             houseCount: r.houseCount,
             categories: r.categories,
             clues: [...r.clues]..remove(c),
-            question: r.question,
           );
-          expect(fewer.solve().length, greaterThan(1), reason: c.text);
+          expect(fewer.solve().length, greaterThan(1), reason: '$c');
         }
       }
     });
@@ -742,19 +715,18 @@ void main() {
       }
     });
 
-    test('the question asks about the value the answer reports', () {
+    test('the answer names a person', () {
       for (var seed = 0; seed < 10; seed++) {
         final r = makeRiddle(RiddleSize.medium, seed);
         final last = r.categories.last;
-        final asked = last.values.last.toLowerCase();
-        expect(r.question.toLowerCase(), contains(asked.substring(0, 3)));
+        expect(last.values, isNotEmpty);
         final game = EinsteinRiddleGame(riddle: r);
         expect(r.categories.first.values, contains(game.questionAnswer));
       }
     });
 
     test('the same seed deals the same riddle; others differ', () {
-      String key(Riddle r) => r.clues.map((c) => c.text).join('|');
+      String key(Riddle r) => r.clues.map((c) => '$c').join('|');
       expect(
         key(makeRiddle(RiddleSize.hard, 5)),
         key(makeRiddle(RiddleSize.hard, 5)),

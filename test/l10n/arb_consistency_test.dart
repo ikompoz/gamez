@@ -50,10 +50,12 @@ Set<String> _messageKeys(Map<String, dynamic> arb) =>
 
 /// Argument names an ICU message interpolates, e.g. `{count}`.
 ///
-/// Only top-level arguments count. Text inside a plural/select branch —
-/// the `s` in `{count, plural, =1{} other{s}}` — is literal output, and
-/// translations legitimately change it (German uses `n` for "Karteikarten"),
-/// so counting those would flag correct translations as broken.
+/// Text inside a plural/select branch — the `s` in
+/// `{count, plural, =1{} other{s}}` — is literal output, and translations
+/// legitimately change it (German uses `n` for "Karteikarten"), so it does
+/// not count. A branch opens at odd depth; an argument inside a branch, like
+/// `{size}` in `one{{size}×{size}, {count} star}`, opens at even depth again,
+/// so arguments are read at every even depth.
 Set<String> _placeholders(String message) {
   final names = <String>{};
   var depth = 0;
@@ -61,7 +63,7 @@ Set<String> _placeholders(String message) {
   while (i < message.length) {
     final ch = message[i];
     if (ch == '{') {
-      if (depth == 0) {
+      if (depth.isEven) {
         // Read up to the matching '}' or the first ',' — an argument is either
         // `{name}` or `{name, plural, …}`.
         final end = message.indexOf(RegExp(r'[,}]'), i + 1);

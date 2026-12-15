@@ -5015,7 +5015,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g50FullWrong => 'Сетка заполнена, но что-то не так.';
 
   @override
-  String g50CellsLeft(num count) {
+  String commonCellsLeftToFill(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5028,17 +5028,1030 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get g50HideMistakes => 'Скрыть ошибки';
+  String get commonHideMistakes => 'Скрыть ошибки';
 
   @override
-  String get g50ShowMistakes => 'Показать ошибки';
+  String get commonShowMistakes => 'Показать ошибки';
 
   @override
-  String get g50ClearEntries => 'Стереть мои цифры';
+  String get commonClearEntries => 'Стереть мои цифры';
 
   @override
-  String get g50RevealCell => 'Открыть клетку';
+  String get commonRevealCell => 'Открыть клетку';
 
   @override
-  String get g50BreaksRule => 'нарушает правило';
+  String get commonBreaksRule => 'нарушает правило';
+
+  @override
+  String get g51Objective =>
+      'Выясните, какому дому принадлежит каждое значение каждой категории, — и ответьте на вопрос.';
+
+  @override
+  String get g51Rule1 =>
+      'Дома стоят в ряд и пронумерованы слева направо, начиная с 1.';
+
+  @override
+  String get g51Rule2 =>
+      '«Классика» — знаменитая загадка о пяти домах. «Легко», «Средне» и «Сложно» каждый раз создают новую загадку на 3, 4 или 5 домов.';
+
+  @override
+  String get g51Rule3 =>
+      'Каждое значение встречается ровно в одном доме, поэтому в строке таблицы значения не повторяются.';
+
+  @override
+  String get g51Rule4 =>
+      'Нажимайте на клетку, чтобы перебирать значения этой категории.';
+
+  @override
+  String get g51Rule5 =>
+      'Подсказок достаточно, чтобы определить одно-единственное расположение.';
+
+  @override
+  String get g51Tip1 =>
+      '«Норвежец живёт в первом доме» и «в среднем доме пьют молоко» сразу задают по клетке — начните с них.';
+
+  @override
+  String get g51Tip2 =>
+      '«Рядом» — с любой стороны, а «сразу слева» — только слева.';
+
+  @override
+  String get g51Tip3 =>
+      'Список подсказок всегда под рукой и выделяет те, которым ваша таблица сейчас противоречит.';
+
+  @override
+  String g51Solved(Object question, Object answer) {
+    return '$question $answer.';
+  }
+
+  @override
+  String g51CluesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нарушено $count подсказки.',
+      many: 'Нарушено $count подсказок.',
+      few: 'Нарушены $count подсказки.',
+      one: 'Нарушена $count подсказка.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51ValueTwice => 'Одно значение стоит в строке дважды.';
+
+  @override
+  String g51CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось вычислить $count клетки.',
+      many: 'Осталось вычислить $count клеток.',
+      few: 'Осталось вычислить $count клетки.',
+      one: 'Осталось вычислить $count клетку.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51RiddleMenu => 'Загадка';
+
+  @override
+  String get g51ClassicOption => 'Классика (5 домов)';
+
+  @override
+  String g51SizeOption(Object level, Object houses) {
+    return '$level (домов: $houses, каждый раз новая)';
+  }
+
+  @override
+  String get g51ClearGrid => 'Очистить таблицу';
+
+  @override
+  String get g51StopChecking => 'Не проверять';
+
+  @override
+  String get g51CheckWork => 'Проверить мою таблицу';
+
+  @override
+  String get g51StartOver => 'Начать заново';
+
+  @override
+  String get g51NewRiddle => 'Новая загадка';
+
+  @override
+  String get g51ClassicLine => 'Классическая загадка · 5 домов';
+
+  @override
+  String g51SizeLine(Object level, Object houses) {
+    return 'Загадка: $level · домов: $houses';
+  }
+
+  @override
+  String get g51Grid => 'Таблица';
+
+  @override
+  String get g51Clues => 'Подсказки';
+
+  @override
+  String g51ClueLabel(Object number, Object clue) {
+    return 'Подсказка $number. $clue';
+  }
+
+  @override
+  String get g51Contradicts => 'Ваша таблица ей противоречит.';
+
+  @override
+  String g51House(Object number) {
+    return 'Дом $number';
+  }
+
+  @override
+  String g51CellLabel(Object category, Object house) {
+    return '$category, дом $house';
+  }
+
+  @override
+  String get g51UsedTwice => 'повторяется';
+
+  @override
+  String get g51Wrong => 'неверно';
+
+  @override
+  String g51ClueAtHouse(Object who, Object house) {
+    return '$who живёт в доме $house.';
+  }
+
+  @override
+  String g51ClueSame(Object a, Object b) {
+    return '$a — это $b.';
+  }
+
+  @override
+  String g51ClueLeftOf(Object a, Object b) {
+    return '$a и $b — соседи, причём $a живёт слева.';
+  }
+
+  @override
+  String g51ClueNextTo(Object a, Object b) {
+    return '$a и $b живут в соседних домах.';
+  }
+
+  @override
+  String g51Question(Object who) {
+    return 'Кто $who?';
+  }
+
+  @override
+  String get g51ClassicQuestion => 'Кто держит рыбку?';
+
+  @override
+  String get g51Classic1 => 'Британец живёт в красном доме.';
+
+  @override
+  String get g51Classic2 => 'Швед держит собак.';
+
+  @override
+  String get g51Classic3 => 'Датчанин пьёт чай.';
+
+  @override
+  String get g51Classic4 => 'Зелёный дом стоит сразу слева от белого.';
+
+  @override
+  String get g51Classic5 => 'Хозяин зелёного дома пьёт кофе.';
+
+  @override
+  String get g51Classic6 => 'Тот, кто курит Marlboro, держит птиц.';
+
+  @override
+  String get g51Classic7 => 'Хозяин жёлтого дома курит Dunhill.';
+
+  @override
+  String get g51Classic8 => 'Жилец среднего дома пьёт молоко.';
+
+  @override
+  String get g51Classic9 => 'Норвежец живёт в первом доме.';
+
+  @override
+  String get g51Classic10 => 'Курильщик Blend живёт рядом с хозяином кошек.';
+
+  @override
+  String get g51Classic11 =>
+      'Хозяин лошадей живёт рядом с курильщиком Dunhill.';
+
+  @override
+  String get g51Classic12 => 'Курильщик BlueMaster пьёт пиво.';
+
+  @override
+  String get g51Classic13 => 'Немец курит Prince.';
+
+  @override
+  String get g51Classic14 => 'Норвежец живёт рядом с синим домом.';
+
+  @override
+  String get g51Classic15 => 'Сосед курильщика Blend пьёт воду.';
+
+  @override
+  String get g51CatNationality => 'Национальность';
+
+  @override
+  String get g51CatColour => 'Цвет';
+
+  @override
+  String get g51CatPet => 'Питомец';
+
+  @override
+  String get g51CatDrink => 'Напиток';
+
+  @override
+  String get g51CatHobby => 'Хобби';
+
+  @override
+  String get g51CatSmoke => 'Сигареты';
+
+  @override
+  String get g51VBrit => 'Британец';
+
+  @override
+  String get g51VSwede => 'Швед';
+
+  @override
+  String get g51VDane => 'Датчанин';
+
+  @override
+  String get g51VNorwegian => 'Норвежец';
+
+  @override
+  String get g51VGerman => 'Немец';
+
+  @override
+  String get g51VItalian => 'Итальянец';
+
+  @override
+  String get g51VRed => 'Красный';
+
+  @override
+  String get g51VGreen => 'Зелёный';
+
+  @override
+  String get g51VWhite => 'Белый';
+
+  @override
+  String get g51VYellow => 'Жёлтый';
+
+  @override
+  String get g51VBlue => 'Синий';
+
+  @override
+  String get g51VOrange => 'Оранжевый';
+
+  @override
+  String get g51VDog => 'Собака';
+
+  @override
+  String get g51VCat => 'Кошка';
+
+  @override
+  String get g51VBird => 'Птица';
+
+  @override
+  String get g51VHorse => 'Лошадь';
+
+  @override
+  String get g51VFish => 'Рыбка';
+
+  @override
+  String get g51VRabbit => 'Кролик';
+
+  @override
+  String get g51VTea => 'Чай';
+
+  @override
+  String get g51VCoffee => 'Кофе';
+
+  @override
+  String get g51VMilk => 'Молоко';
+
+  @override
+  String get g51VJuice => 'Сок';
+
+  @override
+  String get g51VWater => 'Вода';
+
+  @override
+  String get g51VCocoa => 'Какао';
+
+  @override
+  String get g51VBeer => 'Пиво';
+
+  @override
+  String get g51VChess => 'Шахматы';
+
+  @override
+  String get g51VPainting => 'Живопись';
+
+  @override
+  String get g51VGardening => 'Садоводство';
+
+  @override
+  String get g51VCycling => 'Велоспорт';
+
+  @override
+  String get g51VMusic => 'Музыка';
+
+  @override
+  String get g51VReading => 'Чтение';
+
+  @override
+  String get g51PBrit => 'британец';
+
+  @override
+  String get g51PSwede => 'швед';
+
+  @override
+  String get g51PDane => 'датчанин';
+
+  @override
+  String get g51PNorwegian => 'норвежец';
+
+  @override
+  String get g51PGerman => 'немец';
+
+  @override
+  String get g51PItalian => 'итальянец';
+
+  @override
+  String get g51PRed => 'жилец красного дома';
+
+  @override
+  String get g51PGreen => 'жилец зелёного дома';
+
+  @override
+  String get g51PWhite => 'жилец белого дома';
+
+  @override
+  String get g51PYellow => 'жилец жёлтого дома';
+
+  @override
+  String get g51PBlue => 'жилец синего дома';
+
+  @override
+  String get g51POrange => 'жилец оранжевого дома';
+
+  @override
+  String get g51PDog => 'хозяин собаки';
+
+  @override
+  String get g51PCat => 'хозяин кошки';
+
+  @override
+  String get g51PBird => 'хозяин птицы';
+
+  @override
+  String get g51PHorse => 'хозяин лошади';
+
+  @override
+  String get g51PFish => 'хозяин рыбки';
+
+  @override
+  String get g51PRabbit => 'хозяин кролика';
+
+  @override
+  String get g51PTea => 'любитель чая';
+
+  @override
+  String get g51PCoffee => 'любитель кофе';
+
+  @override
+  String get g51PMilk => 'любитель молока';
+
+  @override
+  String get g51PJuice => 'любитель сока';
+
+  @override
+  String get g51PWater => 'любитель воды';
+
+  @override
+  String get g51PCocoa => 'любитель какао';
+
+  @override
+  String get g51PChess => 'шахматист';
+
+  @override
+  String get g51PPainting => 'художник';
+
+  @override
+  String get g51PGardening => 'садовод';
+
+  @override
+  String get g51PCycling => 'велосипедист';
+
+  @override
+  String get g51PMusic => 'музыкант';
+
+  @override
+  String get g51PReading => 'любитель чтения';
+
+  @override
+  String get commonClearCell => 'Очистить клетку';
+
+  @override
+  String get commonPickCellFirst => 'сначала выберите клетку';
+
+  @override
+  String get commonRepeated => 'повтор';
+
+  @override
+  String commonNumberButton(Object number) {
+    return 'Число $number';
+  }
+
+  @override
+  String commonNumberCell(Object number) {
+    return 'число $number';
+  }
+
+  @override
+  String get g52Objective =>
+      'Поставьте по две звезды в каждую строку, каждый столбец и каждую обведённую область.';
+
+  @override
+  String get g52Rule1 =>
+      'Нажмите на клетку один раз — звезда, второй — клетка исключена, третий — очистить.';
+
+  @override
+  String get g52Rule2 =>
+      'Звёзды не могут касаться друг друга — даже по диагонали.';
+
+  @override
+  String get g52Rule3 =>
+      'В каждой строке, столбце и области ровно две звезды, не больше.';
+
+  @override
+  String get g52Rule4 => 'Точки — лишь ваши пометки; на правила они не влияют.';
+
+  @override
+  String get g52Tip1 =>
+      'Область, умещающаяся в две строки, займёт обе, поэтому все остальные клетки этих строк исключены.';
+
+  @override
+  String get g52Tip2 =>
+      'Когда в строке уже две звезды, исключите остальные клетки — обычно это решает соседнюю область.';
+
+  @override
+  String get g52Tip3 =>
+      'Звезда исключает все восемь клеток вокруг себя — это самый сильный ход мысли на поле.';
+
+  @override
+  String get g52AllStars => 'В каждой строке, столбце и области по две звезды.';
+
+  @override
+  String g52StarsBreaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count звезды нарушают правило.',
+      many: '$count звёзд нарушают правило.',
+      few: '$count звезды нарушают правило.',
+      one: '$count звезда нарушает правило.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52AllPlacedWrong => 'Все звёзды расставлены, но что-то не так.';
+
+  @override
+  String g52StarsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось поставить $count звезды.',
+      many: 'Осталось поставить $count звёзд.',
+      few: 'Осталось поставить $count звезды.',
+      one: 'Осталось поставить $count звезду.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52ClearMarks => 'Стереть мои пометки';
+
+  @override
+  String get g52Stars => 'Звёзды';
+
+  @override
+  String g52Summary(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size, $count звезды',
+      many: '$size×$size, $count звёзд',
+      few: '$size×$size, $count звезды',
+      one: '$size×$size, $count звезда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52RevealStar => 'Открыть звезду';
+
+  @override
+  String g52Region(Object region) {
+    return 'область $region';
+  }
+
+  @override
+  String get g52Star => 'звезда';
+
+  @override
+  String get g52RuledOut => 'исключена';
+
+  @override
+  String get g53Objective =>
+      'Заполните термометры так, чтобы число у каждой строки и столбца совпадало с количеством клеток с ртутью.';
+
+  @override
+  String get g53Rule1 =>
+      'Ртуть поднимается от круглой колбы и не оставляет пропусков.';
+
+  @override
+  String get g53Rule2 =>
+      'Нажмите на клетку, чтобы заполнить до неё; нажмите ещё раз, чтобы слить ниже неё.';
+
+  @override
+  String get g53Rule3 =>
+      'Термометр может быть пустым, полным или заполненным частично.';
+
+  @override
+  String get g53Rule4 =>
+      'Каждая клетка поля принадлежит ровно одному термометру.';
+
+  @override
+  String get g53Tip1 =>
+      'Строка с числом, равным её ширине, заполнена целиком — это задаёт низ каждого пересекающего её термометра.';
+
+  @override
+  String get g53Tip2 =>
+      'Ноль опустошает все колбы в этой линии, а если колба не может наполниться, то и выше неё ничего не будет.';
+
+  @override
+  String get g53Tip3 =>
+      'Идите от колб: ртуть должна дойти до клетки, прежде чем заполнится что-то дальше.';
+
+  @override
+  String get g53AllMatch => 'Все строки и столбцы совпадают.';
+
+  @override
+  String g53TooMuch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В $count линии слишком много ртути.',
+      many: 'В $count линиях слишком много ртути.',
+      few: 'В $count линиях слишком много ртути.',
+      one: 'В $count линии слишком много ртути.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g53NotMatching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count линии пока не совпадают.',
+      many: '$count линий пока не совпадают.',
+      few: '$count линии пока не совпадают.',
+      one: '$count линия пока не совпадает.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g53DrainAll => 'Слить все термометры';
+
+  @override
+  String get g53LinesLeft => 'Осталось линий';
+
+  @override
+  String get g53FillOne => 'Заполнить один термометр';
+
+  @override
+  String g53ColumnClue(Object column, Object needed, Object has) {
+    return 'Столбец $column: нужно $needed, есть $has';
+  }
+
+  @override
+  String g53RowClue(Object row, Object needed, Object has) {
+    return 'Строка $row: нужно $needed, есть $has';
+  }
+
+  @override
+  String g53Thermometer(Object number) {
+    return 'термометр $number';
+  }
+
+  @override
+  String get g53Bulb => 'колба';
+
+  @override
+  String get g53Tip => 'верх';
+
+  @override
+  String get g53Middle => 'середина';
+
+  @override
+  String get g53Filled => 'заполнено';
+
+  @override
+  String get g54Rule2 =>
+      'Три одинаковые цифры не могут стоять подряд ни по горизонтали, ни по вертикали.';
+
+  @override
+  String get g54Rule5 => 'Затенённые цифры заданы и не меняются.';
+
+  @override
+  String get g54Tip1 =>
+      'Пара вроде 1 1 требует 0 с обеих сторон — ищите такие в первую очередь.';
+
+  @override
+  String get g54Tip2 =>
+      'Промежуток между одинаковыми цифрами, 0 _ 0, получает другую цифру.';
+
+  @override
+  String get g54Tip3 =>
+      'Ежедневная головоломка у всех одна, и решённая остаётся решённой до завтра.';
+
+  @override
+  String get g54DailyDone =>
+      'Сегодняшняя головоломка решена. Завтра будет новая.';
+
+  @override
+  String get g54Today => 'Сегодня';
+
+  @override
+  String get g54Daily => 'Ежедневная';
+
+  @override
+  String get g54Practice => 'Тренировка';
+
+  @override
+  String g54DailyNumber(Object day) {
+    return 'Ежедневная № $day';
+  }
+
+  @override
+  String get g55Objective =>
+      'Заполните поле высотами домов так, чтобы каждое число у края совпадало с количеством домов, видимых с этой стороны.';
+
+  @override
+  String get g55Rule1 =>
+      'В каждой строке и столбце каждая высота от 1 до размера поля встречается один раз.';
+
+  @override
+  String get g55Rule2 => 'Дом виден, если перед ним нет более высокого.';
+
+  @override
+  String get g55Rule3 =>
+      'Нажмите на клетку, затем на высоту. Повторное нажатие той же высоты стирает её.';
+
+  @override
+  String get g55Rule4 =>
+      'Числа снаружи считают дома, видимые при взгляде внутрь поля.';
+
+  @override
+  String get g55Tip1 =>
+      'Число 1 означает, что самый высокий дом стоит у самого края.';
+
+  @override
+  String get g55Tip2 =>
+      'Число, равное размеру поля, значит, что линия растёт по порядку: 1, 2, 3 и так далее.';
+
+  @override
+  String get g55Tip3 =>
+      'Число 2 на поле 4×4 исключает самый высокий дом из двух клеток, ближайших к этому краю.';
+
+  @override
+  String get g55AllClues => 'Все подсказки совпадают.';
+
+  @override
+  String get g55HeightRepeated => 'Высота повторяется в строке или столбце.';
+
+  @override
+  String g55LinesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count линии не совпадают с подсказками.',
+      many: '$count линий не совпадают с подсказками.',
+      few: '$count линии не совпадают с подсказками.',
+      one: '$count линия не совпадает с подсказкой.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g55ChooseHeight => 'Выберите высоту для этой клетки.';
+
+  @override
+  String g55HeightButton(Object height) {
+    return 'Высота $height';
+  }
+
+  @override
+  String g55HeightCell(Object height) {
+    return 'высота $height';
+  }
+
+  @override
+  String g55ClueTop(Object number, Object clue, Object visible) {
+    return 'Подсказка сверху $number: видно $clue, сейчас $visible';
+  }
+
+  @override
+  String g55ClueBottom(Object number, Object clue, Object visible) {
+    return 'Подсказка снизу $number: видно $clue, сейчас $visible';
+  }
+
+  @override
+  String g55ClueLeft(Object number, Object clue, Object visible) {
+    return 'Подсказка слева $number: видно $clue, сейчас $visible';
+  }
+
+  @override
+  String g55ClueRight(Object number, Object clue, Object visible) {
+    return 'Подсказка справа $number: видно $clue, сейчас $visible';
+  }
+
+  @override
+  String get g55NoMatch => 'не совпадает';
+
+  @override
+  String get g56Objective =>
+      'Заполните поле так, чтобы в каждой строке и столбце каждое значение было один раз и выполнялся каждый знак неравенства между клетками.';
+
+  @override
+  String get g56Rule1 =>
+      'В строке или столбце поля N×N каждое значение от 1 до N встречается один раз.';
+
+  @override
+  String get g56Rule2 => 'Знаки между клетками указывают на меньшее значение.';
+
+  @override
+  String get g56Rule3 =>
+      'Нажмите на клетку, затем на значение. Повторное нажатие того же значения стирает его.';
+
+  @override
+  String get g56Rule4 =>
+      'Задано лишь несколько клеток — основную работу делают знаки.';
+
+  @override
+  String get g56Tip1 =>
+      'Цепочка знаков в одну сторону задаёт весь ряд: на поле 5×5 a < b < c < d < e может быть только 1 2 3 4 5.';
+
+  @override
+  String get g56Tip2 =>
+      'Клетка с большей стороны знака не может быть 1, а с меньшей — N.';
+
+  @override
+  String get g56Tip3 =>
+      'Каждый знак нужен — если один можно не учитывать, где-то ошибка.';
+
+  @override
+  String get g56AllSigns => 'Все знаки выполнены.';
+
+  @override
+  String get g56ValueRepeated => 'Значение повторяется в строке или столбце.';
+
+  @override
+  String g56SignsBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нарушено $count знака.',
+      many: 'Нарушено $count знаков.',
+      few: 'Нарушены $count знака.',
+      one: 'Нарушен $count знак.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g56ChooseValue => 'Выберите значение для этой клетки.';
+
+  @override
+  String g56ValueButton(Object value) {
+    return 'Значение $value';
+  }
+
+  @override
+  String g56ValueCell(Object value) {
+    return 'значение $value';
+  }
+
+  @override
+  String g56Sign(Object row1, Object col1, Object row2, Object col2) {
+    return 'Знак между строкой $row1 столбцом $col1 и строкой $row2 столбцом $col2: первая меньше';
+  }
+
+  @override
+  String get g56Contradicted => 'нарушен';
+
+  @override
+  String get g57Objective =>
+      'Заполните поле числами начиная с 1 так, чтобы каждое число касалось следующего.';
+
+  @override
+  String get g57Rule1 =>
+      'Касание считается и по диагонали, так что у числа до восьми соседей.';
+
+  @override
+  String get g57Rule2 =>
+      'Каждая клетка используется ровно один раз, и каждое число встречается один раз.';
+
+  @override
+  String get g57Rule3 =>
+      'Нажмите на клетку, затем на число. Повторное нажатие того же числа стирает его.';
+
+  @override
+  String get g57Rule4 => 'Первое и последнее числа всегда заданы.';
+
+  @override
+  String get g57Tip1 =>
+      'Идите от заданного числа: следующее может стоять только среди его соседей.';
+
+  @override
+  String get g57Tip2 =>
+      'Если два заданных числа близки, посчитайте клетки между ними: разрыв нужно заполнить точно.';
+
+  @override
+  String get g57Tip3 =>
+      'У угловой клетки всего три соседа, поэтому цепочка обычно проходит прямо через неё.';
+
+  @override
+  String get g57ChainDone => 'Цепочка проходит от начала до конца.';
+
+  @override
+  String get g57NumberTwice => 'Число использовано больше одного раза.';
+
+  @override
+  String g57NotTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count числа не касаются следующего.',
+      many: '$count чисел не касаются следующего.',
+      few: '$count числа не касаются следующего.',
+      one: '$count число не касается следующего.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57ChooseNumber => 'Выберите число для этой клетки.';
+
+  @override
+  String g57LeftNext(num count, Object next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count клетки — следующее число $next.',
+      many: 'Осталось $count клеток — следующее число $next.',
+      few: 'Осталось $count клетки — следующее число $next.',
+      one: 'Осталась $count клетка — следующее число $next.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57AlreadyPlaced => 'уже стоит';
+
+  @override
+  String get g57NextNeeded => 'нужно следующим';
+
+  @override
+  String get g57NotTouchingNext => 'не касается следующего';
+
+  @override
+  String get g58Objective =>
+      'Заполните поле числами начиная с 1 так, чтобы каждое число стояло рядом со следующим.';
+
+  @override
+  String get g58Rule1 =>
+      '«Рядом» — только по горизонтали или вертикали, диагонали не считаются.';
+
+  @override
+  String get g58Tip1 =>
+      'При четырёх направлениях у угловой клетки два соседа — цепочка обязана там повернуть.';
+
+  @override
+  String get g58Tip2 =>
+      'Между двумя заданными числами с разницей в два ровно одна клетка, и она касается обоих.';
+
+  @override
+  String get g58Tip3 =>
+      'Это Хидато без диагоналей, поэтому каждый шаг гораздо более вынужденный.';
+
+  @override
+  String get g59Objective =>
+      'Заполните поле так, чтобы в каждой строке и столбце каждая цифра была один раз, а каждая клетка-группа давала свой результат.';
+
+  @override
+  String get g59Rule1 =>
+      'Нажмите на клетку, затем на цифру, чтобы поставить её.';
+
+  @override
+  String get g59Rule2 =>
+      'Клетка-группа обведена жирной линией; её подпись начинается со знака операции, например +12 или ×24.';
+
+  @override
+  String get g59Rule3 => 'Вычитание и деление работают в любом порядке.';
+
+  @override
+  String get g59Rule4 =>
+      'Группа с одним числом без знака просто содержит эту цифру.';
+
+  @override
+  String get g59Tip1 =>
+      'Для группы из двух клеток с большим произведением обычно подходит только одна пара.';
+
+  @override
+  String get g59Tip2 =>
+      'Начните там, где группа пересекает почти заполненную строку: группа сужает выбор цифры, а строка исключает остальное.';
+
+  @override
+  String get g59Tip3 =>
+      'Калькудоку — это KenKen со знаком операции впереди; головоломка та же.';
+
+  @override
+  String get g60Objective =>
+      'Заполните каждую область числами от 1 до её размера так, чтобы соседние клетки не содержали одинаковых чисел.';
+
+  @override
+  String get g60Rule1 =>
+      'Область из трёх клеток содержит 1, 2 и 3 — каждое ровно один раз.';
+
+  @override
+  String get g60Rule2 =>
+      'Касание считается и по диагонали, так что у числа до восьми соседей, где оно не может повторяться.';
+
+  @override
+  String get g60Rule4 => 'Заданные числа напечатаны жирным и не меняются.';
+
+  @override
+  String get g60Tip1 =>
+      'Начните с самых маленьких областей. У области из двух клеток всего два варианта.';
+
+  @override
+  String get g60Tip2 =>
+      'Единица исключает 1 во всех восьми клетках вокруг, что часто сразу решает соседнюю область.';
+
+  @override
+  String get g60Tip3 =>
+      'Если большая область огибает маленькую, обычно первой решается маленькая.';
+
+  @override
+  String get g60AllRegions => 'Все области заполнены верно.';
+
+  @override
+  String get g60RepeatedInRegion => 'Число повторяется внутри области.';
+
+  @override
+  String g60PairsTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пары соседних клеток с одинаковыми числами.',
+      many: '$count пар соседних клеток с одинаковыми числами.',
+      few: '$count пары соседних клеток с одинаковыми числами.',
+      one: '$count пара соседних клеток с одинаковым числом.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g60RegionHolds(Object highest) {
+    return 'В этой области числа от 1 до $highest — выберите одно.';
+  }
+
+  @override
+  String g60CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count клетки.',
+      many: 'Осталось $count клеток.',
+      few: 'Осталось $count клетки.',
+      one: 'Осталась $count клетка.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g60TooLarge => 'слишком большое для этой области';
+
+  @override
+  String g60Region(Object region, Object size) {
+    return 'область $region, клеток: $size';
+  }
 }

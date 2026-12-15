@@ -79,9 +79,6 @@ enum Movement {
   final List<(int, int)> steps;
 
   const Movement({required this.steps});
-
-  String get label =>
-      this == Movement.king ? 'diagonals allowed' : 'no diagonals';
 }
 
 /// How large a puzzle to generate.
@@ -94,12 +91,6 @@ enum Difficulty {
   final int size;
 
   const Difficulty({required this.size});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 
   String get summary => '$size×$size';
 }

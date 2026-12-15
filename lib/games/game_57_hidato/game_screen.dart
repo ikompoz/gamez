@@ -22,47 +22,33 @@ class GameScreen extends StatefulWidget {
   /// these last four are parameters rather than constants.
   final Movement movement;
 
-  /// The name in the app bar.
-  final String title;
+  /// The name in the app bar; null is Hidato's own.
+  final String? title;
 
   /// Where best scores are stored, before the size suffix.
   final String bestScoreKeyPrefix;
 
-  /// The how-to-play content.
-  final GameRules rules;
+  /// The how-to-play content; null is Hidato's own.
+  final GameRules? rules;
 
   const GameScreen({
     super.key,
     this.random,
     this.difficulty,
     this.movement = Movement.king,
-    this.title = 'Hidato',
+    this.title,
     this.bestScoreKeyPrefix = 'game_57_bestscore',
-    this.rules = _rules,
+    this.rules,
   });
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill the grid with the numbers 1 upwards so each number touches '
-      'the next.',
-  rules: [
-    'Touching includes diagonals, so a number has up to eight neighbours.',
-    'Every cell is used exactly once, and every number appears once.',
-    'Tap a cell, then a number. Tap the same number again to clear it.',
-    'The first and last numbers are always given.',
-  ],
-  tips: [
-    'Work outwards from a given number — its neighbours are the only '
-        'places the next number can go.',
-    'When two givens are a few apart, count the cells between them: the '
-        'gap has to be bridged exactly.',
-    'A corner cell has only three neighbours, so the chain usually has '
-        'to pass straight through it.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g57Objective,
+  rules: [l.g57Rule1, l.g57Rule2, l.g57Rule3, l.g57Rule4],
+  tips: [l.g57Tip1, l.g57Tip2, l.g57Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -211,29 +197,28 @@ class _GameScreenState extends State<GameScreen> {
     return _game.highest;
   }
 
-  String get _status {
-    if (_game.isSolved) return 'The chain runs all the way through.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g57ChainDone;
 
     if (_checkWork) {
       if (_game.duplicates.isNotEmpty) {
-        return 'A number is used more than once.';
+        return l.g57NumberTwice;
       }
       final broken = _game.brokenLinks.length;
       if (broken > 0) {
-        return '$broken ${broken == 1 ? "number does" : "numbers do"} not '
-            'touch the next.';
+        return l.g57NotTouching(broken);
       }
     }
 
-    if (_selectedRow != null) return 'Choose a number for that cell.';
+    if (_selectedRow != null) return l.g57ChooseNumber;
 
     final left = _game.emptyCount;
-    return '$left ${left == 1 ? "cell" : "cells"} left — next is '
-        '$_nextWanted.';
+    return l.g57LeftNext(left, _nextWanted);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final duplicates = _checkWork && !_game.isSolved
         ? _game.duplicates
         : const <(int, int)>{};
@@ -242,32 +227,32 @@ class _GameScreenState extends State<GameScreen> {
         : const <int>{};
 
     return GameScaffold(
-      title: widget.title,
-      rules: widget.rules,
+      title: widget.title ?? l.game57Name,
+      rules: widget.rules ?? _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my entries',
+          tooltip: l.commonClearEntries,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.emptyCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -276,13 +261,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -307,9 +292,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           _NumberPad(
@@ -327,7 +313,10 @@ class _GameScreenState extends State<GameScreen> {
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -348,7 +337,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -425,7 +420,7 @@ class _NumberPadState extends State<_NumberPad> {
         itemBuilder: (context, index) {
           if (index == widget.highest) {
             return Semantics(
-              label: 'Clear the cell',
+              label: context.l10n.commonClearCell,
               button: true,
               excludeSemantics: true,
               onTap: widget.enabled ? widget.onClear : null,
@@ -442,12 +437,20 @@ class _NumberPadState extends State<_NumberPad> {
           // Only a live key is lit: a disabled one fades its fill.
           final next = value == widget.suggested && widget.enabled;
 
+          final l = context.l10n;
+          var label = l.commonNumberButton(value);
+          if (alreadyPlaced) {
+            label = l.commonCellState(label, l.g57AlreadyPlaced);
+          }
+          if (value == widget.suggested) {
+            label = l.commonCellState(label, l.g57NextNeeded);
+          }
+          if (!widget.enabled) {
+            label = l.commonCellState(label, l.commonPickCellFirst);
+          }
+
           return Semantics(
-            label:
-                'Number $value'
-                '${alreadyPlaced ? ", already placed" : ""}'
-                '${value == widget.suggested ? ", next needed" : ""}'
-                '${widget.enabled ? "" : ", pick a cell first"}',
+            label: label,
             button: true,
             excludeSemantics: true,
             onTap: widget.enabled ? () => widget.onValue(value) : null,
@@ -588,14 +591,18 @@ class _Cell extends StatelessWidget {
       background = surface.cell;
     }
 
+    final l = context.l10n;
+    var label = l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      value == kEmpty ? l.commonEmpty : l.commonNumberCell(value),
+    );
+    if (fixed) label = l.commonCellState(label, l.commonGiven);
+    if (selected) label = l.commonCellState(label, l.commonSelected);
+    if (duplicated) label = l.commonCellState(label, l.commonRepeated);
+    if (brokenLink) label = l.commonCellState(label, l.g57NotTouchingNext);
+
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${value == kEmpty ? "empty" : "number $value"}'
-          '${fixed ? ", given" : ""}'
-          '${selected ? ", selected" : ""}'
-          '${duplicated ? ", repeated" : ""}'
-          '${brokenLink ? ", does not touch the next" : ""}',
+      label: label,
       button: !fixed,
       selected: selected,
       excludeSemantics: true,
@@ -636,6 +643,7 @@ class _Cell extends StatelessWidget {
                           ? scheme.onSurface
                           : GameColors.info,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),

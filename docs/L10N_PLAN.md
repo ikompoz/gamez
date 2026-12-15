@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L6 done (game 21 moved to L12). Next: L7 (games 51–60).
+**Status:** L0–L7 done (game 21 moved to L12). Next: L8 (games 61–70).
 
 ## Decisions (user, 2026-12-15)
 
@@ -28,7 +28,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L4 | games 22–30 (21, Mini Crossword, moves to L12: its clues, puzzles and keyboard are word content) | done |
 | L5 | games 31–40 | done |
 | L6 | games 41–50 | done |
-| L7 | games 51–60 | |
+| L7 | games 51–60 | done |
 | L8 | games 61–70 | |
 | L9 | games 71–80 | |
 | L10 | games 81–90 | |
@@ -101,3 +101,16 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   screens; BFS and A* stay as notation. Words in the board and footer of
   games 41–50 set their own direction. Binairo's logic test followed the
   Binary Puzzle `Difficulty`, which lost its English label.
+- 2026-12-15 L7: games 51–60, 252 keys. Einstein's Riddle keeps value and
+  category ids in its logic; the screen words them. A dealt clue is a
+  template per clue kind (`g51ClueSame`, `g51ClueLeftOf`…) filled with a
+  noun phrase per value (`g51PBrit` = "the Brit"), written so every
+  language can keep both phrases in the nominative. The classic riddle keeps
+  its fifteen famous clues as keys of their own. Hidato's screen takes a
+  nullable title and rules for Numbrix, as KenKen's does for Calcudoku.
+  Six game-50 keys became `common*` (`commonHideMistakes`,
+  `commonShowMistakes`, `commonClearEntries`, `commonRevealCell`,
+  `commonBreaksRule`, `commonCellsLeftToFill`); new `commonClearCell`,
+  `commonPickCellFirst`, `commonRepeated`, `commonNumberButton`,
+  `commonNumberCell`. The ARB parity test now also reads arguments inside
+  plural branches (`{size}` in `one{{size}×{size}…}`), which it had missed.

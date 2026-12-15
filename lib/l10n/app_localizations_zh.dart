@@ -4582,7 +4582,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g50FullWrong => '格子已填满，但有地方不对。';
 
   @override
-  String g50CellsLeft(num count) {
+  String commonCellsLeftToFill(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4592,17 +4592,858 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get g50HideMistakes => '隐藏错误';
+  String get commonHideMistakes => '隐藏错误';
 
   @override
-  String get g50ShowMistakes => '显示错误';
+  String get commonShowMistakes => '显示错误';
 
   @override
-  String get g50ClearEntries => '清除我填的数字';
+  String get commonClearEntries => '清除我填的数字';
 
   @override
-  String get g50RevealCell => '揭示一格';
+  String get commonRevealCell => '揭示一格';
 
   @override
-  String get g50BreaksRule => '违反规则';
+  String get commonBreaksRule => '违反规则';
+
+  @override
+  String get g51Objective => '推断出每个类别的每个值属于哪栋房子，然后回答问题。';
+
+  @override
+  String get g51Rule1 => '房子排成一排，从左边起依次编号，从 1 开始。';
+
+  @override
+  String get g51Rule2 => '“经典”是著名的五栋房子谜题。“简单”“中等”“困难”每次会生成一道 3、4 或 5 栋房子的新谜题。';
+
+  @override
+  String get g51Rule3 => '每个值恰好属于一栋房子，所以表格的同一行里不会有重复的值。';
+
+  @override
+  String get g51Rule4 => '点按格子，可依次切换该类别的值。';
+
+  @override
+  String get g51Rule5 => '这些线索足以确定唯一的一种排列。';
+
+  @override
+  String get g51Tip1 => '“挪威人住在第一栋房子”和“中间房子的人喝牛奶”都能直接确定一格——从这里开始。';
+
+  @override
+  String get g51Tip2 => '“相邻”指左右两边都可以；“紧挨在左边”则不行。';
+
+  @override
+  String get g51Tip3 => '线索列表随时一点即达，并会标出与你当前表格矛盾的线索。';
+
+  @override
+  String g51Solved(Object question, Object answer) {
+    return '$question$answer。';
+  }
+
+  @override
+  String g51CluesBroken(num count) {
+    return '有 $count 条线索被违反。';
+  }
+
+  @override
+  String get g51ValueTwice => '同一行里有一个值用了两次。';
+
+  @override
+  String g51CellsLeft(num count) {
+    return '还有 $count 格待推断。';
+  }
+
+  @override
+  String get g51RiddleMenu => '谜题';
+
+  @override
+  String get g51ClassicOption => '经典（5 栋房子）';
+
+  @override
+  String g51SizeOption(Object level, Object houses) {
+    return '$level（$houses 栋房子，每次都不同）';
+  }
+
+  @override
+  String get g51ClearGrid => '清空表格';
+
+  @override
+  String get g51StopChecking => '停止检查';
+
+  @override
+  String get g51CheckWork => '检查我的答案';
+
+  @override
+  String get g51StartOver => '重新开始';
+
+  @override
+  String get g51NewRiddle => '新谜题';
+
+  @override
+  String get g51ClassicLine => '经典谜题 · 5 栋房子';
+
+  @override
+  String g51SizeLine(Object level, Object houses) {
+    return '$level谜题 · $houses 栋房子';
+  }
+
+  @override
+  String get g51Grid => '表格';
+
+  @override
+  String get g51Clues => '线索';
+
+  @override
+  String g51ClueLabel(Object number, Object clue) {
+    return '线索 $number。$clue';
+  }
+
+  @override
+  String get g51Contradicts => '你的表格与此矛盾。';
+
+  @override
+  String g51House(Object number) {
+    return '$number 号房';
+  }
+
+  @override
+  String g51CellLabel(Object category, Object house) {
+    return '$category，$house 号房';
+  }
+
+  @override
+  String get g51UsedTwice => '用了两次';
+
+  @override
+  String get g51Wrong => '错误';
+
+  @override
+  String g51ClueAtHouse(Object who, Object house) {
+    return '$who住在 $house 号房。';
+  }
+
+  @override
+  String g51ClueSame(Object a, Object b) {
+    return '$a就是$b。';
+  }
+
+  @override
+  String g51ClueLeftOf(Object a, Object b) {
+    return '$a和$b是邻居，$a住在左边。';
+  }
+
+  @override
+  String g51ClueNextTo(Object a, Object b) {
+    return '$a和$b住在相邻的房子里。';
+  }
+
+  @override
+  String g51Question(Object who) {
+    return '$who是谁？';
+  }
+
+  @override
+  String get g51ClassicQuestion => '谁养鱼？';
+
+  @override
+  String get g51Classic1 => '英国人住在红房子里。';
+
+  @override
+  String get g51Classic2 => '瑞典人养狗。';
+
+  @override
+  String get g51Classic3 => '丹麦人喝茶。';
+
+  @override
+  String get g51Classic4 => '绿房子紧挨在白房子的左边。';
+
+  @override
+  String get g51Classic5 => '绿房子的主人喝咖啡。';
+
+  @override
+  String get g51Classic6 => '抽 Marlboro 的人养鸟。';
+
+  @override
+  String get g51Classic7 => '黄房子的主人抽 Dunhill。';
+
+  @override
+  String get g51Classic8 => '住在中间房子的人喝牛奶。';
+
+  @override
+  String get g51Classic9 => '挪威人住在第一栋房子。';
+
+  @override
+  String get g51Classic10 => '抽 Blend 的人住在养猫的人隔壁。';
+
+  @override
+  String get g51Classic11 => '养马的人住在抽 Dunhill 的人隔壁。';
+
+  @override
+  String get g51Classic12 => '抽 BlueMaster 的人喝啤酒。';
+
+  @override
+  String get g51Classic13 => '德国人抽 Prince。';
+
+  @override
+  String get g51Classic14 => '挪威人住在蓝房子隔壁。';
+
+  @override
+  String get g51Classic15 => '抽 Blend 的人有一个喝水的邻居。';
+
+  @override
+  String get g51CatNationality => '国籍';
+
+  @override
+  String get g51CatColour => '颜色';
+
+  @override
+  String get g51CatPet => '宠物';
+
+  @override
+  String get g51CatDrink => '饮料';
+
+  @override
+  String get g51CatHobby => '爱好';
+
+  @override
+  String get g51CatSmoke => '香烟';
+
+  @override
+  String get g51VBrit => '英国人';
+
+  @override
+  String get g51VSwede => '瑞典人';
+
+  @override
+  String get g51VDane => '丹麦人';
+
+  @override
+  String get g51VNorwegian => '挪威人';
+
+  @override
+  String get g51VGerman => '德国人';
+
+  @override
+  String get g51VItalian => '意大利人';
+
+  @override
+  String get g51VRed => '红';
+
+  @override
+  String get g51VGreen => '绿';
+
+  @override
+  String get g51VWhite => '白';
+
+  @override
+  String get g51VYellow => '黄';
+
+  @override
+  String get g51VBlue => '蓝';
+
+  @override
+  String get g51VOrange => '橙';
+
+  @override
+  String get g51VDog => '狗';
+
+  @override
+  String get g51VCat => '猫';
+
+  @override
+  String get g51VBird => '鸟';
+
+  @override
+  String get g51VHorse => '马';
+
+  @override
+  String get g51VFish => '鱼';
+
+  @override
+  String get g51VRabbit => '兔子';
+
+  @override
+  String get g51VTea => '茶';
+
+  @override
+  String get g51VCoffee => '咖啡';
+
+  @override
+  String get g51VMilk => '牛奶';
+
+  @override
+  String get g51VJuice => '果汁';
+
+  @override
+  String get g51VWater => '水';
+
+  @override
+  String get g51VCocoa => '可可';
+
+  @override
+  String get g51VBeer => '啤酒';
+
+  @override
+  String get g51VChess => '下棋';
+
+  @override
+  String get g51VPainting => '绘画';
+
+  @override
+  String get g51VGardening => '园艺';
+
+  @override
+  String get g51VCycling => '骑车';
+
+  @override
+  String get g51VMusic => '音乐';
+
+  @override
+  String get g51VReading => '阅读';
+
+  @override
+  String get g51PBrit => '英国人';
+
+  @override
+  String get g51PSwede => '瑞典人';
+
+  @override
+  String get g51PDane => '丹麦人';
+
+  @override
+  String get g51PNorwegian => '挪威人';
+
+  @override
+  String get g51PGerman => '德国人';
+
+  @override
+  String get g51PItalian => '意大利人';
+
+  @override
+  String get g51PRed => '住红房子的人';
+
+  @override
+  String get g51PGreen => '住绿房子的人';
+
+  @override
+  String get g51PWhite => '住白房子的人';
+
+  @override
+  String get g51PYellow => '住黄房子的人';
+
+  @override
+  String get g51PBlue => '住蓝房子的人';
+
+  @override
+  String get g51POrange => '住橙房子的人';
+
+  @override
+  String get g51PDog => '养狗的人';
+
+  @override
+  String get g51PCat => '养猫的人';
+
+  @override
+  String get g51PBird => '养鸟的人';
+
+  @override
+  String get g51PHorse => '养马的人';
+
+  @override
+  String get g51PFish => '养鱼的人';
+
+  @override
+  String get g51PRabbit => '养兔子的人';
+
+  @override
+  String get g51PTea => '喝茶的人';
+
+  @override
+  String get g51PCoffee => '喝咖啡的人';
+
+  @override
+  String get g51PMilk => '喝牛奶的人';
+
+  @override
+  String get g51PJuice => '喝果汁的人';
+
+  @override
+  String get g51PWater => '喝水的人';
+
+  @override
+  String get g51PCocoa => '喝可可的人';
+
+  @override
+  String get g51PChess => '下棋的人';
+
+  @override
+  String get g51PPainting => '画画的人';
+
+  @override
+  String get g51PGardening => '种花的人';
+
+  @override
+  String get g51PCycling => '骑车的人';
+
+  @override
+  String get g51PMusic => '玩音乐的人';
+
+  @override
+  String get g51PReading => '爱读书的人';
+
+  @override
+  String get commonClearCell => '清空此格';
+
+  @override
+  String get commonPickCellFirst => '请先选一格';
+
+  @override
+  String get commonRepeated => '重复';
+
+  @override
+  String commonNumberButton(Object number) {
+    return '数字 $number';
+  }
+
+  @override
+  String commonNumberCell(Object number) {
+    return '数字 $number';
+  }
+
+  @override
+  String get g52Objective => '在每一行、每一列和每个框出的区域里各放两颗星。';
+
+  @override
+  String get g52Rule1 => '点一下放星星，再点一下标为排除，再点一下清空。';
+
+  @override
+  String get g52Rule2 => '任意两颗星都不能相邻——斜向也不行。';
+
+  @override
+  String get g52Rule3 => '每行、每列、每个区域恰好两颗星，不多不少。';
+
+  @override
+  String get g52Rule4 => '圆点只是你自己的标记，不影响规则。';
+
+  @override
+  String get g52Tip1 => '只占两行的区域必须用满这两行，所以这两行的其他格子都可以排除。';
+
+  @override
+  String get g52Tip2 => '一行放满两颗星后，把其余格子排除——这通常能确定相邻的区域。';
+
+  @override
+  String get g52Tip3 => '一颗星会排除周围全部八格，这是盘面上最有力的推理。';
+
+  @override
+  String get g52AllStars => '每行、每列、每个区域都有两颗星了。';
+
+  @override
+  String g52StarsBreaking(num count) {
+    return '有 $count 颗星违反规则。';
+  }
+
+  @override
+  String get g52AllPlacedWrong => '星星都放好了，但有地方不对。';
+
+  @override
+  String g52StarsLeft(num count) {
+    return '还要放 $count 颗星。';
+  }
+
+  @override
+  String get g52ClearMarks => '清除我的标记';
+
+  @override
+  String get g52Stars => '星星';
+
+  @override
+  String g52Summary(num count, Object size) {
+    return '$size×$size，$count 颗星';
+  }
+
+  @override
+  String get g52RevealStar => '揭示一颗星';
+
+  @override
+  String g52Region(Object region) {
+    return '区域 $region';
+  }
+
+  @override
+  String get g52Star => '星星';
+
+  @override
+  String get g52RuledOut => '已排除';
+
+  @override
+  String get g53Objective => '填充温度计，使每行每列旁的数字等于该行或该列中有水银的格子数。';
+
+  @override
+  String get g53Rule1 => '水银从圆形的底部往上升，中间不会留空。';
+
+  @override
+  String get g53Rule2 => '点按格子可填充到该格；再点一次则退回到它下面。';
+
+  @override
+  String get g53Rule3 => '温度计可以空着、灌满，或者灌到中间任意位置。';
+
+  @override
+  String get g53Rule4 => '盘面上每个格子都恰好属于一支温度计。';
+
+  @override
+  String get g53Tip1 => '提示数等于宽度的行必然全满，这就确定了穿过它的每支温度计的下半部分。';
+
+  @override
+  String get g53Tip2 => '提示为零的行或列里所有底部都是空的——底部灌不进，它上面的格子也灌不进。';
+
+  @override
+  String get g53Tip3 => '从底部推起：水银必须先到达某格，后面的格子才能填。';
+
+  @override
+  String get g53AllMatch => '每行每列都对上了。';
+
+  @override
+  String g53TooMuch(num count) {
+    return '有 $count 条线的水银太多。';
+  }
+
+  @override
+  String g53NotMatching(num count) {
+    return '还有 $count 条线没对上。';
+  }
+
+  @override
+  String get g53DrainAll => '清空所有温度计';
+
+  @override
+  String get g53LinesLeft => '剩余线数';
+
+  @override
+  String get g53FillOne => '填好一支温度计';
+
+  @override
+  String g53ColumnClue(Object column, Object needed, Object has) {
+    return '第 $column 列需要 $needed，已有 $has';
+  }
+
+  @override
+  String g53RowClue(Object row, Object needed, Object has) {
+    return '第 $row 行需要 $needed，已有 $has';
+  }
+
+  @override
+  String g53Thermometer(Object number) {
+    return '温度计 $number';
+  }
+
+  @override
+  String get g53Bulb => '底部';
+
+  @override
+  String get g53Tip => '顶端';
+
+  @override
+  String get g53Middle => '中间';
+
+  @override
+  String get g53Filled => '已填充';
+
+  @override
+  String get g54Rule2 => '同一数字不能有三个连在一起，横竖都不行。';
+
+  @override
+  String get g54Rule5 => '带底色的数字是给定的，不能更改。';
+
+  @override
+  String get g54Tip1 => '像 1 1 这样的一对，两边必须是 0——先找这种情况。';
+
+  @override
+  String get g54Tip2 => '两个相同数字之间的空格（0 _ 0）必须填另一个数字。';
+
+  @override
+  String get g54Tip3 => '每个人拿到的每日谜题都一样，解开后到明天之前都保持已解状态。';
+
+  @override
+  String get g54DailyDone => '今天的谜题已完成，明天再来新的。';
+
+  @override
+  String get g54Today => '今天';
+
+  @override
+  String get g54Daily => '每日';
+
+  @override
+  String get g54Practice => '练习';
+
+  @override
+  String g54DailyNumber(Object day) {
+    return '每日第 $day 期';
+  }
+
+  @override
+  String get g55Objective => '用楼房高度填满网格，使每个边缘数字等于从该方向能看到的楼房数。';
+
+  @override
+  String get g55Rule1 => '每行每列都恰好使用一次 1 到网格边长的每个高度。';
+
+  @override
+  String get g55Rule2 => '除非前面有更高的楼挡住，否则楼房可以被看到。';
+
+  @override
+  String get g55Rule3 => '先点格子，再点高度。再点同一高度可清除。';
+
+  @override
+  String get g55Rule4 => '网格外的数字表示从外往里看能看到几栋楼。';
+
+  @override
+  String get g55Tip1 => '提示为 1，说明最高的楼就在那一边的边上。';
+
+  @override
+  String get g55Tip2 => '提示等于网格边长，说明这一行依次升高：1、2、3……';
+
+  @override
+  String get g55Tip3 => '在 4×4 中提示为 2，最靠近该边的两格不可能是最高的楼。';
+
+  @override
+  String get g55AllClues => '所有提示都对上了。';
+
+  @override
+  String get g55HeightRepeated => '某行或某列中有重复的高度。';
+
+  @override
+  String g55LinesWrong(num count) {
+    return '有 $count 条线与提示不符。';
+  }
+
+  @override
+  String get g55ChooseHeight => '为这一格选择高度。';
+
+  @override
+  String g55HeightButton(Object height) {
+    return '高度 $height';
+  }
+
+  @override
+  String g55HeightCell(Object height) {
+    return '高度 $height';
+  }
+
+  @override
+  String g55ClueTop(Object number, Object clue, Object visible) {
+    return '上方提示 $number：应看到 $clue，当前 $visible';
+  }
+
+  @override
+  String g55ClueBottom(Object number, Object clue, Object visible) {
+    return '下方提示 $number：应看到 $clue，当前 $visible';
+  }
+
+  @override
+  String g55ClueLeft(Object number, Object clue, Object visible) {
+    return '左侧提示 $number：应看到 $clue，当前 $visible';
+  }
+
+  @override
+  String g55ClueRight(Object number, Object clue, Object visible) {
+    return '右侧提示 $number：应看到 $clue，当前 $visible';
+  }
+
+  @override
+  String get g55NoMatch => '不符';
+
+  @override
+  String get g56Objective => '填满网格，使每行每列各值只出现一次，并且两格之间的每个不等号都成立。';
+
+  @override
+  String get g56Rule1 => 'N×N 网格的每行或每列都恰好使用一次 1 到 N 的每个值。';
+
+  @override
+  String get g56Rule2 => '格子之间的符号尖端指向较小的值。';
+
+  @override
+  String get g56Rule3 => '先点格子，再点数值。再点同一数值可清除。';
+
+  @override
+  String get g56Rule4 => '只给出少数格子——谜题主要靠不等号。';
+
+  @override
+  String get g56Tip1 =>
+      '同向的一串不等号会确定整串数字：在 5×5 中，a < b < c < d < e 只能是 1 2 3 4 5。';
+
+  @override
+  String get g56Tip2 => '不等号大的一侧不可能是 1，小的一侧不可能是 N。';
+
+  @override
+  String get g56Tip3 => '每个不等号都是必要的——如果有一个可以忽略，说明你哪里出错了。';
+
+  @override
+  String get g56AllSigns => '所有不等号都成立。';
+
+  @override
+  String get g56ValueRepeated => '某行或某列中有重复的值。';
+
+  @override
+  String g56SignsBroken(num count) {
+    return '有 $count 个不等号不成立。';
+  }
+
+  @override
+  String get g56ChooseValue => '为这一格选择数值。';
+
+  @override
+  String g56ValueButton(Object value) {
+    return '数值 $value';
+  }
+
+  @override
+  String g56ValueCell(Object value) {
+    return '数值 $value';
+  }
+
+  @override
+  String g56Sign(Object row1, Object col1, Object row2, Object col2) {
+    return '第 $row1 行第 $col1 列与第 $row2 行第 $col2 列之间的符号：前者较小';
+  }
+
+  @override
+  String get g56Contradicted => '不成立';
+
+  @override
+  String get g57Objective => '从 1 开始依次填数，使每个数都与下一个数相邻。';
+
+  @override
+  String get g57Rule1 => '斜向也算相邻，所以一个数最多有八个邻格。';
+
+  @override
+  String get g57Rule2 => '每格只用一次，每个数也只出现一次。';
+
+  @override
+  String get g57Rule3 => '先点格子，再点数字。再点同一数字可清除。';
+
+  @override
+  String get g57Rule4 => '第一个和最后一个数总是给定的。';
+
+  @override
+  String get g57Tip1 => '从给定的数往外推——下一个数只能放在它的邻格里。';
+
+  @override
+  String get g57Tip2 => '两个给定数相差不多时，数一数它们之间的格子：这段空隙必须恰好连通。';
+
+  @override
+  String get g57Tip3 => '角上的格子只有三个邻格，所以链条通常只能直接穿过它。';
+
+  @override
+  String get g57ChainDone => '链条从头连到了尾。';
+
+  @override
+  String get g57NumberTwice => '有数字用了不止一次。';
+
+  @override
+  String g57NotTouching(num count) {
+    return '有 $count 个数没有与下一个数相邻。';
+  }
+
+  @override
+  String get g57ChooseNumber => '为这一格选择数字。';
+
+  @override
+  String g57LeftNext(num count, Object next) {
+    return '还剩 $count 格——下一个是 $next。';
+  }
+
+  @override
+  String get g57AlreadyPlaced => '已放置';
+
+  @override
+  String get g57NextNeeded => '下一个需要的';
+
+  @override
+  String get g57NotTouchingNext => '未与下一个数相邻';
+
+  @override
+  String get g58Objective => '从 1 开始依次填数，使每个数都紧挨着下一个数。';
+
+  @override
+  String get g58Rule1 => '“相邻”只指横向或纵向——斜向不算。';
+
+  @override
+  String get g58Tip1 => '只有四个方向时，角上的格子只有两个邻格——链条必须在那里转弯。';
+
+  @override
+  String get g58Tip2 => '相差 2 的两个给定数之间恰好有一格，而且它必须同时与两者相邻。';
+
+  @override
+  String get g58Tip3 => '这就是去掉斜向的数连（Hidato），每一步都更受限制。';
+
+  @override
+  String get g59Objective => '填满网格，使每行每列各数字只出现一次，并且每个笼子都达到目标值。';
+
+  @override
+  String get g59Rule1 => '先点格子，再点数字填入。';
+
+  @override
+  String get g59Rule2 => '笼子是粗线框出的一组格子；标签先写运算符，如 +12 或 ×24。';
+
+  @override
+  String get g59Rule3 => '减法和除法不分先后顺序。';
+
+  @override
+  String get g59Rule4 => '只写数字的笼子就填那个数字。';
+
+  @override
+  String get g59Tip1 => '两格笼子乘积很大时，通常只有一对数字符合。';
+
+  @override
+  String get g59Tip2 => '从笼子和几乎填满的行交叉处开始——笼子缩小数字范围，行排除其余可能。';
+
+  @override
+  String get g59Tip3 => 'Calcudoku 就是先写运算符的 KenKen，谜题本身相同。';
+
+  @override
+  String get g60Objective => '在每个区域里填入 1 到区域大小的数字，相邻的两格不能是同一个数。';
+
+  @override
+  String get g60Rule1 => '三格的区域填 1、2、3，各一次。';
+
+  @override
+  String get g60Rule2 => '斜向也算相邻，所以一个数周围最多八格都不能出现同样的数。';
+
+  @override
+  String get g60Rule4 => '给定的数字用粗体显示，不能更改。';
+
+  @override
+  String get g60Tip1 => '从最小的区域开始。两格的区域只有两种填法。';
+
+  @override
+  String get g60Tip2 => '一个 1 会排除周围八格中的 1，常常能一下确定相邻的区域。';
+
+  @override
+  String get g60Tip3 => '大区域包围小区域时，通常先解出小区域。';
+
+  @override
+  String get g60AllRegions => '每个区域都填对了。';
+
+  @override
+  String get g60RepeatedInRegion => '某个区域里有重复的数字。';
+
+  @override
+  String g60PairsTouching(num count) {
+    return '有 $count 对相邻格子的数字相同。';
+  }
+
+  @override
+  String g60RegionHolds(Object highest) {
+    return '该区域填 1 到 $highest——选一个。';
+  }
+
+  @override
+  String g60CellsLeft(num count) {
+    return '还剩 $count 格。';
+  }
+
+  @override
+  String get g60TooLarge => '超出该区域范围';
+
+  @override
+  String g60Region(Object region, Object size) {
+    return '区域 $region，共 $size 格';
+  }
 }

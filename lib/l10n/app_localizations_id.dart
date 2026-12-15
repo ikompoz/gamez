@@ -4925,7 +4925,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g50FullWrong => 'Kisi sudah penuh, tapi ada yang salah.';
 
   @override
-  String g50CellsLeft(num count) {
+  String commonCellsLeftToFill(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4935,17 +4935,933 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get g50HideMistakes => 'Sembunyikan kesalahan';
+  String get commonHideMistakes => 'Sembunyikan kesalahan';
 
   @override
-  String get g50ShowMistakes => 'Tampilkan kesalahan';
+  String get commonShowMistakes => 'Tampilkan kesalahan';
 
   @override
-  String get g50ClearEntries => 'Hapus isianku';
+  String get commonClearEntries => 'Hapus isianku';
 
   @override
-  String get g50RevealCell => 'Buka satu sel';
+  String get commonRevealCell => 'Buka satu sel';
 
   @override
-  String get g50BreaksRule => 'melanggar aturan';
+  String get commonBreaksRule => 'melanggar aturan';
+
+  @override
+  String get g51Objective =>
+      'Cari tahu rumah mana yang memiliki setiap nilai dari tiap kategori — lalu jawab pertanyaannya.';
+
+  @override
+  String get g51Rule1 =>
+      'Rumah-rumah berjajar, bernomor mulai dari 1 di sebelah kiri.';
+
+  @override
+  String get g51Rule2 =>
+      'Klasik adalah teka-teki lima rumah yang terkenal. Mudah, Sedang, dan Sulit membuat teka-teki baru dengan 3, 4, atau 5 rumah setiap kali.';
+
+  @override
+  String get g51Rule3 =>
+      'Setiap nilai muncul di tepat satu rumah, jadi tidak ada nilai yang berulang dalam satu baris kisi.';
+
+  @override
+  String get g51Rule4 =>
+      'Ketuk sel untuk berganti-ganti di antara nilai kategori itu.';
+
+  @override
+  String get g51Rule5 =>
+      'Petunjuknya cukup untuk menetapkan satu susunan saja, tidak ada yang lain.';
+
+  @override
+  String get g51Tip1 =>
+      '\"Orang Norwegia tinggal di rumah pertama\" dan \"rumah tengah minum susu\" masing-masing langsung menetapkan satu sel — mulai dari situ.';
+
+  @override
+  String get g51Tip2 =>
+      '\"Di sebelah\" berarti di sisi mana pun; \"tepat di sebelah kiri\" tidak.';
+
+  @override
+  String get g51Tip3 =>
+      'Daftar petunjuk selalu tinggal satu ketukan, dan menyoroti petunjuk yang saat ini bertentangan dengan kisimu.';
+
+  @override
+  String g51Solved(Object question, Object answer) {
+    return '$question $answer.';
+  }
+
+  @override
+  String g51CluesBroken(num count) {
+    return '$count petunjuk dilanggar.';
+  }
+
+  @override
+  String get g51ValueTwice =>
+      'Ada nilai yang dipakai dua kali di baris yang sama.';
+
+  @override
+  String g51CellsLeft(num count) {
+    return '$count sel lagi perlu dipecahkan.';
+  }
+
+  @override
+  String get g51RiddleMenu => 'Teka-teki';
+
+  @override
+  String get g51ClassicOption => 'Klasik (5 rumah)';
+
+  @override
+  String g51SizeOption(Object level, Object houses) {
+    return '$level ($houses rumah, baru setiap kali)';
+  }
+
+  @override
+  String get g51ClearGrid => 'Kosongkan kisi';
+
+  @override
+  String get g51StopChecking => 'Berhenti memeriksa';
+
+  @override
+  String get g51CheckWork => 'Periksa jawabanku';
+
+  @override
+  String get g51StartOver => 'Mulai Ulang';
+
+  @override
+  String get g51NewRiddle => 'Teka-teki Baru';
+
+  @override
+  String get g51ClassicLine => 'Teka-teki klasik · 5 rumah';
+
+  @override
+  String g51SizeLine(Object level, Object houses) {
+    return 'Teka-teki $level · $houses rumah';
+  }
+
+  @override
+  String get g51Grid => 'Kisi';
+
+  @override
+  String get g51Clues => 'Petunjuk';
+
+  @override
+  String g51ClueLabel(Object number, Object clue) {
+    return 'Petunjuk $number. $clue';
+  }
+
+  @override
+  String get g51Contradicts => 'Kisimu bertentangan dengan ini.';
+
+  @override
+  String g51House(Object number) {
+    return 'Rumah $number';
+  }
+
+  @override
+  String g51CellLabel(Object category, Object house) {
+    return '$category, rumah $house';
+  }
+
+  @override
+  String get g51UsedTwice => 'dipakai dua kali';
+
+  @override
+  String get g51Wrong => 'salah';
+
+  @override
+  String g51ClueAtHouse(Object who, Object house) {
+    return '$who tinggal di rumah $house.';
+  }
+
+  @override
+  String g51ClueSame(Object a, Object b) {
+    return '$a adalah $b.';
+  }
+
+  @override
+  String g51ClueLeftOf(Object a, Object b) {
+    return '$a dan $b bertetangga, dan $a tinggal di sebelah kiri.';
+  }
+
+  @override
+  String g51ClueNextTo(Object a, Object b) {
+    return '$a dan $b tinggal di rumah yang bersebelahan.';
+  }
+
+  @override
+  String g51Question(Object who) {
+    return 'Siapa $who?';
+  }
+
+  @override
+  String get g51ClassicQuestion => 'Siapa pemilik ikan?';
+
+  @override
+  String get g51Classic1 => 'Orang Inggris tinggal di rumah merah.';
+
+  @override
+  String get g51Classic2 => 'Orang Swedia memelihara anjing.';
+
+  @override
+  String get g51Classic3 => 'Orang Denmark minum teh.';
+
+  @override
+  String get g51Classic4 => 'Rumah hijau tepat di sebelah kiri rumah putih.';
+
+  @override
+  String get g51Classic5 => 'Pemilik rumah hijau minum kopi.';
+
+  @override
+  String get g51Classic6 => 'Orang yang merokok Marlboro memelihara burung.';
+
+  @override
+  String get g51Classic7 => 'Pemilik rumah kuning merokok Dunhill.';
+
+  @override
+  String get g51Classic8 => 'Pria di rumah tengah minum susu.';
+
+  @override
+  String get g51Classic9 => 'Orang Norwegia tinggal di rumah pertama.';
+
+  @override
+  String get g51Classic10 => 'Perokok Blend tinggal di sebelah pemilik kucing.';
+
+  @override
+  String get g51Classic11 => 'Pemilik kuda tinggal di sebelah perokok Dunhill.';
+
+  @override
+  String get g51Classic12 => 'Perokok BlueMaster minum bir.';
+
+  @override
+  String get g51Classic13 => 'Orang Jerman merokok Prince.';
+
+  @override
+  String get g51Classic14 => 'Orang Norwegia tinggal di sebelah rumah biru.';
+
+  @override
+  String get g51Classic15 => 'Perokok Blend punya tetangga yang minum air.';
+
+  @override
+  String get g51CatNationality => 'Kebangsaan';
+
+  @override
+  String get g51CatColour => 'Warna';
+
+  @override
+  String get g51CatPet => 'Hewan';
+
+  @override
+  String get g51CatDrink => 'Minuman';
+
+  @override
+  String get g51CatHobby => 'Hobi';
+
+  @override
+  String get g51CatSmoke => 'Rokok';
+
+  @override
+  String get g51VBrit => 'Inggris';
+
+  @override
+  String get g51VSwede => 'Swedia';
+
+  @override
+  String get g51VDane => 'Denmark';
+
+  @override
+  String get g51VNorwegian => 'Norwegia';
+
+  @override
+  String get g51VGerman => 'Jerman';
+
+  @override
+  String get g51VItalian => 'Italia';
+
+  @override
+  String get g51VRed => 'Merah';
+
+  @override
+  String get g51VGreen => 'Hijau';
+
+  @override
+  String get g51VWhite => 'Putih';
+
+  @override
+  String get g51VYellow => 'Kuning';
+
+  @override
+  String get g51VBlue => 'Biru';
+
+  @override
+  String get g51VOrange => 'Oranye';
+
+  @override
+  String get g51VDog => 'Anjing';
+
+  @override
+  String get g51VCat => 'Kucing';
+
+  @override
+  String get g51VBird => 'Burung';
+
+  @override
+  String get g51VHorse => 'Kuda';
+
+  @override
+  String get g51VFish => 'Ikan';
+
+  @override
+  String get g51VRabbit => 'Kelinci';
+
+  @override
+  String get g51VTea => 'Teh';
+
+  @override
+  String get g51VCoffee => 'Kopi';
+
+  @override
+  String get g51VMilk => 'Susu';
+
+  @override
+  String get g51VJuice => 'Jus';
+
+  @override
+  String get g51VWater => 'Air';
+
+  @override
+  String get g51VCocoa => 'Kakao';
+
+  @override
+  String get g51VBeer => 'Bir';
+
+  @override
+  String get g51VChess => 'Catur';
+
+  @override
+  String get g51VPainting => 'Melukis';
+
+  @override
+  String get g51VGardening => 'Berkebun';
+
+  @override
+  String get g51VCycling => 'Bersepeda';
+
+  @override
+  String get g51VMusic => 'Musik';
+
+  @override
+  String get g51VReading => 'Membaca';
+
+  @override
+  String get g51PBrit => 'orang Inggris';
+
+  @override
+  String get g51PSwede => 'orang Swedia';
+
+  @override
+  String get g51PDane => 'orang Denmark';
+
+  @override
+  String get g51PNorwegian => 'orang Norwegia';
+
+  @override
+  String get g51PGerman => 'orang Jerman';
+
+  @override
+  String get g51PItalian => 'orang Italia';
+
+  @override
+  String get g51PRed => 'penghuni rumah merah';
+
+  @override
+  String get g51PGreen => 'penghuni rumah hijau';
+
+  @override
+  String get g51PWhite => 'penghuni rumah putih';
+
+  @override
+  String get g51PYellow => 'penghuni rumah kuning';
+
+  @override
+  String get g51PBlue => 'penghuni rumah biru';
+
+  @override
+  String get g51POrange => 'penghuni rumah oranye';
+
+  @override
+  String get g51PDog => 'pemilik anjing';
+
+  @override
+  String get g51PCat => 'pemilik kucing';
+
+  @override
+  String get g51PBird => 'pemilik burung';
+
+  @override
+  String get g51PHorse => 'pemilik kuda';
+
+  @override
+  String get g51PFish => 'pemilik ikan';
+
+  @override
+  String get g51PRabbit => 'pemilik kelinci';
+
+  @override
+  String get g51PTea => 'peminum teh';
+
+  @override
+  String get g51PCoffee => 'peminum kopi';
+
+  @override
+  String get g51PMilk => 'peminum susu';
+
+  @override
+  String get g51PJuice => 'peminum jus';
+
+  @override
+  String get g51PWater => 'peminum air';
+
+  @override
+  String get g51PCocoa => 'peminum kakao';
+
+  @override
+  String get g51PChess => 'pemain catur';
+
+  @override
+  String get g51PPainting => 'pelukis';
+
+  @override
+  String get g51PGardening => 'tukang kebun';
+
+  @override
+  String get g51PCycling => 'pesepeda';
+
+  @override
+  String get g51PMusic => 'musisi';
+
+  @override
+  String get g51PReading => 'pembaca';
+
+  @override
+  String get commonClearCell => 'Kosongkan sel';
+
+  @override
+  String get commonPickCellFirst => 'pilih sel dulu';
+
+  @override
+  String get commonRepeated => 'berulang';
+
+  @override
+  String commonNumberButton(Object number) {
+    return 'Angka $number';
+  }
+
+  @override
+  String commonNumberCell(Object number) {
+    return 'angka $number';
+  }
+
+  @override
+  String get g52Objective =>
+      'Tempatkan dua bintang di setiap baris, setiap kolom, dan setiap wilayah yang bergaris tepi.';
+
+  @override
+  String get g52Rule1 =>
+      'Ketuk sel sekali untuk bintang, sekali lagi untuk menandainya tercoret, dan sekali lagi untuk mengosongkannya.';
+
+  @override
+  String get g52Rule2 =>
+      'Dua bintang tidak boleh bersentuhan — bahkan secara diagonal.';
+
+  @override
+  String get g52Rule3 =>
+      'Setiap baris, kolom, dan wilayah berisi tepat dua bintang, tidak lebih.';
+
+  @override
+  String get g52Rule4 =>
+      'Titik hanyalah catatanmu sendiri; tidak memengaruhi aturan.';
+
+  @override
+  String get g52Tip1 =>
+      'Wilayah yang terjepit di dua baris harus memakai keduanya, jadi semua sel lain di baris itu tercoret.';
+
+  @override
+  String get g52Tip2 =>
+      'Begitu satu baris punya dua bintang, coret sisanya — biasanya itu menuntaskan wilayah di sebelahnya.';
+
+  @override
+  String get g52Tip3 =>
+      'Satu bintang mencoret delapan sel di sekitarnya — deduksi tunggal terkuat di papan.';
+
+  @override
+  String get g52AllStars =>
+      'Setiap baris, kolom, dan wilayah punya dua bintang.';
+
+  @override
+  String g52StarsBreaking(num count) {
+    return '$count bintang melanggar aturan.';
+  }
+
+  @override
+  String get g52AllPlacedWrong =>
+      'Semua bintang sudah ditempatkan, tapi ada yang salah.';
+
+  @override
+  String g52StarsLeft(num count) {
+    return '$count bintang lagi perlu ditempatkan.';
+  }
+
+  @override
+  String get g52ClearMarks => 'Hapus tandaku';
+
+  @override
+  String get g52Stars => 'Bintang';
+
+  @override
+  String g52Summary(num count, Object size) {
+    return '$size×$size, $count bintang';
+  }
+
+  @override
+  String get g52RevealStar => 'Buka satu bintang';
+
+  @override
+  String g52Region(Object region) {
+    return 'wilayah $region';
+  }
+
+  @override
+  String get g52Star => 'bintang';
+
+  @override
+  String get g52RuledOut => 'tercoret';
+
+  @override
+  String get g53Objective =>
+      'Isi termometer agar angka di samping setiap baris dan kolom sama dengan jumlah selnya yang berisi raksa.';
+
+  @override
+  String get g53Rule1 =>
+      'Raksa naik dari ujung bola yang bulat dan tidak pernah menyisakan celah.';
+
+  @override
+  String get g53Rule2 =>
+      'Ketuk sel untuk mengisi sampai sel itu; ketuk lagi untuk mengosongkan sampai di bawahnya.';
+
+  @override
+  String get g53Rule3 =>
+      'Termometer boleh kosong, penuh sampai atas, atau di mana pun di antaranya.';
+
+  @override
+  String get g53Rule4 =>
+      'Setiap sel di papan termasuk dalam tepat satu termometer.';
+
+  @override
+  String get g53Tip1 =>
+      'Baris yang petunjuknya sama dengan lebarnya pasti penuh, sehingga bagian bawah setiap termometer yang melintasinya pasti terisi.';
+
+  @override
+  String get g53Tip2 =>
+      'Petunjuk nol mengosongkan setiap bola di garis itu — dan bola yang tak bisa terisi berarti tak ada yang di atasnya bisa terisi.';
+
+  @override
+  String get g53Tip3 =>
+      'Mulailah dari bola: raksa harus mencapai suatu sel sebelum sel sesudahnya bisa terisi.';
+
+  @override
+  String get g53AllMatch => 'Semua baris dan kolom cocok.';
+
+  @override
+  String g53TooMuch(num count) {
+    return '$count garis punya terlalu banyak raksa.';
+  }
+
+  @override
+  String g53NotMatching(num count) {
+    return '$count garis belum cocok.';
+  }
+
+  @override
+  String get g53DrainAll => 'Kosongkan semua termometer';
+
+  @override
+  String get g53LinesLeft => 'Sisa garis';
+
+  @override
+  String get g53FillOne => 'Isi satu termometer';
+
+  @override
+  String g53ColumnClue(Object column, Object needed, Object has) {
+    return 'Kolom $column butuh $needed, ada $has';
+  }
+
+  @override
+  String g53RowClue(Object row, Object needed, Object has) {
+    return 'Baris $row butuh $needed, ada $has';
+  }
+
+  @override
+  String g53Thermometer(Object number) {
+    return 'termometer $number';
+  }
+
+  @override
+  String get g53Bulb => 'bola';
+
+  @override
+  String get g53Tip => 'ujung';
+
+  @override
+  String get g53Middle => 'tengah';
+
+  @override
+  String get g53Filled => 'terisi';
+
+  @override
+  String get g54Rule2 =>
+      'Tiga angka yang sama tidak boleh berdampingan, mendatar maupun menurun.';
+
+  @override
+  String get g54Rule5 =>
+      'Angka yang diarsir sudah diberikan dan tidak bisa diubah.';
+
+  @override
+  String get g54Tip1 =>
+      'Pasangan seperti 1 1 memaksa 0 di kedua sisinya — cari itu dulu.';
+
+  @override
+  String get g54Tip2 =>
+      'Celah di antara dua angka yang sama, 0 _ 0, harus diisi angka yang lain.';
+
+  @override
+  String get g54Tip3 =>
+      'Semua orang mendapat teka-teki harian yang sama, jadi yang sudah selesai tetap selesai sampai besok.';
+
+  @override
+  String get g54DailyDone => 'Teka-teki hari ini selesai. Besok ada yang baru.';
+
+  @override
+  String get g54Today => 'Hari ini';
+
+  @override
+  String get g54Daily => 'Harian';
+
+  @override
+  String get g54Practice => 'Latihan';
+
+  @override
+  String g54DailyNumber(Object day) {
+    return 'Harian #$day';
+  }
+
+  @override
+  String get g55Objective =>
+      'Isi kisi dengan tinggi gedung agar setiap angka di tepi sama dengan jumlah gedung yang terlihat dari sisi itu.';
+
+  @override
+  String get g55Rule1 =>
+      'Setiap baris dan kolom memakai setiap tinggi dari 1 sampai ukuran kisi tepat sekali.';
+
+  @override
+  String get g55Rule2 =>
+      'Gedung terlihat kecuali ada yang lebih tinggi di depannya.';
+
+  @override
+  String get g55Rule3 =>
+      'Ketuk sel, lalu tinggi. Ketuk tinggi yang sama lagi untuk menghapusnya.';
+
+  @override
+  String get g55Rule4 =>
+      'Angka di luar kisi menghitung gedung yang terlihat saat memandang ke dalam.';
+
+  @override
+  String get g55Tip1 =>
+      'Petunjuk 1 berarti gedung tertinggi tepat di tepi itu.';
+
+  @override
+  String get g55Tip2 =>
+      'Petunjuk yang sama dengan ukuran kisi berarti garis naik berurutan: 1, 2, 3, dan seterusnya.';
+
+  @override
+  String get g55Tip3 =>
+      'Petunjuk 2 pada 4×4 menyingkirkan gedung tertinggi dari dua sel terdekat dengan tepi itu.';
+
+  @override
+  String get g55AllClues => 'Semua petunjuk cocok.';
+
+  @override
+  String get g55HeightRepeated =>
+      'Ada tinggi yang berulang di satu baris atau kolom.';
+
+  @override
+  String g55LinesWrong(num count) {
+    return '$count garis tidak cocok dengan petunjuknya.';
+  }
+
+  @override
+  String get g55ChooseHeight => 'Pilih tinggi untuk sel itu.';
+
+  @override
+  String g55HeightButton(Object height) {
+    return 'Tinggi $height';
+  }
+
+  @override
+  String g55HeightCell(Object height) {
+    return 'tinggi $height';
+  }
+
+  @override
+  String g55ClueTop(Object number, Object clue, Object visible) {
+    return 'Petunjuk atas $number: $clue terlihat, saat ini $visible';
+  }
+
+  @override
+  String g55ClueBottom(Object number, Object clue, Object visible) {
+    return 'Petunjuk bawah $number: $clue terlihat, saat ini $visible';
+  }
+
+  @override
+  String g55ClueLeft(Object number, Object clue, Object visible) {
+    return 'Petunjuk kiri $number: $clue terlihat, saat ini $visible';
+  }
+
+  @override
+  String g55ClueRight(Object number, Object clue, Object visible) {
+    return 'Petunjuk kanan $number: $clue terlihat, saat ini $visible';
+  }
+
+  @override
+  String get g55NoMatch => 'tidak cocok';
+
+  @override
+  String get g56Objective =>
+      'Isi kisi agar setiap baris dan kolom memakai setiap nilai sekali, dan setiap tanda ketidaksamaan di antara dua sel terpenuhi.';
+
+  @override
+  String get g56Rule1 =>
+      'Satu baris atau kolom kisi N×N memakai setiap nilai dari 1 sampai N sekali.';
+
+  @override
+  String get g56Rule2 =>
+      'Tanda di antara sel menunjuk ke nilai yang lebih kecil.';
+
+  @override
+  String get g56Rule3 =>
+      'Ketuk sel, lalu nilai. Ketuk nilai yang sama lagi untuk menghapusnya.';
+
+  @override
+  String get g56Rule4 =>
+      'Hanya beberapa sel yang diberikan — tanda-tandanya memikul sebagian besar teka-teki.';
+
+  @override
+  String get g56Tip1 =>
+      'Rantai tanda yang searah menetapkan seluruh deretnya: pada 5×5, a < b < c < d < e hanya bisa 1 2 3 4 5.';
+
+  @override
+  String get g56Tip2 =>
+      'Sel di sisi besar suatu tanda tidak mungkin 1, dan sel di sisi kecilnya tidak mungkin N.';
+
+  @override
+  String get g56Tip3 =>
+      'Setiap tanda diperlukan — kalau ada yang bisa diabaikan, kamu salah di suatu tempat.';
+
+  @override
+  String get g56AllSigns => 'Semua tanda terpenuhi.';
+
+  @override
+  String get g56ValueRepeated =>
+      'Ada nilai yang berulang di satu baris atau kolom.';
+
+  @override
+  String g56SignsBroken(num count) {
+    return '$count tanda dilanggar.';
+  }
+
+  @override
+  String get g56ChooseValue => 'Pilih nilai untuk sel itu.';
+
+  @override
+  String g56ValueButton(Object value) {
+    return 'Nilai $value';
+  }
+
+  @override
+  String g56ValueCell(Object value) {
+    return 'nilai $value';
+  }
+
+  @override
+  String g56Sign(Object row1, Object col1, Object row2, Object col2) {
+    return 'Tanda antara baris $row1 kolom $col1 dan baris $row2 kolom $col2: yang pertama lebih kecil';
+  }
+
+  @override
+  String get g56Contradicted => 'dilanggar';
+
+  @override
+  String get g57Objective =>
+      'Isi kisi dengan angka mulai dari 1 agar setiap angka bersentuhan dengan angka berikutnya.';
+
+  @override
+  String get g57Rule1 =>
+      'Bersentuhan termasuk diagonal, jadi satu angka punya hingga delapan tetangga.';
+
+  @override
+  String get g57Rule2 =>
+      'Setiap sel dipakai tepat sekali, dan setiap angka muncul sekali.';
+
+  @override
+  String get g57Rule3 =>
+      'Ketuk sel, lalu angka. Ketuk angka yang sama lagi untuk menghapusnya.';
+
+  @override
+  String get g57Rule4 => 'Angka pertama dan terakhir selalu diberikan.';
+
+  @override
+  String get g57Tip1 =>
+      'Mulailah dari angka yang diberikan — hanya tetangganya tempat angka berikutnya bisa diletakkan.';
+
+  @override
+  String get g57Tip2 =>
+      'Saat dua angka yang diberikan berselisih sedikit, hitung sel di antaranya: celahnya harus terisi tepat.';
+
+  @override
+  String get g57Tip3 =>
+      'Sel sudut hanya punya tiga tetangga, jadi rantainya biasanya harus lewat langsung di situ.';
+
+  @override
+  String get g57ChainDone => 'Rantainya tersambung dari awal sampai akhir.';
+
+  @override
+  String get g57NumberTwice => 'Ada angka yang dipakai lebih dari sekali.';
+
+  @override
+  String g57NotTouching(num count) {
+    return '$count angka tidak bersentuhan dengan angka berikutnya.';
+  }
+
+  @override
+  String get g57ChooseNumber => 'Pilih angka untuk sel itu.';
+
+  @override
+  String g57LeftNext(num count, Object next) {
+    return '$count sel lagi — berikutnya $next.';
+  }
+
+  @override
+  String get g57AlreadyPlaced => 'sudah ditempatkan';
+
+  @override
+  String get g57NextNeeded => 'berikutnya yang dibutuhkan';
+
+  @override
+  String get g57NotTouchingNext => 'tidak bersentuhan dengan berikutnya';
+
+  @override
+  String get g58Objective =>
+      'Isi kisi dengan angka mulai dari 1 agar setiap angka berada di sebelah angka sesudahnya.';
+
+  @override
+  String get g58Rule1 =>
+      'Di sebelah berarti hanya mendatar atau menurun — diagonal tidak dihitung.';
+
+  @override
+  String get g58Tip1 =>
+      'Dengan hanya empat arah, sel sudut punya dua tetangga — rantainya harus berbelok di situ.';
+
+  @override
+  String get g58Tip2 =>
+      'Dua angka yang diberikan dengan selisih dua punya tepat satu sel di antaranya, dan sel itu harus menyentuh keduanya.';
+
+  @override
+  String get g58Tip3 =>
+      'Ini Hidato tanpa diagonal, sehingga setiap langkah jauh lebih terpaksa.';
+
+  @override
+  String get g59Objective =>
+      'Isi kisi agar setiap baris dan kolom memuat setiap angka sekali, dan setiap kurungan mencapai targetnya.';
+
+  @override
+  String get g59Rule1 => 'Ketuk sel, lalu ketuk angka untuk meletakkannya.';
+
+  @override
+  String get g59Rule2 =>
+      'Kurungan adalah kelompok bergaris tebal; labelnya menulis operator lebih dulu, seperti +12 atau ×24.';
+
+  @override
+  String get g59Rule3 => 'Pengurangan dan pembagian berlaku ke arah mana pun.';
+
+  @override
+  String get g59Rule4 => 'Kurungan dengan angka saja cukup berisi angka itu.';
+
+  @override
+  String get g59Tip1 =>
+      'Kurungan dua sel dengan hasil kali besar biasanya hanya punya satu pasangan yang cocok.';
+
+  @override
+  String get g59Tip2 =>
+      'Mulailah di tempat kurungan bersilangan dengan baris yang hampir penuh — kurungan mempersempit angkanya dan baris menyingkirkan sisanya.';
+
+  @override
+  String get g59Tip3 =>
+      'Calcudoku adalah KenKen dengan operator ditulis lebih dulu; teka-tekinya sama.';
+
+  @override
+  String get g60Objective =>
+      'Isi setiap wilayah dengan angka 1 sampai ukurannya, sehingga tidak ada dua sel bersentuhan yang berangka sama.';
+
+  @override
+  String get g60Rule1 =>
+      'Wilayah tiga sel berisi 1, 2, dan 3 — masing-masing tepat sekali.';
+
+  @override
+  String get g60Rule2 =>
+      'Bersentuhan termasuk diagonal, jadi satu angka punya hingga delapan tetangga tempat ia tidak boleh berulang.';
+
+  @override
+  String get g60Rule4 =>
+      'Angka yang diberikan dicetak tebal dan tidak bisa diubah.';
+
+  @override
+  String get g60Tip1 =>
+      'Mulailah dari wilayah terkecil. Wilayah dua sel hanya punya dua susunan.';
+
+  @override
+  String get g60Tip2 =>
+      'Angka 1 menyingkirkan 1 dari delapan sel di sekitarnya, yang sering langsung menuntaskan wilayah di sebelahnya.';
+
+  @override
+  String get g60Tip3 =>
+      'Di mana wilayah besar melingkari wilayah kecil, biasanya yang kecil terpecahkan lebih dulu.';
+
+  @override
+  String get g60AllRegions => 'Semua wilayah terisi dengan benar.';
+
+  @override
+  String get g60RepeatedInRegion =>
+      'Ada angka yang berulang di dalam satu wilayah.';
+
+  @override
+  String g60PairsTouching(num count) {
+    return '$count pasang sel bersentuhan berangka sama.';
+  }
+
+  @override
+  String g60RegionHolds(Object highest) {
+    return 'Wilayah itu berisi 1 sampai $highest — pilih satu.';
+  }
+
+  @override
+  String g60CellsLeft(num count) {
+    return '$count sel lagi.';
+  }
+
+  @override
+  String get g60TooLarge => 'terlalu besar untuk wilayah ini';
+
+  @override
+  String g60Region(Object region, Object size) {
+    return 'wilayah $region berisi $size sel';
+  }
 }

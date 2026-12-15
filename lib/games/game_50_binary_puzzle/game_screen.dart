@@ -139,7 +139,7 @@ class _GameScreenState extends State<GameScreen> {
 
     final left = _game.emptyCount;
     if (left == 0) return l.g50FullWrong;
-    return l.g50CellsLeft(left);
+    return l.commonCellsLeftToFill(left);
   }
 
   @override
@@ -157,12 +157,12 @@ class _GameScreenState extends State<GameScreen> {
       actions: [
         IconButton(
           icon: Icon(_showConflicts ? Icons.visibility : Icons.visibility_off),
-          tooltip: _showConflicts ? l.g50HideMistakes : l.g50ShowMistakes,
+          tooltip: _showConflicts ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _showConflicts = !_showConflicts),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: l.g50ClearEntries,
+          tooltip: l.commonClearEntries,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
@@ -222,7 +222,7 @@ class _GameScreenState extends State<GameScreen> {
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
             label: Text(
-              l.g50RevealCell,
+              l.commonRevealCell,
               textDirection: context.languageDirection,
             ),
           ),
@@ -360,7 +360,7 @@ class _Cell extends StatelessWidget {
       value == kEmpty ? l.commonEmpty : '$value',
     );
     if (fixed) label = l.commonCellState(label, l.commonGiven);
-    if (conflicted) label = l.commonCellState(label, l.g50BreaksRule);
+    if (conflicted) label = l.commonCellState(label, l.commonBreaksRule);
 
     return Semantics(
       label: label,

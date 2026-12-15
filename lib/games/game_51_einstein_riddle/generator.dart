@@ -13,97 +13,57 @@ import 'dart:math';
 import 'logic.dart';
 
 enum RiddleSize {
-  easy('Easy', houses: 3, categories: 3),
-  medium('Medium', houses: 4, categories: 4),
-  hard('Hard', houses: 5, categories: 5);
+  easy(houses: 3, categories: 3),
+  medium(houses: 4, categories: 4),
+  hard(houses: 5, categories: 5);
 
-  final String label;
   final int houses;
   final int categories;
 
-  const RiddleSize(
-    this.label, {
-    required this.houses,
-    required this.categories,
-  });
+  const RiddleSize({required this.houses, required this.categories});
 }
 
-/// A category to draw from: grid labels, and how each value reads in a
-/// clue ("the Brit", "the tea drinker").
+/// A category to draw from: its id and its values' ids. The screen words
+/// both, and how each value reads in a clue ("the Brit", "the tea drinker").
 class _Pool {
   final String name;
   final List<String> labels;
-  final List<String> phrases;
 
-  const _Pool(this.name, this.labels, this.phrases);
+  const _Pool(this.name, this.labels);
 }
 
+// Ids, not copy: the screen turns each into words.
 const List<_Pool> _pools = [
-  _Pool(
-    'Nationality',
-    ['Brit', 'Swede', 'Dane', 'Norwegian', 'German', 'Italian'],
-    [
-      'the Brit',
-      'the Swede',
-      'the Dane',
-      'the Norwegian',
-      'the German',
-      'the Italian',
-    ],
-  ),
-  _Pool(
-    'Colour',
-    ['Red', 'Green', 'White', 'Yellow', 'Blue', 'Orange'],
-    [
-      'the person in the red house',
-      'the person in the green house',
-      'the person in the white house',
-      'the person in the yellow house',
-      'the person in the blue house',
-      'the person in the orange house',
-    ],
-  ),
-  _Pool(
-    'Pet',
-    ['Dog', 'Cat', 'Bird', 'Horse', 'Fish', 'Rabbit'],
-    [
-      'the dog owner',
-      'the cat owner',
-      'the bird owner',
-      'the horse owner',
-      'the fish owner',
-      'the rabbit owner',
-    ],
-  ),
-  _Pool(
-    'Drink',
-    ['Tea', 'Coffee', 'Milk', 'Juice', 'Water', 'Cocoa'],
-    [
-      'the tea drinker',
-      'the coffee drinker',
-      'the milk drinker',
-      'the juice drinker',
-      'the water drinker',
-      'the cocoa drinker',
-    ],
-  ),
-  _Pool(
-    'Hobby',
-    ['Chess', 'Painting', 'Gardening', 'Cycling', 'Music', 'Reading'],
-    [
-      'the chess player',
-      'the painter',
-      'the gardener',
-      'the cyclist',
-      'the musician',
-      'the reader',
-    ],
-  ),
+  _Pool('Nationality', [
+    // l10n-ignore
+    'Brit', 'Swede', 'Dane', 'Norwegian', 'German', 'Italian', // l10n-ignore
+  ]),
+  _Pool('Colour', [
+    // l10n-ignore
+    'Red', 'Green', 'White', 'Yellow', 'Blue', 'Orange', // l10n-ignore
+  ]),
+  _Pool('Pet', [
+    'Dog',
+    'Cat',
+    'Bird',
+    'Horse',
+    'Fish',
+    'Rabbit',
+  ]), // l10n-ignore
+  _Pool('Drink', [
+    // l10n-ignore
+    'Tea', 'Coffee', 'Milk', 'Juice', 'Water', 'Cocoa', // l10n-ignore
+  ]),
+  _Pool('Hobby', [
+    // l10n-ignore
+    'Chess',
+    'Painting',
+    'Gardening',
+    'Cycling',
+    'Music',
+    'Reading', // l10n-ignore
+  ]),
 ];
-
-const List<String> _ordinals = ['first', 'second', 'third', 'fourth', 'fifth'];
-
-String _cap(String s) => s[0].toUpperCase() + s.substring(1);
 
 /// Every true statement about [arrangement], as candidate clues.
 List<Clue> _candidates(
@@ -112,7 +72,6 @@ List<Clue> _candidates(
   int houses,
 ) {
   final out = <Clue>[];
-  String phrase(int c, int v) => pools[c].phrases[v];
   int valueIn(int c, int h) => arrangement[c][h];
 
   for (var h = 0; h < houses; h++) {
@@ -125,7 +84,6 @@ List<Clue> _candidates(
           valueA: v,
           categoryB: 0,
           valueB: h,
-          text: '${_cap(phrase(c, v))} lives in the ${_ordinals[h]} house.',
         ),
       );
       for (var d = c + 1; d < pools.length; d++) {
@@ -137,7 +95,6 @@ List<Clue> _candidates(
             valueA: v,
             categoryB: d,
             valueB: w,
-            text: '${_cap(phrase(c, v))} is ${phrase(d, w)}.',
           ),
         );
       }
@@ -151,9 +108,6 @@ List<Clue> _candidates(
               valueA: v,
               categoryB: d,
               valueB: w,
-              text:
-                  '${_cap(phrase(c, v))} lives directly left of '
-                  '${phrase(d, w)}.',
             ),
           );
           out.add(
@@ -163,7 +117,6 @@ List<Clue> _candidates(
               valueA: v,
               categoryB: d,
               valueB: w,
-              text: '${_cap(phrase(c, v))} lives next to ${phrase(d, w)}.',
             ),
           );
         }
@@ -182,11 +135,7 @@ Riddle makeRiddle(RiddleSize size, int seed) {
   final chosen = [0, ...others.take(size.categories - 1)]..sort();
   final pools = [
     for (final i in chosen)
-      _Pool(
-        _pools[i].name,
-        _pools[i].labels.sublist(0, n),
-        _pools[i].phrases.sublist(0, n),
-      ),
+      _Pool(_pools[i].name, _pools[i].labels.sublist(0, n)),
   ];
   final arrangement = [
     for (var c = 0; c < pools.length; c++)
@@ -200,13 +149,12 @@ Riddle makeRiddle(RiddleSize size, int seed) {
   final ordered = [...all.where((c) => c.kind != ClueKind.atHouse), ...placed];
 
   Riddle riddleOf(List<Clue> clues) => Riddle(
-    name: '${size.label} riddle',
+    name: '${size.name} riddle', // l10n-ignore
     houseCount: n,
     categories: [
       for (final p in pools) Category(name: p.name, values: p.labels),
     ],
     clues: clues,
-    question: _question(pools),
   );
 
   // Add clues until one arrangement remains.
@@ -223,17 +171,4 @@ Riddle makeRiddle(RiddleSize size, int seed) {
   }
   clues.shuffle(random);
   return riddleOf(clues);
-}
-
-/// The question, about the last value of the last category — the value
-/// [EinsteinRiddleGame.questionAnswer] reports the owner of.
-String _question(List<_Pool> pools) {
-  final last = pools.last;
-  final v = last.labels.length - 1;
-  return switch (last.name) {
-    'Pet' => 'Who owns the ${last.labels[v].toLowerCase()}?',
-    'Drink' => 'Who drinks ${last.labels[v].toLowerCase()}?',
-    'Hobby' => 'Who is ${last.phrases[v]}?',
-    _ => 'Who lives in the ${last.labels[v].toLowerCase()} house?',
-  };
 }

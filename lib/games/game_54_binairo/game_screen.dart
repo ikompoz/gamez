@@ -24,21 +24,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Fill every empty cell with a 0 or a 1 without breaking a rule.',
-  rules: [
-    'Tap a cell to cycle it: empty, 0, 1, empty again.',
-    'No three of the same digit may sit together, across or down.',
-    'Each row and each column holds as many 0s as 1s.',
-    'No two rows may be identical, and no two columns may be identical.',
-    'Shaded digits are given and cannot be changed.',
-  ],
-  tips: [
-    'A pair like 1 1 forces a 0 on both sides — look for those first.',
-    'A gap between matching digits, 0 _ 0, must take the other digit.',
-    'Everyone gets the same daily puzzle, so a solved one stays solved '
-        'until tomorrow.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g50Objective,
+  rules: [l.g50Rule1, l.g54Rule2, l.g50Rule3, l.g50Rule4, l.g54Rule5],
+  tips: [l.g54Tip1, l.g54Tip2, l.g54Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -172,57 +161,56 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_puzzle.isSolved) {
-      return _session.mode == PuzzleMode.daily
-          ? 'Today’s puzzle is done. A new one tomorrow.'
-          : 'Every rule satisfied.';
+      return _session.mode == PuzzleMode.daily ? l.g54DailyDone : l.g50AllRules;
     }
 
     final wrong = _showConflicts ? _puzzle.conflicts().length : 0;
     if (wrong > 0) {
-      return '$wrong ${wrong == 1 ? "cell breaks" : "cells break"} a rule.';
+      return l.g50Breaking(wrong);
     }
 
     final left = _puzzle.emptyCount;
-    if (left == 0) return 'The grid is full but something is wrong.';
-    return '$left ${left == 1 ? "cell" : "cells"} left to fill.';
+    if (left == 0) return l.g50FullWrong;
+    return l.commonCellsLeftToFill(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final conflicts = _puzzle.isSolved || !_showConflicts
         ? const <(int, int)>{}
         : _puzzle.conflicts();
     final isDaily = _session.mode == PuzzleMode.daily;
 
     return GameScaffold(
-      title: 'Binairo',
-      rules: _rules,
+      title: l.game54Name,
+      rules: _rules(l),
       onRestart: _restart,
       confirmRestart: _puzzle.moves > 0 && !_puzzle.isSolved,
       actions: [
         IconButton(
           icon: Icon(_showConflicts ? Icons.visibility : Icons.visibility_off),
-          tooltip: _showConflicts ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _showConflicts ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _showConflicts = !_showConflicts),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my entries',
+          tooltip: l.commonClearEntries,
           onPressed: _puzzle.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: isDaily ? 'Today' : 'Left',
+            label: isDaily ? l.g54Today : l.commonLeft,
             value: isDaily ? '#${_session.dayNumber}' : '${_puzzle.emptyCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _puzzle.moves),
+          ScorePill.number(label: l.commonMoves, value: _puzzle.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -231,13 +219,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _puzzle.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_puzzle.moves} moves',
+              message: l.commonSolvedInMoves(_puzzle.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : _session.title,
+                  ? l.commonNotRecordedHint
+                  : binairoTitle(l, _session),
               isNewRecord: !_usedHint && _best == _puzzle.moves,
               onPlayAgain: isDaily ? null : _restart,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -261,15 +249,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           OutlinedButton.icon(
             onPressed: _puzzle.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -304,7 +296,12 @@ class _ModePicker extends StatelessWidget {
               for (final mode in PuzzleMode.values)
                 ButtonSegment(
                   value: mode,
-                  label: Text(mode.label),
+                  label: Text(
+                    mode == PuzzleMode.daily
+                        ? context.l10n.g54Daily
+                        : context.l10n.g54Practice,
+                    textDirection: context.languageDirection,
+                  ),
                   icon: mode == PuzzleMode.daily && dailyDone
                       ? const Icon(Icons.check, size: 16)
                       : null,
@@ -321,7 +318,10 @@ class _ModePicker extends StatelessWidget {
                 for (final size in Difficulty.values)
                   ButtonSegment(
                     value: size,
-                    label: Text('${size.size}×${size.size}'),
+                    label: Text(
+                      '${size.size}×${size.size}',
+                      textDirection: context.languageDirection,
+                    ),
                   ),
               ],
               selected: {session.practiceSize},
@@ -426,12 +426,16 @@ class _Cell extends StatelessWidget {
       background = surface.cell;
     }
 
+    final l = context.l10n;
+    var label = l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      value == kEmpty ? l.commonEmpty : '$value',
+    );
+    if (fixed) label = l.commonCellState(label, l.commonGiven);
+    if (conflicted) label = l.commonCellState(label, l.commonBreaksRule);
+
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${value == kEmpty ? "empty" : "$value"}'
-          '${fixed ? ", given" : ""}'
-          '${conflicted ? ", breaks a rule" : ""}',
+      label: label,
       button: !fixed,
       excludeSemantics: true,
       onTap: fixed ? null : onTap,
@@ -467,6 +471,7 @@ class _Cell extends StatelessWidget {
                           ? scheme.onSurface
                           : GameColors.info,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -477,3 +482,11 @@ class _Cell extends StatelessWidget {
     );
   }
 }
+
+/// A short name for the loaded puzzle, e.g. "Daily #912" or "6×6".
+String binairoTitle(AppLocalizations l, BinairoGame session) =>
+    switch (session.mode) {
+      PuzzleMode.daily => l.g54DailyNumber(session.dayNumber ?? 0),
+      PuzzleMode.practice =>
+        '${session.practiceSize.size}×${session.practiceSize.size}',
+    };

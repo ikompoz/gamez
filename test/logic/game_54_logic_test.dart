@@ -12,8 +12,13 @@
 // zeros: identical rows, no balance, and a run of three in every line.
 import 'dart:math';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_54_binairo/game_screen.dart';
+import 'package:gamez/l10n/l10n.dart';
 import 'package:gamez/games/game_54_binairo/logic.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
 
 void main() {
   group('the daily puzzle', () {
@@ -289,7 +294,7 @@ void main() {
     test('the daily names its day', () {
       final game = BinairoGame(today: DateTime.utc(2026, 8, 20));
 
-      expect(game.title, 'Daily #${game.dayNumber}');
+      expect(binairoTitle(_en, game), 'Daily #${game.dayNumber}');
     });
 
     test('practice names its size', () {
@@ -299,7 +304,7 @@ void main() {
         random: Random(5),
       );
 
-      expect(game.title, '8×8');
+      expect(binairoTitle(_en, game), '8×8');
     });
 
     test('daily and practice scores are kept apart', () {
@@ -330,11 +335,6 @@ void main() {
         Difficulty.values.length,
         reason: 'a 6×6 board and a 10×10 are not comparable',
       );
-    });
-
-    test('each mode names itself', () {
-      expect(PuzzleMode.daily.label, 'Daily');
-      expect(PuzzleMode.practice.label, 'Practice');
     });
   });
 

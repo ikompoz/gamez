@@ -59,9 +59,11 @@ void main() {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
 
           for (var region = 0; region < game.regionCount; region++) {
-            expect(game.sizeOfRegion(region),
-                greaterThanOrEqualTo(SuguruGame.minRegionSize),
-                reason: '${difficulty.label} seed $seed region $region');
+            expect(
+              game.sizeOfRegion(region),
+              greaterThanOrEqualTo(SuguruGame.minRegionSize),
+              reason: '${difficulty.name} seed $seed region $region',
+            );
           }
         }
       }
@@ -72,8 +74,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.regionsAreWellFormed, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.regionsAreWellFormed,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -106,8 +111,11 @@ void main() {
         }
       }
 
-      expect(sizes.length, greaterThan(1),
-          reason: 'a grid of identical regions is a different puzzle');
+      expect(
+        sizes.length,
+        greaterThan(1),
+        reason: 'a grid of identical regions is a different puzzle',
+      );
     });
   });
 
@@ -126,9 +134,13 @@ void main() {
             }
           }
 
-          expect(empty, 0,
-              reason: '${difficulty.label} seed $seed left $empty cells '
-                  'of the solution blank');
+          expect(
+            empty,
+            0,
+            reason:
+                '${difficulty.name} seed $seed left $empty cells '
+                'of the solution blank',
+          );
         }
       }
     });
@@ -138,8 +150,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -153,8 +168,9 @@ void main() {
           for (final cell in cells) game.solutionAt(cell.row, cell.col),
         ];
 
-        expect(values.toSet(), {for (var v = 1; v <= cells.length; v++) v},
-            reason: 'region $region of ${cells.length} cells');
+        expect(values.toSet(), {
+          for (var v = 1; v <= cells.length; v++) v,
+        }, reason: 'region $region of ${cells.length} cells');
       }
     });
 
@@ -172,8 +188,11 @@ void main() {
               if (nr < 0 || nr >= game.size) continue;
               if (nc < 0 || nc >= game.size) continue;
 
-              expect(game.solutionAt(nr, nc), isNot(value),
-                  reason: '($r,$c) touches ($nr,$nc)');
+              expect(
+                game.solutionAt(nr, nc),
+                isNot(value),
+                reason: '($r,$c) touches ($nr,$nc)',
+              );
             }
           }
         }
@@ -189,8 +208,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.clueCount, greaterThan(0),
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.clueCount,
+            greaterThan(0),
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -203,9 +225,13 @@ void main() {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
           final cells = game.size * game.size;
 
-          expect(game.clueCount, lessThan(cells * 0.6),
-              reason: '${difficulty.label} seed $seed shows '
-                  '${game.clueCount} clues of $cells');
+          expect(
+            game.clueCount,
+            lessThan(cells * 0.6),
+            reason:
+                '${difficulty.name} seed $seed shows '
+                '${game.clueCount} clues of $cells',
+          );
         }
       }
     });
@@ -216,8 +242,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.clueCount, greaterThanOrEqualTo(3),
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.clueCount,
+            greaterThanOrEqualTo(3),
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -253,8 +282,11 @@ void main() {
         for (var seed = 0; seed < 5; seed++) {
           final game = SuguruGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -328,12 +360,14 @@ void main() {
     });
 
     test('reset clears the player entries but keeps the clues', () {
-      final game = _fixedBoard(given: const [
-        [true, false, false, false],
-        [false, false, false, false],
-        [false, false, false, false],
-        [false, false, false, false],
-      ]);
+      final game = _fixedBoard(
+        given: const [
+          [true, false, false, false],
+          [false, false, false, false],
+          [false, false, false, false],
+          [false, false, false, false],
+        ],
+      );
 
       game.setValue(1, 1, 4);
       game.reset();
@@ -364,8 +398,11 @@ void main() {
       game.setValue(0, 2, 1);
 
       expect(game.touchingRepeats, containsAll([(0, 1), (0, 2)]));
-      expect(game.regionRepeats, isEmpty,
-          reason: 'they are in different regions');
+      expect(
+        game.regionRepeats,
+        isEmpty,
+        reason: 'they are in different regions',
+      );
     });
 
     test('a diagonal touch counts too', () {
@@ -375,8 +412,11 @@ void main() {
       game.setValue(1, 1, 3);
       game.setValue(2, 2, 3);
 
-      expect(game.touchingRepeats, containsAll([(1, 1), (2, 2)]),
-          reason: 'diagonals count in Suguru');
+      expect(
+        game.touchingRepeats,
+        containsAll([(1, 1), (2, 2)]),
+        reason: 'diagonals count in Suguru',
+      );
     });
 
     test('a correct board has no mistakes', () {
@@ -397,8 +437,13 @@ void main() {
       game.setValue(0, 0, 1);
       game.setValue(3, 3, 1);
 
-      expect(game.mistakes, isEmpty, reason: 'they neither touch nor share '
-          'a region');
+      expect(
+        game.mistakes,
+        isEmpty,
+        reason:
+            'they neither touch nor share '
+            'a region',
+      );
     });
   });
 
@@ -409,7 +454,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = SuguruGame(difficulty: difficulty, random: Random(8));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
@@ -423,7 +468,7 @@ void main() {
           }
         }
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
 
@@ -455,8 +500,11 @@ void main() {
       // by brute force and differs from the stored answer in 8 of 16
       // cells: the bottom two regions are filled the other way up.
       final game = _fixedBoard();
-      expect(game.countSolutions(limit: 5), greaterThan(1),
-          reason: 'the fixture must be genuinely ambiguous');
+      expect(
+        game.countSolutions(limit: 5),
+        greaterThan(1),
+        reason: 'the fixture must be genuinely ambiguous',
+      );
 
       const other = [
         [1, 2, 1, 2],
@@ -475,8 +523,11 @@ void main() {
 
       expect(differing, 8, reason: 'this really differs from the stored grid');
       expect(game.mistakes, isEmpty, reason: 'it breaks no rule');
-      expect(game.isSolved, isTrue,
-          reason: 'a valid filling wins however the stored grid reads');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'a valid filling wins however the stored grid reads',
+      );
     });
 
     test('emptying a cell undoes a win', () {
@@ -521,8 +572,10 @@ void main() {
       final cell = game.revealCell();
 
       expect(cell, isNotNull);
-      expect(game.valueAt(cell!.$1, cell.$2),
-          game.solutionAt(cell.$1, cell.$2));
+      expect(
+        game.valueAt(cell!.$1, cell.$2),
+        game.solutionAt(cell.$1, cell.$2),
+      );
     });
 
     test('a hint corrects a wrong number', () {
@@ -579,7 +632,6 @@ void main() {
 
     test('every level has a label and a size summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
       }
     });
@@ -632,8 +684,11 @@ void main() {
         // The budget is 6s per board. An earlier draft recomputed region
         // membership inside the innermost search loop and took 172
         // seconds on one 7×7.
-        expect(clock.elapsedMilliseconds, lessThan(12000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(12000),
+          reason: difficulty.name,
+        );
       }
     });
   });

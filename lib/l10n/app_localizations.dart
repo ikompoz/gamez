@@ -8174,41 +8174,1553 @@ abstract class AppLocalizations {
   /// **'The grid is full but something is wrong.'**
   String get g50FullWrong;
 
-  /// No description provided for @g50CellsLeft.
+  /// No description provided for @commonCellsLeftToFill.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} cell left to fill.} other{{count} cells left to fill.}}'**
-  String g50CellsLeft(num count);
+  String commonCellsLeftToFill(num count);
 
-  /// No description provided for @g50HideMistakes.
+  /// No description provided for @commonHideMistakes.
   ///
   /// In en, this message translates to:
   /// **'Hide mistakes'**
-  String get g50HideMistakes;
+  String get commonHideMistakes;
 
-  /// No description provided for @g50ShowMistakes.
+  /// No description provided for @commonShowMistakes.
   ///
   /// In en, this message translates to:
   /// **'Show mistakes'**
-  String get g50ShowMistakes;
+  String get commonShowMistakes;
 
-  /// No description provided for @g50ClearEntries.
+  /// No description provided for @commonClearEntries.
   ///
   /// In en, this message translates to:
   /// **'Clear my entries'**
-  String get g50ClearEntries;
+  String get commonClearEntries;
 
-  /// No description provided for @g50RevealCell.
+  /// No description provided for @commonRevealCell.
   ///
   /// In en, this message translates to:
   /// **'Reveal a cell'**
-  String get g50RevealCell;
+  String get commonRevealCell;
 
-  /// No description provided for @g50BreaksRule.
+  /// No description provided for @commonBreaksRule.
   ///
   /// In en, this message translates to:
   /// **'breaks a rule'**
-  String get g50BreaksRule;
+  String get commonBreaksRule;
+
+  /// No description provided for @g51Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out which house holds each value of every category — then answer the question.'**
+  String get g51Objective;
+
+  /// No description provided for @g51Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'The houses stand in a row, numbered from 1 on the left.'**
+  String get g51Rule1;
+
+  /// No description provided for @g51Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic is the famous five-house riddle. Easy, Medium and Hard deal a new riddle of 3, 4 or 5 houses each time.'**
+  String get g51Rule2;
+
+  /// No description provided for @g51Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every value appears in exactly one house, so no value repeats in a row of the grid.'**
+  String get g51Rule3;
+
+  /// No description provided for @g51Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle through that category’s values.'**
+  String get g51Rule4;
+
+  /// No description provided for @g51Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'The clues are enough to pin down one arrangement and no other.'**
+  String get g51Rule5;
+
+  /// No description provided for @g51Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'\"The Norwegian lives in the first house\" and \"the centre house drinks milk\" each fix a cell outright — start there.'**
+  String get g51Tip1;
+
+  /// No description provided for @g51Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Next to\" means either side; \"immediately left of\" does not.'**
+  String get g51Tip2;
+
+  /// No description provided for @g51Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'The clue list is always a tap away, and highlights the ones your grid currently contradicts.'**
+  String get g51Tip3;
+
+  /// No description provided for @g51Solved.
+  ///
+  /// In en, this message translates to:
+  /// **'{question} {answer}.'**
+  String g51Solved(Object question, Object answer);
+
+  /// No description provided for @g51CluesBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} clue is contradicted.} other{{count} clues are contradicted.}}'**
+  String g51CluesBroken(num count);
+
+  /// No description provided for @g51ValueTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'A value is used twice in the same row.'**
+  String get g51ValueTwice;
+
+  /// No description provided for @g51CellsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left to work out.} other{{count} cells left to work out.}}'**
+  String g51CellsLeft(num count);
+
+  /// No description provided for @g51RiddleMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Riddle'**
+  String get g51RiddleMenu;
+
+  /// No description provided for @g51ClassicOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic (5 houses)'**
+  String get g51ClassicOption;
+
+  /// No description provided for @g51SizeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} ({houses} houses, new each time)'**
+  String g51SizeOption(Object level, Object houses);
+
+  /// No description provided for @g51ClearGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the grid'**
+  String get g51ClearGrid;
+
+  /// No description provided for @g51StopChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop checking'**
+  String get g51StopChecking;
+
+  /// No description provided for @g51CheckWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my work'**
+  String get g51CheckWork;
+
+  /// No description provided for @g51StartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Over'**
+  String get g51StartOver;
+
+  /// No description provided for @g51NewRiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Riddle'**
+  String get g51NewRiddle;
+
+  /// No description provided for @g51ClassicLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic riddle · 5 houses'**
+  String get g51ClassicLine;
+
+  /// No description provided for @g51SizeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} riddle · {houses} houses'**
+  String g51SizeLine(Object level, Object houses);
+
+  /// No description provided for @g51Grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get g51Grid;
+
+  /// No description provided for @g51Clues.
+  ///
+  /// In en, this message translates to:
+  /// **'Clues'**
+  String get g51Clues;
+
+  /// No description provided for @g51ClueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clue {number}. {clue}'**
+  String g51ClueLabel(Object number, Object clue);
+
+  /// No description provided for @g51Contradicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your grid contradicts this.'**
+  String get g51Contradicts;
+
+  /// No description provided for @g51House.
+  ///
+  /// In en, this message translates to:
+  /// **'House {number}'**
+  String g51House(Object number);
+
+  /// No description provided for @g51CellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}, house {house}'**
+  String g51CellLabel(Object category, Object house);
+
+  /// No description provided for @g51UsedTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'used twice'**
+  String get g51UsedTwice;
+
+  /// No description provided for @g51Wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong'**
+  String get g51Wrong;
+
+  /// No description provided for @g51ClueAtHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} lives in house {house}.'**
+  String g51ClueAtHouse(Object who, Object house);
+
+  /// No description provided for @g51ClueSame.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} is {b}.'**
+  String g51ClueSame(Object a, Object b);
+
+  /// No description provided for @g51ClueLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} lives directly left of {b}.'**
+  String g51ClueLeftOf(Object a, Object b);
+
+  /// No description provided for @g51ClueNextTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} lives next to {b}.'**
+  String g51ClueNextTo(Object a, Object b);
+
+  /// No description provided for @g51Question.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is {who}?'**
+  String g51Question(Object who);
+
+  /// No description provided for @g51ClassicQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owns the fish?'**
+  String get g51ClassicQuestion;
+
+  /// No description provided for @g51Classic1.
+  ///
+  /// In en, this message translates to:
+  /// **'The Brit lives in the red house.'**
+  String get g51Classic1;
+
+  /// No description provided for @g51Classic2.
+  ///
+  /// In en, this message translates to:
+  /// **'The Swede keeps dogs.'**
+  String get g51Classic2;
+
+  /// No description provided for @g51Classic3.
+  ///
+  /// In en, this message translates to:
+  /// **'The Dane drinks tea.'**
+  String get g51Classic3;
+
+  /// No description provided for @g51Classic4.
+  ///
+  /// In en, this message translates to:
+  /// **'The green house is immediately left of the white house.'**
+  String get g51Classic4;
+
+  /// No description provided for @g51Classic5.
+  ///
+  /// In en, this message translates to:
+  /// **'The green house’s owner drinks coffee.'**
+  String get g51Classic5;
+
+  /// No description provided for @g51Classic6.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who smokes Marlboro keeps birds.'**
+  String get g51Classic6;
+
+  /// No description provided for @g51Classic7.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner of the yellow house smokes Dunhill.'**
+  String get g51Classic7;
+
+  /// No description provided for @g51Classic8.
+  ///
+  /// In en, this message translates to:
+  /// **'The man in the centre house drinks milk.'**
+  String get g51Classic8;
+
+  /// No description provided for @g51Classic9.
+  ///
+  /// In en, this message translates to:
+  /// **'The Norwegian lives in the first house.'**
+  String get g51Classic9;
+
+  /// No description provided for @g51Classic10.
+  ///
+  /// In en, this message translates to:
+  /// **'The man who smokes Blend lives next to the cat owner.'**
+  String get g51Classic10;
+
+  /// No description provided for @g51Classic11.
+  ///
+  /// In en, this message translates to:
+  /// **'The man who keeps horses lives next to the Dunhill smoker.'**
+  String get g51Classic11;
+
+  /// No description provided for @g51Classic12.
+  ///
+  /// In en, this message translates to:
+  /// **'The BlueMaster smoker drinks beer.'**
+  String get g51Classic12;
+
+  /// No description provided for @g51Classic13.
+  ///
+  /// In en, this message translates to:
+  /// **'The German smokes Prince.'**
+  String get g51Classic13;
+
+  /// No description provided for @g51Classic14.
+  ///
+  /// In en, this message translates to:
+  /// **'The Norwegian lives next to the blue house.'**
+  String get g51Classic14;
+
+  /// No description provided for @g51Classic15.
+  ///
+  /// In en, this message translates to:
+  /// **'The Blend smoker has a neighbour who drinks water.'**
+  String get g51Classic15;
+
+  /// No description provided for @g51CatNationality.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality'**
+  String get g51CatNationality;
+
+  /// No description provided for @g51CatColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get g51CatColour;
+
+  /// No description provided for @g51CatPet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet'**
+  String get g51CatPet;
+
+  /// No description provided for @g51CatDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink'**
+  String get g51CatDrink;
+
+  /// No description provided for @g51CatHobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Hobby'**
+  String get g51CatHobby;
+
+  /// No description provided for @g51CatSmoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoke'**
+  String get g51CatSmoke;
+
+  /// No description provided for @g51VBrit.
+  ///
+  /// In en, this message translates to:
+  /// **'Brit'**
+  String get g51VBrit;
+
+  /// No description provided for @g51VSwede.
+  ///
+  /// In en, this message translates to:
+  /// **'Swede'**
+  String get g51VSwede;
+
+  /// No description provided for @g51VDane.
+  ///
+  /// In en, this message translates to:
+  /// **'Dane'**
+  String get g51VDane;
+
+  /// No description provided for @g51VNorwegian.
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian'**
+  String get g51VNorwegian;
+
+  /// No description provided for @g51VGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get g51VGerman;
+
+  /// No description provided for @g51VItalian.
+  ///
+  /// In en, this message translates to:
+  /// **'Italian'**
+  String get g51VItalian;
+
+  /// No description provided for @g51VRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get g51VRed;
+
+  /// No description provided for @g51VGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get g51VGreen;
+
+  /// No description provided for @g51VWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get g51VWhite;
+
+  /// No description provided for @g51VYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get g51VYellow;
+
+  /// No description provided for @g51VBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get g51VBlue;
+
+  /// No description provided for @g51VOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get g51VOrange;
+
+  /// No description provided for @g51VDog.
+  ///
+  /// In en, this message translates to:
+  /// **'Dog'**
+  String get g51VDog;
+
+  /// No description provided for @g51VCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat'**
+  String get g51VCat;
+
+  /// No description provided for @g51VBird.
+  ///
+  /// In en, this message translates to:
+  /// **'Bird'**
+  String get g51VBird;
+
+  /// No description provided for @g51VHorse.
+  ///
+  /// In en, this message translates to:
+  /// **'Horse'**
+  String get g51VHorse;
+
+  /// No description provided for @g51VFish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish'**
+  String get g51VFish;
+
+  /// No description provided for @g51VRabbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabbit'**
+  String get g51VRabbit;
+
+  /// No description provided for @g51VTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea'**
+  String get g51VTea;
+
+  /// No description provided for @g51VCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get g51VCoffee;
+
+  /// No description provided for @g51VMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk'**
+  String get g51VMilk;
+
+  /// No description provided for @g51VJuice.
+  ///
+  /// In en, this message translates to:
+  /// **'Juice'**
+  String get g51VJuice;
+
+  /// No description provided for @g51VWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get g51VWater;
+
+  /// No description provided for @g51VCocoa.
+  ///
+  /// In en, this message translates to:
+  /// **'Cocoa'**
+  String get g51VCocoa;
+
+  /// No description provided for @g51VBeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Beer'**
+  String get g51VBeer;
+
+  /// No description provided for @g51VChess.
+  ///
+  /// In en, this message translates to:
+  /// **'Chess'**
+  String get g51VChess;
+
+  /// No description provided for @g51VPainting.
+  ///
+  /// In en, this message translates to:
+  /// **'Painting'**
+  String get g51VPainting;
+
+  /// No description provided for @g51VGardening.
+  ///
+  /// In en, this message translates to:
+  /// **'Gardening'**
+  String get g51VGardening;
+
+  /// No description provided for @g51VCycling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get g51VCycling;
+
+  /// No description provided for @g51VMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get g51VMusic;
+
+  /// No description provided for @g51VReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get g51VReading;
+
+  /// No description provided for @g51PBrit.
+  ///
+  /// In en, this message translates to:
+  /// **'the Brit'**
+  String get g51PBrit;
+
+  /// No description provided for @g51PSwede.
+  ///
+  /// In en, this message translates to:
+  /// **'the Swede'**
+  String get g51PSwede;
+
+  /// No description provided for @g51PDane.
+  ///
+  /// In en, this message translates to:
+  /// **'the Dane'**
+  String get g51PDane;
+
+  /// No description provided for @g51PNorwegian.
+  ///
+  /// In en, this message translates to:
+  /// **'the Norwegian'**
+  String get g51PNorwegian;
+
+  /// No description provided for @g51PGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'the German'**
+  String get g51PGerman;
+
+  /// No description provided for @g51PItalian.
+  ///
+  /// In en, this message translates to:
+  /// **'the Italian'**
+  String get g51PItalian;
+
+  /// No description provided for @g51PRed.
+  ///
+  /// In en, this message translates to:
+  /// **'the person in the red house'**
+  String get g51PRed;
+
+  /// No description provided for @g51PGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'the person in the green house'**
+  String get g51PGreen;
+
+  /// No description provided for @g51PWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'the person in the white house'**
+  String get g51PWhite;
+
+  /// No description provided for @g51PYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'the person in the yellow house'**
+  String get g51PYellow;
+
+  /// No description provided for @g51PBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'the person in the blue house'**
+  String get g51PBlue;
+
+  /// No description provided for @g51POrange.
+  ///
+  /// In en, this message translates to:
+  /// **'the person in the orange house'**
+  String get g51POrange;
+
+  /// No description provided for @g51PDog.
+  ///
+  /// In en, this message translates to:
+  /// **'the dog owner'**
+  String get g51PDog;
+
+  /// No description provided for @g51PCat.
+  ///
+  /// In en, this message translates to:
+  /// **'the cat owner'**
+  String get g51PCat;
+
+  /// No description provided for @g51PBird.
+  ///
+  /// In en, this message translates to:
+  /// **'the bird owner'**
+  String get g51PBird;
+
+  /// No description provided for @g51PHorse.
+  ///
+  /// In en, this message translates to:
+  /// **'the horse owner'**
+  String get g51PHorse;
+
+  /// No description provided for @g51PFish.
+  ///
+  /// In en, this message translates to:
+  /// **'the fish owner'**
+  String get g51PFish;
+
+  /// No description provided for @g51PRabbit.
+  ///
+  /// In en, this message translates to:
+  /// **'the rabbit owner'**
+  String get g51PRabbit;
+
+  /// No description provided for @g51PTea.
+  ///
+  /// In en, this message translates to:
+  /// **'the tea drinker'**
+  String get g51PTea;
+
+  /// No description provided for @g51PCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'the coffee drinker'**
+  String get g51PCoffee;
+
+  /// No description provided for @g51PMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'the milk drinker'**
+  String get g51PMilk;
+
+  /// No description provided for @g51PJuice.
+  ///
+  /// In en, this message translates to:
+  /// **'the juice drinker'**
+  String get g51PJuice;
+
+  /// No description provided for @g51PWater.
+  ///
+  /// In en, this message translates to:
+  /// **'the water drinker'**
+  String get g51PWater;
+
+  /// No description provided for @g51PCocoa.
+  ///
+  /// In en, this message translates to:
+  /// **'the cocoa drinker'**
+  String get g51PCocoa;
+
+  /// No description provided for @g51PChess.
+  ///
+  /// In en, this message translates to:
+  /// **'the chess player'**
+  String get g51PChess;
+
+  /// No description provided for @g51PPainting.
+  ///
+  /// In en, this message translates to:
+  /// **'the painter'**
+  String get g51PPainting;
+
+  /// No description provided for @g51PGardening.
+  ///
+  /// In en, this message translates to:
+  /// **'the gardener'**
+  String get g51PGardening;
+
+  /// No description provided for @g51PCycling.
+  ///
+  /// In en, this message translates to:
+  /// **'the cyclist'**
+  String get g51PCycling;
+
+  /// No description provided for @g51PMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'the musician'**
+  String get g51PMusic;
+
+  /// No description provided for @g51PReading.
+  ///
+  /// In en, this message translates to:
+  /// **'the reader'**
+  String get g51PReading;
+
+  /// No description provided for @commonClearCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the cell'**
+  String get commonClearCell;
+
+  /// No description provided for @commonPickCellFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'pick a cell first'**
+  String get commonPickCellFirst;
+
+  /// No description provided for @commonRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'repeated'**
+  String get commonRepeated;
+
+  /// No description provided for @commonNumberButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {number}'**
+  String commonNumberButton(Object number);
+
+  /// No description provided for @commonNumberCell.
+  ///
+  /// In en, this message translates to:
+  /// **'number {number}'**
+  String commonNumberCell(Object number);
+
+  /// No description provided for @g52Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Place two stars in every row, every column and every outlined region.'**
+  String get g52Objective;
+
+  /// No description provided for @g52Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell once for a star, again to mark it as ruled out, again to clear it.'**
+  String get g52Rule1;
+
+  /// No description provided for @g52Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'No two stars may touch — not even diagonally.'**
+  String get g52Rule2;
+
+  /// No description provided for @g52Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row, column and region takes exactly two stars, no more.'**
+  String get g52Rule3;
+
+  /// No description provided for @g52Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The dots are only your own notes; they do not affect the rules.'**
+  String get g52Rule4;
+
+  /// No description provided for @g52Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A region squeezed into two rows must use both of them, so every other cell in those rows is ruled out.'**
+  String get g52Tip1;
+
+  /// No description provided for @g52Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a row has its two stars, rule out the rest of it — that usually settles a neighbouring region.'**
+  String get g52Tip2;
+
+  /// No description provided for @g52Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A star rules out all eight cells around it, which is the strongest single deduction on the board.'**
+  String get g52Tip3;
+
+  /// No description provided for @g52AllStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row, column and region has two stars.'**
+  String get g52AllStars;
+
+  /// No description provided for @g52StarsBreaking.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} star breaks a rule.} other{{count} stars break a rule.}}'**
+  String g52StarsBreaking(num count);
+
+  /// No description provided for @g52AllPlacedWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'All stars placed, but something is wrong.'**
+  String get g52AllPlacedWrong;
+
+  /// No description provided for @g52StarsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} star left to place.} other{{count} stars left to place.}}'**
+  String g52StarsLeft(num count);
+
+  /// No description provided for @g52ClearMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my marks'**
+  String get g52ClearMarks;
+
+  /// No description provided for @g52Stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get g52Stars;
+
+  /// No description provided for @g52Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{size}×{size}, {count} star} other{{size}×{size}, {count} stars}}'**
+  String g52Summary(num count, Object size);
+
+  /// No description provided for @g52RevealStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal a star'**
+  String get g52RevealStar;
+
+  /// No description provided for @g52Region.
+  ///
+  /// In en, this message translates to:
+  /// **'region {region}'**
+  String g52Region(Object region);
+
+  /// No description provided for @g52Star.
+  ///
+  /// In en, this message translates to:
+  /// **'star'**
+  String get g52Star;
+
+  /// No description provided for @g52RuledOut.
+  ///
+  /// In en, this message translates to:
+  /// **'ruled out'**
+  String get g52RuledOut;
+
+  /// No description provided for @g53Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every thermometer so the number beside each row and column matches how many of its cells hold mercury.'**
+  String get g53Objective;
+
+  /// No description provided for @g53Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Mercury rises from the round bulb end and never leaves a gap.'**
+  String get g53Rule1;
+
+  /// No description provided for @g53Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to fill up to it; tap it again to drain back below it.'**
+  String get g53Rule2;
+
+  /// No description provided for @g53Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A thermometer may be left empty, filled to the top, or anywhere between.'**
+  String get g53Rule3;
+
+  /// No description provided for @g53Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell on the board belongs to exactly one thermometer.'**
+  String get g53Rule4;
+
+  /// No description provided for @g53Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A row whose clue equals its width must be completely full, which fixes the bottom of every thermometer crossing it.'**
+  String get g53Tip1;
+
+  /// No description provided for @g53Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue of zero empties every bulb in that line — and a bulb that cannot fill means nothing above it can either.'**
+  String get g53Tip2;
+
+  /// No description provided for @g53Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Work from the bulbs: mercury has to reach a cell before anything past it can fill.'**
+  String get g53Tip3;
+
+  /// No description provided for @g53AllMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row and column matches.'**
+  String get g53AllMatch;
+
+  /// No description provided for @g53TooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line has too much mercury.} other{{count} lines have too much mercury.}}'**
+  String g53TooMuch(num count);
+
+  /// No description provided for @g53NotMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line does not match yet.} other{{count} lines do not match yet.}}'**
+  String g53NotMatching(num count);
+
+  /// No description provided for @g53DrainAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Drain every thermometer'**
+  String get g53DrainAll;
+
+  /// No description provided for @g53LinesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines left'**
+  String get g53LinesLeft;
+
+  /// No description provided for @g53FillOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill one thermometer'**
+  String get g53FillOne;
+
+  /// No description provided for @g53ColumnClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {column} needs {needed}, has {has}'**
+  String g53ColumnClue(Object column, Object needed, Object has);
+
+  /// No description provided for @g53RowClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} needs {needed}, has {has}'**
+  String g53RowClue(Object row, Object needed, Object has);
+
+  /// No description provided for @g53Thermometer.
+  ///
+  /// In en, this message translates to:
+  /// **'thermometer {number}'**
+  String g53Thermometer(Object number);
+
+  /// No description provided for @g53Bulb.
+  ///
+  /// In en, this message translates to:
+  /// **'bulb'**
+  String get g53Bulb;
+
+  /// No description provided for @g53Tip.
+  ///
+  /// In en, this message translates to:
+  /// **'tip'**
+  String get g53Tip;
+
+  /// No description provided for @g53Middle.
+  ///
+  /// In en, this message translates to:
+  /// **'middle'**
+  String get g53Middle;
+
+  /// No description provided for @g53Filled.
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get g53Filled;
+
+  /// No description provided for @g54Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'No three of the same digit may sit together, across or down.'**
+  String get g54Rule2;
+
+  /// No description provided for @g54Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded digits are given and cannot be changed.'**
+  String get g54Rule5;
+
+  /// No description provided for @g54Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A pair like 1 1 forces a 0 on both sides — look for those first.'**
+  String get g54Tip1;
+
+  /// No description provided for @g54Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A gap between matching digits, 0 _ 0, must take the other digit.'**
+  String get g54Tip2;
+
+  /// No description provided for @g54Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone gets the same daily puzzle, so a solved one stays solved until tomorrow.'**
+  String get g54Tip3;
+
+  /// No description provided for @g54DailyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s puzzle is done. A new one tomorrow.'**
+  String get g54DailyDone;
+
+  /// No description provided for @g54Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get g54Today;
+
+  /// No description provided for @g54Daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get g54Daily;
+
+  /// No description provided for @g54Practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get g54Practice;
+
+  /// No description provided for @g54DailyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily #{day}'**
+  String g54DailyNumber(Object day);
+
+  /// No description provided for @g55Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid with building heights so every edge number matches how many buildings are visible from that side.'**
+  String get g55Objective;
+
+  /// No description provided for @g55Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each row and column uses every height from 1 to the grid size once.'**
+  String get g55Rule1;
+
+  /// No description provided for @g55Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A building is visible unless something taller stands in front of it.'**
+  String get g55Rule2;
+
+  /// No description provided for @g55Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then a height. Tap the same height again to clear it.'**
+  String get g55Rule3;
+
+  /// No description provided for @g55Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers outside the grid count visible buildings looking in.'**
+  String get g55Rule4;
+
+  /// No description provided for @g55Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue of 1 means the tallest building is right at that edge.'**
+  String get g55Tip1;
+
+  /// No description provided for @g55Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue equal to the grid size means the line climbs steadily: 1, 2, 3, and so on.'**
+  String get g55Tip2;
+
+  /// No description provided for @g55Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue of 2 on a 4×4 rules out the tallest building from the two cells nearest that edge.'**
+  String get g55Tip3;
+
+  /// No description provided for @g55AllClues.
+  ///
+  /// In en, this message translates to:
+  /// **'Every clue matches.'**
+  String get g55AllClues;
+
+  /// No description provided for @g55HeightRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'A height is repeated in a row or column.'**
+  String get g55HeightRepeated;
+
+  /// No description provided for @g55LinesWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line does not match its clue.} other{{count} lines do not match their clues.}}'**
+  String g55LinesWrong(num count);
+
+  /// No description provided for @g55ChooseHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a height for that cell.'**
+  String get g55ChooseHeight;
+
+  /// No description provided for @g55HeightButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Height {height}'**
+  String g55HeightButton(Object height);
+
+  /// No description provided for @g55HeightCell.
+  ///
+  /// In en, this message translates to:
+  /// **'height {height}'**
+  String g55HeightCell(Object height);
+
+  /// No description provided for @g55ClueTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top clue {number}: {clue} visible, currently {visible}'**
+  String g55ClueTop(Object number, Object clue, Object visible);
+
+  /// No description provided for @g55ClueBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom clue {number}: {clue} visible, currently {visible}'**
+  String g55ClueBottom(Object number, Object clue, Object visible);
+
+  /// No description provided for @g55ClueLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left clue {number}: {clue} visible, currently {visible}'**
+  String g55ClueLeft(Object number, Object clue, Object visible);
+
+  /// No description provided for @g55ClueRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right clue {number}: {clue} visible, currently {visible}'**
+  String g55ClueRight(Object number, Object clue, Object visible);
+
+  /// No description provided for @g55NoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'does not match'**
+  String get g55NoMatch;
+
+  /// No description provided for @g56Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid so each row and column uses every value once, and every inequality sign between two cells holds.'**
+  String get g56Objective;
+
+  /// No description provided for @g56Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A row or column of an N×N grid uses each value from 1 to N once.'**
+  String get g56Rule1;
+
+  /// No description provided for @g56Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'The signs between cells point at the smaller value.'**
+  String get g56Rule2;
+
+  /// No description provided for @g56Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then a value. Tap the same value again to clear it.'**
+  String get g56Rule3;
+
+  /// No description provided for @g56Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Only some cells are given — the signs carry most of the puzzle.'**
+  String get g56Rule4;
+
+  /// No description provided for @g56Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A chain of signs all pointing the same way fixes the whole run: on a 5×5, a < b < c < d < e can only be 1 2 3 4 5.'**
+  String get g56Tip1;
+
+  /// No description provided for @g56Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A cell on the large side of a sign can never be 1, and one on the small side can never be N.'**
+  String get g56Tip2;
+
+  /// No description provided for @g56Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every sign in the puzzle is needed — if you can ignore one, you have made a mistake somewhere.'**
+  String get g56Tip3;
+
+  /// No description provided for @g56AllSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Every sign holds.'**
+  String get g56AllSigns;
+
+  /// No description provided for @g56ValueRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'A value is repeated in a row or column.'**
+  String get g56ValueRepeated;
+
+  /// No description provided for @g56SignsBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} sign is contradicted.} other{{count} signs are contradicted.}}'**
+  String g56SignsBroken(num count);
+
+  /// No description provided for @g56ChooseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a value for that cell.'**
+  String get g56ChooseValue;
+
+  /// No description provided for @g56ValueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Value {value}'**
+  String g56ValueButton(Object value);
+
+  /// No description provided for @g56ValueCell.
+  ///
+  /// In en, this message translates to:
+  /// **'value {value}'**
+  String g56ValueCell(Object value);
+
+  /// No description provided for @g56Sign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign between row {row1} column {col1} and row {row2} column {col2}: the first is smaller'**
+  String g56Sign(Object row1, Object col1, Object row2, Object col2);
+
+  /// No description provided for @g56Contradicted.
+  ///
+  /// In en, this message translates to:
+  /// **'contradicted'**
+  String get g56Contradicted;
+
+  /// No description provided for @g57Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid with the numbers 1 upwards so each number touches the next.'**
+  String get g57Objective;
+
+  /// No description provided for @g57Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Touching includes diagonals, so a number has up to eight neighbours.'**
+  String get g57Rule1;
+
+  /// No description provided for @g57Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell is used exactly once, and every number appears once.'**
+  String get g57Rule2;
+
+  /// No description provided for @g57Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then a number. Tap the same number again to clear it.'**
+  String get g57Rule3;
+
+  /// No description provided for @g57Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The first and last numbers are always given.'**
+  String get g57Rule4;
+
+  /// No description provided for @g57Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Work outwards from a given number — its neighbours are the only places the next number can go.'**
+  String get g57Tip1;
+
+  /// No description provided for @g57Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'When two givens are a few apart, count the cells between them: the gap has to be bridged exactly.'**
+  String get g57Tip2;
+
+  /// No description provided for @g57Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A corner cell has only three neighbours, so the chain usually has to pass straight through it.'**
+  String get g57Tip3;
+
+  /// No description provided for @g57ChainDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The chain runs all the way through.'**
+  String get g57ChainDone;
+
+  /// No description provided for @g57NumberTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'A number is used more than once.'**
+  String get g57NumberTwice;
+
+  /// No description provided for @g57NotTouching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} number does not touch the next.} other{{count} numbers do not touch the next.}}'**
+  String g57NotTouching(num count);
+
+  /// No description provided for @g57ChooseNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a number for that cell.'**
+  String get g57ChooseNumber;
+
+  /// No description provided for @g57LeftNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left — next is {next}.} other{{count} cells left — next is {next}.}}'**
+  String g57LeftNext(num count, Object next);
+
+  /// No description provided for @g57AlreadyPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'already placed'**
+  String get g57AlreadyPlaced;
+
+  /// No description provided for @g57NextNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'next needed'**
+  String get g57NextNeeded;
+
+  /// No description provided for @g57NotTouchingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'does not touch the next'**
+  String get g57NotTouchingNext;
+
+  /// No description provided for @g58Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid with the numbers 1 upwards so each number sits next to the one after it.'**
+  String get g58Objective;
+
+  /// No description provided for @g58Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Next to means across or down only — diagonals do not count.'**
+  String get g58Rule1;
+
+  /// No description provided for @g58Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'With only four directions, a corner cell has two neighbours — the chain has to turn there.'**
+  String get g58Tip1;
+
+  /// No description provided for @g58Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Two givens that differ by two have exactly one cell between them, and it must touch both.'**
+  String get g58Tip2;
+
+  /// No description provided for @g58Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'This is Hidato without diagonals, which makes each step far more forced.'**
+  String get g58Tip3;
+
+  /// No description provided for @g59Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid so every row and column holds each digit once, and every cage hits its target.'**
+  String get g59Objective;
+
+  /// No description provided for @g59Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then tap a digit to place it.'**
+  String get g59Rule1;
+
+  /// No description provided for @g59Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A cage is the group outlined in bold; its label reads operator first, as in +12 or ×24.'**
+  String get g59Rule2;
+
+  /// No description provided for @g59Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtraction and division work either way round.'**
+  String get g59Rule3;
+
+  /// No description provided for @g59Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A cage with a bare number simply holds that digit.'**
+  String get g59Rule4;
+
+  /// No description provided for @g59Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A two-cell cage with a large product usually has only one pair that fits.'**
+  String get g59Tip1;
+
+  /// No description provided for @g59Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start where a cage and a nearly full row cross — the cage narrows the digit and the row rules out the rest.'**
+  String get g59Tip2;
+
+  /// No description provided for @g59Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Calcudoku is KenKen with the operator written first; the puzzle is the same.'**
+  String get g59Tip3;
+
+  /// No description provided for @g60Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every region with the numbers 1 up to its size, so no two touching cells hold the same number.'**
+  String get g60Objective;
+
+  /// No description provided for @g60Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A region of three cells holds 1, 2 and 3 — each exactly once.'**
+  String get g60Rule1;
+
+  /// No description provided for @g60Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Touching includes diagonals, so a number has up to eight neighbours it may not repeat in.'**
+  String get g60Rule2;
+
+  /// No description provided for @g60Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Given numbers are printed in bold and cannot be changed.'**
+  String get g60Rule4;
+
+  /// No description provided for @g60Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the smallest regions. A two-cell region only has two arrangements.'**
+  String get g60Tip1;
+
+  /// No description provided for @g60Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A 1 rules out 1 in all eight cells around it, which often settles a neighbouring region at once.'**
+  String get g60Tip2;
+
+  /// No description provided for @g60Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Where a large region wraps around a small one, the small one usually resolves first.'**
+  String get g60Tip3;
+
+  /// No description provided for @g60AllRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'Every region is filled correctly.'**
+  String get g60AllRegions;
+
+  /// No description provided for @g60RepeatedInRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'A number is repeated inside a region.'**
+  String get g60RepeatedInRegion;
+
+  /// No description provided for @g60PairsTouching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} pair of touching cells shares a number.} other{{count} pairs of touching cells share a number.}}'**
+  String g60PairsTouching(num count);
+
+  /// No description provided for @g60RegionHolds.
+  ///
+  /// In en, this message translates to:
+  /// **'That region holds 1 to {highest} — choose one.'**
+  String g60RegionHolds(Object highest);
+
+  /// No description provided for @g60CellsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left.} other{{count} cells left.}}'**
+  String g60CellsLeft(num count);
+
+  /// No description provided for @g60TooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'too large for this region'**
+  String get g60TooLarge;
+
+  /// No description provided for @g60Region.
+  ///
+  /// In en, this message translates to:
+  /// **'region {region} of {size} cells'**
+  String g60Region(Object region, Object size);
 }
 
 class _AppLocalizationsDelegate

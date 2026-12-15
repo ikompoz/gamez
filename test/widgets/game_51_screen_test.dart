@@ -19,6 +19,8 @@ const _shippedAnswer = [
   [2, 0, 3, 4, 1],
 ];
 
+final _en = lookupAppLocalizations(const Locale('en'));
+
 Future<void> _pumpGame(WidgetTester tester) async {
   await tester.pumpWidget(const MaterialApp(home: GameScreen()));
   await tester.pump();
@@ -256,7 +258,7 @@ void main() {
 
     expect(find.byType(WinBanner), findsOneWidget);
     expect(_pillValue(tester, 'LEFT'), '0');
-    expect(find.textContaining('Who owns the fish? German.'), findsWidgets);
+    expect(find.textContaining('Who owns the fish? The German.'), findsWidgets);
     expect(_pillValue(tester, 'BEST'), isNot('—'));
   });
 
@@ -447,7 +449,10 @@ void main() {
       expect(_pillValue(tester, 'Left'), '9');
       await tester.tap(find.text('Clues'));
       await tester.pump();
-      expect(find.textContaining(r.clues.first.text), findsOneWidget);
+      expect(
+        find.textContaining(clueText(_en, r, r.clues.first)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('solving it wins and keeps a best for that size', (
@@ -476,7 +481,11 @@ void main() {
       await pumpSize(tester, RiddleSize.medium);
       await tester.tap(find.text('Clues'));
       await tester.pump();
-      final first = dealt(RiddleSize.medium).clues.first.text;
+      final first = clueText(
+        _en,
+        dealt(RiddleSize.medium),
+        dealt(RiddleSize.medium).clues.first,
+      );
       expect(find.textContaining(first), findsOneWidget);
 
       await tester.tap(find.byTooltip('New game'));

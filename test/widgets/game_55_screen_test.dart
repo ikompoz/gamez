@@ -36,7 +36,7 @@ Finder _cellFinder(int row, int col) => find
       (w) =>
           w is Semantics &&
           (w.properties.label ?? '').startsWith(
-            'Row ${row + 1} column ${col + 1},',
+            'Row ${row + 1}, column ${col + 1},',
           ),
     )
     .first;
@@ -155,13 +155,14 @@ void main() {
                 (w) =>
                     w is Semantics &&
                     (w.properties.label ?? '').startsWith(
-                      '${edge.label} clue ${i + 1}: '
+                      '${edge.name[0].toUpperCase()}${edge.name.substring(1)} clue ${i + 1}: '
                       '${reference.clueAt(edge, i)}',
                     ),
               )
               .evaluate(),
           isNotEmpty,
-          reason: '${edge.label} clue $i',
+          reason:
+              '${edge.name[0].toUpperCase()}${edge.name.substring(1)} clue $i',
         );
       }
     }
@@ -409,7 +410,7 @@ void main() {
                       (w) =>
                           w is Semantics &&
                           (w.properties.label ?? '').startsWith(
-                            '${edge.label} clue ${i + 1}:',
+                            '${edge.name[0].toUpperCase()}${edge.name.substring(1)} clue ${i + 1}:',
                           ),
                     )
                     .first,
@@ -442,7 +443,7 @@ void main() {
                       (w) =>
                           w is Semantics &&
                           (w.properties.label ?? '').startsWith(
-                            '${edge.label} clue ${i + 1}:',
+                            '${edge.name[0].toUpperCase()}${edge.name.substring(1)} clue ${i + 1}:',
                           ),
                     )
                     .first,

@@ -22,25 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Place two stars in every row, every column and every outlined '
-      'region.',
-  rules: [
-    'Tap a cell once for a star, again to mark it as ruled out, again to '
-        'clear it.',
-    'No two stars may touch — not even diagonally.',
-    'Every row, column and region takes exactly two stars, no more.',
-    'The dots are only your own notes; they do not affect the rules.',
-  ],
-  tips: [
-    'A region squeezed into two rows must use both of them, so every '
-        'other cell in those rows is ruled out.',
-    'Once a row has its two stars, rule out the rest of it — that usually '
-        'settles a neighbouring region.',
-    'A star rules out all eight cells around it, which is the strongest '
-        'single deduction on the board.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g52Objective,
+  rules: [l.g52Rule1, l.g52Rule2, l.g52Rule3, l.g52Rule4],
+  tips: [l.g52Tip1, l.g52Tip2, l.g52Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -132,45 +117,46 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every row, column and region has two stars.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g52AllStars;
 
     final wrong = _game.conflicts().length;
     if (wrong > 0) {
-      return '$wrong ${wrong == 1 ? "star breaks" : "stars break"} a rule.';
+      return l.g52StarsBreaking(wrong);
     }
 
     final left = _game.totalStars - _game.starCount;
-    if (left <= 0) return 'All stars placed, but something is wrong.';
-    return '$left ${left == 1 ? "star" : "stars"} left to place.';
+    if (left <= 0) return l.g52AllPlacedWrong;
+    return l.g52StarsLeft(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final conflicts = _game.isSolved ? const <(int, int)>{} : _game.conflicts();
 
     return GameScaffold(
-      title: 'Star Battle',
-      rules: _rules,
+      title: l.game52Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my marks',
+          tooltip: l.g52ClearMarks,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Stars',
+            label: l.g52Stars,
             value: '${_game.starCount}/${_game.totalStars}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -179,13 +165,16 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : _game.difficulty.summary,
+                  ? l.commonNotRecordedHint
+                  : l.g52Summary(
+                      _game.difficulty.starsPerLine,
+                      _game.difficulty.size,
+                    ),
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -207,15 +196,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a star'),
+            label: Text(
+              l.g52RevealStar,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -238,7 +231,10 @@ class _DifficultyPicker extends StatelessWidget {
           for (final difficulty in Difficulty.values)
             ButtonSegment(
               value: difficulty,
-              label: Text('${difficulty.size}×${difficulty.size}'),
+              label: Text(
+                '${difficulty.size}×${difficulty.size}',
+                textDirection: context.languageDirection,
+              ),
             ),
         ],
         selected: {selected},
@@ -359,15 +355,22 @@ class _Cell extends StatelessWidget {
       width: 0.5,
     );
 
+    final l = context.l10n;
+    var label = l.commonCellState(
+      l.commonCellState(
+        l.commonCellAt(row + 1, col + 1),
+        l.g52Region(region + 1),
+      ),
+      switch (mark) {
+        CellMark.star => l.g52Star,
+        CellMark.excluded => l.g52RuledOut,
+        CellMark.empty => l.commonEmpty,
+      },
+    );
+    if (conflicted) label = l.commonCellState(label, l.commonBreaksRule);
+
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, region ${region + 1}, '
-          '${switch (mark) {
-            CellMark.star => 'star',
-            CellMark.excluded => 'ruled out',
-            CellMark.empty => 'empty',
-          }}'
-          '${conflicted ? ", breaks a rule" : ""}',
+      label: label,
       button: true,
       excludeSemantics: true,
       onTap: onTap,

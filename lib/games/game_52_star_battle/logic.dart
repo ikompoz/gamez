@@ -51,15 +51,6 @@ enum Difficulty {
   final int starsPerLine;
 
   const Difficulty({required this.size, required this.starsPerLine});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Classic',
-    Difficulty.hard => 'Large',
-  };
-
-  /// How the puzzle describes itself, e.g. "8×8, 2 stars".
-  String get summary =>
-      '$size×$size, $starsPerLine ${starsPerLine == 1 ? "star" : "stars"}';
 }
 
 /// A Star Battle puzzle and the marks the player has made.
@@ -442,7 +433,9 @@ class StarBattleGame {
       }
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// How long generation may run before it gives up.

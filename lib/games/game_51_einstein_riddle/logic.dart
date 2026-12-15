@@ -52,17 +52,16 @@ class Clue {
   /// Value index within [categoryB], or the house for [ClueKind.atHouse].
   final int valueB;
 
-  /// How the clue reads to the player.
-  final String text;
-
   const Clue({
     required this.kind,
     required this.categoryA,
     required this.valueA,
     required this.categoryB,
     required this.valueB,
-    required this.text,
   });
+
+  @override
+  String toString() => '${kind.name}($categoryA:$valueA, $categoryB:$valueB)'; // l10n-ignore
 
   /// Whether [arrangement] satisfies this clue.
   ///
@@ -97,15 +96,11 @@ class Riddle {
 
   final List<Clue> clues;
 
-  /// What the player is ultimately being asked, e.g. "Who owns the fish?".
-  final String question;
-
   const Riddle({
     required this.name,
     required this.houseCount,
     required this.categories,
     required this.clues,
-    required this.question,
   });
 
   /// Every arrangement satisfying every clue, stopping at [limit].
@@ -258,7 +253,7 @@ class EinsteinRiddleGame {
       // not a riddle. Failing loudly here beats shipping a puzzle that
       // cannot be reasoned to a single answer.
       throw StateError(
-        '${this.riddle.name} does not have exactly one solution',
+        '${this.riddle.name} does not have exactly one solution', // l10n-ignore
       );
     }
     answer = derived;
@@ -420,90 +415,52 @@ class EinsteinRiddleGame {
 /// The clues are the standard ones. The answer is not written down
 /// anywhere — [Riddle.solve] derives it, and a test checks that the clues
 /// admit exactly one arrangement.
+// Category and value names are ids, not copy: the screen words them.
 const Riddle kClassicZebra = Riddle(
-  name: "Einstein's Riddle",
+  name: "Einstein's Riddle", // l10n-ignore
   houseCount: 5,
-  question: 'Who owns the fish?',
   categories: [
     Category(
-      name: 'Nationality',
-      values: ['Brit', 'Swede', 'Dane', 'Norwegian', 'German'],
+      name: 'Nationality', // l10n-ignore
+      values: ['Brit', 'Swede', 'Dane', 'Norwegian', 'German'], // l10n-ignore
     ),
     Category(
-      name: 'Colour',
-      values: ['Red', 'Green', 'White', 'Yellow', 'Blue'],
+      name: 'Colour', // l10n-ignore
+      values: ['Red', 'Green', 'White', 'Yellow', 'Blue'], // l10n-ignore
     ),
-    Category(name: 'Drink', values: ['Tea', 'Coffee', 'Milk', 'Beer', 'Water']),
     Category(
-      name: 'Smoke',
+      name: 'Drink', // l10n-ignore
+      values: ['Tea', 'Coffee', 'Milk', 'Beer', 'Water'], // l10n-ignore
+    ),
+    Category(
+      name: 'Smoke', // l10n-ignore
       values: ['Marlboro', 'Dunhill', 'Blend', 'BlueMaster', 'Prince'],
     ),
-    Category(name: 'Pet', values: ['Dog', 'Bird', 'Cat', 'Horse', 'Fish']),
+    Category(
+      name: 'Pet', // l10n-ignore
+      values: ['Dog', 'Bird', 'Cat', 'Horse', 'Fish'], // l10n-ignore
+    ),
   ],
   clues: [
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 0,
-      valueA: 0,
-      categoryB: 1,
-      valueB: 0,
-      text: 'The Brit lives in the red house.',
-    ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 0,
-      valueA: 1,
-      categoryB: 4,
-      valueB: 0,
-      text: 'The Swede keeps dogs.',
-    ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 0,
-      valueA: 2,
-      categoryB: 2,
-      valueB: 0,
-      text: 'The Dane drinks tea.',
-    ),
+    Clue(kind: ClueKind.same, categoryA: 0, valueA: 0, categoryB: 1, valueB: 0),
+    Clue(kind: ClueKind.same, categoryA: 0, valueA: 1, categoryB: 4, valueB: 0),
+    Clue(kind: ClueKind.same, categoryA: 0, valueA: 2, categoryB: 2, valueB: 0),
     Clue(
       kind: ClueKind.immediatelyLeftOf,
       categoryA: 1,
       valueA: 1,
       categoryB: 1,
       valueB: 2,
-      text: 'The green house is immediately left of the white house.',
     ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 1,
-      valueA: 1,
-      categoryB: 2,
-      valueB: 1,
-      text: 'The green house’s owner drinks coffee.',
-    ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 3,
-      valueA: 0,
-      categoryB: 4,
-      valueB: 1,
-      text: 'The person who smokes Marlboro keeps birds.',
-    ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 1,
-      valueA: 3,
-      categoryB: 3,
-      valueB: 1,
-      text: 'The owner of the yellow house smokes Dunhill.',
-    ),
+    Clue(kind: ClueKind.same, categoryA: 1, valueA: 1, categoryB: 2, valueB: 1),
+    Clue(kind: ClueKind.same, categoryA: 3, valueA: 0, categoryB: 4, valueB: 1),
+    Clue(kind: ClueKind.same, categoryA: 1, valueA: 3, categoryB: 3, valueB: 1),
     Clue(
       kind: ClueKind.atHouse,
       categoryA: 2,
       valueA: 2,
       categoryB: 0,
       valueB: 2,
-      text: 'The man in the centre house drinks milk.',
     ),
     Clue(
       kind: ClueKind.atHouse,
@@ -511,7 +468,6 @@ const Riddle kClassicZebra = Riddle(
       valueA: 3,
       categoryB: 0,
       valueB: 0,
-      text: 'The Norwegian lives in the first house.',
     ),
     Clue(
       kind: ClueKind.nextTo,
@@ -519,7 +475,6 @@ const Riddle kClassicZebra = Riddle(
       valueA: 2,
       categoryB: 4,
       valueB: 2,
-      text: 'The man who smokes Blend lives next to the cat owner.',
     ),
     Clue(
       kind: ClueKind.nextTo,
@@ -527,31 +482,15 @@ const Riddle kClassicZebra = Riddle(
       valueA: 3,
       categoryB: 3,
       valueB: 1,
-      text: 'The man who keeps horses lives next to the Dunhill smoker.',
     ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 3,
-      valueA: 3,
-      categoryB: 2,
-      valueB: 3,
-      text: 'The BlueMaster smoker drinks beer.',
-    ),
-    Clue(
-      kind: ClueKind.same,
-      categoryA: 0,
-      valueA: 4,
-      categoryB: 3,
-      valueB: 4,
-      text: 'The German smokes Prince.',
-    ),
+    Clue(kind: ClueKind.same, categoryA: 3, valueA: 3, categoryB: 2, valueB: 3),
+    Clue(kind: ClueKind.same, categoryA: 0, valueA: 4, categoryB: 3, valueB: 4),
     Clue(
       kind: ClueKind.nextTo,
       categoryA: 0,
       valueA: 3,
       categoryB: 1,
       valueB: 4,
-      text: 'The Norwegian lives next to the blue house.',
     ),
     Clue(
       kind: ClueKind.nextTo,
@@ -559,7 +498,6 @@ const Riddle kClassicZebra = Riddle(
       valueA: 2,
       categoryB: 2,
       valueB: 4,
-      text: 'The Blend smoker has a neighbour who drinks water.',
     ),
   ],
 );

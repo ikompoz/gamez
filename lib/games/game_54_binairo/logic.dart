@@ -28,12 +28,7 @@ enum PuzzleMode {
   daily,
 
   /// A fresh random puzzle, as many as you like.
-  practice;
-
-  String get label => switch (this) {
-    PuzzleMode.daily => 'Daily',
-    PuzzleMode.practice => 'Practice',
-  };
+  practice,
 }
 
 /// A Binairo session: a daily puzzle, or free practice.
@@ -149,12 +144,6 @@ class BinairoGame {
       newPractice();
     }
   }
-
-  /// A short label for the loaded puzzle, e.g. "Daily #912" or "6×6".
-  String get title => switch (_mode) {
-    PuzzleMode.daily => 'Daily #${dayNumber ?? 0}',
-    PuzzleMode.practice => '${_practiceSize.size}×${_practiceSize.size}',
-  };
 
   /// The key a screen should persist a best score under.
   ///

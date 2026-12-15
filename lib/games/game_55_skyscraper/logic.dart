@@ -20,19 +20,7 @@ import 'dart:math';
 const int kEmpty = 0;
 
 /// Which edge a clue sits on.
-enum Edge {
-  top,
-  bottom,
-  left,
-  right;
-
-  String get label => switch (this) {
-    Edge.top => 'top',
-    Edge.bottom => 'bottom',
-    Edge.left => 'left',
-    Edge.right => 'right',
-  };
-}
+enum Edge { top, bottom, left, right }
 
 /// How large a puzzle to generate.
 enum Difficulty {
@@ -44,12 +32,6 @@ enum Difficulty {
   final int size;
 
   const Difficulty({required this.size});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 
   String get summary => '$size×$size';
 }

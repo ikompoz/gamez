@@ -22,25 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill every thermometer so the number beside each row and column '
-      'matches how many of its cells hold mercury.',
-  rules: [
-    'Mercury rises from the round bulb end and never leaves a gap.',
-    'Tap a cell to fill up to it; tap it again to drain back below it.',
-    'A thermometer may be left empty, filled to the top, or anywhere '
-        'between.',
-    'Every cell on the board belongs to exactly one thermometer.',
-  ],
-  tips: [
-    'A row whose clue equals its width must be completely full, which '
-        'fixes the bottom of every thermometer crossing it.',
-    'A clue of zero empties every bulb in that line — and a bulb that '
-        'cannot fill means nothing above it can either.',
-    'Work from the bulbs: mercury has to reach a cell before anything '
-        'past it can fill.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g53Objective,
+  rules: [l.g53Rule1, l.g53Rule2, l.g53Rule3, l.g53Rule4],
+  tips: [l.g53Tip1, l.g53Tip2, l.g53Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -135,43 +120,43 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every row and column matches.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g53AllMatch;
 
     final over = _game.overfilledRows.length + _game.overfilledColumns.length;
     if (over > 0) {
-      return '$over ${over == 1 ? "line has" : "lines have"} too much '
-          'mercury.';
+      return l.g53TooMuch(over);
     }
 
     final wrong = _game.wrongRows.length + _game.wrongColumns.length;
-    return '$wrong ${wrong == 1 ? "line does" : "lines do"} not match yet.';
+    return l.g53NotMatching(wrong);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Thermometers',
-      rules: _rules,
+      title: l.game53Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Drain every thermometer',
+          tooltip: l.g53DrainAll,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Lines left',
+            label: l.g53LinesLeft,
             value: '${_game.wrongRows.length + _game.wrongColumns.length}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -180,13 +165,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -204,15 +189,16 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Fill one thermometer'),
+            label: Text(l.g53FillOne, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -233,7 +219,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -308,8 +300,11 @@ class _Board extends StatelessWidget {
                               game.colClues[c],
                               !game.wrongColumns.contains(c),
                               game.overfilledColumns.contains(c),
-                              'Column ${c + 1} needs ${game.colClues[c]}, '
-                              'has ${game.filledInColumn(c)}',
+                              context.l10n.g53ColumnClue(
+                                c + 1,
+                                game.colClues[c],
+                                game.filledInColumn(c),
+                              ),
                             ),
                           ),
                       ],
@@ -326,8 +321,11 @@ class _Board extends StatelessWidget {
                               game.rowClues[r],
                               !game.wrongRows.contains(r),
                               game.overfilledRows.contains(r),
-                              'Row ${r + 1} needs ${game.rowClues[r]}, '
-                              'has ${game.filledInRow(r)}',
+                              context.l10n.g53RowClue(
+                                r + 1,
+                                game.rowClues[r],
+                                game.filledInRow(r),
+                              ),
                             ),
                           ),
                           for (var c = 0; c < game.size; c++)
@@ -411,16 +409,22 @@ class _Cell extends StatelessWidget {
       );
     }
 
+    final l = context.l10n;
+    final label = l.commonCellState(
+      l.commonCellState(
+        l.commonCellAt(row + 1, col + 1),
+        '${l.g53Thermometer(owner + 1)} '
+        '${isBulb
+            ? l.g53Bulb
+            : isTip
+            ? l.g53Tip
+            : l.g53Middle}',
+      ),
+      filled ? l.g53Filled : l.commonEmpty,
+    );
+
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          'thermometer ${owner + 1} '
-          '${isBulb
-              ? "bulb"
-              : isTip
-              ? "tip"
-              : "middle"}, '
-          '${filled ? "filled" : "empty"}',
+      label: label,
       button: true,
       excludeSemantics: true,
       onTap: onTap,

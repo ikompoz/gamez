@@ -22,23 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill the grid with building heights so every edge number matches '
-      'how many buildings are visible from that side.',
-  rules: [
-    'Each row and column uses every height from 1 to the grid size once.',
-    'A building is visible unless something taller stands in front of it.',
-    'Tap a cell, then a height. Tap the same height again to clear it.',
-    'The numbers outside the grid count visible buildings looking in.',
-  ],
-  tips: [
-    'A clue of 1 means the tallest building is right at that edge.',
-    'A clue equal to the grid size means the line climbs steadily: '
-        '1, 2, 3, and so on.',
-    'A clue of 2 on a 4×4 rules out the tallest building from the two '
-        'cells nearest that edge.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g55Objective,
+  rules: [l.g55Rule1, l.g55Rule2, l.g55Rule3, l.g55Rule4],
+  tips: [l.g55Tip1, l.g55Tip2, l.g55Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -177,29 +164,29 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every clue matches.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g55AllClues;
 
     if (_checkWork) {
       final repeats = _game.duplicates.length;
       if (repeats > 0) {
-        return 'A height is repeated in a row or column.';
+        return l.g55HeightRepeated;
       }
       final broken = _game.brokenClues.length;
       if (broken > 0) {
-        return '$broken ${broken == 1 ? "line does" : "lines do"} not match '
-            'its clue.';
+        return l.g55LinesWrong(broken);
       }
     }
 
-    if (_selectedRow != null) return 'Choose a height for that cell.';
+    if (_selectedRow != null) return l.g55ChooseHeight;
 
     final left = _game.emptyCount;
-    return '$left ${left == 1 ? "cell" : "cells"} left to fill.';
+    return l.commonCellsLeftToFill(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final duplicates = _checkWork && !_game.isSolved
         ? _game.duplicates
         : const <(int, int)>{};
@@ -208,32 +195,32 @@ class _GameScreenState extends State<GameScreen> {
         : const <(Edge, int)>{};
 
     return GameScaffold(
-      title: 'Skyscrapers',
-      rules: _rules,
+      title: l.game55Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my entries',
+          tooltip: l.commonClearEntries,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.emptyCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -242,13 +229,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -273,9 +260,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           _HeightPad(
@@ -288,7 +276,10 @@ class _GameScreenState extends State<GameScreen> {
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -309,7 +300,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -344,7 +341,12 @@ class _HeightPad extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: Insets.xs),
               child: Semantics(
-                label: 'Height $height${enabled ? "" : ", pick a cell first"}',
+                label: enabled
+                    ? context.l10n.g55HeightButton(height)
+                    : context.l10n.commonCellState(
+                        context.l10n.g55HeightButton(height),
+                        context.l10n.commonPickCellFirst,
+                      ),
                 button: true,
                 excludeSemantics: true,
                 onTap: enabled ? () => onHeight(height) : null,
@@ -356,7 +358,7 @@ class _HeightPad extends StatelessWidget {
               ),
             ),
           Semantics(
-            label: 'Clear the cell',
+            label: context.l10n.commonClearCell,
             button: true,
             excludeSemantics: true,
             onTap: enabled ? onClear : null,
@@ -373,6 +375,18 @@ class _HeightPad extends StatelessWidget {
 }
 
 class _Board extends StatelessWidget {
+  String _clueLabel(AppLocalizations l, Edge edge, int index, bool wrong) {
+    final clue = game.clueAt(edge, index);
+    final seen = game.visibleFrom(edge, index);
+    final label = switch (edge) {
+      Edge.top => l.g55ClueTop(index + 1, clue, seen),
+      Edge.bottom => l.g55ClueBottom(index + 1, clue, seen),
+      Edge.left => l.g55ClueLeft(index + 1, clue, seen),
+      Edge.right => l.g55ClueRight(index + 1, clue, seen),
+    };
+    return wrong ? l.commonCellState(label, l.g55NoMatch) : label;
+  }
+
   final SkyscrapersGame game;
   final int? selectedRow;
   final int? selectedCol;
@@ -405,11 +419,7 @@ class _Board extends StatelessWidget {
           Widget clue(Edge edge, int index) {
             final wrong = brokenClues.contains((edge, index));
             return Semantics(
-              label:
-                  '${edge.label} clue ${index + 1}: '
-                  '${game.clueAt(edge, index)} visible, '
-                  'currently ${game.visibleFrom(edge, index)}'
-                  '${wrong ? ", does not match" : ""}',
+              label: _clueLabel(context.l10n, edge, index, wrong),
               excludeSemantics: true,
               child: Center(
                 child: FittedBox(
@@ -423,6 +433,7 @@ class _Board extends StatelessWidget {
                         fontSize: 16,
                         color: wrong ? GameColors.danger : scheme.onSurface,
                       ),
+                      textDirection: context.languageDirection,
                     ),
                   ),
                 ),
@@ -533,13 +544,17 @@ class _Cell extends StatelessWidget {
       background = surface.cell;
     }
 
+    final l = context.l10n;
+    var label = l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      value == kEmpty ? l.commonEmpty : l.g55HeightCell(value),
+    );
+    if (fixed) label = l.commonCellState(label, l.commonGiven);
+    if (selected) label = l.commonCellState(label, l.commonSelected);
+    if (duplicated) label = l.commonCellState(label, l.commonRepeated);
+
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${value == kEmpty ? "empty" : "height $value"}'
-          '${fixed ? ", given" : ""}'
-          '${selected ? ", selected" : ""}'
-          '${duplicated ? ", repeated" : ""}',
+      label: label,
       button: !fixed,
       selected: selected,
       excludeSemantics: true,
@@ -580,6 +595,7 @@ class _Cell extends StatelessWidget {
                           ? scheme.onSurface
                           : GameColors.info,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),

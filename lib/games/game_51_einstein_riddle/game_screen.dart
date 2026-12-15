@@ -24,26 +24,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Work out which house holds each value of every category — then '
-      'answer the question.',
-  rules: [
-    'The houses stand in a row, numbered from 1 on the left.',
-    'Classic is the famous five-house riddle. Easy, Medium and Hard deal a '
-        'new riddle of 3, 4 or 5 houses each time.',
-    'Every value appears in exactly one house, so no value repeats in a '
-        'row of the grid.',
-    'Tap a cell to cycle through that category’s values.',
-    'The clues are enough to pin down one arrangement and no other.',
-  ],
-  tips: [
-    '"The Norwegian lives in the first house" and "the centre house '
-        'drinks milk" each fix a cell outright — start there.',
-    '"Next to" means either side; "immediately left of" does not.',
-    'The clue list is always a tap away, and highlights the ones your '
-        'grid currently contradicts.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g51Objective,
+  rules: [l.g51Rule1, l.g51Rule2, l.g51Rule3, l.g51Rule4, l.g51Rule5],
+  tips: [l.g51Tip1, l.g51Tip2, l.g51Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -145,32 +129,33 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isSolved) {
-      return '${_game.riddle.question} ${_game.questionAnswer}.';
+      return riddleAnswer(l, _game);
     }
 
     final broken = _game.brokenClues.length;
     if (broken > 0) {
-      return '$broken ${broken == 1 ? "clue is" : "clues are"} contradicted.';
+      return l.g51CluesBroken(broken);
     }
 
     final repeated = _game.duplicates.length;
     if (repeated > 0) {
-      return 'A value is used twice in the same row.';
+      return l.g51ValueTwice;
     }
 
     final left = _game.emptyCount;
-    return '$left ${left == 1 ? "cell" : "cells"} left to work out.';
+    return l.g51CellsLeft(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final broken = _game.brokenClues.toSet();
 
     return GameScaffold(
-      title: "Einstein's Riddle",
-      rules: _rules,
+      title: l.game51Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
@@ -178,39 +163,48 @@ class _GameScreenState extends State<GameScreen> {
         // would read as a cancelled menu.)
         PopupMenuButton<int>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Riddle',
+          tooltip: l.g51RiddleMenu,
           initialValue: _size == null ? 0 : _size!.index + 1,
           onSelected: (i) => _setSize(i == 0 ? null : RiddleSize.values[i - 1]),
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 0, child: Text('Classic (5 houses)')),
+            PopupMenuItem(
+              value: 0,
+              child: Text(
+                l.g51ClassicOption,
+                textDirection: context.languageDirection,
+              ),
+            ),
             for (final s in RiddleSize.values)
               PopupMenuItem(
                 value: s.index + 1,
-                child: Text('${s.label} (${s.houses} houses, new each time)'),
+                child: Text(
+                  l.g51SizeOption(levelName(l, s), s.houses),
+                  textDirection: context.languageDirection,
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear the grid',
+          tooltip: l.g51ClearGrid,
           onPressed: _game.moves > 0 && !_game.isSolved ? _clearGrid : null,
         ),
         IconButton(
           icon: Icon(_checkWork ? Icons.spellcheck : Icons.check_box_outlined),
-          tooltip: _checkWork ? 'Stop checking' : 'Check my work',
+          tooltip: _checkWork ? l.g51StopChecking : l.g51CheckWork,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.emptyCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -219,22 +213,23 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '${_game.riddle.question} ${_game.questionAnswer}.',
+              message: riddleAnswer(l, _game),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : 'Solved in ${_game.moves} moves',
+                  ? l.commonNotRecordedHint
+                  : l.commonSolvedInMoves(_game.moves),
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: _size == null ? 'Start Over' : 'New Riddle',
+              playAgainLabel: _size == null ? l.g51StartOver : l.g51NewRiddle,
             )
           : null,
       body: Column(
         children: [
           Text(
             _size == null
-                ? 'Classic riddle · 5 houses'
-                : '${_size!.label} riddle · ${_size!.houses} houses',
+                ? l.g51ClassicLine
+                : l.g51SizeLine(levelName(l, _size!), _size!.houses),
             style: Theme.of(context).textTheme.labelLarge,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Expanded(
@@ -252,9 +247,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           Row(
@@ -269,8 +265,9 @@ class _GameScreenState extends State<GameScreen> {
                     size: 18,
                   ),
                   label: Text(
-                    _showingClues ? 'Grid' : 'Clues',
+                    _showingClues ? l.g51Grid : l.g51Clues,
                     overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -279,9 +276,10 @@ class _GameScreenState extends State<GameScreen> {
                 child: TextButton.icon(
                   onPressed: _game.isSolved ? null : _hint,
                   icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: const Text(
-                    'Reveal a cell',
+                  label: Text(
+                    l.commonRevealCell,
                     overflow: TextOverflow.ellipsis,
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -311,11 +309,12 @@ class _ClueList extends StatelessWidget {
       itemBuilder: (context, index) {
         final clue = clues[index];
         final contradicted = broken.contains(clue);
+        final l = context.l10n;
+        final text = clueText(l, game.riddle, clue);
+        final spoken = l.g51ClueLabel(index + 1, text);
 
         return Semantics(
-          label:
-              'Clue ${index + 1}. ${clue.text}'
-              '${contradicted ? " Your grid contradicts this." : ""}',
+          label: contradicted ? '$spoken ${l.g51Contradicts}' : spoken,
           excludeSemantics: true,
           child: Container(
             padding: const EdgeInsets.all(Insets.sm),
@@ -342,12 +341,14 @@ class _ClueList extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: contradicted ? GameColors.danger : null,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
                 Expanded(
                   child: Text(
-                    clue.text,
+                    text,
                     style: Theme.of(context).textTheme.bodyMedium,
+                    textDirection: context.languageDirection,
                   ),
                 ),
                 if (contradicted)
@@ -416,9 +417,10 @@ class _Grid extends StatelessWidget {
                         width: cellWidth,
                         child: Center(
                           child: Text(
-                            'House ${h + 1}',
+                            context.l10n.g51House(h + 1),
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
+                            textDirection: context.languageDirection,
                           ),
                         ),
                       ),
@@ -433,9 +435,13 @@ class _Grid extends StatelessWidget {
                         SizedBox(
                           width: labelWidth,
                           child: Text(
-                            game.riddle.categories[c].name,
+                            riddleCategoryName(
+                              context.l10n,
+                              game.riddle.categories[c].name,
+                            ),
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
+                            textDirection: context.languageDirection,
                           ),
                         ),
                         for (var h = 0; h < game.houseCount; h++)
@@ -485,15 +491,22 @@ class _Cell extends StatelessWidget {
     final surface = GameSurface.of(context);
     final scheme = Theme.of(context).colorScheme;
 
-    final label = game.labelAt(category, house);
+    final l = context.l10n;
+    final id = game.labelAt(category, house);
+    final label = id == null ? null : riddleValueName(l, id);
     final flagged = wrong || repeated;
+    var spoken = l.commonCellState(
+      l.g51CellLabel(
+        riddleCategoryName(l, game.riddle.categories[category].name),
+        house + 1,
+      ),
+      label ?? l.commonEmpty,
+    );
+    if (repeated) spoken = l.commonCellState(spoken, l.g51UsedTwice);
+    if (wrong) spoken = l.commonCellState(spoken, l.g51Wrong);
 
     return Semantics(
-      label:
-          '${game.riddle.categories[category].name}, house ${house + 1}, '
-          '${label ?? "empty"}'
-          '${repeated ? ", used twice" : ""}'
-          '${wrong ? ", wrong" : ""}',
+      label: spoken,
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -541,6 +554,7 @@ class _Cell extends StatelessWidget {
                           ? GameColors.danger
                           : scheme.onSurface,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -551,3 +565,148 @@ class _Cell extends StatelessWidget {
     );
   }
 }
+
+// ── Words for the riddle's ids ─────────────────────────────────────────────
+
+/// A category's name, e.g. "Nationality". Ids the app does not know (test
+/// riddles) read as themselves.
+String riddleCategoryName(AppLocalizations l, String id) => switch (id) {
+  'Nationality' => l.g51CatNationality,
+  'Colour' => l.g51CatColour,
+  'Pet' => l.g51CatPet,
+  'Drink' => l.g51CatDrink,
+  'Hobby' => l.g51CatHobby,
+  'Smoke' => l.g51CatSmoke,
+  _ => id,
+};
+
+/// A value as it reads in the grid, e.g. "Brit". Cigarette brands are
+/// names and read the same everywhere.
+String riddleValueName(AppLocalizations l, String id) => switch (id) {
+  'Brit' => l.g51VBrit,
+  'Swede' => l.g51VSwede,
+  'Dane' => l.g51VDane,
+  'Norwegian' => l.g51VNorwegian,
+  'German' => l.g51VGerman,
+  'Italian' => l.g51VItalian,
+  'Red' => l.g51VRed,
+  'Green' => l.g51VGreen,
+  'White' => l.g51VWhite,
+  'Yellow' => l.g51VYellow,
+  'Blue' => l.g51VBlue,
+  'Orange' => l.g51VOrange,
+  'Dog' => l.g51VDog,
+  'Cat' => l.g51VCat,
+  'Bird' => l.g51VBird,
+  'Horse' => l.g51VHorse,
+  'Fish' => l.g51VFish,
+  'Rabbit' => l.g51VRabbit,
+  'Tea' => l.g51VTea,
+  'Coffee' => l.g51VCoffee,
+  'Milk' => l.g51VMilk,
+  'Juice' => l.g51VJuice,
+  'Water' => l.g51VWater,
+  'Cocoa' => l.g51VCocoa,
+  'Beer' => l.g51VBeer,
+  'Chess' => l.g51VChess,
+  'Painting' => l.g51VPainting,
+  'Gardening' => l.g51VGardening,
+  'Cycling' => l.g51VCycling,
+  'Music' => l.g51VMusic,
+  'Reading' => l.g51VReading,
+  _ => id,
+};
+
+/// The person a value picks out, as the subject of a clue: "the Brit",
+/// "the person in the red house", "the tea drinker".
+String riddleValuePhrase(AppLocalizations l, String id) => switch (id) {
+  'Brit' => l.g51PBrit,
+  'Swede' => l.g51PSwede,
+  'Dane' => l.g51PDane,
+  'Norwegian' => l.g51PNorwegian,
+  'German' => l.g51PGerman,
+  'Italian' => l.g51PItalian,
+  'Red' => l.g51PRed,
+  'Green' => l.g51PGreen,
+  'White' => l.g51PWhite,
+  'Yellow' => l.g51PYellow,
+  'Blue' => l.g51PBlue,
+  'Orange' => l.g51POrange,
+  'Dog' => l.g51PDog,
+  'Cat' => l.g51PCat,
+  'Bird' => l.g51PBird,
+  'Horse' => l.g51PHorse,
+  'Fish' => l.g51PFish,
+  'Rabbit' => l.g51PRabbit,
+  'Tea' => l.g51PTea,
+  'Coffee' => l.g51PCoffee,
+  'Milk' => l.g51PMilk,
+  'Juice' => l.g51PJuice,
+  'Water' => l.g51PWater,
+  'Cocoa' => l.g51PCocoa,
+  'Chess' => l.g51PChess,
+  'Painting' => l.g51PPainting,
+  'Gardening' => l.g51PGardening,
+  'Cycling' => l.g51PCycling,
+  'Music' => l.g51PMusic,
+  'Reading' => l.g51PReading,
+  _ => id,
+};
+
+String _capitalized(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// How [clue] reads. The classic riddle keeps its own famous wording; a
+/// dealt one is built from the clue's kind and the two values it names.
+String clueText(AppLocalizations l, Riddle riddle, Clue clue) {
+  if (identical(riddle, kClassicZebra)) {
+    final classic = _classicClue(l, kClassicZebra.clues.indexOf(clue));
+    if (classic != null) return classic;
+  }
+  String who(int category, int value) =>
+      riddleValuePhrase(l, riddle.categories[category].values[value]);
+  final a = who(clue.categoryA, clue.valueA);
+  final text = switch (clue.kind) {
+    ClueKind.atHouse => l.g51ClueAtHouse(a, clue.valueB + 1),
+    ClueKind.same => l.g51ClueSame(a, who(clue.categoryB, clue.valueB)),
+    ClueKind.immediatelyLeftOf => l.g51ClueLeftOf(
+      a,
+      who(clue.categoryB, clue.valueB),
+    ),
+    ClueKind.nextTo => l.g51ClueNextTo(a, who(clue.categoryB, clue.valueB)),
+  };
+  return _capitalized(text);
+}
+
+String? _classicClue(AppLocalizations l, int index) => switch (index) {
+  0 => l.g51Classic1,
+  1 => l.g51Classic2,
+  2 => l.g51Classic3,
+  3 => l.g51Classic4,
+  4 => l.g51Classic5,
+  5 => l.g51Classic6,
+  6 => l.g51Classic7,
+  7 => l.g51Classic8,
+  8 => l.g51Classic9,
+  9 => l.g51Classic10,
+  10 => l.g51Classic11,
+  11 => l.g51Classic12,
+  12 => l.g51Classic13,
+  13 => l.g51Classic14,
+  14 => l.g51Classic15,
+  _ => null,
+};
+
+/// What the riddle asks: about the last value of the last category, whose
+/// owner [EinsteinRiddleGame.questionAnswer] reports.
+String riddleQuestion(AppLocalizations l, Riddle riddle) {
+  if (identical(riddle, kClassicZebra)) return l.g51ClassicQuestion;
+  final last = riddle.categories.last;
+  return l.g51Question(riddleValuePhrase(l, last.values.last));
+}
+
+/// The question and its answer, e.g. "Who owns the fish? The German."
+String riddleAnswer(AppLocalizations l, EinsteinRiddleGame game) => l.g51Solved(
+  riddleQuestion(l, game.riddle),
+  _capitalized(riddleValuePhrase(l, game.questionAnswer)),
+);

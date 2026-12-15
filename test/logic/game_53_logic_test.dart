@@ -173,8 +173,11 @@ void main() {
       final game = rowsGame([1, 2, 3]);
 
       expect(game.rowClues, [1, 2, 3]);
-      expect(game.colClues, [3, 2, 1],
-          reason: 'column 0 is filled in all three rows');
+      expect(game.colClues, [
+        3,
+        2,
+        1,
+      ], reason: 'column 0 is filled in all three rows');
     });
 
     test('an empty answer gives zero clues', () {
@@ -210,7 +213,11 @@ void main() {
       game.setFill(0, 1);
 
       expect(game.overfilledRows, isEmpty);
-      expect(game.wrongRows, contains(0), reason: 'not finished, but not wrong');
+      expect(
+        game.wrongRows,
+        contains(0),
+        reason: 'not finished, but not wrong',
+      );
     });
   });
 
@@ -254,16 +261,22 @@ void main() {
       const other = [0, 0, 1, 0, 1, 0, 1, 2];
 
       final game = ThermometersGame.fromThermometers(4, tubes, stored);
-      expect(game.countSolutions(limit: 3), 2,
-          reason: 'this fixture must be ambiguous to prove anything');
+      expect(
+        game.countSolutions(limit: 3),
+        2,
+        reason: 'this fixture must be ambiguous to prove anything',
+      );
       expect(other, isNot(equals(stored)));
 
       for (var i = 0; i < other.length; i++) {
         game.setFill(i, other[i]);
       }
 
-      expect(game.isSolved, isTrue,
-          reason: 'the clues decide a win, not the stored arrangement');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'the clues decide a win, not the stored arrangement',
+      );
     });
 
     test('the right total in the wrong places does not win', () {
@@ -301,8 +314,11 @@ void main() {
       expect(game.rowClues, [1, 1]);
       expect(game.colClues, [2, 0]);
 
-      expect(game.countSolutions(limit: 3), 1,
-          reason: 'the column clues pin it down');
+      expect(
+        game.countSolutions(limit: 3),
+        1,
+        reason: 'the column clues pin it down',
+      );
     });
 
     test('reports none for impossible clues', () {
@@ -315,14 +331,21 @@ void main() {
       game.setFill(0, 2);
 
       expect(game.isSolved, isFalse);
-      expect(game.countSolutions(), 1, reason: 'the empty answer is the only one');
+      expect(
+        game.countSolutions(),
+        1,
+        reason: 'the empty answer is the only one',
+      );
     });
 
     test('a starved budget reports exhaustion rather than a wrong count', () {
       // Without a cap, an 8×8 board ran the generator for **190 seconds**
       // before it gave up, because the wall-clock budget was only checked
       // between attempts and a single search never returned.
-      final game = ThermometersGame(difficulty: Difficulty.hard, random: Random(1));
+      final game = ThermometersGame(
+        difficulty: Difficulty.hard,
+        random: Random(1),
+      );
 
       game.countSolutions(limit: 2, maxSteps: 1);
 
@@ -373,11 +396,16 @@ void main() {
       // The failure this replaced: 38 of 40 puzzles had a diagonal tube.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              ThermometersGame(difficulty: difficulty, random: Random(seed));
+          final game = ThermometersGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.allThermometersAreStraight, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.allThermometersAreStraight,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -387,11 +415,16 @@ void main() {
       // clues had almost nothing to constrain.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              ThermometersGame(difficulty: difficulty, random: Random(seed));
+          final game = ThermometersGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.gridIsFullyTiled, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.gridIsFullyTiled,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -399,11 +432,16 @@ void main() {
     test('every puzzle has exactly one answer', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              ThermometersGame(difficulty: difficulty, random: Random(seed));
+          final game = ThermometersGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -412,19 +450,23 @@ void main() {
       // A one-cell tube has no bulb-to-tip direction, so it is not a
       // thermometer.
       for (final difficulty in Difficulty.values) {
-        final game =
-            ThermometersGame(difficulty: difficulty, random: Random(2));
+        final game = ThermometersGame(
+          difficulty: difficulty,
+          random: Random(2),
+        );
 
         for (final tube in game.thermometers) {
-          expect(tube.length, greaterThanOrEqualTo(2), reason: difficulty.label);
+          expect(tube.length, greaterThanOrEqualTo(2), reason: difficulty.name);
         }
       }
     });
 
     test('the clues are reachable', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ThermometersGame(difficulty: difficulty, random: Random(3));
+        final game = ThermometersGame(
+          difficulty: difficulty,
+          random: Random(3),
+        );
 
         for (var i = 0; i < game.size; i++) {
           expect(game.rowClues[i], inInclusiveRange(0, game.size));
@@ -438,21 +480,26 @@ void main() {
 
       expect(game.isEmpty, isTrue);
       expect(game.moves, 0);
-      expect(game.isSolved, isFalse,
-          reason: 'an all-zero board would be a puzzle with no clues');
+      expect(
+        game.isSolved,
+        isFalse,
+        reason: 'an all-zero board would be a puzzle with no clues',
+      );
     });
 
     test('solving a generated puzzle wins', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ThermometersGame(difficulty: difficulty, random: Random(5));
+        final game = ThermometersGame(
+          difficulty: difficulty,
+          random: Random(5),
+        );
         final answer = game.solve()!;
 
         for (var i = 0; i < answer.length; i++) {
           game.setFill(i, answer[i]);
         }
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
 
@@ -476,8 +523,10 @@ void main() {
     });
 
     test('changing difficulty generates at the new size', () {
-      final game =
-          ThermometersGame(difficulty: Difficulty.easy, random: Random(7));
+      final game = ThermometersGame(
+        difficulty: Difficulty.easy,
+        random: Random(7),
+      );
       expect(game.size, 5);
 
       game.setDifficulty(Difficulty.hard);
@@ -495,16 +544,16 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(4000),
-          reason: 'five large puzzles should not take four seconds');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(4000),
+        reason: 'five large puzzles should not take four seconds',
+      );
     });
 
     test('each difficulty describes itself', () {
       expect(Difficulty.easy.summary, '5×5');
       expect(Difficulty.hard.summary, '8×8');
-      for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
-      }
     });
   });
 

@@ -301,8 +301,11 @@ void main() {
       // the rows each need one.
       final regions = List.generate(4, (_) => List.filled(4, 0));
       final solution = List.generate(4, (_) => List.filled(4, false));
-      final game =
-          StarBattleGame.fromRegions(regions, solution, starsPerLine: 1);
+      final game = StarBattleGame.fromRegions(
+        regions,
+        solution,
+        starsPerLine: 1,
+      );
 
       expect(game.countSolutions(), 0);
       expect(game.isSolvable, isFalse);
@@ -330,11 +333,17 @@ void main() {
           for (var c = 0; c < game.size; c++)
             game.solutionAt(r, c) == other[r][c],
       ].every((same) => same);
-      expect(matchesStored, isFalse,
-          reason: 'this must differ from the stored answer to prove anything');
+      expect(
+        matchesStored,
+        isFalse,
+        reason: 'this must differ from the stored answer to prove anything',
+      );
 
-      expect(game.isSolved, isTrue,
-          reason: 'the rules are what decides a win, not the stored answer');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'the rules are what decides a win, not the stored answer',
+      );
     });
 
     test('the solver agrees with the stored answer', () {
@@ -344,8 +353,11 @@ void main() {
           [for (var c = 0; c < game.size; c++) game.solutionAt(r, c)],
       ]);
 
-      expect(game.isSolved, isTrue,
-          reason: 'the stored answer must satisfy the rules');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'the stored answer must satisfy the rules',
+      );
     });
   });
 
@@ -355,11 +367,16 @@ void main() {
       // holding one, three, four or five stars instead of two.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 8; seed++) {
-          final game =
-              StarBattleGame(difficulty: difficulty, random: Random(seed));
+          final game = StarBattleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.regionsAreWellFormed, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.regionsAreWellFormed,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -367,11 +384,16 @@ void main() {
     test('every region is one connected block', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 8; seed++) {
-          final game =
-              StarBattleGame(difficulty: difficulty, random: Random(seed));
+          final game = StarBattleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.regionsAreConnected, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.regionsAreConnected,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -379,11 +401,16 @@ void main() {
     test('every puzzle has exactly one answer', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              StarBattleGame(difficulty: difficulty, random: Random(seed));
+          final game = StarBattleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -393,16 +420,21 @@ void main() {
       // an arrangement that broke the rules was the thing being rewarded.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              StarBattleGame(difficulty: difficulty, random: Random(seed));
+          final game = StarBattleGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           placeAll(game, [
             for (var r = 0; r < game.size; r++)
               [for (var c = 0; c < game.size; c++) game.solutionAt(r, c)],
           ]);
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed stored a bad answer');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed stored a bad answer',
+          );
         }
       }
     });
@@ -417,7 +449,7 @@ void main() {
           }
         }
 
-        expect(seen.length, game.size, reason: difficulty.label);
+        expect(seen.length, game.size, reason: difficulty.name);
         expect(seen, containsAll([for (var i = 0; i < game.size; i++) i]));
       }
     });
@@ -436,8 +468,11 @@ void main() {
                 final nc = c + dc;
                 if (nr < 0 || nr >= game.size) continue;
                 if (nc < 0 || nc >= game.size) continue;
-                expect(game.solutionAt(nr, nc), isFalse,
-                    reason: '${difficulty.label}: stars at $r,$c and $nr,$nc');
+                expect(
+                  game.solutionAt(nr, nc),
+                  isFalse,
+                  reason: '${difficulty.name}: stars at $r,$c and $nr,$nc',
+                );
               }
             }
           }
@@ -451,8 +486,11 @@ void main() {
       for (final size in [6, 7]) {
         final regions = List.generate(size, (_) => List.filled(size, 0));
         final solution = List.generate(size, (_) => List.filled(size, false));
-        final game =
-            StarBattleGame.fromRegions(regions, solution, starsPerLine: 2);
+        final game = StarBattleGame.fromRegions(
+          regions,
+          solution,
+          starsPerLine: 2,
+        );
 
         expect(game.countSolutions(limit: 1), 0, reason: '$size×$size');
       }
@@ -478,7 +516,10 @@ void main() {
     });
 
     test('changing difficulty generates at the new size', () {
-      final game = StarBattleGame(difficulty: Difficulty.easy, random: Random(4));
+      final game = StarBattleGame(
+        difficulty: Difficulty.easy,
+        random: Random(4),
+      );
       expect(game.size, 8);
 
       game.setDifficulty(Difficulty.hard);
@@ -495,15 +536,17 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(4000),
-          reason: 'five large puzzles should not take four seconds');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(4000),
+        reason: 'five large puzzles should not take four seconds',
+      );
     });
 
-    test('each difficulty describes itself', () {
-      expect(Difficulty.easy.summary, '8×8, 2 stars');
-      expect(Difficulty.hard.summary, '9×9, 2 stars');
+    test('each difficulty asks for two stars a line', () {
+      expect(Difficulty.easy.size, 8);
+      expect(Difficulty.hard.size, 9);
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.starsPerLine, 2);
       }
     });
@@ -520,7 +563,7 @@ void main() {
           }
         }
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
         expect(game.starCount, game.totalStars);
       }
     });
@@ -550,7 +593,7 @@ void main() {
         var guard = 0;
         while (game.revealCell() != null && guard++ < 400) {}
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
   });

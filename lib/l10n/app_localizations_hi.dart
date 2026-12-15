@@ -4878,7 +4878,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get g50FullWrong => 'ग्रिड भरा है पर कुछ ग़लत है।';
 
   @override
-  String g50CellsLeft(num count) {
+  String commonCellsLeftToFill(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4889,17 +4889,1003 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get g50HideMistakes => 'ग़लतियाँ छिपाएँ';
+  String get commonHideMistakes => 'ग़लतियाँ छिपाएँ';
 
   @override
-  String get g50ShowMistakes => 'ग़लतियाँ दिखाएँ';
+  String get commonShowMistakes => 'ग़लतियाँ दिखाएँ';
 
   @override
-  String get g50ClearEntries => 'मेरी प्रविष्टियाँ मिटाएँ';
+  String get commonClearEntries => 'मेरी प्रविष्टियाँ मिटाएँ';
 
   @override
-  String get g50RevealCell => 'एक खाना दिखाएँ';
+  String get commonRevealCell => 'एक खाना दिखाएँ';
 
   @override
-  String get g50BreaksRule => 'नियम तोड़ता है';
+  String get commonBreaksRule => 'नियम तोड़ता है';
+
+  @override
+  String get g51Objective =>
+      'पता लगाएँ कि हर श्रेणी का हर मान किस घर का है — फिर सवाल का जवाब दें।';
+
+  @override
+  String get g51Rule1 =>
+      'घर एक कतार में हैं, बाईं ओर से 1 से शुरू करके क्रमांकित।';
+
+  @override
+  String get g51Rule2 =>
+      'क्लासिक पाँच घरों वाली मशहूर पहेली है। आसान, मध्यम और कठिन हर बार 3, 4 या 5 घरों की नई पहेली देते हैं।';
+
+  @override
+  String get g51Rule3 =>
+      'हर मान ठीक एक घर में आता है, इसलिए ग्रिड की किसी पंक्ति में कोई मान दोहराया नहीं जाता।';
+
+  @override
+  String get g51Rule4 =>
+      'उस श्रेणी के मानों को बारी-बारी से बदलने के लिए खाने पर टैप करें।';
+
+  @override
+  String get g51Rule5 =>
+      'सुराग एक ही व्यवस्था तय करने के लिए काफ़ी हैं, किसी और के लिए नहीं।';
+
+  @override
+  String get g51Tip1 =>
+      '“नॉर्वेजियन पहले घर में रहता है” और “बीच वाले घर में दूध पिया जाता है” — दोनों सीधे एक-एक खाना तय कर देते हैं, वहीं से शुरू करें।';
+
+  @override
+  String get g51Tip2 =>
+      '“बगल में” का मतलब किसी भी तरफ़ है; “ठीक बाईं ओर” का नहीं।';
+
+  @override
+  String get g51Tip3 =>
+      'सुरागों की सूची हमेशा एक टैप दूर है, और जिन सुरागों से आपका ग्रिड अभी टकराता है उन्हें उजागर करती है।';
+
+  @override
+  String g51Solved(Object question, Object answer) {
+    return '$question $answer।';
+  }
+
+  @override
+  String g51CluesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सुरागों से टकराव है।',
+      one: '$count सुराग से टकराव है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51ValueTwice => 'एक ही पंक्ति में कोई मान दो बार है।';
+
+  @override
+  String g51CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने पता करने बाकी हैं।',
+      one: '$count खाना पता करना बाकी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51RiddleMenu => 'पहेली';
+
+  @override
+  String get g51ClassicOption => 'क्लासिक (5 घर)';
+
+  @override
+  String g51SizeOption(Object level, Object houses) {
+    return '$level ($houses घर, हर बार नई)';
+  }
+
+  @override
+  String get g51ClearGrid => 'ग्रिड साफ़ करें';
+
+  @override
+  String get g51StopChecking => 'जाँचना बंद करें';
+
+  @override
+  String get g51CheckWork => 'मेरा काम जाँचें';
+
+  @override
+  String get g51StartOver => 'फिर से शुरू करें';
+
+  @override
+  String get g51NewRiddle => 'नई पहेली';
+
+  @override
+  String get g51ClassicLine => 'क्लासिक पहेली · 5 घर';
+
+  @override
+  String g51SizeLine(Object level, Object houses) {
+    return '$level पहेली · $houses घर';
+  }
+
+  @override
+  String get g51Grid => 'ग्रिड';
+
+  @override
+  String get g51Clues => 'सुराग';
+
+  @override
+  String g51ClueLabel(Object number, Object clue) {
+    return 'सुराग $number. $clue';
+  }
+
+  @override
+  String get g51Contradicts => 'आपका ग्रिड इससे टकराता है।';
+
+  @override
+  String g51House(Object number) {
+    return 'घर $number';
+  }
+
+  @override
+  String g51CellLabel(Object category, Object house) {
+    return '$category, घर $house';
+  }
+
+  @override
+  String get g51UsedTwice => 'दो बार इस्तेमाल';
+
+  @override
+  String get g51Wrong => 'ग़लत';
+
+  @override
+  String g51ClueAtHouse(Object who, Object house) {
+    return '$who घर $house में रहता है।';
+  }
+
+  @override
+  String g51ClueSame(Object a, Object b) {
+    return '$a ही $b है।';
+  }
+
+  @override
+  String g51ClueLeftOf(Object a, Object b) {
+    return '$a और $b पड़ोसी हैं, और $a बाईं ओर रहता है।';
+  }
+
+  @override
+  String g51ClueNextTo(Object a, Object b) {
+    return '$a और $b अगल-बगल के घरों में रहते हैं।';
+  }
+
+  @override
+  String g51Question(Object who) {
+    return '$who कौन है?';
+  }
+
+  @override
+  String get g51ClassicQuestion => 'मछली किसकी है?';
+
+  @override
+  String get g51Classic1 => 'ब्रिटिश व्यक्ति लाल घर में रहता है।';
+
+  @override
+  String get g51Classic2 => 'स्वीडिश व्यक्ति कुत्ते पालता है।';
+
+  @override
+  String get g51Classic3 => 'डेनिश व्यक्ति चाय पीता है।';
+
+  @override
+  String get g51Classic4 => 'हरा घर सफ़ेद घर के ठीक बाईं ओर है।';
+
+  @override
+  String get g51Classic5 => 'हरे घर का मालिक कॉफ़ी पीता है।';
+
+  @override
+  String get g51Classic6 => 'जो Marlboro पीता है, वह पक्षी पालता है।';
+
+  @override
+  String get g51Classic7 => 'पीले घर का मालिक Dunhill पीता है।';
+
+  @override
+  String get g51Classic8 => 'बीच वाले घर का व्यक्ति दूध पीता है।';
+
+  @override
+  String get g51Classic9 => 'नॉर्वेजियन व्यक्ति पहले घर में रहता है।';
+
+  @override
+  String get g51Classic10 => 'Blend पीने वाला बिल्ली वाले के बगल में रहता है।';
+
+  @override
+  String get g51Classic11 =>
+      'घोड़े पालने वाला Dunhill पीने वाले के बगल में रहता है।';
+
+  @override
+  String get g51Classic12 => 'BlueMaster पीने वाला बीयर पीता है।';
+
+  @override
+  String get g51Classic13 => 'जर्मन व्यक्ति Prince पीता है।';
+
+  @override
+  String get g51Classic14 => 'नॉर्वेजियन व्यक्ति नीले घर के बगल में रहता है।';
+
+  @override
+  String get g51Classic15 => 'Blend पीने वाले का पड़ोसी पानी पीता है।';
+
+  @override
+  String get g51CatNationality => 'राष्ट्रीयता';
+
+  @override
+  String get g51CatColour => 'रंग';
+
+  @override
+  String get g51CatPet => 'पालतू';
+
+  @override
+  String get g51CatDrink => 'पेय';
+
+  @override
+  String get g51CatHobby => 'शौक';
+
+  @override
+  String get g51CatSmoke => 'सिगरेट';
+
+  @override
+  String get g51VBrit => 'ब्रिटिश';
+
+  @override
+  String get g51VSwede => 'स्वीडिश';
+
+  @override
+  String get g51VDane => 'डेनिश';
+
+  @override
+  String get g51VNorwegian => 'नॉर्वेजियन';
+
+  @override
+  String get g51VGerman => 'जर्मन';
+
+  @override
+  String get g51VItalian => 'इतालवी';
+
+  @override
+  String get g51VRed => 'लाल';
+
+  @override
+  String get g51VGreen => 'हरा';
+
+  @override
+  String get g51VWhite => 'सफ़ेद';
+
+  @override
+  String get g51VYellow => 'पीला';
+
+  @override
+  String get g51VBlue => 'नीला';
+
+  @override
+  String get g51VOrange => 'नारंगी';
+
+  @override
+  String get g51VDog => 'कुत्ता';
+
+  @override
+  String get g51VCat => 'बिल्ली';
+
+  @override
+  String get g51VBird => 'पक्षी';
+
+  @override
+  String get g51VHorse => 'घोड़ा';
+
+  @override
+  String get g51VFish => 'मछली';
+
+  @override
+  String get g51VRabbit => 'खरगोश';
+
+  @override
+  String get g51VTea => 'चाय';
+
+  @override
+  String get g51VCoffee => 'कॉफ़ी';
+
+  @override
+  String get g51VMilk => 'दूध';
+
+  @override
+  String get g51VJuice => 'जूस';
+
+  @override
+  String get g51VWater => 'पानी';
+
+  @override
+  String get g51VCocoa => 'कोको';
+
+  @override
+  String get g51VBeer => 'बीयर';
+
+  @override
+  String get g51VChess => 'शतरंज';
+
+  @override
+  String get g51VPainting => 'चित्रकारी';
+
+  @override
+  String get g51VGardening => 'बागवानी';
+
+  @override
+  String get g51VCycling => 'साइकिलिंग';
+
+  @override
+  String get g51VMusic => 'संगीत';
+
+  @override
+  String get g51VReading => 'पढ़ना';
+
+  @override
+  String get g51PBrit => 'ब्रिटिश व्यक्ति';
+
+  @override
+  String get g51PSwede => 'स्वीडिश व्यक्ति';
+
+  @override
+  String get g51PDane => 'डेनिश व्यक्ति';
+
+  @override
+  String get g51PNorwegian => 'नॉर्वेजियन व्यक्ति';
+
+  @override
+  String get g51PGerman => 'जर्मन व्यक्ति';
+
+  @override
+  String get g51PItalian => 'इतालवी व्यक्ति';
+
+  @override
+  String get g51PRed => 'लाल घर वाला व्यक्ति';
+
+  @override
+  String get g51PGreen => 'हरे घर वाला व्यक्ति';
+
+  @override
+  String get g51PWhite => 'सफ़ेद घर वाला व्यक्ति';
+
+  @override
+  String get g51PYellow => 'पीले घर वाला व्यक्ति';
+
+  @override
+  String get g51PBlue => 'नीले घर वाला व्यक्ति';
+
+  @override
+  String get g51POrange => 'नारंगी घर वाला व्यक्ति';
+
+  @override
+  String get g51PDog => 'कुत्ते का मालिक';
+
+  @override
+  String get g51PCat => 'बिल्ली का मालिक';
+
+  @override
+  String get g51PBird => 'पक्षी का मालिक';
+
+  @override
+  String get g51PHorse => 'घोड़े का मालिक';
+
+  @override
+  String get g51PFish => 'मछली का मालिक';
+
+  @override
+  String get g51PRabbit => 'खरगोश का मालिक';
+
+  @override
+  String get g51PTea => 'चाय पीने वाला';
+
+  @override
+  String get g51PCoffee => 'कॉफ़ी पीने वाला';
+
+  @override
+  String get g51PMilk => 'दूध पीने वाला';
+
+  @override
+  String get g51PJuice => 'जूस पीने वाला';
+
+  @override
+  String get g51PWater => 'पानी पीने वाला';
+
+  @override
+  String get g51PCocoa => 'कोको पीने वाला';
+
+  @override
+  String get g51PChess => 'शतरंज खिलाड़ी';
+
+  @override
+  String get g51PPainting => 'चित्रकार';
+
+  @override
+  String get g51PGardening => 'माली';
+
+  @override
+  String get g51PCycling => 'साइकिल चालक';
+
+  @override
+  String get g51PMusic => 'संगीतकार';
+
+  @override
+  String get g51PReading => 'पाठक';
+
+  @override
+  String get commonClearCell => 'खाना साफ़ करें';
+
+  @override
+  String get commonPickCellFirst => 'पहले एक खाना चुनें';
+
+  @override
+  String get commonRepeated => 'दोहराया गया';
+
+  @override
+  String commonNumberButton(Object number) {
+    return 'संख्या $number';
+  }
+
+  @override
+  String commonNumberCell(Object number) {
+    return 'संख्या $number';
+  }
+
+  @override
+  String get g52Objective =>
+      'हर पंक्ति, हर स्तंभ और हर घिरे क्षेत्र में दो तारे रखें।';
+
+  @override
+  String get g52Rule1 =>
+      'तारे के लिए खाने पर एक बार टैप करें, उसे बाहर करने के लिए दोबारा, और साफ़ करने के लिए फिर से।';
+
+  @override
+  String get g52Rule2 => 'कोई दो तारे छू नहीं सकते — तिरछे भी नहीं।';
+
+  @override
+  String get g52Rule3 =>
+      'हर पंक्ति, स्तंभ और क्षेत्र में ठीक दो तारे होते हैं, ज़्यादा नहीं।';
+
+  @override
+  String get g52Rule4 =>
+      'बिंदु सिर्फ़ आपके अपने नोट हैं; ये नियमों पर असर नहीं डालते।';
+
+  @override
+  String get g52Tip1 =>
+      'दो पंक्तियों में सिमटा क्षेत्र दोनों का इस्तेमाल करेगा, इसलिए उन पंक्तियों के बाकी सभी खाने बाहर हो जाते हैं।';
+
+  @override
+  String get g52Tip2 =>
+      'जब किसी पंक्ति में दो तारे हो जाएँ, बाकी खाने बाहर कर दें — इससे अक्सर पड़ोसी क्षेत्र तय हो जाता है।';
+
+  @override
+  String get g52Tip3 =>
+      'एक तारा अपने चारों ओर के आठों खाने बाहर कर देता है — बोर्ड पर यही सबसे मज़बूत निष्कर्ष है।';
+
+  @override
+  String get g52AllStars => 'हर पंक्ति, स्तंभ और क्षेत्र में दो तारे हैं।';
+
+  @override
+  String g52StarsBreaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count तारे नियम तोड़ते हैं।',
+      one: '$count तारा नियम तोड़ता है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52AllPlacedWrong => 'सारे तारे रख दिए, पर कुछ ग़लत है।';
+
+  @override
+  String g52StarsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count तारे रखने बाकी हैं।',
+      one: '$count तारा रखना बाकी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52ClearMarks => 'मेरे निशान मिटाएँ';
+
+  @override
+  String get g52Stars => 'तारे';
+
+  @override
+  String g52Summary(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size, $count तारे',
+      one: '$size×$size, $count तारा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52RevealStar => 'एक तारा दिखाएँ';
+
+  @override
+  String g52Region(Object region) {
+    return 'क्षेत्र $region';
+  }
+
+  @override
+  String get g52Star => 'तारा';
+
+  @override
+  String get g52RuledOut => 'बाहर';
+
+  @override
+  String get g53Objective =>
+      'थर्मामीटर ऐसे भरें कि हर पंक्ति और स्तंभ के पास वाली संख्या बताए कि उसके कितने खानों में पारा है।';
+
+  @override
+  String get g53Rule1 =>
+      'पारा गोल बल्ब वाले सिरे से ऊपर चढ़ता है और कभी बीच में खाली जगह नहीं छोड़ता।';
+
+  @override
+  String get g53Rule2 =>
+      'किसी खाने तक भरने के लिए उस पर टैप करें; उसके नीचे तक खाली करने के लिए दोबारा टैप करें।';
+
+  @override
+  String get g53Rule3 =>
+      'थर्मामीटर खाली रह सकता है, ऊपर तक भरा हो सकता है, या बीच में कहीं तक।';
+
+  @override
+  String get g53Rule4 => 'बोर्ड का हर खाना ठीक एक थर्मामीटर का हिस्सा है।';
+
+  @override
+  String get g53Tip1 =>
+      'जिस पंक्ति का सुराग उसकी चौड़ाई के बराबर हो, वह पूरी भरी होगी — इससे उसे पार करने वाले हर थर्मामीटर का निचला हिस्सा तय हो जाता है।';
+
+  @override
+  String get g53Tip2 =>
+      'शून्य का सुराग उस रेखा के हर बल्ब को खाली कर देता है — और जो बल्ब नहीं भर सकता, उसके ऊपर का कुछ भी नहीं भर सकता।';
+
+  @override
+  String get g53Tip3 =>
+      'बल्बों से शुरू करें: पारे को किसी खाने तक पहुँचना होता है, तभी उसके आगे कुछ भर सकता है।';
+
+  @override
+  String get g53AllMatch => 'हर पंक्ति और स्तंभ मेल खाता है।';
+
+  @override
+  String g53TooMuch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेखाओं में पारा ज़्यादा है।',
+      one: '$count रेखा में पारा ज़्यादा है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g53NotMatching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेखाएँ अभी मेल नहीं खातीं।',
+      one: '$count रेखा अभी मेल नहीं खाती।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g53DrainAll => 'सारे थर्मामीटर खाली करें';
+
+  @override
+  String get g53LinesLeft => 'बची रेखाएँ';
+
+  @override
+  String get g53FillOne => 'एक थर्मामीटर भरें';
+
+  @override
+  String g53ColumnClue(Object column, Object needed, Object has) {
+    return 'स्तंभ $column को $needed चाहिए, हैं $has';
+  }
+
+  @override
+  String g53RowClue(Object row, Object needed, Object has) {
+    return 'पंक्ति $row को $needed चाहिए, हैं $has';
+  }
+
+  @override
+  String g53Thermometer(Object number) {
+    return 'थर्मामीटर $number';
+  }
+
+  @override
+  String get g53Bulb => 'बल्ब';
+
+  @override
+  String get g53Tip => 'सिरा';
+
+  @override
+  String get g53Middle => 'बीच';
+
+  @override
+  String get g53Filled => 'भरा';
+
+  @override
+  String get g54Rule2 => 'एक जैसे तीन अंक साथ-साथ नहीं हो सकते, न आड़े न खड़े।';
+
+  @override
+  String get g54Rule5 => 'छायांकित अंक दिए हुए हैं और बदले नहीं जा सकते।';
+
+  @override
+  String get g54Tip1 =>
+      '1 1 जैसी जोड़ी दोनों तरफ़ 0 तय कर देती है — पहले ऐसी जोड़ियाँ खोजें।';
+
+  @override
+  String get g54Tip2 =>
+      'दो एक जैसे अंकों के बीच का खाना, 0 _ 0, दूसरा अंक लेता है।';
+
+  @override
+  String get g54Tip3 =>
+      'सबको एक ही रोज़ की पहेली मिलती है, इसलिए हल की गई पहेली कल तक हल ही रहती है।';
+
+  @override
+  String get g54DailyDone => 'आज की पहेली हो गई। कल नई आएगी।';
+
+  @override
+  String get g54Today => 'आज';
+
+  @override
+  String get g54Daily => 'रोज़ाना';
+
+  @override
+  String get g54Practice => 'अभ्यास';
+
+  @override
+  String g54DailyNumber(Object day) {
+    return 'रोज़ाना #$day';
+  }
+
+  @override
+  String get g55Objective =>
+      'ग्रिड को इमारतों की ऊँचाइयों से भरें ताकि किनारे की हर संख्या बताए कि उस तरफ़ से कितनी इमारतें दिखती हैं।';
+
+  @override
+  String get g55Rule1 =>
+      'हर पंक्ति और स्तंभ में 1 से ग्रिड के आकार तक हर ऊँचाई एक बार आती है।';
+
+  @override
+  String get g55Rule2 =>
+      'इमारत तब तक दिखती है जब तक उसके आगे कोई ऊँची इमारत न हो।';
+
+  @override
+  String get g55Rule3 =>
+      'किसी खाने पर टैप करें, फिर ऊँचाई पर। उसी ऊँचाई पर दोबारा टैप करने से वह मिट जाती है।';
+
+  @override
+  String get g55Rule4 =>
+      'ग्रिड के बाहर की संख्याएँ अंदर देखने पर दिखने वाली इमारतें गिनती हैं।';
+
+  @override
+  String get g55Tip1 => '1 का सुराग मतलब सबसे ऊँची इमारत ठीक उसी किनारे पर है।';
+
+  @override
+  String get g55Tip2 =>
+      'ग्रिड के आकार के बराबर सुराग का मतलब है कि रेखा क्रम से बढ़ती है: 1, 2, 3 वगैरह।';
+
+  @override
+  String get g55Tip3 =>
+      '4×4 पर 2 का सुराग उस किनारे के सबसे पास वाले दो खानों से सबसे ऊँची इमारत को बाहर कर देता है।';
+
+  @override
+  String get g55AllClues => 'हर सुराग मेल खाता है।';
+
+  @override
+  String get g55HeightRepeated =>
+      'किसी पंक्ति या स्तंभ में एक ऊँचाई दोहराई गई है।';
+
+  @override
+  String g55LinesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेखाएँ अपने सुरागों से मेल नहीं खातीं।',
+      one: '$count रेखा अपने सुराग से मेल नहीं खाती।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g55ChooseHeight => 'उस खाने के लिए ऊँचाई चुनें।';
+
+  @override
+  String g55HeightButton(Object height) {
+    return 'ऊँचाई $height';
+  }
+
+  @override
+  String g55HeightCell(Object height) {
+    return 'ऊँचाई $height';
+  }
+
+  @override
+  String g55ClueTop(Object number, Object clue, Object visible) {
+    return 'ऊपर का सुराग $number: $clue दिखती हैं, अभी $visible';
+  }
+
+  @override
+  String g55ClueBottom(Object number, Object clue, Object visible) {
+    return 'नीचे का सुराग $number: $clue दिखती हैं, अभी $visible';
+  }
+
+  @override
+  String g55ClueLeft(Object number, Object clue, Object visible) {
+    return 'बाईं ओर का सुराग $number: $clue दिखती हैं, अभी $visible';
+  }
+
+  @override
+  String g55ClueRight(Object number, Object clue, Object visible) {
+    return 'दाईं ओर का सुराग $number: $clue दिखती हैं, अभी $visible';
+  }
+
+  @override
+  String get g55NoMatch => 'मेल नहीं खाता';
+
+  @override
+  String get g56Objective =>
+      'ग्रिड ऐसे भरें कि हर पंक्ति और स्तंभ में हर मान एक बार आए, और दो खानों के बीच का हर असमानता चिह्न सही रहे।';
+
+  @override
+  String get g56Rule1 =>
+      'N×N ग्रिड की हर पंक्ति या स्तंभ में 1 से N तक हर मान एक बार आता है।';
+
+  @override
+  String get g56Rule2 => 'खानों के बीच के चिह्न छोटे मान की ओर इशारा करते हैं।';
+
+  @override
+  String get g56Rule3 =>
+      'किसी खाने पर टैप करें, फिर मान पर। उसी मान पर दोबारा टैप करने से वह मिट जाता है।';
+
+  @override
+  String get g56Rule4 =>
+      'सिर्फ़ कुछ खाने दिए होते हैं — पहेली का ज़्यादातर भार चिह्नों पर है।';
+
+  @override
+  String get g56Tip1 =>
+      'एक ही दिशा वाले चिह्नों की शृंखला पूरी कतार तय कर देती है: 5×5 पर a < b < c < d < e सिर्फ़ 1 2 3 4 5 हो सकता है।';
+
+  @override
+  String get g56Tip2 =>
+      'चिह्न की बड़ी तरफ़ वाला खाना कभी 1 नहीं हो सकता, और छोटी तरफ़ वाला कभी N नहीं।';
+
+  @override
+  String get g56Tip3 =>
+      'पहेली का हर चिह्न ज़रूरी है — अगर कोई अनदेखा कर पा रहे हैं, तो कहीं ग़लती हुई है।';
+
+  @override
+  String get g56AllSigns => 'हर चिह्न सही है।';
+
+  @override
+  String get g56ValueRepeated =>
+      'किसी पंक्ति या स्तंभ में एक मान दोहराया गया है।';
+
+  @override
+  String g56SignsBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चिह्न ग़लत हैं।',
+      one: '$count चिह्न ग़लत है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g56ChooseValue => 'उस खाने के लिए मान चुनें।';
+
+  @override
+  String g56ValueButton(Object value) {
+    return 'मान $value';
+  }
+
+  @override
+  String g56ValueCell(Object value) {
+    return 'मान $value';
+  }
+
+  @override
+  String g56Sign(Object row1, Object col1, Object row2, Object col2) {
+    return 'पंक्ति $row1 स्तंभ $col1 और पंक्ति $row2 स्तंभ $col2 के बीच चिह्न: पहला छोटा है';
+  }
+
+  @override
+  String get g56Contradicted => 'ग़लत';
+
+  @override
+  String get g57Objective =>
+      'ग्रिड को 1 से आगे की संख्याओं से भरें ताकि हर संख्या अगली को छुए।';
+
+  @override
+  String get g57Rule1 =>
+      'छूने में तिरछे भी शामिल हैं, इसलिए एक संख्या के आठ तक पड़ोसी होते हैं।';
+
+  @override
+  String get g57Rule2 =>
+      'हर खाना ठीक एक बार इस्तेमाल होता है, और हर संख्या एक बार आती है।';
+
+  @override
+  String get g57Rule3 =>
+      'किसी खाने पर टैप करें, फिर संख्या पर। उसी संख्या पर दोबारा टैप करने से वह मिट जाती है।';
+
+  @override
+  String get g57Rule4 => 'पहली और आख़िरी संख्या हमेशा दी होती है।';
+
+  @override
+  String get g57Tip1 =>
+      'किसी दी हुई संख्या से बाहर की ओर बढ़ें — अगली संख्या सिर्फ़ उसके पड़ोसियों में जा सकती है।';
+
+  @override
+  String get g57Tip2 =>
+      'जब दो दी हुई संख्याओं में थोड़ा ही अंतर हो, उनके बीच के खाने गिनें: यह फ़ासला ठीक-ठीक भरना होगा।';
+
+  @override
+  String get g57Tip3 =>
+      'कोने वाले खाने के सिर्फ़ तीन पड़ोसी होते हैं, इसलिए शृंखला को अक्सर सीधे उससे गुज़रना पड़ता है।';
+
+  @override
+  String get g57ChainDone => 'शृंखला शुरू से अंत तक जुड़ी है।';
+
+  @override
+  String get g57NumberTwice => 'एक संख्या एक से ज़्यादा बार इस्तेमाल हुई है।';
+
+  @override
+  String g57NotTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संख्याएँ अगली को नहीं छूतीं।',
+      one: '$count संख्या अगली को नहीं छूती।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57ChooseNumber => 'उस खाने के लिए संख्या चुनें।';
+
+  @override
+  String g57LeftNext(num count, Object next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने बाकी — अगली संख्या $next है।',
+      one: '$count खाना बाकी — अगली संख्या $next है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57AlreadyPlaced => 'पहले से रखा है';
+
+  @override
+  String get g57NextNeeded => 'अगला ज़रूरी';
+
+  @override
+  String get g57NotTouchingNext => 'अगली को नहीं छूती';
+
+  @override
+  String get g58Objective =>
+      'ग्रिड को 1 से आगे की संख्याओं से भरें ताकि हर संख्या अपनी अगली संख्या के बगल में हो।';
+
+  @override
+  String get g58Rule1 =>
+      'बगल का मतलब सिर्फ़ आड़ा या खड़ा है — तिरछे नहीं गिने जाते।';
+
+  @override
+  String get g58Tip1 =>
+      'सिर्फ़ चार दिशाओं के साथ कोने वाले खाने के दो पड़ोसी होते हैं — शृंखला को वहाँ मुड़ना ही होगा।';
+
+  @override
+  String get g58Tip2 =>
+      'जिन दो दी हुई संख्याओं में दो का अंतर हो, उनके बीच ठीक एक खाना होता है, जो दोनों को छूता है।';
+
+  @override
+  String get g58Tip3 =>
+      'यह बिना तिरछे वाला हिडाटो है, जिससे हर क़दम कहीं ज़्यादा तय हो जाता है।';
+
+  @override
+  String get g59Objective =>
+      'ग्रिड ऐसे भरें कि हर पंक्ति और स्तंभ में हर अंक एक बार हो, और हर पिंजरा अपना लक्ष्य पूरा करे।';
+
+  @override
+  String get g59Rule1 => 'किसी खाने पर टैप करें, फिर अंक रखने के लिए अंक पर।';
+
+  @override
+  String get g59Rule2 =>
+      'पिंजरा मोटी रेखा से घिरा समूह है; उसके लेबल में पहले संक्रिया आती है, जैसे +12 या ×24।';
+
+  @override
+  String get g59Rule3 => 'घटाना और भाग किसी भी क्रम में चलते हैं।';
+
+  @override
+  String get g59Rule4 => 'सिर्फ़ संख्या वाला पिंजरा बस वही अंक रखता है।';
+
+  @override
+  String get g59Tip1 =>
+      'बड़े गुणनफल वाले दो खानों के पिंजरे में अक्सर एक ही जोड़ी फ़िट होती है।';
+
+  @override
+  String get g59Tip2 =>
+      'वहाँ से शुरू करें जहाँ पिंजरा और लगभग भरी पंक्ति मिलते हैं — पिंजरा अंक सीमित करता है और पंक्ति बाकी को बाहर करती है।';
+
+  @override
+  String get g59Tip3 =>
+      'कैल्कुडोकू वही KenKen है जिसमें संक्रिया पहले लिखी जाती है; पहेली वही है।';
+
+  @override
+  String get g60Objective =>
+      'हर क्षेत्र को 1 से उसके आकार तक की संख्याओं से भरें, ताकि छूते हुए कोई दो खाने एक ही संख्या न रखें।';
+
+  @override
+  String get g60Rule1 =>
+      'तीन खानों वाले क्षेत्र में 1, 2 और 3 होते हैं — हर एक ठीक एक बार।';
+
+  @override
+  String get g60Rule2 =>
+      'छूने में तिरछे भी शामिल हैं, इसलिए हर संख्या के आठ तक पड़ोसी हैं जिनमें वह दोहराई नहीं जा सकती।';
+
+  @override
+  String get g60Rule4 =>
+      'दी हुई संख्याएँ मोटे अक्षरों में हैं और बदली नहीं जा सकतीं।';
+
+  @override
+  String get g60Tip1 =>
+      'सबसे छोटे क्षेत्रों से शुरू करें। दो खानों वाले क्षेत्र की सिर्फ़ दो व्यवस्थाएँ होती हैं।';
+
+  @override
+  String get g60Tip2 =>
+      '1 अपने आसपास के आठों खानों से 1 को बाहर कर देता है, जिससे अक्सर पड़ोसी क्षेत्र तुरंत तय हो जाता है।';
+
+  @override
+  String get g60Tip3 =>
+      'जहाँ बड़ा क्षेत्र छोटे को घेरता है, वहाँ अक्सर छोटा पहले हल होता है।';
+
+  @override
+  String get g60AllRegions => 'हर क्षेत्र सही भरा है।';
+
+  @override
+  String get g60RepeatedInRegion =>
+      'किसी क्षेत्र के अंदर एक संख्या दोहराई गई है।';
+
+  @override
+  String g60PairsTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'छूते खानों की $count जोड़ियों में एक ही संख्या है।',
+      one: 'छूते खानों की $count जोड़ी में एक ही संख्या है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g60RegionHolds(Object highest) {
+    return 'उस क्षेत्र में 1 से $highest तक हैं — एक चुनें।';
+  }
+
+  @override
+  String g60CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने बाकी।',
+      one: '$count खाना बाकी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g60TooLarge => 'इस क्षेत्र के लिए बहुत बड़ी';
+
+  @override
+  String g60Region(Object region, Object size) {
+    return '$size खानों वाला क्षेत्र $region';
+  }
 }

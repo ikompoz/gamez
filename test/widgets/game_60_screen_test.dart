@@ -62,7 +62,7 @@ Finder _cellAt(int row, int col) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
       (w.properties.label ?? '').startsWith(
-        'Row ${row + 1} column ${col + 1},',
+        'Row ${row + 1}, column ${col + 1},',
       ),
 );
 
@@ -78,7 +78,7 @@ Future<void> _solveThroughUi(WidgetTester tester, SuguruGame reference) async {
 
       final label = _cellLabels(
         tester,
-      ).firstWhere((l) => l.startsWith('Row ${r + 1} column ${c + 1},'));
+      ).firstWhere((l) => l.startsWith('Row ${r + 1}, column ${c + 1},'));
       if (!label.contains('empty')) continue;
 
       await tester.tap(_cellAt(r, c).first);
@@ -176,7 +176,7 @@ void main() {
       expect(
         _cellLabels(tester)
             .where(
-              (l) => l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'),
+              (l) => l.startsWith('Row ${open.$1 + 1}, column ${open.$2 + 1},'),
             )
             .single,
         contains('number 1'),
@@ -271,7 +271,7 @@ void main() {
       expect(
         _cellLabels(tester)
             .where(
-              (l) => l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'),
+              (l) => l.startsWith('Row ${open.$1 + 1}, column ${open.$2 + 1},'),
             )
             .single,
         contains('empty'),
@@ -566,7 +566,7 @@ void main() {
       await tester.tap(
         find
             .byWidgetPredicate(
-              (w) => w is Semantics && w.properties.label == 'Clear this cell',
+              (w) => w is Semantics && w.properties.label == 'Clear the cell',
             )
             .first,
       );
@@ -575,7 +575,7 @@ void main() {
       expect(
         _cellLabels(tester)
             .where(
-              (l) => l.startsWith('Row ${open.$1 + 1} column ${open.$2 + 1},'),
+              (l) => l.startsWith('Row ${open.$1 + 1}, column ${open.$2 + 1},'),
             )
             .single,
         contains('empty'),

@@ -36,16 +36,36 @@ void main() {
     test('hold when the smaller cell is smaller', () {
       const sign = Inequality(smaller: Cell(0, 0), larger: Cell(0, 1));
 
-      expect(sign.holdsIn(const [[1, 2]]), isTrue);
-      expect(sign.holdsIn(const [[2, 1]]), isFalse);
+      expect(
+        sign.holdsIn(const [
+          [1, 2],
+        ]),
+        isTrue,
+      );
+      expect(
+        sign.holdsIn(const [
+          [2, 1],
+        ]),
+        isFalse,
+      );
     });
 
     test('an empty cell leaves a sign unanswered', () {
       // Not broken — the player has not claimed anything there yet.
       const sign = Inequality(smaller: Cell(0, 0), larger: Cell(0, 1));
 
-      expect(sign.holdsIn(const [[kEmpty, 2]]), isTrue);
-      expect(sign.holdsIn(const [[1, kEmpty]]), isTrue);
+      expect(
+        sign.holdsIn(const [
+          [kEmpty, 2],
+        ]),
+        isTrue,
+      );
+      expect(
+        sign.holdsIn(const [
+          [1, kEmpty],
+        ]),
+        isTrue,
+      );
     });
 
     test('equal values break a sign', () {
@@ -53,7 +73,12 @@ void main() {
       // reach it.
       const sign = Inequality(smaller: Cell(0, 0), larger: Cell(0, 1));
 
-      expect(sign.holdsIn(const [[2, 2]]), isFalse);
+      expect(
+        sign.holdsIn(const [
+          [2, 2],
+        ]),
+        isFalse,
+      );
     });
 
     test('a sign knows which pair it joins, either way round', () {
@@ -119,8 +144,11 @@ void main() {
     test('a value outside the range is refused', () {
       final game = FutoshikiGame.fromSolution(_square4);
 
-      expect(game.setValue(0, 0, 0), isFalse,
-          reason: 'zero is the empty marker');
+      expect(
+        game.setValue(0, 0, 0),
+        isFalse,
+        reason: 'zero is the empty marker',
+      );
       expect(game.setValue(0, 0, 5), isFalse);
     });
 
@@ -200,8 +228,11 @@ void main() {
 
       game.setValue(0, 0, 4);
 
-      expect(game.brokenInequalities, isEmpty,
-          reason: 'the other cell is still empty');
+      expect(
+        game.brokenInequalities,
+        isEmpty,
+        reason: 'the other cell is still empty',
+      );
     });
 
     test('an empty board breaks nothing', () {
@@ -289,8 +320,11 @@ void main() {
         [1, 4, 3, 2],
       ];
       expect(other, isNot(equals(_square4)));
-      expect(game.countSolutions(limit: 3), greaterThan(1),
-          reason: 'this fixture must be ambiguous to prove anything');
+      expect(
+        game.countSolutions(limit: 3),
+        greaterThan(1),
+        reason: 'this fixture must be ambiguous to prove anything',
+      );
 
       for (var r = 0; r < 4; r++) {
         for (var c = 0; c < 4; c++) {
@@ -298,8 +332,11 @@ void main() {
         }
       }
 
-      expect(game.isSolved, isTrue,
-          reason: 'the rules decide a win, not the stored grid');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'the rules decide a win, not the stored grid',
+      );
     });
   });
 
@@ -346,10 +383,7 @@ void main() {
 
   group('solving', () {
     test('a full grid has one completion', () {
-      final game = FutoshikiGame.fromSolution(
-        _square4,
-        given: allGiven(4),
-      );
+      final game = FutoshikiGame.fromSolution(_square4, given: allGiven(4));
 
       expect(game.countSolutions(), 1);
       expect(game.hasUniqueSolution, isTrue);
@@ -375,10 +409,16 @@ void main() {
 
       // Exact counts, not capped ones: with a cap of 20 both sides read
       // 20 and the comparison proved nothing.
-      expect(loose.countSolutions(limit: 1000), 576,
-          reason: 'every 4×4 Latin square');
-      expect(tight.countSolutions(limit: 1000), 24,
-          reason: 'forcing row 0 to climb cuts the answers 24-fold');
+      expect(
+        loose.countSolutions(limit: 1000),
+        576,
+        reason: 'every 4×4 Latin square',
+      );
+      expect(
+        tight.countSolutions(limit: 1000),
+        24,
+        reason: 'forcing row 0 to climb cuts the answers 24-fold',
+      );
     });
 
     test('contradictory signs leave no answer', () {
@@ -399,11 +439,16 @@ void main() {
       // The failure this replaced: 44 of 80 puzzles were ambiguous.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              FutoshikiGame(difficulty: difficulty, random: Random(seed));
+          final game = FutoshikiGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.hasUniqueSolution, isTrue,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.hasUniqueSolution,
+            isTrue,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -415,11 +460,16 @@ void main() {
       // and so every sign looked removable.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              FutoshikiGame(difficulty: difficulty, random: Random(seed));
+          final game = FutoshikiGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.inequalities, isNotEmpty,
-              reason: '${difficulty.label} seed $seed has no signs');
+          expect(
+            game.inequalities,
+            isNotEmpty,
+            reason: '${difficulty.name} seed $seed has no signs',
+          );
         }
       }
     });
@@ -429,8 +479,10 @@ void main() {
       // the puzzle is carrying dead weight.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 3; seed++) {
-          final game =
-              FutoshikiGame(difficulty: difficulty, random: Random(seed));
+          final game = FutoshikiGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           final solution = [
             for (var r = 0; r < game.size; r++)
               [for (var c = 0; c < game.size; c++) game.solutionAt(r, c)],
@@ -450,8 +502,11 @@ void main() {
               given: mask,
             );
 
-            expect(trimmed.hasUniqueSolution, isFalse,
-                reason: '${difficulty.label} seed $seed: $sign is redundant');
+            expect(
+              trimmed.hasUniqueSolution,
+              isFalse,
+              reason: '${difficulty.name} seed $seed: $sign is redundant',
+            );
           }
         }
       }
@@ -460,31 +515,33 @@ void main() {
     test('the signs carry the puzzle, not the digits', () {
       // Only a handful of cells are given; the inequalities do the rest.
       for (final difficulty in Difficulty.values) {
-        final game =
-            FutoshikiGame(difficulty: difficulty, random: Random(1));
+        final game = FutoshikiGame(difficulty: difficulty, random: Random(1));
         final cells = game.size * game.size;
 
-        expect(game.clueCount, lessThan(cells ~/ 3),
-            reason: difficulty.label);
+        expect(game.clueCount, lessThan(cells ~/ 3), reason: difficulty.name);
       }
     });
 
     test('the stored answer satisfies every sign', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              FutoshikiGame(difficulty: difficulty, random: Random(seed));
+          final game = FutoshikiGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
 
     test('the solution is a Latin square', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            FutoshikiGame(difficulty: difficulty, random: Random(2));
+        final game = FutoshikiGame(difficulty: difficulty, random: Random(2));
 
         for (var i = 0; i < game.size; i++) {
           final row = [
@@ -501,11 +558,11 @@ void main() {
 
     test('signs only join neighbouring cells', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            FutoshikiGame(difficulty: difficulty, random: Random(3));
+        final game = FutoshikiGame(difficulty: difficulty, random: Random(3));
 
         for (final sign in game.inequalities) {
-          final distance = (sign.smaller.row - sign.larger.row).abs() +
+          final distance =
+              (sign.smaller.row - sign.larger.row).abs() +
               (sign.smaller.col - sign.larger.col).abs();
           expect(distance, 1, reason: '$sign is not between neighbours');
         }
@@ -514,8 +571,7 @@ void main() {
 
     test('the given cells alone never conflict', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            FutoshikiGame(difficulty: difficulty, random: Random(4));
+        final game = FutoshikiGame(difficulty: difficulty, random: Random(4));
 
         expect(game.duplicates, isEmpty);
         expect(game.brokenInequalities, isEmpty);
@@ -532,8 +588,7 @@ void main() {
 
     test('solving a generated puzzle wins', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            FutoshikiGame(difficulty: difficulty, random: Random(6));
+        final game = FutoshikiGame(difficulty: difficulty, random: Random(6));
 
         for (var r = 0; r < game.size; r++) {
           for (var c = 0; c < game.size; c++) {
@@ -541,7 +596,7 @@ void main() {
           }
         }
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
 
@@ -574,8 +629,10 @@ void main() {
     });
 
     test('changing difficulty generates at the new size', () {
-      final game =
-          FutoshikiGame(difficulty: Difficulty.easy, random: Random(8));
+      final game = FutoshikiGame(
+        difficulty: Difficulty.easy,
+        random: Random(8),
+      );
       expect(game.size, 4);
 
       game.setDifficulty(Difficulty.hard);
@@ -593,16 +650,16 @@ void main() {
       }
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds, lessThan(4000),
-          reason: 'five 6×6 puzzles should not take four seconds');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(4000),
+        reason: 'five 6×6 puzzles should not take four seconds',
+      );
     });
 
     test('each difficulty describes itself', () {
       expect(Difficulty.easy.summary, '4×4');
       expect(Difficulty.hard.summary, '6×6');
-      for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
-      }
     });
   });
 

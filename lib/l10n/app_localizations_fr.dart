@@ -5029,7 +5029,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get g50FullWrong => 'La grille est pleine, mais quelque chose cloche.';
 
   @override
-  String g50CellsLeft(num count) {
+  String commonCellsLeftToFill(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5040,17 +5040,1018 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get g50HideMistakes => 'Masquer les erreurs';
+  String get commonHideMistakes => 'Masquer les erreurs';
 
   @override
-  String get g50ShowMistakes => 'Afficher les erreurs';
+  String get commonShowMistakes => 'Afficher les erreurs';
 
   @override
-  String get g50ClearEntries => 'Effacer mes saisies';
+  String get commonClearEntries => 'Effacer mes saisies';
 
   @override
-  String get g50RevealCell => 'Révéler une case';
+  String get commonRevealCell => 'Révéler une case';
 
   @override
-  String get g50BreaksRule => 'enfreint une règle';
+  String get commonBreaksRule => 'enfreint une règle';
+
+  @override
+  String get g51Objective =>
+      'Trouvez quelle maison possède chaque valeur de chaque catégorie, puis répondez à la question.';
+
+  @override
+  String get g51Rule1 =>
+      'Les maisons sont alignées, numérotées à partir de 1 depuis la gauche.';
+
+  @override
+  String get g51Rule2 =>
+      'Classique est la célèbre énigme à cinq maisons. Facile, Moyen et Difficile proposent à chaque fois une nouvelle énigme de 3, 4 ou 5 maisons.';
+
+  @override
+  String get g51Rule3 =>
+      'Chaque valeur apparaît dans une seule maison : aucune valeur ne se répète dans une ligne de la grille.';
+
+  @override
+  String get g51Rule4 =>
+      'Touchez une case pour faire défiler les valeurs de cette catégorie.';
+
+  @override
+  String get g51Rule5 =>
+      'Les indices suffisent à déterminer une seule disposition, et aucune autre.';
+
+  @override
+  String get g51Tip1 =>
+      '« Le Norvégien habite la première maison » et « la maison du milieu boit du lait » fixent chacune une case d\'emblée : commencez par là.';
+
+  @override
+  String get g51Tip2 =>
+      '« À côté » signifie d\'un côté ou de l\'autre ; « juste à gauche », non.';
+
+  @override
+  String get g51Tip3 =>
+      'La liste des indices est toujours à portée de doigt et signale ceux que votre grille contredit.';
+
+  @override
+  String g51Solved(Object question, Object answer) {
+    return '$question $answer.';
+  }
+
+  @override
+  String g51CluesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count indices sont contredits.',
+      one: '$count indice est contredit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51ValueTwice =>
+      'Une valeur est utilisée deux fois dans la même ligne.';
+
+  @override
+  String g51CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count cases à trouver.',
+      one: 'Encore $count case à trouver.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51RiddleMenu => 'Énigme';
+
+  @override
+  String get g51ClassicOption => 'Classique (5 maisons)';
+
+  @override
+  String g51SizeOption(Object level, Object houses) {
+    return '$level ($houses maisons, nouvelle à chaque fois)';
+  }
+
+  @override
+  String get g51ClearGrid => 'Effacer la grille';
+
+  @override
+  String get g51StopChecking => 'Arrêter la vérification';
+
+  @override
+  String get g51CheckWork => 'Vérifier ma grille';
+
+  @override
+  String get g51StartOver => 'Recommencer';
+
+  @override
+  String get g51NewRiddle => 'Nouvelle énigme';
+
+  @override
+  String get g51ClassicLine => 'Énigme classique · 5 maisons';
+
+  @override
+  String g51SizeLine(Object level, Object houses) {
+    return 'Énigme $level · $houses maisons';
+  }
+
+  @override
+  String get g51Grid => 'Grille';
+
+  @override
+  String get g51Clues => 'Indices';
+
+  @override
+  String g51ClueLabel(Object number, Object clue) {
+    return 'Indice $number. $clue';
+  }
+
+  @override
+  String get g51Contradicts => 'Votre grille le contredit.';
+
+  @override
+  String g51House(Object number) {
+    return 'Maison $number';
+  }
+
+  @override
+  String g51CellLabel(Object category, Object house) {
+    return '$category, maison $house';
+  }
+
+  @override
+  String get g51UsedTwice => 'utilisée deux fois';
+
+  @override
+  String get g51Wrong => 'incorrect';
+
+  @override
+  String g51ClueAtHouse(Object who, Object house) {
+    return '$who habite la maison $house.';
+  }
+
+  @override
+  String g51ClueSame(Object a, Object b) {
+    return '$a est $b.';
+  }
+
+  @override
+  String g51ClueLeftOf(Object a, Object b) {
+    return '$a et $b sont voisins, $a habitant à gauche.';
+  }
+
+  @override
+  String g51ClueNextTo(Object a, Object b) {
+    return '$a et $b habitent des maisons voisines.';
+  }
+
+  @override
+  String g51Question(Object who) {
+    return 'Qui est $who ?';
+  }
+
+  @override
+  String get g51ClassicQuestion => 'Qui possède le poisson ?';
+
+  @override
+  String get g51Classic1 => 'Le Britannique habite la maison rouge.';
+
+  @override
+  String get g51Classic2 => 'Le Suédois a des chiens.';
+
+  @override
+  String get g51Classic3 => 'Le Danois boit du thé.';
+
+  @override
+  String get g51Classic4 =>
+      'La maison verte est juste à gauche de la maison blanche.';
+
+  @override
+  String get g51Classic5 => 'Le propriétaire de la maison verte boit du café.';
+
+  @override
+  String get g51Classic6 =>
+      'La personne qui fume des Marlboro élève des oiseaux.';
+
+  @override
+  String get g51Classic7 =>
+      'Le propriétaire de la maison jaune fume des Dunhill.';
+
+  @override
+  String get g51Classic8 => 'L\'homme de la maison du milieu boit du lait.';
+
+  @override
+  String get g51Classic9 => 'Le Norvégien habite la première maison.';
+
+  @override
+  String get g51Classic10 =>
+      'L\'homme qui fume des Blend vit à côté de celui qui a des chats.';
+
+  @override
+  String get g51Classic11 =>
+      'L\'homme qui a des chevaux vit à côté du fumeur de Dunhill.';
+
+  @override
+  String get g51Classic12 => 'Le fumeur de BlueMaster boit de la bière.';
+
+  @override
+  String get g51Classic13 => 'L\'Allemand fume des Prince.';
+
+  @override
+  String get g51Classic14 => 'Le Norvégien vit à côté de la maison bleue.';
+
+  @override
+  String get g51Classic15 =>
+      'Le fumeur de Blend a un voisin qui boit de l\'eau.';
+
+  @override
+  String get g51CatNationality => 'Nationalité';
+
+  @override
+  String get g51CatColour => 'Couleur';
+
+  @override
+  String get g51CatPet => 'Animal';
+
+  @override
+  String get g51CatDrink => 'Boisson';
+
+  @override
+  String get g51CatHobby => 'Loisir';
+
+  @override
+  String get g51CatSmoke => 'Tabac';
+
+  @override
+  String get g51VBrit => 'Britannique';
+
+  @override
+  String get g51VSwede => 'Suédois';
+
+  @override
+  String get g51VDane => 'Danois';
+
+  @override
+  String get g51VNorwegian => 'Norvégien';
+
+  @override
+  String get g51VGerman => 'Allemand';
+
+  @override
+  String get g51VItalian => 'Italien';
+
+  @override
+  String get g51VRed => 'Rouge';
+
+  @override
+  String get g51VGreen => 'Verte';
+
+  @override
+  String get g51VWhite => 'Blanche';
+
+  @override
+  String get g51VYellow => 'Jaune';
+
+  @override
+  String get g51VBlue => 'Bleue';
+
+  @override
+  String get g51VOrange => 'Orange';
+
+  @override
+  String get g51VDog => 'Chien';
+
+  @override
+  String get g51VCat => 'Chat';
+
+  @override
+  String get g51VBird => 'Oiseau';
+
+  @override
+  String get g51VHorse => 'Cheval';
+
+  @override
+  String get g51VFish => 'Poisson';
+
+  @override
+  String get g51VRabbit => 'Lapin';
+
+  @override
+  String get g51VTea => 'Thé';
+
+  @override
+  String get g51VCoffee => 'Café';
+
+  @override
+  String get g51VMilk => 'Lait';
+
+  @override
+  String get g51VJuice => 'Jus';
+
+  @override
+  String get g51VWater => 'Eau';
+
+  @override
+  String get g51VCocoa => 'Cacao';
+
+  @override
+  String get g51VBeer => 'Bière';
+
+  @override
+  String get g51VChess => 'Échecs';
+
+  @override
+  String get g51VPainting => 'Peinture';
+
+  @override
+  String get g51VGardening => 'Jardinage';
+
+  @override
+  String get g51VCycling => 'Vélo';
+
+  @override
+  String get g51VMusic => 'Musique';
+
+  @override
+  String get g51VReading => 'Lecture';
+
+  @override
+  String get g51PBrit => 'le Britannique';
+
+  @override
+  String get g51PSwede => 'le Suédois';
+
+  @override
+  String get g51PDane => 'le Danois';
+
+  @override
+  String get g51PNorwegian => 'le Norvégien';
+
+  @override
+  String get g51PGerman => 'l\'Allemand';
+
+  @override
+  String get g51PItalian => 'l\'Italien';
+
+  @override
+  String get g51PRed => 'l\'habitant de la maison rouge';
+
+  @override
+  String get g51PGreen => 'l\'habitant de la maison verte';
+
+  @override
+  String get g51PWhite => 'l\'habitant de la maison blanche';
+
+  @override
+  String get g51PYellow => 'l\'habitant de la maison jaune';
+
+  @override
+  String get g51PBlue => 'l\'habitant de la maison bleue';
+
+  @override
+  String get g51POrange => 'l\'habitant de la maison orange';
+
+  @override
+  String get g51PDog => 'le propriétaire du chien';
+
+  @override
+  String get g51PCat => 'le propriétaire du chat';
+
+  @override
+  String get g51PBird => 'le propriétaire de l\'oiseau';
+
+  @override
+  String get g51PHorse => 'le propriétaire du cheval';
+
+  @override
+  String get g51PFish => 'le propriétaire du poisson';
+
+  @override
+  String get g51PRabbit => 'le propriétaire du lapin';
+
+  @override
+  String get g51PTea => 'le buveur de thé';
+
+  @override
+  String get g51PCoffee => 'le buveur de café';
+
+  @override
+  String get g51PMilk => 'le buveur de lait';
+
+  @override
+  String get g51PJuice => 'le buveur de jus';
+
+  @override
+  String get g51PWater => 'le buveur d\'eau';
+
+  @override
+  String get g51PCocoa => 'le buveur de cacao';
+
+  @override
+  String get g51PChess => 'le joueur d\'échecs';
+
+  @override
+  String get g51PPainting => 'le peintre';
+
+  @override
+  String get g51PGardening => 'le jardinier';
+
+  @override
+  String get g51PCycling => 'le cycliste';
+
+  @override
+  String get g51PMusic => 'le musicien';
+
+  @override
+  String get g51PReading => 'le lecteur';
+
+  @override
+  String get commonClearCell => 'Effacer la case';
+
+  @override
+  String get commonPickCellFirst => 'choisissez d\'abord une case';
+
+  @override
+  String get commonRepeated => 'répété';
+
+  @override
+  String commonNumberButton(Object number) {
+    return 'Nombre $number';
+  }
+
+  @override
+  String commonNumberCell(Object number) {
+    return 'nombre $number';
+  }
+
+  @override
+  String get g52Objective =>
+      'Placez deux étoiles dans chaque ligne, chaque colonne et chaque région délimitée.';
+
+  @override
+  String get g52Rule1 =>
+      'Touchez une case une fois pour une étoile, une deuxième fois pour l\'exclure, une troisième pour l\'effacer.';
+
+  @override
+  String get g52Rule2 =>
+      'Deux étoiles ne peuvent pas se toucher, même en diagonale.';
+
+  @override
+  String get g52Rule3 =>
+      'Chaque ligne, colonne et région reçoit exactement deux étoiles, pas plus.';
+
+  @override
+  String get g52Rule4 =>
+      'Les points ne sont que vos notes ; ils n\'affectent pas les règles.';
+
+  @override
+  String get g52Tip1 =>
+      'Une région tenant sur deux lignes doit les utiliser toutes les deux : toutes les autres cases de ces lignes sont exclues.';
+
+  @override
+  String get g52Tip2 =>
+      'Dès qu\'une ligne a ses deux étoiles, excluez le reste : cela règle souvent une région voisine.';
+
+  @override
+  String get g52Tip3 =>
+      'Une étoile exclut les huit cases qui l\'entourent : c\'est la déduction la plus forte du plateau.';
+
+  @override
+  String get g52AllStars => 'Chaque ligne, colonne et région a deux étoiles.';
+
+  @override
+  String g52StarsBreaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étoiles enfreignent une règle.',
+      one: '$count étoile enfreint une règle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52AllPlacedWrong =>
+      'Toutes les étoiles sont placées, mais quelque chose cloche.';
+
+  @override
+  String g52StarsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count étoiles à placer.',
+      one: 'Encore $count étoile à placer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52ClearMarks => 'Effacer mes marques';
+
+  @override
+  String get g52Stars => 'Étoiles';
+
+  @override
+  String g52Summary(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size, $count étoiles',
+      one: '$size×$size, $count étoile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52RevealStar => 'Révéler une étoile';
+
+  @override
+  String g52Region(Object region) {
+    return 'région $region';
+  }
+
+  @override
+  String get g52Star => 'étoile';
+
+  @override
+  String get g52RuledOut => 'exclue';
+
+  @override
+  String get g53Objective =>
+      'Remplissez les thermomètres pour que le nombre à côté de chaque ligne et colonne corresponde au nombre de ses cases contenant du mercure.';
+
+  @override
+  String get g53Rule1 =>
+      'Le mercure monte depuis le réservoir rond et ne laisse jamais de vide.';
+
+  @override
+  String get g53Rule2 =>
+      'Touchez une case pour remplir jusqu\'à elle ; touchez-la encore pour vider en dessous.';
+
+  @override
+  String get g53Rule3 =>
+      'Un thermomètre peut rester vide, être plein ou rempli à mi-chemin.';
+
+  @override
+  String get g53Rule4 =>
+      'Chaque case du plateau appartient à un seul thermomètre.';
+
+  @override
+  String get g53Tip1 =>
+      'Une ligne dont l\'indice égale sa largeur est entièrement pleine, ce qui fixe le bas de chaque thermomètre qui la traverse.';
+
+  @override
+  String get g53Tip2 =>
+      'Un indice de zéro vide chaque réservoir de la ligne, et un réservoir vide empêche tout ce qui est au-dessus de se remplir.';
+
+  @override
+  String get g53Tip3 =>
+      'Partez des réservoirs : le mercure doit atteindre une case avant que ce qui suit puisse se remplir.';
+
+  @override
+  String get g53AllMatch => 'Toutes les lignes et colonnes correspondent.';
+
+  @override
+  String g53TooMuch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes ont trop de mercure.',
+      one: '$count ligne a trop de mercure.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g53NotMatching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes ne correspondent pas encore.',
+      one: '$count ligne ne correspond pas encore.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g53DrainAll => 'Vider tous les thermomètres';
+
+  @override
+  String get g53LinesLeft => 'Lignes restantes';
+
+  @override
+  String get g53FillOne => 'Remplir un thermomètre';
+
+  @override
+  String g53ColumnClue(Object column, Object needed, Object has) {
+    return 'Colonne $column : il en faut $needed, il y en a $has';
+  }
+
+  @override
+  String g53RowClue(Object row, Object needed, Object has) {
+    return 'Ligne $row : il en faut $needed, il y en a $has';
+  }
+
+  @override
+  String g53Thermometer(Object number) {
+    return 'thermomètre $number';
+  }
+
+  @override
+  String get g53Bulb => 'réservoir';
+
+  @override
+  String get g53Tip => 'pointe';
+
+  @override
+  String get g53Middle => 'milieu';
+
+  @override
+  String get g53Filled => 'rempli';
+
+  @override
+  String get g54Rule2 =>
+      'Trois chiffres identiques ne peuvent pas se suivre, ni en ligne ni en colonne.';
+
+  @override
+  String get g54Rule5 =>
+      'Les chiffres grisés sont donnés et ne peuvent pas être modifiés.';
+
+  @override
+  String get g54Tip1 =>
+      'Une paire comme 1 1 impose un 0 de chaque côté : cherchez-les d\'abord.';
+
+  @override
+  String get g54Tip2 =>
+      'Un trou entre deux chiffres identiques, 0 _ 0, prend l\'autre chiffre.';
+
+  @override
+  String get g54Tip3 =>
+      'Tout le monde reçoit le même puzzle du jour : une fois résolu, il le reste jusqu\'à demain.';
+
+  @override
+  String get g54DailyDone =>
+      'Le puzzle du jour est terminé. Un nouveau demain.';
+
+  @override
+  String get g54Today => 'Aujourd\'hui';
+
+  @override
+  String get g54Daily => 'Du jour';
+
+  @override
+  String get g54Practice => 'Entraînement';
+
+  @override
+  String g54DailyNumber(Object day) {
+    return 'Puzzle du jour nº $day';
+  }
+
+  @override
+  String get g55Objective =>
+      'Remplissez la grille avec des hauteurs d\'immeubles pour que chaque nombre du bord indique combien d\'immeubles sont visibles de ce côté.';
+
+  @override
+  String get g55Rule1 =>
+      'Chaque ligne et colonne utilise une fois chaque hauteur de 1 à la taille de la grille.';
+
+  @override
+  String get g55Rule2 =>
+      'Un immeuble est visible sauf si un plus haut se trouve devant.';
+
+  @override
+  String get g55Rule3 =>
+      'Touchez une case, puis une hauteur. Touchez la même hauteur pour l\'effacer.';
+
+  @override
+  String get g55Rule4 =>
+      'Les nombres à l\'extérieur comptent les immeubles visibles en regardant vers l\'intérieur.';
+
+  @override
+  String get g55Tip1 =>
+      'Un indice de 1 signifie que l\'immeuble le plus haut est juste au bord.';
+
+  @override
+  String get g55Tip2 =>
+      'Un indice égal à la taille de la grille signifie que la ligne monte régulièrement : 1, 2, 3, etc.';
+
+  @override
+  String get g55Tip3 =>
+      'Un indice de 2 sur une grille 4×4 exclut l\'immeuble le plus haut des deux cases les plus proches de ce bord.';
+
+  @override
+  String get g55AllClues => 'Tous les indices correspondent.';
+
+  @override
+  String get g55HeightRepeated =>
+      'Une hauteur est répétée dans une ligne ou une colonne.';
+
+  @override
+  String g55LinesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes ne correspondent pas à leurs indices.',
+      one: '$count ligne ne correspond pas à son indice.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g55ChooseHeight => 'Choisissez une hauteur pour cette case.';
+
+  @override
+  String g55HeightButton(Object height) {
+    return 'Hauteur $height';
+  }
+
+  @override
+  String g55HeightCell(Object height) {
+    return 'hauteur $height';
+  }
+
+  @override
+  String g55ClueTop(Object number, Object clue, Object visible) {
+    return 'Indice du haut $number : $clue visibles, actuellement $visible';
+  }
+
+  @override
+  String g55ClueBottom(Object number, Object clue, Object visible) {
+    return 'Indice du bas $number : $clue visibles, actuellement $visible';
+  }
+
+  @override
+  String g55ClueLeft(Object number, Object clue, Object visible) {
+    return 'Indice de gauche $number : $clue visibles, actuellement $visible';
+  }
+
+  @override
+  String g55ClueRight(Object number, Object clue, Object visible) {
+    return 'Indice de droite $number : $clue visibles, actuellement $visible';
+  }
+
+  @override
+  String get g55NoMatch => 'ne correspond pas';
+
+  @override
+  String get g56Objective =>
+      'Remplissez la grille pour que chaque ligne et colonne utilise chaque valeur une fois et que chaque signe d\'inégalité entre deux cases soit respecté.';
+
+  @override
+  String get g56Rule1 =>
+      'Une ligne ou colonne d\'une grille N×N utilise une fois chaque valeur de 1 à N.';
+
+  @override
+  String get g56Rule2 =>
+      'Les signes entre les cases pointent vers la plus petite valeur.';
+
+  @override
+  String get g56Rule3 =>
+      'Touchez une case, puis une valeur. Touchez la même valeur pour l\'effacer.';
+
+  @override
+  String get g56Rule4 =>
+      'Seules quelques cases sont données : les signes portent l\'essentiel du puzzle.';
+
+  @override
+  String get g56Tip1 =>
+      'Une chaîne de signes dans le même sens fixe toute la suite : sur une 5×5, a < b < c < d < e ne peut être que 1 2 3 4 5.';
+
+  @override
+  String get g56Tip2 =>
+      'Une case du côté large d\'un signe ne peut jamais valoir 1, et une case du côté étroit jamais N.';
+
+  @override
+  String get g56Tip3 =>
+      'Chaque signe est nécessaire : si vous pouvez en ignorer un, vous vous êtes trompé quelque part.';
+
+  @override
+  String get g56AllSigns => 'Tous les signes sont respectés.';
+
+  @override
+  String get g56ValueRepeated =>
+      'Une valeur est répétée dans une ligne ou une colonne.';
+
+  @override
+  String g56SignsBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count signes ne sont pas respectés.',
+      one: '$count signe n\'est pas respecté.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g56ChooseValue => 'Choisissez une valeur pour cette case.';
+
+  @override
+  String g56ValueButton(Object value) {
+    return 'Valeur $value';
+  }
+
+  @override
+  String g56ValueCell(Object value) {
+    return 'valeur $value';
+  }
+
+  @override
+  String g56Sign(Object row1, Object col1, Object row2, Object col2) {
+    return 'Signe entre ligne $row1 colonne $col1 et ligne $row2 colonne $col2 : la première est plus petite';
+  }
+
+  @override
+  String get g56Contradicted => 'non respecté';
+
+  @override
+  String get g57Objective =>
+      'Remplissez la grille avec les nombres à partir de 1 pour que chaque nombre touche le suivant.';
+
+  @override
+  String get g57Rule1 =>
+      'Toucher inclut les diagonales : un nombre a jusqu\'à huit voisins.';
+
+  @override
+  String get g57Rule2 =>
+      'Chaque case est utilisée une fois et chaque nombre apparaît une fois.';
+
+  @override
+  String get g57Rule3 =>
+      'Touchez une case, puis un nombre. Touchez le même nombre pour l\'effacer.';
+
+  @override
+  String get g57Rule4 =>
+      'Le premier et le dernier nombre sont toujours donnés.';
+
+  @override
+  String get g57Tip1 =>
+      'Partez d\'un nombre donné : ses voisins sont les seuls endroits possibles pour le suivant.';
+
+  @override
+  String get g57Tip2 =>
+      'Quand deux nombres donnés sont proches, comptez les cases entre eux : l\'écart doit être comblé exactement.';
+
+  @override
+  String get g57Tip3 =>
+      'Une case d\'angle n\'a que trois voisins : la chaîne doit souvent passer directement par elle.';
+
+  @override
+  String get g57ChainDone => 'La chaîne va d\'un bout à l\'autre.';
+
+  @override
+  String get g57NumberTwice => 'Un nombre est utilisé plus d\'une fois.';
+
+  @override
+  String g57NotTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nombres ne touchent pas le suivant.',
+      one: '$count nombre ne touche pas le suivant.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57ChooseNumber => 'Choisissez un nombre pour cette case.';
+
+  @override
+  String g57LeftNext(num count, Object next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count cases — le suivant est $next.',
+      one: 'Encore $count case — le suivant est $next.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57AlreadyPlaced => 'déjà placé';
+
+  @override
+  String get g57NextNeeded => 'le suivant attendu';
+
+  @override
+  String get g57NotTouchingNext => 'ne touche pas le suivant';
+
+  @override
+  String get g58Objective =>
+      'Remplissez la grille avec les nombres à partir de 1 pour que chaque nombre soit à côté du suivant.';
+
+  @override
+  String get g58Rule1 =>
+      '« À côté » signifie seulement en ligne ou en colonne : les diagonales ne comptent pas.';
+
+  @override
+  String get g58Tip1 =>
+      'Avec seulement quatre directions, une case d\'angle a deux voisins : la chaîne doit y tourner.';
+
+  @override
+  String get g58Tip2 =>
+      'Deux nombres donnés qui diffèrent de deux ont exactement une case entre eux, qui doit toucher les deux.';
+
+  @override
+  String get g58Tip3 =>
+      'C\'est Hidato sans diagonales, ce qui rend chaque pas bien plus contraint.';
+
+  @override
+  String get g59Objective =>
+      'Remplissez la grille pour que chaque ligne et colonne contienne chaque chiffre une fois et que chaque cage atteigne sa cible.';
+
+  @override
+  String get g59Rule1 => 'Touchez une case, puis un chiffre pour le placer.';
+
+  @override
+  String get g59Rule2 =>
+      'Une cage est le groupe entouré en gras ; son étiquette commence par l\'opérateur, comme +12 ou ×24.';
+
+  @override
+  String get g59Rule3 =>
+      'La soustraction et la division marchent dans les deux sens.';
+
+  @override
+  String get g59Rule4 => 'Une cage avec un simple nombre contient ce chiffre.';
+
+  @override
+  String get g59Tip1 =>
+      'Une cage de deux cases avec un grand produit n\'admet souvent qu\'une paire.';
+
+  @override
+  String get g59Tip2 =>
+      'Commencez là où une cage croise une ligne presque pleine : la cage restreint le chiffre et la ligne exclut le reste.';
+
+  @override
+  String get g59Tip3 =>
+      'Calcudoku, c\'est KenKen avec l\'opérateur écrit en premier ; le puzzle est le même.';
+
+  @override
+  String get g60Objective =>
+      'Remplissez chaque région avec les nombres de 1 à sa taille, sans que deux cases qui se touchent aient le même nombre.';
+
+  @override
+  String get g60Rule1 =>
+      'Une région de trois cases contient 1, 2 et 3, chacun une seule fois.';
+
+  @override
+  String get g60Rule2 =>
+      'Toucher inclut les diagonales : un nombre a jusqu\'à huit voisins où il ne peut pas se répéter.';
+
+  @override
+  String get g60Rule4 =>
+      'Les nombres donnés sont en gras et ne peuvent pas être modifiés.';
+
+  @override
+  String get g60Tip1 =>
+      'Commencez par les plus petites régions. Une région de deux cases n\'a que deux dispositions.';
+
+  @override
+  String get g60Tip2 =>
+      'Un 1 exclut le 1 des huit cases autour, ce qui règle souvent d\'un coup une région voisine.';
+
+  @override
+  String get g60Tip3 =>
+      'Quand une grande région entoure une petite, la petite se résout généralement en premier.';
+
+  @override
+  String get g60AllRegions => 'Toutes les régions sont correctement remplies.';
+
+  @override
+  String get g60RepeatedInRegion => 'Un nombre est répété dans une région.';
+
+  @override
+  String g60PairsTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paires de cases voisines partagent un nombre.',
+      one: '$count paire de cases voisines partage un nombre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g60RegionHolds(Object highest) {
+    return 'Cette région contient de 1 à $highest : choisissez-en un.';
+  }
+
+  @override
+  String g60CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count cases.',
+      one: 'Encore $count case.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g60TooLarge => 'trop grand pour cette région';
+
+  @override
+  String g60Region(Object region, Object size) {
+    return 'région $region de $size cases';
+  }
 }

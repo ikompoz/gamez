@@ -60,12 +60,6 @@ enum Difficulty {
 
   const Difficulty({required this.size});
 
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
-
   String get summary => '$size×$size';
 }
 
@@ -161,8 +155,8 @@ class SuguruGame {
         throw ArgumentError.value(
           regions,
           'regions',
-          'must be square, got a row of ${row.length} '
-              'in a $size-row grid',
+          'must be square, got a row of ${row.length} ' // l10n-ignore
+              'in a $size-row grid', // l10n-ignore
         );
       }
     }
@@ -170,7 +164,7 @@ class SuguruGame {
       throw ArgumentError.value(
         solution,
         'solution',
-        'must be $size×$size to match the regions',
+        'must be $size×$size to match the regions', // l10n-ignore
       );
     }
 
@@ -559,7 +553,7 @@ class SuguruGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError('could not generate a ${_difficulty.name} puzzle');
   }
 
   /// How long generation may run before it gives up.

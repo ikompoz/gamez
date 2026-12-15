@@ -4895,7 +4895,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get g50FullWrong => 'الشبكة ممتلئة لكن هناك خطأ ما.';
 
   @override
-  String g50CellsLeft(num count) {
+  String commonCellsLeftToFill(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4910,17 +4910,1040 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get g50HideMistakes => 'أخفِ الأخطاء';
+  String get commonHideMistakes => 'أخفِ الأخطاء';
 
   @override
-  String get g50ShowMistakes => 'أظهر الأخطاء';
+  String get commonShowMistakes => 'أظهر الأخطاء';
 
   @override
-  String get g50ClearEntries => 'امسح إدخالاتي';
+  String get commonClearEntries => 'امسح إدخالاتي';
 
   @override
-  String get g50RevealCell => 'اكشف خلية';
+  String get commonRevealCell => 'اكشف خلية';
 
   @override
-  String get g50BreaksRule => 'تكسر قاعدة';
+  String get commonBreaksRule => 'تكسر قاعدة';
+
+  @override
+  String get g51Objective =>
+      'اكتشف أي بيت يحمل كل قيمة من كل فئة، ثم أجب عن السؤال.';
+
+  @override
+  String get g51Rule1 => 'تقف البيوت في صف واحد، مرقّمة بدءًا من 1 على اليسار.';
+
+  @override
+  String get g51Rule2 =>
+      '«الكلاسيكي» هو اللغز الشهير ذو البيوت الخمسة. أما «سهل» و«متوسط» و«صعب» فتولّد في كل مرة لغزًا جديدًا من 3 أو 4 أو 5 بيوت.';
+
+  @override
+  String get g51Rule3 =>
+      'تظهر كل قيمة في بيت واحد بالضبط، فلا تتكرر أي قيمة في صف من الشبكة.';
+
+  @override
+  String get g51Rule4 => 'اضغط على خلية للتنقل بين قيم تلك الفئة.';
+
+  @override
+  String get g51Rule5 => 'تكفي الأدلة لتحديد ترتيب واحد فقط لا غير.';
+
+  @override
+  String get g51Tip1 =>
+      '«النرويجي يسكن البيت الأول» و«ساكن البيت الأوسط يشرب الحليب» يحدد كلٌّ منهما خلية مباشرة، فابدأ منهما.';
+
+  @override
+  String get g51Tip2 =>
+      '«بجوار» تعني على أي من الجانبين، أما «مباشرة على اليسار» فلا.';
+
+  @override
+  String get g51Tip3 =>
+      'قائمة الأدلة على بعد ضغطة دائمًا، وتُبرز الأدلة التي تناقضها شبكتك حاليًا.';
+
+  @override
+  String g51Solved(Object question, Object answer) {
+    return '$question $answer.';
+  }
+
+  @override
+  String g51CluesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دليل متناقض.',
+      many: '$count دليلًا متناقضًا.',
+      few: '$count أدلة متناقضة.',
+      two: 'دليلان متناقضان.',
+      one: 'دليل واحد متناقض.',
+      zero: 'لا أدلة متناقضة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51ValueTwice => 'استُخدمت قيمة مرتين في الصف نفسه.';
+
+  @override
+  String g51CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية لاستنتاجها.',
+      many: 'بقيت $count خلية لاستنتاجها.',
+      few: 'بقيت $count خلايا لاستنتاجها.',
+      two: 'بقيت خليتان لاستنتاجهما.',
+      one: 'بقيت خلية واحدة لاستنتاجها.',
+      zero: 'لا خلايا متبقية.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g51RiddleMenu => 'اللغز';
+
+  @override
+  String get g51ClassicOption => 'الكلاسيكي (5 بيوت)';
+
+  @override
+  String g51SizeOption(Object level, Object houses) {
+    return '$level ($houses بيوت، جديد في كل مرة)';
+  }
+
+  @override
+  String get g51ClearGrid => 'امسح الشبكة';
+
+  @override
+  String get g51StopChecking => 'أوقف التحقق';
+
+  @override
+  String get g51CheckWork => 'تحقق من حلّي';
+
+  @override
+  String get g51StartOver => 'ابدأ من جديد';
+
+  @override
+  String get g51NewRiddle => 'لغز جديد';
+
+  @override
+  String get g51ClassicLine => 'اللغز الكلاسيكي · 5 بيوت';
+
+  @override
+  String g51SizeLine(Object level, Object houses) {
+    return 'لغز $level · $houses بيوت';
+  }
+
+  @override
+  String get g51Grid => 'الشبكة';
+
+  @override
+  String get g51Clues => 'الأدلة';
+
+  @override
+  String g51ClueLabel(Object number, Object clue) {
+    return 'الدليل $number. $clue';
+  }
+
+  @override
+  String get g51Contradicts => 'شبكتك تناقض هذا الدليل.';
+
+  @override
+  String g51House(Object number) {
+    return 'البيت $number';
+  }
+
+  @override
+  String g51CellLabel(Object category, Object house) {
+    return '$category، البيت $house';
+  }
+
+  @override
+  String get g51UsedTwice => 'مستخدمة مرتين';
+
+  @override
+  String get g51Wrong => 'خطأ';
+
+  @override
+  String g51ClueAtHouse(Object who, Object house) {
+    return '$who يسكن في البيت $house.';
+  }
+
+  @override
+  String g51ClueSame(Object a, Object b) {
+    return '$a هو $b.';
+  }
+
+  @override
+  String g51ClueLeftOf(Object a, Object b) {
+    return '$a و$b جاران، و$a يسكن على اليسار.';
+  }
+
+  @override
+  String g51ClueNextTo(Object a, Object b) {
+    return '$a و$b يسكنان في بيتين متجاورين.';
+  }
+
+  @override
+  String g51Question(Object who) {
+    return 'من هو $who؟';
+  }
+
+  @override
+  String get g51ClassicQuestion => 'من يملك السمكة؟';
+
+  @override
+  String get g51Classic1 => 'البريطاني يسكن البيت الأحمر.';
+
+  @override
+  String get g51Classic2 => 'السويدي يربي الكلاب.';
+
+  @override
+  String get g51Classic3 => 'الدنماركي يشرب الشاي.';
+
+  @override
+  String get g51Classic4 => 'البيت الأخضر يقع مباشرة على يسار البيت الأبيض.';
+
+  @override
+  String get g51Classic5 => 'صاحب البيت الأخضر يشرب القهوة.';
+
+  @override
+  String get g51Classic6 => 'من يدخن Marlboro يربي الطيور.';
+
+  @override
+  String get g51Classic7 => 'صاحب البيت الأصفر يدخن Dunhill.';
+
+  @override
+  String get g51Classic8 => 'ساكن البيت الأوسط يشرب الحليب.';
+
+  @override
+  String get g51Classic9 => 'النرويجي يسكن البيت الأول.';
+
+  @override
+  String get g51Classic10 => 'مدخن Blend يسكن بجوار صاحب القطط.';
+
+  @override
+  String get g51Classic11 => 'صاحب الخيول يسكن بجوار مدخن Dunhill.';
+
+  @override
+  String get g51Classic12 => 'مدخن BlueMaster يشرب الجعة.';
+
+  @override
+  String get g51Classic13 => 'الألماني يدخن Prince.';
+
+  @override
+  String get g51Classic14 => 'النرويجي يسكن بجوار البيت الأزرق.';
+
+  @override
+  String get g51Classic15 => 'لمدخن Blend جار يشرب الماء.';
+
+  @override
+  String get g51CatNationality => 'الجنسية';
+
+  @override
+  String get g51CatColour => 'اللون';
+
+  @override
+  String get g51CatPet => 'الحيوان';
+
+  @override
+  String get g51CatDrink => 'المشروب';
+
+  @override
+  String get g51CatHobby => 'الهواية';
+
+  @override
+  String get g51CatSmoke => 'السجائر';
+
+  @override
+  String get g51VBrit => 'بريطاني';
+
+  @override
+  String get g51VSwede => 'سويدي';
+
+  @override
+  String get g51VDane => 'دنماركي';
+
+  @override
+  String get g51VNorwegian => 'نرويجي';
+
+  @override
+  String get g51VGerman => 'ألماني';
+
+  @override
+  String get g51VItalian => 'إيطالي';
+
+  @override
+  String get g51VRed => 'أحمر';
+
+  @override
+  String get g51VGreen => 'أخضر';
+
+  @override
+  String get g51VWhite => 'أبيض';
+
+  @override
+  String get g51VYellow => 'أصفر';
+
+  @override
+  String get g51VBlue => 'أزرق';
+
+  @override
+  String get g51VOrange => 'برتقالي';
+
+  @override
+  String get g51VDog => 'كلب';
+
+  @override
+  String get g51VCat => 'قطة';
+
+  @override
+  String get g51VBird => 'طائر';
+
+  @override
+  String get g51VHorse => 'حصان';
+
+  @override
+  String get g51VFish => 'سمكة';
+
+  @override
+  String get g51VRabbit => 'أرنب';
+
+  @override
+  String get g51VTea => 'شاي';
+
+  @override
+  String get g51VCoffee => 'قهوة';
+
+  @override
+  String get g51VMilk => 'حليب';
+
+  @override
+  String get g51VJuice => 'عصير';
+
+  @override
+  String get g51VWater => 'ماء';
+
+  @override
+  String get g51VCocoa => 'كاكاو';
+
+  @override
+  String get g51VBeer => 'جعة';
+
+  @override
+  String get g51VChess => 'الشطرنج';
+
+  @override
+  String get g51VPainting => 'الرسم';
+
+  @override
+  String get g51VGardening => 'البستنة';
+
+  @override
+  String get g51VCycling => 'ركوب الدراجات';
+
+  @override
+  String get g51VMusic => 'الموسيقى';
+
+  @override
+  String get g51VReading => 'القراءة';
+
+  @override
+  String get g51PBrit => 'البريطاني';
+
+  @override
+  String get g51PSwede => 'السويدي';
+
+  @override
+  String get g51PDane => 'الدنماركي';
+
+  @override
+  String get g51PNorwegian => 'النرويجي';
+
+  @override
+  String get g51PGerman => 'الألماني';
+
+  @override
+  String get g51PItalian => 'الإيطالي';
+
+  @override
+  String get g51PRed => 'ساكن البيت الأحمر';
+
+  @override
+  String get g51PGreen => 'ساكن البيت الأخضر';
+
+  @override
+  String get g51PWhite => 'ساكن البيت الأبيض';
+
+  @override
+  String get g51PYellow => 'ساكن البيت الأصفر';
+
+  @override
+  String get g51PBlue => 'ساكن البيت الأزرق';
+
+  @override
+  String get g51POrange => 'ساكن البيت البرتقالي';
+
+  @override
+  String get g51PDog => 'صاحب الكلب';
+
+  @override
+  String get g51PCat => 'صاحب القطة';
+
+  @override
+  String get g51PBird => 'صاحب الطائر';
+
+  @override
+  String get g51PHorse => 'صاحب الحصان';
+
+  @override
+  String get g51PFish => 'صاحب السمكة';
+
+  @override
+  String get g51PRabbit => 'صاحب الأرنب';
+
+  @override
+  String get g51PTea => 'شارب الشاي';
+
+  @override
+  String get g51PCoffee => 'شارب القهوة';
+
+  @override
+  String get g51PMilk => 'شارب الحليب';
+
+  @override
+  String get g51PJuice => 'شارب العصير';
+
+  @override
+  String get g51PWater => 'شارب الماء';
+
+  @override
+  String get g51PCocoa => 'شارب الكاكاو';
+
+  @override
+  String get g51PChess => 'لاعب الشطرنج';
+
+  @override
+  String get g51PPainting => 'الرسام';
+
+  @override
+  String get g51PGardening => 'البستاني';
+
+  @override
+  String get g51PCycling => 'راكب الدراجة';
+
+  @override
+  String get g51PMusic => 'الموسيقي';
+
+  @override
+  String get g51PReading => 'القارئ';
+
+  @override
+  String get commonClearCell => 'امسح الخلية';
+
+  @override
+  String get commonPickCellFirst => 'اختر خلية أولًا';
+
+  @override
+  String get commonRepeated => 'مكرر';
+
+  @override
+  String commonNumberButton(Object number) {
+    return 'الرقم $number';
+  }
+
+  @override
+  String commonNumberCell(Object number) {
+    return 'الرقم $number';
+  }
+
+  @override
+  String get g52Objective => 'ضع نجمتين في كل صف وكل عمود وكل منطقة محددة.';
+
+  @override
+  String get g52Rule1 =>
+      'اضغط على الخلية مرة لوضع نجمة، ومرة ثانية لاستبعادها، ومرة ثالثة لمسحها.';
+
+  @override
+  String get g52Rule2 => 'لا يجوز أن تتلامس نجمتان، ولا حتى قطريًا.';
+
+  @override
+  String get g52Rule3 => 'يأخذ كل صف وعمود ومنطقة نجمتين بالضبط، لا أكثر.';
+
+  @override
+  String get g52Rule4 => 'النقاط مجرد ملاحظات لك؛ لا تؤثر في القواعد.';
+
+  @override
+  String get g52Tip1 =>
+      'المنطقة المحصورة في صفين يجب أن تستخدمهما معًا، فتُستبعد بقية خلايا هذين الصفين.';
+
+  @override
+  String get g52Tip2 =>
+      'حين يكتمل في الصف نجمتاه، استبعد بقيته، فهذا يحسم غالبًا منطقة مجاورة.';
+
+  @override
+  String get g52Tip3 =>
+      'النجمة تستبعد الخلايا الثماني المحيطة بها، وهذا أقوى استنتاج منفرد على اللوحة.';
+
+  @override
+  String get g52AllStars => 'في كل صف وعمود ومنطقة نجمتان.';
+
+  @override
+  String g52StarsBreaking(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نجمة تكسر قاعدة.',
+      many: '$count نجمة تكسر قاعدة.',
+      few: '$count نجوم تكسر قاعدة.',
+      two: 'نجمتان تكسران قاعدة.',
+      one: 'نجمة واحدة تكسر قاعدة.',
+      zero: 'لا نجوم تكسر قاعدة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52AllPlacedWrong => 'وُضعت كل النجوم، لكن هناك خطأ ما.';
+
+  @override
+  String g52StarsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count نجمة.',
+      many: 'بقيت $count نجمة.',
+      few: 'بقيت $count نجوم.',
+      two: 'بقيت نجمتان.',
+      one: 'بقيت نجمة واحدة.',
+      zero: 'لم تبقَ نجوم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52ClearMarks => 'امسح علاماتي';
+
+  @override
+  String get g52Stars => 'النجوم';
+
+  @override
+  String g52Summary(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size، $count نجمة',
+      many: '$size×$size، $count نجمة',
+      few: '$size×$size، $count نجوم',
+      two: '$size×$size، نجمتان',
+      one: '$size×$size، نجمة واحدة',
+      zero: '$size×$size، بلا نجوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g52RevealStar => 'اكشف نجمة';
+
+  @override
+  String g52Region(Object region) {
+    return 'المنطقة $region';
+  }
+
+  @override
+  String get g52Star => 'نجمة';
+
+  @override
+  String get g52RuledOut => 'مستبعدة';
+
+  @override
+  String get g53Objective =>
+      'املأ موازين الحرارة بحيث يطابق الرقم بجانب كل صف وعمود عدد خلاياه التي فيها زئبق.';
+
+  @override
+  String get g53Rule1 =>
+      'يرتفع الزئبق من طرف البصيلة المستديرة ولا يترك فراغًا أبدًا.';
+
+  @override
+  String get g53Rule2 =>
+      'اضغط على خلية لتملأ حتى تصل إليها، واضغط مجددًا لتفرغ إلى ما تحتها.';
+
+  @override
+  String get g53Rule3 =>
+      'يمكن ترك ميزان الحرارة فارغًا أو ملؤه حتى القمة أو إلى أي حد بينهما.';
+
+  @override
+  String get g53Rule4 => 'تنتمي كل خلية في اللوحة إلى ميزان حرارة واحد بالضبط.';
+
+  @override
+  String get g53Tip1 =>
+      'الصف الذي يساوي رقمه عرضه يجب أن يمتلئ كله، وهذا يحدد أسفل كل ميزان حرارة يعبره.';
+
+  @override
+  String get g53Tip2 =>
+      'الرقم صفر يفرغ كل بصيلة في ذلك الخط، والبصيلة التي لا يمكن ملؤها تعني أن ما فوقها لا يمتلئ أيضًا.';
+
+  @override
+  String get g53Tip3 =>
+      'ابدأ من البصيلات: يجب أن يصل الزئبق إلى خلية قبل أن يمتلئ ما بعدها.';
+
+  @override
+  String get g53AllMatch => 'كل الصفوف والأعمدة متطابقة.';
+
+  @override
+  String g53TooMuch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خط فيها زئبق زائد.',
+      many: '$count خطًا فيها زئبق زائد.',
+      few: '$count خطوط فيها زئبق زائد.',
+      two: 'خطان فيهما زئبق زائد.',
+      one: 'خط واحد فيه زئبق زائد.',
+      zero: 'لا خطوط فيها زئبق زائد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g53NotMatching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خط لا يتطابق بعد.',
+      many: '$count خطًا لا يتطابق بعد.',
+      few: '$count خطوط لا تتطابق بعد.',
+      two: 'خطان لا يتطابقان بعد.',
+      one: 'خط واحد لا يتطابق بعد.',
+      zero: 'كل الخطوط متطابقة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g53DrainAll => 'أفرغ كل الموازين';
+
+  @override
+  String get g53LinesLeft => 'خطوط متبقية';
+
+  @override
+  String get g53FillOne => 'املأ ميزانًا واحدًا';
+
+  @override
+  String g53ColumnClue(Object column, Object needed, Object has) {
+    return 'العمود $column يحتاج $needed، وفيه $has';
+  }
+
+  @override
+  String g53RowClue(Object row, Object needed, Object has) {
+    return 'الصف $row يحتاج $needed، وفيه $has';
+  }
+
+  @override
+  String g53Thermometer(Object number) {
+    return 'ميزان الحرارة $number';
+  }
+
+  @override
+  String get g53Bulb => 'البصيلة';
+
+  @override
+  String get g53Tip => 'الطرف';
+
+  @override
+  String get g53Middle => 'الوسط';
+
+  @override
+  String get g53Filled => 'ممتلئة';
+
+  @override
+  String get g54Rule2 =>
+      'لا يجوز أن تتجاور ثلاثة أرقام متماثلة أفقيًا أو رأسيًا.';
+
+  @override
+  String get g54Rule5 => 'الأرقام المظللة معطاة ولا يمكن تغييرها.';
+
+  @override
+  String get g54Tip1 => 'زوج مثل 1 1 يفرض 0 على الجانبين، فابحث عن هذه أولًا.';
+
+  @override
+  String get g54Tip2 => 'الفراغ بين رقمين متماثلين، 0 _ 0، يأخذ الرقم الآخر.';
+
+  @override
+  String get g54Tip3 =>
+      'يحصل الجميع على لغز اليوم نفسه، فاللغز المحلول يبقى محلولًا حتى الغد.';
+
+  @override
+  String get g54DailyDone => 'انتهى لغز اليوم. لغز جديد غدًا.';
+
+  @override
+  String get g54Today => 'اليوم';
+
+  @override
+  String get g54Daily => 'يومي';
+
+  @override
+  String get g54Practice => 'تدريب';
+
+  @override
+  String g54DailyNumber(Object day) {
+    return 'اليومي رقم $day';
+  }
+
+  @override
+  String get g55Objective =>
+      'املأ الشبكة بارتفاعات المباني بحيث يطابق كل رقم على الحافة عدد المباني المرئية من تلك الجهة.';
+
+  @override
+  String get g55Rule1 =>
+      'يستخدم كل صف وعمود كل ارتفاع من 1 حتى حجم الشبكة مرة واحدة.';
+
+  @override
+  String get g55Rule2 => 'يكون المبنى مرئيًا ما لم يقف أمامه مبنى أطول.';
+
+  @override
+  String get g55Rule3 =>
+      'اضغط على خلية ثم على ارتفاع. اضغط الارتفاع نفسه مجددًا لمسحه.';
+
+  @override
+  String get g55Rule4 =>
+      'الأرقام خارج الشبكة تعدّ المباني المرئية عند النظر إلى الداخل.';
+
+  @override
+  String get g55Tip1 => 'الرقم 1 يعني أن أطول مبنى يقع عند تلك الحافة مباشرة.';
+
+  @override
+  String get g55Tip2 =>
+      'الرقم المساوي لحجم الشبكة يعني أن الخط يصعد بانتظام: 1، 2، 3، وهكذا.';
+
+  @override
+  String get g55Tip3 =>
+      'الرقم 2 في شبكة 4×4 يستبعد أطول مبنى من الخليتين الأقرب إلى تلك الحافة.';
+
+  @override
+  String get g55AllClues => 'كل الأدلة متطابقة.';
+
+  @override
+  String get g55HeightRepeated => 'ارتفاع مكرر في صف أو عمود.';
+
+  @override
+  String g55LinesWrong(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خط لا يطابق دليله.',
+      many: '$count خطًا لا يطابق دليله.',
+      few: '$count خطوط لا تطابق أدلتها.',
+      two: 'خطان لا يطابقان دليليهما.',
+      one: 'خط واحد لا يطابق دليله.',
+      zero: 'كل الخطوط تطابق أدلتها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g55ChooseHeight => 'اختر ارتفاعًا لتلك الخلية.';
+
+  @override
+  String g55HeightButton(Object height) {
+    return 'الارتفاع $height';
+  }
+
+  @override
+  String g55HeightCell(Object height) {
+    return 'الارتفاع $height';
+  }
+
+  @override
+  String g55ClueTop(Object number, Object clue, Object visible) {
+    return 'الدليل العلوي $number: $clue مرئية، حاليًا $visible';
+  }
+
+  @override
+  String g55ClueBottom(Object number, Object clue, Object visible) {
+    return 'الدليل السفلي $number: $clue مرئية، حاليًا $visible';
+  }
+
+  @override
+  String g55ClueLeft(Object number, Object clue, Object visible) {
+    return 'الدليل الأيسر $number: $clue مرئية، حاليًا $visible';
+  }
+
+  @override
+  String g55ClueRight(Object number, Object clue, Object visible) {
+    return 'الدليل الأيمن $number: $clue مرئية، حاليًا $visible';
+  }
+
+  @override
+  String get g55NoMatch => 'لا يتطابق';
+
+  @override
+  String get g56Objective =>
+      'املأ الشبكة بحيث يستخدم كل صف وعمود كل قيمة مرة واحدة، وتتحقق كل علامة تباين بين خليتين.';
+
+  @override
+  String get g56Rule1 =>
+      'يستخدم كل صف أو عمود في شبكة N×N كل قيمة من 1 إلى N مرة واحدة.';
+
+  @override
+  String get g56Rule2 => 'تشير العلامات بين الخلايا إلى القيمة الأصغر.';
+
+  @override
+  String get g56Rule3 =>
+      'اضغط على خلية ثم على قيمة. اضغط القيمة نفسها مجددًا لمسحها.';
+
+  @override
+  String get g56Rule4 => 'بعض الخلايا فقط معطاة، والعلامات تحمل معظم اللغز.';
+
+  @override
+  String get g56Tip1 =>
+      'سلسلة علامات في الاتجاه نفسه تحدد الصف كله: في شبكة 5×5 لا يمكن أن تكون a < b < c < d < e إلا 1 2 3 4 5.';
+
+  @override
+  String get g56Tip2 =>
+      'الخلية على الجانب الأكبر من العلامة لا تكون 1 أبدًا، والتي على الجانب الأصغر لا تكون N أبدًا.';
+
+  @override
+  String get g56Tip3 =>
+      'كل علامة في اللغز ضرورية، فإن استطعت تجاهل إحداها فقد أخطأت في مكان ما.';
+
+  @override
+  String get g56AllSigns => 'كل العلامات متحققة.';
+
+  @override
+  String get g56ValueRepeated => 'قيمة مكررة في صف أو عمود.';
+
+  @override
+  String g56SignsBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count علامة متناقضة.',
+      many: '$count علامة متناقضة.',
+      few: '$count علامات متناقضة.',
+      two: 'علامتان متناقضتان.',
+      one: 'علامة واحدة متناقضة.',
+      zero: 'لا علامات متناقضة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g56ChooseValue => 'اختر قيمة لتلك الخلية.';
+
+  @override
+  String g56ValueButton(Object value) {
+    return 'القيمة $value';
+  }
+
+  @override
+  String g56ValueCell(Object value) {
+    return 'القيمة $value';
+  }
+
+  @override
+  String g56Sign(Object row1, Object col1, Object row2, Object col2) {
+    return 'علامة بين الصف $row1 العمود $col1 والصف $row2 العمود $col2: الأولى أصغر';
+  }
+
+  @override
+  String get g56Contradicted => 'متناقضة';
+
+  @override
+  String get g57Objective =>
+      'املأ الشبكة بالأرقام بدءًا من 1 بحيث يلامس كل رقم الرقم التالي.';
+
+  @override
+  String get g57Rule1 => 'اللمس يشمل الأقطار، فللرقم حتى ثمانية جيران.';
+
+  @override
+  String get g57Rule2 =>
+      'تُستخدم كل خلية مرة واحدة بالضبط، ويظهر كل رقم مرة واحدة.';
+
+  @override
+  String get g57Rule3 =>
+      'اضغط على خلية ثم على رقم. اضغط الرقم نفسه مجددًا لمسحه.';
+
+  @override
+  String get g57Rule4 => 'الرقمان الأول والأخير معطيان دائمًا.';
+
+  @override
+  String get g57Tip1 =>
+      'ابدأ من رقم معطى وتوسّع، فجيرانه هم المكان الوحيد للرقم التالي.';
+
+  @override
+  String get g57Tip2 =>
+      'حين يتقارب رقمان معطيان، عُدّ الخلايا بينهما: يجب سد الفجوة بالضبط.';
+
+  @override
+  String get g57Tip3 =>
+      'للخلية الركنية ثلاثة جيران فقط، لذا تمر السلسلة عبرها مباشرة عادة.';
+
+  @override
+  String get g57ChainDone => 'السلسلة متصلة من أولها إلى آخرها.';
+
+  @override
+  String get g57NumberTwice => 'استُخدم رقم أكثر من مرة.';
+
+  @override
+  String g57NotTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رقم لا يلامس التالي.',
+      many: '$count رقمًا لا يلامس التالي.',
+      few: '$count أرقام لا تلامس التالي.',
+      two: 'رقمان لا يلامسان التالي.',
+      one: 'رقم واحد لا يلامس التالي.',
+      zero: 'كل الأرقام تلامس التالي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57ChooseNumber => 'اختر رقمًا لتلك الخلية.';
+
+  @override
+  String g57LeftNext(num count, Object next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية، والتالي $next.',
+      many: 'بقيت $count خلية، والتالي $next.',
+      few: 'بقيت $count خلايا، والتالي $next.',
+      two: 'بقيت خليتان، والتالي $next.',
+      one: 'بقيت خلية واحدة، والتالي $next.',
+      zero: 'لا خلايا متبقية، والتالي $next.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g57AlreadyPlaced => 'موضوع مسبقًا';
+
+  @override
+  String get g57NextNeeded => 'التالي المطلوب';
+
+  @override
+  String get g57NotTouchingNext => 'لا يلامس التالي';
+
+  @override
+  String get g58Objective =>
+      'املأ الشبكة بالأرقام بدءًا من 1 بحيث يجاور كل رقم الرقم الذي يليه.';
+
+  @override
+  String get g58Rule1 =>
+      '«بجوار» تعني أفقيًا أو رأسيًا فقط، ولا تُحسب الأقطار.';
+
+  @override
+  String get g58Tip1 =>
+      'مع أربعة اتجاهات فقط، للخلية الركنية جاران، فيجب أن تنعطف السلسلة عندها.';
+
+  @override
+  String get g58Tip2 =>
+      'رقمان معطيان بينهما فرق اثنين تفصلهما خلية واحدة بالضبط، ويجب أن تلامس كليهما.';
+
+  @override
+  String get g58Tip3 =>
+      'إنها هيداتو بلا أقطار، مما يجعل كل خطوة أكثر إلزامًا بكثير.';
+
+  @override
+  String get g59Objective =>
+      'املأ الشبكة بحيث يحوي كل صف وعمود كل رقم مرة واحدة، ويحقق كل قفص هدفه.';
+
+  @override
+  String get g59Rule1 => 'اضغط على خلية ثم على رقم لوضعه.';
+
+  @override
+  String get g59Rule2 =>
+      'القفص هو المجموعة المحاطة بخط عريض، وتبدأ تسميته بالعملية، مثل ‎+12 أو ‎×24.';
+
+  @override
+  String get g59Rule3 => 'الطرح والقسمة يصلحان في أي اتجاه.';
+
+  @override
+  String get g59Rule4 => 'القفص الذي يحمل رقمًا مجردًا يحتوي ذلك الرقم ببساطة.';
+
+  @override
+  String get g59Tip1 =>
+      'القفص ذو الخليتين بحاصل ضرب كبير لا يناسبه غالبًا إلا زوج واحد.';
+
+  @override
+  String get g59Tip2 =>
+      'ابدأ حيث يتقاطع قفص مع صف شبه ممتلئ، فالقفص يضيّق الرقم والصف يستبعد الباقي.';
+
+  @override
+  String get g59Tip3 =>
+      'كالكودوكو هي KenKen مع كتابة العملية أولًا، واللغز نفسه.';
+
+  @override
+  String get g60Objective =>
+      'املأ كل منطقة بالأرقام من 1 حتى حجمها، بحيث لا تحمل خليتان متلامستان الرقم نفسه.';
+
+  @override
+  String get g60Rule1 =>
+      'المنطقة ذات الخلايا الثلاث تحوي 1 و2 و3، كلًّا منها مرة واحدة بالضبط.';
+
+  @override
+  String get g60Rule2 =>
+      'اللمس يشمل الأقطار، فللرقم حتى ثمانية جيران لا يجوز أن يتكرر فيها.';
+
+  @override
+  String get g60Rule4 => 'الأرقام المعطاة مطبوعة بخط عريض ولا يمكن تغييرها.';
+
+  @override
+  String get g60Tip1 =>
+      'ابدأ بأصغر المناطق، فالمنطقة ذات الخليتين لها ترتيبان فقط.';
+
+  @override
+  String get g60Tip2 =>
+      'الرقم 1 يستبعد 1 من الخلايا الثماني المحيطة به، وكثيرًا ما يحسم هذا منطقة مجاورة دفعة واحدة.';
+
+  @override
+  String get g60Tip3 =>
+      'حين تلتف منطقة كبيرة حول منطقة صغيرة، تُحل الصغيرة أولًا في العادة.';
+
+  @override
+  String get g60AllRegions => 'كل المناطق مملوءة بشكل صحيح.';
+
+  @override
+  String get g60RepeatedInRegion => 'رقم مكرر داخل منطقة.';
+
+  @override
+  String g60PairsTouching(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زوج من الخلايا المتلامسة يحمل الرقم نفسه.',
+      many: '$count زوجًا من الخلايا المتلامسة تحمل الرقم نفسه.',
+      few: '$count أزواج من الخلايا المتلامسة تحمل الرقم نفسه.',
+      two: 'زوجان من الخلايا المتلامسة يحملان الرقم نفسه.',
+      one: 'زوج واحد من الخلايا المتلامسة يحمل الرقم نفسه.',
+      zero: 'لا خلايا متلامسة بالرقم نفسه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g60RegionHolds(Object highest) {
+    return 'تلك المنطقة تحوي من 1 إلى $highest، فاختر رقمًا.';
+  }
+
+  @override
+  String g60CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية.',
+      many: 'بقيت $count خلية.',
+      few: 'بقيت $count خلايا.',
+      two: 'بقيت خليتان.',
+      one: 'بقيت خلية واحدة.',
+      zero: 'لا خلايا متبقية.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g60TooLarge => 'كبير جدًا على هذه المنطقة';
+
+  @override
+  String g60Region(Object region, Object size) {
+    return 'المنطقة $region من $size خلايا';
+  }
 }

@@ -26,29 +26,15 @@ class GameScreen extends StatelessWidget {
       random: random,
       difficulty: difficulty,
       movement: kNumbrixMovement,
-      title: 'Numbrix',
+      title: context.l10n.game58Name,
       bestScoreKeyPrefix: 'game_58_bestscore',
-      rules: _rules,
+      rules: _rules(context.l10n),
     );
   }
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill the grid with the numbers 1 upwards so each number sits next '
-      'to the one after it.',
-  rules: [
-    'Next to means across or down only — diagonals do not count.',
-    'Every cell is used exactly once, and every number appears once.',
-    'Tap a cell, then a number. Tap the same number again to clear it.',
-    'The first and last numbers are always given.',
-  ],
-  tips: [
-    'With only four directions, a corner cell has two neighbours — the '
-        'chain has to turn there.',
-    'Two givens that differ by two have exactly one cell between them, '
-        'and it must touch both.',
-    'This is Hidato without diagonals, which makes each step far more '
-        'forced.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g58Objective,
+  rules: [l.g58Rule1, l.g57Rule2, l.g57Rule3, l.g57Rule4],
+  tips: [l.g58Tip1, l.g58Tip2, l.g58Tip3],
 );
