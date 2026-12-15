@@ -2560,4 +2560,618 @@ class AppLocalizationsRu extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, найдено';
   }
+
+  @override
+  String get commonConflict => 'конфликт';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'Цифра $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'Новое поле';
+
+  @override
+  String get commonNeeded => 'Нужно';
+
+  @override
+  String get commonFilled => 'Заполнено';
+
+  @override
+  String get commonUndecided => 'не решено';
+
+  @override
+  String get commonCrossed => 'зачёркнуто';
+
+  @override
+  String get commonTarget => 'Цель';
+
+  @override
+  String get g22Objective =>
+      'Двигайте плитки, пока не выстроятся от 1 до 8 с пустой клеткой в конце.';
+
+  @override
+  String get g22Rule1 =>
+      'Нажмите на плитку рядом с пустой клеткой, чтобы сдвинуть её.';
+
+  @override
+  String get g22Rule2 =>
+      'Плитки дальше по строке или столбцу сдвигаются вместе.';
+
+  @override
+  String get g22Rule3 => 'Любая раскладка гарантированно решаема.';
+
+  @override
+  String get g22Tip1 =>
+      'Сначала соберите верхнюю строку, затем левый столбец — останется головоломка 2×2.';
+
+  @override
+  String get g22Tip2 =>
+      'Цель показывает наименьшее возможное число ходов от начальной раскладки.';
+
+  @override
+  String get g22Perfect => 'Идеально — решено за наименьшее число ходов';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Решено за $count хода (минимум — $best)',
+      many: 'Решено за $count ходов (минимум — $best)',
+      few: 'Решено за $count хода (минимум — $best)',
+      one: 'Решено за $count ход (минимум — $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'Нажмите на плитку рядом с пустой клеткой.';
+
+  @override
+  String get g22Gap => 'Пусто';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'Плитка $value, строка $row, столбец $col';
+  }
+
+  @override
+  String get g22InPlace => 'на месте';
+
+  @override
+  String get g22CanMove => 'можно сдвинуть';
+
+  @override
+  String get g23Objective =>
+      'Заполните белые клетки цифрами 1–9 так, чтобы каждая полоска давала сумму из подсказки.';
+
+  @override
+  String get g23Rule1 => 'Число над диагональю — сумма полоски справа.';
+
+  @override
+  String get g23Rule2 => 'Число под диагональю — сумма полоски снизу.';
+
+  @override
+  String get g23Rule3 => 'Внутри одной полоски цифры не повторяются.';
+
+  @override
+  String get g23Rule4 => 'Нажмите на клетку, затем на цифру.';
+
+  @override
+  String get g23Tip1 =>
+      'Начинайте с коротких полосок с крайними суммами: 3 в двух клетках — только 1 и 2.';
+
+  @override
+  String get g23Tip2 =>
+      'Клетка на пересечении двух полосок ограничена дважды — начните с неё.';
+
+  @override
+  String get g23Reveal => 'Показать ответ';
+
+  @override
+  String get g23Boards => 'Поля';
+
+  @override
+  String get g23Won => 'Все суммы сошлись';
+
+  @override
+  String get g23Block => 'Закрашенная клетка';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'Подсказка: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'вниз $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'вправо $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'Закрасьте клетки так, чтобы ни одно число не повторялось в строках и столбцах.';
+
+  @override
+  String get g24Rule1 =>
+      'Одно нажатие закрашивает клетку, второе обводит, третье очищает.';
+
+  @override
+  String get g24Rule2 => 'Закрашенные клетки не могут соприкасаться сторонами.';
+
+  @override
+  String get g24Rule3 =>
+      'Все незакрашенные клетки должны оставаться одной связной областью.';
+
+  @override
+  String get g24Rule4 => 'Закрашивать стоит только повторяющиеся числа.';
+
+  @override
+  String get g24Tip1 => 'Три одинаковых числа подряд — среднее остаётся.';
+
+  @override
+  String get g24Tip2 =>
+      'Обводка — заметка для себя: отмечайте клетки, которые точно остаются.';
+
+  @override
+  String get g24Repeats => 'В строке или столбце ещё повторяется число.';
+
+  @override
+  String get g24Touching => 'Две закрашенные клетки соприкасаются.';
+
+  @override
+  String get g24NotRepeat => 'Закрашена клетка без повтора.';
+
+  @override
+  String get g24Split => 'Незакрашенные клетки распались на отдельные области.';
+
+  @override
+  String get g24ShadeOne => 'Закрасить одну клетку';
+
+  @override
+  String get g24Shaded => 'Закрашено';
+
+  @override
+  String get g24Won => 'Повторов в строках и столбцах больше нет';
+
+  @override
+  String get g24Hint => 'Нажмите на клетку, чтобы закрасить её.';
+
+  @override
+  String get g24ShadedState => 'закрашена';
+
+  @override
+  String get g24CircledState => 'обведена';
+
+  @override
+  String get g25Objective =>
+      'Раскрасьте сетку так, чтобы каждое число стояло на острове такого размера, а остальное было единым морем.';
+
+  @override
+  String get g25Rule1 =>
+      'Нажимайте на клетку по кругу: пусто → море → остров → пусто.';
+
+  @override
+  String get g25Rule2 =>
+      'На каждом острове ровно одно число, равное его размеру.';
+
+  @override
+  String get g25Rule3 => 'Острова не соприкасаются сторонами.';
+
+  @override
+  String get g25Rule4 => 'Море — единое целое без квадратов 2×2.';
+
+  @override
+  String get g25Tip1 =>
+      'Клетка между двумя числами — море: она не может принадлежать обоим.';
+
+  @override
+  String get g25Tip2 => 'Начните с единиц: все соседи 1 — море.';
+
+  @override
+  String get g25Pool => 'Квадрат 2×2 целиком из моря.';
+
+  @override
+  String get g25SeaSplit => 'Море распалось на отдельные части.';
+
+  @override
+  String get g25BadIsland => 'У острова неправильный размер.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не решено ещё $count клетки.',
+      many: 'Не решено ещё $count клеток.',
+      few: 'Не решены ещё $count клетки.',
+      one: 'Не решена ещё $count клетка.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'Раскрасить одну клетку';
+
+  @override
+  String get g25Sea => 'Море';
+
+  @override
+  String get g25Left => 'Осталось';
+
+  @override
+  String get g25Won => 'Все острова нужного размера';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'остров из $size';
+  }
+
+  @override
+  String get g25SeaState => 'море';
+
+  @override
+  String get g25IslandState => 'остров';
+
+  @override
+  String get g26Objective => 'Нарисуйте по точкам одну замкнутую петлю.';
+
+  @override
+  String get g26Rule1 =>
+      'Нажимайте между двумя точками по кругу: пусто → линия → крестик → пусто.';
+
+  @override
+  String get g26Rule2 =>
+      'Число показывает, сколько из четырёх сторон клетки проходит петля.';
+
+  @override
+  String get g26Rule3 => 'Петля не ветвится и не пересекает себя.';
+
+  @override
+  String get g26Rule4 =>
+      'Все линии должны составить одну петлю, а не несколько.';
+
+  @override
+  String get g26Tip1 =>
+      '0 означает, что ни одна сторона не используется, — сразу зачеркните все четыре.';
+
+  @override
+  String get g26Tip2 =>
+      'Крестики полезны не меньше линий: исключённая сторона сужает остальные варианты.';
+
+  @override
+  String get g26Start => 'Нажмите между двумя точками, чтобы провести линию.';
+
+  @override
+  String get g26Branch => 'У точки больше двух линий.';
+
+  @override
+  String get g26WrongClue => 'Число не совпадает с отмеченными сторонами.';
+
+  @override
+  String get g26LooseEnd => 'У линии есть свободный конец.';
+
+  @override
+  String get g26TwoLoops => 'Петель больше одной.';
+
+  @override
+  String get g26DrawOne => 'Провести одну линию';
+
+  @override
+  String get g26Lines => 'Линии';
+
+  @override
+  String get g26Won => 'Одна чистая петля';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'Горизонтальная сторона от строки $row, столбца $col, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'Вертикальная сторона от строки $row, столбца $col, $state';
+  }
+
+  @override
+  String get g26Blank => 'пусто';
+
+  @override
+  String get g26Line => 'линия';
+
+  @override
+  String get g27Objective =>
+      'Осветите все белые клетки так, чтобы лампочки не светили друг на друга.';
+
+  @override
+  String get g27Rule1 =>
+      'Нажимайте на белую клетку по кругу: пусто → лампа → крестик → пусто.';
+
+  @override
+  String get g27Rule2 =>
+      'Лампа освещает свою клетку и светит вдоль строки и столбца до стены.';
+
+  @override
+  String get g27Rule3 => 'Лампа не может светить на другую лампу.';
+
+  @override
+  String get g27Rule4 => 'Стена с числом касается ровно стольких ламп.';
+
+  @override
+  String get g27Tip1 =>
+      '0 исключает все четыре соседние клетки — сразу зачеркните их.';
+
+  @override
+  String get g27Tip2 =>
+      '4 заполняет все четыре; 3 в углу почти так же однозначна.';
+
+  @override
+  String get g27SeeEachOther => 'Две лампы светят друг на друга.';
+
+  @override
+  String get g27WrongClue => 'У стены с числом неверное количество ламп.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не освещено ещё $count клетки.',
+      many: 'Не освещено ещё $count клеток.',
+      few: 'Не освещены ещё $count клетки.',
+      one: 'Не освещена ещё $count клетка.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'Поставить одну лампу';
+
+  @override
+  String get g27Bulbs => 'Лампы';
+
+  @override
+  String get g27DarkPill => 'Темно';
+
+  @override
+  String get g27Won => 'Все клетки освещены';
+
+  @override
+  String get g27Wall => 'стена';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'стена с числом $count';
+  }
+
+  @override
+  String get g27Lit => 'освещена';
+
+  @override
+  String get g27DarkState => 'темно';
+
+  @override
+  String get g27Bulb => 'лампа';
+
+  @override
+  String get g28Objective =>
+      'Поставьте палатку рядом с каждым деревом, соблюдая числа у строк и столбцов.';
+
+  @override
+  String get g28Rule1 =>
+      'Нажимайте на клетку по кругу: пусто → палатка → трава → пусто.';
+
+  @override
+  String get g28Rule2 =>
+      'Каждая палатка в паре с деревом прямо сверху, снизу, слева или справа.';
+
+  @override
+  String get g28Rule3 => 'Палатки не касаются друг друга, даже углами.';
+
+  @override
+  String get g28Rule4 =>
+      'Числа показывают, сколько палаток в этой строке или столбце.';
+
+  @override
+  String get g28Tip1 => 'Строку или столбец с 0 сразу заполняйте травой.';
+
+  @override
+  String get g28Tip2 =>
+      'Если у дерева один свободный сосед, палатка стоит там.';
+
+  @override
+  String get g28Touching => 'Две палатки соприкасаются.';
+
+  @override
+  String get g28NoPairing => 'Палатки не разбиваются на пары с деревьями.';
+
+  @override
+  String get g28WrongCount => 'Число в строке или столбце не совпадает.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось поставить $count палатки.',
+      many: 'Осталось поставить $count палаток.',
+      few: 'Осталось поставить $count палатки.',
+      one: 'Осталось поставить $count палатку.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'Поставить одну палатку';
+
+  @override
+  String get g28Tents => 'Палатки';
+
+  @override
+  String get g28Trees => 'Деревья';
+
+  @override
+  String get g28Won => 'У каждого дерева своя палатка';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В столбце $column нужно $count палатки',
+      many: 'В столбце $column нужно $count палаток',
+      few: 'В столбце $column нужны $count палатки',
+      one: 'В столбце $column нужна $count палатка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В строке $row нужно $count палатки',
+      many: 'В строке $row нужно $count палаток',
+      few: 'В строке $row нужны $count палатки',
+      one: 'В строке $row нужна $count палатка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'дерево';
+
+  @override
+  String get g28Tent => 'палатка';
+
+  @override
+  String get g28Grass => 'трава';
+
+  @override
+  String get g29Objective =>
+      'Закрасьте клетки так, чтобы каждая строка и столбец совпали с подсказкой.';
+
+  @override
+  String get g29Rule1 =>
+      'Нажимайте на клетку по кругу: неизвестно → закрашено → вырезано → неизвестно.';
+
+  @override
+  String get g29Rule2 =>
+      'Подсказка перечисляет по порядку длины закрашенных отрезков в линии.';
+
+  @override
+  String get g29Rule3 => 'Отрезки разделены хотя бы одной вырезанной клеткой.';
+
+  @override
+  String get g29Rule4 =>
+      'Фигура найдена, когда все строки и столбцы совпадают.';
+
+  @override
+  String get g29Tip1 =>
+      'Подсказка, равная длине линии, закрашивает её целиком.';
+
+  @override
+  String get g29Tip2 =>
+      'Вырезать клетку так же полезно, как закрасить: это разделяет отрезки.';
+
+  @override
+  String get g29SettleOne => 'Решить одну клетку';
+
+  @override
+  String get g29Lines => 'Линии';
+
+  @override
+  String get g29Won => 'Фигура собрана верно';
+
+  @override
+  String get g29NewShape => 'Новая фигура';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не совпадает ещё $count линии.',
+      many: 'Не совпадает ещё $count линий.',
+      few: 'Не совпадают ещё $count линии.',
+      one: 'Не совпадает ещё $count линия.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'Столбец $column, подсказка $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'Строка $row, подсказка $runs';
+  }
+
+  @override
+  String get g29Zero => 'ноль';
+
+  @override
+  String get g29FilledState => 'закрашена';
+
+  @override
+  String get g29Carved => 'вырезана';
+
+  @override
+  String get g30Objective =>
+      'Заполните сетку так, чтобы в каждой строке и столбце каждая цифра была один раз, а каждая клетка-группа давала свою цель.';
+
+  @override
+  String get g30Rule1 => 'Нажмите на клетку, затем на цифру.';
+
+  @override
+  String get g30Rule2 =>
+      'Клетка-группа обведена жирной линией; надпись указывает цель и действие.';
+
+  @override
+  String get g30Rule3 => 'Вычитание и деление работают в любом порядке.';
+
+  @override
+  String get g30Rule4 =>
+      'Клетка-группа с одним числом просто содержит эту цифру.';
+
+  @override
+  String get g30Tip1 =>
+      'Группы из одной клетки — подарок, заполните их первыми.';
+
+  @override
+  String get g30Tip2 =>
+      'У группы из двух клеток с большим произведением обычно мало вариантов.';
+
+  @override
+  String get g30FillOne => 'Заполнить одну клетку';
+
+  @override
+  String get g30Cages => 'Группы';
+
+  @override
+  String get g30Won => 'Все группы сошлись';
+
+  @override
+  String g30Holds(Object target) {
+    return 'В этой клетке $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'Эта группа даёт $target, клеток: $count.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'группа $label';
+  }
 }

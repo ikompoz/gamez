@@ -19,18 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Fill the cells so every row and column matches its clue.',
-  rules: [
-    'Tap a cell to cycle: unknown → filled → carved away → unknown.',
-    'A clue lists the lengths of the filled runs along that line, in order.',
-    'Runs are separated by at least one carved cell.',
-    'The shape is found when every row and column reads correctly.',
-  ],
-  tips: [
-    'A clue equal to the line length fills the whole line.',
-    'Carving a cell away is as useful as filling one — it splits the runs.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g29Objective,
+  rules: [l.g29Rule1, l.g29Rule2, l.g29Rule3, l.g29Rule4],
+  tips: [l.g29Tip1, l.g29Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -100,43 +92,50 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final unsatisfied = _game.unsatisfiedLines;
 
     return GameScaffold(
-      title: 'Picross Slice',
-      rules: _rules,
+      title: l.game29Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.filledCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<SliceLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in SliceLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Settle one cell',
+          tooltip: l.g29SettleOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Filled',
+            label: l.commonFilled,
             value: '${_game.filledCount}/${_game.requiredCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'Lines', value: '$unsatisfied'),
+          ScorePill(label: l.g29Lines, value: '$unsatisfied'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -145,9 +144,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'The shape reads correctly',
+              message: l.g29Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Shape',
+              playAgainLabel: l.g29NewShape,
             )
           : null,
       body: GameBoard(
@@ -155,10 +154,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Board(game: _game, onTap: _onTap),
       ),
       footer: Text(
-        unsatisfied == 0
-            ? 'Solved'
-            : '$unsatisfied ${unsatisfied == 1 ? 'line' : 'lines'} still '
-                  'to match.',
+        unsatisfied == 0 ? l.commonSolved : l.g29ToMatch(unsatisfied),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -198,9 +194,13 @@ class _Board extends StatelessWidget {
                       vertical: true,
                       satisfied: game.isLineSatisfied(LineAxis.column, c),
                       over: game.isLineOverfilled(LineAxis.column, c),
-                      semanticLabel:
-                          'Column ${c + 1} clue '
-                          '${_describeRuns(game.clueFor(LineAxis.column, c).runs)}',
+                      semanticLabel: context.l10n.g29ColumnClue(
+                        c + 1,
+                        _describeRuns(
+                          context.l10n,
+                          game.clueFor(LineAxis.column, c).runs,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -218,9 +218,13 @@ class _Board extends StatelessWidget {
                       vertical: false,
                       satisfied: game.isLineSatisfied(LineAxis.row, r),
                       over: game.isLineOverfilled(LineAxis.row, r),
-                      semanticLabel:
-                          'Row ${r + 1} clue '
-                          '${_describeRuns(game.clueFor(LineAxis.row, r).runs)}',
+                      semanticLabel: context.l10n.g29RowClue(
+                        r + 1,
+                        _describeRuns(
+                          context.l10n,
+                          game.clueFor(LineAxis.row, r).runs,
+                        ),
+                      ),
                     ),
                   ),
                   for (var c = 0; c < n; c++)
@@ -236,8 +240,8 @@ class _Board extends StatelessWidget {
     );
   }
 
-  static String _describeRuns(List<int> runs) =>
-      runs.isEmpty ? 'zero' : runs.join(', ');
+  static String _describeRuns(AppLocalizations l, List<int> runs) =>
+      runs.isEmpty ? l.g29Zero : runs.join(', ');
 }
 
 /// One row or column clue.
@@ -308,7 +312,7 @@ class _Square extends StatelessWidget {
     final mark = game.markAt(cell);
 
     return Semantics(
-      label: _describe(mark),
+      label: _describe(context.l10n, mark),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -347,14 +351,14 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe(CellMark mark) {
+  String _describe(AppLocalizations l, CellMark mark) {
     final (row, col) = cell;
     final state = switch (mark) {
-      CellMark.unknown => 'undecided',
-      CellMark.filled => 'filled',
-      CellMark.empty => 'carved',
+      CellMark.unknown => l.commonUndecided,
+      CellMark.filled => l.g29FilledState,
+      CellMark.empty => l.g29Carved,
     };
 
-    return 'Row ${row + 1}, column ${col + 1}, $state';
+    return l.commonCellState(l.commonCellAt(row + 1, col + 1), state);
   }
 }

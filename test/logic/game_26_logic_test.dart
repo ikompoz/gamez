@@ -14,18 +14,13 @@ Edge _edge(String token) {
 
 /// The simplest possible loop: the border of a single cell.
 SlitherlinkGame _unitLoopBoard() => SlitherlinkGame.fromClues(
-      boardSize: 2,
-      clues: const [
-        [4, null],
-        [null, null],
-      ],
-      solution: {
-        _edge('h_0_0'),
-        _edge('h_1_0'),
-        _edge('v_0_0'),
-        _edge('v_0_1'),
-      },
-    );
+  boardSize: 2,
+  clues: const [
+    [4, null],
+    [null, null],
+  ],
+  solution: {_edge('h_0_0'), _edge('h_1_0'), _edge('v_0_0'), _edge('v_0_1')},
+);
 
 void main() {
   group('the shipped puzzle was broken', () {
@@ -45,15 +40,27 @@ void main() {
         ],
         solution: {
           for (final token in [
-            'h_0_0', 'h_0_1', 'h_0_2', 'h_0_3',
+            'h_0_0',
+            'h_0_1',
+            'h_0_2',
+            'h_0_3',
             'v_0_4',
             'h_1_3',
-            'v_1_0', 'v_1_4',
+            'v_1_0',
+            'v_1_4',
             'h_2_0',
-            'v_2_0', 'v_2_2', 'v_2_4',
-            'h_3_0', 'h_3_2',
-            'v_3_0', 'v_3_2', 'v_3_4',
-            'h_4_0', 'h_4_1', 'h_4_2', 'h_4_3',
+            'v_2_0',
+            'v_2_2',
+            'v_2_4',
+            'h_3_0',
+            'h_3_2',
+            'v_3_0',
+            'v_3_2',
+            'v_3_4',
+            'h_4_0',
+            'h_4_1',
+            'h_4_2',
+            'h_4_3',
           ])
             _edge(token),
         },
@@ -62,8 +69,11 @@ void main() {
       shipped.revealSolution();
       final violations = shipped.violations();
 
-      expect(violations, contains(SlitherViolation.wrongClue),
-          reason: 'the shipped answer breaks its own clues');
+      expect(
+        violations,
+        contains(SlitherViolation.wrongClue),
+        reason: 'the shipped answer breaks its own clues',
+      );
       expect(
         violations.contains(SlitherViolation.looseEnd) ||
             violations.contains(SlitherViolation.branch),
@@ -236,8 +246,8 @@ void main() {
       for (final level in SlitherLevel.values) {
         final game = SlitherlinkGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
-        expect(game.solution, isNotEmpty, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
+        expect(game.solution, isNotEmpty, reason: level.name);
       }
     });
 
@@ -247,8 +257,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = SlitherlinkGame(level: level, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -261,8 +274,11 @@ void main() {
           final game = SlitherlinkGame(level: level, random: Random(seed));
           game.revealSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${level.label} seed $seed: stored answer is illegal');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${level.name} seed $seed: stored answer is illegal',
+          );
         }
       }
     });
@@ -278,8 +294,11 @@ void main() {
             degree[edge.to] = (degree[edge.to] ?? 0) + 1;
           }
 
-          expect(degree.values.every((d) => d == 2), isTrue,
-              reason: '${level.label} seed $seed: the answer branches');
+          expect(
+            degree.values.every((d) => d == 2),
+            isTrue,
+            reason: '${level.name} seed $seed: the answer branches',
+          );
         }
       }
     });
@@ -294,10 +313,15 @@ void main() {
               final clue = game.clueAt(r, c);
               if (clue == null) continue;
 
-              final drawn =
-                  game.sidesOf(r, c).where(game.solution.contains).length;
-              expect(drawn, clue,
-                  reason: '${level.label} seed $seed: clue at ($r,$c)');
+              final drawn = game
+                  .sidesOf(r, c)
+                  .where(game.solution.contains)
+                  .length;
+              expect(
+                drawn,
+                clue,
+                reason: '${level.name} seed $seed: clue at ($r,$c)',
+              );
             }
           }
         }
@@ -311,7 +335,7 @@ void main() {
         for (final row in game.clues) {
           for (final clue in row) {
             if (clue == null) continue;
-            expect(clue, inInclusiveRange(0, 4), reason: level.label);
+            expect(clue, inInclusiveRange(0, 4), reason: level.name);
           }
         }
       }
@@ -329,7 +353,7 @@ void main() {
           }
         }
 
-        expect(blanks, greaterThan(0), reason: level.label);
+        expect(blanks, greaterThan(0), reason: level.name);
       }
     });
 
@@ -476,8 +500,8 @@ void main() {
         var guard = 0;
         while (game.applyHint() && guard++ < 300) {}
 
-        expect(game.isSolved, isTrue, reason: level.label);
-        expect(game.hint(), isNull, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
+        expect(game.hint(), isNull, reason: level.name);
       }
     });
 
@@ -486,8 +510,7 @@ void main() {
       game.revealSolution();
 
       // Draw something that is not part of the answer.
-      final stray =
-          game.allEdges.firstWhere((e) => !game.solution.contains(e));
+      final stray = game.allEdges.firstWhere((e) => !game.solution.contains(e));
       game.setMark(stray, EdgeMark.line);
 
       expect(game.hint(), stray);

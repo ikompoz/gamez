@@ -19,19 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Shade squares so no number repeats in any row or column.',
-  rules: [
-    'Tap once to shade a square, again to circle it, again to clear it.',
-    'Two shaded squares may never share an edge.',
-    'All unshaded squares must stay connected as one region.',
-    'Only a repeated number is ever worth shading.',
-  ],
-  tips: [
-    'Three of the same number in a line means the middle one stays.',
-    'Circling is a note to yourself — use it for squares you have proved '
-        'must remain.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g24Objective,
+  rules: [l.g24Rule1, l.g24Rule2, l.g24Rule3, l.g24Rule4],
+  tips: [l.g24Tip1, l.g24Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -100,61 +91,68 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// A short description of what is still wrong, or null when nothing is.
-  String? get _problem {
+  String? _problem(AppLocalizations l) {
     final violations = _game.violations();
     if (violations.isEmpty) return null;
 
     if (violations.contains(HitoriViolation.duplicate)) {
-      return 'A number still repeats in a row or column.';
+      return l.g24Repeats;
     }
     if (violations.contains(HitoriViolation.adjacentShaded)) {
-      return 'Two shaded squares are touching.';
+      return l.g24Touching;
     }
     if (violations.contains(HitoriViolation.pointlessShading)) {
-      return 'A shaded square was not a repeat.';
+      return l.g24NotRepeat;
     }
-    return 'The unshaded squares are split into separate regions.';
+    return l.g24Split;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Hitori',
-      rules: _rules,
+      title: l.game24Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.shadedCells.isNotEmpty && !_game.isSolved,
       actions: [
         PopupMenuButton<HitoriLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in HitoriLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Shade one square',
+          tooltip: l.g24ShadeOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Shaded',
+            label: l.g24Shaded,
             value: '${_game.shadedCells.length}',
             highlighted: true,
           ),
-          ScorePill(label: 'Needed', value: '${_game.requiredShadings}'),
+          ScorePill(label: l.commonNeeded, value: '${_game.requiredShadings}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -163,9 +161,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every row and column is clean',
+              message: l.g24Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -173,7 +171,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Grid(game: _game, onTap: _onTap),
       ),
       footer: Text(
-        _problem ?? 'Tap a square to shade it.',
+        _problem(l) ?? l.g24Hint,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall,
       ),
@@ -235,7 +233,7 @@ class _Square extends StatelessWidget {
     final isConflict = game.isConflictAt(cell);
 
     return Semantics(
-      label: _describe(mark: mark, isConflict: isConflict),
+      label: _describe(context.l10n, mark: mark, isConflict: isConflict),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -303,15 +301,20 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe({required CellMark mark, required bool isConflict}) {
+  String _describe(
+    AppLocalizations l, {
+    required CellMark mark,
+    required bool isConflict,
+  }) {
     final (row, col) = cell;
-    final state = switch (mark) {
-      CellMark.none => '',
-      CellMark.shaded => ', shaded',
-      CellMark.circled => ', circled',
-    };
-
-    return 'Row ${row + 1}, column ${col + 1}, ${game.valueAt(cell)}'
-        '$state${isConflict ? ', conflict' : ''}';
+    return l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      [
+        '${game.valueAt(cell)}',
+        if (mark == CellMark.shaded) l.g24ShadedState,
+        if (mark == CellMark.circled) l.g24CircledState,
+        if (isConflict) l.commonConflict,
+      ].join(', '),
+    );
   }
 }

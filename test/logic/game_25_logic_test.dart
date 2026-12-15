@@ -165,8 +165,8 @@ void main() {
       for (final level in NurikabeLevel.values) {
         final game = NurikabeGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
-        expect(game.clues, isNotEmpty, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
+        expect(game.clues, isNotEmpty, reason: level.name);
       }
     });
 
@@ -179,7 +179,7 @@ void main() {
           expect(
             game.countSolutions(limit: 3),
             1,
-            reason: '${level.label} seed $seed is ambiguous',
+            reason: '${level.name} seed $seed is ambiguous',
           );
         }
       }
@@ -196,7 +196,7 @@ void main() {
           expect(
             game.isSolved,
             isTrue,
-            reason: '${level.label} seed $seed: stored answer is illegal',
+            reason: '${level.name} seed $seed: stored answer is illegal',
           );
         }
       }
@@ -212,12 +212,12 @@ void main() {
           expect(
             v.contains(NurikabeViolation.seaSplit),
             isFalse,
-            reason: '${level.label} seed $seed: sea is split',
+            reason: '${level.name} seed $seed: sea is split',
           );
           expect(
             v.contains(NurikabeViolation.seaPool),
             isFalse,
-            reason: '${level.label} seed $seed: sea has a 2x2 pool',
+            reason: '${level.name} seed $seed: sea has a 2x2 pool',
           );
         }
       }
@@ -231,9 +231,9 @@ void main() {
         expect(
           clueTotal + game.solutionSea.length,
           level.size * level.size,
-          reason: level.label,
+          reason: level.name,
         );
-        expect(game.requiredSea, game.solutionSea.length, reason: level.label);
+        expect(game.requiredSea, game.solutionSea.length, reason: level.name);
       }
     });
 
@@ -246,7 +246,7 @@ void main() {
           expect(
             game.clues.length,
             greaterThanOrEqualTo(2),
-            reason: '${level.label} seed $seed',
+            reason: '${level.name} seed $seed',
           );
         }
       }
@@ -256,8 +256,8 @@ void main() {
       for (final level in NurikabeLevel.values) {
         final game = NurikabeGame(level: level, random: Random(3));
 
-        expect(game.isSolved, isFalse, reason: level.label);
-        expect(game.unknownCount, greaterThan(0), reason: level.label);
+        expect(game.isSolved, isFalse, reason: level.name);
+        expect(game.unknownCount, greaterThan(0), reason: level.name);
       }
     });
 
@@ -394,8 +394,8 @@ void main() {
         var guard = 0;
         while (game.applyHint() && guard++ < 200) {}
 
-        expect(game.isSolved, isTrue, reason: level.label);
-        expect(game.hint(), isNull, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
+        expect(game.hint(), isNull, reason: level.name);
       }
     });
 

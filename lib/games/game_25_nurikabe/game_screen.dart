@@ -19,20 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Paint the grid so each number sits on an island of that size, '
-      'and the rest is one connected sea.',
-  rules: [
-    'Tap a cell to cycle it: empty → sea → island → empty.',
-    'Every island holds exactly one number, equal to its size.',
-    'Islands never touch each other side by side.',
-    'The sea is all one piece and contains no 2×2 block.',
-  ],
-  tips: [
-    'A cell between two numbers must be sea — it cannot belong to both.',
-    'Start with the 1s: every neighbour of a 1 is sea.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g25Objective,
+  rules: [l.g25Rule1, l.g25Rule2, l.g25Rule3, l.g25Rule4],
+  tips: [l.g25Tip1, l.g25Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -101,60 +91,67 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// What is still wrong, or an invitation when nothing is decided yet.
-  String get _status {
+  String _status(AppLocalizations l) {
     final violations = _game.violations();
-    if (violations.isEmpty) return 'Solved';
+    if (violations.isEmpty) return l.commonSolved;
 
     // Ordered by what a player can act on soonest.
     if (violations.contains(NurikabeViolation.seaPool)) {
-      return 'A 2×2 block is all sea.';
+      return l.g25Pool;
     }
     if (violations.contains(NurikabeViolation.seaSplit)) {
-      return 'The sea is split into separate parts.';
+      return l.g25SeaSplit;
     }
     if (violations.contains(NurikabeViolation.badIsland)) {
-      return 'An island is the wrong size.';
+      return l.g25BadIsland;
     }
-    return '${_game.unknownCount} cells still undecided.';
+    return l.g25Undecided(_game.unknownCount);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Nurikabe',
-      rules: _rules,
+      title: l.game25Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.seaCells.isNotEmpty && !_game.isSolved,
       actions: [
         PopupMenuButton<NurikabeLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in NurikabeLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Paint one cell',
+          tooltip: l.g25PaintOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Sea',
+            label: l.g25Sea,
             value: '${_game.seaCells.length}/${_game.requiredSea}',
             highlighted: true,
           ),
-          ScorePill(label: 'Left', value: '${_game.unknownCount}'),
+          ScorePill(label: l.g25Left, value: '${_game.unknownCount}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -163,9 +160,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every island is the right size',
+              message: l.g25Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -173,7 +170,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Grid(game: _game, onTap: _onTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -242,7 +239,12 @@ class _Square extends StatelessWidget {
     };
 
     return Semantics(
-      label: _describe(clue: clue, state: state, isConflict: isConflict),
+      label: _describe(
+        context.l10n,
+        clue: clue,
+        state: state,
+        isConflict: isConflict,
+      ),
       button: clue == null,
       excludeSemantics: true,
       child: GestureDetector(
@@ -297,21 +299,25 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required int? clue,
     required CellState state,
     required bool isConflict,
   }) {
     final (row, col) = cell;
-    final position = 'Row ${row + 1}, column ${col + 1}';
+    final position = l.commonCellAt(row + 1, col + 1);
 
-    if (clue != null) return '$position, island of $clue';
+    if (clue != null) return l.commonCellState(position, l.g25IslandOf(clue));
 
     final label = switch (state) {
-      CellState.sea => 'sea',
-      CellState.island => 'island',
-      CellState.unknown => 'undecided',
+      CellState.sea => l.g25SeaState,
+      CellState.island => l.g25IslandState,
+      CellState.unknown => l.commonUndecided,
     };
-    return '$position, $label${isConflict ? ', conflict' : ''}';
+    return l.commonCellState(
+      position,
+      isConflict ? '$label, ${l.commonConflict}' : label,
+    );
   }
 }

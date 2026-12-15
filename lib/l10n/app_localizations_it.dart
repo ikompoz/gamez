@@ -2569,4 +2569,610 @@ class AppLocalizationsIt extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, trovata';
   }
+
+  @override
+  String get commonConflict => 'conflitto';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'Cifra $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'Nuova griglia';
+
+  @override
+  String get commonNeeded => 'Richiesti';
+
+  @override
+  String get commonFilled => 'Piene';
+
+  @override
+  String get commonUndecided => 'da decidere';
+
+  @override
+  String get commonCrossed => 'barrata';
+
+  @override
+  String get commonTarget => 'Obiettivo';
+
+  @override
+  String get g22Objective =>
+      'Fai scorrere le tessere finché leggi da 1 a 8 con il buco in fondo.';
+
+  @override
+  String get g22Rule1 =>
+      'Tocca una tessera accanto al buco per farla scorrere.';
+
+  @override
+  String get g22Rule2 =>
+      'Le tessere più lontane nella stessa riga o colonna scorrono insieme.';
+
+  @override
+  String get g22Rule3 => 'Ogni partita è sicuramente risolvibile.';
+
+  @override
+  String get g22Tip1 =>
+      'Completa prima la riga in alto, poi la colonna a sinistra: il resto è un puzzle 2×2.';
+
+  @override
+  String get g22Tip2 =>
+      'L\'obiettivo indica il minimo di mosse possibile dalla tua griglia iniziale.';
+
+  @override
+  String get g22Perfect => 'Perfetto: risolto con il minimo di mosse';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Risolto in $count mosse (il minimo era $best)',
+      one: 'Risolto in $count mossa (il minimo era $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'Tocca una tessera accanto al buco.';
+
+  @override
+  String get g22Gap => 'Buco';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'Tessera $value, riga $row, colonna $col';
+  }
+
+  @override
+  String get g22InPlace => 'al suo posto';
+
+  @override
+  String get g22CanMove => 'si può muovere';
+
+  @override
+  String get g23Objective =>
+      'Riempi ogni casella bianca con 1–9 perché ogni tratto dia la somma indicata.';
+
+  @override
+  String get g23Rule1 =>
+      'L\'indizio sopra la diagonale è la somma del tratto alla sua destra.';
+
+  @override
+  String get g23Rule2 =>
+      'L\'indizio sotto la diagonale è la somma del tratto sottostante.';
+
+  @override
+  String get g23Rule3 => 'Nessuna cifra può ripetersi in un tratto.';
+
+  @override
+  String get g23Rule4 => 'Tocca una casella, poi una cifra per inserirla.';
+
+  @override
+  String get g23Tip1 =>
+      'Parti dai tratti corti con somme estreme: 3 su due caselle può essere solo 1 e 2.';
+
+  @override
+  String get g23Tip2 =>
+      'Una casella condivisa da due tratti ha un doppio vincolo: inizia da lì.';
+
+  @override
+  String get g23Reveal => 'Mostra la soluzione';
+
+  @override
+  String get g23Boards => 'Griglie';
+
+  @override
+  String get g23Won => 'Tutte le somme tornano';
+
+  @override
+  String get g23Block => 'Blocco';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'Indizio: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'in giù $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'a destra $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'Annerisci le caselle finché nessun numero si ripete in righe o colonne.';
+
+  @override
+  String get g24Rule1 =>
+      'Tocca una volta per annerire, di nuovo per cerchiare, ancora per cancellare.';
+
+  @override
+  String get g24Rule2 =>
+      'Due caselle annerite non possono mai condividere un lato.';
+
+  @override
+  String get g24Rule3 =>
+      'Tutte le caselle bianche devono restare collegate in un\'unica zona.';
+
+  @override
+  String get g24Rule4 => 'Conviene annerire solo un numero ripetuto.';
+
+  @override
+  String get g24Tip1 => 'Tre numeri uguali in fila: quello centrale resta.';
+
+  @override
+  String get g24Tip2 =>
+      'Cerchiare è un appunto per te: usalo per le caselle che devono restare.';
+
+  @override
+  String get g24Repeats => 'Un numero si ripete ancora in una riga o colonna.';
+
+  @override
+  String get g24Touching => 'Due caselle annerite si toccano.';
+
+  @override
+  String get g24NotRepeat => 'Una casella annerita non era un doppione.';
+
+  @override
+  String get g24Split => 'Le caselle bianche sono divise in zone separate.';
+
+  @override
+  String get g24ShadeOne => 'Annerisci una casella';
+
+  @override
+  String get g24Shaded => 'Annerite';
+
+  @override
+  String get g24Won => 'Nessun doppione in righe e colonne';
+
+  @override
+  String get g24Hint => 'Tocca una casella per annerirla.';
+
+  @override
+  String get g24ShadedState => 'annerita';
+
+  @override
+  String get g24CircledState => 'cerchiata';
+
+  @override
+  String get g25Objective =>
+      'Colora la griglia così che ogni numero stia su un\'isola di quella dimensione e il resto sia un unico mare.';
+
+  @override
+  String get g25Rule1 =>
+      'Tocca una casella per alternare: vuota → mare → isola → vuota.';
+
+  @override
+  String get g25Rule2 =>
+      'Ogni isola contiene esattamente un numero, pari alla sua dimensione.';
+
+  @override
+  String get g25Rule3 => 'Le isole non si toccano mai lato a lato.';
+
+  @override
+  String get g25Rule4 => 'Il mare è un pezzo unico e non contiene blocchi 2×2.';
+
+  @override
+  String get g25Tip1 =>
+      'Una casella tra due numeri deve essere mare: non può appartenere a entrambi.';
+
+  @override
+  String get g25Tip2 => 'Inizia dagli 1: tutti i loro vicini sono mare.';
+
+  @override
+  String get g25Pool => 'Un blocco 2×2 è tutto mare.';
+
+  @override
+  String get g25SeaSplit => 'Il mare è diviso in parti separate.';
+
+  @override
+  String get g25BadIsland => 'Un\'isola ha la dimensione sbagliata.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano ancora $count caselle.',
+      one: 'Manca ancora $count casella.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'Colora una casella';
+
+  @override
+  String get g25Sea => 'Mare';
+
+  @override
+  String get g25Left => 'Restanti';
+
+  @override
+  String get g25Won => 'Tutte le isole hanno la giusta dimensione';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'isola da $size';
+  }
+
+  @override
+  String get g25SeaState => 'mare';
+
+  @override
+  String get g25IslandState => 'isola';
+
+  @override
+  String get g26Objective => 'Traccia un unico anello chiuso lungo i punti.';
+
+  @override
+  String get g26Rule1 =>
+      'Tocca tra due punti per alternare: niente → linea → croce → niente.';
+
+  @override
+  String get g26Rule2 =>
+      'Un numero indica quanti dei quattro lati della casella usa l\'anello.';
+
+  @override
+  String get g26Rule3 => 'L\'anello non si dirama né si incrocia mai.';
+
+  @override
+  String get g26Rule4 =>
+      'Tutte le linee devono formare un solo anello, non vari.';
+
+  @override
+  String get g26Tip1 =>
+      'Uno 0 significa che nessun lato è usato: barrali subito tutti e quattro.';
+
+  @override
+  String get g26Tip2 =>
+      'Le croci valgono quanto le linee: escludere un lato restringe il resto.';
+
+  @override
+  String get g26Start => 'Tocca tra due punti per tracciare una linea.';
+
+  @override
+  String get g26Branch => 'Un punto ha più di due linee.';
+
+  @override
+  String get g26WrongClue => 'Un numero non corrisponde ai suoi lati.';
+
+  @override
+  String get g26LooseEnd => 'La linea ha un\'estremità libera.';
+
+  @override
+  String get g26TwoLoops => 'C\'è più di un anello.';
+
+  @override
+  String get g26DrawOne => 'Traccia una linea';
+
+  @override
+  String get g26Lines => 'Linee';
+
+  @override
+  String get g26Won => 'Un anello perfetto';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'Lato orizzontale da riga $row, colonna $col, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'Lato verticale da riga $row, colonna $col, $state';
+  }
+
+  @override
+  String get g26Blank => 'vuoto';
+
+  @override
+  String get g26Line => 'linea';
+
+  @override
+  String get g27Objective =>
+      'Illumina tutte le caselle bianche senza che due lampadine si illuminino a vicenda.';
+
+  @override
+  String get g27Rule1 =>
+      'Tocca una casella bianca per alternare: vuota → lampadina → croce → vuota.';
+
+  @override
+  String get g27Rule2 =>
+      'Una lampadina illumina la sua casella e la riga e la colonna fino a un muro.';
+
+  @override
+  String get g27Rule3 => 'Nessuna lampadina può illuminarne un\'altra.';
+
+  @override
+  String get g27Rule4 =>
+      'Un muro numerato deve toccare esattamente quel numero di lampadine.';
+
+  @override
+  String get g27Tip1 =>
+      'Uno 0 esclude le quattro caselle accanto: barrale subito.';
+
+  @override
+  String get g27Tip2 =>
+      'Un 4 le riempie tutte e quattro; un 3 in un angolo è quasi altrettanto obbligato.';
+
+  @override
+  String get g27SeeEachOther => 'Due lampadine si illuminano a vicenda.';
+
+  @override
+  String get g27WrongClue =>
+      'Un muro numerato ha un numero sbagliato di lampadine.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ancora $count caselle al buio.',
+      one: 'Ancora $count casella al buio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'Metti una lampadina';
+
+  @override
+  String get g27Bulbs => 'Lampadine';
+
+  @override
+  String get g27DarkPill => 'Al buio';
+
+  @override
+  String get g27Won => 'Tutte le caselle sono illuminate';
+
+  @override
+  String get g27Wall => 'muro';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'muro che richiede $count';
+  }
+
+  @override
+  String get g27Lit => 'illuminata';
+
+  @override
+  String get g27DarkState => 'al buio';
+
+  @override
+  String get g27Bulb => 'lampadina';
+
+  @override
+  String get g28Objective =>
+      'Pianta una tenda accanto a ogni albero, rispettando i numeri di righe e colonne.';
+
+  @override
+  String get g28Rule1 =>
+      'Tocca una casella per alternare: vuota → tenda → prato → vuota.';
+
+  @override
+  String get g28Rule2 =>
+      'Ogni tenda va con un albero subito sopra, sotto, a sinistra o a destra.';
+
+  @override
+  String get g28Rule3 =>
+      'Due tende non possono toccarsi, nemmeno in diagonale.';
+
+  @override
+  String get g28Rule4 =>
+      'I numeri dicono quante tende vanno in quella riga o colonna.';
+
+  @override
+  String get g28Tip1 =>
+      'Una riga o colonna con 0 si può riempire subito di prato.';
+
+  @override
+  String get g28Tip2 =>
+      'Un albero con un solo vicino libero obbliga a mettere lì la tenda.';
+
+  @override
+  String get g28Touching => 'Due tende si toccano.';
+
+  @override
+  String get g28NoPairing => 'Le tende non si abbinano agli alberi.';
+
+  @override
+  String get g28WrongCount => 'Il numero di una riga o colonna non torna.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano ancora $count tende.',
+      one: 'Manca ancora $count tenda.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'Pianta una tenda';
+
+  @override
+  String get g28Tents => 'Tende';
+
+  @override
+  String get g28Trees => 'Alberi';
+
+  @override
+  String get g28Won => 'Ogni albero ha la sua tenda';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La colonna $column richiede $count tende',
+      one: 'La colonna $column richiede $count tenda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La riga $row richiede $count tende',
+      one: 'La riga $row richiede $count tenda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'albero';
+
+  @override
+  String get g28Tent => 'tenda';
+
+  @override
+  String get g28Grass => 'prato';
+
+  @override
+  String get g29Objective =>
+      'Riempi le caselle così che ogni riga e colonna rispetti il suo indizio.';
+
+  @override
+  String get g29Rule1 =>
+      'Tocca una casella per alternare: ignota → piena → scavata → ignota.';
+
+  @override
+  String get g29Rule2 =>
+      'Un indizio elenca in ordine le lunghezze dei tratti pieni di quella linea.';
+
+  @override
+  String get g29Rule3 =>
+      'I tratti sono separati da almeno una casella scavata.';
+
+  @override
+  String get g29Rule4 => 'La forma è trovata quando ogni riga e colonna torna.';
+
+  @override
+  String get g29Tip1 =>
+      'Un indizio pari alla lunghezza della linea la riempie tutta.';
+
+  @override
+  String get g29Tip2 =>
+      'Scavare una casella è utile quanto riempirla: separa i tratti.';
+
+  @override
+  String get g29SettleOne => 'Fissa una casella';
+
+  @override
+  String get g29Lines => 'Linee';
+
+  @override
+  String get g29Won => 'La forma è corretta';
+
+  @override
+  String get g29NewShape => 'Nuova forma';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ancora $count linee da sistemare.',
+      one: 'Ancora $count linea da sistemare.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'Colonna $column, indizio $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'Riga $row, indizio $runs';
+  }
+
+  @override
+  String get g29Zero => 'zero';
+
+  @override
+  String get g29FilledState => 'piena';
+
+  @override
+  String get g29Carved => 'scavata';
+
+  @override
+  String get g30Objective =>
+      'Riempi la griglia così che ogni riga e colonna contenga ogni cifra una volta e ogni gabbia raggiunga il suo obiettivo.';
+
+  @override
+  String get g30Rule1 => 'Tocca una casella, poi una cifra per inserirla.';
+
+  @override
+  String get g30Rule2 =>
+      'Una gabbia è il gruppo bordato in grassetto; l\'etichetta indica obiettivo e operazione.';
+
+  @override
+  String get g30Rule3 => 'Sottrazione e divisione valgono in entrambi i versi.';
+
+  @override
+  String get g30Rule4 => 'Una gabbia con un numero solo contiene quella cifra.';
+
+  @override
+  String get g30Tip1 =>
+      'Le gabbie da una casella sono gratis: riempile per prime.';
+
+  @override
+  String get g30Tip2 =>
+      'Una gabbia di due caselle con un prodotto grande ha di solito poche opzioni.';
+
+  @override
+  String get g30FillOne => 'Riempi una casella';
+
+  @override
+  String get g30Cages => 'Gabbie';
+
+  @override
+  String get g30Won => 'Tutte le gabbie tornano';
+
+  @override
+  String g30Holds(Object target) {
+    return 'Questa casella contiene $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'Questa gabbia fa $target con $count caselle.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'gabbia $label';
+  }
 }

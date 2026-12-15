@@ -45,14 +45,13 @@ enum HitoriViolation {
 /// and failed outright on a quarter of seeds, which is far too slow and too
 /// unreliable to run when a screen opens.
 enum HitoriLevel {
-  easy(label: 'Easy', size: 5),
-  medium(label: 'Medium', size: 6),
-  hard(label: 'Hard', size: 7);
+  easy(size: 5),
+  medium(size: 6),
+  hard(size: 7);
 
-  final String label;
   final int size;
 
-  const HitoriLevel({required this.label, required this.size});
+  const HitoriLevel({required this.size});
 }
 
 /// A Hitori puzzle.

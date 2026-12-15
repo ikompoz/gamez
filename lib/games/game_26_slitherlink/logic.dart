@@ -75,13 +75,12 @@ enum SlitherViolation {
 /// 10.5s to deal even after the obvious optimisations, which is far too slow
 /// to run when a screen opens.
 enum SlitherLevel {
-  easy(label: 'Easy', size: 4),
-  medium(label: 'Medium', size: 5);
+  easy(size: 4),
+  medium(size: 5);
 
-  final String label;
   final int size;
 
-  const SlitherLevel({required this.label, required this.size});
+  const SlitherLevel({required this.size});
 }
 
 /// A Slitherlink puzzle.

@@ -19,18 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Draw a single closed loop along the dots.',
-  rules: [
-    'Tap between two dots to cycle: nothing → line → cross → nothing.',
-    'A number says how many of that cell’s four sides the loop uses.',
-    'The loop never branches or crosses itself.',
-    'All the lines must form one loop, not several.',
-  ],
-  tips: [
-    'A 0 means none of its sides are used — cross all four straight away.',
-    'Crosses are as useful as lines: ruling an edge out narrows the rest.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g26Objective,
+  rules: [l.g26Rule1, l.g26Rule2, l.g26Rule3, l.g26Rule4],
+  tips: [l.g26Tip1, l.g26Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -99,62 +91,69 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// What is still wrong, ordered by what a player can act on soonest.
-  String get _status {
+  String _status(AppLocalizations l) {
     final violations = _game.violations();
-    if (violations.isEmpty) return 'Solved';
+    if (violations.isEmpty) return l.commonSolved;
 
     if (violations.contains(SlitherViolation.empty)) {
-      return 'Tap between two dots to draw a line.';
+      return l.g26Start;
     }
     if (violations.contains(SlitherViolation.branch)) {
-      return 'A dot has more than two lines.';
+      return l.g26Branch;
     }
     if (violations.contains(SlitherViolation.wrongClue)) {
-      return 'A number does not match its sides.';
+      return l.g26WrongClue;
     }
     if (violations.contains(SlitherViolation.looseEnd)) {
-      return 'The line has a loose end.';
+      return l.g26LooseEnd;
     }
-    return 'There is more than one loop.';
+    return l.g26TwoLoops;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Slitherlink',
-      rules: _rules,
+      title: l.game26Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.drawnCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<SlitherLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in SlitherLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Draw one line',
+          tooltip: l.g26DrawOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Lines',
+            label: l.g26Lines,
             value: '${_game.drawnCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'Needed', value: '${_game.requiredCount}'),
+          ScorePill(label: l.commonNeeded, value: '${_game.requiredCount}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -163,9 +162,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'One clean loop',
+              message: l.g26Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -173,7 +172,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Lattice(game: _game, onEdgeTap: _onEdgeTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -282,7 +281,7 @@ class _EdgeSemantics extends StatelessWidget {
       children: [
         for (final edge in game.allEdges)
           Semantics(
-            label: _describe(edge),
+            label: _describe(context.l10n, edge),
             button: true,
             excludeSemantics: true,
             onTap: () => onEdgeTap(edge),
@@ -292,16 +291,17 @@ class _EdgeSemantics extends StatelessWidget {
     );
   }
 
-  String _describe(Edge edge) {
-    final orientation = edge.kind == EdgeKind.horizontal ? 'across' : 'down';
+  String _describe(AppLocalizations l, Edge edge) {
     final state = switch (game.markAt(edge)) {
-      EdgeMark.none => 'blank',
-      EdgeMark.line => 'line',
-      EdgeMark.cross => 'crossed',
+      EdgeMark.none => l.g26Blank,
+      EdgeMark.line => l.g26Line,
+      EdgeMark.cross => l.commonCrossed,
     };
+    final (row, col) = (edge.from.$1 + 1, edge.from.$2 + 1);
 
-    return 'Edge $orientation from row ${edge.from.$1 + 1}, '
-        'column ${edge.from.$2 + 1}, $state';
+    return edge.kind == EdgeKind.horizontal
+        ? l.g26EdgeAcross(row, col, state)
+        : l.g26EdgeDown(row, col, state);
   }
 }
 

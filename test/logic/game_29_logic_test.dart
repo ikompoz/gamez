@@ -7,8 +7,8 @@ import 'package:gamez/games/game_29_picross_3d/logic.dart';
 
 /// Builds a shape from `#` and `.` rows.
 List<List<bool>> _shape(List<String> rows) => [
-      for (final row in rows) [for (final ch in row.split('')) ch == '#'],
-    ];
+  for (final row in rows) [for (final ch in row.split('')) ch == '#'],
+];
 
 void main() {
   group('the shipped puzzle was ambiguous', () {
@@ -24,9 +24,7 @@ void main() {
       final options = <String>{};
 
       for (var mask = 0; mask < 32; mask++) {
-        final cells = [
-          for (var i = 0; i < 5; i++) (mask >> i) & 1 == 1,
-        ];
+        final cells = [for (var i = 0; i < 5; i++) (mask >> i) & 1 == 1];
 
         final game = SliceGame.fromShape([
           cells,
@@ -39,67 +37,58 @@ void main() {
         }
       }
 
-      expect(options.length, greaterThan(1),
-          reason: 'the shipped strip clue does not pin down one answer');
-      expect(options, contains('##.#.'),
-          reason: 'the stored answer is only one of them');
+      expect(
+        options.length,
+        greaterThan(1),
+        reason: 'the shipped strip clue does not pin down one answer',
+      );
+      expect(
+        options,
+        contains('##.#.'),
+        reason: 'the stored answer is only one of them',
+      );
     });
   });
 
   group('clues', () {
     test('runs are read off the shape', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '##.#',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['##.#', '....', '....', '....']),
+      );
 
       expect(game.clueFor(LineAxis.row, 0).runs, [2, 1]);
       expect(game.clueFor(LineAxis.row, 1).runs, isEmpty);
     });
 
     test('column runs read downward', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '#...',
-        '#...',
-        '....',
-        '#...',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['#...', '#...', '....', '#...']),
+      );
 
       expect(game.clueFor(LineAxis.column, 0).runs, [2, 1]);
     });
 
     test('a full line is one run', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '####',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['####', '....', '....', '....']),
+      );
 
       expect(game.clueFor(LineAxis.row, 0).runs, [4]);
     });
 
     test('an empty line has no runs', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '....',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['....', '....', '....', '....']),
+      );
 
       expect(game.clueFor(LineAxis.row, 0).runs, isEmpty);
       expect(game.clueFor(LineAxis.row, 0).total, 0);
     });
 
     test('total counts the filled cells of a line', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '##.#',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['##.#', '....', '....', '....']),
+      );
 
       expect(game.clueFor(LineAxis.row, 0).total, 3);
     });
@@ -119,12 +108,9 @@ void main() {
 
   group('solving', () {
     test('filling the shape solves it', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '##.#',
-        '.#..',
-        '#..#',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['##.#', '.#..', '#..#', '....']),
+      );
 
       game.revealSolution();
 
@@ -133,12 +119,9 @@ void main() {
     });
 
     test('an empty board is not solved', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '##.#',
-        '.#..',
-        '#..#',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['##.#', '.#..', '#..#', '....']),
+      );
 
       expect(game.isSolved, isFalse);
       expect(game.unsatisfiedLines, greaterThan(0));
@@ -147,26 +130,23 @@ void main() {
     test('solving is judged by the clues, not the stored shape', () {
       // The fix for the shipped behaviour, which accepted exactly one of
       // three valid strips.
-      final game = SliceGame.fromShape(_shape(const [
-        '#.',
-        '.#',
-      ]));
+      final game = SliceGame.fromShape(_shape(const ['#.', '.#']));
 
       game.revealSolution();
       expect(game.isSolved, isTrue);
 
       game.setMark((0, 0), CellMark.empty);
-      expect(game.isSolved, isFalse,
-          reason: 'row 0 no longer matches its clue');
+      expect(
+        game.isSolved,
+        isFalse,
+        reason: 'row 0 no longer matches its clue',
+      );
     });
 
     test('a line with the right count but wrong gaps is unsatisfied', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '##.#',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['##.#', '....', '....', '....']),
+      );
 
       // Same three cells, different arrangement: runs are [3], not [2,1].
       game.setMark((0, 0), CellMark.filled);
@@ -177,12 +157,9 @@ void main() {
     });
 
     test('an overfilled line is flagged', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '#...',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['#...', '....', '....', '....']),
+      );
 
       game.setMark((0, 0), CellMark.filled);
       game.setMark((0, 1), CellMark.filled);
@@ -191,12 +168,9 @@ void main() {
     });
 
     test('a correct line is not overfilled', () {
-      final game = SliceGame.fromShape(_shape(const [
-        '#...',
-        '....',
-        '....',
-        '....',
-      ]));
+      final game = SliceGame.fromShape(
+        _shape(const ['#...', '....', '....', '....']),
+      );
 
       game.setMark((0, 0), CellMark.filled);
 
@@ -210,8 +184,8 @@ void main() {
       for (final level in SliceLevel.values) {
         final game = SliceGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
-        expect(game.requiredCount, greaterThan(0), reason: level.label);
+        expect(game.size, level.size, reason: level.name);
+        expect(game.requiredCount, greaterThan(0), reason: level.name);
       }
     });
 
@@ -221,8 +195,11 @@ void main() {
         for (var seed = 0; seed < 8; seed++) {
           final game = SliceGame(level: level, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -233,7 +210,7 @@ void main() {
           final game = SliceGame(level: level, random: Random(seed));
           game.revealSolution();
 
-          expect(game.isSolved, isTrue, reason: '${level.label} seed $seed');
+          expect(game.isSolved, isTrue, reason: '${level.name} seed $seed');
         }
       }
     });
@@ -245,10 +222,16 @@ void main() {
           final game = SliceGame(level: level, random: Random(seed));
           final cells = level.size * level.size;
 
-          expect(game.requiredCount, greaterThanOrEqualTo(level.size),
-              reason: '${level.label} seed $seed is nearly empty');
-          expect(game.requiredCount, lessThanOrEqualTo(cells - level.size),
-              reason: '${level.label} seed $seed is nearly full');
+          expect(
+            game.requiredCount,
+            greaterThanOrEqualTo(level.size),
+            reason: '${level.name} seed $seed is nearly empty',
+          );
+          expect(
+            game.requiredCount,
+            lessThanOrEqualTo(cells - level.size),
+            reason: '${level.name} seed $seed is nearly full',
+          );
         }
       }
     });
@@ -349,8 +332,8 @@ void main() {
         var guard = 0;
         while (game.applyHint() && guard++ < 200) {}
 
-        expect(game.isSolved, isTrue, reason: level.label);
-        expect(game.hint(), isNull, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
+        expect(game.hint(), isNull, reason: level.name);
       }
     });
 

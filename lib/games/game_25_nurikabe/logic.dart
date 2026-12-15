@@ -41,13 +41,12 @@ enum NurikabeViolation {
 /// connected and free of 2×2 pools, and the odds get worse as the board
 /// grows. Two reliable sizes beat three where one crashes.
 enum NurikabeLevel {
-  easy(label: 'Easy', size: 5),
-  medium(label: 'Medium', size: 6);
+  easy(size: 5),
+  medium(size: 6);
 
-  final String label;
   final int size;
 
-  const NurikabeLevel({required this.label, required this.size});
+  const NurikabeLevel({required this.size});
 }
 
 /// A Nurikabe puzzle.

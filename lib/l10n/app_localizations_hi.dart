@@ -2491,4 +2491,601 @@ class AppLocalizationsHi extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, मिला';
   }
+
+  @override
+  String get commonConflict => 'टकराव';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'अंक $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'नया बोर्ड';
+
+  @override
+  String get commonNeeded => 'ज़रूरी';
+
+  @override
+  String get commonFilled => 'भरे';
+
+  @override
+  String get commonUndecided => 'तय नहीं';
+
+  @override
+  String get commonCrossed => 'काटा गया';
+
+  @override
+  String get commonTarget => 'लक्ष्य';
+
+  @override
+  String get g22Objective =>
+      'टाइलों को तब तक खिसकाएँ जब तक वे 1 से 8 तक न हो जाएँ और खाली जगह आखिर में।';
+
+  @override
+  String get g22Rule1 => 'खाली जगह के बगल वाली टाइल पर टैप करके उसे खिसकाएँ।';
+
+  @override
+  String get g22Rule2 =>
+      'उसी पंक्ति या कॉलम में आगे की टाइलें एक साथ खिसकती हैं।';
+
+  @override
+  String get g22Rule3 => 'हर बँटवारा हल होने की गारंटी है।';
+
+  @override
+  String get g22Tip1 =>
+      'पहले ऊपर की पंक्ति, फिर बायाँ कॉलम पूरा करें — बाकी 2×2 की पहेली रह जाती है।';
+
+  @override
+  String get g22Tip2 =>
+      'लक्ष्य बताता है कि शुरुआती बोर्ड से कम से कम कितनी चालें संभव हैं।';
+
+  @override
+  String get g22Perfect => 'बढ़िया — सबसे कम चालों में हल किया';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चालों में हल (सबसे कम संभव $best)',
+      one: '$count चाल में हल (सबसे कम संभव $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'खाली जगह के बगल की टाइल पर टैप करें।';
+
+  @override
+  String get g22Gap => 'खाली जगह';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'टाइल $value, पंक्ति $row, कॉलम $col';
+  }
+
+  @override
+  String get g22InPlace => 'सही जगह पर';
+
+  @override
+  String get g22CanMove => 'खिसक सकती है';
+
+  @override
+  String get g23Objective =>
+      'हर सफ़ेद खाने में 1–9 भरें ताकि हर कतार का जोड़ उसके संकेत के बराबर हो।';
+
+  @override
+  String get g23Rule1 =>
+      'विकर्ण के ऊपर का संकेत उसके दाईं ओर की कतार का जोड़ है।';
+
+  @override
+  String get g23Rule2 =>
+      'विकर्ण के नीचे का संकेत उसके नीचे की कतार का जोड़ है।';
+
+  @override
+  String get g23Rule3 => 'एक कतार में कोई अंक दोहराया नहीं जा सकता।';
+
+  @override
+  String get g23Rule4 =>
+      'किसी खाने पर टैप करें, फिर अंक रखने के लिए अंक पर टैप करें।';
+
+  @override
+  String get g23Tip1 =>
+      'छोटी कतारों और चरम जोड़ों से शुरू करें: दो खानों में 3 सिर्फ 1 और 2 हो सकता है।';
+
+  @override
+  String get g23Tip2 =>
+      'दो कतारों में साझा खाने पर दोहरी शर्त होती है — वहीं से शुरू करें।';
+
+  @override
+  String get g23Reveal => 'उत्तर दिखाएँ';
+
+  @override
+  String get g23Boards => 'बोर्ड';
+
+  @override
+  String get g23Won => 'हर कतार का जोड़ सही है';
+
+  @override
+  String get g23Block => 'बंद खाना';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'संकेत: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'नीचे $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'दाईं ओर $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'खानों को रंगें ताकि किसी पंक्ति या कॉलम में कोई संख्या न दोहराए।';
+
+  @override
+  String get g24Rule1 =>
+      'एक बार टैप से खाना रंगें, दोबारा से घेरें, फिर से साफ़ करें।';
+
+  @override
+  String get g24Rule2 => 'दो रंगे हुए खाने कभी एक किनारा साझा नहीं कर सकते।';
+
+  @override
+  String get g24Rule3 =>
+      'सभी बिना रंगे खाने एक जुड़े हुए हिस्से में रहने चाहिए।';
+
+  @override
+  String get g24Rule4 => 'सिर्फ दोहराई गई संख्या को रंगना ठीक है।';
+
+  @override
+  String get g24Tip1 =>
+      'एक कतार में तीन एक जैसी संख्याएँ हों तो बीच वाली रहती है।';
+
+  @override
+  String get g24Tip2 =>
+      'घेरा अपने लिए नोट है — उन खानों पर लगाएँ जिनका रहना तय है।';
+
+  @override
+  String get g24Repeats =>
+      'किसी पंक्ति या कॉलम में अब भी कोई संख्या दोहराई जा रही है।';
+
+  @override
+  String get g24Touching => 'दो रंगे खाने एक-दूसरे को छू रहे हैं।';
+
+  @override
+  String get g24NotRepeat => 'एक रंगा गया खाना दोहराया हुआ नहीं था।';
+
+  @override
+  String get g24Split => 'बिना रंगे खाने अलग-अलग हिस्सों में बँट गए हैं।';
+
+  @override
+  String get g24ShadeOne => 'एक खाना रंगें';
+
+  @override
+  String get g24Shaded => 'रंगे';
+
+  @override
+  String get g24Won => 'हर पंक्ति और कॉलम साफ़ है';
+
+  @override
+  String get g24Hint => 'खाना रंगने के लिए उस पर टैप करें।';
+
+  @override
+  String get g24ShadedState => 'रंगा हुआ';
+
+  @override
+  String get g24CircledState => 'घेरा हुआ';
+
+  @override
+  String get g25Objective =>
+      'ग्रिड को ऐसे रंगें कि हर संख्या उतने ही आकार के द्वीप पर हो और बाकी एक जुड़ा हुआ समुद्र हो।';
+
+  @override
+  String get g25Rule1 =>
+      'खाने पर टैप करके बदलें: खाली → समुद्र → द्वीप → खाली।';
+
+  @override
+  String get g25Rule2 =>
+      'हर द्वीप में ठीक एक संख्या होती है, जो उसके आकार के बराबर है।';
+
+  @override
+  String get g25Rule3 => 'द्वीप कभी किनारे से किनारा नहीं छूते।';
+
+  @override
+  String get g25Rule4 =>
+      'समुद्र एक ही टुकड़ा है और उसमें कोई 2×2 खंड नहीं होता।';
+
+  @override
+  String get g25Tip1 =>
+      'दो संख्याओं के बीच का खाना समुद्र ही होगा — वह दोनों का नहीं हो सकता।';
+
+  @override
+  String get g25Tip2 => '1 से शुरू करें: 1 का हर पड़ोसी समुद्र है।';
+
+  @override
+  String get g25Pool => 'एक 2×2 खंड पूरा समुद्र है।';
+
+  @override
+  String get g25SeaSplit => 'समुद्र अलग-अलग हिस्सों में बँट गया है।';
+
+  @override
+  String get g25BadIsland => 'एक द्वीप का आकार गलत है।';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने अभी तय नहीं।',
+      one: '$count खाना अभी तय नहीं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'एक खाना रंगें';
+
+  @override
+  String get g25Sea => 'समुद्र';
+
+  @override
+  String get g25Left => 'बाकी';
+
+  @override
+  String get g25Won => 'हर द्वीप सही आकार का है';
+
+  @override
+  String g25IslandOf(Object size) {
+    return '$size का द्वीप';
+  }
+
+  @override
+  String get g25SeaState => 'समुद्र';
+
+  @override
+  String get g25IslandState => 'द्वीप';
+
+  @override
+  String get g26Objective => 'बिंदुओं के साथ-साथ एक ही बंद घेरा बनाएँ।';
+
+  @override
+  String get g26Rule1 =>
+      'दो बिंदुओं के बीच टैप करके बदलें: कुछ नहीं → रेखा → क्रॉस → कुछ नहीं।';
+
+  @override
+  String get g26Rule2 =>
+      'संख्या बताती है कि उस खाने की चार भुजाओं में से कितनी घेरे में हैं।';
+
+  @override
+  String get g26Rule3 => 'घेरा न कभी शाखाओं में बँटता है, न खुद को काटता है।';
+
+  @override
+  String get g26Rule4 => 'सारी रेखाएँ एक ही घेरा बनाएँ, कई नहीं।';
+
+  @override
+  String get g26Tip1 =>
+      '0 का मतलब कोई भुजा इस्तेमाल नहीं होती — चारों पर तुरंत क्रॉस लगाएँ।';
+
+  @override
+  String get g26Tip2 =>
+      'क्रॉस रेखाओं जितने ही काम के हैं: एक किनारा हटाने से बाकी विकल्प घटते हैं।';
+
+  @override
+  String get g26Start => 'रेखा खींचने के लिए दो बिंदुओं के बीच टैप करें।';
+
+  @override
+  String get g26Branch => 'किसी बिंदु पर दो से ज़्यादा रेखाएँ हैं।';
+
+  @override
+  String get g26WrongClue => 'कोई संख्या अपनी भुजाओं से मेल नहीं खाती।';
+
+  @override
+  String get g26LooseEnd => 'रेखा का एक सिरा खुला है।';
+
+  @override
+  String get g26TwoLoops => 'एक से ज़्यादा घेरे हैं।';
+
+  @override
+  String get g26DrawOne => 'एक रेखा खींचें';
+
+  @override
+  String get g26Lines => 'रेखाएँ';
+
+  @override
+  String get g26Won => 'एक साफ़ घेरा';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'पंक्ति $row, कॉलम $col से आड़ी भुजा, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'पंक्ति $row, कॉलम $col से खड़ी भुजा, $state';
+  }
+
+  @override
+  String get g26Blank => 'खाली';
+
+  @override
+  String get g26Line => 'रेखा';
+
+  @override
+  String get g27Objective =>
+      'हर सफ़ेद खाने को रोशन करें, पर कोई दो बल्ब एक-दूसरे पर न चमकें।';
+
+  @override
+  String get g27Rule1 =>
+      'सफ़ेद खाने पर टैप करके बदलें: खाली → बल्ब → क्रॉस → खाली।';
+
+  @override
+  String get g27Rule2 =>
+      'बल्ब अपना खाना और अपनी पंक्ति-कॉलम तब तक रोशन करता है जब तक कोई दीवार न रोके।';
+
+  @override
+  String get g27Rule3 => 'कोई बल्ब दूसरे बल्ब पर नहीं चमक सकता।';
+
+  @override
+  String get g27Rule4 => 'संख्या वाली दीवार को ठीक उतने ही बल्ब छूने चाहिए।';
+
+  @override
+  String get g27Tip1 =>
+      '0 बगल के चारों खानों को रद्द करता है — उन पर तुरंत क्रॉस लगाएँ।';
+
+  @override
+  String get g27Tip2 => '4 चारों भर देता है; कोने में 3 भी लगभग तय होता है।';
+
+  @override
+  String get g27SeeEachOther => 'दो बल्ब एक-दूसरे पर चमक रहे हैं।';
+
+  @override
+  String get g27WrongClue => 'संख्या वाली किसी दीवार के बल्ब गलत हैं।';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने अब भी अँधेरे में।',
+      one: '$count खाना अब भी अँधेरे में।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'एक बल्ब लगाएँ';
+
+  @override
+  String get g27Bulbs => 'बल्ब';
+
+  @override
+  String get g27DarkPill => 'अँधेरे';
+
+  @override
+  String get g27Won => 'हर खाना रोशन है';
+
+  @override
+  String get g27Wall => 'दीवार';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return '$count वाली दीवार';
+  }
+
+  @override
+  String get g27Lit => 'रोशन';
+
+  @override
+  String get g27DarkState => 'अँधेरा';
+
+  @override
+  String get g27Bulb => 'बल्ब';
+
+  @override
+  String get g28Objective =>
+      'हर पेड़ के बगल में एक तंबू लगाएँ, पंक्ति और कॉलम की गिनती के अनुसार।';
+
+  @override
+  String get g28Rule1 => 'खाने पर टैप करके बदलें: खाली → तंबू → घास → खाली।';
+
+  @override
+  String get g28Rule2 =>
+      'हर तंबू ठीक ऊपर, नीचे, बाएँ या दाएँ वाले एक पेड़ से जुड़ता है।';
+
+  @override
+  String get g28Rule3 => 'दो तंबू एक-दूसरे को नहीं छू सकते, कोने से भी नहीं।';
+
+  @override
+  String get g28Rule4 =>
+      'संख्याएँ बताती हैं कि उस पंक्ति या कॉलम में कितने तंबू होंगे।';
+
+  @override
+  String get g28Tip1 => '0 वाली पंक्ति या कॉलम को तुरंत घास से भर दें।';
+
+  @override
+  String get g28Tip2 => 'जिस पेड़ का सिर्फ एक खाली पड़ोसी हो, तंबू वहीं लगेगा।';
+
+  @override
+  String get g28Touching => 'दो तंबू एक-दूसरे को छू रहे हैं।';
+
+  @override
+  String get g28NoPairing => 'तंबू पेड़ों के साथ जोड़ी नहीं बना रहे।';
+
+  @override
+  String get g28WrongCount => 'किसी पंक्ति या कॉलम की गिनती मेल नहीं खाती।';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count और तंबू लगाने हैं।',
+      one: '$count और तंबू लगाना है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'एक तंबू लगाएँ';
+
+  @override
+  String get g28Tents => 'तंबू';
+
+  @override
+  String get g28Trees => 'पेड़';
+
+  @override
+  String get g28Won => 'हर पेड़ का अपना तंबू है';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'कॉलम $column में $count तंबू चाहिए',
+      one: 'कॉलम $column में $count तंबू चाहिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पंक्ति $row में $count तंबू चाहिए',
+      one: 'पंक्ति $row में $count तंबू चाहिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'पेड़';
+
+  @override
+  String get g28Tent => 'तंबू';
+
+  @override
+  String get g28Grass => 'घास';
+
+  @override
+  String get g29Objective =>
+      'खाने भरें ताकि हर पंक्ति और कॉलम अपने संकेत से मेल खाए।';
+
+  @override
+  String get g29Rule1 =>
+      'खाने पर टैप करके बदलें: अज्ञात → भरा → तराशा → अज्ञात।';
+
+  @override
+  String get g29Rule2 =>
+      'संकेत उस रेखा में भरे टुकड़ों की लंबाई क्रम से बताता है।';
+
+  @override
+  String get g29Rule3 => 'टुकड़ों के बीच कम से कम एक तराशा खाना होता है।';
+
+  @override
+  String get g29Rule4 => 'हर पंक्ति और कॉलम सही होने पर आकृति मिल जाती है।';
+
+  @override
+  String get g29Tip1 => 'रेखा की लंबाई जितना संकेत पूरी रेखा भर देता है।';
+
+  @override
+  String get g29Tip2 =>
+      'खाना तराशना भरने जितना ही काम का है — इससे टुकड़े अलग होते हैं।';
+
+  @override
+  String get g29SettleOne => 'एक खाना तय करें';
+
+  @override
+  String get g29Lines => 'रेखाएँ';
+
+  @override
+  String get g29Won => 'आकृति सही बनी';
+
+  @override
+  String get g29NewShape => 'नई आकृति';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेखाएँ अभी मिलानी हैं।',
+      one: '$count रेखा अभी मिलानी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'कॉलम $column, संकेत $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'पंक्ति $row, संकेत $runs';
+  }
+
+  @override
+  String get g29Zero => 'शून्य';
+
+  @override
+  String get g29FilledState => 'भरा';
+
+  @override
+  String get g29Carved => 'तराशा';
+
+  @override
+  String get g30Objective =>
+      'ग्रिड ऐसे भरें कि हर पंक्ति और कॉलम में हर अंक एक बार आए और हर पिंजरा अपना लक्ष्य पाए।';
+
+  @override
+  String get g30Rule1 => 'किसी खाने पर टैप करें, फिर अंक पर टैप करें।';
+
+  @override
+  String get g30Rule2 =>
+      'पिंजरा मोटी रेखा से घिरा समूह है; उसका लेबल लक्ष्य और संक्रिया बताता है।';
+
+  @override
+  String get g30Rule3 => 'घटाना और भाग किसी भी क्रम में चलते हैं।';
+
+  @override
+  String get g30Rule4 => 'सिर्फ संख्या वाले पिंजरे में वही अंक होता है।';
+
+  @override
+  String get g30Tip1 => 'एक खाने वाले पिंजरे मुफ़्त हैं — उन्हें पहले भरें।';
+
+  @override
+  String get g30Tip2 =>
+      'दो खानों वाले बड़े गुणनफल के पिंजरे में आमतौर पर कम विकल्प होते हैं।';
+
+  @override
+  String get g30FillOne => 'एक खाना भरें';
+
+  @override
+  String get g30Cages => 'पिंजरे';
+
+  @override
+  String get g30Won => 'हर पिंजरा सही है';
+
+  @override
+  String g30Holds(Object target) {
+    return 'इस खाने में $target है।';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'यह पिंजरा $count खानों से $target बनाता है।';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'पिंजरा $label';
+  }
 }

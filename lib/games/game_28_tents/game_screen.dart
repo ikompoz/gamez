@@ -19,20 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Pitch one tent beside every tree, matching the row and column '
-      'counts.',
-  rules: [
-    'Tap a square to cycle: empty → tent → grass → empty.',
-    'Each tent pairs with one tree directly above, below, left or right.',
-    'No two tents may touch, not even at a corner.',
-    'The numbers say how many tents belong in that row or column.',
-  ],
-  tips: [
-    'A row or column marked 0 can be filled with grass immediately.',
-    'A tree with only one free neighbour forces a tent there.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g28Objective,
+  rules: [l.g28Rule1, l.g28Rule2, l.g28Rule3, l.g28Rule4],
+  tips: [l.g28Tip1, l.g28Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -101,60 +91,67 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// What is still wrong, ordered by what a player can act on soonest.
-  String get _status {
+  String _status(AppLocalizations l) {
     final violations = _game.violations();
-    if (violations.isEmpty) return 'Solved';
+    if (violations.isEmpty) return l.commonSolved;
 
     if (violations.contains(TentsViolation.tentsTouch)) {
-      return 'Two tents are touching.';
+      return l.g28Touching;
     }
     if (violations.contains(TentsViolation.noPairing)) {
-      return 'The tents do not pair up with the trees.';
+      return l.g28NoPairing;
     }
     if (violations.contains(TentsViolation.wrongCount)) {
-      return 'A row or column count does not match.';
+      return l.g28WrongCount;
     }
     final left = _game.treeCount - _game.tentCount;
-    return '$left more ${left == 1 ? 'tent' : 'tents'} to pitch.';
+    return l.g28Left(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Tents',
-      rules: _rules,
+      title: l.game28Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.tentCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<TentsLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in TentsLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Pitch one tent',
+          tooltip: l.g28PitchOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Tents',
+            label: l.g28Tents,
             value: '${_game.tentCount}/${_game.treeCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'Trees', value: '${_game.treeCount}'),
+          ScorePill(label: l.g28Trees, value: '${_game.treeCount}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -163,9 +160,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every tree has its tent',
+              message: l.g28Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -173,7 +170,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Board(game: _game, onTap: _onTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -213,9 +210,10 @@ class _Board extends StatelessWidget {
                       value: game.colCounts[c],
                       satisfied: game.isColumnSatisfied(c),
                       over: game.isColumnOver(c),
-                      semanticLabel:
-                          'Column ${c + 1} needs '
-                          '${game.colCounts[c]} tents',
+                      semanticLabel: context.l10n.g28ColumnNeeds(
+                        game.colCounts[c],
+                        c + 1,
+                      ),
                     ),
                   ),
               ],
@@ -231,8 +229,10 @@ class _Board extends StatelessWidget {
                       value: game.rowCounts[r],
                       satisfied: game.isRowSatisfied(r),
                       over: game.isRowOver(r),
-                      semanticLabel:
-                          'Row ${r + 1} needs ${game.rowCounts[r]} tents',
+                      semanticLabel: context.l10n.g28RowNeeds(
+                        game.rowCounts[r],
+                        r + 1,
+                      ),
                     ),
                   ),
                   for (var c = 0; c < n; c++)
@@ -312,7 +312,12 @@ class _Square extends StatelessWidget {
     final isConflict = game.isConflictAt(cell);
 
     return Semantics(
-      label: _describe(isTree: isTree, mark: mark, isConflict: isConflict),
+      label: _describe(
+        context.l10n,
+        isTree: isTree,
+        mark: mark,
+        isConflict: isConflict,
+      ),
       button: !isTree,
       excludeSemantics: true,
       child: GestureDetector(
@@ -385,21 +390,25 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required bool isTree,
     required CellMark mark,
     required bool isConflict,
   }) {
     final (row, col) = cell;
-    final position = 'Row ${row + 1}, column ${col + 1}';
+    final position = l.commonCellAt(row + 1, col + 1);
 
-    if (isTree) return '$position, tree';
+    if (isTree) return l.commonCellState(position, l.g28Tree);
 
     final state = switch (mark) {
-      CellMark.none => 'empty',
-      CellMark.tent => 'tent',
-      CellMark.grass => 'grass',
+      CellMark.none => l.commonEmpty,
+      CellMark.tent => l.g28Tent,
+      CellMark.grass => l.g28Grass,
     };
-    return '$position, $state${isConflict ? ', conflict' : ''}';
+    return l.commonCellState(
+      position,
+      isConflict ? '$state, ${l.commonConflict}' : state,
+    );
   }
 }

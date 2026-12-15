@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L3 done. Next: L4 (games 21–30).
+**Status:** L0–L4 done (game 21 moved to L12). Next: L5 (games 31–40).
 
 ## Decisions (user, 2026-12-15)
 
@@ -25,7 +25,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L1 | Home, game card, Settings, Feedback, game shell (restart dialog, how-to-play, win banner), 100 game names + descriptions, 26 categories | done |
 | L2 | games 01–10 | done |
 | L3 | games 11–20 (UI; word content in L12) | done |
-| L4 | games 21–30 | |
+| L4 | games 22–30 (21, Mini Crossword, moves to L12: its clues, puzzles and keyboard are word content) | done |
 | L5 | games 31–40 | |
 | L6 | games 41–50 | |
 | L7 | games 51–60 | |
@@ -33,7 +33,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L9 | games 71–80 | |
 | L10 | games 81–90 | |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content in L12) | |
-| L12 | word content: Wordle, Hangman, Word Search, Crossword, Cipher (7 languages), Stroop + Odd One Out (11) | |
+| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Stroop + Odd One Out (11) | |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
 
 ## Per game
@@ -74,3 +74,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   `tool/l10n_add.dart` now lists the placeholders of every multi-placeholder
   message in reading order, and `arb_consistency_test` enforces it.
   `context.languageDirection` for text chrome inside an LTR board.
+- 2026-12-15 L4: games 22–30, 158 keys (`commonConflict`, `commonDigit`,
+  `commonNewBoard`, `commonFilled` …). The KenKen screen takes a nullable
+  title and rules so Calcudoku (59) keeps its own until L7. Mini Crossword
+  stays on `kNotYetLocalized` until L12.

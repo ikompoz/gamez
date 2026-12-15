@@ -26,9 +26,9 @@ int _bruteForceSolutions(HitoriGame game) {
 
   var count = 0;
   for (var mask = 0; mask < (1 << cells.length); mask++) {
-    final trial = HitoriGame.fromGrid(
-      [for (final row in game.grid) row.toList()],
-    );
+    final trial = HitoriGame.fromGrid([
+      for (final row in game.grid) row.toList(),
+    ]);
     for (var i = 0; i < cells.length; i++) {
       if (mask & (1 << i) != 0) {
         trial.setMark(cells[i], CellMark.shaded);
@@ -182,7 +182,7 @@ void main() {
       for (final level in HitoriLevel.values) {
         final game = HitoriGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
         expect(game.grid, hasLength(level.size));
       }
     });
@@ -193,8 +193,11 @@ void main() {
         for (var seed = 0; seed < 5; seed++) {
           final game = HitoriGame(level: level, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -205,8 +208,11 @@ void main() {
       for (var seed = 0; seed < 4; seed++) {
         final game = HitoriGame(level: HitoriLevel.easy, random: Random(seed));
 
-        expect(game.countSolutions(limit: 50), _bruteForceSolutions(game),
-            reason: 'seed $seed');
+        expect(
+          game.countSolutions(limit: 50),
+          _bruteForceSolutions(game),
+          reason: 'seed $seed',
+        );
       }
     });
 
@@ -216,8 +222,11 @@ void main() {
           final game = HitoriGame(level: level, random: Random(seed));
           _solve(game);
 
-          expect(game.isSolved, isTrue,
-              reason: '${level.label} seed $seed: stored answer is wrong');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${level.name} seed $seed: stored answer is wrong',
+          );
         }
       }
     });
@@ -228,10 +237,16 @@ void main() {
         for (var seed = 0; seed < 4; seed++) {
           final game = HitoriGame(level: level, random: Random(seed));
 
-          expect(game.requiredShadings, greaterThan(0),
-              reason: '${level.label} seed $seed');
-          expect(game.isSolved, isFalse,
-              reason: '${level.label} seed $seed started solved');
+          expect(
+            game.requiredShadings,
+            greaterThan(0),
+            reason: '${level.name} seed $seed',
+          );
+          expect(
+            game.isSolved,
+            isFalse,
+            reason: '${level.name} seed $seed started solved',
+          );
         }
       }
     });
@@ -242,9 +257,11 @@ void main() {
 
         for (final cell in game.solution) {
           for (final (dr, dc) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
-            expect(game.solution.contains((cell.$1 + dr, cell.$2 + dc)),
-                isFalse,
-                reason: '${level.label}: $cell touches another shaded cell');
+            expect(
+              game.solution.contains((cell.$1 + dr, cell.$2 + dc)),
+              isFalse,
+              reason: '${level.name}: $cell touches another shaded cell',
+            );
           }
         }
       }
@@ -256,8 +273,7 @@ void main() {
 
         for (final row in game.grid) {
           for (final value in row) {
-            expect(value, inInclusiveRange(1, level.size),
-                reason: level.label);
+            expect(value, inInclusiveRange(1, level.size), reason: level.name);
           }
         }
       }

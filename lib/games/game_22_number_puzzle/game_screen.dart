@@ -20,18 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Slide the tiles until they read 1 to 8 with the gap last.',
-  rules: [
-    'Tap a tile next to the gap to slide it in.',
-    'Tiles further along a row or column slide as a group.',
-    'Every deal is guaranteed solvable.',
-  ],
-  tips: [
-    'Finish the top row first, then the left column — then the rest is a '
-        '2×2 puzzle.',
-    'The target shows the fewest moves possible from your starting board.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g22Objective,
+  rules: [l.g22Rule1, l.g22Rule2, l.g22Rule3],
+  tips: [l.g22Tip1, l.g22Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -100,22 +92,23 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: '8 Puzzle',
-      rules: _rules,
+      title: l.game22Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
           // The optimal count turns a solve into a target worth beating.
-          ScorePill(label: 'Target', value: '$_optimalMoves'),
+          ScorePill(label: l.commonTarget, value: '$_optimalMoves'),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestMoves == null ? '—' : '$_bestMoves',
             icon: Icons.emoji_events,
           ),
@@ -125,12 +118,11 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: GameOutcome.won,
               message: _isPerfect
-                  ? 'Perfect — solved in the fewest possible moves'
-                  : 'Solved in ${_game.moves} moves '
-                        '(best possible was $_optimalMoves)',
+                  ? l.g22Perfect
+                  : l.g22Solved(_game.moves, _optimalMoves),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -138,7 +130,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _TileGrid(game: _game, onTap: _onTap),
       ),
       footer: Text(
-        'Tap a tile beside the gap to slide it.',
+        l.g22Hint,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -197,7 +189,7 @@ class _Tile extends StatelessWidget {
 
     if (value == 0) {
       return Semantics(
-        label: 'Gap',
+        label: context.l10n.g22Gap,
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(Insets.xs),
@@ -217,7 +209,12 @@ class _Tile extends StatelessWidget {
     final canMove = game.canMove(index);
 
     return Semantics(
-      label: _describe(value: value, isHome: isHome, canMove: canMove),
+      label: _describe(
+        context.l10n,
+        value: value,
+        isHome: isHome,
+        canMove: canMove,
+      ),
       button: canMove,
       excludeSemantics: true,
       child: GestureDetector(
@@ -257,14 +254,17 @@ class _Tile extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required int value,
     required bool isHome,
     required bool canMove,
   }) {
     final (row, col) = game.positionOf(index);
-    return 'Tile $value, row ${row + 1}, column ${col + 1}'
-        '${isHome ? ', in place' : ''}'
-        '${canMove ? ', can move' : ''}';
+    return [
+      l.g22Tile(value, row + 1, col + 1),
+      if (isHome) l.g22InPlace,
+      if (canMove) l.g22CanMove,
+    ].join(', ');
   }
 }

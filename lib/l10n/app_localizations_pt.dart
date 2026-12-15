@@ -2545,4 +2545,612 @@ class AppLocalizationsPt extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, encontrada';
   }
+
+  @override
+  String get commonConflict => 'conflito';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'Dígito $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'Novo tabuleiro';
+
+  @override
+  String get commonNeeded => 'Necessários';
+
+  @override
+  String get commonFilled => 'Preenchidas';
+
+  @override
+  String get commonUndecided => 'indefinida';
+
+  @override
+  String get commonCrossed => 'riscada';
+
+  @override
+  String get commonTarget => 'Meta';
+
+  @override
+  String get g22Objective =>
+      'Deslize as peças até lerem de 1 a 8 com o espaço vazio no fim.';
+
+  @override
+  String get g22Rule1 =>
+      'Toque em uma peça ao lado do espaço vazio para deslizá-la.';
+
+  @override
+  String get g22Rule2 =>
+      'Peças mais distantes na mesma linha ou coluna deslizam em grupo.';
+
+  @override
+  String get g22Rule3 => 'Toda partida tem solução garantida.';
+
+  @override
+  String get g22Tip1 =>
+      'Termine primeiro a linha de cima e depois a coluna da esquerda: o resto é um quebra-cabeça 2×2.';
+
+  @override
+  String get g22Tip2 =>
+      'A meta mostra o menor número de jogadas possível a partir do seu tabuleiro inicial.';
+
+  @override
+  String get g22Perfect => 'Perfeito: resolvido com o mínimo de jogadas';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Resolvido em $count jogadas (o mínimo era $best)',
+      one: 'Resolvido em $count jogada (o mínimo era $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'Toque em uma peça ao lado do espaço vazio.';
+
+  @override
+  String get g22Gap => 'Espaço vazio';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'Peça $value, linha $row, coluna $col';
+  }
+
+  @override
+  String get g22InPlace => 'no lugar';
+
+  @override
+  String get g22CanMove => 'pode mover';
+
+  @override
+  String get g23Objective =>
+      'Preencha cada casa branca com 1–9 para que cada trecho some a sua pista.';
+
+  @override
+  String get g23Rule1 =>
+      'A pista acima da diagonal é a soma do trecho à direita.';
+
+  @override
+  String get g23Rule2 =>
+      'A pista abaixo da diagonal é a soma do trecho de baixo.';
+
+  @override
+  String get g23Rule3 => 'Nenhum dígito se repete dentro de um trecho.';
+
+  @override
+  String get g23Rule4 =>
+      'Toque em uma casa e depois em um dígito para colocá-lo.';
+
+  @override
+  String get g23Tip1 =>
+      'Comece pelos trechos curtos com somas extremas: 3 em duas casas só pode ser 1 e 2.';
+
+  @override
+  String get g23Tip2 =>
+      'Uma casa compartilhada por dois trechos tem restrição dupla: comece por ela.';
+
+  @override
+  String get g23Reveal => 'Revelar a resposta';
+
+  @override
+  String get g23Boards => 'Tabuleiros';
+
+  @override
+  String get g23Won => 'Todas as somas batem';
+
+  @override
+  String get g23Block => 'Bloqueio';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'Pista: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'para baixo $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'para a direita $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'Sombreie casas para que nenhum número se repita em linhas ou colunas.';
+
+  @override
+  String get g24Rule1 =>
+      'Toque uma vez para sombrear, de novo para circular e outra vez para limpar.';
+
+  @override
+  String get g24Rule2 => 'Duas casas sombreadas nunca podem dividir um lado.';
+
+  @override
+  String get g24Rule3 =>
+      'Todas as casas não sombreadas devem formar uma só região conectada.';
+
+  @override
+  String get g24Rule4 => 'Só vale sombrear um número repetido.';
+
+  @override
+  String get g24Tip1 => 'Três números iguais em sequência: o do meio fica.';
+
+  @override
+  String get g24Tip2 =>
+      'Circular é uma anotação para você: use nas casas que com certeza ficam.';
+
+  @override
+  String get g24Repeats => 'Um número ainda se repete numa linha ou coluna.';
+
+  @override
+  String get g24Touching => 'Duas casas sombreadas estão encostadas.';
+
+  @override
+  String get g24NotRepeat => 'Uma casa sombreada não era repetida.';
+
+  @override
+  String get g24Split =>
+      'As casas não sombreadas estão divididas em regiões separadas.';
+
+  @override
+  String get g24ShadeOne => 'Sombrear uma casa';
+
+  @override
+  String get g24Shaded => 'Sombreadas';
+
+  @override
+  String get g24Won => 'Nenhuma linha ou coluna tem repetidos';
+
+  @override
+  String get g24Hint => 'Toque em uma casa para sombreá-la.';
+
+  @override
+  String get g24ShadedState => 'sombreada';
+
+  @override
+  String get g24CircledState => 'circulada';
+
+  @override
+  String get g25Objective =>
+      'Pinte a grade para que cada número fique numa ilha desse tamanho e o resto seja um só mar conectado.';
+
+  @override
+  String get g25Rule1 =>
+      'Toque em uma casa para alternar: vazia → mar → ilha → vazia.';
+
+  @override
+  String get g25Rule2 =>
+      'Cada ilha tem exatamente um número, igual ao seu tamanho.';
+
+  @override
+  String get g25Rule3 => 'As ilhas nunca se encostam lado a lado.';
+
+  @override
+  String get g25Rule4 => 'O mar é uma peça só e não tem blocos 2×2.';
+
+  @override
+  String get g25Tip1 =>
+      'Uma casa entre dois números tem de ser mar: não pode pertencer aos dois.';
+
+  @override
+  String get g25Tip2 => 'Comece pelos 1: todos os vizinhos de um 1 são mar.';
+
+  @override
+  String get g25Pool => 'Um bloco 2×2 é todo mar.';
+
+  @override
+  String get g25SeaSplit => 'O mar está dividido em partes separadas.';
+
+  @override
+  String get g25BadIsland => 'Uma ilha está com o tamanho errado.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Falta decidir $count casas.',
+      one: 'Falta decidir $count casa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'Pintar uma casa';
+
+  @override
+  String get g25Sea => 'Mar';
+
+  @override
+  String get g25Left => 'Restam';
+
+  @override
+  String get g25Won => 'Todas as ilhas têm o tamanho certo';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'ilha de $size';
+  }
+
+  @override
+  String get g25SeaState => 'mar';
+
+  @override
+  String get g25IslandState => 'ilha';
+
+  @override
+  String get g26Objective => 'Desenhe um único circuito fechado pelos pontos.';
+
+  @override
+  String get g26Rule1 =>
+      'Toque entre dois pontos para alternar: nada → linha → cruz → nada.';
+
+  @override
+  String get g26Rule2 =>
+      'Um número indica quantos dos quatro lados da casa o circuito usa.';
+
+  @override
+  String get g26Rule3 => 'O circuito nunca se ramifica nem se cruza.';
+
+  @override
+  String get g26Rule4 =>
+      'Todas as linhas devem formar um só circuito, não vários.';
+
+  @override
+  String get g26Tip1 =>
+      'Um 0 significa que nenhum lado é usado: marque os quatro com cruz logo.';
+
+  @override
+  String get g26Tip2 =>
+      'As cruzes valem tanto quanto as linhas: descartar um lado afunila o resto.';
+
+  @override
+  String get g26Start => 'Toque entre dois pontos para desenhar uma linha.';
+
+  @override
+  String get g26Branch => 'Um ponto tem mais de duas linhas.';
+
+  @override
+  String get g26WrongClue => 'Um número não bate com os seus lados.';
+
+  @override
+  String get g26LooseEnd => 'A linha tem uma ponta solta.';
+
+  @override
+  String get g26TwoLoops => 'Há mais de um circuito.';
+
+  @override
+  String get g26DrawOne => 'Desenhar uma linha';
+
+  @override
+  String get g26Lines => 'Linhas';
+
+  @override
+  String get g26Won => 'Um circuito perfeito';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'Lado horizontal a partir da linha $row, coluna $col, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'Lado vertical a partir da linha $row, coluna $col, $state';
+  }
+
+  @override
+  String get g26Blank => 'vazio';
+
+  @override
+  String get g26Line => 'linha';
+
+  @override
+  String get g27Objective =>
+      'Ilumine todas as casas brancas sem que duas lâmpadas se iluminem.';
+
+  @override
+  String get g27Rule1 =>
+      'Toque em uma casa branca para alternar: vazia → lâmpada → cruz → vazia.';
+
+  @override
+  String get g27Rule2 =>
+      'Uma lâmpada ilumina sua casa e a linha e a coluna até encontrar uma parede.';
+
+  @override
+  String get g27Rule3 => 'Nenhuma lâmpada pode iluminar outra.';
+
+  @override
+  String get g27Rule4 =>
+      'Uma parede numerada deve tocar exatamente esse número de lâmpadas.';
+
+  @override
+  String get g27Tip1 =>
+      'Um 0 descarta as quatro casas ao lado: marque-as logo com cruz.';
+
+  @override
+  String get g27Tip2 =>
+      'Um 4 preenche as quatro; um 3 num canto é quase tão forçado.';
+
+  @override
+  String get g27SeeEachOther => 'Duas lâmpadas se iluminam.';
+
+  @override
+  String get g27WrongClue =>
+      'Uma parede numerada está com a quantidade errada de lâmpadas.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ainda $count casas no escuro.',
+      one: 'Ainda $count casa no escuro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'Colocar uma lâmpada';
+
+  @override
+  String get g27Bulbs => 'Lâmpadas';
+
+  @override
+  String get g27DarkPill => 'No escuro';
+
+  @override
+  String get g27Won => 'Todas as casas iluminadas';
+
+  @override
+  String get g27Wall => 'parede';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'parede que pede $count';
+  }
+
+  @override
+  String get g27Lit => 'iluminada';
+
+  @override
+  String get g27DarkState => 'no escuro';
+
+  @override
+  String get g27Bulb => 'lâmpada';
+
+  @override
+  String get g28Objective =>
+      'Monte uma barraca ao lado de cada árvore, respeitando os números das linhas e colunas.';
+
+  @override
+  String get g28Rule1 =>
+      'Toque em uma casa para alternar: vazia → barraca → grama → vazia.';
+
+  @override
+  String get g28Rule2 =>
+      'Cada barraca forma par com uma árvore logo acima, abaixo, à esquerda ou à direita.';
+
+  @override
+  String get g28Rule3 => 'Duas barracas não podem se tocar, nem pelos cantos.';
+
+  @override
+  String get g28Rule4 =>
+      'Os números dizem quantas barracas há naquela linha ou coluna.';
+
+  @override
+  String get g28Tip1 =>
+      'Uma linha ou coluna com 0 pode ser preenchida com grama na hora.';
+
+  @override
+  String get g28Tip2 =>
+      'Uma árvore com só um vizinho livre obriga a barraca ali.';
+
+  @override
+  String get g28Touching => 'Duas barracas estão encostadas.';
+
+  @override
+  String get g28NoPairing => 'As barracas não formam pares com as árvores.';
+
+  @override
+  String get g28WrongCount => 'A contagem de uma linha ou coluna não bate.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam montar $count barracas.',
+      one: 'Falta montar $count barraca.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'Montar uma barraca';
+
+  @override
+  String get g28Tents => 'Barracas';
+
+  @override
+  String get g28Trees => 'Árvores';
+
+  @override
+  String get g28Won => 'Cada árvore tem sua barraca';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A coluna $column precisa de $count barracas',
+      one: 'A coluna $column precisa de $count barraca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A linha $row precisa de $count barracas',
+      one: 'A linha $row precisa de $count barraca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'árvore';
+
+  @override
+  String get g28Tent => 'barraca';
+
+  @override
+  String get g28Grass => 'grama';
+
+  @override
+  String get g29Objective =>
+      'Preencha as casas para que cada linha e coluna bata com sua pista.';
+
+  @override
+  String get g29Rule1 =>
+      'Toque em uma casa para alternar: desconhecida → cheia → escavada → desconhecida.';
+
+  @override
+  String get g29Rule2 =>
+      'Uma pista lista, em ordem, o comprimento dos trechos cheios dessa linha.';
+
+  @override
+  String get g29Rule3 =>
+      'Os trechos são separados por pelo menos uma casa escavada.';
+
+  @override
+  String get g29Rule4 =>
+      'A forma aparece quando todas as linhas e colunas batem.';
+
+  @override
+  String get g29Tip1 =>
+      'Uma pista igual ao comprimento da linha a preenche toda.';
+
+  @override
+  String get g29Tip2 =>
+      'Escavar uma casa é tão útil quanto preenchê-la: separa os trechos.';
+
+  @override
+  String get g29SettleOne => 'Definir uma casa';
+
+  @override
+  String get g29Lines => 'Linhas';
+
+  @override
+  String get g29Won => 'A forma está certa';
+
+  @override
+  String get g29NewShape => 'Nova forma';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam acertar $count linhas.',
+      one: 'Falta acertar $count linha.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'Coluna $column, pista $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'Linha $row, pista $runs';
+  }
+
+  @override
+  String get g29Zero => 'zero';
+
+  @override
+  String get g29FilledState => 'cheia';
+
+  @override
+  String get g29Carved => 'escavada';
+
+  @override
+  String get g30Objective =>
+      'Preencha a grade para que cada linha e coluna tenha cada dígito uma vez e cada gaiola atinja sua meta.';
+
+  @override
+  String get g30Rule1 =>
+      'Toque em uma casa e depois em um dígito para colocá-lo.';
+
+  @override
+  String get g30Rule2 =>
+      'Uma gaiola é o grupo com contorno grosso; o rótulo dá a meta e a operação.';
+
+  @override
+  String get g30Rule3 => 'Subtração e divisão valem em qualquer ordem.';
+
+  @override
+  String get g30Rule4 => 'Uma gaiola com um número sozinho contém esse dígito.';
+
+  @override
+  String get g30Tip1 =>
+      'Gaiolas de uma casa são de graça: preencha-as primeiro.';
+
+  @override
+  String get g30Tip2 =>
+      'Uma gaiola de duas casas com produto grande costuma ter poucas opções.';
+
+  @override
+  String get g30FillOne => 'Preencher uma casa';
+
+  @override
+  String get g30Cages => 'Gaiolas';
+
+  @override
+  String get g30Won => 'Todas as gaiolas batem';
+
+  @override
+  String g30Holds(Object target) {
+    return 'Esta casa contém $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'Esta gaiola dá $target com $count casas.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'gaiola $label';
+  }
 }

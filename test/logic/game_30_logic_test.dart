@@ -25,16 +25,8 @@ void main() {
         cages: [
           Cage(cells: const [(0, 0), (0, 1)], target: 3, op: CageOp.add),
           Cage(cells: const [(0, 2), (1, 2)], target: 5, op: CageOp.add),
-          Cage(
-            cells: const [(0, 3), (1, 3)],
-            target: 1,
-            op: CageOp.subtract,
-          ),
-          Cage(
-            cells: const [(1, 0), (2, 0)],
-            target: 12,
-            op: CageOp.multiply,
-          ),
+          Cage(cells: const [(0, 3), (1, 3)], target: 1, op: CageOp.subtract),
+          Cage(cells: const [(1, 0), (2, 0)], target: 12, op: CageOp.multiply),
           Cage(cells: const [(1, 1)], target: 4, op: CageOp.given),
           Cage(cells: const [(2, 1), (2, 2)], target: 5, op: CageOp.add),
           Cage(cells: const [(2, 3), (3, 3)], target: 5, op: CageOp.add),
@@ -43,8 +35,11 @@ void main() {
         ],
       );
 
-      expect(shipped.countSolutions(limit: 5), 2,
-          reason: 'the shipped cages do not pin down one answer');
+      expect(
+        shipped.countSolutions(limit: 5),
+        2,
+        reason: 'the shipped cages do not pin down one answer',
+      );
     });
   });
 
@@ -57,8 +52,11 @@ void main() {
     });
 
     test('addition sums the cells', () {
-      final cage =
-          Cage(cells: const [(0, 0), (0, 1)], target: 7, op: CageOp.add);
+      final cage = Cage(
+        cells: const [(0, 0), (0, 1)],
+        target: 7,
+        op: CageOp.add,
+      );
 
       expect(cage.isSatisfiedBy([3, 4]), isTrue);
       expect(cage.isSatisfiedBy([2, 4]), isFalse);
@@ -77,8 +75,11 @@ void main() {
 
     test('subtraction ignores order', () {
       // A cage of 3 and 1 reads as 2− either way round.
-      final cage =
-          Cage(cells: const [(0, 0), (0, 1)], target: 2, op: CageOp.subtract);
+      final cage = Cage(
+        cells: const [(0, 0), (0, 1)],
+        target: 2,
+        op: CageOp.subtract,
+      );
 
       expect(cage.isSatisfiedBy([3, 1]), isTrue);
       expect(cage.isSatisfiedBy([1, 3]), isTrue);
@@ -86,8 +87,11 @@ void main() {
     });
 
     test('division ignores order and must come out whole', () {
-      final cage =
-          Cage(cells: const [(0, 0), (0, 1)], target: 3, op: CageOp.divide);
+      final cage = Cage(
+        cells: const [(0, 0), (0, 1)],
+        target: 3,
+        op: CageOp.divide,
+      );
 
       expect(cage.isSatisfiedBy([6, 2]), isTrue);
       expect(cage.isSatisfiedBy([2, 6]), isTrue);
@@ -95,8 +99,11 @@ void main() {
     });
 
     test('a cage rejects the wrong number of values', () {
-      final cage =
-          Cage(cells: const [(0, 0), (0, 1)], target: 2, op: CageOp.subtract);
+      final cage = Cage(
+        cells: const [(0, 0), (0, 1)],
+        target: 2,
+        op: CageOp.subtract,
+      );
 
       expect(cage.isSatisfiedBy([3]), isFalse);
       expect(cage.isSatisfiedBy([3, 1, 2]), isFalse);
@@ -125,8 +132,8 @@ void main() {
       for (final level in KenKenLevel.values) {
         final game = KenKenGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
-        expect(game.cages, isNotEmpty, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
+        expect(game.cages, isNotEmpty, reason: level.name);
       }
     });
 
@@ -136,8 +143,11 @@ void main() {
         for (var seed = 0; seed < 8; seed++) {
           final game = KenKenGame(level: level, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -152,10 +162,16 @@ void main() {
             final row = {for (var j = 0; j < n; j++) game.solutionAt((i, j))};
             final col = {for (var j = 0; j < n; j++) game.solutionAt((j, i))};
 
-            expect(row, hasLength(n),
-                reason: '${level.label} seed $seed: row $i repeats');
-            expect(col, hasLength(n),
-                reason: '${level.label} seed $seed: column $i repeats');
+            expect(
+              row,
+              hasLength(n),
+              reason: '${level.name} seed $seed: row $i repeats',
+            );
+            expect(
+              col,
+              hasLength(n),
+              reason: '${level.name} seed $seed: column $i repeats',
+            );
           }
         }
       }
@@ -170,8 +186,11 @@ void main() {
             final values = [
               for (final cell in cage.cells) game.solutionAt(cell),
             ];
-            expect(cage.isSatisfiedBy(values), isTrue,
-                reason: '${level.label} seed $seed: ${cage.label} is wrong');
+            expect(
+              cage.isSatisfiedBy(values),
+              isTrue,
+              reason: '${level.name} seed $seed: ${cage.label} is wrong',
+            );
           }
         }
       }
@@ -185,13 +204,19 @@ void main() {
           final seen = <Cell>{};
           for (final cage in game.cages) {
             for (final cell in cage.cells) {
-              expect(seen.add(cell), isTrue,
-                  reason: '${level.label} seed $seed: $cell is in two cages');
+              expect(
+                seen.add(cell),
+                isTrue,
+                reason: '${level.name} seed $seed: $cell is in two cages',
+              );
             }
           }
 
-          expect(seen, hasLength(game.cellCount),
-              reason: '${level.label} seed $seed: a cell is in no cage');
+          expect(
+            seen,
+            hasLength(game.cellCount),
+            reason: '${level.name} seed $seed: a cell is in no cage',
+          );
         }
       }
     });
@@ -216,8 +241,11 @@ void main() {
             }
           }
 
-          expect(reached, hasLength(cage.cells.length),
-              reason: '${level.label}: ${cage.label} is not contiguous');
+          expect(
+            reached,
+            hasLength(cage.cells.length),
+            reason: '${level.name}: ${cage.label} is not contiguous',
+          );
         }
       }
     });
@@ -235,8 +263,11 @@ void main() {
             ];
             final hi = values.reduce(max);
             final lo = values.reduce(min);
-            expect(hi % lo, 0,
-                reason: '${level.label} seed $seed: ${cage.label}');
+            expect(
+              hi % lo,
+              0,
+              reason: '${level.name} seed $seed: ${cage.label}',
+            );
           }
         }
       }
@@ -246,8 +277,8 @@ void main() {
       for (final level in KenKenLevel.values) {
         final game = KenKenGame(level: level, random: Random(3));
 
-        expect(game.filledCount, 0, reason: level.label);
-        expect(game.isSolved, isFalse, reason: level.label);
+        expect(game.filledCount, 0, reason: level.name);
+        expect(game.isSolved, isFalse, reason: level.name);
       }
     });
 
@@ -280,8 +311,11 @@ void main() {
 
       for (final cage in game.cages) {
         final anchors = cage.cells.where(game.isCageAnchor);
-        expect(anchors, hasLength(1),
-            reason: '${cage.label} should have one label position');
+        expect(
+          anchors,
+          hasLength(1),
+          reason: '${cage.label} should have one label position',
+        );
       }
     });
 
@@ -320,8 +354,11 @@ void main() {
       final game = KenKenGame(level: KenKenLevel.easy, random: Random(1));
 
       expect(game.enter((0, 0), 0), isFalse);
-      expect(game.enter((0, 0), 5), isFalse,
-          reason: 'a 4x4 board takes 1 to 4');
+      expect(
+        game.enter((0, 0), 5),
+        isFalse,
+        reason: 'a 4x4 board takes 1 to 4',
+      );
       expect(game.filledCount, 0);
     });
 
@@ -416,7 +453,7 @@ void main() {
         final game = KenKenGame(level: level, random: Random(1));
         _solve(game);
 
-        expect(game.isSolved, isTrue, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
       }
     });
 
@@ -461,8 +498,8 @@ void main() {
         var guard = 0;
         while (game.applyHint() && guard++ < 200) {}
 
-        expect(game.isSolved, isTrue, reason: level.label);
-        expect(game.hint(), isNull, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
+        expect(game.hint(), isNull, reason: level.name);
       }
     });
 

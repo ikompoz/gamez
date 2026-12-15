@@ -20,21 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill every white square with 1–9 so each run adds up to its '
-      'clue.',
-  rules: [
-    'A clue above the diagonal is the sum of the run to its right.',
-    'A clue below the diagonal is the sum of the run beneath it.',
-    'No digit may repeat within a single run.',
-    'Tap a square, then tap a digit to place it.',
-  ],
-  tips: [
-    'Short runs with extreme sums are the way in: 3 across two squares can '
-        'only be 1 and 2.',
-    'A square shared by two runs is constrained twice — start there.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g23Objective,
+  rules: [l.g23Rule1, l.g23Rule2, l.g23Rule3, l.g23Rule4],
+  tips: [l.g23Tip1, l.g23Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -134,28 +123,29 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Kakuro',
-      rules: _rules,
+      title: l.game23Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.filledCount > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Reveal the answer',
+          tooltip: l.g23Reveal,
           onPressed: _game.isSolved ? null : _onReveal,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Filled',
+            label: l.commonFilled,
             value: '${_game.filledCount}/${_game.entryCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'Boards', value: '${kKakuroBoards.length}'),
+          ScorePill(label: l.g23Boards, value: '${kKakuroBoards.length}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -164,9 +154,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every run adds up',
+              message: l.g23Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -254,7 +244,7 @@ class _Square extends StatelessWidget {
 
     if (kind != CellKind.entry) {
       return Semantics(
-        label: _describeClue(),
+        label: _describeClue(context.l10n),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(0.5),
@@ -283,7 +273,7 @@ class _Square extends StatelessWidget {
         : surface.cell;
 
     return Semantics(
-      label: _describeEntry(digit: digit, isConflict: isConflict),
+      label: _describeEntry(context.l10n, digit: digit, isConflict: isConflict),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -328,22 +318,30 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describeClue() {
+  String _describeClue(AppLocalizations l) {
     final clue = game.clueAt(cell);
-    if (clue == null) return 'Block';
+    if (clue == null) return l.g23Block;
 
     final parts = [
-      if (clue.down != null) 'down ${clue.down}',
-      if (clue.across != null) 'across ${clue.across}',
+      if (clue.down != null) l.g23ClueDown(clue.down!),
+      if (clue.across != null) l.g23ClueAcross(clue.across!),
     ];
-    return 'Clue: ${parts.join(', ')}';
+    return l.g23Clue(parts.join(', '));
   }
 
-  String _describeEntry({required int? digit, required bool isConflict}) {
+  String _describeEntry(
+    AppLocalizations l, {
+    required int? digit,
+    required bool isConflict,
+  }) {
     final (row, col) = cell;
-    return 'Row ${row + 1}, column ${col + 1}, '
-        '${digit?.toString() ?? 'empty'}'
-        '${isConflict ? ', conflict' : ''}';
+    return l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      [
+        digit?.toString() ?? l.commonEmpty,
+        if (isConflict) l.commonConflict,
+      ].join(', '),
+    );
   }
 }
 
@@ -444,7 +442,7 @@ class _DigitPad extends StatelessWidget {
               label: '⌫',
               width: width,
               onTap: onErase,
-              semanticLabel: 'Erase',
+              semanticLabel: context.l10n.commonErase,
             ),
           ],
         );
@@ -470,7 +468,7 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: semanticLabel ?? 'Digit $label',
+      label: semanticLabel ?? context.l10n.commonDigit(label),
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,

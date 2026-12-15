@@ -19,20 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Light every white square without any two bulbs shining on each other.',
-  rules: [
-    'Tap a white square to cycle: empty → bulb → cross → empty.',
-    'A bulb lights its own square and shines along the row and column '
-        'until a wall stops it.',
-    'No bulb may shine on another bulb.',
-    'A numbered wall must touch exactly that many bulbs.',
-  ],
-  tips: [
-    'A 0 rules out all four squares beside it — cross them straight away.',
-    'A 4 fills all four; a 3 in a corner is nearly as forced.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g27Objective,
+  rules: [l.g27Rule1, l.g27Rule2, l.g27Rule3, l.g27Rule4],
+  tips: [l.g27Tip1, l.g27Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -101,56 +91,63 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// What is still wrong, ordered by what a player can act on soonest.
-  String get _status {
+  String _status(AppLocalizations l) {
     final violations = _game.violations();
-    if (violations.isEmpty) return 'Solved';
+    if (violations.isEmpty) return l.commonSolved;
 
     if (violations.contains(AkariViolation.bulbsSeeEachOther)) {
-      return 'Two bulbs are shining on each other.';
+      return l.g27SeeEachOther;
     }
     if (violations.contains(AkariViolation.wrongClue)) {
-      return 'A numbered wall has the wrong bulb count.';
+      return l.g27WrongClue;
     }
-    return '${_game.darkCells.length} squares still dark.';
+    return l.g27Dark(_game.darkCells.length);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Akari',
-      rules: _rules,
+      title: l.game27Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.bulbCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<AkariLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in AkariLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Place one bulb',
+          tooltip: l.g27PlaceOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Bulbs',
+            label: l.g27Bulbs,
             value: '${_game.bulbCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'Dark', value: '${_game.darkCells.length}'),
+          ScorePill(label: l.g27DarkPill, value: '${_game.darkCells.length}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -159,9 +156,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every square is lit',
+              message: l.g27Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: GameBoard(
@@ -169,7 +166,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Grid(game: _game, onTap: _onTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -242,7 +239,7 @@ class _Square extends StatelessWidget {
       final broken = clue != null && game.isConflictAt(cell);
 
       return Semantics(
-        label: _describeWall(clue),
+        label: _describeWall(context.l10n, clue),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(1),
@@ -284,7 +281,7 @@ class _Square extends StatelessWidget {
     final isConflict = game.isConflictAt(cell);
 
     return Semantics(
-      label: _describeWhite(mark: mark, isConflict: isConflict),
+      label: _describeWhite(context.l10n, mark: mark, isConflict: isConflict),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -345,21 +342,29 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describeWall(int? clue) {
+  String _describeWall(AppLocalizations l, int? clue) {
     final (row, col) = cell;
-    final position = 'Row ${row + 1}, column ${col + 1}';
-    return clue == null ? '$position, wall' : '$position, wall needing $clue';
+    return l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      clue == null ? l.g27Wall : l.g27WallNeeding(clue),
+    );
   }
 
-  String _describeWhite({required CellMark mark, required bool isConflict}) {
+  String _describeWhite(
+    AppLocalizations l, {
+    required CellMark mark,
+    required bool isConflict,
+  }) {
     final (row, col) = cell;
     final state = switch (mark) {
-      CellMark.none => isLit ? 'lit' : 'dark',
-      CellMark.bulb => 'bulb',
-      CellMark.cross => 'crossed',
+      CellMark.none => isLit ? l.g27Lit : l.g27DarkState,
+      CellMark.bulb => l.g27Bulb,
+      CellMark.cross => l.commonCrossed,
     };
 
-    return 'Row ${row + 1}, column ${col + 1}, $state'
-        '${isConflict ? ', conflict' : ''}';
+    return l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      isConflict ? '$state, ${l.commonConflict}' : state,
+    );
   }
 }

@@ -18,13 +18,13 @@ class GameScreen extends StatefulWidget {
   /// Calcudoku (game 59) is this screen under another name: the same
   /// puzzle, with the cage operator written before the target rather
   /// than after. These last four are parameters for that reason.
-  final String title;
+  final String? title;
 
   /// Where best scores are stored.
   final String bestScoreKey;
 
   /// The how-to-play content.
-  final GameRules rules;
+  final GameRules? rules;
 
   /// How a cage's requirement is written.
   final String Function(Cage cage) cageLabel;
@@ -32,9 +32,9 @@ class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     this.random,
-    this.title = 'KenKen',
+    this.title,
     this.bestScoreKey = 'game_30_bestscore',
-    this.rules = _rules,
+    this.rules,
     this.cageLabel = kenKenCageLabel,
   });
 
@@ -45,21 +45,10 @@ class GameScreen extends StatefulWidget {
 /// KenKen writes the target first, then the operator: `12+`.
 String kenKenCageLabel(Cage cage) => cage.label;
 
-const _rules = GameRules(
-  objective:
-      'Fill the grid so every row and column holds each digit once, '
-      'and every cage hits its target.',
-  rules: [
-    'Tap a cell, then tap a digit to place it.',
-    'A cage is the group outlined in bold; its label gives the target and '
-        'the operator.',
-    'Subtraction and division work either way round.',
-    'A cage with a bare number simply holds that digit.',
-  ],
-  tips: [
-    'Single-cell cages are free — fill them in first.',
-    'A cage of two cells with a large product usually has few options.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g30Objective,
+  rules: [l.g30Rule1, l.g30Rule2, l.g30Rule3, l.g30Rule4],
+  tips: [l.g30Tip1, l.g30Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -147,44 +136,51 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final selected = _selected;
     final cage = selected == null ? null : _game.cageAt(selected);
 
     return GameScaffold(
-      title: widget.title,
-      rules: widget.rules,
+      title: widget.title ?? l.game30Name,
+      rules: widget.rules ?? _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.filledCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<KenKenLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in KenKenLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Fill one cell',
+          tooltip: l.g30FillOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Filled',
+            label: l.commonFilled,
             value: '${_game.filledCount}/${_game.cellCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'Cages', value: '${_game.cages.length}'),
+          ScorePill(label: l.g30Cages, value: '${_game.cages.length}'),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -193,9 +189,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every cage adds up',
+              message: l.g30Won,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: Column(
@@ -215,9 +211,8 @@ class _GameScreenState extends State<GameScreen> {
             const SizedBox(height: Insets.sm),
             Text(
               cage.op == CageOp.given
-                  ? 'This cell holds ${cage.target}.'
-                  : 'This cage makes ${widget.cageLabel(cage)} from '
-                        '${cage.size} cells.',
+                  ? l.g30Holds(cage.target)
+                  : l.g30Makes(widget.cageLabel(cage), cage.size),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -319,7 +314,12 @@ class _Square extends StatelessWidget {
         : BorderSide(color: surface.gridLine, width: 0.75);
 
     return Semantics(
-      label: _describe(entry: entry, cage: cage, isConflict: isConflict),
+      label: _describe(
+        context.l10n,
+        entry: entry,
+        cage: cage,
+        isConflict: isConflict,
+      ),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -392,17 +392,21 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required int? entry,
     required Cage cage,
     required bool isConflict,
   }) {
     final (row, col) = cell;
-    final content = entry?.toString() ?? 'empty';
-    final anchor = game.isCageAnchor(cell) ? ', cage ${cageLabel(cage)}' : '';
-
-    return 'Row ${row + 1}, column ${col + 1}, $content$anchor'
-        '${isConflict ? ', conflict' : ''}';
+    return l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      [
+        entry?.toString() ?? l.commonEmpty,
+        if (game.isCageAnchor(cell)) l.g30CageAnchor(cageLabel(cage)),
+        if (isConflict) l.commonConflict,
+      ].join(', '),
+    );
   }
 }
 
@@ -444,7 +448,7 @@ class _DigitPad extends StatelessWidget {
               label: '⌫',
               width: width,
               onTap: onErase,
-              semanticLabel: 'Erase',
+              semanticLabel: context.l10n.commonErase,
             ),
           ],
         );
@@ -470,7 +474,7 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: semanticLabel ?? 'Digit $label',
+      label: semanticLabel ?? context.l10n.commonDigit(label),
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,

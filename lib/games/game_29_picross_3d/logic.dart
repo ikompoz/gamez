@@ -47,14 +47,13 @@ class LineClue {
 
 /// Board size.
 enum SliceLevel {
-  easy(label: 'Easy', size: 4),
-  medium(label: 'Medium', size: 5),
-  hard(label: 'Hard', size: 6);
+  easy(size: 4),
+  medium(size: 5),
+  hard(size: 6);
 
-  final String label;
   final int size;
 
-  const SliceLevel({required this.label, required this.size});
+  const SliceLevel({required this.size});
 }
 
 /// A slice puzzle: carve a grid so every row and column matches its clues.

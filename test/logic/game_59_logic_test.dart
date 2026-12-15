@@ -89,25 +89,20 @@ void main() {
         CageOp.multiply,
         CageOp.divide,
       ]) {
-        final cage = Cage(
-          cells: const [(0, 0), (0, 1)],
-          target: 6,
-          op: op,
-        );
+        final cage = Cage(cells: const [(0, 0), (0, 1)], target: 6, op: op);
 
         expect(calcudokuCageLabel(cage), '${op.symbol}6', reason: op.name);
       }
     });
 
     test('a single-cell cage is just its digit', () {
-      final cage = Cage(
-        cells: const [(0, 0)],
-        target: 3,
-        op: CageOp.given,
-      );
+      final cage = Cage(cells: const [(0, 0)], target: 3, op: CageOp.given);
 
-      expect(calcudokuCageLabel(cage), '3',
-          reason: 'no operator to write either way');
+      expect(
+        calcudokuCageLabel(cage),
+        '3',
+        reason: 'no operator to write either way',
+      );
     });
   });
 
@@ -116,7 +111,7 @@ void main() {
       for (final level in KenKenLevel.values) {
         final game = newCalcudokuGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
         expect(game.cages, isNotEmpty);
         expect(game.isSolved, isFalse);
       }
@@ -130,8 +125,11 @@ void main() {
         for (var seed = 0; seed < 8; seed++) {
           final game = newCalcudokuGame(level: level, random: Random(seed));
 
-          expect(countSolutions(game), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            countSolutions(game),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -149,8 +147,11 @@ void main() {
             if (cage.op == CageOp.given) given++;
           }
 
-          expect(given * 100 / game.cellCount, lessThan(40),
-              reason: '${level.label} seed $seed gives away too much');
+          expect(
+            given * 100 / game.cellCount,
+            lessThan(40),
+            reason: '${level.name} seed $seed gives away too much',
+          );
         }
       }
     });
@@ -182,9 +183,13 @@ void main() {
             final values = [
               for (final cell in cage.cells) game.solutionAt(cell),
             ];
-            expect(cage.isSatisfiedBy(values), isTrue,
-                reason: '${level.label} seed $seed: '
-                    '${calcudokuCageLabel(cage)}');
+            expect(
+              cage.isSatisfiedBy(values),
+              isTrue,
+              reason:
+                  '${level.name} seed $seed: '
+                  '${calcudokuCageLabel(cage)}',
+            );
           }
         }
       }
@@ -197,8 +202,7 @@ void main() {
         final covered = <Cell>{};
         for (final cage in game.cages) {
           for (final cell in cage.cells) {
-            expect(covered.add(cell), isTrue,
-                reason: '$cell is in two cages');
+            expect(covered.add(cell), isTrue, reason: '$cell is in two cages');
           }
         }
         expect(covered.length, game.cellCount);
@@ -224,8 +228,11 @@ void main() {
               stack.add(next);
             }
           }
-          expect(seen.length, cage.size,
-              reason: 'a cage must be one connected group');
+          expect(
+            seen.length,
+            cage.size,
+            reason: 'a cage must be one connected group',
+          );
         }
       }
     });
@@ -262,7 +269,7 @@ void main() {
           }
         }
 
-        expect(game.isSolved, isTrue, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
       }
     });
 

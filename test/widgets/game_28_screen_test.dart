@@ -104,7 +104,9 @@ void main() {
           (w) =>
               w is Semantics &&
               (w.properties.label ?? '') ==
-                  'Row ${r + 1} needs ${ref.rowCounts[r]} tents',
+                  lookupAppLocalizations(
+                    const Locale('en'),
+                  ).g28RowNeeds(ref.rowCounts[r], r + 1),
         ),
         findsOneWidget,
         reason: 'row $r count',

@@ -2368,4 +2368,555 @@ class AppLocalizationsZh extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter，已找到';
   }
+
+  @override
+  String get commonConflict => '冲突';
+
+  @override
+  String commonDigit(Object digit) {
+    return '数字 $digit';
+  }
+
+  @override
+  String get commonNewBoard => '新棋盘';
+
+  @override
+  String get commonNeeded => '需要';
+
+  @override
+  String get commonFilled => '已填';
+
+  @override
+  String get commonUndecided => '未定';
+
+  @override
+  String get commonCrossed => '已划掉';
+
+  @override
+  String get commonTarget => '目标';
+
+  @override
+  String get g22Objective => '滑动方块，直到依次为 1 到 8，空位在最后。';
+
+  @override
+  String get g22Rule1 => '点空位旁边的方块把它滑进去。';
+
+  @override
+  String get g22Rule2 => '同一行或列更远的方块会一起滑动。';
+
+  @override
+  String get g22Rule3 => '每一局都保证有解。';
+
+  @override
+  String get g22Tip1 => '先完成最上一行，再完成最左一列，剩下的就是 2×2 小谜题。';
+
+  @override
+  String get g22Tip2 => '目标显示从初始局面出发的最少步数。';
+
+  @override
+  String get g22Perfect => '完美——用最少步数解开';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '用了 $count 步（最少可为 $best 步）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => '点空位旁边的方块。';
+
+  @override
+  String get g22Gap => '空位';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return '方块 $value，第 $row 行第 $col 列';
+  }
+
+  @override
+  String get g22InPlace => '已归位';
+
+  @override
+  String get g22CanMove => '可移动';
+
+  @override
+  String get g23Objective => '在白格中填 1–9，使每段之和等于提示数。';
+
+  @override
+  String get g23Rule1 => '斜线上方的数是其右侧一段的和。';
+
+  @override
+  String get g23Rule2 => '斜线下方的数是其下方一段的和。';
+
+  @override
+  String get g23Rule3 => '同一段内数字不能重复。';
+
+  @override
+  String get g23Rule4 => '先点一个格子，再点数字填入。';
+
+  @override
+  String get g23Tip1 => '从和很极端的短段入手：两格和为 3 只能是 1 和 2。';
+
+  @override
+  String get g23Tip2 => '两段共用的格子受双重约束，从那里开始。';
+
+  @override
+  String get g23Reveal => '显示答案';
+
+  @override
+  String get g23Boards => '题目';
+
+  @override
+  String get g23Won => '每段的和都对了';
+
+  @override
+  String get g23Block => '黑格';
+
+  @override
+  String g23Clue(Object parts) {
+    return '提示：$parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return '向下 $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return '向右 $sum';
+  }
+
+  @override
+  String get g24Objective => '涂黑格子，使每行每列都没有重复数字。';
+
+  @override
+  String get g24Rule1 => '点一次涂黑，再点画圈，再点清除。';
+
+  @override
+  String get g24Rule2 => '两个涂黑的格子不能共边。';
+
+  @override
+  String get g24Rule3 => '所有未涂黑的格子必须连成一片。';
+
+  @override
+  String get g24Rule4 => '只有重复的数字才值得涂黑。';
+
+  @override
+  String get g24Tip1 => '一行三个相同数字连在一起时，中间那个保留。';
+
+  @override
+  String get g24Tip2 => '圆圈是给自己的标记，用在确定保留的格子上。';
+
+  @override
+  String get g24Repeats => '还有数字在某行或某列重复。';
+
+  @override
+  String get g24Touching => '有两个涂黑的格子相邻。';
+
+  @override
+  String get g24NotRepeat => '有个涂黑的格子并不重复。';
+
+  @override
+  String get g24Split => '未涂黑的格子被分成了几块。';
+
+  @override
+  String get g24ShadeOne => '涂黑一格';
+
+  @override
+  String get g24Shaded => '已涂黑';
+
+  @override
+  String get g24Won => '每行每列都没有重复了';
+
+  @override
+  String get g24Hint => '点一个格子把它涂黑。';
+
+  @override
+  String get g24ShadedState => '已涂黑';
+
+  @override
+  String get g24CircledState => '已画圈';
+
+  @override
+  String get g25Objective => '给网格上色，让每个数字位于同样大小的岛上，其余部分连成一片海。';
+
+  @override
+  String get g25Rule1 => '点格子循环切换：空 → 海 → 岛 → 空。';
+
+  @override
+  String get g25Rule2 => '每座岛恰好有一个数字，等于它的大小。';
+
+  @override
+  String get g25Rule3 => '岛与岛不能边挨边。';
+
+  @override
+  String get g25Rule4 => '海连成一片，且不能有 2×2 的整块。';
+
+  @override
+  String get g25Tip1 => '夹在两个数字之间的格子必定是海，它不能同时属于两座岛。';
+
+  @override
+  String get g25Tip2 => '从 1 开始：1 的所有邻格都是海。';
+
+  @override
+  String get g25Pool => '有 2×2 的格子全是海。';
+
+  @override
+  String get g25SeaSplit => '海被分成了几块。';
+
+  @override
+  String get g25BadIsland => '有座岛大小不对。';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 格未定。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => '涂一格';
+
+  @override
+  String get g25Sea => '海';
+
+  @override
+  String get g25Left => '剩余';
+
+  @override
+  String get g25Won => '每座岛大小都对了';
+
+  @override
+  String g25IslandOf(Object size) {
+    return '大小为 $size 的岛';
+  }
+
+  @override
+  String get g25SeaState => '海';
+
+  @override
+  String get g25IslandState => '岛';
+
+  @override
+  String get g26Objective => '沿着点画出一条闭合回路。';
+
+  @override
+  String get g26Rule1 => '在两点之间点击循环切换：无 → 线 → 叉 → 无。';
+
+  @override
+  String get g26Rule2 => '数字表示该格四条边中有几条被回路经过。';
+
+  @override
+  String get g26Rule3 => '回路不分叉，也不自相交。';
+
+  @override
+  String get g26Rule4 => '所有线必须组成一个回路，而不是几个。';
+
+  @override
+  String get g26Tip1 => '0 表示四条边都不用，立刻全部打叉。';
+
+  @override
+  String get g26Tip2 => '叉和线一样有用：排除一条边能缩小其他可能。';
+
+  @override
+  String get g26Start => '在两点之间点击来画线。';
+
+  @override
+  String get g26Branch => '有个点连了两条以上的线。';
+
+  @override
+  String get g26WrongClue => '有个数字和它的边数不符。';
+
+  @override
+  String get g26LooseEnd => '线有一端没接上。';
+
+  @override
+  String get g26TwoLoops => '回路不止一个。';
+
+  @override
+  String get g26DrawOne => '画一条线';
+
+  @override
+  String get g26Lines => '线段';
+
+  @override
+  String get g26Won => '一条完美的回路';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return '从第 $row 行第 $col 列起的横边，$state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return '从第 $row 行第 $col 列起的竖边，$state';
+  }
+
+  @override
+  String get g26Blank => '空';
+
+  @override
+  String get g26Line => '线';
+
+  @override
+  String get g27Objective => '点亮所有白格，且任意两个灯泡不能互相照到。';
+
+  @override
+  String get g27Rule1 => '点白格循环切换：空 → 灯泡 → 叉 → 空。';
+
+  @override
+  String get g27Rule2 => '灯泡照亮自身格子，并沿行和列一直照到墙为止。';
+
+  @override
+  String get g27Rule3 => '灯泡不能照到另一个灯泡。';
+
+  @override
+  String get g27Rule4 => '带数字的墙必须恰好挨着那么多灯泡。';
+
+  @override
+  String get g27Tip1 => '0 排除旁边四格，立刻打叉。';
+
+  @override
+  String get g27Tip2 => '4 四面都放；角落里的 3 也几乎是确定的。';
+
+  @override
+  String get g27SeeEachOther => '有两个灯泡互相照到了。';
+
+  @override
+  String get g27WrongClue => '有面数字墙旁的灯泡数不对。';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 格没被照亮。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => '放一个灯泡';
+
+  @override
+  String get g27Bulbs => '灯泡';
+
+  @override
+  String get g27DarkPill => '未照亮';
+
+  @override
+  String get g27Won => '所有格子都亮了';
+
+  @override
+  String get g27Wall => '墙';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return '需要 $count 个的墙';
+  }
+
+  @override
+  String get g27Lit => '已照亮';
+
+  @override
+  String get g27DarkState => '未照亮';
+
+  @override
+  String get g27Bulb => '灯泡';
+
+  @override
+  String get g28Objective => '在每棵树旁搭一顶帐篷，并符合行列上的数字。';
+
+  @override
+  String get g28Rule1 => '点格子循环切换：空 → 帐篷 → 草地 → 空。';
+
+  @override
+  String get g28Rule2 => '每顶帐篷与紧挨其上下左右的一棵树配对。';
+
+  @override
+  String get g28Rule3 => '帐篷之间不能相邻，斜角也不行。';
+
+  @override
+  String get g28Rule4 => '数字表示该行或该列有几顶帐篷。';
+
+  @override
+  String get g28Tip1 => '标 0 的行或列可以马上全部铺草。';
+
+  @override
+  String get g28Tip2 => '只有一个空邻格的树，帐篷必定搭在那里。';
+
+  @override
+  String get g28Touching => '有两顶帐篷挨在一起。';
+
+  @override
+  String get g28NoPairing => '帐篷和树配不成对。';
+
+  @override
+  String get g28WrongCount => '有行或列的数目不符。';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还要搭 $count 顶帐篷。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => '搭一顶帐篷';
+
+  @override
+  String get g28Tents => '帐篷';
+
+  @override
+  String get g28Trees => '树';
+
+  @override
+  String get g28Won => '每棵树都有了帐篷';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $column 列需要 $count 顶帐篷',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $row 行需要 $count 顶帐篷',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => '树';
+
+  @override
+  String get g28Tent => '帐篷';
+
+  @override
+  String get g28Grass => '草地';
+
+  @override
+  String get g29Objective => '填涂格子，使每行每列都符合提示。';
+
+  @override
+  String get g29Rule1 => '点格子循环切换：未知 → 填涂 → 凿去 → 未知。';
+
+  @override
+  String get g29Rule2 => '提示依次列出该行（列）中各段填涂的长度。';
+
+  @override
+  String get g29Rule3 => '各段之间至少隔着一个凿去的格子。';
+
+  @override
+  String get g29Rule4 => '所有行列都正确时，图形就出现了。';
+
+  @override
+  String get g29Tip1 => '提示等于长度时，整行全部填涂。';
+
+  @override
+  String get g29Tip2 => '凿去格子和填涂一样有用，它能把段分开。';
+
+  @override
+  String get g29SettleOne => '确定一格';
+
+  @override
+  String get g29Lines => '行列';
+
+  @override
+  String get g29Won => '图形正确';
+
+  @override
+  String get g29NewShape => '新图形';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 条行列未匹配。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return '第 $column 列提示 $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return '第 $row 行提示 $runs';
+  }
+
+  @override
+  String get g29Zero => '零';
+
+  @override
+  String get g29FilledState => '已填涂';
+
+  @override
+  String get g29Carved => '已凿去';
+
+  @override
+  String get g30Objective => '填满网格，使每行每列每个数字恰好出现一次，且每个笼子都达到目标。';
+
+  @override
+  String get g30Rule1 => '先点格子，再点数字填入。';
+
+  @override
+  String get g30Rule2 => '笼子是粗线框起的一组格子，标签给出目标值和运算符。';
+
+  @override
+  String get g30Rule3 => '减法和除法不分先后。';
+
+  @override
+  String get g30Rule4 => '只写一个数的笼子就填那个数。';
+
+  @override
+  String get g30Tip1 => '单格笼子是送分的，先填。';
+
+  @override
+  String get g30Tip2 => '两格且乘积很大的笼子通常选择很少。';
+
+  @override
+  String get g30FillOne => '填一格';
+
+  @override
+  String get g30Cages => '笼子';
+
+  @override
+  String get g30Won => '每个笼子都对了';
+
+  @override
+  String g30Holds(Object target) {
+    return '这一格是 $target。';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return '这个笼子由 $count 格组成，目标 $target。';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return '笼子 $label';
+  }
 }

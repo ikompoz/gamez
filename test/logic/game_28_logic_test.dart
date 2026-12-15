@@ -14,13 +14,7 @@ void main() {
       // win check that compared against the stored set rather than the
       // rules, so any other legal answer would have been rejected.
       final shipped = TentsGame.fromRows(
-        const [
-          '.T...',
-          '...T.',
-          'T....',
-          '..T..',
-          '....T',
-        ],
+        const ['.T...', '...T.', 'T....', '..T..', '....T'],
         solution: const {(0, 0), (0, 3), (2, 2), (3, 0), (4, 3)},
       );
 
@@ -34,11 +28,7 @@ void main() {
   group('rules', () {
     test('a legal placement is solved', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -50,11 +40,7 @@ void main() {
 
     test('too few tents is incomplete', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -64,11 +50,7 @@ void main() {
 
     test('two tents touching diagonally is a violation', () {
       final game = TentsGame.fromRows(
-        const [
-          'T.T',
-          '...',
-          '...',
-        ],
+        const ['T.T', '...', '...'],
         solution: const {(0, 1), (2, 0)},
       );
 
@@ -81,11 +63,7 @@ void main() {
 
     test('a wrong row count is a violation', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -97,11 +75,7 @@ void main() {
 
     test('a tent with no tree beside it cannot be paired', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -119,11 +93,7 @@ void main() {
       // the pairing rule can reject this. Both tents sit beside the tree at
       // (0,1) and neither reaches the one at (2,2).
       final game = TentsGame.fromRows(
-        const [
-          '.T.',
-          '...',
-          '..T',
-        ],
+        const ['.T.', '...', '..T'],
         solution: const {(0, 0), (0, 2)},
       );
 
@@ -135,11 +105,7 @@ void main() {
 
     test('a tent may not be placed on a tree', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -152,13 +118,7 @@ void main() {
       // They can never disagree with it, which is how the counts and the
       // solution are kept honest.
       final game = TentsGame.fromRows(
-        const [
-          '.T...',
-          '...T.',
-          'T....',
-          '..T..',
-          '....T',
-        ],
+        const ['.T...', '...T.', 'T....', '..T..', '....T'],
         solution: const {(0, 0), (0, 3), (2, 2), (3, 0), (4, 3)},
       );
 
@@ -172,11 +132,7 @@ void main() {
       // Two tents and two trees where the options overlap: a perfect
       // matching exists, so this must be accepted.
       final game = TentsGame.fromRows(
-        const [
-          '.T.',
-          'T..',
-          '...',
-        ],
+        const ['.T.', 'T..', '...'],
         solution: const {(0, 0), (1, 1)},
       );
 
@@ -194,11 +150,7 @@ void main() {
       // noise while the player is still working. With one tree and two
       // tents down, the board is simply incomplete.
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -216,8 +168,8 @@ void main() {
       for (final level in TentsLevel.values) {
         final game = TentsGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
-        expect(game.trees, isNotEmpty, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
+        expect(game.trees, isNotEmpty, reason: level.name);
       }
     });
 
@@ -226,8 +178,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = TentsGame(level: level, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -238,8 +193,11 @@ void main() {
           final game = TentsGame(level: level, random: Random(seed));
           game.revealSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${level.label} seed $seed: stored answer is illegal');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${level.name} seed $seed: stored answer is illegal',
+          );
         }
       }
     });
@@ -249,8 +207,11 @@ void main() {
         for (var seed = 0; seed < 6; seed++) {
           final game = TentsGame(level: level, random: Random(seed));
 
-          expect(game.solution.length, game.trees.length,
-              reason: '${level.label} seed $seed');
+          expect(
+            game.solution.length,
+            game.trees.length,
+            reason: '${level.name} seed $seed',
+          );
         }
       }
     });
@@ -265,8 +226,11 @@ void main() {
               if (a == b) continue;
               final touching =
                   (a.$1 - b.$1).abs() <= 1 && (a.$2 - b.$2).abs() <= 1;
-              expect(touching, isFalse,
-                  reason: '${level.label} seed $seed: $a touches $b');
+              expect(
+                touching,
+                isFalse,
+                reason: '${level.name} seed $seed: $a touches $b',
+              );
             }
           }
         }
@@ -278,7 +242,7 @@ void main() {
         final game = TentsGame(level: level, random: Random(2));
 
         for (final tent in game.solution) {
-          expect(game.isTree(tent), isFalse, reason: level.label);
+          expect(game.isTree(tent), isFalse, reason: level.name);
         }
       }
     });
@@ -292,12 +256,12 @@ void main() {
             expect(
               game.solution.where((c) => c.$1 == i).length,
               game.rowCounts[i],
-              reason: '${level.label} seed $seed: row $i',
+              reason: '${level.name} seed $seed: row $i',
             );
             expect(
               game.solution.where((c) => c.$2 == i).length,
               game.colCounts[i],
-              reason: '${level.label} seed $seed: column $i',
+              reason: '${level.name} seed $seed: column $i',
             );
           }
         }
@@ -308,8 +272,8 @@ void main() {
       for (final level in TentsLevel.values) {
         final game = TentsGame(level: level, random: Random(3));
 
-        expect(game.tentCount, 0, reason: level.label);
-        expect(game.isSolved, isFalse, reason: level.label);
+        expect(game.tentCount, 0, reason: level.name);
+        expect(game.isSolved, isFalse, reason: level.name);
       }
     });
 
@@ -339,11 +303,7 @@ void main() {
 
   group('marking', () {
     test('cycling steps none, tent, grass, none', () {
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       expect(game.markAt((2, 2)), CellMark.none);
       game.cycle((2, 2));
@@ -356,11 +316,7 @@ void main() {
 
     test('grass holds no tent', () {
       // Grass is a note to self, not a placement.
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       game.setMark((2, 2), CellMark.grass);
 
@@ -369,11 +325,7 @@ void main() {
     });
 
     test('out-of-bounds marks are refused', () {
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       expect(game.cycle((-1, 0)), isFalse);
       expect(game.setMark((0, 99), CellMark.tent), isFalse);
@@ -389,11 +341,7 @@ void main() {
     });
 
     test('row and column tallies follow the board', () {
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       game.setMark((0, 1), CellMark.tent);
 
@@ -406,11 +354,7 @@ void main() {
   group('count feedback', () {
     test('a satisfied row reports as satisfied', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -422,11 +366,7 @@ void main() {
 
     test('an overfull row reports as over', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -438,11 +378,7 @@ void main() {
 
     test('an empty column with a zero count is satisfied', () {
       final game = TentsGame.fromRows(
-        const [
-          'T..',
-          '...',
-          '...',
-        ],
+        const ['T..', '...', '...'],
         solution: const {(0, 1)},
       );
 
@@ -453,11 +389,7 @@ void main() {
 
   group('conflicts', () {
     test('a tent touching another is a conflict', () {
-      final game = TentsGame.fromRows(const [
-        'T.T',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T.T', '...', '...']);
 
       game.setMark((0, 1), CellMark.tent);
       game.setMark((1, 0), CellMark.tent);
@@ -466,11 +398,7 @@ void main() {
     });
 
     test('a tent with no tree beside it is a conflict', () {
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       game.setMark((2, 2), CellMark.tent);
 
@@ -478,11 +406,7 @@ void main() {
     });
 
     test('a well-placed lone tent is not a conflict', () {
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       game.setMark((0, 1), CellMark.tent);
 
@@ -490,11 +414,7 @@ void main() {
     });
 
     test('an empty square is never a conflict', () {
-      final game = TentsGame.fromRows(const [
-        'T..',
-        '...',
-        '...',
-      ]);
+      final game = TentsGame.fromRows(const ['T..', '...', '...']);
 
       expect(game.isConflictAt((2, 2)), isFalse);
     });
@@ -515,8 +435,8 @@ void main() {
         var guard = 0;
         while (game.applyHint() && guard++ < 300) {}
 
-        expect(game.isSolved, isTrue, reason: level.label);
-        expect(game.hint(), isNull, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
+        expect(game.hint(), isNull, reason: level.name);
       }
     });
 

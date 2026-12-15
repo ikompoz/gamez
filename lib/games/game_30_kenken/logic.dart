@@ -70,14 +70,13 @@ class Cage {
 
 /// Board size.
 enum KenKenLevel {
-  easy(label: 'Easy', size: 4),
-  medium(label: 'Medium', size: 5),
-  hard(label: 'Hard', size: 6);
+  easy(size: 4),
+  medium(size: 5),
+  hard(size: 6);
 
-  final String label;
   final int size;
 
-  const KenKenLevel({required this.label, required this.size});
+  const KenKenLevel({required this.size});
 }
 
 /// A KenKen puzzle.

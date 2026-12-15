@@ -40,14 +40,13 @@ enum TentsViolation {
 
 /// Board size.
 enum TentsLevel {
-  easy(label: 'Easy', size: 6),
-  medium(label: 'Medium', size: 8),
-  hard(label: 'Hard', size: 10);
+  easy(size: 6),
+  medium(size: 8),
+  hard(size: 10);
 
-  final String label;
   final int size;
 
-  const TentsLevel({required this.label, required this.size});
+  const TentsLevel({required this.size});
 }
 
 /// A Tents puzzle.

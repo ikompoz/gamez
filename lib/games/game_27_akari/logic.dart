@@ -49,14 +49,13 @@ enum AkariViolation {
 /// wall, and on a 9×9 a single search cost ~230ms against ~16 walls — about
 /// 2.7s to deal, with a 6s worst case. Too slow to run when a screen opens.
 enum AkariLevel {
-  easy(label: 'Easy', size: 5),
-  medium(label: 'Medium', size: 6),
-  hard(label: 'Hard', size: 7);
+  easy(size: 5),
+  medium(size: 6),
+  hard(size: 7);
 
-  final String label;
   final int size;
 
-  const AkariLevel({required this.label, required this.size});
+  const AkariLevel({required this.size});
 }
 
 /// An Akari puzzle.

@@ -4441,6 +4441,954 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{letter}, found'**
   String g20LetterFound(Object letter);
+
+  /// No description provided for @commonConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'conflict'**
+  String get commonConflict;
+
+  /// No description provided for @commonDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Digit {digit}'**
+  String commonDigit(Object digit);
+
+  /// No description provided for @commonNewBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'New Board'**
+  String get commonNewBoard;
+
+  /// No description provided for @commonNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed'**
+  String get commonNeeded;
+
+  /// No description provided for @commonFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled'**
+  String get commonFilled;
+
+  /// No description provided for @commonUndecided.
+  ///
+  /// In en, this message translates to:
+  /// **'undecided'**
+  String get commonUndecided;
+
+  /// No description provided for @commonCrossed.
+  ///
+  /// In en, this message translates to:
+  /// **'crossed'**
+  String get commonCrossed;
+
+  /// No description provided for @commonTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get commonTarget;
+
+  /// No description provided for @g22Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide the tiles until they read 1 to 8 with the gap last.'**
+  String get g22Objective;
+
+  /// No description provided for @g22Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tile next to the gap to slide it in.'**
+  String get g22Rule1;
+
+  /// No description provided for @g22Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles further along a row or column slide as a group.'**
+  String get g22Rule2;
+
+  /// No description provided for @g22Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every deal is guaranteed solvable.'**
+  String get g22Rule3;
+
+  /// No description provided for @g22Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the top row first, then the left column — then the rest is a 2×2 puzzle.'**
+  String get g22Tip1;
+
+  /// No description provided for @g22Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The target shows the fewest moves possible from your starting board.'**
+  String get g22Tip2;
+
+  /// No description provided for @g22Perfect.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect — solved in the fewest possible moves'**
+  String get g22Perfect;
+
+  /// No description provided for @g22Solved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Solved in {count} move (best possible was {best})} other{Solved in {count} moves (best possible was {best})}}'**
+  String g22Solved(num count, Object best);
+
+  /// No description provided for @g22Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tile beside the gap to slide it.'**
+  String get g22Hint;
+
+  /// No description provided for @g22Gap.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap'**
+  String get g22Gap;
+
+  /// No description provided for @g22Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile {value}, row {row}, column {col}'**
+  String g22Tile(Object value, Object row, Object col);
+
+  /// No description provided for @g22InPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'in place'**
+  String get g22InPlace;
+
+  /// No description provided for @g22CanMove.
+  ///
+  /// In en, this message translates to:
+  /// **'can move'**
+  String get g22CanMove;
+
+  /// No description provided for @g23Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every white square with 1–9 so each run adds up to its clue.'**
+  String get g23Objective;
+
+  /// No description provided for @g23Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue above the diagonal is the sum of the run to its right.'**
+  String get g23Rule1;
+
+  /// No description provided for @g23Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue below the diagonal is the sum of the run beneath it.'**
+  String get g23Rule2;
+
+  /// No description provided for @g23Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'No digit may repeat within a single run.'**
+  String get g23Rule3;
+
+  /// No description provided for @g23Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square, then tap a digit to place it.'**
+  String get g23Rule4;
+
+  /// No description provided for @g23Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Short runs with extreme sums are the way in: 3 across two squares can only be 1 and 2.'**
+  String get g23Tip1;
+
+  /// No description provided for @g23Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A square shared by two runs is constrained twice — start there.'**
+  String get g23Tip2;
+
+  /// No description provided for @g23Reveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal the answer'**
+  String get g23Reveal;
+
+  /// No description provided for @g23Boards.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards'**
+  String get g23Boards;
+
+  /// No description provided for @g23Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every run adds up'**
+  String get g23Won;
+
+  /// No description provided for @g23Block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get g23Block;
+
+  /// No description provided for @g23Clue.
+  ///
+  /// In en, this message translates to:
+  /// **'Clue: {parts}'**
+  String g23Clue(Object parts);
+
+  /// No description provided for @g23ClueDown.
+  ///
+  /// In en, this message translates to:
+  /// **'down {sum}'**
+  String g23ClueDown(Object sum);
+
+  /// No description provided for @g23ClueAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'across {sum}'**
+  String g23ClueAcross(Object sum);
+
+  /// No description provided for @g24Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade squares so no number repeats in any row or column.'**
+  String get g24Objective;
+
+  /// No description provided for @g24Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap once to shade a square, again to circle it, again to clear it.'**
+  String get g24Rule1;
+
+  /// No description provided for @g24Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Two shaded squares may never share an edge.'**
+  String get g24Rule2;
+
+  /// No description provided for @g24Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'All unshaded squares must stay connected as one region.'**
+  String get g24Rule3;
+
+  /// No description provided for @g24Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a repeated number is ever worth shading.'**
+  String get g24Rule4;
+
+  /// No description provided for @g24Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Three of the same number in a line means the middle one stays.'**
+  String get g24Tip1;
+
+  /// No description provided for @g24Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Circling is a note to yourself — use it for squares you have proved must remain.'**
+  String get g24Tip2;
+
+  /// No description provided for @g24Repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'A number still repeats in a row or column.'**
+  String get g24Repeats;
+
+  /// No description provided for @g24Touching.
+  ///
+  /// In en, this message translates to:
+  /// **'Two shaded squares are touching.'**
+  String get g24Touching;
+
+  /// No description provided for @g24NotRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'A shaded square was not a repeat.'**
+  String get g24NotRepeat;
+
+  /// No description provided for @g24Split.
+  ///
+  /// In en, this message translates to:
+  /// **'The unshaded squares are split into separate regions.'**
+  String get g24Split;
+
+  /// No description provided for @g24ShadeOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade one square'**
+  String get g24ShadeOne;
+
+  /// No description provided for @g24Shaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded'**
+  String get g24Shaded;
+
+  /// No description provided for @g24Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row and column is clean'**
+  String get g24Won;
+
+  /// No description provided for @g24Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to shade it.'**
+  String get g24Hint;
+
+  /// No description provided for @g24ShadedState.
+  ///
+  /// In en, this message translates to:
+  /// **'shaded'**
+  String get g24ShadedState;
+
+  /// No description provided for @g24CircledState.
+  ///
+  /// In en, this message translates to:
+  /// **'circled'**
+  String get g24CircledState;
+
+  /// No description provided for @g25Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint the grid so each number sits on an island of that size, and the rest is one connected sea.'**
+  String get g25Objective;
+
+  /// No description provided for @g25Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle it: empty → sea → island → empty.'**
+  String get g25Rule1;
+
+  /// No description provided for @g25Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every island holds exactly one number, equal to its size.'**
+  String get g25Rule2;
+
+  /// No description provided for @g25Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Islands never touch each other side by side.'**
+  String get g25Rule3;
+
+  /// No description provided for @g25Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The sea is all one piece and contains no 2×2 block.'**
+  String get g25Rule4;
+
+  /// No description provided for @g25Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A cell between two numbers must be sea — it cannot belong to both.'**
+  String get g25Tip1;
+
+  /// No description provided for @g25Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the 1s: every neighbour of a 1 is sea.'**
+  String get g25Tip2;
+
+  /// No description provided for @g25Pool.
+  ///
+  /// In en, this message translates to:
+  /// **'A 2×2 block is all sea.'**
+  String get g25Pool;
+
+  /// No description provided for @g25SeaSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'The sea is split into separate parts.'**
+  String get g25SeaSplit;
+
+  /// No description provided for @g25BadIsland.
+  ///
+  /// In en, this message translates to:
+  /// **'An island is the wrong size.'**
+  String get g25BadIsland;
+
+  /// No description provided for @g25Undecided.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell still undecided.} other{{count} cells still undecided.}}'**
+  String g25Undecided(num count);
+
+  /// No description provided for @g25PaintOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint one cell'**
+  String get g25PaintOne;
+
+  /// No description provided for @g25Sea.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea'**
+  String get g25Sea;
+
+  /// No description provided for @g25Left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get g25Left;
+
+  /// No description provided for @g25Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every island is the right size'**
+  String get g25Won;
+
+  /// No description provided for @g25IslandOf.
+  ///
+  /// In en, this message translates to:
+  /// **'island of {size}'**
+  String g25IslandOf(Object size);
+
+  /// No description provided for @g25SeaState.
+  ///
+  /// In en, this message translates to:
+  /// **'sea'**
+  String get g25SeaState;
+
+  /// No description provided for @g25IslandState.
+  ///
+  /// In en, this message translates to:
+  /// **'island'**
+  String get g25IslandState;
+
+  /// No description provided for @g26Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a single closed loop along the dots.'**
+  String get g26Objective;
+
+  /// No description provided for @g26Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap between two dots to cycle: nothing → line → cross → nothing.'**
+  String get g26Rule1;
+
+  /// No description provided for @g26Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A number says how many of that cell’s four sides the loop uses.'**
+  String get g26Rule2;
+
+  /// No description provided for @g26Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The loop never branches or crosses itself.'**
+  String get g26Rule3;
+
+  /// No description provided for @g26Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'All the lines must form one loop, not several.'**
+  String get g26Rule4;
+
+  /// No description provided for @g26Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A 0 means none of its sides are used — cross all four straight away.'**
+  String get g26Tip1;
+
+  /// No description provided for @g26Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Crosses are as useful as lines: ruling an edge out narrows the rest.'**
+  String get g26Tip2;
+
+  /// No description provided for @g26Start.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap between two dots to draw a line.'**
+  String get g26Start;
+
+  /// No description provided for @g26Branch.
+  ///
+  /// In en, this message translates to:
+  /// **'A dot has more than two lines.'**
+  String get g26Branch;
+
+  /// No description provided for @g26WrongClue.
+  ///
+  /// In en, this message translates to:
+  /// **'A number does not match its sides.'**
+  String get g26WrongClue;
+
+  /// No description provided for @g26LooseEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'The line has a loose end.'**
+  String get g26LooseEnd;
+
+  /// No description provided for @g26TwoLoops.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one loop.'**
+  String get g26TwoLoops;
+
+  /// No description provided for @g26DrawOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw one line'**
+  String get g26DrawOne;
+
+  /// No description provided for @g26Lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get g26Lines;
+
+  /// No description provided for @g26Won.
+  ///
+  /// In en, this message translates to:
+  /// **'One clean loop'**
+  String get g26Won;
+
+  /// No description provided for @g26EdgeAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge across from row {row}, column {col}, {state}'**
+  String g26EdgeAcross(Object row, Object col, Object state);
+
+  /// No description provided for @g26EdgeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge down from row {row}, column {col}, {state}'**
+  String g26EdgeDown(Object row, Object col, Object state);
+
+  /// No description provided for @g26Blank.
+  ///
+  /// In en, this message translates to:
+  /// **'blank'**
+  String get g26Blank;
+
+  /// No description provided for @g26Line.
+  ///
+  /// In en, this message translates to:
+  /// **'line'**
+  String get g26Line;
+
+  /// No description provided for @g27Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Light every white square without any two bulbs shining on each other.'**
+  String get g27Objective;
+
+  /// No description provided for @g27Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a white square to cycle: empty → bulb → cross → empty.'**
+  String get g27Rule1;
+
+  /// No description provided for @g27Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A bulb lights its own square and shines along the row and column until a wall stops it.'**
+  String get g27Rule2;
+
+  /// No description provided for @g27Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'No bulb may shine on another bulb.'**
+  String get g27Rule3;
+
+  /// No description provided for @g27Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A numbered wall must touch exactly that many bulbs.'**
+  String get g27Rule4;
+
+  /// No description provided for @g27Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A 0 rules out all four squares beside it — cross them straight away.'**
+  String get g27Tip1;
+
+  /// No description provided for @g27Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A 4 fills all four; a 3 in a corner is nearly as forced.'**
+  String get g27Tip2;
+
+  /// No description provided for @g27SeeEachOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Two bulbs are shining on each other.'**
+  String get g27SeeEachOther;
+
+  /// No description provided for @g27WrongClue.
+  ///
+  /// In en, this message translates to:
+  /// **'A numbered wall has the wrong bulb count.'**
+  String get g27WrongClue;
+
+  /// No description provided for @g27Dark.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} square still dark.} other{{count} squares still dark.}}'**
+  String g27Dark(num count);
+
+  /// No description provided for @g27PlaceOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Place one bulb'**
+  String get g27PlaceOne;
+
+  /// No description provided for @g27Bulbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulbs'**
+  String get g27Bulbs;
+
+  /// No description provided for @g27DarkPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get g27DarkPill;
+
+  /// No description provided for @g27Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every square is lit'**
+  String get g27Won;
+
+  /// No description provided for @g27Wall.
+  ///
+  /// In en, this message translates to:
+  /// **'wall'**
+  String get g27Wall;
+
+  /// No description provided for @g27WallNeeding.
+  ///
+  /// In en, this message translates to:
+  /// **'wall needing {count}'**
+  String g27WallNeeding(Object count);
+
+  /// No description provided for @g27Lit.
+  ///
+  /// In en, this message translates to:
+  /// **'lit'**
+  String get g27Lit;
+
+  /// No description provided for @g27DarkState.
+  ///
+  /// In en, this message translates to:
+  /// **'dark'**
+  String get g27DarkState;
+
+  /// No description provided for @g27Bulb.
+  ///
+  /// In en, this message translates to:
+  /// **'bulb'**
+  String get g27Bulb;
+
+  /// No description provided for @g28Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch one tent beside every tree, matching the row and column counts.'**
+  String get g28Objective;
+
+  /// No description provided for @g28Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to cycle: empty → tent → grass → empty.'**
+  String get g28Rule1;
+
+  /// No description provided for @g28Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each tent pairs with one tree directly above, below, left or right.'**
+  String get g28Rule2;
+
+  /// No description provided for @g28Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'No two tents may touch, not even at a corner.'**
+  String get g28Rule3;
+
+  /// No description provided for @g28Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers say how many tents belong in that row or column.'**
+  String get g28Rule4;
+
+  /// No description provided for @g28Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A row or column marked 0 can be filled with grass immediately.'**
+  String get g28Tip1;
+
+  /// No description provided for @g28Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A tree with only one free neighbour forces a tent there.'**
+  String get g28Tip2;
+
+  /// No description provided for @g28Touching.
+  ///
+  /// In en, this message translates to:
+  /// **'Two tents are touching.'**
+  String get g28Touching;
+
+  /// No description provided for @g28NoPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'The tents do not pair up with the trees.'**
+  String get g28NoPairing;
+
+  /// No description provided for @g28WrongCount.
+  ///
+  /// In en, this message translates to:
+  /// **'A row or column count does not match.'**
+  String get g28WrongCount;
+
+  /// No description provided for @g28Left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} more tent to pitch.} other{{count} more tents to pitch.}}'**
+  String g28Left(num count);
+
+  /// No description provided for @g28PitchOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch one tent'**
+  String get g28PitchOne;
+
+  /// No description provided for @g28Tents.
+  ///
+  /// In en, this message translates to:
+  /// **'Tents'**
+  String get g28Tents;
+
+  /// No description provided for @g28Trees.
+  ///
+  /// In en, this message translates to:
+  /// **'Trees'**
+  String get g28Trees;
+
+  /// No description provided for @g28Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tree has its tent'**
+  String get g28Won;
+
+  /// No description provided for @g28ColumnNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Column {column} needs {count} tent} other{Column {column} needs {count} tents}}'**
+  String g28ColumnNeeds(num count, Object column);
+
+  /// No description provided for @g28RowNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Row {row} needs {count} tent} other{Row {row} needs {count} tents}}'**
+  String g28RowNeeds(num count, Object row);
+
+  /// No description provided for @g28Tree.
+  ///
+  /// In en, this message translates to:
+  /// **'tree'**
+  String get g28Tree;
+
+  /// No description provided for @g28Tent.
+  ///
+  /// In en, this message translates to:
+  /// **'tent'**
+  String get g28Tent;
+
+  /// No description provided for @g28Grass.
+  ///
+  /// In en, this message translates to:
+  /// **'grass'**
+  String get g28Grass;
+
+  /// No description provided for @g29Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the cells so every row and column matches its clue.'**
+  String get g29Objective;
+
+  /// No description provided for @g29Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle: unknown → filled → carved away → unknown.'**
+  String get g29Rule1;
+
+  /// No description provided for @g29Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue lists the lengths of the filled runs along that line, in order.'**
+  String get g29Rule2;
+
+  /// No description provided for @g29Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs are separated by at least one carved cell.'**
+  String get g29Rule3;
+
+  /// No description provided for @g29Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The shape is found when every row and column reads correctly.'**
+  String get g29Rule4;
+
+  /// No description provided for @g29Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A clue equal to the line length fills the whole line.'**
+  String get g29Tip1;
+
+  /// No description provided for @g29Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Carving a cell away is as useful as filling one — it splits the runs.'**
+  String get g29Tip2;
+
+  /// No description provided for @g29SettleOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle one cell'**
+  String get g29SettleOne;
+
+  /// No description provided for @g29Lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get g29Lines;
+
+  /// No description provided for @g29Won.
+  ///
+  /// In en, this message translates to:
+  /// **'The shape reads correctly'**
+  String get g29Won;
+
+  /// No description provided for @g29NewShape.
+  ///
+  /// In en, this message translates to:
+  /// **'New Shape'**
+  String get g29NewShape;
+
+  /// No description provided for @g29ToMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line still to match.} other{{count} lines still to match.}}'**
+  String g29ToMatch(num count);
+
+  /// No description provided for @g29ColumnClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {column} clue {runs}'**
+  String g29ColumnClue(Object column, Object runs);
+
+  /// No description provided for @g29RowClue.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} clue {runs}'**
+  String g29RowClue(Object row, Object runs);
+
+  /// No description provided for @g29Zero.
+  ///
+  /// In en, this message translates to:
+  /// **'zero'**
+  String get g29Zero;
+
+  /// No description provided for @g29FilledState.
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get g29FilledState;
+
+  /// No description provided for @g29Carved.
+  ///
+  /// In en, this message translates to:
+  /// **'carved'**
+  String get g29Carved;
+
+  /// No description provided for @g30Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid so every row and column holds each digit once, and every cage hits its target.'**
+  String get g30Objective;
+
+  /// No description provided for @g30Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then tap a digit to place it.'**
+  String get g30Rule1;
+
+  /// No description provided for @g30Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A cage is the group outlined in bold; its label gives the target and the operator.'**
+  String get g30Rule2;
+
+  /// No description provided for @g30Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtraction and division work either way round.'**
+  String get g30Rule3;
+
+  /// No description provided for @g30Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A cage with a bare number simply holds that digit.'**
+  String get g30Rule4;
+
+  /// No description provided for @g30Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Single-cell cages are free — fill them in first.'**
+  String get g30Tip1;
+
+  /// No description provided for @g30Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A cage of two cells with a large product usually has few options.'**
+  String get g30Tip2;
+
+  /// No description provided for @g30FillOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill one cell'**
+  String get g30FillOne;
+
+  /// No description provided for @g30Cages.
+  ///
+  /// In en, this message translates to:
+  /// **'Cages'**
+  String get g30Cages;
+
+  /// No description provided for @g30Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cage adds up'**
+  String get g30Won;
+
+  /// No description provided for @g30Holds.
+  ///
+  /// In en, this message translates to:
+  /// **'This cell holds {target}.'**
+  String g30Holds(Object target);
+
+  /// No description provided for @g30Makes.
+  ///
+  /// In en, this message translates to:
+  /// **'This cage makes {target} from {count} cells.'**
+  String g30Makes(Object target, Object count);
+
+  /// No description provided for @g30CageAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'cage {label}'**
+  String g30CageAnchor(Object label);
 }
 
 class _AppLocalizationsDelegate

@@ -2582,4 +2582,616 @@ class AppLocalizationsDe extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, gefunden';
   }
+
+  @override
+  String get commonConflict => 'Konflikt';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'Ziffer $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'Neues Brett';
+
+  @override
+  String get commonNeeded => 'Benötigt';
+
+  @override
+  String get commonFilled => 'Gefüllt';
+
+  @override
+  String get commonUndecided => 'offen';
+
+  @override
+  String get commonCrossed => 'gekreuzt';
+
+  @override
+  String get commonTarget => 'Ziel';
+
+  @override
+  String get g22Objective =>
+      'Schiebe die Plättchen, bis sie 1 bis 8 zeigen und die Lücke zuletzt kommt.';
+
+  @override
+  String get g22Rule1 =>
+      'Tippe auf ein Plättchen neben der Lücke, um es hineinzuschieben.';
+
+  @override
+  String get g22Rule2 =>
+      'Weiter entfernte Plättchen in derselben Zeile oder Spalte rutschen mit.';
+
+  @override
+  String get g22Rule3 => 'Jede Aufgabe ist garantiert lösbar.';
+
+  @override
+  String get g22Tip1 =>
+      'Erledige zuerst die obere Zeile, dann die linke Spalte – der Rest ist ein 2×2-Rätsel.';
+
+  @override
+  String get g22Tip2 =>
+      'Das Ziel zeigt die geringste mögliche Zugzahl ab deinem Startbrett.';
+
+  @override
+  String get g22Perfect =>
+      'Perfekt – mit der geringsten möglichen Zugzahl gelöst';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gelöst in $count Zügen (möglich waren $best)',
+      one: 'Gelöst in $count Zug (möglich waren $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'Tippe auf ein Plättchen neben der Lücke.';
+
+  @override
+  String get g22Gap => 'Lücke';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'Plättchen $value, Zeile $row, Spalte $col';
+  }
+
+  @override
+  String get g22InPlace => 'am Platz';
+
+  @override
+  String get g22CanMove => 'verschiebbar';
+
+  @override
+  String get g23Objective =>
+      'Fülle jedes weiße Feld mit 1–9, sodass jede Folge ihre Vorgabe ergibt.';
+
+  @override
+  String get g23Rule1 =>
+      'Die Zahl über der Diagonale ist die Summe der Folge rechts davon.';
+
+  @override
+  String get g23Rule2 =>
+      'Die Zahl unter der Diagonale ist die Summe der Folge darunter.';
+
+  @override
+  String get g23Rule3 =>
+      'Innerhalb einer Folge darf sich keine Ziffer wiederholen.';
+
+  @override
+  String get g23Rule4 => 'Tippe auf ein Feld, dann auf eine Ziffer.';
+
+  @override
+  String get g23Tip1 =>
+      'Kurze Folgen mit extremen Summen sind der Einstieg: 3 auf zwei Feldern geht nur mit 1 und 2.';
+
+  @override
+  String get g23Tip2 =>
+      'Ein Feld in zwei Folgen ist doppelt eingeschränkt – fang dort an.';
+
+  @override
+  String get g23Reveal => 'Lösung zeigen';
+
+  @override
+  String get g23Boards => 'Bretter';
+
+  @override
+  String get g23Won => 'Alle Folgen gehen auf';
+
+  @override
+  String get g23Block => 'Sperrfeld';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'Vorgabe: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'senkrecht $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'waagerecht $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'Schattiere Felder, bis sich keine Zahl in Zeile oder Spalte wiederholt.';
+
+  @override
+  String get g24Rule1 =>
+      'Einmal tippen schattiert, nochmal kreist ein, nochmal leert.';
+
+  @override
+  String get g24Rule2 => 'Zwei schattierte Felder dürfen keine Kante teilen.';
+
+  @override
+  String get g24Rule3 =>
+      'Alle unschattierten Felder müssen ein zusammenhängendes Gebiet bleiben.';
+
+  @override
+  String get g24Rule4 => 'Nur eine wiederholte Zahl lohnt das Schattieren.';
+
+  @override
+  String get g24Tip1 =>
+      'Drei gleiche Zahlen in einer Reihe: Die mittlere bleibt.';
+
+  @override
+  String get g24Tip2 =>
+      'Einkreisen ist eine Notiz für dich – nutze es für Felder, die sicher bleiben.';
+
+  @override
+  String get g24Repeats =>
+      'Eine Zahl wiederholt sich noch in einer Zeile oder Spalte.';
+
+  @override
+  String get g24Touching => 'Zwei schattierte Felder berühren sich.';
+
+  @override
+  String get g24NotRepeat => 'Ein schattiertes Feld war keine Wiederholung.';
+
+  @override
+  String get g24Split =>
+      'Die unschattierten Felder sind in getrennte Gebiete zerfallen.';
+
+  @override
+  String get g24ShadeOne => 'Ein Feld schattieren';
+
+  @override
+  String get g24Shaded => 'Schattiert';
+
+  @override
+  String get g24Won => 'Keine Zeile und Spalte hat Doppelte';
+
+  @override
+  String get g24Hint => 'Tippe auf ein Feld, um es zu schattieren.';
+
+  @override
+  String get g24ShadedState => 'schattiert';
+
+  @override
+  String get g24CircledState => 'eingekreist';
+
+  @override
+  String get g25Objective =>
+      'Male das Gitter so aus, dass jede Zahl auf einer Insel dieser Größe liegt und der Rest ein zusammenhängendes Meer ist.';
+
+  @override
+  String get g25Rule1 =>
+      'Tippe auf ein Feld zum Wechseln: leer → Meer → Insel → leer.';
+
+  @override
+  String get g25Rule2 =>
+      'Jede Insel enthält genau eine Zahl, gleich ihrer Größe.';
+
+  @override
+  String get g25Rule3 => 'Inseln berühren sich nie an einer Kante.';
+
+  @override
+  String get g25Rule4 => 'Das Meer ist ein Stück und enthält keinen 2×2-Block.';
+
+  @override
+  String get g25Tip1 =>
+      'Ein Feld zwischen zwei Zahlen muss Meer sein – es kann nicht zu beiden gehören.';
+
+  @override
+  String get g25Tip2 =>
+      'Fang mit den Einsen an: Jeder Nachbar einer 1 ist Meer.';
+
+  @override
+  String get g25Pool => 'Ein 2×2-Block ist ganz Meer.';
+
+  @override
+  String get g25SeaSplit => 'Das Meer ist in getrennte Teile zerfallen.';
+
+  @override
+  String get g25BadIsland => 'Eine Insel hat die falsche Größe.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder sind noch offen.',
+      one: '$count Feld ist noch offen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'Ein Feld bemalen';
+
+  @override
+  String get g25Sea => 'Meer';
+
+  @override
+  String get g25Left => 'Offen';
+
+  @override
+  String get g25Won => 'Alle Inseln haben die richtige Größe';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'Insel aus $size';
+  }
+
+  @override
+  String get g25SeaState => 'Meer';
+
+  @override
+  String get g25IslandState => 'Insel';
+
+  @override
+  String get g26Objective =>
+      'Zeichne eine einzige geschlossene Schleife entlang der Punkte.';
+
+  @override
+  String get g26Rule1 =>
+      'Tippe zwischen zwei Punkte zum Wechseln: nichts → Linie → Kreuz → nichts.';
+
+  @override
+  String get g26Rule2 =>
+      'Eine Zahl sagt, wie viele der vier Seiten dieses Feldes die Schleife nutzt.';
+
+  @override
+  String get g26Rule3 => 'Die Schleife verzweigt sich nie und kreuzt sich nie.';
+
+  @override
+  String get g26Rule4 =>
+      'Alle Linien müssen eine Schleife bilden, nicht mehrere.';
+
+  @override
+  String get g26Tip1 =>
+      'Eine 0 heißt: keine Seite wird genutzt – kreuze sofort alle vier an.';
+
+  @override
+  String get g26Tip2 =>
+      'Kreuze sind so nützlich wie Linien: Eine ausgeschlossene Kante grenzt den Rest ein.';
+
+  @override
+  String get g26Start => 'Tippe zwischen zwei Punkte, um eine Linie zu ziehen.';
+
+  @override
+  String get g26Branch => 'Ein Punkt hat mehr als zwei Linien.';
+
+  @override
+  String get g26WrongClue => 'Eine Zahl passt nicht zu ihren Seiten.';
+
+  @override
+  String get g26LooseEnd => 'Die Linie hat ein loses Ende.';
+
+  @override
+  String get g26TwoLoops => 'Es gibt mehr als eine Schleife.';
+
+  @override
+  String get g26DrawOne => 'Eine Linie zeichnen';
+
+  @override
+  String get g26Lines => 'Linien';
+
+  @override
+  String get g26Won => 'Eine saubere Schleife';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'Waagerechte Kante ab Zeile $row, Spalte $col, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'Senkrechte Kante ab Zeile $row, Spalte $col, $state';
+  }
+
+  @override
+  String get g26Blank => 'leer';
+
+  @override
+  String get g26Line => 'Linie';
+
+  @override
+  String get g27Objective =>
+      'Beleuchte jedes weiße Feld, ohne dass sich zwei Lampen anstrahlen.';
+
+  @override
+  String get g27Rule1 =>
+      'Tippe auf ein weißes Feld zum Wechseln: leer → Lampe → Kreuz → leer.';
+
+  @override
+  String get g27Rule2 =>
+      'Eine Lampe erhellt ihr Feld und strahlt in Zeile und Spalte, bis eine Wand sie stoppt.';
+
+  @override
+  String get g27Rule3 => 'Keine Lampe darf eine andere anstrahlen.';
+
+  @override
+  String get g27Rule4 =>
+      'Eine Wand mit Zahl muss genau so viele Lampen berühren.';
+
+  @override
+  String get g27Tip1 =>
+      'Eine 0 schließt alle vier Nachbarfelder aus – kreuze sie sofort an.';
+
+  @override
+  String get g27Tip2 =>
+      'Eine 4 füllt alle vier; eine 3 in einer Ecke ist fast genauso eindeutig.';
+
+  @override
+  String get g27SeeEachOther => 'Zwei Lampen strahlen sich an.';
+
+  @override
+  String get g27WrongClue => 'Eine Wand mit Zahl hat die falsche Lampenzahl.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder sind noch dunkel.',
+      one: '$count Feld ist noch dunkel.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'Eine Lampe setzen';
+
+  @override
+  String get g27Bulbs => 'Lampen';
+
+  @override
+  String get g27DarkPill => 'Dunkel';
+
+  @override
+  String get g27Won => 'Jedes Feld ist hell';
+
+  @override
+  String get g27Wall => 'Wand';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'Wand mit $count';
+  }
+
+  @override
+  String get g27Lit => 'hell';
+
+  @override
+  String get g27DarkState => 'dunkel';
+
+  @override
+  String get g27Bulb => 'Lampe';
+
+  @override
+  String get g28Objective =>
+      'Stelle neben jeden Baum ein Zelt, passend zu den Zeilen- und Spaltenzahlen.';
+
+  @override
+  String get g28Rule1 =>
+      'Tippe auf ein Feld zum Wechseln: leer → Zelt → Gras → leer.';
+
+  @override
+  String get g28Rule2 =>
+      'Jedes Zelt gehört zu einem Baum direkt darüber, darunter, links oder rechts.';
+
+  @override
+  String get g28Rule3 =>
+      'Zwei Zelte dürfen sich nicht berühren, auch nicht an einer Ecke.';
+
+  @override
+  String get g28Rule4 =>
+      'Die Zahlen sagen, wie viele Zelte in diese Zeile oder Spalte gehören.';
+
+  @override
+  String get g28Tip1 =>
+      'Eine Zeile oder Spalte mit 0 kann sofort mit Gras gefüllt werden.';
+
+  @override
+  String get g28Tip2 =>
+      'Ein Baum mit nur einem freien Nachbarn erzwingt dort ein Zelt.';
+
+  @override
+  String get g28Touching => 'Zwei Zelte berühren sich.';
+
+  @override
+  String get g28NoPairing => 'Die Zelte passen nicht paarweise zu den Bäumen.';
+
+  @override
+  String get g28WrongCount => 'Eine Zeilen- oder Spaltenzahl stimmt nicht.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Zelte aufzustellen.',
+      one: 'Noch $count Zelt aufzustellen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'Ein Zelt aufstellen';
+
+  @override
+  String get g28Tents => 'Zelte';
+
+  @override
+  String get g28Trees => 'Bäume';
+
+  @override
+  String get g28Won => 'Jeder Baum hat sein Zelt';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Spalte $column braucht $count Zelte',
+      one: 'Spalte $column braucht $count Zelt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zeile $row braucht $count Zelte',
+      one: 'Zeile $row braucht $count Zelt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'Baum';
+
+  @override
+  String get g28Tent => 'Zelt';
+
+  @override
+  String get g28Grass => 'Gras';
+
+  @override
+  String get g29Objective =>
+      'Fülle die Felder so, dass jede Zeile und Spalte zu ihrer Vorgabe passt.';
+
+  @override
+  String get g29Rule1 =>
+      'Tippe auf ein Feld zum Wechseln: unbekannt → gefüllt → weggeschnitzt → unbekannt.';
+
+  @override
+  String get g29Rule2 =>
+      'Eine Vorgabe nennt der Reihe nach die Längen der gefüllten Blöcke dieser Linie.';
+
+  @override
+  String get g29Rule3 =>
+      'Blöcke sind durch mindestens ein weggeschnitztes Feld getrennt.';
+
+  @override
+  String get g29Rule4 =>
+      'Die Form ist gefunden, wenn jede Zeile und Spalte stimmt.';
+
+  @override
+  String get g29Tip1 => 'Eine Vorgabe so lang wie die Linie füllt sie ganz.';
+
+  @override
+  String get g29Tip2 =>
+      'Ein Feld wegzuschnitzen hilft genauso wie Füllen – es trennt die Blöcke.';
+
+  @override
+  String get g29SettleOne => 'Ein Feld festlegen';
+
+  @override
+  String get g29Lines => 'Linien';
+
+  @override
+  String get g29Won => 'Die Form stimmt';
+
+  @override
+  String get g29NewShape => 'Neue Form';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Linien passen nicht.',
+      one: 'Noch $count Linie passt nicht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'Spalte $column, Vorgabe $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'Zeile $row, Vorgabe $runs';
+  }
+
+  @override
+  String get g29Zero => 'null';
+
+  @override
+  String get g29FilledState => 'gefüllt';
+
+  @override
+  String get g29Carved => 'weggeschnitzt';
+
+  @override
+  String get g30Objective =>
+      'Fülle das Gitter so, dass jede Zeile und Spalte jede Ziffer einmal enthält und jeder Käfig sein Ziel trifft.';
+
+  @override
+  String get g30Rule1 => 'Tippe auf ein Feld, dann auf eine Ziffer.';
+
+  @override
+  String get g30Rule2 =>
+      'Ein Käfig ist die fett umrandete Gruppe; seine Angabe nennt Ziel und Rechenart.';
+
+  @override
+  String get g30Rule3 => 'Subtraktion und Division gehen in beide Richtungen.';
+
+  @override
+  String get g30Rule4 =>
+      'Ein Käfig mit nur einer Zahl enthält genau diese Ziffer.';
+
+  @override
+  String get g30Tip1 =>
+      'Käfige mit einem Feld sind geschenkt – fülle sie zuerst.';
+
+  @override
+  String get g30Tip2 =>
+      'Ein Zwei-Felder-Käfig mit großem Produkt hat meist wenige Möglichkeiten.';
+
+  @override
+  String get g30FillOne => 'Ein Feld füllen';
+
+  @override
+  String get g30Cages => 'Käfige';
+
+  @override
+  String get g30Won => 'Alle Käfige gehen auf';
+
+  @override
+  String g30Holds(Object target) {
+    return 'Dieses Feld enthält $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'Dieser Käfig ergibt $target aus $count Feldern.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'Käfig $label';
+  }
 }

@@ -2512,4 +2512,603 @@ class AppLocalizationsEn extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, found';
   }
+
+  @override
+  String get commonConflict => 'conflict';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'Digit $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'New Board';
+
+  @override
+  String get commonNeeded => 'Needed';
+
+  @override
+  String get commonFilled => 'Filled';
+
+  @override
+  String get commonUndecided => 'undecided';
+
+  @override
+  String get commonCrossed => 'crossed';
+
+  @override
+  String get commonTarget => 'Target';
+
+  @override
+  String get g22Objective =>
+      'Slide the tiles until they read 1 to 8 with the gap last.';
+
+  @override
+  String get g22Rule1 => 'Tap a tile next to the gap to slide it in.';
+
+  @override
+  String get g22Rule2 =>
+      'Tiles further along a row or column slide as a group.';
+
+  @override
+  String get g22Rule3 => 'Every deal is guaranteed solvable.';
+
+  @override
+  String get g22Tip1 =>
+      'Finish the top row first, then the left column — then the rest is a 2×2 puzzle.';
+
+  @override
+  String get g22Tip2 =>
+      'The target shows the fewest moves possible from your starting board.';
+
+  @override
+  String get g22Perfect => 'Perfect — solved in the fewest possible moves';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Solved in $count moves (best possible was $best)',
+      one: 'Solved in $count move (best possible was $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'Tap a tile beside the gap to slide it.';
+
+  @override
+  String get g22Gap => 'Gap';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'Tile $value, row $row, column $col';
+  }
+
+  @override
+  String get g22InPlace => 'in place';
+
+  @override
+  String get g22CanMove => 'can move';
+
+  @override
+  String get g23Objective =>
+      'Fill every white square with 1–9 so each run adds up to its clue.';
+
+  @override
+  String get g23Rule1 =>
+      'A clue above the diagonal is the sum of the run to its right.';
+
+  @override
+  String get g23Rule2 =>
+      'A clue below the diagonal is the sum of the run beneath it.';
+
+  @override
+  String get g23Rule3 => 'No digit may repeat within a single run.';
+
+  @override
+  String get g23Rule4 => 'Tap a square, then tap a digit to place it.';
+
+  @override
+  String get g23Tip1 =>
+      'Short runs with extreme sums are the way in: 3 across two squares can only be 1 and 2.';
+
+  @override
+  String get g23Tip2 =>
+      'A square shared by two runs is constrained twice — start there.';
+
+  @override
+  String get g23Reveal => 'Reveal the answer';
+
+  @override
+  String get g23Boards => 'Boards';
+
+  @override
+  String get g23Won => 'Every run adds up';
+
+  @override
+  String get g23Block => 'Block';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'Clue: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'down $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'across $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'Shade squares so no number repeats in any row or column.';
+
+  @override
+  String get g24Rule1 =>
+      'Tap once to shade a square, again to circle it, again to clear it.';
+
+  @override
+  String get g24Rule2 => 'Two shaded squares may never share an edge.';
+
+  @override
+  String get g24Rule3 =>
+      'All unshaded squares must stay connected as one region.';
+
+  @override
+  String get g24Rule4 => 'Only a repeated number is ever worth shading.';
+
+  @override
+  String get g24Tip1 =>
+      'Three of the same number in a line means the middle one stays.';
+
+  @override
+  String get g24Tip2 =>
+      'Circling is a note to yourself — use it for squares you have proved must remain.';
+
+  @override
+  String get g24Repeats => 'A number still repeats in a row or column.';
+
+  @override
+  String get g24Touching => 'Two shaded squares are touching.';
+
+  @override
+  String get g24NotRepeat => 'A shaded square was not a repeat.';
+
+  @override
+  String get g24Split =>
+      'The unshaded squares are split into separate regions.';
+
+  @override
+  String get g24ShadeOne => 'Shade one square';
+
+  @override
+  String get g24Shaded => 'Shaded';
+
+  @override
+  String get g24Won => 'Every row and column is clean';
+
+  @override
+  String get g24Hint => 'Tap a square to shade it.';
+
+  @override
+  String get g24ShadedState => 'shaded';
+
+  @override
+  String get g24CircledState => 'circled';
+
+  @override
+  String get g25Objective =>
+      'Paint the grid so each number sits on an island of that size, and the rest is one connected sea.';
+
+  @override
+  String get g25Rule1 =>
+      'Tap a cell to cycle it: empty → sea → island → empty.';
+
+  @override
+  String get g25Rule2 =>
+      'Every island holds exactly one number, equal to its size.';
+
+  @override
+  String get g25Rule3 => 'Islands never touch each other side by side.';
+
+  @override
+  String get g25Rule4 => 'The sea is all one piece and contains no 2×2 block.';
+
+  @override
+  String get g25Tip1 =>
+      'A cell between two numbers must be sea — it cannot belong to both.';
+
+  @override
+  String get g25Tip2 => 'Start with the 1s: every neighbour of a 1 is sea.';
+
+  @override
+  String get g25Pool => 'A 2×2 block is all sea.';
+
+  @override
+  String get g25SeaSplit => 'The sea is split into separate parts.';
+
+  @override
+  String get g25BadIsland => 'An island is the wrong size.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cells still undecided.',
+      one: '$count cell still undecided.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'Paint one cell';
+
+  @override
+  String get g25Sea => 'Sea';
+
+  @override
+  String get g25Left => 'Left';
+
+  @override
+  String get g25Won => 'Every island is the right size';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'island of $size';
+  }
+
+  @override
+  String get g25SeaState => 'sea';
+
+  @override
+  String get g25IslandState => 'island';
+
+  @override
+  String get g26Objective => 'Draw a single closed loop along the dots.';
+
+  @override
+  String get g26Rule1 =>
+      'Tap between two dots to cycle: nothing → line → cross → nothing.';
+
+  @override
+  String get g26Rule2 =>
+      'A number says how many of that cell’s four sides the loop uses.';
+
+  @override
+  String get g26Rule3 => 'The loop never branches or crosses itself.';
+
+  @override
+  String get g26Rule4 => 'All the lines must form one loop, not several.';
+
+  @override
+  String get g26Tip1 =>
+      'A 0 means none of its sides are used — cross all four straight away.';
+
+  @override
+  String get g26Tip2 =>
+      'Crosses are as useful as lines: ruling an edge out narrows the rest.';
+
+  @override
+  String get g26Start => 'Tap between two dots to draw a line.';
+
+  @override
+  String get g26Branch => 'A dot has more than two lines.';
+
+  @override
+  String get g26WrongClue => 'A number does not match its sides.';
+
+  @override
+  String get g26LooseEnd => 'The line has a loose end.';
+
+  @override
+  String get g26TwoLoops => 'There is more than one loop.';
+
+  @override
+  String get g26DrawOne => 'Draw one line';
+
+  @override
+  String get g26Lines => 'Lines';
+
+  @override
+  String get g26Won => 'One clean loop';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'Edge across from row $row, column $col, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'Edge down from row $row, column $col, $state';
+  }
+
+  @override
+  String get g26Blank => 'blank';
+
+  @override
+  String get g26Line => 'line';
+
+  @override
+  String get g27Objective =>
+      'Light every white square without any two bulbs shining on each other.';
+
+  @override
+  String get g27Rule1 =>
+      'Tap a white square to cycle: empty → bulb → cross → empty.';
+
+  @override
+  String get g27Rule2 =>
+      'A bulb lights its own square and shines along the row and column until a wall stops it.';
+
+  @override
+  String get g27Rule3 => 'No bulb may shine on another bulb.';
+
+  @override
+  String get g27Rule4 => 'A numbered wall must touch exactly that many bulbs.';
+
+  @override
+  String get g27Tip1 =>
+      'A 0 rules out all four squares beside it — cross them straight away.';
+
+  @override
+  String get g27Tip2 =>
+      'A 4 fills all four; a 3 in a corner is nearly as forced.';
+
+  @override
+  String get g27SeeEachOther => 'Two bulbs are shining on each other.';
+
+  @override
+  String get g27WrongClue => 'A numbered wall has the wrong bulb count.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares still dark.',
+      one: '$count square still dark.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'Place one bulb';
+
+  @override
+  String get g27Bulbs => 'Bulbs';
+
+  @override
+  String get g27DarkPill => 'Dark';
+
+  @override
+  String get g27Won => 'Every square is lit';
+
+  @override
+  String get g27Wall => 'wall';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'wall needing $count';
+  }
+
+  @override
+  String get g27Lit => 'lit';
+
+  @override
+  String get g27DarkState => 'dark';
+
+  @override
+  String get g27Bulb => 'bulb';
+
+  @override
+  String get g28Objective =>
+      'Pitch one tent beside every tree, matching the row and column counts.';
+
+  @override
+  String get g28Rule1 => 'Tap a square to cycle: empty → tent → grass → empty.';
+
+  @override
+  String get g28Rule2 =>
+      'Each tent pairs with one tree directly above, below, left or right.';
+
+  @override
+  String get g28Rule3 => 'No two tents may touch, not even at a corner.';
+
+  @override
+  String get g28Rule4 =>
+      'The numbers say how many tents belong in that row or column.';
+
+  @override
+  String get g28Tip1 =>
+      'A row or column marked 0 can be filled with grass immediately.';
+
+  @override
+  String get g28Tip2 =>
+      'A tree with only one free neighbour forces a tent there.';
+
+  @override
+  String get g28Touching => 'Two tents are touching.';
+
+  @override
+  String get g28NoPairing => 'The tents do not pair up with the trees.';
+
+  @override
+  String get g28WrongCount => 'A row or column count does not match.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more tents to pitch.',
+      one: '$count more tent to pitch.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'Pitch one tent';
+
+  @override
+  String get g28Tents => 'Tents';
+
+  @override
+  String get g28Trees => 'Trees';
+
+  @override
+  String get g28Won => 'Every tree has its tent';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Column $column needs $count tents',
+      one: 'Column $column needs $count tent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Row $row needs $count tents',
+      one: 'Row $row needs $count tent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'tree';
+
+  @override
+  String get g28Tent => 'tent';
+
+  @override
+  String get g28Grass => 'grass';
+
+  @override
+  String get g29Objective =>
+      'Fill the cells so every row and column matches its clue.';
+
+  @override
+  String get g29Rule1 =>
+      'Tap a cell to cycle: unknown → filled → carved away → unknown.';
+
+  @override
+  String get g29Rule2 =>
+      'A clue lists the lengths of the filled runs along that line, in order.';
+
+  @override
+  String get g29Rule3 => 'Runs are separated by at least one carved cell.';
+
+  @override
+  String get g29Rule4 =>
+      'The shape is found when every row and column reads correctly.';
+
+  @override
+  String get g29Tip1 => 'A clue equal to the line length fills the whole line.';
+
+  @override
+  String get g29Tip2 =>
+      'Carving a cell away is as useful as filling one — it splits the runs.';
+
+  @override
+  String get g29SettleOne => 'Settle one cell';
+
+  @override
+  String get g29Lines => 'Lines';
+
+  @override
+  String get g29Won => 'The shape reads correctly';
+
+  @override
+  String get g29NewShape => 'New Shape';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines still to match.',
+      one: '$count line still to match.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'Column $column clue $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'Row $row clue $runs';
+  }
+
+  @override
+  String get g29Zero => 'zero';
+
+  @override
+  String get g29FilledState => 'filled';
+
+  @override
+  String get g29Carved => 'carved';
+
+  @override
+  String get g30Objective =>
+      'Fill the grid so every row and column holds each digit once, and every cage hits its target.';
+
+  @override
+  String get g30Rule1 => 'Tap a cell, then tap a digit to place it.';
+
+  @override
+  String get g30Rule2 =>
+      'A cage is the group outlined in bold; its label gives the target and the operator.';
+
+  @override
+  String get g30Rule3 => 'Subtraction and division work either way round.';
+
+  @override
+  String get g30Rule4 => 'A cage with a bare number simply holds that digit.';
+
+  @override
+  String get g30Tip1 => 'Single-cell cages are free — fill them in first.';
+
+  @override
+  String get g30Tip2 =>
+      'A cage of two cells with a large product usually has few options.';
+
+  @override
+  String get g30FillOne => 'Fill one cell';
+
+  @override
+  String get g30Cages => 'Cages';
+
+  @override
+  String get g30Won => 'Every cage adds up';
+
+  @override
+  String g30Holds(Object target) {
+    return 'This cell holds $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'This cage makes $target from $count cells.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'cage $label';
+  }
 }

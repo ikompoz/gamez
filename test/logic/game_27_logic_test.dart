@@ -14,37 +14,34 @@ void main() {
       // is built on. The clues and the coverage happened to be right, so
       // only checking that rule catches it.
       final shipped = AkariGame.fromRows(
-        const [
-          '#.#.#',
-          '.....',
-          '.1.1.',
-          '.....',
-          '#.#.#',
-        ],
+        const ['#.#.#', '.....', '.1.1.', '.....', '#.#.#'],
         solution: const {
-          (0, 1), (0, 3),
-          (1, 0), (1, 4),
+          (0, 1),
+          (0, 3),
+          (1, 0),
+          (1, 4),
           (2, 2),
-          (3, 0), (3, 4),
-          (4, 1), (4, 3),
+          (3, 0),
+          (3, 4),
+          (4, 1),
+          (4, 3),
         },
       );
 
       shipped.revealSolution();
 
-      expect(shipped.violations(), contains(AkariViolation.bulbsSeeEachOther),
-          reason: 'bulbs at (1,0) and (3,0) share a clear column');
+      expect(
+        shipped.violations(),
+        contains(AkariViolation.bulbsSeeEachOther),
+        reason: 'bulbs at (1,0) and (3,0) share a clear column',
+      );
       expect(shipped.isSolved, isFalse);
     });
   });
 
   group('rules', () {
     test('a lone bulb lights its row and column', () {
-      final game = AkariGame.fromRows(const [
-        '...',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['...', '...', '...']);
 
       game.setMark((1, 1), CellMark.bulb);
 
@@ -56,11 +53,7 @@ void main() {
     });
 
     test('a wall stops the light', () {
-      final game = AkariGame.fromRows(const [
-        '...',
-        '.#.',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['...', '.#.', '...']);
 
       game.setMark((0, 1), CellMark.bulb);
 
@@ -69,11 +62,7 @@ void main() {
     });
 
     test('two bulbs seeing each other is a violation', () {
-      final game = AkariGame.fromRows(const [
-        '...',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['...', '...', '...']);
 
       game.setMark((0, 0), CellMark.bulb);
       game.setMark((0, 2), CellMark.bulb);
@@ -82,11 +71,7 @@ void main() {
     });
 
     test('a wall between two bulbs makes them legal', () {
-      final game = AkariGame.fromRows(const [
-        '.#.',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.#.', '...', '...']);
 
       game.setMark((0, 0), CellMark.bulb);
       game.setMark((0, 2), CellMark.bulb);
@@ -98,21 +83,14 @@ void main() {
     });
 
     test('a dark white square is a violation', () {
-      final game = AkariGame.fromRows(const [
-        '..',
-        '..',
-      ]);
+      final game = AkariGame.fromRows(const ['..', '..']);
 
       expect(game.violations(), contains(AkariViolation.unlit));
       expect(game.isSolved, isFalse);
     });
 
     test('a numbered wall with the wrong count is a violation', () {
-      final game = AkariGame.fromRows(const [
-        '.1.',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.1.', '...', '...']);
 
       // The 1 wants exactly one bulb beside it. (2,0) is nowhere near it,
       // so the clue has none and is unmet.
@@ -123,11 +101,7 @@ void main() {
     });
 
     test('a 0 wall forbids bulbs beside it', () {
-      final game = AkariGame.fromRows(const [
-        '.0.',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.0.', '...', '...']);
 
       game.setMark((1, 1), CellMark.bulb);
 
@@ -138,11 +112,7 @@ void main() {
     test('a legal complete placement is solved', () {
       // A plus-shaped corridor: the centre bulb reaches every arm, and the
       // corners are walled off so nothing is left dark.
-      final game = AkariGame.fromRows(const [
-        '#.#',
-        '...',
-        '#.#',
-      ]);
+      final game = AkariGame.fromRows(const ['#.#', '...', '#.#']);
 
       game.setMark((1, 1), CellMark.bulb);
 
@@ -151,11 +121,7 @@ void main() {
     });
 
     test('bulbs cannot be placed on walls', () {
-      final game = AkariGame.fromRows(const [
-        '.#.',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.#.', '...', '...']);
 
       expect(game.setMark((0, 1), CellMark.bulb), isFalse);
       expect(game.cycle((0, 1)), isFalse);
@@ -168,8 +134,8 @@ void main() {
       for (final level in AkariLevel.values) {
         final game = AkariGame(level: level, random: Random(1));
 
-        expect(game.size, level.size, reason: level.label);
-        expect(game.solution, isNotEmpty, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
+        expect(game.solution, isNotEmpty, reason: level.name);
       }
     });
 
@@ -179,8 +145,11 @@ void main() {
         for (var seed = 0; seed < 5; seed++) {
           final game = AkariGame(level: level, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${level.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${level.name} seed $seed is ambiguous',
+          );
         }
       }
     });
@@ -193,8 +162,11 @@ void main() {
           final game = AkariGame(level: level, random: Random(seed));
           game.revealSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${level.label} seed $seed: stored answer is illegal');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${level.name} seed $seed: stored answer is illegal',
+          );
         }
       }
     });
@@ -208,7 +180,7 @@ void main() {
           expect(
             game.violations().contains(AkariViolation.bulbsSeeEachOther),
             isFalse,
-            reason: '${level.label} seed $seed',
+            reason: '${level.name} seed $seed',
           );
         }
       }
@@ -220,8 +192,11 @@ void main() {
           final game = AkariGame(level: level, random: Random(seed));
           game.revealSolution();
 
-          expect(game.darkCells, isEmpty,
-              reason: '${level.label} seed $seed left a square dark');
+          expect(
+            game.darkCells,
+            isEmpty,
+            reason: '${level.name} seed $seed left a square dark',
+          );
         }
       }
     });
@@ -231,8 +206,11 @@ void main() {
         final game = AkariGame(level: level, random: Random(2));
 
         for (final cell in game.solution) {
-          expect(game.isWhite(cell), isTrue,
-              reason: '${level.label}: a bulb sits on a wall');
+          expect(
+            game.isWhite(cell),
+            isTrue,
+            reason: '${level.name}: a bulb sits on a wall',
+          );
         }
       }
     });
@@ -244,8 +222,11 @@ void main() {
           game.revealSolution();
 
           for (final entry in game.clues.entries) {
-            expect(game.bulbsAround(entry.key), entry.value,
-                reason: '${level.label} seed $seed: clue at ${entry.key}');
+            expect(
+              game.bulbsAround(entry.key),
+              entry.value,
+              reason: '${level.name} seed $seed: clue at ${entry.key}',
+            );
           }
         }
       }
@@ -256,7 +237,7 @@ void main() {
         final game = AkariGame(level: level, random: Random(3));
 
         for (final clue in game.clues.values) {
-          expect(clue, inInclusiveRange(0, 4), reason: level.label);
+          expect(clue, inInclusiveRange(0, 4), reason: level.name);
         }
       }
     });
@@ -282,8 +263,8 @@ void main() {
       for (final level in AkariLevel.values) {
         final game = AkariGame(level: level, random: Random(4));
 
-        expect(game.bulbCount, 0, reason: level.label);
-        expect(game.isSolved, isFalse, reason: level.label);
+        expect(game.bulbCount, 0, reason: level.name);
+        expect(game.isSolved, isFalse, reason: level.name);
       }
     });
 
@@ -351,11 +332,7 @@ void main() {
     });
 
     test('bulbsAround counts the four neighbours', () {
-      final game = AkariGame.fromRows(const [
-        '.1.',
-        '...',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.1.', '...', '...']);
 
       game.setMark((0, 0), CellMark.bulb);
       game.setMark((0, 2), CellMark.bulb);
@@ -384,11 +361,7 @@ void main() {
     });
 
     test('a numbered wall with too many bulbs is a conflict', () {
-      final game = AkariGame.fromRows(const [
-        '.1.',
-        '.#.',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.1.', '.#.', '...']);
 
       game.setMark((0, 0), CellMark.bulb);
       game.setMark((0, 2), CellMark.bulb);
@@ -397,11 +370,7 @@ void main() {
     });
 
     test('a satisfied clue is not a conflict', () {
-      final game = AkariGame.fromRows(const [
-        '.1.',
-        '.#.',
-        '...',
-      ]);
+      final game = AkariGame.fromRows(const ['.1.', '.#.', '...']);
 
       game.setMark((0, 0), CellMark.bulb);
 
@@ -425,8 +394,8 @@ void main() {
         var guard = 0;
         while (game.applyHint() && guard++ < 300) {}
 
-        expect(game.isSolved, isTrue, reason: level.label);
-        expect(game.hint(), isNull, reason: level.label);
+        expect(game.isSolved, isTrue, reason: level.name);
+        expect(game.hint(), isNull, reason: level.name);
       }
     });
 

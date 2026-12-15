@@ -2532,4 +2532,605 @@ class AppLocalizationsId extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter, ditemukan';
   }
+
+  @override
+  String get commonConflict => 'bentrok';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'Angka $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'Papan Baru';
+
+  @override
+  String get commonNeeded => 'Dibutuhkan';
+
+  @override
+  String get commonFilled => 'Terisi';
+
+  @override
+  String get commonUndecided => 'belum ditentukan';
+
+  @override
+  String get commonCrossed => 'dicoret';
+
+  @override
+  String get commonTarget => 'Target';
+
+  @override
+  String get g22Objective =>
+      'Geser ubin sampai terbaca 1 sampai 8 dengan celah di akhir.';
+
+  @override
+  String get g22Rule1 => 'Ketuk ubin di sebelah celah untuk menggesernya.';
+
+  @override
+  String get g22Rule2 =>
+      'Ubin yang lebih jauh di baris atau kolom yang sama ikut bergeser bersama.';
+
+  @override
+  String get g22Rule3 => 'Setiap susunan pasti bisa diselesaikan.';
+
+  @override
+  String get g22Tip1 =>
+      'Selesaikan baris atas dulu, lalu kolom kiri; sisanya teka-teki 2×2.';
+
+  @override
+  String get g22Tip2 =>
+      'Target menunjukkan langkah paling sedikit yang mungkin dari papan awalmu.';
+
+  @override
+  String get g22Perfect => 'Sempurna — selesai dengan langkah paling sedikit';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Selesai dalam $count langkah (paling sedikit $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'Ketuk ubin di sebelah celah.';
+
+  @override
+  String get g22Gap => 'Celah';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'Ubin $value, baris $row, kolom $col';
+  }
+
+  @override
+  String get g22InPlace => 'di tempatnya';
+
+  @override
+  String get g22CanMove => 'bisa digeser';
+
+  @override
+  String get g23Objective =>
+      'Isi setiap kotak putih dengan 1–9 agar setiap deret berjumlah sesuai petunjuknya.';
+
+  @override
+  String get g23Rule1 =>
+      'Petunjuk di atas diagonal adalah jumlah deret di sebelah kanannya.';
+
+  @override
+  String get g23Rule2 =>
+      'Petunjuk di bawah diagonal adalah jumlah deret di bawahnya.';
+
+  @override
+  String get g23Rule3 =>
+      'Tidak boleh ada angka yang berulang dalam satu deret.';
+
+  @override
+  String get g23Rule4 => 'Ketuk kotak, lalu ketuk angka untuk menaruhnya.';
+
+  @override
+  String get g23Tip1 =>
+      'Mulailah dari deret pendek dengan jumlah ekstrem: 3 di dua kotak pasti 1 dan 2.';
+
+  @override
+  String get g23Tip2 =>
+      'Kotak yang dipakai dua deret punya dua batasan; mulailah di sana.';
+
+  @override
+  String get g23Reveal => 'Tampilkan jawaban';
+
+  @override
+  String get g23Boards => 'Papan';
+
+  @override
+  String get g23Won => 'Semua deret pas jumlahnya';
+
+  @override
+  String get g23Block => 'Blok';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'Petunjuk: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'menurun $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'mendatar $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'Arsir kotak agar tidak ada angka yang berulang di baris atau kolom mana pun.';
+
+  @override
+  String get g24Rule1 =>
+      'Ketuk sekali untuk mengarsir, lagi untuk melingkari, lagi untuk menghapus.';
+
+  @override
+  String get g24Rule2 => 'Dua kotak terarsir tidak boleh berbagi sisi.';
+
+  @override
+  String get g24Rule3 =>
+      'Semua kotak tak terarsir harus tetap terhubung sebagai satu wilayah.';
+
+  @override
+  String get g24Rule4 => 'Hanya angka yang berulang yang layak diarsir.';
+
+  @override
+  String get g24Tip1 => 'Tiga angka sama berurutan berarti yang tengah tetap.';
+
+  @override
+  String get g24Tip2 =>
+      'Lingkaran adalah catatan untuk dirimu; pakai untuk kotak yang pasti tetap.';
+
+  @override
+  String get g24Repeats => 'Masih ada angka yang berulang di baris atau kolom.';
+
+  @override
+  String get g24Touching => 'Dua kotak terarsir bersentuhan.';
+
+  @override
+  String get g24NotRepeat => 'Ada kotak terarsir yang bukan angka berulang.';
+
+  @override
+  String get g24Split =>
+      'Kotak tak terarsir terpecah menjadi beberapa wilayah.';
+
+  @override
+  String get g24ShadeOne => 'Arsir satu kotak';
+
+  @override
+  String get g24Shaded => 'Terarsir';
+
+  @override
+  String get g24Won => 'Semua baris dan kolom bersih';
+
+  @override
+  String get g24Hint => 'Ketuk kotak untuk mengarsirnya.';
+
+  @override
+  String get g24ShadedState => 'terarsir';
+
+  @override
+  String get g24CircledState => 'dilingkari';
+
+  @override
+  String get g25Objective =>
+      'Warnai kisi agar setiap angka berada di pulau seukuran angka itu, dan sisanya satu laut yang tersambung.';
+
+  @override
+  String get g25Rule1 =>
+      'Ketuk sel untuk berganti: kosong → laut → pulau → kosong.';
+
+  @override
+  String get g25Rule2 =>
+      'Setiap pulau memuat tepat satu angka yang sama dengan ukurannya.';
+
+  @override
+  String get g25Rule3 => 'Pulau tidak pernah bersentuhan sisi dengan sisi.';
+
+  @override
+  String get g25Rule4 => 'Laut adalah satu kesatuan dan tidak memuat blok 2×2.';
+
+  @override
+  String get g25Tip1 =>
+      'Sel di antara dua angka pasti laut; tidak bisa milik keduanya.';
+
+  @override
+  String get g25Tip2 =>
+      'Mulailah dari angka 1: semua tetangga angka 1 adalah laut.';
+
+  @override
+  String get g25Pool => 'Ada blok 2×2 yang semuanya laut.';
+
+  @override
+  String get g25SeaSplit => 'Laut terpecah menjadi beberapa bagian.';
+
+  @override
+  String get g25BadIsland => 'Ada pulau yang ukurannya salah.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sel belum ditentukan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'Warnai satu sel';
+
+  @override
+  String get g25Sea => 'Laut';
+
+  @override
+  String get g25Left => 'Sisa';
+
+  @override
+  String get g25Won => 'Semua pulau berukuran tepat';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'pulau $size';
+  }
+
+  @override
+  String get g25SeaState => 'laut';
+
+  @override
+  String get g25IslandState => 'pulau';
+
+  @override
+  String get g26Objective =>
+      'Gambar satu lingkaran tertutup di sepanjang titik-titik.';
+
+  @override
+  String get g26Rule1 =>
+      'Ketuk di antara dua titik untuk berganti: kosong → garis → silang → kosong.';
+
+  @override
+  String get g26Rule2 =>
+      'Angka menunjukkan berapa dari empat sisi sel itu yang dilalui lingkaran.';
+
+  @override
+  String get g26Rule3 =>
+      'Lingkaran tidak pernah bercabang atau memotong dirinya sendiri.';
+
+  @override
+  String get g26Rule4 =>
+      'Semua garis harus membentuk satu lingkaran, bukan beberapa.';
+
+  @override
+  String get g26Tip1 =>
+      'Angka 0 berarti tak ada sisi yang dipakai; silang keempatnya segera.';
+
+  @override
+  String get g26Tip2 =>
+      'Tanda silang sama bergunanya dengan garis; mencoret satu sisi mempersempit sisanya.';
+
+  @override
+  String get g26Start => 'Ketuk di antara dua titik untuk menggambar garis.';
+
+  @override
+  String get g26Branch => 'Ada titik dengan lebih dari dua garis.';
+
+  @override
+  String get g26WrongClue => 'Ada angka yang tidak cocok dengan sisinya.';
+
+  @override
+  String get g26LooseEnd => 'Garis punya ujung yang lepas.';
+
+  @override
+  String get g26TwoLoops => 'Ada lebih dari satu lingkaran.';
+
+  @override
+  String get g26DrawOne => 'Gambar satu garis';
+
+  @override
+  String get g26Lines => 'Garis';
+
+  @override
+  String get g26Won => 'Satu lingkaran sempurna';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'Sisi mendatar dari baris $row, kolom $col, $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'Sisi menurun dari baris $row, kolom $col, $state';
+  }
+
+  @override
+  String get g26Blank => 'kosong';
+
+  @override
+  String get g26Line => 'garis';
+
+  @override
+  String get g27Objective =>
+      'Terangi setiap kotak putih tanpa dua lampu saling menyinari.';
+
+  @override
+  String get g27Rule1 =>
+      'Ketuk kotak putih untuk berganti: kosong → lampu → silang → kosong.';
+
+  @override
+  String get g27Rule2 =>
+      'Lampu menerangi kotaknya serta baris dan kolomnya sampai terhalang dinding.';
+
+  @override
+  String get g27Rule3 => 'Tidak boleh ada lampu yang menyinari lampu lain.';
+
+  @override
+  String get g27Rule4 =>
+      'Dinding berangka harus bersentuhan dengan tepat sebanyak itu lampu.';
+
+  @override
+  String get g27Tip1 =>
+      'Angka 0 menutup keempat kotak di sebelahnya; silang segera.';
+
+  @override
+  String get g27Tip2 =>
+      'Angka 4 mengisi keempatnya; angka 3 di sudut hampir sama pastinya.';
+
+  @override
+  String get g27SeeEachOther => 'Dua lampu saling menyinari.';
+
+  @override
+  String get g27WrongClue =>
+      'Ada dinding berangka dengan jumlah lampu yang salah.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kotak masih gelap.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'Pasang satu lampu';
+
+  @override
+  String get g27Bulbs => 'Lampu';
+
+  @override
+  String get g27DarkPill => 'Gelap';
+
+  @override
+  String get g27Won => 'Semua kotak terang';
+
+  @override
+  String get g27Wall => 'dinding';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'dinding butuh $count';
+  }
+
+  @override
+  String get g27Lit => 'terang';
+
+  @override
+  String get g27DarkState => 'gelap';
+
+  @override
+  String get g27Bulb => 'lampu';
+
+  @override
+  String get g28Objective =>
+      'Dirikan satu tenda di samping setiap pohon, sesuai angka baris dan kolom.';
+
+  @override
+  String get g28Rule1 =>
+      'Ketuk kotak untuk berganti: kosong → tenda → rumput → kosong.';
+
+  @override
+  String get g28Rule2 =>
+      'Setiap tenda berpasangan dengan satu pohon tepat di atas, bawah, kiri, atau kanannya.';
+
+  @override
+  String get g28Rule3 => 'Dua tenda tidak boleh bersentuhan, bahkan di sudut.';
+
+  @override
+  String get g28Rule4 =>
+      'Angka menunjukkan berapa tenda di baris atau kolom itu.';
+
+  @override
+  String get g28Tip1 =>
+      'Baris atau kolom bertanda 0 bisa langsung diisi rumput.';
+
+  @override
+  String get g28Tip2 =>
+      'Pohon dengan hanya satu tetangga kosong memaksa tenda di sana.';
+
+  @override
+  String get g28Touching => 'Dua tenda bersentuhan.';
+
+  @override
+  String get g28NoPairing => 'Tenda tidak berpasangan dengan pohon.';
+
+  @override
+  String get g28WrongCount => 'Ada jumlah baris atau kolom yang tidak cocok.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tenda lagi harus didirikan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'Dirikan satu tenda';
+
+  @override
+  String get g28Tents => 'Tenda';
+
+  @override
+  String get g28Trees => 'Pohon';
+
+  @override
+  String get g28Won => 'Setiap pohon punya tendanya';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kolom $column butuh $count tenda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Baris $row butuh $count tenda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'pohon';
+
+  @override
+  String get g28Tent => 'tenda';
+
+  @override
+  String get g28Grass => 'rumput';
+
+  @override
+  String get g29Objective =>
+      'Isi sel agar setiap baris dan kolom cocok dengan petunjuknya.';
+
+  @override
+  String get g29Rule1 =>
+      'Ketuk sel untuk berganti: belum tahu → terisi → dipahat → belum tahu.';
+
+  @override
+  String get g29Rule2 =>
+      'Petunjuk menyebut panjang blok terisi di garis itu secara berurutan.';
+
+  @override
+  String get g29Rule3 =>
+      'Blok dipisahkan setidaknya oleh satu sel yang dipahat.';
+
+  @override
+  String get g29Rule4 =>
+      'Bentuknya ketemu saat setiap baris dan kolom terbaca benar.';
+
+  @override
+  String get g29Tip1 =>
+      'Petunjuk yang sama dengan panjang garis mengisi seluruh garis.';
+
+  @override
+  String get g29Tip2 =>
+      'Memahat sel sama bergunanya dengan mengisinya; itu memisahkan blok.';
+
+  @override
+  String get g29SettleOne => 'Tetapkan satu sel';
+
+  @override
+  String get g29Lines => 'Garis';
+
+  @override
+  String get g29Won => 'Bentuknya benar';
+
+  @override
+  String get g29NewShape => 'Bentuk Baru';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count garis belum cocok.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'Kolom $column, petunjuk $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'Baris $row, petunjuk $runs';
+  }
+
+  @override
+  String get g29Zero => 'nol';
+
+  @override
+  String get g29FilledState => 'terisi';
+
+  @override
+  String get g29Carved => 'dipahat';
+
+  @override
+  String get g30Objective =>
+      'Isi kisi agar setiap baris dan kolom memuat tiap angka sekali, dan setiap kandang mencapai targetnya.';
+
+  @override
+  String get g30Rule1 => 'Ketuk sel, lalu ketuk angka untuk menaruhnya.';
+
+  @override
+  String get g30Rule2 =>
+      'Kandang adalah kelompok bergaris tebal; labelnya menyebut target dan operasinya.';
+
+  @override
+  String get g30Rule3 => 'Pengurangan dan pembagian berlaku ke arah mana pun.';
+
+  @override
+  String get g30Rule4 => 'Kandang dengan angka saja berisi angka itu.';
+
+  @override
+  String get g30Tip1 => 'Kandang satu sel itu gratis; isi lebih dulu.';
+
+  @override
+  String get g30Tip2 =>
+      'Kandang dua sel dengan hasil kali besar biasanya punya sedikit pilihan.';
+
+  @override
+  String get g30FillOne => 'Isi satu sel';
+
+  @override
+  String get g30Cages => 'Kandang';
+
+  @override
+  String get g30Won => 'Semua kandang pas';
+
+  @override
+  String g30Holds(Object target) {
+    return 'Sel ini berisi $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'Kandang ini menghasilkan $target dari $count sel.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'kandang $label';
+  }
 }

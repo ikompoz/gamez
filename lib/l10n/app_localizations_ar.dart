@@ -2485,4 +2485,608 @@ class AppLocalizationsAr extends AppLocalizations {
   String g20LetterFound(Object letter) {
     return '$letter، تم العثور عليه';
   }
+
+  @override
+  String get commonConflict => 'تعارض';
+
+  @override
+  String commonDigit(Object digit) {
+    return 'الرقم $digit';
+  }
+
+  @override
+  String get commonNewBoard => 'لوحة جديدة';
+
+  @override
+  String get commonNeeded => 'المطلوب';
+
+  @override
+  String get commonFilled => 'المملوءة';
+
+  @override
+  String get commonUndecided => 'غير محسومة';
+
+  @override
+  String get commonCrossed => 'مشطوبة';
+
+  @override
+  String get commonTarget => 'الهدف';
+
+  @override
+  String get g22Objective =>
+      'حرّك القطع حتى تُقرأ من 1 إلى 8 والفراغ في الأخير.';
+
+  @override
+  String get g22Rule1 => 'اضغط على قطعة بجانب الفراغ لتحريكها إليه.';
+
+  @override
+  String get g22Rule2 => 'القطع الأبعد في الصف أو العمود نفسه تنزلق معًا.';
+
+  @override
+  String get g22Rule3 => 'كل توزيع قابل للحل بالتأكيد.';
+
+  @override
+  String get g22Tip1 =>
+      'أكمل الصف العلوي أولًا ثم العمود الأيسر؛ والباقي لغز 2×2.';
+
+  @override
+  String get g22Tip2 =>
+      'يبيّن الهدف أقل عدد ممكن من الحركات انطلاقًا من لوحتك الأولى.';
+
+  @override
+  String get g22Perfect => 'ممتاز — حُلّ بأقل عدد ممكن من الحركات';
+
+  @override
+  String g22Solved(num count, Object best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُلّ في $count حركة (الأفضل الممكن $best)',
+      many: 'حُلّ في $count حركة (الأفضل الممكن $best)',
+      few: 'حُلّ في $count حركات (الأفضل الممكن $best)',
+      two: 'حُلّ في حركتين (الأفضل الممكن $best)',
+      one: 'حُلّ في حركة واحدة (الأفضل الممكن $best)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g22Hint => 'اضغط على قطعة بجانب الفراغ.';
+
+  @override
+  String get g22Gap => 'الفراغ';
+
+  @override
+  String g22Tile(Object value, Object row, Object col) {
+    return 'القطعة $value، الصف $row، العمود $col';
+  }
+
+  @override
+  String get g22InPlace => 'في مكانها';
+
+  @override
+  String get g22CanMove => 'يمكن تحريكها';
+
+  @override
+  String get g23Objective =>
+      'املأ كل مربع أبيض بأرقام من 1 إلى 9 بحيث يساوي مجموع كل مقطع دليله.';
+
+  @override
+  String get g23Rule1 => 'الدليل فوق القطر هو مجموع المقطع الذي على يمينه.';
+
+  @override
+  String get g23Rule2 => 'الدليل تحت القطر هو مجموع المقطع الذي تحته.';
+
+  @override
+  String get g23Rule3 => 'لا يتكرر أي رقم داخل المقطع الواحد.';
+
+  @override
+  String get g23Rule4 => 'اضغط على مربع ثم على رقم لوضعه.';
+
+  @override
+  String get g23Tip1 =>
+      'ابدأ بالمقاطع القصيرة ذات المجاميع المتطرفة: 3 في مربعين لا تكون إلا 1 و2.';
+
+  @override
+  String get g23Tip2 => 'المربع المشترك بين مقطعين مقيَّد مرتين؛ ابدأ منه.';
+
+  @override
+  String get g23Reveal => 'اكشف الحل';
+
+  @override
+  String get g23Boards => 'اللوحات';
+
+  @override
+  String get g23Won => 'كل المجاميع صحيحة';
+
+  @override
+  String get g23Block => 'مربع مغلق';
+
+  @override
+  String g23Clue(Object parts) {
+    return 'الدليل: $parts';
+  }
+
+  @override
+  String g23ClueDown(Object sum) {
+    return 'عموديًا $sum';
+  }
+
+  @override
+  String g23ClueAcross(Object sum) {
+    return 'أفقيًا $sum';
+  }
+
+  @override
+  String get g24Objective =>
+      'ظلّل مربعات حتى لا يتكرر أي رقم في أي صف أو عمود.';
+
+  @override
+  String get g24Rule1 => 'اضغط مرة للتظليل، ومرة للتدوير، ومرة للمسح.';
+
+  @override
+  String get g24Rule2 => 'لا يجوز أن يتشارك مربعان مظللان ضلعًا.';
+
+  @override
+  String get g24Rule3 =>
+      'يجب أن تبقى كل المربعات غير المظللة متصلة كمنطقة واحدة.';
+
+  @override
+  String get g24Rule4 => 'لا يستحق التظليل إلا الرقم المكرر.';
+
+  @override
+  String get g24Tip1 => 'ثلاثة أرقام متماثلة متتالية تعني أن الأوسط يبقى.';
+
+  @override
+  String get g24Tip2 =>
+      'التدوير ملاحظة لنفسك؛ استخدمه للمربعات التي ثبت بقاؤها.';
+
+  @override
+  String get g24Repeats => 'ما زال رقم يتكرر في صف أو عمود.';
+
+  @override
+  String get g24Touching => 'مربعان مظللان متلاصقان.';
+
+  @override
+  String get g24NotRepeat => 'مربع مظلل لم يكن مكررًا.';
+
+  @override
+  String get g24Split => 'المربعات غير المظللة مقسمة إلى مناطق منفصلة.';
+
+  @override
+  String get g24ShadeOne => 'ظلّل مربعًا واحدًا';
+
+  @override
+  String get g24Shaded => 'المظللة';
+
+  @override
+  String get g24Won => 'لا تكرار في أي صف أو عمود';
+
+  @override
+  String get g24Hint => 'اضغط على مربع لتظليله.';
+
+  @override
+  String get g24ShadedState => 'مظلل';
+
+  @override
+  String get g24CircledState => 'مُدوَّر';
+
+  @override
+  String get g25Objective =>
+      'لوّن الشبكة بحيث يقع كل رقم على جزيرة بحجمه، ويكون الباقي بحرًا واحدًا متصلًا.';
+
+  @override
+  String get g25Rule1 => 'اضغط على خلية للتبديل: فارغة ← بحر ← جزيرة ← فارغة.';
+
+  @override
+  String get g25Rule2 => 'تحمل كل جزيرة رقمًا واحدًا بالضبط يساوي حجمها.';
+
+  @override
+  String get g25Rule3 => 'لا تتلامس الجزر جنبًا إلى جنب أبدًا.';
+
+  @override
+  String get g25Rule4 => 'البحر قطعة واحدة ولا يحوي مربعًا 2×2.';
+
+  @override
+  String get g25Tip1 =>
+      'الخلية بين رقمين يجب أن تكون بحرًا؛ فلا يمكن أن تنتمي إلى كليهما.';
+
+  @override
+  String get g25Tip2 => 'ابدأ بالآحاد: كل جار للرقم 1 بحر.';
+
+  @override
+  String get g25Pool => 'مربع 2×2 كله بحر.';
+
+  @override
+  String get g25SeaSplit => 'البحر مقسّم إلى أجزاء منفصلة.';
+
+  @override
+  String get g25BadIsland => 'جزيرة بحجم خاطئ.';
+
+  @override
+  String g25Undecided(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية غير محسومة.',
+      many: 'بقيت $count خلية غير محسومة.',
+      few: 'بقيت $count خلايا غير محسومة.',
+      two: 'بقيت خليتان غير محسومتين.',
+      one: 'بقيت خلية واحدة غير محسومة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g25PaintOne => 'لوّن خلية واحدة';
+
+  @override
+  String get g25Sea => 'البحر';
+
+  @override
+  String get g25Left => 'المتبقي';
+
+  @override
+  String get g25Won => 'كل الجزر بالحجم الصحيح';
+
+  @override
+  String g25IslandOf(Object size) {
+    return 'جزيرة من $size';
+  }
+
+  @override
+  String get g25SeaState => 'بحر';
+
+  @override
+  String get g25IslandState => 'جزيرة';
+
+  @override
+  String get g26Objective => 'ارسم حلقة مغلقة واحدة على طول النقاط.';
+
+  @override
+  String get g26Rule1 =>
+      'اضغط بين نقطتين للتبديل: لا شيء ← خط ← علامة × ← لا شيء.';
+
+  @override
+  String get g26Rule2 =>
+      'يبيّن الرقم عدد أضلاع الخلية الأربعة التي تمر بها الحلقة.';
+
+  @override
+  String get g26Rule3 => 'لا تتفرع الحلقة ولا تتقاطع مع نفسها أبدًا.';
+
+  @override
+  String get g26Rule4 => 'يجب أن تشكّل كل الخطوط حلقة واحدة لا عدة حلقات.';
+
+  @override
+  String get g26Tip1 => 'الصفر يعني أنه لا يُستخدم أي ضلع؛ اشطب الأربعة فورًا.';
+
+  @override
+  String get g26Tip2 => 'علامات × مفيدة كالخطوط؛ استبعاد ضلع يضيّق الباقي.';
+
+  @override
+  String get g26Start => 'اضغط بين نقطتين لترسم خطًا.';
+
+  @override
+  String get g26Branch => 'نقطة عليها أكثر من خطين.';
+
+  @override
+  String get g26WrongClue => 'رقم لا يطابق أضلاعه.';
+
+  @override
+  String get g26LooseEnd => 'للخط طرف سائب.';
+
+  @override
+  String get g26TwoLoops => 'توجد أكثر من حلقة.';
+
+  @override
+  String get g26DrawOne => 'ارسم خطًا واحدًا';
+
+  @override
+  String get g26Lines => 'الخطوط';
+
+  @override
+  String get g26Won => 'حلقة واحدة مكتملة';
+
+  @override
+  String g26EdgeAcross(Object row, Object col, Object state) {
+    return 'ضلع أفقي من الصف $row، العمود $col، $state';
+  }
+
+  @override
+  String g26EdgeDown(Object row, Object col, Object state) {
+    return 'ضلع عمودي من الصف $row، العمود $col، $state';
+  }
+
+  @override
+  String get g26Blank => 'فارغ';
+
+  @override
+  String get g26Line => 'خط';
+
+  @override
+  String get g27Objective =>
+      'أضئ كل مربع أبيض دون أن يضيء مصباحان أحدهما على الآخر.';
+
+  @override
+  String get g27Rule1 =>
+      'اضغط على مربع أبيض للتبديل: فارغ ← مصباح ← علامة × ← فارغ.';
+
+  @override
+  String get g27Rule2 =>
+      'يضيء المصباح مربعه ويمتد ضوؤه على الصف والعمود حتى يوقفه جدار.';
+
+  @override
+  String get g27Rule3 => 'لا يجوز أن يضيء مصباح على مصباح آخر.';
+
+  @override
+  String get g27Rule4 =>
+      'الجدار المرقّم يجب أن يلامس هذا العدد من المصابيح بالضبط.';
+
+  @override
+  String get g27Tip1 => 'الصفر يستبعد المربعات الأربعة المجاورة؛ اشطبها فورًا.';
+
+  @override
+  String get g27Tip2 => 'الرقم 4 يملأ الأربعة، و3 في الزاوية شبه محسومة كذلك.';
+
+  @override
+  String get g27SeeEachOther => 'مصباحان يضيء أحدهما على الآخر.';
+
+  @override
+  String get g27WrongClue => 'جدار مرقّم عدد مصابيحه خاطئ.';
+
+  @override
+  String g27Dark(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ما زال $count مربع مظلمًا.',
+      many: 'ما زال $count مربعًا مظلمًا.',
+      few: 'ما زالت $count مربعات مظلمة.',
+      two: 'ما زال مربعان مظلمين.',
+      one: 'ما زال مربع واحد مظلمًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g27PlaceOne => 'ضع مصباحًا واحدًا';
+
+  @override
+  String get g27Bulbs => 'المصابيح';
+
+  @override
+  String get g27DarkPill => 'مظلمة';
+
+  @override
+  String get g27Won => 'كل المربعات مضاءة';
+
+  @override
+  String get g27Wall => 'جدار';
+
+  @override
+  String g27WallNeeding(Object count) {
+    return 'جدار يحتاج $count';
+  }
+
+  @override
+  String get g27Lit => 'مضاء';
+
+  @override
+  String get g27DarkState => 'مظلم';
+
+  @override
+  String get g27Bulb => 'مصباح';
+
+  @override
+  String get g28Objective =>
+      'انصب خيمة بجانب كل شجرة بما يطابق أعداد الصفوف والأعمدة.';
+
+  @override
+  String get g28Rule1 => 'اضغط على مربع للتبديل: فارغ ← خيمة ← عشب ← فارغ.';
+
+  @override
+  String get g28Rule2 =>
+      'تقترن كل خيمة بشجرة واحدة فوقها أو تحتها أو يسارها أو يمينها مباشرة.';
+
+  @override
+  String get g28Rule3 => 'لا تتلامس خيمتان، ولا حتى من الزاوية.';
+
+  @override
+  String get g28Rule4 => 'تبيّن الأرقام عدد الخيام في ذلك الصف أو العمود.';
+
+  @override
+  String get g28Tip1 => 'يمكن ملء الصف أو العمود المعلَّم بـ 0 بالعشب فورًا.';
+
+  @override
+  String get g28Tip2 => 'الشجرة التي لها جار حر واحد فقط تفرض وضع الخيمة فيه.';
+
+  @override
+  String get g28Touching => 'خيمتان متلامستان.';
+
+  @override
+  String get g28NoPairing => 'الخيام لا تقترن بالأشجار.';
+
+  @override
+  String get g28WrongCount => 'عدد صف أو عمود لا يطابق.';
+
+  @override
+  String g28Left(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خيمة للنصب.',
+      many: 'بقيت $count خيمة للنصب.',
+      few: 'بقيت $count خيام للنصب.',
+      two: 'بقيت خيمتان للنصب.',
+      one: 'بقيت خيمة واحدة للنصب.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28PitchOne => 'انصب خيمة واحدة';
+
+  @override
+  String get g28Tents => 'الخيام';
+
+  @override
+  String get g28Trees => 'الأشجار';
+
+  @override
+  String get g28Won => 'لكل شجرة خيمتها';
+
+  @override
+  String g28ColumnNeeds(num count, Object column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العمود $column يحتاج $count خيمة',
+      many: 'العمود $column يحتاج $count خيمة',
+      few: 'العمود $column يحتاج $count خيام',
+      two: 'العمود $column يحتاج خيمتين',
+      one: 'العمود $column يحتاج خيمة واحدة',
+      zero: 'العمود $column لا يحتاج خيامًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g28RowNeeds(num count, Object row) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الصف $row يحتاج $count خيمة',
+      many: 'الصف $row يحتاج $count خيمة',
+      few: 'الصف $row يحتاج $count خيام',
+      two: 'الصف $row يحتاج خيمتين',
+      one: 'الصف $row يحتاج خيمة واحدة',
+      zero: 'الصف $row لا يحتاج خيامًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g28Tree => 'شجرة';
+
+  @override
+  String get g28Tent => 'خيمة';
+
+  @override
+  String get g28Grass => 'عشب';
+
+  @override
+  String get g29Objective => 'املأ الخلايا بحيث يطابق كل صف وعمود دليله.';
+
+  @override
+  String get g29Rule1 =>
+      'اضغط على خلية للتبديل: مجهولة ← مملوءة ← محفورة ← مجهولة.';
+
+  @override
+  String get g29Rule2 =>
+      'يسرد الدليل أطوال المقاطع المملوءة في ذلك الخط بالترتيب.';
+
+  @override
+  String get g29Rule3 => 'تفصل بين المقاطع خلية محفورة واحدة على الأقل.';
+
+  @override
+  String get g29Rule4 => 'يكتمل الشكل عندما يُقرأ كل صف وعمود بشكل صحيح.';
+
+  @override
+  String get g29Tip1 => 'الدليل الذي يساوي طول الخط يملؤه كله.';
+
+  @override
+  String get g29Tip2 => 'حفر خلية مفيد مثل ملئها؛ فهو يفصل المقاطع.';
+
+  @override
+  String get g29SettleOne => 'احسم خلية واحدة';
+
+  @override
+  String get g29Lines => 'الخطوط';
+
+  @override
+  String get g29Won => 'الشكل صحيح';
+
+  @override
+  String get g29NewShape => 'شكل جديد';
+
+  @override
+  String g29ToMatch(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count خط لم يطابق.',
+      many: 'بقي $count خطًا لم يطابق.',
+      few: 'بقيت $count خطوط لم تطابق.',
+      two: 'بقي خطان لم يطابقا.',
+      one: 'بقي خط واحد لم يطابق.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g29ColumnClue(Object column, Object runs) {
+    return 'العمود $column، الدليل $runs';
+  }
+
+  @override
+  String g29RowClue(Object row, Object runs) {
+    return 'الصف $row، الدليل $runs';
+  }
+
+  @override
+  String get g29Zero => 'صفر';
+
+  @override
+  String get g29FilledState => 'مملوءة';
+
+  @override
+  String get g29Carved => 'محفورة';
+
+  @override
+  String get g30Objective =>
+      'املأ الشبكة بحيث يحتوي كل صف وعمود على كل رقم مرة واحدة، ويحقق كل قفص هدفه.';
+
+  @override
+  String get g30Rule1 => 'اضغط على خلية ثم على رقم لوضعه.';
+
+  @override
+  String get g30Rule2 =>
+      'القفص هو المجموعة المحاطة بخط عريض؛ وعلامته تبيّن الهدف والعملية.';
+
+  @override
+  String get g30Rule3 => 'الطرح والقسمة يصلحان بأي ترتيب.';
+
+  @override
+  String get g30Rule4 => 'القفص الذي عليه رقم فقط يحتوي ذلك الرقم.';
+
+  @override
+  String get g30Tip1 => 'الأقفاص ذات الخلية الواحدة مجانية؛ املأها أولًا.';
+
+  @override
+  String get g30Tip2 =>
+      'القفص ذو الخليتين بحاصل ضرب كبير له خيارات قليلة عادةً.';
+
+  @override
+  String get g30FillOne => 'املأ خلية واحدة';
+
+  @override
+  String get g30Cages => 'الأقفاص';
+
+  @override
+  String get g30Won => 'كل الأقفاص صحيحة';
+
+  @override
+  String g30Holds(Object target) {
+    return 'تحتوي هذه الخلية على $target.';
+  }
+
+  @override
+  String g30Makes(Object target, Object count) {
+    return 'هذا القفص يعطي $target من $count خلايا.';
+  }
+
+  @override
+  String g30CageAnchor(Object label) {
+    return 'قفص $label';
+  }
 }
