@@ -50,6 +50,8 @@ abstract final class GameFeel {
   static final ValueNotifier<int> errors = ValueNotifier<int>(0);
 
   /// In tests nothing plays; a test can set this to see what would have.
+  /// While set, it takes every sound in place of the speaker, in any run
+  /// (the marketing films log what the app plays, to put it on the video).
   @visibleForTesting
   static void Function(Sfx sfx)? debugSoundSink;
 
@@ -122,8 +124,9 @@ abstract final class GameFeel {
 
   static void _play(Sfx sfx) {
     if (!_sound) return;
-    if (isInTest) {
-      debugSoundSink?.call(sfx);
+    final sink = debugSoundSink;
+    if (isInTest || sink != null) {
+      sink?.call(sfx);
       return;
     }
     try {
