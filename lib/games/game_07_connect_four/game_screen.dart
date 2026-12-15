@@ -159,7 +159,13 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in AiLevel.values)
-              PopupMenuItem(value: level, child: Text(levelName(l, level))),
+              PopupMenuItem(
+                value: level,
+                child: Text(
+                  levelName(l, level),
+                  textDirection: context.languageDirection,
+                ),
+              ),
           ],
         ),
       ],
@@ -184,6 +190,7 @@ class _GameScreenState extends State<GameScreen> {
         _statusText(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }

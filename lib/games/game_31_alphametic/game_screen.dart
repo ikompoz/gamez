@@ -134,7 +134,10 @@ class _GameScreenState extends State<GameScreen> {
             for (var i = 0; i < kAlphametics.length; i++)
               PopupMenuItem(
                 value: i,
-                child: Text('${i + 1}. ${kAlphametics[i].display}'),
+                child: Text(
+                  '${i + 1}. ${kAlphametics[i].display}',
+                  textDirection: context.languageDirection,
+                ),
               ),
           ],
         ),
@@ -258,6 +261,7 @@ class _WordRow extends StatelessWidget {
             prefix,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge,
+            textDirection: context.languageDirection,
           ),
         ),
         for (final letter in word.split(''))
@@ -294,6 +298,7 @@ class _Column extends StatelessWidget {
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
             ),
+            textDirection: context.languageDirection,
           ),
           Text(
             digit?.toString() ?? '·',
@@ -307,6 +312,7 @@ class _Column extends StatelessWidget {
                   : theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
             ),
+            textDirection: context.languageDirection,
           ),
         ],
       ),
@@ -328,7 +334,11 @@ class _Total extends StatelessWidget {
     final l = context.l10n;
 
     if (total == null || target == null) {
-      return Text(l.g31AssignAll, style: theme.textTheme.bodySmall);
+      return Text(
+        l.g31AssignAll,
+        style: theme.textTheme.bodySmall,
+        textDirection: context.languageDirection,
+      );
     }
 
     final matches = total == target;
@@ -339,6 +349,7 @@ class _Total extends StatelessWidget {
         color: matches ? GameColors.success : GameColors.danger,
         fontWeight: FontWeight.w600,
       ),
+      textDirection: context.languageDirection,
     );
   }
 }
@@ -397,6 +408,7 @@ class _LetterRow extends StatelessWidget {
                       // Ink on the lit tile, in light and dark.
                       color: selected == letter ? GameColors.ink : null,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),

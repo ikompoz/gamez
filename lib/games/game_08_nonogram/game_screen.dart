@@ -114,6 +114,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.size,
                     level.size,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -156,12 +157,12 @@ class _GameScreenState extends State<GameScreen> {
           ButtonSegment(
             value: false,
             icon: const Icon(Icons.square_rounded, size: 18),
-            label: Text(l.g08Fill),
+            label: Text(l.g08Fill, textDirection: context.languageDirection),
           ),
           ButtonSegment(
             value: true,
             icon: const Icon(Icons.close, size: 18),
-            label: Text(l.g08Cross),
+            label: Text(l.g08Cross, textDirection: context.languageDirection),
           ),
         ],
         selected: {_crossMode},

@@ -116,6 +116,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.size,
                     level.size,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -157,6 +158,7 @@ class _GameScreenState extends State<GameScreen> {
         unsatisfied == 0 ? l.commonSolved : l.g29ToMatch(unsatisfied),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -290,6 +292,7 @@ class _Clue extends StatelessWidget {
                 fontWeight: FontWeight.bold,
                 height: 1.1,
               ),
+              textDirection: context.languageDirection,
             ),
           ),
         ),

@@ -308,6 +308,7 @@ class _Square extends StatelessWidget {
                           ? GameColors.ink
                           : scheme.onSurface,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),

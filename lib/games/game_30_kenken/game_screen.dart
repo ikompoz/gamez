@@ -161,6 +161,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.size,
                     level.size,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -215,6 +216,7 @@ class _GameScreenState extends State<GameScreen> {
                   : l.g30Makes(widget.cageLabel(cage), cage.size),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
+              textDirection: context.languageDirection,
             ),
           ],
         ],
@@ -359,6 +361,7 @@ class _Square extends StatelessWidget {
                           ? GameColors.ink
                           : scheme.onSurface,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               // A digit grows in as it is entered.
@@ -380,6 +383,7 @@ class _Square extends StatelessWidget {
                               ? GameColors.ink
                               : scheme.onSurface,
                         ),
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ),

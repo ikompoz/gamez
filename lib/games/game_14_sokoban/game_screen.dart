@@ -166,6 +166,7 @@ class _GameScreenState extends State<GameScreen> {
                   value: i,
                   child: Text(
                     '${i + 1}. ${sokobanLevelName(l, kSokobanLevels[i].id)}',
+                    textDirection: context.languageDirection,
                   ),
                 ),
             ],
@@ -205,6 +206,7 @@ class _GameScreenState extends State<GameScreen> {
           sokobanLevelName(l, _game.levelId),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
+          textDirection: context.languageDirection,
         ),
       ),
     );

@@ -105,6 +105,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.size,
                     level.size,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -279,6 +280,7 @@ class _ColorBar extends StatelessWidget {
                         Text(
                           isCurrent ? '—' : '+$gain',
                           style: theme.textTheme.labelSmall,
+                          textDirection: context.languageDirection,
                         ),
                       ],
                     ),

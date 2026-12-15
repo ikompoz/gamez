@@ -130,6 +130,7 @@ class _GameScreenState extends State<GameScreen> {
                 value: level,
                 child: Text(
                   l.g11LevelOption(levelName(l, level), level.colors),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -273,7 +274,11 @@ class _GuessRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 22,
-            child: Text('$number', style: theme.textTheme.labelSmall),
+            child: Text(
+              '$number',
+              style: theme.textTheme.labelSmall,
+              textDirection: context.languageDirection,
+            ),
           ),
           for (var i = 0; i < code.length; i++)
             _Peg(
@@ -456,7 +461,10 @@ class _ColorPicker extends StatelessWidget {
         FilledButton.icon(
           onPressed: canSubmit ? onSubmit : null,
           icon: const Icon(Icons.check, size: 18),
-          label: Text(context.l10n.g11Submit),
+          label: Text(
+            context.l10n.g11Submit,
+            textDirection: context.languageDirection,
+          ),
         ),
       ],
     );

@@ -190,6 +190,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.rows,
                     level.cols,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -456,12 +457,12 @@ class _FlagModeToggle extends StatelessWidget {
         ButtonSegment(
           value: false,
           icon: const Icon(Icons.touch_app_outlined, size: 18),
-          label: Text(l.g03Reveal),
+          label: Text(l.g03Reveal, textDirection: context.languageDirection),
         ),
         ButtonSegment(
           value: true,
           icon: const Icon(Icons.flag_outlined, size: 18),
-          label: Text(l.g03Flag),
+          label: Text(l.g03Flag, textDirection: context.languageDirection),
         ),
       ],
       selected: {value},

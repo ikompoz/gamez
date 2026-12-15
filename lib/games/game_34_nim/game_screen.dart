@@ -179,7 +179,13 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final rule in NimRule.values)
-              PopupMenuItem(value: rule, child: Text(nimRuleName(l, rule))),
+              PopupMenuItem(
+                value: rule,
+                child: Text(
+                  nimRuleName(l, rule),
+                  textDirection: context.languageDirection,
+                ),
+              ),
           ],
         ),
       ],
@@ -224,6 +230,7 @@ class _GameScreenState extends State<GameScreen> {
                   : l.g34RuleMisereDesc,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
+              textDirection: context.languageDirection,
             ),
             const SizedBox(height: Insets.md),
             for (var i = 0; i < _game.piles.length; i++)
@@ -244,6 +251,7 @@ class _GameScreenState extends State<GameScreen> {
             _status(l),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           if (selected != null && !_game.isOver && !_thinking) ...[
             const SizedBox(height: Insets.sm),
@@ -307,11 +315,16 @@ class _Pile extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: scheme.onSurfaceVariant,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
               Expanded(
                 child: count == 0
-                    ? Text(l.commonEmpty, style: theme.textTheme.bodySmall)
+                    ? Text(
+                        l.commonEmpty,
+                        style: theme.textTheme.bodySmall,
+                        textDirection: context.languageDirection,
+                      )
                     : Wrap(
                         spacing: 6,
                         runSpacing: 6,

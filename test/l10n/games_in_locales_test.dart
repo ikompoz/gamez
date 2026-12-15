@@ -1,8 +1,11 @@
 // Every localized game, opened in every language on a phone with the real
 // fonts: its title is the translated name, and nothing overflows (an
 // overflow fails the test as an exception). A game joins once it leaves
-// kNotYetLocalized.
+// kNotYetLocalized. In Arabic, every paragraph with Arabic in it reads right
+// to left — GameScaffold lays the board and footer out left to right, so a
+// sentence there sets its own direction (`context.languageDirection`).
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/design/design.dart';
 import 'package:gamez/core/game_registry.dart';
@@ -53,10 +56,27 @@ void main() {
           reason: '$code: the title is the translated name',
         );
         expect(tester.takeException(), isNull, reason: code);
+        if (code == 'ar') _expectArabicReadsRightToLeft(tester);
       }
       // Stop timers and tickers of the last game before the test ends.
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
     });
   }
+}
+
+final _arabic = RegExp('[\u0600-\u06FF]');
+
+/// Fails on a paragraph that holds Arabic but is laid out left to right:
+/// its punctuation lands on the wrong side and a Latin or numeric run
+/// (a chess square, a score) swaps places with the words around it.
+void _expectArabicReadsRightToLeft(WidgetTester tester) {
+  final wrong = [
+    for (final paragraph
+        in tester.allRenderObjects.whereType<RenderParagraph>())
+      if (_arabic.hasMatch(paragraph.text.toPlainText()) &&
+          paragraph.textDirection != TextDirection.rtl)
+        paragraph.text.toPlainText(),
+  ];
+  expect(wrong, isEmpty, reason: 'Arabic laid out left to right');
 }

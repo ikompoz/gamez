@@ -179,6 +179,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.columns,
                     level.rows,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -227,6 +228,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -325,6 +327,7 @@ class _CardTile extends StatelessWidget {
                           child: Text(
                             _symbols[card.symbol % _symbols.length],
                             style: const TextStyle(fontSize: 32),
+                            textDirection: context.languageDirection,
                           ),
                         ),
                       )

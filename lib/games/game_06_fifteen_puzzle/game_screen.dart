@@ -109,6 +109,7 @@ class _GameScreenState extends State<GameScreen> {
         l.g06Footer,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }

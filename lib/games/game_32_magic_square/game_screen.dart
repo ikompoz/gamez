@@ -144,6 +144,7 @@ class _GameScreenState extends State<GameScreen> {
                 value: level,
                 child: Text(
                   l.g32LevelOption(level.size, level.size, level.magicConstant),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -193,6 +194,7 @@ class _GameScreenState extends State<GameScreen> {
             l.g32MustSum(_game.magicConstant),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
+            textDirection: context.languageDirection,
           ),
         ],
       ),
@@ -332,6 +334,7 @@ class _Square extends StatelessWidget {
                           ? scheme.onSurfaceVariant
                           : scheme.onSurface,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),

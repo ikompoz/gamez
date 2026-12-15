@@ -142,7 +142,7 @@ class _GameScreenState extends State<GameScreen> {
                   AiLevel.easy => l.g18AiEasy,
                   AiLevel.normal => l.g18AiNormal,
                   AiLevel.hard => l.g18AiHard,
-                }),
+                }, textDirection: context.languageDirection),
               ),
           ],
         ),
@@ -212,6 +212,7 @@ class _GameScreenState extends State<GameScreen> {
         _lastEvent(l),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -252,12 +253,17 @@ class _BoardSection extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: context.look.text.display(18)),
+                Text(
+                  title,
+                  style: context.look.text.display(18),
+                  textDirection: context.languageDirection,
+                ),
                 Text(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ],
             ),

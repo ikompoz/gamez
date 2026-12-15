@@ -163,7 +163,10 @@ class _GameScreenState extends State<GameScreen> {
             for (final variant in Variant.values)
               PopupMenuItem(
                 value: variant,
-                child: Text(variantName(l, variant)),
+                child: Text(
+                  variantName(l, variant),
+                  textDirection: context.languageDirection,
+                ),
               ),
           ],
         ),
@@ -211,6 +214,7 @@ class _GameScreenState extends State<GameScreen> {
         _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -313,6 +317,7 @@ class _Cell extends StatelessWidget {
                                 ? GameColors.info
                                 : GameColors.danger,
                           ),
+                          textDirection: context.languageDirection,
                         ),
                       ),
                     ),

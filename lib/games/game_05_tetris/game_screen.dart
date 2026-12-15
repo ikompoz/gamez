@@ -339,7 +339,10 @@ class _PlayArea extends StatelessWidget {
                           child: FilledButton.icon(
                             onPressed: onStart,
                             icon: const Icon(Icons.play_arrow),
-                            label: Text(context.l10n.commonStart),
+                            label: Text(
+                              context.l10n.commonStart,
+                              textDirection: context.languageDirection,
+                            ),
                           ),
                         ),
                       ),
@@ -395,6 +398,7 @@ class _PreviewSlot extends StatelessWidget {
           label.toUpperCase(),
           textAlign: TextAlign.center,
           style: theme.textTheme.labelSmall,
+          textDirection: context.languageDirection,
         ),
         const SizedBox(height: Insets.xs),
         Semantics(

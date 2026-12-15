@@ -249,7 +249,10 @@ class _GameScreenState extends State<GameScreen> {
             for (final difficulty in Difficulty.values)
               PopupMenuItem(
                 value: difficulty,
-                child: Text(levelName(l, difficulty)),
+                child: Text(
+                  levelName(l, difficulty),
+                  textDirection: context.languageDirection,
+                ),
               ),
           ],
         ),
@@ -298,6 +301,7 @@ class _GameScreenState extends State<GameScreen> {
         _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }

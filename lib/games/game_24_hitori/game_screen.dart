@@ -133,6 +133,7 @@ class _GameScreenState extends State<GameScreen> {
                     level.size,
                     level.size,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -174,6 +175,7 @@ class _GameScreenState extends State<GameScreen> {
         _problem(l) ?? l.g24Hint,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }

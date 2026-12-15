@@ -133,6 +133,7 @@ class _GameScreenState extends State<GameScreen> {
         l.g22Hint,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }

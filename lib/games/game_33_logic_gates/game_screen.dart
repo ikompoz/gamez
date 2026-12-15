@@ -158,11 +158,17 @@ class _GameScreenState extends State<GameScreen> {
             for (var i = 0; i < kCircuits.length; i++)
               PopupMenuItem(
                 value: i,
-                child: Text('${i + 1}. ${circuitTitle(l, kCircuits[i])}'),
+                child: Text(
+                  '${i + 1}. ${circuitTitle(l, kCircuits[i])}',
+                  textDirection: context.languageDirection,
+                ),
               ),
             PopupMenuItem(
               value: kCircuits.length,
-              child: Text(l.g33RandomOption),
+              child: Text(
+                l.g33RandomOption,
+                textDirection: context.languageDirection,
+              ),
             ),
           ],
         ),
@@ -212,11 +218,13 @@ class _GameScreenState extends State<GameScreen> {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
+              textDirection: context.languageDirection,
             ),
             const SizedBox(height: Insets.xs),
             Text(
               l.g33Depth(circuit.steps.length, circuit.depth),
               style: theme.textTheme.bodySmall,
+              textDirection: context.languageDirection,
             ),
             if (_hintVisible) ...[
               const SizedBox(height: Insets.sm),
@@ -226,6 +234,7 @@ class _GameScreenState extends State<GameScreen> {
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
+                textDirection: context.languageDirection,
               ),
             ],
             const SizedBox(height: Insets.lg),
@@ -239,7 +248,10 @@ class _GameScreenState extends State<GameScreen> {
           ? TextButton.icon(
               onPressed: _nextRound,
               icon: const Icon(Icons.refresh),
-              label: Text(_isRandomLevel ? l.g33Another : l.g33NewInputs),
+              label: Text(
+                _isRandomLevel ? l.g33Another : l.g33NewInputs,
+                textDirection: context.languageDirection,
+              ),
             )
           : _AnswerButtons(onAnswer: _onAnswer),
     );
@@ -272,7 +284,11 @@ class _Switches extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(names[i], style: theme.textTheme.labelMedium),
+                  Text(
+                    names[i],
+                    style: theme.textTheme.labelMedium,
+                    textDirection: context.languageDirection,
+                  ),
                   const SizedBox(height: 2),
                   AnimatedContainer(
                     duration: motion(context, Motion.instant),
@@ -298,6 +314,7 @@ class _Switches extends StatelessWidget {
                               ? GameColors.ink
                               : theme.colorScheme.onSurfaceVariant,
                         ),
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ),
@@ -391,6 +408,7 @@ class _GateRow extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                   color: onRow,
                 ),
+                textDirection: context.languageDirection,
               ),
             ),
             Expanded(
@@ -410,6 +428,7 @@ class _GateRow extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     color: onRow,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
             _Bit(value: value, visible: showValue),
@@ -475,6 +494,7 @@ class _Bit extends StatelessWidget {
               ? GameColors.ink
               : theme.colorScheme.onSurfaceVariant,
         ),
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -494,6 +514,7 @@ class _AnswerButtons extends StatelessWidget {
         Text(
           context.l10n.g33Question,
           style: Theme.of(context).textTheme.bodySmall,
+          textDirection: context.languageDirection,
         ),
         const SizedBox(height: Insets.sm),
         Row(
@@ -517,6 +538,7 @@ class _AnswerButtons extends StatelessWidget {
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
+                      textDirection: context.languageDirection,
                     ),
                   ),
                 ),

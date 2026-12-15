@@ -213,13 +213,17 @@ class _GameScreenState extends State<GameScreen> {
             _statusText(l),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           if (_game.phase == SimonPhase.idle) ...[
             const SizedBox(height: Insets.sm),
             FilledButton.icon(
               onPressed: _start,
               icon: const Icon(Icons.play_arrow),
-              label: Text(l.commonStart),
+              label: Text(
+                l.commonStart,
+                textDirection: context.languageDirection,
+              ),
             ),
           ],
         ],
@@ -330,6 +334,7 @@ class _PadButton extends StatelessWidget {
                   // Every pad, lit or resting, is light enough for ink.
                   color: GameColors.ink,
                 ),
+                textDirection: context.languageDirection,
               ),
             ),
           ),

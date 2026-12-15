@@ -168,7 +168,13 @@ class _GameScreenState extends State<GameScreen> {
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in Difficulty.values)
-              PopupMenuItem(value: level, child: Text(levelName(l, level))),
+              PopupMenuItem(
+                value: level,
+                child: Text(
+                  levelName(l, level),
+                  textDirection: context.languageDirection,
+                ),
+              ),
           ],
         ),
         IconButton(
@@ -462,7 +468,10 @@ class _NumberPad extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: enabled ? onErase : null,
           icon: const Icon(Icons.backspace_outlined, size: 18),
-          label: Text(context.l10n.commonErase),
+          label: Text(
+            context.l10n.commonErase,
+            textDirection: context.languageDirection,
+          ),
         ),
       ],
     );
@@ -515,6 +524,7 @@ class _PadKey extends StatelessWidget {
                           ? scheme.onSurface
                           : scheme.onSurface.withValues(alpha: 0.3),
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),

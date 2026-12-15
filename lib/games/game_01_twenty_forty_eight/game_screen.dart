@@ -179,7 +179,7 @@ class _GameScreenState extends State<GameScreen> {
                     3 => l.g01BoardHarder(n, target),
                     5 => l.g01BoardRoomier(n, target),
                     _ => l.g01Board(n, target),
-                  }),
+                  }, textDirection: context.languageDirection),
                 ),
             ],
           ),
@@ -217,6 +217,7 @@ class _GameScreenState extends State<GameScreen> {
           l.g01Footer,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
+          textDirection: context.languageDirection,
         ),
       ),
     );

@@ -133,7 +133,7 @@ class _GameScreenState extends State<GameScreen> {
                   3 => l.commonGridSizeEasier(n),
                   7 => l.commonGridSizeHarder(n),
                   _ => l.commonGridSize(n),
-                }),
+                }, textDirection: context.languageDirection),
               ),
           ],
         ),
@@ -179,6 +179,7 @@ class _GameScreenState extends State<GameScreen> {
         l.g10Footer,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
+        textDirection: context.languageDirection,
       ),
     );
   }

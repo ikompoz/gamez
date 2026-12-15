@@ -86,3 +86,9 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   and the half adder, majority and random circuits are named per language.
   Chess puzzles drop their stored title and hint: the screen words both from
   the key move's piece and square (checked against all 20 stored titles).
+- 2026-12-15 RTL text: Arabic sentences in the board and footer (both laid
+  out left to right) took a left-to-right base direction, so a chess square
+  or a score swapped places with the words around it. Every word `Text` in
+  games 1–40 now sets `textDirection: context.languageDirection`, and
+  `games_in_locales_test` fails on any Arabic paragraph laid out left to
+  right.

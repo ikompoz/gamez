@@ -144,6 +144,7 @@ class _GameScreenState extends State<GameScreen> {
                         .where((p) => v == 0 || p.movesToMate == v)
                         .length,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
           ],
@@ -194,6 +195,7 @@ class _GameScreenState extends State<GameScreen> {
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                textDirection: context.languageDirection,
               ),
             ),
             const SizedBox(height: Insets.sm),
@@ -226,6 +228,7 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameColors.success
                   : null,
             ),
+            textDirection: context.languageDirection,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -413,6 +416,7 @@ class _SquareTile extends StatelessWidget {
                             ),
                           ],
                         ),
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ),

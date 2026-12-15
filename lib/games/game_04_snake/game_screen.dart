@@ -245,6 +245,7 @@ class _GameScreenState extends State<GameScreen> {
           _running ? l.g04FooterRunning : l.g04FooterIdle,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
+          textDirection: context.languageDirection,
         ),
       ),
     );
@@ -263,7 +264,10 @@ class _StartOverlay extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onStart,
         icon: const Icon(Icons.play_arrow),
-        label: Text(context.l10n.commonStart),
+        label: Text(
+          context.l10n.commonStart,
+          textDirection: context.languageDirection,
+        ),
       ),
     );
   }

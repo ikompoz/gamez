@@ -114,7 +114,13 @@ class _GameScreenState extends State<GameScreen> {
           initialValue: _game.level == null ? 0 : _game.level!.index + 1,
           onSelected: _setLevel,
           itemBuilder: (_) => [
-            PopupMenuItem(value: 0, child: Text(l.g19AnyLength)),
+            PopupMenuItem(
+              value: 0,
+              child: Text(
+                l.g19AnyLength,
+                textDirection: context.languageDirection,
+              ),
+            ),
             for (final level in HangmanLevel.values)
               PopupMenuItem(
                 value: level.index + 1,
@@ -122,7 +128,7 @@ class _GameScreenState extends State<GameScreen> {
                   HangmanLevel.easy => l.g19Easy,
                   HangmanLevel.medium => l.g19Medium,
                   HangmanLevel.hard => l.g19Hard,
-                }),
+                }, textDirection: context.languageDirection),
               ),
           ],
         ),
@@ -171,6 +177,7 @@ class _GameScreenState extends State<GameScreen> {
               color: theme.colorScheme.onSurfaceVariant,
               letterSpacing: 1.2,
             ),
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           _WordDisplay(
@@ -223,6 +230,7 @@ class _WordDisplay extends StatelessWidget {
                           ? GameColors.danger
                           : theme.colorScheme.onSurface,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                   Container(height: 3, color: ComicInk.of(context).line),
                 ],
@@ -331,6 +339,7 @@ class _Key extends StatelessWidget {
                   color: foreground,
                   fontWeight: FontWeight.w900,
                 ),
+                textDirection: context.languageDirection,
               ),
             ),
           ),

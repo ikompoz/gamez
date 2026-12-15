@@ -278,6 +278,7 @@ class _Toast extends StatelessWidget {
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: scheme.onInverseSurface),
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -428,6 +429,7 @@ class _Tile extends StatelessWidget {
                     30,
                     color: score == null ? scheme.onSurface : GameColors.ink,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
             ),
@@ -536,6 +538,7 @@ class _Key extends StatelessWidget {
                       fontSize: 15,
                       color: score == null ? scheme.onSurface : GameColors.ink,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -590,6 +593,7 @@ class _WideKey extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
                         ),
+                        textDirection: context.languageDirection,
                       ),
               ),
             ),
