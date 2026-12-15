@@ -8413,4 +8413,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get g99UsedTwice => '用了两次';
+
+  @override
+  String get g21Objective => '用英文单词填满每个白格，使横向和纵向的答案都符合提示。';
+
+  @override
+  String get g21Rule1 => '点按方格将其选中；再点一次可在横向和纵向之间切换。';
+
+  @override
+  String get g21Rule2 => '用下方的键盘输入。';
+
+  @override
+  String get g21Rule3 => '高亮的提示就是你正在回答的那一条。';
+
+  @override
+  String get g21Rule4 => '检查会把错误的字母标成红色。';
+
+  @override
+  String get g21Tip1 => '先填有把握的答案，交叉的字母会帮你完成其余部分。';
+
+  @override
+  String get g21Tip2 => '一个可靠的交叉字母能排除大部分其他可能。';
+
+  @override
+  String get g21ChoosePuzzle => '选择谜题';
+
+  @override
+  String get g21CheckLetters => '检查字母';
+
+  @override
+  String get g21RevealAnswer => '显示这个答案';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '“$name”完成';
+  }
+
+  @override
+  String get g21Across => '横向';
+
+  @override
+  String get g21Down => '纵向';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction：$clue';
+  }
+
+  @override
+  String get g21Blocked => '黑格';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return '提示 $number';
+  }
+
+  @override
+  String get g21Wrong => '错误';
+
+  @override
+  String g21Key(Object letter) {
+    return '按键 $letter';
+  }
 }

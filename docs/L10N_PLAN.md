@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L11 done; L12a–d (Odd One Out, Cipher, Hangman, Word Search, Wordle) done. Next: L12e (Mini Crossword, UI and puzzles).
+**Status:** L0–L12 done: every game is localized. Next: L13 (final pass).
 
 ## Decisions (user, 2026-12-15)
 
@@ -33,7 +33,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L9 | games 71–80 | done |
 | L10 | games 81–90 | done |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content and all of Cipher in L12) | done |
-| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | L12a–d (Odd One Out, Cipher, Hangman, Word Search, Wordle) done |
+| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | done |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
 
 ## Per game
@@ -186,3 +186,14 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   no full dictionary for those languages here, so any five letters of the
   alphabet count as a guess (`allowedGuesses` is null); English keeps its
   dictionary. A game not yet begun is re-dealt when the language changes.
+- 2026-12-15 L12e: Mini Crossword, 18 keys. es/de/fr/it/pt/ru/id each have
+  six puzzles of their own (`puzzles_languages.dart`): a dense 5×5 grid
+  needs a far bigger dictionary than ours, so these are lattices (three
+  across and three down five-letter words crossing at nine cells), found
+  by a solver over each language's everyday words, with no word repeated
+  within a language, and clued by hand. ar/hi/zh play the six English grids
+  with clues in their own language (their objective says the answers are
+  English). The keyboard follows the language (Ñ; ÜÖÄ; AZERTY; ЙЦУКЕН) and
+  any letter can be typed. A puzzle not yet begun reopens in a new
+  language. The two puzzle files are on the strings guard's allowlist as
+  word content. `kNotYetLocalized` now holds only `game_placeholder`.

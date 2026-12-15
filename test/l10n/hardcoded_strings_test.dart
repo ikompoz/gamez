@@ -16,7 +16,6 @@ import 'hardcoded_strings.dart';
 
 /// Game folders under lib/games/ whose strings are still English in code.
 const kNotYetLocalized = <String>{
-  'game_21_crossword', // UI and word content together in L12
   'game_placeholder', //
 };
 
@@ -29,6 +28,10 @@ const _english = <String, String>{
       'the subject and technical details are read by the developers',
   'lib/l10n/l10n.dart': "each language's own name for itself",
   'lib/main.dart': 'font family names',
+  'lib/games/game_21_crossword/puzzles.dart':
+      'the English crosswords: their clues are word content',
+  'lib/games/game_21_crossword/puzzles_languages.dart':
+      "each language's crosswords and clues: word content, not UI copy",
   'lib/app/looks/look_type.dart': 'font family names',
   'lib/app/looks/specs/comic_look.dart': 'font family names',
 };

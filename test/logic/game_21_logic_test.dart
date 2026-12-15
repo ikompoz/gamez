@@ -2,7 +2,6 @@
 // package:gamez. See docs/PRODUCTION_PLAN.md §2.1.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_21_crossword/logic.dart';
-import 'package:gamez/games/game_21_crossword/puzzles.dart';
 
 /// Types the whole solution into the grid.
 void _solve(CrosswordGame game) {
@@ -33,8 +32,11 @@ void main() {
     test('every cell is a letter or a black square', () {
       for (final puzzle in kCrosswordPuzzles) {
         for (final row in puzzle.grid) {
-          expect(RegExp(r'^[A-Z#]+$').hasMatch(row), isTrue,
-              reason: '${puzzle.name}: "$row"');
+          expect(
+            RegExp(r'^[A-Z#]+$').hasMatch(row),
+            isTrue,
+            reason: '${puzzle.name}: "$row"',
+          );
         }
       }
     });
@@ -46,21 +48,23 @@ void main() {
       for (final puzzle in kCrosswordPuzzles) {
         final game = CrosswordGame(puzzle: puzzle);
 
-        final inAcross = {
-          for (final slot in game.acrossSlots) ...slot.cells,
-        };
-        final inDown = {
-          for (final slot in game.downSlots) ...slot.cells,
-        };
+        final inAcross = {for (final slot in game.acrossSlots) ...slot.cells};
+        final inDown = {for (final slot in game.downSlots) ...slot.cells};
 
         for (var r = 0; r < game.size; r++) {
           for (var c = 0; c < game.size; c++) {
             if (game.isBlack((r, c))) continue;
 
-            expect(inAcross, contains((r, c)),
-                reason: '${puzzle.name}: ($r,$c) is in no across answer');
-            expect(inDown, contains((r, c)),
-                reason: '${puzzle.name}: ($r,$c) is in no down answer');
+            expect(
+              inAcross,
+              contains((r, c)),
+              reason: '${puzzle.name}: ($r,$c) is in no across answer',
+            );
+            expect(
+              inDown,
+              contains((r, c)),
+              reason: '${puzzle.name}: ($r,$c) is in no down answer',
+            );
           }
         }
       }
@@ -71,8 +75,11 @@ void main() {
         final game = CrosswordGame(puzzle: puzzle);
 
         for (final slot in game.slots) {
-          expect(slot.length, greaterThanOrEqualTo(3),
-              reason: '${puzzle.name}: ${slot.answer}');
+          expect(
+            slot.length,
+            greaterThanOrEqualTo(3),
+            reason: '${puzzle.name}: ${slot.answer}',
+          );
         }
       }
     });
@@ -94,8 +101,11 @@ void main() {
         final game = CrosswordGame(puzzle: puzzle);
 
         for (final slot in game.slots) {
-          expect(slot.clue, isNotEmpty,
-              reason: '${puzzle.name}: ${slot.answer} has no clue');
+          expect(
+            slot.clue,
+            isNotEmpty,
+            reason: '${puzzle.name}: ${slot.answer} has no clue',
+          );
         }
       }
     });
@@ -107,9 +117,13 @@ void main() {
         final answers = game.slots.map((s) => s.answer).toSet();
 
         for (final clue in [...puzzle.across, ...puzzle.down]) {
-          expect(answers, contains(clue.answer),
-              reason: '${puzzle.name}: clue for "${clue.answer}" '
-                  'matches no slot');
+          expect(
+            answers,
+            contains(clue.answer),
+            reason:
+                '${puzzle.name}: clue for "${clue.answer}" '
+                'matches no slot',
+          );
         }
       }
     });
@@ -510,6 +524,76 @@ void main() {
       expect(game.filledCount, 0);
       expect(game.isSolved, isFalse);
       expect(game.isChecked, isFalse);
+    });
+  });
+
+  group('every language', () {
+    test('has six puzzles whose grids spell their clued answers', () {
+      for (final MapEntry(key: lang, value: set)
+          in kCrosswordByLanguage.entries) {
+        expect(set.length, 6, reason: lang);
+        expect(set.map((p) => p.name).toSet().length, 6, reason: lang);
+        for (final puzzle in set) {
+          final game = CrosswordGame(puzzle: puzzle);
+          final declared = puzzle.across.length + puzzle.down.length;
+          expect(game.slots.length, declared, reason: '$lang ${puzzle.name}');
+          for (final slot in game.slots) {
+            final spelled = slot.cells.map(game.solutionAt).join();
+            expect(spelled, slot.answer, reason: '$lang ${puzzle.name}');
+            expect(slot.clue, isNotEmpty, reason: '$lang ${slot.answer}');
+            expect(slot.length, greaterThanOrEqualTo(3));
+          }
+          // Every open cell is in some answer.
+          for (var r = 0; r < game.size; r++) {
+            for (var c = 0; c < game.size; c++) {
+              if (game.isBlack((r, c))) continue;
+              expect(
+                game.slots.any((s) => s.contains((r, c))),
+                isTrue,
+                reason: '$lang ${puzzle.name} ($r,$c)',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('every answer can be typed on its keyboard', () {
+      for (final MapEntry(key: lang, value: set)
+          in kCrosswordByLanguage.entries) {
+        final keys = crosswordKeyRows(lang).join();
+        for (final puzzle in set) {
+          for (final row in puzzle.grid) {
+            for (final ch in row.replaceAll('#', '').split('')) {
+              expect(keys, contains(ch), reason: '$lang ${puzzle.name} $ch');
+            }
+          }
+        }
+      }
+    });
+
+    test('a Spanish puzzle is solved by typing its letters, ñ included', () {
+      final game = CrosswordGame.atIndex(2, crosswordPuzzles('es'));
+      for (var r = 0; r < game.size; r++) {
+        for (var c = 0; c < game.size; c++) {
+          if (game.isBlack((r, c))) continue;
+          game.moveTo((r, c));
+          if (game.cursor != (r, c)) game.moveTo((r, c));
+          game.enter(game.solutionAt((r, c))!.toLowerCase());
+        }
+      }
+      expect(game.isSolved, isTrue);
+      expect(game.puzzle.grid.join(), contains('Ñ'));
+    });
+
+    test('Arabic, Hindi and Chinese play the English grids', () {
+      for (final lang in ['ar', 'hi', 'zh']) {
+        final set = crosswordPuzzles(lang);
+        for (var i = 0; i < set.length; i++) {
+          expect(set[i].grid, kCrosswordPuzzles[i].grid, reason: lang);
+        }
+      }
+      expect(crosswordPuzzles('xx'), same(kCrosswordPuzzles));
     });
   });
 }

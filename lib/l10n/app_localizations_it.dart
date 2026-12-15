@@ -9601,4 +9601,71 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'usata due volte';
+
+  @override
+  String get g21Objective =>
+      'Riempi ogni casella bianca in modo che le risposte orizzontali e verticali corrispondano alle definizioni.';
+
+  @override
+  String get g21Rule1 =>
+      'Tocca una casella per selezionarla; toccala di nuovo per passare da orizzontale a verticale.';
+
+  @override
+  String get g21Rule2 => 'Scrivi con la tastiera qui sotto.';
+
+  @override
+  String get g21Rule3 =>
+      'La definizione evidenziata è quella a cui stai rispondendo.';
+
+  @override
+  String get g21Rule4 => 'Controlla segna in rosso le lettere sbagliate.';
+
+  @override
+  String get g21Tip1 =>
+      'Inizia dalle risposte di cui sei sicuro; gli incroci faranno il resto.';
+
+  @override
+  String get g21Tip2 =>
+      'Una lettera d’incrocio sicura esclude quasi tutte le alternative.';
+
+  @override
+  String get g21ChoosePuzzle => 'Scegli il cruciverba';
+
+  @override
+  String get g21CheckLetters => 'Controlla le lettere';
+
+  @override
+  String get g21RevealAnswer => 'Mostra questa risposta';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '«$name» completato';
+  }
+
+  @override
+  String get g21Across => 'Orizzontale';
+
+  @override
+  String get g21Down => 'Verticale';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction: $clue';
+  }
+
+  @override
+  String get g21Blocked => 'nera';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'definizione $number';
+  }
+
+  @override
+  String get g21Wrong => 'sbagliata';
+
+  @override
+  String g21Key(Object letter) {
+    return 'Tasto $letter';
+  }
 }

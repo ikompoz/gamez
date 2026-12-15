@@ -9715,4 +9715,71 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'использована дважды';
+
+  @override
+  String get g21Objective =>
+      'Заполните все белые клетки так, чтобы слова по горизонтали и вертикали подходили к своим определениям.';
+
+  @override
+  String get g21Rule1 =>
+      'Нажмите клетку, чтобы выбрать её; нажмите ещё раз, чтобы переключиться между горизонталью и вертикалью.';
+
+  @override
+  String get g21Rule2 => 'Вводите буквы с клавиатуры внизу.';
+
+  @override
+  String get g21Rule3 =>
+      'Выделенное определение — то, на которое вы сейчас отвечаете.';
+
+  @override
+  String get g21Rule4 => 'Проверка выделяет неверные буквы красным.';
+
+  @override
+  String get g21Tip1 =>
+      'Начните с ответов, в которых уверены, — пересечения подскажут остальное.';
+
+  @override
+  String get g21Tip2 =>
+      'Надёжная буква на пересечении отсекает почти все варианты.';
+
+  @override
+  String get g21ChoosePuzzle => 'Выбрать кроссворд';
+
+  @override
+  String get g21CheckLetters => 'Проверить буквы';
+
+  @override
+  String get g21RevealAnswer => 'Показать этот ответ';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '«$name» разгадан';
+  }
+
+  @override
+  String get g21Across => 'По горизонтали';
+
+  @override
+  String get g21Down => 'По вертикали';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction: $clue';
+  }
+
+  @override
+  String get g21Blocked => 'закрашена';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'определение $number';
+  }
+
+  @override
+  String get g21Wrong => 'неверно';
+
+  @override
+  String g21Key(Object letter) {
+    return 'Клавиша $letter';
+  }
 }

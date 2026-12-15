@@ -14831,6 +14831,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'used twice'**
   String get g99UsedTwice;
+
+  /// No description provided for @g21Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every white square so the across and down answers fit their clues.'**
+  String get g21Objective;
+
+  /// No description provided for @g21Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to select it; tap it again to switch across/down.'**
+  String get g21Rule1;
+
+  /// No description provided for @g21Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Type with the keyboard below.'**
+  String get g21Rule2;
+
+  /// No description provided for @g21Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The highlighted clue is the one you are answering.'**
+  String get g21Rule3;
+
+  /// No description provided for @g21Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Check marks any wrong letters in red.'**
+  String get g21Rule4;
+
+  /// No description provided for @g21Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the answers you are sure of; the crossings do the rest.'**
+  String get g21Tip1;
+
+  /// No description provided for @g21Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A crossing letter you trust rules out most of the alternatives.'**
+  String get g21Tip2;
+
+  /// No description provided for @g21ChoosePuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose puzzle'**
+  String get g21ChoosePuzzle;
+
+  /// No description provided for @g21CheckLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Check letters'**
+  String get g21CheckLetters;
+
+  /// No description provided for @g21RevealAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal this answer'**
+  String get g21RevealAnswer;
+
+  /// No description provided for @g21PuzzleComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” complete'**
+  String g21PuzzleComplete(Object name);
+
+  /// No description provided for @g21Across.
+  ///
+  /// In en, this message translates to:
+  /// **'Across'**
+  String get g21Across;
+
+  /// No description provided for @g21Down.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get g21Down;
+
+  /// No description provided for @g21ClueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} {direction} — {clue}'**
+  String g21ClueLine(Object number, Object direction, Object clue);
+
+  /// No description provided for @g21Blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'blocked'**
+  String get g21Blocked;
+
+  /// No description provided for @g21ClueNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'clue {number}'**
+  String g21ClueNumber(Object number);
+
+  /// No description provided for @g21Wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong'**
+  String get g21Wrong;
+
+  /// No description provided for @g21Key.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {letter}'**
+  String g21Key(Object letter);
 }
 
 class _AppLocalizationsDelegate

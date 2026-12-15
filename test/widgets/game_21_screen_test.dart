@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/design/design.dart';
 import 'package:gamez/games/game_21_crossword/game_screen.dart';
 import 'package:gamez/games/game_21_crossword/logic.dart';
-import 'package:gamez/games/game_21_crossword/puzzles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The puzzle the screen opens on by default.

@@ -9462,4 +9462,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'used twice';
+
+  @override
+  String get g21Objective =>
+      'Fill every white square so the across and down answers fit their clues.';
+
+  @override
+  String get g21Rule1 =>
+      'Tap a square to select it; tap it again to switch across/down.';
+
+  @override
+  String get g21Rule2 => 'Type with the keyboard below.';
+
+  @override
+  String get g21Rule3 => 'The highlighted clue is the one you are answering.';
+
+  @override
+  String get g21Rule4 => 'Check marks any wrong letters in red.';
+
+  @override
+  String get g21Tip1 =>
+      'Start with the answers you are sure of; the crossings do the rest.';
+
+  @override
+  String get g21Tip2 =>
+      'A crossing letter you trust rules out most of the alternatives.';
+
+  @override
+  String get g21ChoosePuzzle => 'Choose puzzle';
+
+  @override
+  String get g21CheckLetters => 'Check letters';
+
+  @override
+  String get g21RevealAnswer => 'Reveal this answer';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '“$name” complete';
+  }
+
+  @override
+  String get g21Across => 'Across';
+
+  @override
+  String get g21Down => 'Down';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction — $clue';
+  }
+
+  @override
+  String get g21Blocked => 'blocked';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'clue $number';
+  }
+
+  @override
+  String get g21Wrong => 'wrong';
+
+  @override
+  String g21Key(Object letter) {
+    return 'Key $letter';
+  }
 }

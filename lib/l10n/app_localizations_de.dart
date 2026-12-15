@@ -9631,4 +9631,71 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'doppelt verwendet';
+
+  @override
+  String get g21Objective =>
+      'Fülle jedes weiße Feld so, dass die waagerechten und senkrechten Lösungen zu ihren Hinweisen passen.';
+
+  @override
+  String get g21Rule1 =>
+      'Tippe auf ein Feld, um es zu wählen; tippe erneut, um zwischen waagerecht und senkrecht zu wechseln.';
+
+  @override
+  String get g21Rule2 => 'Tippe mit der Tastatur unten.';
+
+  @override
+  String get g21Rule3 =>
+      'Der hervorgehobene Hinweis ist der, den du gerade löst.';
+
+  @override
+  String get g21Rule4 => 'Prüfen markiert falsche Buchstaben rot.';
+
+  @override
+  String get g21Tip1 =>
+      'Beginne mit den Lösungen, bei denen du sicher bist; die Kreuzungen erledigen den Rest.';
+
+  @override
+  String get g21Tip2 =>
+      'Ein sicherer Kreuzungsbuchstabe schließt die meisten Möglichkeiten aus.';
+
+  @override
+  String get g21ChoosePuzzle => 'Rätsel wählen';
+
+  @override
+  String get g21CheckLetters => 'Buchstaben prüfen';
+
+  @override
+  String get g21RevealAnswer => 'Diese Lösung zeigen';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '„$name“ gelöst';
+  }
+
+  @override
+  String get g21Across => 'Waagerecht';
+
+  @override
+  String get g21Down => 'Senkrecht';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction: $clue';
+  }
+
+  @override
+  String get g21Blocked => 'gesperrt';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'Hinweis $number';
+  }
+
+  @override
+  String get g21Wrong => 'falsch';
+
+  @override
+  String g21Key(Object letter) {
+    return 'Taste $letter';
+  }
 }

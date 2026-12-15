@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
 import 'logic.dart';
-import 'puzzles.dart';
 
 /// Mini Crossword — a 5×5 grid with across and down clues.
 ///
@@ -18,20 +17,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill every white square so the across and down answers fit '
-      'their clues.',
-  rules: [
-    'Tap a square to select it; tap it again to switch across/down.',
-    'Type with the keyboard below.',
-    'The highlighted clue is the one you are answering.',
-    'Check marks any wrong letters in red.',
-  ],
-  tips: [
-    'Start with the answers you are sure of; the crossings do the rest.',
-    'A crossing letter you trust rules out most of the alternatives.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g21Objective,
+  rules: [l.g21Rule1, l.g21Rule2, l.g21Rule3, l.g21Rule4],
+  tips: [l.g21Tip1, l.g21Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -39,6 +28,11 @@ class _GameScreenState extends State<GameScreen> {
 
   late CrosswordGame _game;
   late int _index;
+
+  /// The puzzles and keyboard of the player's language.
+  List<CrosswordPuzzle> _puzzles = kCrosswordPuzzles;
+  List<String> _keyRows = crosswordKeyRows('en');
+  String _language = 'en';
 
   /// Puzzles completed, persisted across sessions.
   int _solvedCount = 0;
@@ -53,6 +47,21 @@ class _GameScreenState extends State<GameScreen> {
     _index = widget.puzzleIndex;
     _game = CrosswordGame.atIndex(_index);
     _loadBest();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = context.languageCode;
+    if (language == _language) return;
+    _language = language;
+    _puzzles = crosswordPuzzles(language);
+    _keyRows = crosswordKeyRows(language);
+    // A puzzle not yet begun opens in the new language; one under way stays.
+    if (_game.filledCount == 0) {
+      _game = CrosswordGame.atIndex(_index, _puzzles);
+      _counted = false;
+    }
   }
 
   Future<void> _loadBest() async {
@@ -76,12 +85,12 @@ class _GameScreenState extends State<GameScreen> {
   void _openPuzzle(int index) {
     setState(() {
       _index = index;
-      _game = CrosswordGame.atIndex(index);
+      _game = CrosswordGame.atIndex(index, _puzzles);
       _counted = false;
     });
   }
 
-  void _nextPuzzle() => _openPuzzle((_index + 1) % kCrosswordPuzzles.length);
+  void _nextPuzzle() => _openPuzzle((_index + 1) % _puzzles.length);
 
   void _onCellTap(Cell cell) {
     if (!_game.moveTo(cell)) return;
@@ -123,51 +132,55 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Mini Crossword',
-      rules: _rules,
+      title: l.game21Name,
+      rules: _rules(l),
       onRestart: _restart,
       confirmRestart: _game.filledCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<int>(
           icon: const Icon(Icons.list),
-          tooltip: 'Choose puzzle',
+          tooltip: l.g21ChoosePuzzle,
           initialValue: _index,
           onSelected: _openPuzzle,
           itemBuilder: (_) => [
-            for (var i = 0; i < kCrosswordPuzzles.length; i++)
+            for (var i = 0; i < _puzzles.length; i++)
               PopupMenuItem(
                 value: i,
-                child: Text('${i + 1}. ${kCrosswordPuzzles[i].name}'),
+                child: Text(
+                  '${i + 1}. ${_puzzles[i].name}',
+                  textDirection: context.languageDirection,
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.spellcheck),
-          tooltip: 'Check letters',
+          tooltip: l.g21CheckLetters,
           onPressed: _game.filledCount == 0 ? null : _onCheck,
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Reveal this answer',
+          tooltip: l.g21RevealAnswer,
           onPressed: _game.isSolved ? null : _onReveal,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Filled',
+            label: l.commonFilled,
             value: '${_game.filledCount}/${_game.openCount}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Puzzle',
-            value: '${_index + 1}/${kCrosswordPuzzles.length}',
+            label: l.commonPuzzle,
+            value: '${_index % _puzzles.length + 1}/${_puzzles.length}',
           ),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -176,9 +189,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '"${_game.puzzle.name}" complete',
+              message: l.g21PuzzleComplete(_game.puzzle.name),
               onPlayAgain: _nextPuzzle,
-              playAgainLabel: 'Next Puzzle',
+              playAgainLabel: l.commonNextPuzzle,
             )
           : null,
       body: Column(
@@ -194,6 +207,7 @@ class _GameScreenState extends State<GameScreen> {
         ],
       ),
       footer: _Keyboard(
+        rows: _keyRows,
         onKey: _game.isSolved ? null : _onKey,
         onDelete: _game.isSolved ? null : _onDelete,
       ),
@@ -212,7 +226,8 @@ class _ClueBar extends StatelessWidget {
   Widget build(BuildContext context) {
     if (slot == null) return const SizedBox.shrink();
 
-    final label = slot!.direction == Direction.across ? 'Across' : 'Down';
+    final l = context.l10n;
+    final label = slot!.direction == Direction.across ? l.g21Across : l.g21Down;
 
     return Container(
       width: double.infinity,
@@ -228,8 +243,9 @@ class _ClueBar extends StatelessWidget {
         depth: 3,
       ),
       child: Text(
-        '${slot!.number} $label — ${slot!.clue}',
+        l.g21ClueLine(slot!.number, label, slot!.clue),
         textAlign: TextAlign.center,
+        textDirection: context.languageDirection,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface,
           fontWeight: FontWeight.w800,
@@ -302,7 +318,10 @@ class _GridCell extends StatelessWidget {
 
     if (game.isBlack(cell)) {
       return Semantics(
-        label: 'Row ${cell.$1 + 1}, column ${cell.$2 + 1}, blocked',
+        label: joinStates(context.l10n, [
+          context.l10n.commonCellAt(cell.$1 + 1, cell.$2 + 1),
+          context.l10n.g21Blocked,
+        ]),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(1),
@@ -330,7 +349,12 @@ class _GridCell extends StatelessWidget {
         : surface.cell;
 
     return Semantics(
-      label: _describe(entry: entry, isWrong: isWrong, number: number),
+      label: _describe(
+        context.l10n,
+        entry: entry,
+        isWrong: isWrong,
+        number: number,
+      ),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -392,33 +416,33 @@ class _GridCell extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required String entry,
     required bool isWrong,
     required int? number,
   }) {
     final (row, col) = cell;
-    final position = 'Row ${row + 1}, column ${col + 1}';
-    final numbered = number == null ? '' : ', clue $number';
-    final content = entry.isEmpty ? 'empty' : entry;
-    final wrong = isWrong ? ', wrong' : '';
-
-    return '$position$numbered, $content$wrong';
+    return joinStates(l, [
+      l.commonCellAt(row + 1, col + 1),
+      if (number != null) l.g21ClueNumber(number),
+      entry.isEmpty ? l.commonEmpty : entry,
+      if (isWrong) l.g21Wrong,
+    ]);
   }
 }
 
-/// The A–Z keyboard plus backspace.
+/// The language's keyboard plus backspace.
 class _Keyboard extends StatelessWidget {
+  final List<String> rows;
   final ValueChanged<String>? onKey;
   final VoidCallback? onDelete;
 
-  const _Keyboard({required this.onKey, required this.onDelete});
-
-  static const _rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-
-  /// Widest row, including the backspace key — the keys are sized so this
-  /// row fits, which keeps every row on a single line at 320px.
-  static const int _widestRow = 10;
+  const _Keyboard({
+    required this.rows,
+    required this.onKey,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -426,17 +450,20 @@ class _Keyboard extends StatelessWidget {
       builder: (context, constraints) {
         // Derived from the available width rather than fixed, so the bottom
         // row cannot overflow on a narrow phone.
+        // The widest row, the backspace key included on the last, fits on
+        // one line at 320px.
+        final widest = [
+          for (var i = 0; i < rows.length; i++)
+            rows[i].length + (i == rows.length - 1 ? 1 : 0),
+        ].reduce((a, b) => a > b ? a : b);
         const spacing = 3.0;
-        final keyWidth =
-            ((constraints.maxWidth - spacing * _widestRow) / _widestRow).clamp(
-              18.0,
-              34.0,
-            );
+        final keyWidth = ((constraints.maxWidth - spacing * widest) / widest)
+            .clamp(18.0, 34.0);
 
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final row in _rows)
+            for (final row in rows)
               Padding(
                 padding: const EdgeInsets.only(bottom: Insets.xs),
                 child: Row(
@@ -448,12 +475,12 @@ class _Keyboard extends StatelessWidget {
                         width: keyWidth,
                         onTap: onKey == null ? null : () => onKey!(letter),
                       ),
-                    if (row == _rows.last)
+                    if (row == rows.last)
                       _Key(
                         label: '⌫',
                         width: keyWidth,
                         onTap: onDelete,
-                        semanticLabel: 'Delete',
+                        semanticLabel: context.l10n.commonDelete,
                       ),
                   ],
                 ),
@@ -482,7 +509,7 @@ class _Key extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: semanticLabel ?? 'Key $label',
+      label: semanticLabel ?? context.l10n.g21Key(label),
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,

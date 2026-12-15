@@ -9647,4 +9647,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'مستخدم مرتين';
+
+  @override
+  String get g21Objective =>
+      'املأ كل مربع أبيض بكلمات إنجليزية تطابق تلميحات الأفقي والعمودي.';
+
+  @override
+  String get g21Rule1 =>
+      'اضغط مربعًا لتحديده، واضغطه مرة أخرى للتبديل بين الأفقي والعمودي.';
+
+  @override
+  String get g21Rule2 => 'اكتب بلوحة المفاتيح في الأسفل.';
+
+  @override
+  String get g21Rule3 => 'التلميح المميَّز هو الذي تجيب عنه الآن.';
+
+  @override
+  String get g21Rule4 => 'التحقق يُظهر الحروف الخاطئة باللون الأحمر.';
+
+  @override
+  String get g21Tip1 =>
+      'ابدأ بالإجابات التي تثق بها، والتقاطعات تتكفّل بالباقي.';
+
+  @override
+  String get g21Tip2 => 'حرف تقاطع موثوق يستبعد معظم الاحتمالات.';
+
+  @override
+  String get g21ChoosePuzzle => 'اختر لغزًا';
+
+  @override
+  String get g21CheckLetters => 'تحقق من الحروف';
+
+  @override
+  String get g21RevealAnswer => 'اكشف هذه الإجابة';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return 'اكتمل «$name»';
+  }
+
+  @override
+  String get g21Across => 'أفقي';
+
+  @override
+  String get g21Down => 'عمودي';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction: $clue';
+  }
+
+  @override
+  String get g21Blocked => 'محجوب';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'التلميح $number';
+  }
+
+  @override
+  String get g21Wrong => 'خطأ';
+
+  @override
+  String g21Key(Object letter) {
+    return 'المفتاح $letter';
+  }
 }

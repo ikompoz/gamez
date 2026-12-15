@@ -9096,4 +9096,71 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'dipakai dua kali';
+
+  @override
+  String get g21Objective =>
+      'Isi setiap kotak putih agar jawaban mendatar dan menurun cocok dengan petunjuknya.';
+
+  @override
+  String get g21Rule1 =>
+      'Ketuk kotak untuk memilihnya; ketuk lagi untuk beralih antara mendatar dan menurun.';
+
+  @override
+  String get g21Rule2 => 'Ketik dengan papan tombol di bawah.';
+
+  @override
+  String get g21Rule3 => 'Petunjuk yang disorot adalah yang sedang kamu jawab.';
+
+  @override
+  String get g21Rule4 =>
+      'Periksa menandai huruf yang salah dengan warna merah.';
+
+  @override
+  String get g21Tip1 =>
+      'Mulailah dari jawaban yang kamu yakini; persilangannya akan membantu sisanya.';
+
+  @override
+  String get g21Tip2 =>
+      'Huruf persilangan yang pasti menyingkirkan hampir semua kemungkinan lain.';
+
+  @override
+  String get g21ChoosePuzzle => 'Pilih teka-teki';
+
+  @override
+  String get g21CheckLetters => 'Periksa huruf';
+
+  @override
+  String get g21RevealAnswer => 'Tunjukkan jawaban ini';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '“$name” selesai';
+  }
+
+  @override
+  String get g21Across => 'Mendatar';
+
+  @override
+  String get g21Down => 'Menurun';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction: $clue';
+  }
+
+  @override
+  String get g21Blocked => 'tertutup';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'petunjuk $number';
+  }
+
+  @override
+  String get g21Wrong => 'salah';
+
+  @override
+  String g21Key(Object letter) {
+    return 'Tombol $letter';
+  }
 }

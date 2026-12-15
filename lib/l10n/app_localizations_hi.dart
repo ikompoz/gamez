@@ -9429,4 +9429,70 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'दो बार इस्तेमाल';
+
+  @override
+  String get g21Objective =>
+      'हर सफ़ेद खाने को अंग्रेज़ी शब्दों से भरें ताकि आड़े और खड़े उत्तर अपने संकेतों से मेल खाएँ।';
+
+  @override
+  String get g21Rule1 =>
+      'किसी खाने को चुनने के लिए उस पर टैप करें; आड़े/खड़े में बदलने के लिए फिर से टैप करें।';
+
+  @override
+  String get g21Rule2 => 'नीचे दिए कीबोर्ड से टाइप करें।';
+
+  @override
+  String get g21Rule3 => 'उभरा हुआ संकेत वही है जिसका आप उत्तर दे रहे हैं।';
+
+  @override
+  String get g21Rule4 => 'जाँच करने पर ग़लत अक्षर लाल दिखते हैं।';
+
+  @override
+  String get g21Tip1 =>
+      'उन उत्तरों से शुरू करें जिन पर आपको भरोसा है; बाकी काम कटते अक्षर कर देंगे।';
+
+  @override
+  String get g21Tip2 =>
+      'भरोसेमंद कटता अक्षर ज़्यादातर विकल्पों को ख़त्म कर देता है।';
+
+  @override
+  String get g21ChoosePuzzle => 'पहेली चुनें';
+
+  @override
+  String get g21CheckLetters => 'अक्षर जाँचें';
+
+  @override
+  String get g21RevealAnswer => 'यह उत्तर दिखाएँ';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '“$name” पूरा हुआ';
+  }
+
+  @override
+  String get g21Across => 'आड़ा';
+
+  @override
+  String get g21Down => 'खड़ा';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction: $clue';
+  }
+
+  @override
+  String get g21Blocked => 'बंद';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'संकेत $number';
+  }
+
+  @override
+  String get g21Wrong => 'ग़लत';
+
+  @override
+  String g21Key(Object letter) {
+    return 'कुंजी $letter';
+  }
 }

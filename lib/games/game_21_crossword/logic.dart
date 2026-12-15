@@ -3,6 +3,9 @@ library;
 
 import 'puzzles.dart';
 
+export 'puzzles.dart';
+export 'puzzles_languages.dart';
+
 /// A cell on the grid.
 typedef Cell = (int row, int col);
 
@@ -57,10 +60,12 @@ class CrosswordGame {
     _direction = _slots.first.direction;
   }
 
-  /// Builds a game on a given puzzle index, wrapping out-of-range values.
-  factory CrosswordGame.atIndex(int index) => CrosswordGame(
-    puzzle: kCrosswordPuzzles[index % kCrosswordPuzzles.length],
-  );
+  /// Builds a game on a given puzzle index of [puzzles] (English by
+  /// default), wrapping out-of-range values.
+  factory CrosswordGame.atIndex(int index, [List<CrosswordPuzzle>? puzzles]) {
+    final set = puzzles ?? kCrosswordPuzzles;
+    return CrosswordGame(puzzle: set[index % set.length]);
+  }
 
   int get size => puzzle.size;
 
@@ -190,7 +195,11 @@ class CrosswordGame {
   bool enter(String letter) {
     if (letter.length != 1) return false;
     final upper = letter.toUpperCase();
-    if (upper.codeUnitAt(0) < 65 || upper.codeUnitAt(0) > 90) return false;
+    // Letters of any alphabet: the puzzles come in several.
+    if (upper.length != 1 ||
+        !RegExp(r'^\p{L}$', unicode: true).hasMatch(upper)) {
+      return false;
+    }
     if (isBlack(_cursor)) return false;
 
     _entries[_cursor] = upper;

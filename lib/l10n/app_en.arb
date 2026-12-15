@@ -3315,5 +3315,30 @@
   "g99Reads": "reads {letter}",
   "g99Unknown": "unknown",
   "g99Clue": "clue",
-  "g99UsedTwice": "used twice"
+  "g99UsedTwice": "used twice",
+  "g21Objective": "Fill every white square so the across and down answers fit their clues.",
+  "g21Rule1": "Tap a square to select it; tap it again to switch across/down.",
+  "g21Rule2": "Type with the keyboard below.",
+  "g21Rule3": "The highlighted clue is the one you are answering.",
+  "g21Rule4": "Check marks any wrong letters in red.",
+  "g21Tip1": "Start with the answers you are sure of; the crossings do the rest.",
+  "g21Tip2": "A crossing letter you trust rules out most of the alternatives.",
+  "g21ChoosePuzzle": "Choose puzzle",
+  "g21CheckLetters": "Check letters",
+  "g21RevealAnswer": "Reveal this answer",
+  "g21PuzzleComplete": "“{name}” complete",
+  "g21Across": "Across",
+  "g21Down": "Down",
+  "g21ClueLine": "{number} {direction} — {clue}",
+  "g21Blocked": "blocked",
+  "g21ClueNumber": "clue {number}",
+  "g21Wrong": "wrong",
+  "g21Key": "Key {letter}",
+  "@g21ClueLine": {
+    "placeholders": {
+      "number": {},
+      "direction": {},
+      "clue": {}
+    }
+  }
 }

@@ -9642,4 +9642,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get g99UsedTwice => 'utilisée deux fois';
+
+  @override
+  String get g21Objective =>
+      'Remplissez chaque case blanche pour que les réponses horizontales et verticales correspondent à leurs définitions.';
+
+  @override
+  String get g21Rule1 =>
+      'Touchez une case pour la choisir ; touchez-la encore pour passer de l’horizontale à la verticale.';
+
+  @override
+  String get g21Rule2 => 'Tapez avec le clavier ci-dessous.';
+
+  @override
+  String get g21Rule3 =>
+      'La définition mise en avant est celle à laquelle vous répondez.';
+
+  @override
+  String get g21Rule4 => 'Vérifier affiche les lettres fausses en rouge.';
+
+  @override
+  String get g21Tip1 =>
+      'Commencez par les réponses dont vous êtes sûr ; les croisements font le reste.';
+
+  @override
+  String get g21Tip2 =>
+      'Une lettre croisée sûre élimine la plupart des possibilités.';
+
+  @override
+  String get g21ChoosePuzzle => 'Choisir une grille';
+
+  @override
+  String get g21CheckLetters => 'Vérifier les lettres';
+
+  @override
+  String get g21RevealAnswer => 'Révéler cette réponse';
+
+  @override
+  String g21PuzzleComplete(Object name) {
+    return '« $name » terminé';
+  }
+
+  @override
+  String get g21Across => 'Horizontal';
+
+  @override
+  String get g21Down => 'Vertical';
+
+  @override
+  String g21ClueLine(Object number, Object direction, Object clue) {
+    return '$number $direction : $clue';
+  }
+
+  @override
+  String get g21Blocked => 'noire';
+
+  @override
+  String g21ClueNumber(Object number) {
+    return 'définition $number';
+  }
+
+  @override
+  String get g21Wrong => 'fausse';
+
+  @override
+  String g21Key(Object letter) {
+    return 'Touche $letter';
+  }
 }
