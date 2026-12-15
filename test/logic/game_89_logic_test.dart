@@ -79,7 +79,7 @@ void main() {
 
   group('dealing', () {
     for (final d in EulerDifficulty.values) {
-      test('${d.label}: ${d.lines} lines, one stroke draws them', () {
+      test('${d.name}: ${d.lines} lines, one stroke draws them', () {
         for (var seed = 0; seed < 25; seed++) {
           final g = makeDrawing(d, seed);
           expect(g.lines.length, d.lines);

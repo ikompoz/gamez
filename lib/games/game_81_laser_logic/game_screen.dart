@@ -23,32 +23,25 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Find the mirrors hidden in the box, using as few lasers as '
-      'you can.',
-  rules: [
-    'Tap a port on the edge to fire a laser in. Where it went in and '
-        'where it came out are marked with the same number.',
-    'Tap a square to mark a mirror there: / then \\ then nothing.',
-    'Press Check when you think you have them. You are right when every '
-        'laser would come out of your box just as it does from the real '
-        'one. A wrong check costs 5.',
-  ],
-  tips: [
-    'A laser that comes out opposite where it went in crossed no mirror.',
-    'Score is lasers fired plus wrong checks — lower is better.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g81Objective,
+  rules: [l.g81Rule1, l.g81Rule2, l.g81Rule3],
+  tips: [l.g81Tip1, l.g81Tip2],
 );
 
-String _sideName(int side) => const ['top', 'right', 'bottom', 'left'][side];
+String _sideName(AppLocalizations l, int side) => switch (side) {
+  0 => l.g81Top,
+  1 => l.g81Right,
+  2 => l.g81Bottom,
+  _ => l.g81Left,
+};
 
 class _GameScreenState extends State<GameScreen> {
   late LaserBoxGame _game;
   int _best = -1;
   bool _recorded = false;
   bool _usedHint = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -106,9 +99,7 @@ class _GameScreenState extends State<GameScreen> {
       final shot = _game.fire(port);
       if (shot == null) return;
       GameFeel.tick();
-      _notice = _game.shots.length == before
-          ? 'Already fired — that laser told you all it can.'
-          : null;
+      _notice = _game.shots.length == before ? (l) => l.g81AlreadyFired : null;
     });
   }
 
@@ -135,9 +126,7 @@ class _GameScreenState extends State<GameScreen> {
         }
       } else {
         final off = _game.disagreements.length;
-        _notice =
-            'Not yet: $off ${off == 1 ? "laser" : "lasers"} would come '
-            'out differently. That cost ${LaserBoxGame.wrongCheckCost}.';
+        _notice = (l) => l.g81NotYet(off, LaserBoxGame.wrongCheckCost);
         GameFeel.tap();
       }
     });
@@ -149,15 +138,16 @@ class _GameScreenState extends State<GameScreen> {
     _notice = null;
   });
 
-  String get _status {
-    if (_game.isSolved) return 'You found them.';
-    if (_notice != null) return _notice!;
-    if (_game.shots.isEmpty) return 'Tap a port on the edge to fire a laser.';
-    return '${_game.markCount} of ${_game.mirrorCount} mirrors marked.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g81FoundThem;
+    if (_notice case final notice?) return notice(l);
+    if (_game.shots.isEmpty) return l.g81TapPort;
+    return l.g81MirrorsMarked(_game.markCount, _game.mirrorCount);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final n = _game.size;
     // Each port's label: the number of the shot that went in or out there.
     final labels = <Port, String>{};
@@ -169,27 +159,27 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     return GameScaffold(
-      title: 'Laser Box',
-      rules: _rules,
+      title: l.game81Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: shots.isNotEmpty && !_game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Start this box again',
+          tooltip: l.g81RestartBox,
           onPressed: shots.isNotEmpty || _game.markCount > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Score',
+            label: l.commonScore,
             value: _game.score,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Lasers', value: shots.length),
+          ScorePill.number(label: l.g81Lasers, value: shots.length),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -198,14 +188,16 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Found with a score of ${_game.score}',
+              message: l.g81FoundScore(_game.score),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '${shots.length} lasers, ${_game.wrongChecks} wrong '
-                        '${_game.wrongChecks == 1 ? "check" : "checks"}',
+                  ? l.commonNotRecordedHint
+                  : joinStates(l, [
+                      l.g81LasersCount(shots.length),
+                      l.g81WrongChecks(_game.wrongChecks),
+                    ]),
               isNewRecord: !_usedHint && _best == _game.score,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Box',
+              playAgainLabel: l.g81NewBox,
             )
           : null,
       body: Column(
@@ -215,7 +207,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<Difficulty>(
               segments: [
                 for (final d in Difficulty.values)
-                  ButtonSegment(value: d, label: Text(d.summary)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      d.summary,
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_game.difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -264,9 +262,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Wrap(
@@ -276,12 +275,18 @@ class _GameScreenState extends State<GameScreen> {
               FilledButton.icon(
                 onPressed: _game.isSolved ? null : _check,
                 icon: const Icon(Icons.check, size: 18),
-                label: const Text('Check'),
+                label: Text(
+                  l.g81Check,
+                  textDirection: context.languageDirection,
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: _game.isSolved ? null : _hint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: const Text('Show a mirror'),
+                label: Text(
+                  l.g81ShowMirror,
+                  textDirection: context.languageDirection,
+                ),
               ),
             ],
           ),
@@ -293,10 +298,12 @@ class _GameScreenState extends State<GameScreen> {
   Widget _port(Port port, Map<Port, String> labels) {
     final label = labels[port];
     final (side, i) = port;
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Port ${_sideName(side)} ${i + 1}'
-          '${label == null ? ", fire" : ", shot $label"}',
+      label: joinStates(l, [
+        l.g81Port(_sideName(l, side), i + 1),
+        if (label == null) l.g81Fire else l.g81Shot(label),
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: () => _fire(port),
@@ -325,6 +332,7 @@ class _GameScreenState extends State<GameScreen> {
                       weight: FontWeight.w900,
                       color: GameColors.ink,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -341,19 +349,16 @@ class _GameScreenState extends State<GameScreen> {
     final mark = _game.markAt(r, c);
     final real = _game.isSolved ? _game.hidden[(r, c)] : null;
     final shown = _game.isSolved ? real : mark;
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${r + 1} column ${c + 1}, '
-          '${shown == null
-              ? "empty"
-              : shown == Mirror.slash
-              ? "mirror /"
-              : "mirror \\"}'
-          '${_game.isSolved
-              ? ""
-              : mark == null
-              ? ""
-              : ", marked"}',
+      label: joinStates(l, [
+        l.commonCellAt(r + 1, c + 1),
+        if (shown == null)
+          l.commonEmpty
+        else
+          '${l.g81Mirror} ${shown == Mirror.slash ? '/' : '\\'}', // l10n-ignore
+        if (!_game.isSolved && mark != null) l.g81Marked,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: () => _mark(r, c),

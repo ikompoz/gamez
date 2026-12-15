@@ -5573,7 +5573,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get g62ClearColours => '清除我的涂色';
+  String get commonClearColours => '清除我的涂色';
 
   @override
   String get g62Light => '浅色';
@@ -6667,4 +6667,642 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get g80FixedMirror => '固定镜子';
+
+  @override
+  String get commonRestartPuzzle => '重新开始这道题';
+
+  @override
+  String commonRowNumber(Object number) {
+    return '第 $number 行';
+  }
+
+  @override
+  String get commonColorAmber => '琥珀色';
+
+  @override
+  String get g81Objective => '用尽量少的激光找出藏在盒子里的镜子。';
+
+  @override
+  String get g81Rule1 => '点按边上的端口发射激光。射入处和射出处会标上同一个数字。';
+
+  @override
+  String get g81Rule2 => '点按格子标记镜子：/、\\、清空依次切换。';
+
+  @override
+  String get g81Rule3 => '觉得找齐了就按“检查”。只要每束激光从你的盒子射出的位置都和真盒子一样，就算对。检查错一次扣 5 分。';
+
+  @override
+  String get g81Tip1 => '从入口正对面射出的激光没有碰到任何镜子。';
+
+  @override
+  String get g81Tip2 => '得分 = 发射的激光数 + 检查错误的罚分，越低越好。';
+
+  @override
+  String get g81Top => '上';
+
+  @override
+  String get g81Right => '右';
+
+  @override
+  String get g81Bottom => '下';
+
+  @override
+  String get g81Left => '左';
+
+  @override
+  String get g81AlreadyFired => '已经发射过了——这束激光能告诉你的都告诉你了。';
+
+  @override
+  String g81NotYet(num count, Object cost) {
+    return '还不对：有 $count 束激光的出口会不同。扣 $cost 分。';
+  }
+
+  @override
+  String get g81FoundThem => '你找到它们了。';
+
+  @override
+  String get g81TapPort => '点按边上的端口发射激光。';
+
+  @override
+  String g81MirrorsMarked(Object marked, Object total) {
+    return '已标记 $marked/$total 面镜子。';
+  }
+
+  @override
+  String get g81RestartBox => '重新开始这个盒子';
+
+  @override
+  String get g81Lasers => '激光';
+
+  @override
+  String g81FoundScore(Object score) {
+    return '以 $score 分找到';
+  }
+
+  @override
+  String g81LasersCount(num count) {
+    return '$count 束激光';
+  }
+
+  @override
+  String g81WrongChecks(num count) {
+    return '检查错 $count 次';
+  }
+
+  @override
+  String get g81NewBox => '新盒子';
+
+  @override
+  String get g81Check => '检查';
+
+  @override
+  String get g81ShowMirror => '显示一面镜子';
+
+  @override
+  String g81Port(Object side, Object number) {
+    return '端口 $side $number';
+  }
+
+  @override
+  String get g81Fire => '发射';
+
+  @override
+  String g81Shot(Object label) {
+    return '第 $label 束';
+  }
+
+  @override
+  String get g81Mirror => '镜子';
+
+  @override
+  String get g81Marked => '已标记';
+
+  @override
+  String get g82Objective => '划掉一些数字，使每行每列剩下的数之和等于旁边的提示数，且同一行或同一列中没有重复数字。';
+
+  @override
+  String get g82Rule1 => '点按数字将其划掉，再点恢复。';
+
+  @override
+  String get g82Rule2 => '长按数字可把它圈起来，表示确定保留。';
+
+  @override
+  String get g82Rule3 => '右边的提示是该行的目标，下面的是该列的目标。每道题都只有一个答案。';
+
+  @override
+  String get g82Tip1 => '同一行有两个相同数字，至少要划掉一个。';
+
+  @override
+  String get g82Tip2 => '数字之和已等于提示数的行，全部保留。';
+
+  @override
+  String get g82AllMet => '所有和都对上了，且没有重复。';
+
+  @override
+  String g82Repeats(num count) {
+    return '已完成的行或列中有 $count 个数字重复。';
+  }
+
+  @override
+  String g82SumsMet(Object met, Object total) {
+    return '已满足 $met/$total 个和。';
+  }
+
+  @override
+  String get g82HideRepeats => '隐藏重复';
+
+  @override
+  String get g82ShowRepeats => '显示重复';
+
+  @override
+  String g82Clue(Object what, Object target, Object sum) {
+    return '$what，目标 $target，当前 $sum';
+  }
+
+  @override
+  String get g82CrossedOut => '已划掉';
+
+  @override
+  String get g82Circled => '已圈出';
+
+  @override
+  String get g82RepeatsLine => '在已完成的行列中重复';
+
+  @override
+  String get g83Objective => '填满网格，使每行、每列和每个框出的区域中每个数字各出现一次。';
+
+  @override
+  String get g83Rule1 => '区域形状不规则：每块都用粗线框出，格数与网格宽度相同。';
+
+  @override
+  String get g83Rule2 => '点一个格子，再点一个数字。违反规则的数字会变红。';
+
+  @override
+  String get g83Rule3 => '每道题都只有一个答案。';
+
+  @override
+  String get g83Tip1 => '伸进某行或某列的区域，可以把某个数字锁定在该行区域之外的部分。';
+
+  @override
+  String get g83ClearDigits => '清除我的数字';
+
+  @override
+  String get g83Empty => '空格';
+
+  @override
+  String get g83Dealing => '正在生成题目…';
+
+  @override
+  String g83InCage(Object count, Object sum) {
+    return '在 $count 格、和为 $sum 的笼子里';
+  }
+
+  @override
+  String g83ArrowCircle(Object count) {
+    return '$count 格箭头的圆圈';
+  }
+
+  @override
+  String get g83OnArrow => '在箭头上';
+
+  @override
+  String get g84Objective => '填满网格，使每行、每列、每宫中每个数字各一次——且每支箭头上的数字之和等于其圆圈里的数字。';
+
+  @override
+  String get g84Rule1 => '箭头从圆圈出发，箭身上格子之和等于圆圈里的数字；不在同一行、列、宫时可以重复。';
+
+  @override
+  String get g84Tip1 => '圆圈里的数总是大于箭头上的任何一个数。';
+
+  @override
+  String get g84Tip2 => '在 1–9 的网格里，两格长的箭头圆圈不可能是 1 或 2。';
+
+  @override
+  String get g85Objective => '填满网格，使每行、每列、每宫中每个数字各一次——且每个虚线笼子里的数之和等于角上的小数字。';
+
+  @override
+  String get g85Rule1 => '笼子内数字不能重复。';
+
+  @override
+  String get g85Rule3 => '每道题都只有一个答案，常常一个数字都不给。';
+
+  @override
+  String get g85Tip1 => '每行、每列、每宫之和都相同：6×6 是 21，9×9 是 45。';
+
+  @override
+  String get g85Tip2 => '两格的笼子和为 3，只能填 1 和 2。';
+
+  @override
+  String get g86Objective => '在 N×N 棋盘上放 N 个皇后，任意两个不同行、不同列、不同斜线——然后找出所有其他摆法。';
+
+  @override
+  String get g86Rule1 => '点按格子放一个皇后，再点一次移走。';
+
+  @override
+  String get g86Rule2 => '互相攻击的皇后会变红。有阴影的格子处在攻击范围内。';
+
+  @override
+  String get g86Rule3 => '每种尺寸的解数是固定的：4×4 有 2 个，8×8 有 92 个。你找到的每个解都会保存。';
+
+  @override
+  String get g86Tip1 => '每行每列各一个皇后——从最上面一行开始往下摆。';
+
+  @override
+  String get g86Tip2 => '角上的皇后会封住一整条斜线。';
+
+  @override
+  String get g86HintSolved => '用了提示才解出——不计入你的收藏。';
+
+  @override
+  String get g86FoundBefore => '这个解你之前找到过了。清空棋盘再试另一个。';
+
+  @override
+  String get g86NoAnswer => '没有任何解能保留这些皇后——拿掉一个吧。';
+
+  @override
+  String get g86NoAttack => '没有皇后互相攻击。';
+
+  @override
+  String g86UnderAttack(num count) {
+    return '有 $count 个皇后受到攻击。';
+  }
+
+  @override
+  String g86LeftToPlace(num count) {
+    return '还剩 $count 个皇后要放。';
+  }
+
+  @override
+  String get g86HideAttacked => '隐藏受攻击的格子';
+
+  @override
+  String get g86ShowAttacked => '显示受攻击的格子';
+
+  @override
+  String get g86Queens => '皇后';
+
+  @override
+  String get g86NewAnswer => '新的解！';
+
+  @override
+  String g86AllFound(Object total, Object size) {
+    return '你已找出 $size×$size 的全部 $total 个解。';
+  }
+
+  @override
+  String g86FoundOf(Object found, Object total, Object size) {
+    return '$size×$size：已找到 $found/$total 个解。';
+  }
+
+  @override
+  String get g86FindAnother => '再找一个';
+
+  @override
+  String get g86Clear => '清空';
+
+  @override
+  String get g86Queen => '皇后';
+
+  @override
+  String get g86UnderAttackState => '受到攻击';
+
+  @override
+  String get g86Attacked => '在攻击范围内';
+
+  @override
+  String get g87Objective => '移动马，使它恰好经过棋盘上每个格子一次。';
+
+  @override
+  String get g87Rule1 => '点一个格子把马放在那里开始。5×5 棋盘上只有标记的格子能作为起点。';
+
+  @override
+  String get g87Rule2 => '然后点亮起的格子：马沿一个方向走两格，再沿另一方向走一格。';
+
+  @override
+  String get g87Rule3 => '撤销可退回一步。数字表示每个格子是第几步走到的。';
+
+  @override
+  String get g87Tip1 => '先走出路少的格子——角和边。';
+
+  @override
+  String get g87Tip2 => '每次都走到后续走法最少的格子，几乎总能走完。';
+
+  @override
+  String get g87NoStart => '从那里无法开始——请选一个标记的格子。';
+
+  @override
+  String get g87BadMove => '马沿一个方向走两格、另一方向走一格，且只能走到没去过的格子。';
+
+  @override
+  String get g87TapMarked => '点一个标记的格子开始。';
+
+  @override
+  String get g87NoTourQuick => '从这里没能很快找到路线——试试撤销。';
+
+  @override
+  String get g87NoTourFinish => '从这里无法走完——撤销几步吧。';
+
+  @override
+  String get g87AllVisited => '所有格子都走过了！';
+
+  @override
+  String get g87TapPlace => '点一个格子放下马。';
+
+  @override
+  String g87StuckAfter(num count) {
+    return '走了 $count 格后无路可走——撤销后换条路试试。';
+  }
+
+  @override
+  String g87SquaresLeft(num count) {
+    return '还剩 $count 格。';
+  }
+
+  @override
+  String get g87Visited => '已走';
+
+  @override
+  String get g87FullTour => '完整走遍！';
+
+  @override
+  String g87StuckBanner(num count) {
+    return '走了 $count 格后卡住了';
+  }
+
+  @override
+  String g87AllSquares(Object count) {
+    return '全部 $count 格，每格一次。';
+  }
+
+  @override
+  String get g87UndoAnother => '撤销以寻找别的路线。';
+
+  @override
+  String g87Knight(Object move) {
+    return '马，第 $move 步';
+  }
+
+  @override
+  String g87VisitedOn(Object move) {
+    return '第 $move 步走过';
+  }
+
+  @override
+  String get g87NotVisited => '未走过';
+
+  @override
+  String get g87CanJump => '马可以跳到这里';
+
+  @override
+  String get g87CanStart => '可以从这里开始';
+
+  @override
+  String get g88Objective => '给每个国家上色，使有共同边界的两个国家颜色不同。';
+
+  @override
+  String get g88Rule1 => '在下方选一种颜色，再点国家来填色。用同一颜色再点一次或用橡皮即可清除。';
+
+  @override
+  String get g88Rule2 => '只在角上相接的国家不算有共同边界。';
+
+  @override
+  String get g88Rule3 => '带点的国家已涂好颜色，不能更改。它们确保只有一个答案。';
+
+  @override
+  String get g88Rule4 => '两个同色国家之间的边界会变红。';
+
+  @override
+  String get g88Tip1 => '找邻国已用了三种颜色的国家：它只能用第四种。';
+
+  @override
+  String get g88Tip2 => '每种颜色都有自己的记号，看不清颜色也能区分。';
+
+  @override
+  String g88ColouredIn(Object time) {
+    return '用时 $time 涂完';
+  }
+
+  @override
+  String g88Countries(num count) {
+    return '$count 个国家';
+  }
+
+  @override
+  String get g88NewMap => '新地图';
+
+  @override
+  String get g88AllColoured => '所有国家都涂好了！';
+
+  @override
+  String g88Clashes(num count) {
+    return '有 $count 个国家与邻国同色。';
+  }
+
+  @override
+  String get g88PickColour => '选一种颜色，再点国家。';
+
+  @override
+  String g88Paint(Object colour) {
+    return '涂$colour';
+  }
+
+  @override
+  String get g88Eraser => '橡皮';
+
+  @override
+  String g88Country(Object number) {
+    return '第 $number 个国家';
+  }
+
+  @override
+  String get g88Uncoloured => '未上色';
+
+  @override
+  String g88Borders(num count) {
+    return '与 $count 个国家接壤';
+  }
+
+  @override
+  String get g88Clash => '与邻国同色';
+
+  @override
+  String get g89Objective => '一笔画完所有线，每条线恰好经过一次。';
+
+  @override
+  String get g89Rule1 => '点一个点落笔，然后沿线拖动——或依次点按带圈的点。';
+
+  @override
+  String get g89Rule2 => '每条线只能画一次。撤销会去掉最后一条线。';
+
+  @override
+  String get g89Rule3 => '一旦剩下的线无法全部画完，会立刻提示你。';
+
+  @override
+  String get g89Tip1 => '数一数每个点连着几条线。若有两个点是奇数，就从其中一个开始——会在另一个结束。';
+
+  @override
+  String get g89Tip2 => '别走那条唯一能回到未画线条的线。';
+
+  @override
+  String get g89AllDrawn => '所有线都画完了！';
+
+  @override
+  String get g89TouchDot => '点一个点落笔。';
+
+  @override
+  String get g89Stuck => '这个点没有线可走了——撤销吧。';
+
+  @override
+  String get g89CannotFinish => '剩下的线已无法全部画完——撤销吧。';
+
+  @override
+  String g89LinesLeft(num count) {
+    return '还剩 $count 条线。';
+  }
+
+  @override
+  String get g89RestartDrawing => '重新开始这幅图';
+
+  @override
+  String get g89Lines => '线条';
+
+  @override
+  String g89DrawnIn(Object time) {
+    return '用时 $time 画完';
+  }
+
+  @override
+  String get g89NewDrawing => '新图形';
+
+  @override
+  String g89LinesCount(num count) {
+    return '$count 条线';
+  }
+
+  @override
+  String g89Dot(Object number) {
+    return '第 $number 个点';
+  }
+
+  @override
+  String g89LinesLeftOf(num total, Object left) {
+    return '$total 条线中剩 $left 条';
+  }
+
+  @override
+  String get g89PenHere => '笔在这里';
+
+  @override
+  String get g89CanDraw => '可以画到这里';
+
+  @override
+  String get g90Objective => '尽快找出三元组，直到牌堆用完。';
+
+  @override
+  String get g90Rule1 => '每张牌有四个特征：图形数量、颜色、形状和填充。';
+
+  @override
+  String get g90Rule2 => '三张牌的每个特征都要么三张相同，要么三张各不相同，就组成一个三元组。';
+
+  @override
+  String get g90Rule3 => '点三张牌。是三元组就会被拿走并补上；不是则会告诉你哪个特征不符。';
+
+  @override
+  String get g90Rule4 => '桌上没有三元组时，会再发三张牌。';
+
+  @override
+  String get g90Tip1 => '任意两张牌都恰好只有一张牌能补成三元组。选两张、推出第三张，再去找它。';
+
+  @override
+  String get g90Tip2 => '提示会选出某个三元组中的两张牌，但用时将不被记录。';
+
+  @override
+  String g90Circles(num count) {
+    return '$count 个圆';
+  }
+
+  @override
+  String g90Triangles(num count) {
+    return '$count 个三角形';
+  }
+
+  @override
+  String g90Squares(num count) {
+    return '$count 个正方形';
+  }
+
+  @override
+  String get g90Blue => '蓝色';
+
+  @override
+  String get g90Amber => '琥珀色';
+
+  @override
+  String get g90Pink => '粉色';
+
+  @override
+  String get g90Solid => '实心';
+
+  @override
+  String get g90Striped => '条纹';
+
+  @override
+  String get g90Outlined => '空心';
+
+  @override
+  String get g90FeatCount => '数量';
+
+  @override
+  String get g90FeatColour => '颜色';
+
+  @override
+  String get g90FeatShape => '形状';
+
+  @override
+  String get g90FeatFill => '填充';
+
+  @override
+  String g90NotTriple(Object features) {
+    return '不是三元组——$features既不全同也不全异。';
+  }
+
+  @override
+  String get g90Triple => '三元组！';
+
+  @override
+  String get g90CardsAdded => '桌上没有三元组——已加 3 张牌。';
+
+  @override
+  String get g90HintPicked => '已选出三元组中的两张——找出第三张。';
+
+  @override
+  String g90DeckCleared(Object time) {
+    return '用时 $time 清完牌堆';
+  }
+
+  @override
+  String g90TriplesCount(num count) {
+    return '$count 个三元组';
+  }
+
+  @override
+  String g90MissesCount(num count) {
+    return '失误 $count 次';
+  }
+
+  @override
+  String g90DeckLine(Object deck, Object misses) {
+    return '牌堆：$deck  ·  失误：$misses';
+  }
+
+  @override
+  String get g90TapThree => '点出能组成三元组的三张牌。';
+
+  @override
+  String g90Card(Object number) {
+    return '第 $number 张牌';
+  }
+
+  @override
+  String get g90Picked => '已选';
 }

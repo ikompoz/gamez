@@ -23,21 +23,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Cross out numbers so the ones left in each row and column '
-      'add up to the clue beside it — with no digit twice in a row or '
-      'column.',
-  rules: [
-    'Tap a number to cross it out; tap again to bring it back.',
-    'Long-press a number to circle it as one you are sure to keep.',
-    'The clue on the right is the row\'s target; the one below, the '
-        'column\'s. Each puzzle has exactly one answer.',
-  ],
-  tips: [
-    'Two equal digits in a row: at least one must go.',
-    'A row whose numbers add up to its clue already keeps them all.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g82Objective,
+  rules: [l.g82Rule1, l.g82Rule2, l.g82Rule3],
+  tips: [l.g82Tip1, l.g82Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -121,54 +110,54 @@ class _GameScreenState extends State<GameScreen> {
     _after();
   });
 
-  String get _status {
-    if (_game.isSolved) return 'Every sum is met, with no repeats.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g82AllMet;
     final conflicts = _game.conflicts.length;
     if (_checkWork && conflicts > 0) {
-      return '$conflicts ${conflicts == 1 ? "number repeats" : "numbers repeat"} '
-          'in a finished row or column.';
+      return l.g82Repeats(conflicts);
     }
     var met = 0;
     for (var i = 0; i < _game.size; i++) {
       if (_game.rowSum(i) == _game.rowTarget(i)) met++;
       if (_game.colSum(i) == _game.colTarget(i)) met++;
     }
-    return '$met of ${_game.size * 2} sums met.';
+    return l.g82SumsMet(met, _game.size * 2);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final n = _game.size;
     final repeats = _checkWork && !_game.isSolved
         ? _game.conflicts
         : const <(int, int)>{};
 
     return GameScaffold(
-      title: 'Number Cross',
-      rules: _rules,
+      title: l.game82Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide repeats' : 'Show repeats',
+          tooltip: _checkWork ? l.g82HideRepeats : l.g82ShowRepeats,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Start this puzzle again',
+          tooltip: l.commonRestartPuzzle,
           onPressed: _game.moves > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -177,13 +166,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -193,7 +182,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<Difficulty>(
               segments: [
                 for (final d in Difficulty.values)
-                  ButtonSegment(value: d, label: Text(d.summary)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      d.summary,
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_game.difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -233,7 +228,7 @@ class _GameScreenState extends State<GameScreen> {
                                   SizedBox(
                                     width: cell,
                                     child: _Clue(
-                                      what: 'Row ${r + 1}',
+                                      what: l.commonRowNumber(r + 1),
                                       sum: _game.rowSum(r),
                                       target: _game.rowTarget(r),
                                     ),
@@ -249,7 +244,7 @@ class _GameScreenState extends State<GameScreen> {
                                   SizedBox(
                                     width: cell,
                                     child: _Clue(
-                                      what: 'Column ${c + 1}',
+                                      what: l.commonColumn(c + 1),
                                       sum: _game.colSum(c),
                                       target: _game.colTarget(c),
                                     ),
@@ -271,15 +266,16 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -312,15 +308,15 @@ class _Number extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final crossed = mark == Mark.crossed;
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, $value'
-          '${switch (mark) {
-            Mark.crossed => ", crossed out",
-            Mark.circled => ", circled",
-            Mark.none => "",
-          }}'
-          '${repeated ? ", repeats in a finished line" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        '$value',
+        if (mark == Mark.crossed) l.g82CrossedOut,
+        if (mark == Mark.circled) l.g82Circled,
+        if (repeated) l.g82RepeatsLine,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -411,7 +407,7 @@ class _Clue extends StatelessWidget {
         ? GameColors.danger
         : scheme.onSurface.withValues(alpha: 0.8);
     return Semantics(
-      label: '$what, target $target, now $sum',
+      label: context.l10n.g82Clue(what, target, sum),
       excludeSemantics: true,
       child: Center(
         child: FittedBox(

@@ -23,28 +23,16 @@ class GameScreen extends StatelessWidget {
     this.difficulty = VariantDifficulty.easy,
   });
 
-  static const rules = GameRules(
-    objective:
-        'Fill the grid so every row, column and box holds each '
-        'digit once — and the digits along each arrow add up to the digit '
-        'in its circle.',
-    rules: [
-      'An arrow starts at a circle. The squares along its shaft add up to '
-          'the circle\'s digit; they may repeat if they are not in the same '
-          'row, column or box.',
-      'Tap a square, then a digit. Digits that break a rule turn red.',
-      'Every puzzle has exactly one answer.',
-    ],
-    tips: [
-      'A circle is always bigger than any one digit on its arrow.',
-      'A two-square arrow on a 1–9 grid can never have a circle of 1 or 2.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g84Objective,
+    rules: [l.g84Rule1, l.g83Rule2, l.g83Rule3],
+    tips: [l.g84Tip1, l.g84Tip2],
   );
 
   @override
   Widget build(BuildContext context) => VariantScreen(
-    title: 'Arrow Sudoku',
-    rules: rules,
+    title: context.l10n.game84Name,
+    rules: rules(context.l10n),
     kind: VariantKind.arrow,
     bestKeyPrefix: 'game_84_besttime_',
     maker: maker,

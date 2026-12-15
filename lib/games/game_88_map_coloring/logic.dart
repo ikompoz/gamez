@@ -18,18 +18,10 @@ import 'dart:math';
 const int kColours = 4;
 
 enum MapDifficulty {
-  easy('Easy', rows: 9, cols: 8, regions: 12, extraGivens: 1, byLogic: true),
-  medium(
-    'Medium',
-    rows: 12,
-    cols: 10,
-    regions: 20,
-    extraGivens: 0,
-    byLogic: true,
-  ),
-  hard('Hard', rows: 14, cols: 12, regions: 30, extraGivens: 0, byLogic: false);
+  easy(rows: 9, cols: 8, regions: 12, extraGivens: 1, byLogic: true),
+  medium(rows: 12, cols: 10, regions: 20, extraGivens: 0, byLogic: true),
+  hard(rows: 14, cols: 12, regions: 30, extraGivens: 0, byLogic: false);
 
-  final String label;
   final int rows;
   final int cols;
   final int regions;
@@ -42,16 +34,13 @@ enum MapDifficulty {
   /// trial and error. Hard maps only promise a single answer.
   final bool byLogic;
 
-  const MapDifficulty(
-    this.label, {
+  const MapDifficulty({
     required this.rows,
     required this.cols,
     required this.regions,
     required this.extraGivens,
     required this.byLogic,
   });
-
-  String get summary => '$regions countries';
 }
 
 // ── Maps ───────────────────────────────────────────────────────────────────

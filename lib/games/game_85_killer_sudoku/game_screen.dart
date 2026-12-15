@@ -23,27 +23,16 @@ class GameScreen extends StatelessWidget {
     this.difficulty = VariantDifficulty.easy,
   });
 
-  static const rules = GameRules(
-    objective:
-        'Fill the grid so every row, column and box holds each '
-        'digit once — and the digits in each dashed cage add up to the '
-        'small number in its corner.',
-    rules: [
-      'No digit repeats within a cage.',
-      'Tap a square, then a digit. Digits that break a rule turn red.',
-      'Every puzzle has exactly one answer, often with no digits given.',
-    ],
-    tips: [
-      'Every row, column and box adds up to the same total: 21 on a 6×6, '
-          '45 on a 9×9.',
-      'A two-square cage of 3 can only hold 1 and 2.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g85Objective,
+    rules: [l.g85Rule1, l.g83Rule2, l.g85Rule3],
+    tips: [l.g85Tip1, l.g85Tip2],
   );
 
   @override
   Widget build(BuildContext context) => VariantScreen(
-    title: 'Killer Sudoku',
-    rules: rules,
+    title: context.l10n.game85Name,
+    rules: rules(context.l10n),
     kind: VariantKind.killer,
     bestKeyPrefix: 'game_85_besttime_',
     maker: maker,

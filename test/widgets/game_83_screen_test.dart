@@ -43,7 +43,7 @@ Future<void> _pumpGame(
 Finder _cell(int r, int c) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
-      (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
+      (w.properties.label ?? '').startsWith('Row ${r + 1}, column ${c + 1},'),
 );
 
 String _label(WidgetTester tester, int r, int c) =>
@@ -111,7 +111,7 @@ void main() {
         expect(
           _label(tester, r, c),
           startsWith(
-            'Row ${r + 1} column ${c + 1}, ${g == 0 ? "empty" : "$g, given"}',
+            'Row ${r + 1}, column ${c + 1}, ${g == 0 ? "empty" : "$g, given"}',
           ),
         );
       }

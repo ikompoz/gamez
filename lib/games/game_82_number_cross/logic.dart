@@ -27,12 +27,6 @@ enum Difficulty {
 
   const Difficulty({required this.size});
 
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
-
   String get summary => '$size×$size';
 }
 

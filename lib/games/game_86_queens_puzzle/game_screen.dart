@@ -20,22 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Place N queens on an N×N board so that no two share a row, '
-      'a column or a diagonal — then find all the other ways.',
-  rules: [
-    'Tap a square to place a queen; tap it again to take it away.',
-    'Queens that attack each other turn red. Shaded squares are under '
-        'attack.',
-    'Each size has a fixed number of answers: 2 on a 4×4, 92 on an 8×8. '
-        'Every answer you find is kept.',
-  ],
-  tips: [
-    'One queen per row and per column — start from the top row and work '
-        'down.',
-    'A queen in a corner blocks a whole diagonal.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g86Objective,
+  rules: [l.g86Rule1, l.g86Rule2, l.g86Rule3],
+  tips: [l.g86Tip1, l.g86Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -46,7 +34,7 @@ class _GameScreenState extends State<GameScreen> {
   bool _showAttacked = true;
   bool _usedHint = false;
   bool _handled = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -104,14 +92,12 @@ class _GameScreenState extends State<GameScreen> {
     _handled = true;
     GameFeel.success();
     if (_usedHint) {
-      _notice = 'Solved with a hint — not added to your collection.';
+      _notice = (l) => l.g86HintSolved;
     } else if (_foundHere.add(key)) {
       _notice = null;
       _save(_game.n);
     } else {
-      _notice =
-          'You have found this one before. Clear the board and try '
-          'another.';
+      _notice = (l) => l.g86FoundBefore;
     }
   }
 
@@ -127,7 +113,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       final placed = _game.hint(avoid: _foundHere);
       if (placed == null) {
-        _notice = 'No answer keeps these queens — take one away.';
+        _notice = (l) => l.g86NoAnswer;
         return;
       }
       _usedHint = true;
@@ -136,19 +122,20 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  String get _status {
-    if (_notice != null) return _notice!;
-    if (_game.isSolved) return 'No queen attacks another.';
+  String _status(AppLocalizations l) {
+    if (_notice case final notice?) return notice(l);
+    if (_game.isSolved) return l.g86NoAttack;
     final wrong = _game.conflicts.length;
     if (wrong > 0) {
-      return '$wrong ${wrong == 1 ? "queen is" : "queens are"} under attack.';
+      return l.g86UnderAttack(wrong);
     }
     final left = _game.n - _game.queenCount;
-    return '$left ${left == 1 ? "queen" : "queens"} left to place.';
+    return l.g86LeftToPlace(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final n = _game.n;
     final found = _foundHere.length;
     final total = _game.solutionCount;
@@ -157,28 +144,26 @@ class _GameScreenState extends State<GameScreen> {
     final newOne = key != null && !_usedHint && _notice == null;
 
     return GameScaffold(
-      title: 'N-Queens',
-      rules: _rules,
+      title: l.game86Name,
+      rules: _rules(l),
       onRestart: _clear,
       confirmRestart: false,
       actions: [
         IconButton(
           icon: Icon(_showAttacked ? Icons.visibility : Icons.visibility_off),
-          tooltip: _showAttacked
-              ? 'Hide attacked squares'
-              : 'Show attacked squares',
+          tooltip: _showAttacked ? l.g86HideAttacked : l.g86ShowAttacked,
           onPressed: () => setState(() => _showAttacked = !_showAttacked),
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Queens',
+            label: l.g86Queens,
             value: '${_game.queenCount}/$n',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Found',
+            label: l.commonFound,
             value: '$found/$total',
             icon: Icons.emoji_events,
           ),
@@ -187,13 +172,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: newOne
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'A new answer!',
+              message: l.g86NewAnswer,
               detail: found == total
-                  ? 'You have found all $total for $n×$n.'
-                  : '$found of $total found for $n×$n.',
+                  ? l.g86AllFound(total, n)
+                  : l.g86FoundOf(found, total, n),
               isNewRecord: true,
               onPlayAgain: _clear,
-              playAgainLabel: 'Find Another',
+              playAgainLabel: l.g86FindAnother,
             )
           : null,
       body: Column(
@@ -255,9 +240,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Wrap(
@@ -267,12 +253,18 @@ class _GameScreenState extends State<GameScreen> {
               OutlinedButton.icon(
                 onPressed: _game.isSolved ? null : _hint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: const Text('Hint'),
+                label: Text(
+                  l.commonHint,
+                  textDirection: context.languageDirection,
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: _game.queenCount == 0 ? null : _clear,
                 icon: const Icon(Icons.clear_all, size: 18),
-                label: const Text('Clear'),
+                label: Text(
+                  l.g86Clear,
+                  textDirection: context.languageDirection,
+                ),
               ),
             ],
           ),
@@ -307,12 +299,14 @@ class _Square extends StatelessWidget {
     final light = (row + col).isEven;
     // The comic chessboard of Chess Puzzles, the same by day and night.
     final base = light ? ChessSquares.light : ChessSquares.dark;
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${queen ? "queen" : "empty"}'
-          '${wrong ? ", under attack" : ""}'
-          '${!queen && attacked ? ", attacked" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (queen) l.g86Queen else l.commonEmpty,
+        if (wrong) l.g86UnderAttackState,
+        if (!queen && attacked) l.g86Attacked,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,

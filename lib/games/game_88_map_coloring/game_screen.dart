@@ -26,24 +26,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Colour every country so that no two countries sharing a border '
-      'have the same colour.',
-  rules: [
-    'Pick a colour below, then tap a country to fill it. Tap it again '
-        'with the same colour, or use the eraser, to clear it.',
-    'Countries that meet only at a corner do not share a border.',
-    'Countries with a dot came coloured in and cannot change. They allow '
-        'exactly one answer.',
-    'A border between two countries of the same colour turns red.',
-  ],
-  tips: [
-    'Look for a country whose neighbours already show three colours: it '
-        'must take the fourth.',
-    'Each colour has its own mark, so colours can be told apart without '
-        'seeing them.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g88Objective,
+  rules: [l.g88Rule1, l.g88Rule2, l.g88Rule3, l.g88Rule4],
+  tips: [l.g88Tip1, l.g88Tip2],
 );
 
 /// The four colours, their names and the mark drawn on each.
@@ -53,9 +39,16 @@ const List<Color> _colours = [
   Color(0xFF2E9E6B),
   Color(0xFFD1495B),
 ];
-const List<String> _names = ['blue', 'amber', 'green', 'red'];
 
-String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+/// A colour's name.
+String _name(AppLocalizations l, int colour) => switch (colour) {
+  0 => l.commonColorBlue,
+  1 => l.commonColorAmber,
+  2 => l.commonColorGreen,
+  _ => l.commonColorRed,
+};
+
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}'; // l10n-ignore
 
 class _GameScreenState extends State<GameScreen> {
   late final Random _random = widget.random ?? Random();
@@ -163,28 +156,33 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final best = _bests[_difficulty];
     final clashes = game.clashes.length;
 
     return GameScaffold(
-      title: 'Map Coloring',
-      rules: _rules,
+      title: l.game88Name,
+      rules: _rules(l),
       onRestart: _newMap,
       confirmRestart: game.moves > 0 && !game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my colours',
+          tooltip: l.commonClearColours,
           onPressed: game.moves > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
-          ScorePill.number(label: 'Left', value: game.emptyCount),
           ScorePill(
-            label: 'Best',
+            label: l.commonTime,
+            value: _clock(_seconds),
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.commonLeft, value: game.emptyCount),
+          ScorePill(
+            label: l.commonBest,
             value: best == null ? '—' : _clock(best),
             icon: Icons.emoji_events,
           ),
@@ -193,13 +191,16 @@ class _GameScreenState extends State<GameScreen> {
       banner: game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Coloured in ${_clock(_seconds)}',
+              message: l.g88ColouredIn(_clock(_seconds)),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '${_difficulty.label}, ${_difficulty.summary}',
+                  ? l.commonNotRecordedHint
+                  : l.commonCellState(
+                      levelName(l, _difficulty),
+                      l.g88Countries(_difficulty.regions),
+                    ),
               isNewRecord: !_usedHint && best == _seconds,
               onPlayAgain: _newMap,
-              playAgainLabel: 'New Map',
+              playAgainLabel: l.g88NewMap,
             )
           : null,
       body: Column(
@@ -209,7 +210,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<MapDifficulty>(
               segments: [
                 for (final d in MapDifficulty.values)
-                  ButtonSegment(value: d, label: Text(d.label)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      levelName(l, d),
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -242,12 +249,13 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           Text(
             game.isSolved
-                ? 'Every country coloured!'
+                ? l.g88AllColoured
                 : clashes > 0
-                ? '$clashes countries clash with a neighbour.'
-                : 'Pick a colour, then tap a country.',
+                ? l.g88Clashes(clashes)
+                : l.g88PickColour,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Wrap(
@@ -268,7 +276,7 @@ class _GameScreenState extends State<GameScreen> {
                 onTap: () => setState(() => _brush = -1),
               ),
               IconButton.outlined(
-                tooltip: 'Hint',
+                tooltip: l.commonHint,
                 onPressed: game.isSolved ? null : _hint,
                 icon: const Icon(Icons.lightbulb_outline),
               ),
@@ -297,7 +305,9 @@ class _Swatch extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final eraser = colour < 0;
     return Semantics(
-      label: eraser ? 'Eraser' : 'Paint ${_names[colour]}',
+      label: eraser
+          ? context.l10n.g88Eraser
+          : context.l10n.g88Paint(_name(context.l10n, colour)),
       selected: selected,
       button: true,
       excludeSemantics: true,
@@ -339,6 +349,7 @@ class _Map extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final p = game.puzzle;
     final surface = GameSurface.of(context);
     final ink = Theme.of(context).colorScheme.onSurface;
@@ -374,12 +385,16 @@ class _Map extends StatelessWidget {
               width: cell,
               height: cell,
               child: Semantics(
-                label:
-                    'Country ${i + 1}, '
-                    '${game.colourOf(i) < 0 ? "uncoloured" : _names[game.colourOf(i)]}'
-                    '${game.isGiven(i) ? ", given" : ""}'
-                    ', borders ${p.neighbours[i].length} countries'
-                    '${clashes.contains(i) ? ", same colour as a neighbour" : ""}',
+                label: joinStates(l, [
+                  l.g88Country(i + 1),
+                  if (game.colourOf(i) < 0)
+                    l.g88Uncoloured
+                  else
+                    _name(l, game.colourOf(i)),
+                  if (game.isGiven(i)) l.commonGiven,
+                  l.g88Borders(p.neighbours[i].length),
+                  if (clashes.contains(i)) l.g88Clash,
+                ]),
                 button: !game.isGiven(i),
                 excludeSemantics: true,
                 onTap: () => onTap(i),

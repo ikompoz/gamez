@@ -6168,7 +6168,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get g62ClearColours => 'Apagar minhas cores';
+  String get commonClearColours => 'Apagar minhas cores';
 
   @override
   String get g62Light => 'clara';
@@ -7490,4 +7490,827 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get g80FixedMirror => 'espelho fixo';
+
+  @override
+  String get commonRestartPuzzle => 'Recomeçar este quebra-cabeça';
+
+  @override
+  String commonRowNumber(Object number) {
+    return 'Linha $number';
+  }
+
+  @override
+  String get commonColorAmber => 'Âmbar';
+
+  @override
+  String get g81Objective =>
+      'Encontre os espelhos escondidos na caixa usando o mínimo de lasers possível.';
+
+  @override
+  String get g81Rule1 =>
+      'Toque numa entrada na borda para disparar um laser. Onde ele entrou e onde saiu ficam marcados com o mesmo número.';
+
+  @override
+  String get g81Rule2 =>
+      'Toque numa casa para marcar um espelho: / depois \\ depois nada.';
+
+  @override
+  String get g81Rule3 =>
+      'Toque em Verificar quando achar que encontrou. Você acerta se cada laser sairia da sua caixa igual à verdadeira. Uma verificação errada custa 5.';
+
+  @override
+  String get g81Tip1 =>
+      'Um laser que sai do lado oposto de onde entrou não cruzou nenhum espelho.';
+
+  @override
+  String get g81Tip2 =>
+      'A pontuação é lasers disparados mais verificações erradas — quanto menor, melhor.';
+
+  @override
+  String get g81Top => 'cima';
+
+  @override
+  String get g81Right => 'direita';
+
+  @override
+  String get g81Bottom => 'baixo';
+
+  @override
+  String get g81Left => 'esquerda';
+
+  @override
+  String get g81AlreadyFired =>
+      'Já disparado — esse laser já disse tudo o que podia.';
+
+  @override
+  String g81NotYet(num count, Object cost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ainda não: $count lasers sairiam de outro jeito. Isso custa $cost.',
+      one: 'Ainda não: $count laser sairia de outro jeito. Isso custa $cost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g81FoundThem => 'Você os encontrou.';
+
+  @override
+  String get g81TapPort =>
+      'Toque numa entrada na borda para disparar um laser.';
+
+  @override
+  String g81MirrorsMarked(Object marked, Object total) {
+    return '$marked de $total espelhos marcados.';
+  }
+
+  @override
+  String get g81RestartBox => 'Recomeçar esta caixa';
+
+  @override
+  String get g81Lasers => 'Lasers';
+
+  @override
+  String g81FoundScore(Object score) {
+    return 'Encontrados com pontuação $score';
+  }
+
+  @override
+  String g81LasersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lasers',
+      one: '$count laser',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g81WrongChecks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verificações erradas',
+      one: '$count verificação errada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g81NewBox => 'Nova caixa';
+
+  @override
+  String get g81Check => 'Verificar';
+
+  @override
+  String get g81ShowMirror => 'Mostrar um espelho';
+
+  @override
+  String g81Port(Object side, Object number) {
+    return 'Entrada $side $number';
+  }
+
+  @override
+  String get g81Fire => 'disparar';
+
+  @override
+  String g81Shot(Object label) {
+    return 'disparo $label';
+  }
+
+  @override
+  String get g81Mirror => 'espelho';
+
+  @override
+  String get g81Marked => 'marcado';
+
+  @override
+  String get g82Objective =>
+      'Risque números para que os que sobrarem em cada linha e coluna somem a pista ao lado — sem dígito repetido numa linha ou coluna.';
+
+  @override
+  String get g82Rule1 =>
+      'Toque num número para riscá-lo; toque de novo para trazê-lo de volta.';
+
+  @override
+  String get g82Rule2 =>
+      'Toque e segure um número para circulá-lo como um que com certeza fica.';
+
+  @override
+  String get g82Rule3 =>
+      'A pista à direita é a meta da linha; a de baixo, a da coluna. Cada quebra-cabeça tem uma única resposta.';
+
+  @override
+  String get g82Tip1 =>
+      'Dois dígitos iguais numa linha: pelo menos um tem de sair.';
+
+  @override
+  String get g82Tip2 =>
+      'Uma linha cujos números já somam a pista mantém todos.';
+
+  @override
+  String get g82AllMet => 'Todas as somas batem, sem repetições.';
+
+  @override
+  String g82Repeats(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count números se repetem numa linha ou coluna terminada.',
+      one: '$count número se repete numa linha ou coluna terminada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g82SumsMet(Object met, Object total) {
+    return '$met de $total somas cumpridas.';
+  }
+
+  @override
+  String get g82HideRepeats => 'Ocultar repetições';
+
+  @override
+  String get g82ShowRepeats => 'Mostrar repetições';
+
+  @override
+  String g82Clue(Object what, Object target, Object sum) {
+    return '$what, meta $target, agora $sum';
+  }
+
+  @override
+  String get g82CrossedOut => 'riscado';
+
+  @override
+  String get g82Circled => 'circulado';
+
+  @override
+  String get g82RepeatsLine => 'se repete numa linha terminada';
+
+  @override
+  String get g83Objective =>
+      'Preencha a grade para que cada linha, coluna e região contornada tenha cada dígito uma vez.';
+
+  @override
+  String get g83Rule1 =>
+      'As regiões são irregulares: cada uma é contornada em negrito e tem tantas casas quanto a largura da grade.';
+
+  @override
+  String get g83Rule2 =>
+      'Toque numa casa e depois num dígito. Dígitos que quebram uma regra ficam vermelhos.';
+
+  @override
+  String get g83Rule3 => 'Cada quebra-cabeça tem uma única resposta.';
+
+  @override
+  String get g83Tip1 =>
+      'Regiões que avançam numa linha ou coluna podem prender um dígito à parte de fora delas.';
+
+  @override
+  String get g83ClearDigits => 'Apagar meus dígitos';
+
+  @override
+  String get g83Empty => 'Vazias';
+
+  @override
+  String get g83Dealing => 'Preparando o quebra-cabeça…';
+
+  @override
+  String g83InCage(Object count, Object sum) {
+    return 'numa gaiola de $count somando $sum';
+  }
+
+  @override
+  String g83ArrowCircle(Object count) {
+    return 'círculo de uma seta de $count';
+  }
+
+  @override
+  String get g83OnArrow => 'numa seta';
+
+  @override
+  String get g84Objective =>
+      'Preencha a grade para que cada linha, coluna e bloco tenha cada dígito uma vez — e os dígitos de cada seta somem o dígito do seu círculo.';
+
+  @override
+  String get g84Rule1 =>
+      'Uma seta começa num círculo. As casas ao longo da haste somam o dígito do círculo; podem se repetir se não estiverem na mesma linha, coluna ou bloco.';
+
+  @override
+  String get g84Tip1 =>
+      'Um círculo é sempre maior que qualquer dígito da sua seta.';
+
+  @override
+  String get g84Tip2 =>
+      'Uma seta de duas casas numa grade de 1 a 9 nunca tem círculo 1 ou 2.';
+
+  @override
+  String get g85Objective =>
+      'Preencha a grade para que cada linha, coluna e bloco tenha cada dígito uma vez — e os dígitos de cada gaiola tracejada somem o número pequeno no canto.';
+
+  @override
+  String get g85Rule1 => 'Nenhum dígito se repete dentro de uma gaiola.';
+
+  @override
+  String get g85Rule3 =>
+      'Cada quebra-cabeça tem uma única resposta, muitas vezes sem dígitos dados.';
+
+  @override
+  String get g85Tip1 =>
+      'Cada linha, coluna e bloco soma o mesmo total: 21 num 6×6, 45 num 9×9.';
+
+  @override
+  String get g85Tip2 => 'Uma gaiola de duas casas com 3 só pode ter 1 e 2.';
+
+  @override
+  String get g86Objective =>
+      'Coloque N rainhas num tabuleiro N×N sem que duas dividam linha, coluna ou diagonal — depois encontre todas as outras formas.';
+
+  @override
+  String get g86Rule1 =>
+      'Toque numa casa para colocar uma rainha; toque de novo para tirá-la.';
+
+  @override
+  String get g86Rule2 =>
+      'Rainhas que se atacam ficam vermelhas. Casas sombreadas estão sob ataque.';
+
+  @override
+  String get g86Rule3 =>
+      'Cada tamanho tem um número fixo de respostas: 2 no 4×4, 92 no 8×8. Toda resposta encontrada fica guardada.';
+
+  @override
+  String get g86Tip1 =>
+      'Uma rainha por linha e por coluna — comece pela linha de cima e desça.';
+
+  @override
+  String get g86Tip2 => 'Uma rainha num canto bloqueia uma diagonal inteira.';
+
+  @override
+  String get g86HintSolved => 'Resolvido com dica — não entra na sua coleção.';
+
+  @override
+  String get g86FoundBefore =>
+      'Você já encontrou esta. Limpe o tabuleiro e tente outra.';
+
+  @override
+  String get g86NoAnswer => 'Nenhuma resposta mantém estas rainhas — tire uma.';
+
+  @override
+  String get g86NoAttack => 'Nenhuma rainha ataca outra.';
+
+  @override
+  String g86UnderAttack(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rainhas estão sob ataque.',
+      one: '$count rainha está sob ataque.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g86LeftToPlace(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam colocar $count rainhas.',
+      one: 'Falta colocar $count rainha.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g86HideAttacked => 'Ocultar casas atacadas';
+
+  @override
+  String get g86ShowAttacked => 'Mostrar casas atacadas';
+
+  @override
+  String get g86Queens => 'Rainhas';
+
+  @override
+  String get g86NewAnswer => 'Uma resposta nova!';
+
+  @override
+  String g86AllFound(Object total, Object size) {
+    return 'Você encontrou todas as $total do $size×$size.';
+  }
+
+  @override
+  String g86FoundOf(Object found, Object total, Object size) {
+    return '$found de $total encontradas no $size×$size.';
+  }
+
+  @override
+  String get g86FindAnother => 'Encontrar outra';
+
+  @override
+  String get g86Clear => 'Limpar';
+
+  @override
+  String get g86Queen => 'rainha';
+
+  @override
+  String get g86UnderAttackState => 'sob ataque';
+
+  @override
+  String get g86Attacked => 'atacada';
+
+  @override
+  String get g87Objective =>
+      'Mova o cavalo para que ele pare em cada casa do tabuleiro exatamente uma vez.';
+
+  @override
+  String get g87Rule1 =>
+      'Toque numa casa para colocar o cavalo e começar. No 5×5 só as casas marcadas podem iniciar um percurso.';
+
+  @override
+  String get g87Rule2 =>
+      'Depois toque numa casa destacada: o cavalo anda duas casas numa direção e uma na outra.';
+
+  @override
+  String get g87Rule3 =>
+      'Desfazer volta uma jogada. Um número mostra quando cada casa foi visitada.';
+
+  @override
+  String get g87Tip1 =>
+      'Visite primeiro as casas com poucas saídas — cantos e bordas.';
+
+  @override
+  String get g87Tip2 =>
+      'Ir sempre para a casa com menos jogadas seguintes quase sempre encontra um percurso.';
+
+  @override
+  String get g87NoStart =>
+      'Nenhum percurso pode começar aí — escolha uma casa marcada.';
+
+  @override
+  String get g87BadMove =>
+      'O cavalo anda duas casas numa direção e uma na outra, para uma casa ainda não visitada.';
+
+  @override
+  String get g87TapMarked => 'Toque numa casa marcada para começar.';
+
+  @override
+  String get g87NoTourQuick =>
+      'Nenhum percurso encontrado rápido daqui — tente desfazer.';
+
+  @override
+  String get g87NoTourFinish =>
+      'Nenhum percurso pode ser terminado daqui — desfaça algumas jogadas.';
+
+  @override
+  String get g87AllVisited => 'Todas as casas visitadas!';
+
+  @override
+  String get g87TapPlace => 'Toque numa casa para colocar o cavalo.';
+
+  @override
+  String g87StuckAfter(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Sem jogadas após $count casas — desfaça para tentar outro caminho.',
+      one: 'Sem jogadas após $count casa — desfaça para tentar outro caminho.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g87SquaresLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count casas.',
+      one: 'Falta $count casa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g87Visited => 'Visitadas';
+
+  @override
+  String get g87FullTour => 'Um percurso completo!';
+
+  @override
+  String g87StuckBanner(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Preso após $count casas',
+      one: 'Preso após $count casa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g87AllSquares(Object count) {
+    return 'Todas as $count casas, cada uma uma vez.';
+  }
+
+  @override
+  String get g87UndoAnother => 'Desfaça para encontrar outro caminho.';
+
+  @override
+  String g87Knight(Object move) {
+    return 'cavalo, jogada $move';
+  }
+
+  @override
+  String g87VisitedOn(Object move) {
+    return 'visitada na jogada $move';
+  }
+
+  @override
+  String get g87NotVisited => 'não visitada';
+
+  @override
+  String get g87CanJump => 'o cavalo pode pular aqui';
+
+  @override
+  String get g87CanStart => 'um percurso pode começar aqui';
+
+  @override
+  String get g88Objective =>
+      'Pinte cada país para que dois países com fronteira em comum não tenham a mesma cor.';
+
+  @override
+  String get g88Rule1 =>
+      'Escolha uma cor embaixo e toque num país para preenchê-lo. Toque de novo com a mesma cor, ou use a borracha, para limpar.';
+
+  @override
+  String get g88Rule2 =>
+      'Países que se tocam só num canto não dividem fronteira.';
+
+  @override
+  String get g88Rule3 =>
+      'Países com um ponto já vêm pintados e não mudam. Eles permitem uma única resposta.';
+
+  @override
+  String get g88Rule4 =>
+      'A fronteira entre dois países da mesma cor fica vermelha.';
+
+  @override
+  String get g88Tip1 =>
+      'Procure um país cujos vizinhos já mostram três cores: ele tem de levar a quarta.';
+
+  @override
+  String get g88Tip2 =>
+      'Cada cor tem sua própria marca, para distinguir as cores sem vê-las.';
+
+  @override
+  String g88ColouredIn(Object time) {
+    return 'Pintado em $time';
+  }
+
+  @override
+  String g88Countries(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países',
+      one: '$count país',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g88NewMap => 'Novo mapa';
+
+  @override
+  String get g88AllColoured => 'Todos os países pintados!';
+
+  @override
+  String g88Clashes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países têm a mesma cor de um vizinho.',
+      one: '$count país tem a mesma cor de um vizinho.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g88PickColour => 'Escolha uma cor e toque num país.';
+
+  @override
+  String g88Paint(Object colour) {
+    return 'Pintar de $colour';
+  }
+
+  @override
+  String get g88Eraser => 'Borracha';
+
+  @override
+  String g88Country(Object number) {
+    return 'País $number';
+  }
+
+  @override
+  String get g88Uncoloured => 'sem cor';
+
+  @override
+  String g88Borders(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faz fronteira com $count países',
+      one: 'faz fronteira com $count país',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g88Clash => 'mesma cor de um vizinho';
+
+  @override
+  String get g89Objective =>
+      'Passe por cada linha exatamente uma vez sem levantar a caneta.';
+
+  @override
+  String get g89Rule1 =>
+      'Toque num ponto para apoiar a caneta e arraste pelas linhas — ou toque num ponto circulado após o outro.';
+
+  @override
+  String get g89Rule2 =>
+      'Cada linha só pode ser traçada uma vez. Desfazer volta a última linha.';
+
+  @override
+  String get g89Rule3 =>
+      'Se as linhas restantes não puderem mais ser todas traçadas, você é avisado na hora.';
+
+  @override
+  String get g89Tip1 =>
+      'Conte as linhas de cada ponto. Se dois pontos tiverem número ímpar, comece num deles — o desenho termina no outro.';
+
+  @override
+  String get g89Tip2 =>
+      'Evite passar por uma linha que é o único caminho de volta a linhas ainda não traçadas.';
+
+  @override
+  String get g89AllDrawn => 'Todas as linhas traçadas!';
+
+  @override
+  String get g89TouchDot => 'Toque num ponto para apoiar a caneta.';
+
+  @override
+  String get g89Stuck => 'Não resta linha a partir deste ponto — desfaça.';
+
+  @override
+  String get g89CannotFinish =>
+      'As linhas restantes não podem mais ser todas traçadas — desfaça.';
+
+  @override
+  String g89LinesLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count linhas.',
+      one: 'Falta $count linha.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g89RestartDrawing => 'Recomeçar este desenho';
+
+  @override
+  String get g89Lines => 'Linhas';
+
+  @override
+  String g89DrawnIn(Object time) {
+    return 'Traçado em $time';
+  }
+
+  @override
+  String get g89NewDrawing => 'Novo desenho';
+
+  @override
+  String g89LinesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '$count linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g89Dot(Object number) {
+    return 'Ponto $number';
+  }
+
+  @override
+  String g89LinesLeftOf(num total, Object left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'restam $left de $total linhas',
+      one: 'restam $left de $total linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g89PenHere => 'caneta aqui';
+
+  @override
+  String get g89CanDraw => 'pode traçar até aqui';
+
+  @override
+  String get g90Objective =>
+      'Encontre trios até o baralho acabar, o mais rápido que puder.';
+
+  @override
+  String get g90Rule1 =>
+      'Cada carta tem quatro características: quantas marcas, a cor, a forma e o preenchimento.';
+
+  @override
+  String get g90Rule2 =>
+      'Três cartas são um trio quando cada característica é igual nas três, ou diferente nas três.';
+
+  @override
+  String get g90Rule3 =>
+      'Toque em três cartas. Um trio é retirado e reposto; se não for, você fica sabendo qual característica o quebra.';
+
+  @override
+  String get g90Rule4 =>
+      'Quando não há trio na mesa, mais três cartas são dadas.';
+
+  @override
+  String get g90Tip1 =>
+      'Quaisquer duas cartas têm exatamente uma carta que as completa. Escolha duas, descubra a terceira e procure por ela.';
+
+  @override
+  String get g90Tip2 =>
+      'Uma dica escolhe duas cartas de um trio, mas o tempo deixa de ser registrado.';
+
+  @override
+  String g90Circles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count círculos',
+      one: '$count círculo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90Triangles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count triângulos',
+      one: '$count triângulo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quadrados',
+      one: '$count quadrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g90Blue => 'azul';
+
+  @override
+  String get g90Amber => 'âmbar';
+
+  @override
+  String get g90Pink => 'rosa';
+
+  @override
+  String get g90Solid => 'cheio';
+
+  @override
+  String get g90Striped => 'listrado';
+
+  @override
+  String get g90Outlined => 'só contorno';
+
+  @override
+  String get g90FeatCount => 'quantidade';
+
+  @override
+  String get g90FeatColour => 'cor';
+
+  @override
+  String get g90FeatShape => 'forma';
+
+  @override
+  String get g90FeatFill => 'preenchimento';
+
+  @override
+  String g90NotTriple(Object features) {
+    return 'Não é um trio — nem tudo igual nem tudo diferente em $features.';
+  }
+
+  @override
+  String get g90Triple => 'Trio!';
+
+  @override
+  String get g90CardsAdded => 'Nenhum trio na mesa — 3 cartas adicionadas.';
+
+  @override
+  String get g90HintPicked =>
+      'Duas cartas de um trio estão escolhidas — encontre a terceira.';
+
+  @override
+  String g90DeckCleared(Object time) {
+    return 'Baralho limpo em $time';
+  }
+
+  @override
+  String g90TriplesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trios',
+      one: '$count trio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90MissesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erros',
+      one: '$count erro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90DeckLine(Object deck, Object misses) {
+    return 'Baralho: $deck  ·  Erros: $misses';
+  }
+
+  @override
+  String get g90TapThree => 'Toque em três cartas que formem um trio.';
+
+  @override
+  String g90Card(Object number) {
+    return 'Carta $number';
+  }
+
+  @override
+  String get g90Picked => 'escolhida';
 }

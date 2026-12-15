@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L9 done (game 21 moved to L12). Next: L10 (games 81–90).
+**Status:** L0–L10 done (game 21 moved to L12). Next: L11 (games 91–100).
 
 ## Decisions (user, 2026-12-15)
 
@@ -31,7 +31,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L7 | games 51–60 | done |
 | L8 | games 61–70 | done |
 | L9 | games 71–80 | done |
-| L10 | games 81–90 | |
+| L10 | games 81–90 | done |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content in L12) | |
 | L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Stroop + Odd One Out (11) | |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
@@ -137,3 +137,10 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   became `commonHintTimeout`; new `commonLevelNumber`,
   `commonLevelPrevious`, `commonLevelNext`, `commonRestartDeal`,
   `commonPar`, `commonParIs`, `commonPerfectPar`.
+- 2026-12-15 L10: games 81–90, 184 keys. The Jigsaw/Arrow/Killer screen
+  builds its cage and arrow notes from the strings; `VariantDifficulty`,
+  `MapDifficulty` and `EulerDifficulty` lost their English labels and
+  summaries (the screens use `levelName` and plural keys for the counts).
+  Triples reads a card as `{count} shapes, colour, fill` and names the
+  broken features in a list. `g62ClearColours` became `commonClearColours`;
+  new `commonRestartPuzzle`, `commonRowNumber`, `commonColorAmber`.

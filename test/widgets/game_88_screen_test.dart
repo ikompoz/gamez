@@ -59,7 +59,7 @@ ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
   ),
 );
 
-const _names = ['blue', 'amber', 'green', 'red'];
+const _names = ['Blue', 'Amber', 'Green', 'Red'];
 
 Future<void> _colourAll(WidgetTester tester, MapPuzzle p) async {
   for (var i = 0; i < p.count; i++) {
@@ -102,9 +102,9 @@ void main() {
         if (!p.givens.containsKey(i)) i,
     ];
 
-    await _brush(tester, 'Paint green');
+    await _brush(tester, 'Paint Green');
     await _tapCountry(tester, free.first);
-    expect(_label(tester, free.first), contains('green'));
+    expect(_label(tester, free.first), contains('Green'));
 
     await _tapCountry(tester, free.first);
     expect(_label(tester, free.first), contains('uncoloured'));
@@ -125,13 +125,13 @@ void main() {
     final origin =
         anchor.topLeft - Offset(p.anchors[i].$2 * cell, p.anchors[i].$1 * cell);
 
-    await _brush(tester, 'Paint amber');
+    await _brush(tester, 'Paint Amber');
     await tester.tapAt(
       origin + Offset((square.$2 + 0.5) * cell, (square.$1 + 0.5) * cell),
     );
     await tester.pump();
 
-    expect(_label(tester, i), contains('amber'));
+    expect(_label(tester, i), contains('Amber'));
   });
 
   testWidgets('the eraser clears a country', (tester) async {
@@ -142,7 +142,7 @@ void main() {
         if (!p.givens.containsKey(i)) i,
     ].first;
 
-    await _brush(tester, 'Paint red');
+    await _brush(tester, 'Paint Red');
     await _tapCountry(tester, i);
     await _brush(tester, 'Eraser');
     await _tapCountry(tester, i);

@@ -21,23 +21,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Find triples until the deck runs out, as fast as you can.',
-  rules: [
-    'Every card has four features: how many marks, their colour, their '
-        'shape and their fill.',
-    'Three cards are a triple when each feature is the same on all three, '
-        'or different on all three.',
-    'Tap three cards. A triple is taken away and replaced; if not, you are '
-        'told which feature breaks it.',
-    'When no triple is on the table, three more cards are dealt.',
-  ],
-  tips: [
-    'Any two cards have exactly one card that completes them. Pick two and '
-        'work out the third, then look for it.',
-    'A hint picks two cards of a triple, but the time is then not '
-        'recorded.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g90Objective,
+  rules: [l.g90Rule1, l.g90Rule2, l.g90Rule3, l.g90Rule4],
+  tips: [l.g90Tip1, l.g90Tip2],
 );
 
 const List<Color> _colours = [
@@ -45,29 +32,36 @@ const List<Color> _colours = [
   Color(0xFFE8A317), // amber
   Color(0xFFF15BB5), // pink
 ];
-const List<String> _colourNames = ['blue', 'amber', 'pink'];
-const List<String> _shapeNames = ['circle', 'triangle', 'square'];
-const List<String> _fillNames = ['solid', 'striped', 'outlined'];
-const List<String> _counts = ['one', 'two', 'three'];
-
-String _featureName(Feature f) => switch (f) {
-  Feature.count => 'count',
-  Feature.colour => 'colour',
-  Feature.shape => 'shape',
-  Feature.fill => 'fill',
+String _featureName(AppLocalizations l, Feature f) => switch (f) {
+  Feature.count => l.g90FeatCount,
+  Feature.colour => l.g90FeatColour,
+  Feature.shape => l.g90FeatShape,
+  Feature.fill => l.g90FeatFill,
 };
 
-/// A card in words, for screen readers.
-String describeCard(TripleCard card) {
-  final n = featureOf(card, Feature.count);
-  final shape = _shapeNames[featureOf(card, Feature.shape)];
-  return '${_counts[n]} '
-      '${_fillNames[featureOf(card, Feature.fill)]} '
-      '${_colourNames[featureOf(card, Feature.colour)]} '
-      '$shape${n > 0 ? "s" : ""}';
+/// A card in words, for screen readers: its marks, their colour and fill.
+String describeCard(AppLocalizations l, TripleCard card) {
+  final n = featureOf(card, Feature.count) + 1;
+  return joinStates(l, [
+    switch (featureOf(card, Feature.shape)) {
+      0 => l.g90Circles(n),
+      1 => l.g90Triangles(n),
+      _ => l.g90Squares(n),
+    },
+    switch (featureOf(card, Feature.colour)) {
+      0 => l.g90Blue,
+      1 => l.g90Amber,
+      _ => l.g90Pink,
+    },
+    switch (featureOf(card, Feature.fill)) {
+      0 => l.g90Solid,
+      1 => l.g90Striped,
+      _ => l.g90Outlined,
+    },
+  ]);
 }
 
-String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}'; // l10n-ignore
 
 class _GameScreenState extends State<GameScreen> {
   static const _bestKey = 'game_90_besttime';
@@ -78,7 +72,7 @@ class _GameScreenState extends State<GameScreen> {
   int _seconds = 0;
   bool _recorded = false;
   bool _usedHint = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
   bool _noticeBad = false;
   Timer? _timer;
 
@@ -124,15 +118,13 @@ class _GameScreenState extends State<GameScreen> {
       switch (result) {
         case TapResult.found:
           GameFeel.success();
-          _notice = 'Triple!';
+          _notice = (l) => l.g90Triple;
           _noticeBad = false;
         case TapResult.missed:
           GameFeel.error();
-          final broken = _game.lastBroken.map(_featureName).join(' and ');
-          _notice =
-              'Not a triple — the $broken '
-              '${_game.lastBroken.length > 1 ? "are" : "is"} neither all '
-              'the same nor all different.';
+          final broken = _game.lastBroken.toList();
+          _notice = (l) =>
+              l.g90NotTriple(broken.map((f) => _featureName(l, f)).join(', '));
           _noticeBad = true;
         case TapResult.selected || TapResult.deselected:
           GameFeel.tick();
@@ -141,8 +133,9 @@ class _GameScreenState extends State<GameScreen> {
           return;
       }
       if (_game.extraDeals > extras) {
-        _notice = '${_notice ?? ''} No triple on the table — 3 cards added.'
-            .trim();
+        final before = _notice;
+        _notice = (l) =>
+            [if (before != null) before(l), l.g90CardsAdded].join(' ');
       }
       _after();
     });
@@ -162,28 +155,33 @@ class _GameScreenState extends State<GameScreen> {
   void _hint() => setState(() {
     if (_game.hint() == null) return;
     _usedHint = true;
-    _notice = 'Two cards of a triple are picked — find the third.';
+    _notice = (l) => l.g90HintPicked;
     _noticeBad = false;
   });
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final best = _best;
     final table = game.table;
     final picked = game.picked.toSet();
 
     return GameScaffold(
-      title: 'Triples',
-      rules: _rules,
+      title: l.game90Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: game.found > 0 && !game.isOver,
       statusBar: ScoreBar(
         pills: [
-          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
-          ScorePill.number(label: 'Found', value: game.found),
           ScorePill(
-            label: 'Best',
+            label: l.commonTime,
+            value: _clock(_seconds),
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.commonFound, value: game.found),
+          ScorePill(
+            label: l.commonBest,
             value: best == null ? '—' : _clock(best),
             icon: Icons.emoji_events,
           ),
@@ -192,11 +190,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: game.isOver
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Deck cleared in ${_clock(_seconds)}',
+              message: l.g90DeckCleared(_clock(_seconds)),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '${game.found} triples, ${game.misses} '
-                        '${game.misses == 1 ? "miss" : "misses"}',
+                  ? l.commonNotRecordedHint
+                  : joinStates(l, [
+                      l.g90TriplesCount(game.found),
+                      l.g90MissesCount(game.misses),
+                    ]),
               isNewRecord: !_usedHint && best == _seconds,
               onPlayAgain: _newGame,
             )
@@ -204,8 +204,9 @@ class _GameScreenState extends State<GameScreen> {
       body: Column(
         children: [
           Text(
-            'Deck: ${game.deckLeft}  ·  Misses: ${game.misses}',
+            l.g90DeckLine(game.deckLeft, game.misses),
             style: Theme.of(context).textTheme.bodySmall,
+            textDirection: context.languageDirection,
           ),
           Expanded(
             child: GameBoard(
@@ -225,17 +226,18 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _notice ?? 'Tap three cards that make a triple.',
+            _notice?.call(l) ?? l.g90TapThree,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: _notice != null && _noticeBad ? GameColors.danger : null,
             ),
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: game.isOver ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -323,10 +325,13 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Card ${index + 1}, ${describeCard(card)}'
-          '${picked ? ", picked" : ""}',
+      label: joinStates(l, [
+        l.g90Card(index + 1),
+        describeCard(l, card),
+        if (picked) l.g90Picked,
+      ]),
       button: true,
       selected: picked,
       excludeSemantics: true,

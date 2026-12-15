@@ -632,14 +632,13 @@ enum VariantKind { jigsaw, killer, arrow }
 
 /// How large a puzzle, and how many givens to leave.
 enum VariantDifficulty {
-  easy(n: 6, label: 'Easy'),
-  medium(n: 9, label: 'Medium'),
-  hard(n: 9, label: 'Hard');
+  easy(n: 6),
+  medium(n: 9),
+  hard(n: 9);
 
   final int n;
-  final String label;
 
-  const VariantDifficulty({required this.n, required this.label});
+  const VariantDifficulty({required this.n});
 
   String get summary => '$n×$n';
 }

@@ -13,6 +13,7 @@ import 'package:gamez/games/game_90_set_game/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _seed = 5;
+final _en = lookupAppLocalizations(const Locale('en'));
 
 Future<void> _pumpGame(WidgetTester tester) async {
   await tester.pumpWidget(MaterialApp(home: GameScreen(random: Random(_seed))));
@@ -29,7 +30,7 @@ String _label(WidgetTester tester, int i) =>
 
 /// The cards on the table, read back from the screen.
 List<TripleCard> _table(WidgetTester tester) {
-  final words = {for (var c = 0; c < 81; c++) describeCard(c): c};
+  final words = {for (var c = 0; c < 81; c++) describeCard(_en, c): c};
   final out = <TripleCard>[];
   for (var i = 0; ; i++) {
     if (_card(i).evaluate().isEmpty) return out;
@@ -89,8 +90,8 @@ void main() {
       _label(tester, 0),
       matches(
         RegExp(
-          r'^Card 1, (one|two|three) (solid|striped|outlined) '
-          r'(blue|amber|pink) (circle|triangle|square)s?$',
+          r'^Card 1, [123] (circle|triangle|square)s?, '
+          r'(blue|amber|pink), (solid|striped|outlined)$',
         ),
       ),
     );
@@ -143,7 +144,9 @@ void main() {
     await _tapCard(tester, miss.$3);
 
     expect(
-      find.textContaining('the ${broken.name} is neither'),
+      find.textContaining(
+        'neither all the same nor all different: ${broken.name}.',
+      ),
       findsOneWidget,
     );
     expect(find.textContaining('Misses: 1'), findsOneWidget);

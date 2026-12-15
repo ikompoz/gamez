@@ -131,7 +131,7 @@ void main() {
 
   group('dealing', () {
     for (final d in MapDifficulty.values) {
-      test('${d.label}: one answer, ${d.regions} countries', () {
+      test('${d.name}: one answer, ${d.regions} countries', () {
         for (var seed = 0; seed < 15; seed++) {
           final p = makeMap(d, seed);
           expect(p.count, d.regions);
@@ -147,7 +147,10 @@ void main() {
               isFalse,
             );
           }
-          expect(p.givens.length, lessThanOrEqualTo(p.count ~/ 2 + d.extraGivens));
+          expect(
+            p.givens.length,
+            lessThanOrEqualTo(p.count ~/ 2 + d.extraGivens),
+          );
           if (d.byLogic) {
             expect(solvesByLogic(p.neighbours, p.givens), isTrue);
           }

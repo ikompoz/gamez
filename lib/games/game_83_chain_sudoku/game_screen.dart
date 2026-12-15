@@ -23,26 +23,16 @@ class GameScreen extends StatelessWidget {
     this.difficulty = VariantDifficulty.easy,
   });
 
-  static const rules = GameRules(
-    objective:
-        'Fill the grid so every row, every column and every '
-        'outlined region holds each digit once.',
-    rules: [
-      'The regions are irregular: each is outlined in bold, and holds as '
-          'many squares as the grid is wide.',
-      'Tap a square, then a digit. Digits that break a rule turn red.',
-      'Every puzzle has exactly one answer.',
-    ],
-    tips: [
-      'Regions that bulge into a row or column can pin a digit to the '
-          'part of the row outside them.',
-    ],
+  static GameRules rules(AppLocalizations l) => GameRules(
+    objective: l.g83Objective,
+    rules: [l.g83Rule1, l.g83Rule2, l.g83Rule3],
+    tips: [l.g83Tip1],
   );
 
   @override
   Widget build(BuildContext context) => VariantScreen(
-    title: 'Jigsaw Sudoku',
-    rules: rules,
+    title: context.l10n.game83Name,
+    rules: rules(context.l10n),
     kind: VariantKind.jigsaw,
     bestKeyPrefix: 'game_83_besttime_',
     maker: maker,

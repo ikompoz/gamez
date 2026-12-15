@@ -19,22 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Move the knight so it lands on every square of the board '
-      'exactly once.',
-  rules: [
-    'Tap a square to put the knight there to start. On a 5×5 only the '
-        'marked squares can begin a tour.',
-    'Then tap a highlighted square: a knight moves two squares one way '
-        'and one square the other.',
-    'Undo takes back a move. A number shows when each square was visited.',
-  ],
-  tips: [
-    'Visit squares with few ways out first — corners and edges.',
-    'Always moving to the square with the fewest onward moves almost '
-        'always finds a tour.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g87Objective,
+  rules: [l.g87Rule1, l.g87Rule2, l.g87Rule3],
+  tips: [l.g87Tip1, l.g87Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -42,7 +30,7 @@ class _GameScreenState extends State<GameScreen> {
   final Map<int, int> _bests = {};
   bool _recorded = false;
   bool _usedHint = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -115,7 +103,7 @@ class _GameScreenState extends State<GameScreen> {
         if (_tour.start(r, c)) {
           _after();
         } else {
-          _notice = 'No tour can start there — pick a marked square.';
+          _notice = (l) => l.g87NoStart;
           GameFeel.tap();
         }
         return;
@@ -123,9 +111,7 @@ class _GameScreenState extends State<GameScreen> {
       if (_tour.move(r, c)) {
         _after();
       } else {
-        _notice =
-            'A knight moves two squares one way and one the other, '
-            'to a square not yet visited.';
+        _notice = (l) => l.g87BadMove;
         GameFeel.tap();
       }
     });
@@ -134,13 +120,13 @@ class _GameScreenState extends State<GameScreen> {
   void _hint() {
     setState(() {
       if (!_tour.started) {
-        _notice = 'Tap a marked square to start.';
+        _notice = (l) => l.g87TapMarked;
         return;
       }
       if (_tour.hint() == null) {
         _notice = _tour.lastSearchExhausted
-            ? 'No tour found quickly from here — try undoing.'
-            : 'No tour can be finished from here — undo some moves.';
+            ? (l) => l.g87NoTourQuick
+            : (l) => l.g87NoTourFinish;
         return;
       }
       _usedHint = true;
@@ -149,45 +135,45 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  String get _status {
-    if (_tour.isComplete) return 'Every square visited!';
-    if (_notice != null) return _notice!;
-    if (!_tour.started) return 'Tap a square to place the knight.';
+  String _status(AppLocalizations l) {
+    if (_tour.isComplete) return l.g87AllVisited;
+    if (_notice case final notice?) return notice(l);
+    if (!_tour.started) return l.g87TapPlace;
     if (_tour.isStuck) {
-      return 'No moves left after ${_tour.visited} squares — undo to try '
-          'another way.';
+      return l.g87StuckAfter(_tour.visited);
     }
-    return '${_tour.n * _tour.n - _tour.visited} squares left.';
+    return l.g87SquaresLeft(_tour.n * _tour.n - _tour.visited);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final n = _tour.n;
     final best = _bests[n];
     final reach = _tour.reachable.toSet();
     final over = _tour.isComplete || _tour.isStuck;
 
     return GameScaffold(
-      title: "Knight's Tour",
-      rules: _rules,
+      title: l.game87Name,
+      rules: _rules(l),
       onRestart: _reset,
       confirmRestart: _tour.visited > 1 && !over,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _tour.started && !_tour.isComplete ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Visited',
+            label: l.g87Visited,
             value: '${_tour.visited}/${n * n}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : '$best',
             icon: Icons.emoji_events,
           ),
@@ -197,13 +183,13 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: _tour.isComplete ? GameOutcome.won : GameOutcome.lost,
               message: _tour.isComplete
-                  ? 'A full tour!'
-                  : 'Stuck after ${_tour.visited} squares',
+                  ? l.g87FullTour
+                  : l.g87StuckBanner(_tour.visited),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _tour.isComplete
-                  ? 'All ${n * n} squares, each once.'
-                  : 'Undo to find another way.',
+                  ? l.g87AllSquares(n * n)
+                  : l.g87UndoAnother,
               isNewRecord: !_usedHint && best == _tour.visited,
               onPlayAgain: _reset,
             )
@@ -215,7 +201,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<int>(
               segments: [
                 for (final s in kTourSizes)
-                  ButtonSegment(value: s, label: Text('$s×$s')),
+                  ButtonSegment(
+                    value: s,
+                    label: Text(
+                      '$s×$s',
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {n},
               onSelectionChanged: (v) => _setSize(v.first),
@@ -269,15 +261,16 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: over ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -320,16 +313,19 @@ class _Square extends StatelessWidget {
         ? Color.lerp(base, GameColors.success, 0.6)!
         : base;
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${knight
-              ? "knight, move $order"
-              : visited
-              ? "visited on move $order"
-              : "not visited"}'
-          '${reachable ? ", knight can jump here" : ""}'
-          '${startable ? ", a tour can start here" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (knight)
+          l.g87Knight(order)
+        else if (visited)
+          l.g87VisitedOn(order)
+        else
+          l.g87NotVisited,
+        if (reachable) l.g87CanJump,
+        if (startable) l.g87CanStart,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,

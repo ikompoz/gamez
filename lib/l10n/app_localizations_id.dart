@@ -6007,7 +6007,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get g62ClearColours => 'Hapus warnaku';
+  String get commonClearColours => 'Hapus warnaku';
 
   @override
   String get g62Light => 'terang';
@@ -7223,4 +7223,706 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get g80FixedMirror => 'cermin tetap';
+
+  @override
+  String get commonRestartPuzzle => 'Mulai ulang teka-teki ini';
+
+  @override
+  String commonRowNumber(Object number) {
+    return 'Baris $number';
+  }
+
+  @override
+  String get commonColorAmber => 'Kuning tua';
+
+  @override
+  String get g81Objective =>
+      'Temukan cermin yang tersembunyi di kotak dengan laser sesedikit mungkin.';
+
+  @override
+  String get g81Rule1 =>
+      'Ketuk port di tepi untuk menembakkan laser. Titik masuk dan keluarnya ditandai dengan angka yang sama.';
+
+  @override
+  String get g81Rule2 =>
+      'Ketuk kotak untuk menandai cermin: / lalu \\ lalu kosong.';
+
+  @override
+  String get g81Rule3 =>
+      'Tekan Periksa jika kamu yakin sudah menemukannya. Kamu benar jika setiap laser keluar dari kotakmu sama seperti dari kotak aslinya. Pemeriksaan salah dikenai 5.';
+
+  @override
+  String get g81Tip1 =>
+      'Laser yang keluar tepat di seberang titik masuknya tidak melewati cermin apa pun.';
+
+  @override
+  String get g81Tip2 =>
+      'Skor adalah jumlah laser yang ditembakkan ditambah pemeriksaan salah — makin rendah makin baik.';
+
+  @override
+  String get g81Top => 'atas';
+
+  @override
+  String get g81Right => 'kanan';
+
+  @override
+  String get g81Bottom => 'bawah';
+
+  @override
+  String get g81Left => 'kiri';
+
+  @override
+  String get g81AlreadyFired =>
+      'Sudah ditembakkan — laser itu sudah memberi tahu semua yang bisa.';
+
+  @override
+  String g81NotYet(num count, Object cost) {
+    return 'Belum: $count laser akan keluar berbeda. Biayanya $cost.';
+  }
+
+  @override
+  String get g81FoundThem => 'Kamu menemukannya.';
+
+  @override
+  String get g81TapPort => 'Ketuk port di tepi untuk menembakkan laser.';
+
+  @override
+  String g81MirrorsMarked(Object marked, Object total) {
+    return '$marked dari $total cermin ditandai.';
+  }
+
+  @override
+  String get g81RestartBox => 'Mulai ulang kotak ini';
+
+  @override
+  String get g81Lasers => 'Laser';
+
+  @override
+  String g81FoundScore(Object score) {
+    return 'Ditemukan dengan skor $score';
+  }
+
+  @override
+  String g81LasersCount(num count) {
+    return '$count laser';
+  }
+
+  @override
+  String g81WrongChecks(num count) {
+    return '$count pemeriksaan salah';
+  }
+
+  @override
+  String get g81NewBox => 'Kotak baru';
+
+  @override
+  String get g81Check => 'Periksa';
+
+  @override
+  String get g81ShowMirror => 'Tunjukkan satu cermin';
+
+  @override
+  String g81Port(Object side, Object number) {
+    return 'Port $side $number';
+  }
+
+  @override
+  String get g81Fire => 'tembak';
+
+  @override
+  String g81Shot(Object label) {
+    return 'tembakan $label';
+  }
+
+  @override
+  String get g81Mirror => 'cermin';
+
+  @override
+  String get g81Marked => 'ditandai';
+
+  @override
+  String get g82Objective =>
+      'Coret angka agar sisa angka di setiap baris dan kolom berjumlah sama dengan petunjuk di sebelahnya — tanpa angka ganda dalam satu baris atau kolom.';
+
+  @override
+  String get g82Rule1 =>
+      'Ketuk angka untuk mencoretnya; ketuk lagi untuk mengembalikannya.';
+
+  @override
+  String get g82Rule2 =>
+      'Tekan lama angka untuk melingkarinya sebagai angka yang pasti dipertahankan.';
+
+  @override
+  String get g82Rule3 =>
+      'Petunjuk di kanan adalah target baris; yang di bawah, target kolom. Setiap teka-teki punya tepat satu jawaban.';
+
+  @override
+  String get g82Tip1 =>
+      'Dua angka sama dalam satu baris: setidaknya satu harus dicoret.';
+
+  @override
+  String get g82Tip2 =>
+      'Baris yang jumlah angkanya sudah sama dengan petunjuk mempertahankan semuanya.';
+
+  @override
+  String get g82AllMet => 'Semua jumlah terpenuhi, tanpa pengulangan.';
+
+  @override
+  String g82Repeats(num count) {
+    return '$count angka berulang di baris atau kolom yang selesai.';
+  }
+
+  @override
+  String g82SumsMet(Object met, Object total) {
+    return '$met dari $total jumlah terpenuhi.';
+  }
+
+  @override
+  String get g82HideRepeats => 'Sembunyikan pengulangan';
+
+  @override
+  String get g82ShowRepeats => 'Tampilkan pengulangan';
+
+  @override
+  String g82Clue(Object what, Object target, Object sum) {
+    return '$what, target $target, sekarang $sum';
+  }
+
+  @override
+  String get g82CrossedOut => 'dicoret';
+
+  @override
+  String get g82Circled => 'dilingkari';
+
+  @override
+  String get g82RepeatsLine => 'berulang di garis yang selesai';
+
+  @override
+  String get g83Objective =>
+      'Isi kisi agar setiap baris, kolom, dan wilayah bergaris memuat setiap angka sekali.';
+
+  @override
+  String get g83Rule1 =>
+      'Wilayahnya tidak beraturan: masing-masing bergaris tebal dan memuat kotak sebanyak lebar kisi.';
+
+  @override
+  String get g83Rule2 =>
+      'Ketuk kotak, lalu angka. Angka yang melanggar aturan menjadi merah.';
+
+  @override
+  String get g83Rule3 => 'Setiap teka-teki punya tepat satu jawaban.';
+
+  @override
+  String get g83Tip1 =>
+      'Wilayah yang menjorok ke suatu baris atau kolom bisa mengunci angka di bagian di luarnya.';
+
+  @override
+  String get g83ClearDigits => 'Hapus angkaku';
+
+  @override
+  String get g83Empty => 'Kosong';
+
+  @override
+  String get g83Dealing => 'Menyiapkan teka-teki…';
+
+  @override
+  String g83InCage(Object count, Object sum) {
+    return 'di kurungan $count kotak berjumlah $sum';
+  }
+
+  @override
+  String g83ArrowCircle(Object count) {
+    return 'lingkaran panah $count kotak';
+  }
+
+  @override
+  String get g83OnArrow => 'di panah';
+
+  @override
+  String get g84Objective =>
+      'Isi kisi agar setiap baris, kolom, dan kotak memuat setiap angka sekali — dan angka di sepanjang panah berjumlah sama dengan angka di lingkarannya.';
+
+  @override
+  String get g84Rule1 =>
+      'Panah berawal dari lingkaran. Kotak di sepanjang batangnya berjumlah angka lingkaran; boleh berulang jika tidak di baris, kolom, atau kotak yang sama.';
+
+  @override
+  String get g84Tip1 =>
+      'Lingkaran selalu lebih besar daripada angka mana pun di panahnya.';
+
+  @override
+  String get g84Tip2 =>
+      'Panah dua kotak pada kisi 1–9 tidak pernah punya lingkaran bernilai 1 atau 2.';
+
+  @override
+  String get g85Objective =>
+      'Isi kisi agar setiap baris, kolom, dan kotak memuat setiap angka sekali — dan angka di setiap kurungan bergaris putus berjumlah sama dengan angka kecil di sudutnya.';
+
+  @override
+  String get g85Rule1 => 'Tidak ada angka berulang dalam satu kurungan.';
+
+  @override
+  String get g85Rule3 =>
+      'Setiap teka-teki punya tepat satu jawaban, sering tanpa angka yang diberikan.';
+
+  @override
+  String get g85Tip1 =>
+      'Setiap baris, kolom, dan kotak berjumlah sama: 21 pada 6×6, 45 pada 9×9.';
+
+  @override
+  String get g85Tip2 =>
+      'Kurungan dua kotak bernilai 3 hanya bisa berisi 1 dan 2.';
+
+  @override
+  String get g86Objective =>
+      'Letakkan N ratu di papan N×N agar tidak ada dua yang berbagi baris, kolom, atau diagonal — lalu temukan semua cara lainnya.';
+
+  @override
+  String get g86Rule1 =>
+      'Ketuk kotak untuk menaruh ratu; ketuk lagi untuk mengambilnya.';
+
+  @override
+  String get g86Rule2 =>
+      'Ratu yang saling menyerang menjadi merah. Kotak berbayang sedang diserang.';
+
+  @override
+  String get g86Rule3 =>
+      'Setiap ukuran punya jumlah jawaban tetap: 2 pada 4×4, 92 pada 8×8. Setiap jawaban yang kamu temukan disimpan.';
+
+  @override
+  String get g86Tip1 =>
+      'Satu ratu per baris dan per kolom — mulai dari baris atas lalu turun.';
+
+  @override
+  String get g86Tip2 => 'Ratu di sudut memblokir satu diagonal penuh.';
+
+  @override
+  String get g86HintSolved =>
+      'Diselesaikan dengan petunjuk — tidak ditambahkan ke koleksimu.';
+
+  @override
+  String get g86FoundBefore =>
+      'Yang ini sudah pernah kamu temukan. Kosongkan papan dan coba yang lain.';
+
+  @override
+  String get g86NoAnswer =>
+      'Tidak ada jawaban yang mempertahankan ratu-ratu ini — ambil satu.';
+
+  @override
+  String get g86NoAttack => 'Tidak ada ratu yang menyerang ratu lain.';
+
+  @override
+  String g86UnderAttack(num count) {
+    return '$count ratu sedang diserang.';
+  }
+
+  @override
+  String g86LeftToPlace(num count) {
+    return '$count ratu lagi untuk ditaruh.';
+  }
+
+  @override
+  String get g86HideAttacked => 'Sembunyikan kotak yang diserang';
+
+  @override
+  String get g86ShowAttacked => 'Tampilkan kotak yang diserang';
+
+  @override
+  String get g86Queens => 'Ratu';
+
+  @override
+  String get g86NewAnswer => 'Jawaban baru!';
+
+  @override
+  String g86AllFound(Object total, Object size) {
+    return 'Kamu menemukan semua $total jawaban untuk $size×$size.';
+  }
+
+  @override
+  String g86FoundOf(Object found, Object total, Object size) {
+    return '$found dari $total ditemukan untuk $size×$size.';
+  }
+
+  @override
+  String get g86FindAnother => 'Cari yang lain';
+
+  @override
+  String get g86Clear => 'Kosongkan';
+
+  @override
+  String get g86Queen => 'ratu';
+
+  @override
+  String get g86UnderAttackState => 'diserang';
+
+  @override
+  String get g86Attacked => 'terancam';
+
+  @override
+  String get g87Objective =>
+      'Gerakkan kuda agar mendarat di setiap kotak papan tepat satu kali.';
+
+  @override
+  String get g87Rule1 =>
+      'Ketuk kotak untuk menaruh kuda dan mulai. Pada 5×5 hanya kotak bertanda yang bisa memulai tur.';
+
+  @override
+  String get g87Rule2 =>
+      'Lalu ketuk kotak yang disorot: kuda bergerak dua kotak ke satu arah dan satu kotak ke arah lain.';
+
+  @override
+  String get g87Rule3 =>
+      'Urungkan membatalkan satu langkah. Angka menunjukkan kapan setiap kotak dikunjungi.';
+
+  @override
+  String get g87Tip1 =>
+      'Kunjungi dulu kotak dengan sedikit jalan keluar — sudut dan tepi.';
+
+  @override
+  String get g87Tip2 =>
+      'Selalu pindah ke kotak dengan langkah lanjutan paling sedikit hampir selalu menemukan tur.';
+
+  @override
+  String get g87NoStart =>
+      'Tidak ada tur yang bisa dimulai di sana — pilih kotak bertanda.';
+
+  @override
+  String get g87BadMove =>
+      'Kuda bergerak dua kotak ke satu arah dan satu ke arah lain, ke kotak yang belum dikunjungi.';
+
+  @override
+  String get g87TapMarked => 'Ketuk kotak bertanda untuk mulai.';
+
+  @override
+  String get g87NoTourQuick =>
+      'Tidak ada tur yang cepat ditemukan dari sini — coba urungkan.';
+
+  @override
+  String get g87NoTourFinish =>
+      'Tidak ada tur yang bisa selesai dari sini — urungkan beberapa langkah.';
+
+  @override
+  String get g87AllVisited => 'Semua kotak dikunjungi!';
+
+  @override
+  String get g87TapPlace => 'Ketuk kotak untuk menaruh kuda.';
+
+  @override
+  String g87StuckAfter(num count) {
+    return 'Tidak ada langkah lagi setelah $count kotak — urungkan untuk mencoba jalan lain.';
+  }
+
+  @override
+  String g87SquaresLeft(num count) {
+    return '$count kotak lagi.';
+  }
+
+  @override
+  String get g87Visited => 'Dikunjungi';
+
+  @override
+  String get g87FullTour => 'Tur lengkap!';
+
+  @override
+  String g87StuckBanner(num count) {
+    return 'Terjebak setelah $count kotak';
+  }
+
+  @override
+  String g87AllSquares(Object count) {
+    return 'Semua $count kotak, masing-masing sekali.';
+  }
+
+  @override
+  String get g87UndoAnother => 'Urungkan untuk mencari jalan lain.';
+
+  @override
+  String g87Knight(Object move) {
+    return 'kuda, langkah $move';
+  }
+
+  @override
+  String g87VisitedOn(Object move) {
+    return 'dikunjungi pada langkah $move';
+  }
+
+  @override
+  String get g87NotVisited => 'belum dikunjungi';
+
+  @override
+  String get g87CanJump => 'kuda bisa melompat ke sini';
+
+  @override
+  String get g87CanStart => 'tur bisa dimulai di sini';
+
+  @override
+  String get g88Objective =>
+      'Warnai setiap negara agar tidak ada dua negara bertetangga yang berwarna sama.';
+
+  @override
+  String get g88Rule1 =>
+      'Pilih warna di bawah, lalu ketuk negara untuk mewarnainya. Ketuk lagi dengan warna yang sama, atau pakai penghapus, untuk menghapusnya.';
+
+  @override
+  String get g88Rule2 =>
+      'Negara yang hanya bertemu di sudut tidak berbagi perbatasan.';
+
+  @override
+  String get g88Rule3 =>
+      'Negara bertitik sudah diwarnai dan tidak bisa diubah. Semuanya memungkinkan tepat satu jawaban.';
+
+  @override
+  String get g88Rule4 =>
+      'Perbatasan antara dua negara berwarna sama menjadi merah.';
+
+  @override
+  String get g88Tip1 =>
+      'Cari negara yang tetangganya sudah menunjukkan tiga warna: ia harus memakai warna keempat.';
+
+  @override
+  String get g88Tip2 =>
+      'Setiap warna punya tanda sendiri, jadi warna bisa dibedakan tanpa melihatnya.';
+
+  @override
+  String g88ColouredIn(Object time) {
+    return 'Diwarnai dalam $time';
+  }
+
+  @override
+  String g88Countries(num count) {
+    return '$count negara';
+  }
+
+  @override
+  String get g88NewMap => 'Peta baru';
+
+  @override
+  String get g88AllColoured => 'Semua negara sudah diwarnai!';
+
+  @override
+  String g88Clashes(num count) {
+    return '$count negara berwarna sama dengan tetangganya.';
+  }
+
+  @override
+  String get g88PickColour => 'Pilih warna, lalu ketuk negara.';
+
+  @override
+  String g88Paint(Object colour) {
+    return 'Cat $colour';
+  }
+
+  @override
+  String get g88Eraser => 'Penghapus';
+
+  @override
+  String g88Country(Object number) {
+    return 'Negara $number';
+  }
+
+  @override
+  String get g88Uncoloured => 'belum diwarnai';
+
+  @override
+  String g88Borders(num count) {
+    return 'berbatasan dengan $count negara';
+  }
+
+  @override
+  String get g88Clash => 'sewarna dengan tetangga';
+
+  @override
+  String get g89Objective =>
+      'Telusuri setiap garis tepat sekali tanpa mengangkat pena.';
+
+  @override
+  String get g89Rule1 =>
+      'Sentuh titik untuk menaruh pena, lalu seret di sepanjang garis — atau ketuk titik berlingkar satu per satu.';
+
+  @override
+  String get g89Rule2 =>
+      'Setiap garis hanya bisa digambar sekali. Urungkan membatalkan garis terakhir.';
+
+  @override
+  String get g89Rule3 =>
+      'Jika sisa garis tidak lagi bisa digambar semua, kamu langsung diberi tahu.';
+
+  @override
+  String get g89Tip1 =>
+      'Hitung garis di setiap titik. Jika dua titik punya jumlah ganjil, mulai dari salah satunya — gambar berakhir di titik lainnya.';
+
+  @override
+  String get g89Tip2 =>
+      'Hindari melewati garis yang menjadi satu-satunya jalan kembali ke garis yang belum digambar.';
+
+  @override
+  String get g89AllDrawn => 'Semua garis sudah digambar!';
+
+  @override
+  String get g89TouchDot => 'Sentuh titik untuk menaruh pena.';
+
+  @override
+  String get g89Stuck => 'Tidak ada garis tersisa dari titik ini — urungkan.';
+
+  @override
+  String get g89CannotFinish =>
+      'Sisa garis tidak bisa lagi digambar semua — urungkan.';
+
+  @override
+  String g89LinesLeft(num count) {
+    return '$count garis lagi.';
+  }
+
+  @override
+  String get g89RestartDrawing => 'Mulai ulang gambar ini';
+
+  @override
+  String get g89Lines => 'Garis';
+
+  @override
+  String g89DrawnIn(Object time) {
+    return 'Digambar dalam $time';
+  }
+
+  @override
+  String get g89NewDrawing => 'Gambar baru';
+
+  @override
+  String g89LinesCount(num count) {
+    return '$count garis';
+  }
+
+  @override
+  String g89Dot(Object number) {
+    return 'Titik $number';
+  }
+
+  @override
+  String g89LinesLeftOf(num total, Object left) {
+    return 'tersisa $left dari $total garis';
+  }
+
+  @override
+  String get g89PenHere => 'pena di sini';
+
+  @override
+  String get g89CanDraw => 'bisa digambar ke sini';
+
+  @override
+  String get g90Objective => 'Temukan trio sampai dek habis, secepat mungkin.';
+
+  @override
+  String get g90Rule1 =>
+      'Setiap kartu punya empat ciri: jumlah tanda, warnanya, bentuknya, dan isiannya.';
+
+  @override
+  String get g90Rule2 =>
+      'Tiga kartu adalah trio jika setiap ciri sama di ketiganya, atau berbeda di ketiganya.';
+
+  @override
+  String get g90Rule3 =>
+      'Ketuk tiga kartu. Trio diambil dan diganti; jika bukan, kamu diberi tahu ciri mana yang merusaknya.';
+
+  @override
+  String get g90Rule4 =>
+      'Jika tidak ada trio di meja, tiga kartu lagi dibagikan.';
+
+  @override
+  String get g90Tip1 =>
+      'Setiap dua kartu punya tepat satu kartu pelengkap. Pilih dua, tentukan yang ketiga, lalu cari kartunya.';
+
+  @override
+  String get g90Tip2 =>
+      'Petunjuk memilih dua kartu dari sebuah trio, tetapi waktunya lalu tidak dicatat.';
+
+  @override
+  String g90Circles(num count) {
+    return '$count lingkaran';
+  }
+
+  @override
+  String g90Triangles(num count) {
+    return '$count segitiga';
+  }
+
+  @override
+  String g90Squares(num count) {
+    return '$count persegi';
+  }
+
+  @override
+  String get g90Blue => 'biru';
+
+  @override
+  String get g90Amber => 'kuning tua';
+
+  @override
+  String get g90Pink => 'merah muda';
+
+  @override
+  String get g90Solid => 'penuh';
+
+  @override
+  String get g90Striped => 'bergaris';
+
+  @override
+  String get g90Outlined => 'garis tepi saja';
+
+  @override
+  String get g90FeatCount => 'jumlah';
+
+  @override
+  String get g90FeatColour => 'warna';
+
+  @override
+  String get g90FeatShape => 'bentuk';
+
+  @override
+  String get g90FeatFill => 'isian';
+
+  @override
+  String g90NotTriple(Object features) {
+    return 'Bukan trio — tidak semuanya sama dan tidak semuanya beda: $features.';
+  }
+
+  @override
+  String get g90Triple => 'Trio!';
+
+  @override
+  String get g90CardsAdded => 'Tidak ada trio di meja — 3 kartu ditambahkan.';
+
+  @override
+  String get g90HintPicked =>
+      'Dua kartu dari sebuah trio dipilih — temukan yang ketiga.';
+
+  @override
+  String g90DeckCleared(Object time) {
+    return 'Dek habis dalam $time';
+  }
+
+  @override
+  String g90TriplesCount(num count) {
+    return '$count trio';
+  }
+
+  @override
+  String g90MissesCount(num count) {
+    return '$count salah';
+  }
+
+  @override
+  String g90DeckLine(Object deck, Object misses) {
+    return 'Dek: $deck  ·  Salah: $misses';
+  }
+
+  @override
+  String get g90TapThree => 'Ketuk tiga kartu yang membentuk trio.';
+
+  @override
+  String g90Card(Object number) {
+    return 'Kartu $number';
+  }
+
+  @override
+  String get g90Picked => 'dipilih';
 }

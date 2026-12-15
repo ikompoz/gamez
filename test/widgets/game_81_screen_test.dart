@@ -45,7 +45,7 @@ String _portLabel(WidgetTester tester, Port p) =>
 Finder _square(int r, int c) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
-      (w.properties.label ?? '').startsWith('Row ${r + 1} column ${c + 1},'),
+      (w.properties.label ?? '').startsWith('Row ${r + 1}, column ${c + 1},'),
 );
 
 ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(

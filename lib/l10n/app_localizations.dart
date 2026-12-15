@@ -9932,11 +9932,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} cell left to colour.} other{{count} cells left to colour.}}'**
   String g62CellsLeft(num count);
 
-  /// No description provided for @g62ClearColours.
+  /// No description provided for @commonClearColours.
   ///
   /// In en, this message translates to:
   /// **'Clear my colours'**
-  String get g62ClearColours;
+  String get commonClearColours;
 
   /// No description provided for @g62Light.
   ///
@@ -11953,6 +11953,1110 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'fixed mirror'**
   String get g80FixedMirror;
+
+  /// No description provided for @commonRestartPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this puzzle again'**
+  String get commonRestartPuzzle;
+
+  /// No description provided for @commonRowNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {number}'**
+  String commonRowNumber(Object number);
+
+  /// No description provided for @commonColorAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get commonColorAmber;
+
+  /// No description provided for @g81Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the mirrors hidden in the box, using as few lasers as you can.'**
+  String get g81Objective;
+
+  /// No description provided for @g81Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a port on the edge to fire a laser in. Where it went in and where it came out are marked with the same number.'**
+  String get g81Rule1;
+
+  /// No description provided for @g81Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to mark a mirror there: / then \\ then nothing.'**
+  String get g81Rule2;
+
+  /// No description provided for @g81Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Check when you think you have them. You are right when every laser would come out of your box just as it does from the real one. A wrong check costs 5.'**
+  String get g81Rule3;
+
+  /// No description provided for @g81Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A laser that comes out opposite where it went in crossed no mirror.'**
+  String get g81Tip1;
+
+  /// No description provided for @g81Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Score is lasers fired plus wrong checks — lower is better.'**
+  String get g81Tip2;
+
+  /// No description provided for @g81Top.
+  ///
+  /// In en, this message translates to:
+  /// **'top'**
+  String get g81Top;
+
+  /// No description provided for @g81Right.
+  ///
+  /// In en, this message translates to:
+  /// **'right'**
+  String get g81Right;
+
+  /// No description provided for @g81Bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'bottom'**
+  String get g81Bottom;
+
+  /// No description provided for @g81Left.
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get g81Left;
+
+  /// No description provided for @g81AlreadyFired.
+  ///
+  /// In en, this message translates to:
+  /// **'Already fired — that laser told you all it can.'**
+  String get g81AlreadyFired;
+
+  /// No description provided for @g81NotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Not yet: {count} laser would come out differently. That cost {cost}.} other{Not yet: {count} lasers would come out differently. That cost {cost}.}}'**
+  String g81NotYet(num count, Object cost);
+
+  /// No description provided for @g81FoundThem.
+  ///
+  /// In en, this message translates to:
+  /// **'You found them.'**
+  String get g81FoundThem;
+
+  /// No description provided for @g81TapPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a port on the edge to fire a laser.'**
+  String get g81TapPort;
+
+  /// No description provided for @g81MirrorsMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{marked} of {total} mirrors marked.'**
+  String g81MirrorsMarked(Object marked, Object total);
+
+  /// No description provided for @g81RestartBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this box again'**
+  String get g81RestartBox;
+
+  /// No description provided for @g81Lasers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lasers'**
+  String get g81Lasers;
+
+  /// No description provided for @g81FoundScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Found with a score of {score}'**
+  String g81FoundScore(Object score);
+
+  /// No description provided for @g81LasersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} laser} other{{count} lasers}}'**
+  String g81LasersCount(num count);
+
+  /// No description provided for @g81WrongChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wrong check} other{{count} wrong checks}}'**
+  String g81WrongChecks(num count);
+
+  /// No description provided for @g81NewBox.
+  ///
+  /// In en, this message translates to:
+  /// **'New Box'**
+  String get g81NewBox;
+
+  /// No description provided for @g81Check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get g81Check;
+
+  /// No description provided for @g81ShowMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a mirror'**
+  String get g81ShowMirror;
+
+  /// No description provided for @g81Port.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {side} {number}'**
+  String g81Port(Object side, Object number);
+
+  /// No description provided for @g81Fire.
+  ///
+  /// In en, this message translates to:
+  /// **'fire'**
+  String get g81Fire;
+
+  /// No description provided for @g81Shot.
+  ///
+  /// In en, this message translates to:
+  /// **'shot {label}'**
+  String g81Shot(Object label);
+
+  /// No description provided for @g81Mirror.
+  ///
+  /// In en, this message translates to:
+  /// **'mirror'**
+  String get g81Mirror;
+
+  /// No description provided for @g81Marked.
+  ///
+  /// In en, this message translates to:
+  /// **'marked'**
+  String get g81Marked;
+
+  /// No description provided for @g82Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross out numbers so the ones left in each row and column add up to the clue beside it — with no digit twice in a row or column.'**
+  String get g82Objective;
+
+  /// No description provided for @g82Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a number to cross it out; tap again to bring it back.'**
+  String get g82Rule1;
+
+  /// No description provided for @g82Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a number to circle it as one you are sure to keep.'**
+  String get g82Rule2;
+
+  /// No description provided for @g82Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The clue on the right is the row\'s target; the one below, the column\'s. Each puzzle has exactly one answer.'**
+  String get g82Rule3;
+
+  /// No description provided for @g82Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Two equal digits in a row: at least one must go.'**
+  String get g82Tip1;
+
+  /// No description provided for @g82Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A row whose numbers add up to its clue already keeps them all.'**
+  String get g82Tip2;
+
+  /// No description provided for @g82AllMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Every sum is met, with no repeats.'**
+  String get g82AllMet;
+
+  /// No description provided for @g82Repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} number repeats in a finished row or column.} other{{count} numbers repeat in a finished row or column.}}'**
+  String g82Repeats(num count);
+
+  /// No description provided for @g82SumsMet.
+  ///
+  /// In en, this message translates to:
+  /// **'{met} of {total} sums met.'**
+  String g82SumsMet(Object met, Object total);
+
+  /// No description provided for @g82HideRepeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide repeats'**
+  String get g82HideRepeats;
+
+  /// No description provided for @g82ShowRepeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Show repeats'**
+  String get g82ShowRepeats;
+
+  /// No description provided for @g82Clue.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}, target {target}, now {sum}'**
+  String g82Clue(Object what, Object target, Object sum);
+
+  /// No description provided for @g82CrossedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'crossed out'**
+  String get g82CrossedOut;
+
+  /// No description provided for @g82Circled.
+  ///
+  /// In en, this message translates to:
+  /// **'circled'**
+  String get g82Circled;
+
+  /// No description provided for @g82RepeatsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'repeats in a finished line'**
+  String get g82RepeatsLine;
+
+  /// No description provided for @g83Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid so every row, every column and every outlined region holds each digit once.'**
+  String get g83Objective;
+
+  /// No description provided for @g83Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'The regions are irregular: each is outlined in bold, and holds as many squares as the grid is wide.'**
+  String get g83Rule1;
+
+  /// No description provided for @g83Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square, then a digit. Digits that break a rule turn red.'**
+  String get g83Rule2;
+
+  /// No description provided for @g83Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every puzzle has exactly one answer.'**
+  String get g83Rule3;
+
+  /// No description provided for @g83Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Regions that bulge into a row or column can pin a digit to the part of the row outside them.'**
+  String get g83Tip1;
+
+  /// No description provided for @g83ClearDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my digits'**
+  String get g83ClearDigits;
+
+  /// No description provided for @g83Empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get g83Empty;
+
+  /// No description provided for @g83Dealing.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealing a puzzle…'**
+  String get g83Dealing;
+
+  /// No description provided for @g83InCage.
+  ///
+  /// In en, this message translates to:
+  /// **'in a cage of {count} adding to {sum}'**
+  String g83InCage(Object count, Object sum);
+
+  /// No description provided for @g83ArrowCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'circle of an arrow of {count}'**
+  String g83ArrowCircle(Object count);
+
+  /// No description provided for @g83OnArrow.
+  ///
+  /// In en, this message translates to:
+  /// **'on an arrow'**
+  String get g83OnArrow;
+
+  /// No description provided for @g84Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid so every row, column and box holds each digit once — and the digits along each arrow add up to the digit in its circle.'**
+  String get g84Objective;
+
+  /// No description provided for @g84Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'An arrow starts at a circle. The squares along its shaft add up to the circle\'s digit; they may repeat if they are not in the same row, column or box.'**
+  String get g84Rule1;
+
+  /// No description provided for @g84Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A circle is always bigger than any one digit on its arrow.'**
+  String get g84Tip1;
+
+  /// No description provided for @g84Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A two-square arrow on a 1–9 grid can never have a circle of 1 or 2.'**
+  String get g84Tip2;
+
+  /// No description provided for @g85Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid so every row, column and box holds each digit once — and the digits in each dashed cage add up to the small number in its corner.'**
+  String get g85Objective;
+
+  /// No description provided for @g85Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'No digit repeats within a cage.'**
+  String get g85Rule1;
+
+  /// No description provided for @g85Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every puzzle has exactly one answer, often with no digits given.'**
+  String get g85Rule3;
+
+  /// No description provided for @g85Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row, column and box adds up to the same total: 21 on a 6×6, 45 on a 9×9.'**
+  String get g85Tip1;
+
+  /// No description provided for @g85Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A two-square cage of 3 can only hold 1 and 2.'**
+  String get g85Tip2;
+
+  /// No description provided for @g86Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Place N queens on an N×N board so that no two share a row, a column or a diagonal — then find all the other ways.'**
+  String get g86Objective;
+
+  /// No description provided for @g86Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to place a queen; tap it again to take it away.'**
+  String get g86Rule1;
+
+  /// No description provided for @g86Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Queens that attack each other turn red. Shaded squares are under attack.'**
+  String get g86Rule2;
+
+  /// No description provided for @g86Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Each size has a fixed number of answers: 2 on a 4×4, 92 on an 8×8. Every answer you find is kept.'**
+  String get g86Rule3;
+
+  /// No description provided for @g86Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'One queen per row and per column — start from the top row and work down.'**
+  String get g86Tip1;
+
+  /// No description provided for @g86Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A queen in a corner blocks a whole diagonal.'**
+  String get g86Tip2;
+
+  /// No description provided for @g86HintSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved with a hint — not added to your collection.'**
+  String get g86HintSolved;
+
+  /// No description provided for @g86FoundBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'You have found this one before. Clear the board and try another.'**
+  String get g86FoundBefore;
+
+  /// No description provided for @g86NoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer keeps these queens — take one away.'**
+  String get g86NoAnswer;
+
+  /// No description provided for @g86NoAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'No queen attacks another.'**
+  String get g86NoAttack;
+
+  /// No description provided for @g86UnderAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} queen is under attack.} other{{count} queens are under attack.}}'**
+  String g86UnderAttack(num count);
+
+  /// No description provided for @g86LeftToPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} queen left to place.} other{{count} queens left to place.}}'**
+  String g86LeftToPlace(num count);
+
+  /// No description provided for @g86HideAttacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide attacked squares'**
+  String get g86HideAttacked;
+
+  /// No description provided for @g86ShowAttacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Show attacked squares'**
+  String get g86ShowAttacked;
+
+  /// No description provided for @g86Queens.
+  ///
+  /// In en, this message translates to:
+  /// **'Queens'**
+  String get g86Queens;
+
+  /// No description provided for @g86NewAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'A new answer!'**
+  String get g86NewAnswer;
+
+  /// No description provided for @g86AllFound.
+  ///
+  /// In en, this message translates to:
+  /// **'You have found all {total} for {size}×{size}.'**
+  String g86AllFound(Object total, Object size);
+
+  /// No description provided for @g86FoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{found} of {total} found for {size}×{size}.'**
+  String g86FoundOf(Object found, Object total, Object size);
+
+  /// No description provided for @g86FindAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Another'**
+  String get g86FindAnother;
+
+  /// No description provided for @g86Clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get g86Clear;
+
+  /// No description provided for @g86Queen.
+  ///
+  /// In en, this message translates to:
+  /// **'queen'**
+  String get g86Queen;
+
+  /// No description provided for @g86UnderAttackState.
+  ///
+  /// In en, this message translates to:
+  /// **'under attack'**
+  String get g86UnderAttackState;
+
+  /// No description provided for @g86Attacked.
+  ///
+  /// In en, this message translates to:
+  /// **'attacked'**
+  String get g86Attacked;
+
+  /// No description provided for @g87Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the knight so it lands on every square of the board exactly once.'**
+  String get g87Objective;
+
+  /// No description provided for @g87Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to put the knight there to start. On a 5×5 only the marked squares can begin a tour.'**
+  String get g87Rule1;
+
+  /// No description provided for @g87Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Then tap a highlighted square: a knight moves two squares one way and one square the other.'**
+  String get g87Rule2;
+
+  /// No description provided for @g87Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back a move. A number shows when each square was visited.'**
+  String get g87Rule3;
+
+  /// No description provided for @g87Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit squares with few ways out first — corners and edges.'**
+  String get g87Tip1;
+
+  /// No description provided for @g87Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Always moving to the square with the fewest onward moves almost always finds a tour.'**
+  String get g87Tip2;
+
+  /// No description provided for @g87NoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'No tour can start there — pick a marked square.'**
+  String get g87NoStart;
+
+  /// No description provided for @g87BadMove.
+  ///
+  /// In en, this message translates to:
+  /// **'A knight moves two squares one way and one the other, to a square not yet visited.'**
+  String get g87BadMove;
+
+  /// No description provided for @g87TapMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a marked square to start.'**
+  String get g87TapMarked;
+
+  /// No description provided for @g87NoTourQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'No tour found quickly from here — try undoing.'**
+  String get g87NoTourQuick;
+
+  /// No description provided for @g87NoTourFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'No tour can be finished from here — undo some moves.'**
+  String get g87NoTourFinish;
+
+  /// No description provided for @g87AllVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Every square visited!'**
+  String get g87AllVisited;
+
+  /// No description provided for @g87TapPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square to place the knight.'**
+  String get g87TapPlace;
+
+  /// No description provided for @g87StuckAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{No moves left after {count} square — undo to try another way.} other{No moves left after {count} squares — undo to try another way.}}'**
+  String g87StuckAfter(num count);
+
+  /// No description provided for @g87SquaresLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} square left.} other{{count} squares left.}}'**
+  String g87SquaresLeft(num count);
+
+  /// No description provided for @g87Visited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get g87Visited;
+
+  /// No description provided for @g87FullTour.
+  ///
+  /// In en, this message translates to:
+  /// **'A full tour!'**
+  String get g87FullTour;
+
+  /// No description provided for @g87StuckBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Stuck after {count} square} other{Stuck after {count} squares}}'**
+  String g87StuckBanner(num count);
+
+  /// No description provided for @g87AllSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} squares, each once.'**
+  String g87AllSquares(Object count);
+
+  /// No description provided for @g87UndoAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo to find another way.'**
+  String get g87UndoAnother;
+
+  /// No description provided for @g87Knight.
+  ///
+  /// In en, this message translates to:
+  /// **'knight, move {move}'**
+  String g87Knight(Object move);
+
+  /// No description provided for @g87VisitedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'visited on move {move}'**
+  String g87VisitedOn(Object move);
+
+  /// No description provided for @g87NotVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'not visited'**
+  String get g87NotVisited;
+
+  /// No description provided for @g87CanJump.
+  ///
+  /// In en, this message translates to:
+  /// **'knight can jump here'**
+  String get g87CanJump;
+
+  /// No description provided for @g87CanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'a tour can start here'**
+  String get g87CanStart;
+
+  /// No description provided for @g88Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour every country so that no two countries sharing a border have the same colour.'**
+  String get g88Objective;
+
+  /// No description provided for @g88Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour below, then tap a country to fill it. Tap it again with the same colour, or use the eraser, to clear it.'**
+  String get g88Rule1;
+
+  /// No description provided for @g88Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries that meet only at a corner do not share a border.'**
+  String get g88Rule2;
+
+  /// No description provided for @g88Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries with a dot came coloured in and cannot change. They allow exactly one answer.'**
+  String get g88Rule3;
+
+  /// No description provided for @g88Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A border between two countries of the same colour turns red.'**
+  String get g88Rule4;
+
+  /// No description provided for @g88Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a country whose neighbours already show three colours: it must take the fourth.'**
+  String get g88Tip1;
+
+  /// No description provided for @g88Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each colour has its own mark, so colours can be told apart without seeing them.'**
+  String get g88Tip2;
+
+  /// No description provided for @g88ColouredIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Coloured in {time}'**
+  String g88ColouredIn(Object time);
+
+  /// No description provided for @g88Countries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} country} other{{count} countries}}'**
+  String g88Countries(num count);
+
+  /// No description provided for @g88NewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'New Map'**
+  String get g88NewMap;
+
+  /// No description provided for @g88AllColoured.
+  ///
+  /// In en, this message translates to:
+  /// **'Every country coloured!'**
+  String get g88AllColoured;
+
+  /// No description provided for @g88Clashes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} country clashes with a neighbour.} other{{count} countries clash with a neighbour.}}'**
+  String g88Clashes(num count);
+
+  /// No description provided for @g88PickColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour, then tap a country.'**
+  String get g88PickColour;
+
+  /// No description provided for @g88Paint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint {colour}'**
+  String g88Paint(Object colour);
+
+  /// No description provided for @g88Eraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get g88Eraser;
+
+  /// No description provided for @g88Country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country {number}'**
+  String g88Country(Object number);
+
+  /// No description provided for @g88Uncoloured.
+  ///
+  /// In en, this message translates to:
+  /// **'uncoloured'**
+  String get g88Uncoloured;
+
+  /// No description provided for @g88Borders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{borders {count} country} other{borders {count} countries}}'**
+  String g88Borders(num count);
+
+  /// No description provided for @g88Clash.
+  ///
+  /// In en, this message translates to:
+  /// **'same colour as a neighbour'**
+  String get g88Clash;
+
+  /// No description provided for @g89Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw over every line exactly once without lifting the pen.'**
+  String get g89Objective;
+
+  /// No description provided for @g89Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch a dot to put the pen down, then drag along the lines — or tap one ringed dot after another.'**
+  String get g89Rule1;
+
+  /// No description provided for @g89Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A line can be drawn only once. Undo takes back the last line.'**
+  String get g89Rule2;
+
+  /// No description provided for @g89Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'If the lines left can no longer all be drawn, you are told at once.'**
+  String get g89Rule3;
+
+  /// No description provided for @g89Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the lines at each dot. If two dots have an odd number, start at one of them — the drawing ends at the other.'**
+  String get g89Tip1;
+
+  /// No description provided for @g89Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid crossing a line that is the only way back to lines you have not drawn yet.'**
+  String get g89Tip2;
+
+  /// No description provided for @g89AllDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Every line drawn!'**
+  String get g89AllDrawn;
+
+  /// No description provided for @g89TouchDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch a dot to put the pen down.'**
+  String get g89TouchDot;
+
+  /// No description provided for @g89Stuck.
+  ///
+  /// In en, this message translates to:
+  /// **'No line left from this dot — undo.'**
+  String get g89Stuck;
+
+  /// No description provided for @g89CannotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'The lines left can no longer all be drawn — undo.'**
+  String get g89CannotFinish;
+
+  /// No description provided for @g89LinesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line left.} other{{count} lines left.}}'**
+  String g89LinesLeft(num count);
+
+  /// No description provided for @g89RestartDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this drawing again'**
+  String get g89RestartDrawing;
+
+  /// No description provided for @g89Lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get g89Lines;
+
+  /// No description provided for @g89DrawnIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn in {time}'**
+  String g89DrawnIn(Object time);
+
+  /// No description provided for @g89NewDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'New Drawing'**
+  String get g89NewDrawing;
+
+  /// No description provided for @g89LinesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line} other{{count} lines}}'**
+  String g89LinesCount(num count);
+
+  /// No description provided for @g89Dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot {number}'**
+  String g89Dot(Object number);
+
+  /// No description provided for @g89LinesLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, one{{left} of {total} line left} other{{left} of {total} lines left}}'**
+  String g89LinesLeftOf(num total, Object left);
+
+  /// No description provided for @g89PenHere.
+  ///
+  /// In en, this message translates to:
+  /// **'pen here'**
+  String get g89PenHere;
+
+  /// No description provided for @g89CanDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'can draw to'**
+  String get g89CanDraw;
+
+  /// No description provided for @g90Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find triples until the deck runs out, as fast as you can.'**
+  String get g90Objective;
+
+  /// No description provided for @g90Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every card has four features: how many marks, their colour, their shape and their fill.'**
+  String get g90Rule1;
+
+  /// No description provided for @g90Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Three cards are a triple when each feature is the same on all three, or different on all three.'**
+  String get g90Rule2;
+
+  /// No description provided for @g90Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap three cards. A triple is taken away and replaced; if not, you are told which feature breaks it.'**
+  String get g90Rule3;
+
+  /// No description provided for @g90Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'When no triple is on the table, three more cards are dealt.'**
+  String get g90Rule4;
+
+  /// No description provided for @g90Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Any two cards have exactly one card that completes them. Pick two and work out the third, then look for it.'**
+  String get g90Tip1;
+
+  /// No description provided for @g90Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A hint picks two cards of a triple, but the time is then not recorded.'**
+  String get g90Tip2;
+
+  /// No description provided for @g90Circles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} circle} other{{count} circles}}'**
+  String g90Circles(num count);
+
+  /// No description provided for @g90Triangles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} triangle} other{{count} triangles}}'**
+  String g90Triangles(num count);
+
+  /// No description provided for @g90Squares.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} square} other{{count} squares}}'**
+  String g90Squares(num count);
+
+  /// No description provided for @g90Blue.
+  ///
+  /// In en, this message translates to:
+  /// **'blue'**
+  String get g90Blue;
+
+  /// No description provided for @g90Amber.
+  ///
+  /// In en, this message translates to:
+  /// **'amber'**
+  String get g90Amber;
+
+  /// No description provided for @g90Pink.
+  ///
+  /// In en, this message translates to:
+  /// **'pink'**
+  String get g90Pink;
+
+  /// No description provided for @g90Solid.
+  ///
+  /// In en, this message translates to:
+  /// **'solid'**
+  String get g90Solid;
+
+  /// No description provided for @g90Striped.
+  ///
+  /// In en, this message translates to:
+  /// **'striped'**
+  String get g90Striped;
+
+  /// No description provided for @g90Outlined.
+  ///
+  /// In en, this message translates to:
+  /// **'outlined'**
+  String get g90Outlined;
+
+  /// No description provided for @g90FeatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'count'**
+  String get g90FeatCount;
+
+  /// No description provided for @g90FeatColour.
+  ///
+  /// In en, this message translates to:
+  /// **'colour'**
+  String get g90FeatColour;
+
+  /// No description provided for @g90FeatShape.
+  ///
+  /// In en, this message translates to:
+  /// **'shape'**
+  String get g90FeatShape;
+
+  /// No description provided for @g90FeatFill.
+  ///
+  /// In en, this message translates to:
+  /// **'fill'**
+  String get g90FeatFill;
+
+  /// No description provided for @g90NotTriple.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a triple — neither all the same nor all different: {features}.'**
+  String g90NotTriple(Object features);
+
+  /// No description provided for @g90Triple.
+  ///
+  /// In en, this message translates to:
+  /// **'Triple!'**
+  String get g90Triple;
+
+  /// No description provided for @g90CardsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No triple on the table — 3 cards added.'**
+  String get g90CardsAdded;
+
+  /// No description provided for @g90HintPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Two cards of a triple are picked — find the third.'**
+  String get g90HintPicked;
+
+  /// No description provided for @g90DeckCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Deck cleared in {time}'**
+  String g90DeckCleared(Object time);
+
+  /// No description provided for @g90TriplesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} triple} other{{count} triples}}'**
+  String g90TriplesCount(num count);
+
+  /// No description provided for @g90MissesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} miss} other{{count} misses}}'**
+  String g90MissesCount(num count);
+
+  /// No description provided for @g90DeckLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Deck: {deck}  ·  Misses: {misses}'**
+  String g90DeckLine(Object deck, Object misses);
+
+  /// No description provided for @g90TapThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap three cards that make a triple.'**
+  String get g90TapThree;
+
+  /// No description provided for @g90Card.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {number}'**
+  String g90Card(Object number);
+
+  /// No description provided for @g90Picked.
+  ///
+  /// In en, this message translates to:
+  /// **'picked'**
+  String get g90Picked;
 }
 
 class _AppLocalizationsDelegate

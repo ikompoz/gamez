@@ -6071,7 +6071,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get g62ClearColours => 'मेरे रंग मिटाएँ';
+  String get commonClearColours => 'मेरे रंग मिटाएँ';
 
   @override
   String get g62Light => 'हल्का';
@@ -7379,4 +7379,824 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get g80FixedMirror => 'स्थिर दर्पण';
+
+  @override
+  String get commonRestartPuzzle => 'यह पहेली फिर से शुरू करें';
+
+  @override
+  String commonRowNumber(Object number) {
+    return 'पंक्ति $number';
+  }
+
+  @override
+  String get commonColorAmber => 'अंबर';
+
+  @override
+  String get g81Objective =>
+      'जितने कम लेज़र हो सकें, उनसे डिब्बे में छिपे दर्पण खोजें।';
+
+  @override
+  String get g81Rule1 =>
+      'लेज़र छोड़ने के लिए किनारे के किसी पोर्ट पर टैप करें। जहाँ से वह घुसा और जहाँ से निकला, दोनों पर एक ही संख्या लगती है।';
+
+  @override
+  String get g81Rule2 =>
+      'दर्पण का निशान लगाने के लिए खाने पर टैप करें: / फिर \\ फिर कुछ नहीं।';
+
+  @override
+  String get g81Rule3 =>
+      'जब लगे कि सब मिल गए, तब जाँचें दबाएँ। आप सही हैं अगर हर लेज़र आपके डिब्बे से वैसे ही निकले जैसे असली से। ग़लत जाँच की कीमत 5 है।';
+
+  @override
+  String get g81Tip1 =>
+      'जो लेज़र जहाँ से घुसा उसके ठीक सामने से निकले, वह किसी दर्पण से नहीं टकराया।';
+
+  @override
+  String get g81Tip2 =>
+      'स्कोर = छोड़े गए लेज़र + ग़लत जाँचें — जितना कम, उतना अच्छा।';
+
+  @override
+  String get g81Top => 'ऊपर';
+
+  @override
+  String get g81Right => 'दाएँ';
+
+  @override
+  String get g81Bottom => 'नीचे';
+
+  @override
+  String get g81Left => 'बाएँ';
+
+  @override
+  String get g81AlreadyFired =>
+      'पहले ही छोड़ा जा चुका — वह लेज़र जो बता सकता था, बता चुका।';
+
+  @override
+  String g81NotYet(num count, Object cost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'अभी नहीं: $count लेज़र अलग तरह निकलेंगे। इसकी कीमत $cost।',
+      one: 'अभी नहीं: $count लेज़र अलग तरह निकलेगा। इसकी कीमत $cost।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g81FoundThem => 'आपने उन्हें खोज लिया।';
+
+  @override
+  String get g81TapPort =>
+      'लेज़र छोड़ने के लिए किनारे के किसी पोर्ट पर टैप करें।';
+
+  @override
+  String g81MirrorsMarked(Object marked, Object total) {
+    return '$total में से $marked दर्पण चिह्नित।';
+  }
+
+  @override
+  String get g81RestartBox => 'यह डिब्बा फिर से शुरू करें';
+
+  @override
+  String get g81Lasers => 'लेज़र';
+
+  @override
+  String g81FoundScore(Object score) {
+    return '$score स्कोर के साथ मिल गए';
+  }
+
+  @override
+  String g81LasersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लेज़र',
+      one: '$count लेज़र',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g81WrongChecks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ग़लत जाँचें',
+      one: '$count ग़लत जाँच',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g81NewBox => 'नया डिब्बा';
+
+  @override
+  String get g81Check => 'जाँचें';
+
+  @override
+  String get g81ShowMirror => 'एक दर्पण दिखाएँ';
+
+  @override
+  String g81Port(Object side, Object number) {
+    return 'पोर्ट $side $number';
+  }
+
+  @override
+  String get g81Fire => 'छोड़ें';
+
+  @override
+  String g81Shot(Object label) {
+    return 'शॉट $label';
+  }
+
+  @override
+  String get g81Mirror => 'दर्पण';
+
+  @override
+  String get g81Marked => 'चिह्नित';
+
+  @override
+  String get g82Objective =>
+      'संख्याएँ काटें ताकि हर पंक्ति और स्तंभ में बची संख्याओं का जोड़ बगल वाले संकेत के बराबर हो — किसी पंक्ति या स्तंभ में कोई अंक दो बार न हो।';
+
+  @override
+  String get g82Rule1 =>
+      'संख्या काटने के लिए उस पर टैप करें; वापस लाने के लिए फिर टैप करें।';
+
+  @override
+  String get g82Rule2 =>
+      'जो संख्या पक्का रहेगी, उसे घेरने के लिए देर तक दबाएँ।';
+
+  @override
+  String get g82Rule3 =>
+      'दाईं ओर का संकेत पंक्ति का लक्ष्य है; नीचे वाला स्तंभ का। हर पहेली का ठीक एक हल है।';
+
+  @override
+  String get g82Tip1 => 'एक पंक्ति में दो बराबर अंक: कम से कम एक हटेगा।';
+
+  @override
+  String get g82Tip2 =>
+      'जिस पंक्ति की संख्याओं का जोड़ पहले से संकेत के बराबर है, वह सब रखती है।';
+
+  @override
+  String get g82AllMet => 'हर जोड़ पूरा, कोई दोहराव नहीं।';
+
+  @override
+  String g82Repeats(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पूरी हो चुकी पंक्ति या स्तंभ में $count संख्याएँ दोहराई गई हैं।',
+      one: 'पूरी हो चुकी पंक्ति या स्तंभ में $count संख्या दोहराई गई है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g82SumsMet(Object met, Object total) {
+    return '$total में से $met जोड़ पूरे।';
+  }
+
+  @override
+  String get g82HideRepeats => 'दोहराव छिपाएँ';
+
+  @override
+  String get g82ShowRepeats => 'दोहराव दिखाएँ';
+
+  @override
+  String g82Clue(Object what, Object target, Object sum) {
+    return '$what, लक्ष्य $target, अभी $sum';
+  }
+
+  @override
+  String get g82CrossedOut => 'कटा हुआ';
+
+  @override
+  String get g82Circled => 'घेरा हुआ';
+
+  @override
+  String get g82RepeatsLine => 'पूरी हो चुकी रेखा में दोहराया';
+
+  @override
+  String get g83Objective =>
+      'ग्रिड भरें ताकि हर पंक्ति, हर स्तंभ और हर घिरे क्षेत्र में हर अंक एक बार हो।';
+
+  @override
+  String get g83Rule1 =>
+      'क्षेत्र अनियमित हैं: हर एक मोटी रेखा से घिरा है और उसमें उतने खाने हैं जितनी ग्रिड की चौड़ाई।';
+
+  @override
+  String get g83Rule2 =>
+      'एक खाने पर, फिर एक अंक पर टैप करें। नियम तोड़ने वाले अंक लाल हो जाते हैं।';
+
+  @override
+  String get g83Rule3 => 'हर पहेली का ठीक एक हल है।';
+
+  @override
+  String get g83Tip1 =>
+      'जो क्षेत्र किसी पंक्ति या स्तंभ में घुसते हैं, वे किसी अंक को उसके बाहर वाले हिस्से में तय कर सकते हैं।';
+
+  @override
+  String get g83ClearDigits => 'मेरे अंक मिटाएँ';
+
+  @override
+  String get g83Empty => 'ख़ाली';
+
+  @override
+  String get g83Dealing => 'पहेली बन रही है…';
+
+  @override
+  String g83InCage(Object count, Object sum) {
+    return '$count खानों के पिंजरे में, जोड़ $sum';
+  }
+
+  @override
+  String g83ArrowCircle(Object count) {
+    return '$count खानों वाले तीर का गोला';
+  }
+
+  @override
+  String get g83OnArrow => 'तीर पर';
+
+  @override
+  String get g84Objective =>
+      'ग्रिड भरें ताकि हर पंक्ति, स्तंभ और बॉक्स में हर अंक एक बार हो — और हर तीर के अंकों का जोड़ उसके गोले के अंक के बराबर हो।';
+
+  @override
+  String get g84Rule1 =>
+      'तीर एक गोले से शुरू होता है। उसके डंडे पर के खानों का जोड़ गोले के अंक के बराबर है; वे दोहरा सकते हैं अगर एक ही पंक्ति, स्तंभ या बॉक्स में न हों।';
+
+  @override
+  String get g84Tip1 =>
+      'गोला हमेशा अपने तीर के किसी भी एक अंक से बड़ा होता है।';
+
+  @override
+  String get g84Tip2 =>
+      '1–9 ग्रिड पर दो खानों वाले तीर के गोले में कभी 1 या 2 नहीं हो सकता।';
+
+  @override
+  String get g85Objective =>
+      'ग्रिड भरें ताकि हर पंक्ति, स्तंभ और बॉक्स में हर अंक एक बार हो — और हर बिंदीदार पिंजरे के अंकों का जोड़ उसके कोने की छोटी संख्या के बराबर हो।';
+
+  @override
+  String get g85Rule1 => 'पिंजरे के अंदर कोई अंक नहीं दोहराता।';
+
+  @override
+  String get g85Rule3 =>
+      'हर पहेली का ठीक एक हल है, अक्सर बिना दिए गए अंकों के।';
+
+  @override
+  String get g85Tip1 =>
+      'हर पंक्ति, स्तंभ और बॉक्स का जोड़ एक ही है: 6×6 पर 21, 9×9 पर 45।';
+
+  @override
+  String get g85Tip2 =>
+      '3 वाले दो खानों के पिंजरे में सिर्फ़ 1 और 2 आ सकते हैं।';
+
+  @override
+  String get g86Objective =>
+      'N×N बोर्ड पर N रानियाँ ऐसे रखें कि कोई दो एक ही पंक्ति, स्तंभ या विकर्ण में न हों — फिर बाकी सभी तरीके खोजें।';
+
+  @override
+  String get g86Rule1 =>
+      'रानी रखने के लिए खाने पर टैप करें; हटाने के लिए फिर टैप करें।';
+
+  @override
+  String get g86Rule2 =>
+      'एक-दूसरे पर हमला करने वाली रानियाँ लाल हो जाती हैं। छायांकित खाने हमले में हैं।';
+
+  @override
+  String get g86Rule3 =>
+      'हर आकार के हलों की संख्या तय है: 4×4 पर 2, 8×8 पर 92। आपका खोजा हर हल सहेजा जाता है।';
+
+  @override
+  String get g86Tip1 =>
+      'हर पंक्ति और हर स्तंभ में एक रानी — ऊपर की पंक्ति से शुरू कर नीचे आएँ।';
+
+  @override
+  String get g86Tip2 => 'कोने की रानी पूरा एक विकर्ण रोक देती है।';
+
+  @override
+  String get g86HintSolved =>
+      'संकेत से हल हुआ — आपके संग्रह में नहीं जोड़ा गया।';
+
+  @override
+  String get g86FoundBefore =>
+      'यह हल आप पहले खोज चुके हैं। बोर्ड साफ़ करें और दूसरा आज़माएँ।';
+
+  @override
+  String get g86NoAnswer => 'कोई भी हल इन रानियों को नहीं रखता — एक हटाएँ।';
+
+  @override
+  String get g86NoAttack => 'कोई रानी किसी दूसरी पर हमला नहीं करती।';
+
+  @override
+  String g86UnderAttack(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रानियाँ हमले में हैं।',
+      one: '$count रानी हमले में है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g86LeftToPlace(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रानियाँ रखनी बाकी।',
+      one: '$count रानी रखनी बाकी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g86HideAttacked => 'हमले वाले खाने छिपाएँ';
+
+  @override
+  String get g86ShowAttacked => 'हमले वाले खाने दिखाएँ';
+
+  @override
+  String get g86Queens => 'रानियाँ';
+
+  @override
+  String get g86NewAnswer => 'एक नया हल!';
+
+  @override
+  String g86AllFound(Object total, Object size) {
+    return 'आपने $size×$size के सभी $total हल खोज लिए।';
+  }
+
+  @override
+  String g86FoundOf(Object found, Object total, Object size) {
+    return '$size×$size के $total में से $found मिले।';
+  }
+
+  @override
+  String get g86FindAnother => 'दूसरा खोजें';
+
+  @override
+  String get g86Clear => 'साफ़ करें';
+
+  @override
+  String get g86Queen => 'रानी';
+
+  @override
+  String get g86UnderAttackState => 'हमले में';
+
+  @override
+  String get g86Attacked => 'हमले की ज़द में';
+
+  @override
+  String get g87Objective =>
+      'घोड़े को ऐसे चलाएँ कि वह बोर्ड के हर खाने पर ठीक एक बार पहुँचे।';
+
+  @override
+  String get g87Rule1 =>
+      'शुरू करने के लिए किसी खाने पर टैप कर घोड़ा रखें। 5×5 पर सिर्फ़ चिह्नित खानों से यात्रा शुरू हो सकती है।';
+
+  @override
+  String get g87Rule2 =>
+      'फिर किसी हाइलाइट खाने पर टैप करें: घोड़ा एक ओर दो खाने और दूसरी ओर एक खाना चलता है।';
+
+  @override
+  String get g87Rule3 =>
+      'पूर्ववत एक चाल वापस लेता है। संख्या बताती है कि हर खाने पर कब गए।';
+
+  @override
+  String get g87Tip1 => 'पहले कम निकास वाले खानों पर जाएँ — कोने और किनारे।';
+
+  @override
+  String get g87Tip2 =>
+      'हमेशा उस खाने पर जाना जहाँ से सबसे कम आगे की चालें हों, लगभग हमेशा यात्रा पूरी करा देता है।';
+
+  @override
+  String get g87NoStart =>
+      'वहाँ से कोई यात्रा शुरू नहीं हो सकती — चिह्नित खाना चुनें।';
+
+  @override
+  String get g87BadMove =>
+      'घोड़ा एक ओर दो और दूसरी ओर एक खाना चलता है, ऐसे खाने पर जहाँ अभी नहीं गए।';
+
+  @override
+  String get g87TapMarked => 'शुरू करने के लिए चिह्नित खाने पर टैप करें।';
+
+  @override
+  String get g87NoTourQuick =>
+      'यहाँ से जल्दी कोई यात्रा नहीं मिली — पूर्ववत करके देखें।';
+
+  @override
+  String get g87NoTourFinish =>
+      'यहाँ से कोई यात्रा पूरी नहीं हो सकती — कुछ चालें पूर्ववत करें।';
+
+  @override
+  String get g87AllVisited => 'हर खाने पर पहुँच गए!';
+
+  @override
+  String get g87TapPlace => 'घोड़ा रखने के लिए किसी खाने पर टैप करें।';
+
+  @override
+  String g87StuckAfter(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count खानों के बाद कोई चाल नहीं — दूसरा रास्ता आज़माने के लिए पूर्ववत करें।',
+      one:
+          '$count खाने के बाद कोई चाल नहीं — दूसरा रास्ता आज़माने के लिए पूर्ववत करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g87SquaresLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने बाकी।',
+      one: '$count खाना बाकी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g87Visited => 'देखे गए';
+
+  @override
+  String get g87FullTour => 'पूरी यात्रा!';
+
+  @override
+  String g87StuckBanner(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खानों के बाद अटक गए',
+      one: '$count खाने के बाद अटक गए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g87AllSquares(Object count) {
+    return 'सभी $count खाने, हर एक एक बार।';
+  }
+
+  @override
+  String get g87UndoAnother => 'दूसरा रास्ता खोजने के लिए पूर्ववत करें।';
+
+  @override
+  String g87Knight(Object move) {
+    return 'घोड़ा, चाल $move';
+  }
+
+  @override
+  String g87VisitedOn(Object move) {
+    return 'चाल $move पर देखा गया';
+  }
+
+  @override
+  String get g87NotVisited => 'नहीं देखा गया';
+
+  @override
+  String get g87CanJump => 'घोड़ा यहाँ कूद सकता है';
+
+  @override
+  String get g87CanStart => 'यहाँ से यात्रा शुरू हो सकती है';
+
+  @override
+  String get g88Objective =>
+      'हर देश में रंग भरें ताकि सीमा साझा करने वाले कोई दो देश एक रंग के न हों।';
+
+  @override
+  String get g88Rule1 =>
+      'नीचे से रंग चुनें, फिर देश पर टैप कर रंग भरें। मिटाने के लिए उसी रंग से फिर टैप करें या रबड़ इस्तेमाल करें।';
+
+  @override
+  String get g88Rule2 =>
+      'जो देश केवल कोने पर मिलते हैं, उनकी सीमा साझा नहीं है।';
+
+  @override
+  String get g88Rule3 =>
+      'बिंदु वाले देश पहले से रंगे हैं और बदल नहीं सकते। इनसे ठीक एक हल बनता है।';
+
+  @override
+  String get g88Rule4 => 'एक रंग के दो देशों के बीच की सीमा लाल हो जाती है।';
+
+  @override
+  String get g88Tip1 =>
+      'ऐसा देश खोजें जिसके पड़ोसियों में पहले से तीन रंग हों: उसे चौथा रंग लेना होगा।';
+
+  @override
+  String get g88Tip2 =>
+      'हर रंग का अपना निशान है, ताकि रंग देखे बिना भी पहचाने जा सकें।';
+
+  @override
+  String g88ColouredIn(Object time) {
+    return '$time में रंगा';
+  }
+
+  @override
+  String g88Countries(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count देश',
+      one: '$count देश',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g88NewMap => 'नया नक्शा';
+
+  @override
+  String get g88AllColoured => 'हर देश रंग गया!';
+
+  @override
+  String g88Clashes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count देशों का रंग पड़ोसी जैसा है।',
+      one: '$count देश का रंग पड़ोसी जैसा है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g88PickColour => 'रंग चुनें, फिर किसी देश पर टैप करें।';
+
+  @override
+  String g88Paint(Object colour) {
+    return '$colour से रंगें';
+  }
+
+  @override
+  String get g88Eraser => 'रबड़';
+
+  @override
+  String g88Country(Object number) {
+    return 'देश $number';
+  }
+
+  @override
+  String get g88Uncoloured => 'बिना रंग';
+
+  @override
+  String g88Borders(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count देशों से सीमा',
+      one: '$count देश से सीमा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g88Clash => 'पड़ोसी जैसा रंग';
+
+  @override
+  String get g89Objective => 'कलम उठाए बिना हर रेखा पर ठीक एक बार चलें।';
+
+  @override
+  String get g89Rule1 =>
+      'कलम रखने के लिए बिंदु छुएँ, फिर रेखाओं पर खींचें — या घेरे वाले बिंदुओं पर एक-एक कर टैप करें।';
+
+  @override
+  String get g89Rule2 =>
+      'हर रेखा एक ही बार खींची जा सकती है। पूर्ववत आख़िरी रेखा वापस लेता है।';
+
+  @override
+  String get g89Rule3 =>
+      'अगर बाकी रेखाएँ अब सब नहीं खींची जा सकतीं, तो तुरंत बताया जाता है।';
+
+  @override
+  String get g89Tip1 =>
+      'हर बिंदु पर रेखाएँ गिनें। अगर दो बिंदुओं पर विषम संख्या हो, तो उनमें से एक से शुरू करें — चित्र दूसरे पर ख़त्म होगा।';
+
+  @override
+  String get g89Tip2 =>
+      'उस रेखा पर जाने से बचें जो अभी न खींची गई रेखाओं तक लौटने का अकेला रास्ता है।';
+
+  @override
+  String get g89AllDrawn => 'हर रेखा खिंच गई!';
+
+  @override
+  String get g89TouchDot => 'कलम रखने के लिए किसी बिंदु को छुएँ।';
+
+  @override
+  String get g89Stuck => 'इस बिंदु से कोई रेखा नहीं बची — पूर्ववत करें।';
+
+  @override
+  String get g89CannotFinish =>
+      'बाकी रेखाएँ अब सब नहीं खींची जा सकतीं — पूर्ववत करें।';
+
+  @override
+  String g89LinesLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेखाएँ बाकी।',
+      one: '$count रेखा बाकी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g89RestartDrawing => 'यह चित्र फिर से शुरू करें';
+
+  @override
+  String get g89Lines => 'रेखाएँ';
+
+  @override
+  String g89DrawnIn(Object time) {
+    return '$time में बना';
+  }
+
+  @override
+  String get g89NewDrawing => 'नया चित्र';
+
+  @override
+  String g89LinesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेखाएँ',
+      one: '$count रेखा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g89Dot(Object number) {
+    return 'बिंदु $number';
+  }
+
+  @override
+  String g89LinesLeftOf(num total, Object left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total में से $left रेखाएँ बाकी',
+      one: '$total में से $left रेखा बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g89PenHere => 'कलम यहाँ';
+
+  @override
+  String get g89CanDraw => 'यहाँ तक खींच सकते हैं';
+
+  @override
+  String get g90Objective =>
+      'गड्डी ख़त्म होने तक जितनी जल्दी हो सके तिकड़ियाँ खोजें।';
+
+  @override
+  String get g90Rule1 =>
+      'हर कार्ड की चार विशेषताएँ हैं: कितने निशान, उनका रंग, आकार और भराव।';
+
+  @override
+  String get g90Rule2 =>
+      'तीन कार्ड तिकड़ी हैं जब हर विशेषता तीनों में एक जैसी हो, या तीनों में अलग-अलग।';
+
+  @override
+  String get g90Rule3 =>
+      'तीन कार्ड पर टैप करें। तिकड़ी हटकर बदल दी जाती है; वरना बताया जाता है कि कौन-सी विशेषता उसे तोड़ती है।';
+
+  @override
+  String get g90Rule4 =>
+      'जब मेज़ पर कोई तिकड़ी न हो, तो तीन और कार्ड बाँटे जाते हैं।';
+
+  @override
+  String get g90Tip1 =>
+      'किन्हीं दो कार्डों को पूरा करने वाला ठीक एक कार्ड होता है। दो चुनें, तीसरा सोचें, फिर उसे खोजें।';
+
+  @override
+  String get g90Tip2 =>
+      'संकेत किसी तिकड़ी के दो कार्ड चुन देता है, पर तब समय दर्ज नहीं होता।';
+
+  @override
+  String g90Circles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count गोले',
+      one: '$count गोला',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90Triangles(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count त्रिभुज',
+      one: '$count त्रिभुज',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वर्ग',
+      one: '$count वर्ग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g90Blue => 'नीला';
+
+  @override
+  String get g90Amber => 'अंबर';
+
+  @override
+  String get g90Pink => 'गुलाबी';
+
+  @override
+  String get g90Solid => 'भरा हुआ';
+
+  @override
+  String get g90Striped => 'धारीदार';
+
+  @override
+  String get g90Outlined => 'केवल रूपरेखा';
+
+  @override
+  String get g90FeatCount => 'संख्या';
+
+  @override
+  String get g90FeatColour => 'रंग';
+
+  @override
+  String get g90FeatShape => 'आकार';
+
+  @override
+  String get g90FeatFill => 'भराव';
+
+  @override
+  String g90NotTriple(Object features) {
+    return 'तिकड़ी नहीं — न सब एक जैसे, न सब अलग: $features।';
+  }
+
+  @override
+  String get g90Triple => 'तिकड़ी!';
+
+  @override
+  String get g90CardsAdded => 'मेज़ पर कोई तिकड़ी नहीं — 3 कार्ड जोड़े गए।';
+
+  @override
+  String get g90HintPicked => 'किसी तिकड़ी के दो कार्ड चुने गए — तीसरा खोजें।';
+
+  @override
+  String g90DeckCleared(Object time) {
+    return '$time में गड्डी ख़त्म';
+  }
+
+  @override
+  String g90TriplesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count तिकड़ियाँ',
+      one: '$count तिकड़ी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90MissesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चूकें',
+      one: '$count चूक',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g90DeckLine(Object deck, Object misses) {
+    return 'गड्डी: $deck  ·  चूकें: $misses';
+  }
+
+  @override
+  String get g90TapThree => 'तिकड़ी बनाने वाले तीन कार्ड पर टैप करें।';
+
+  @override
+  String g90Card(Object number) {
+    return 'कार्ड $number';
+  }
+
+  @override
+  String get g90Picked => 'चुना गया';
 }

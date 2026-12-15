@@ -27,23 +27,13 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Draw over every line exactly once without lifting the pen.',
-  rules: [
-    'Touch a dot to put the pen down, then drag along the lines — or tap '
-        'one ringed dot after another.',
-    'A line can be drawn only once. Undo takes back the last line.',
-    'If the lines left can no longer all be drawn, you are told at once.',
-  ],
-  tips: [
-    'Count the lines at each dot. If two dots have an odd number, start '
-        'at one of them — the drawing ends at the other.',
-    'Avoid crossing a line that is the only way back to lines you have '
-        'not drawn yet.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g89Objective,
+  rules: [l.g89Rule1, l.g89Rule2, l.g89Rule3],
+  tips: [l.g89Tip1, l.g89Tip2],
 );
 
-String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}'; // l10n-ignore
 
 class _GameScreenState extends State<GameScreen> {
   late final Random _random = widget.random ?? Random();
@@ -144,47 +134,52 @@ class _GameScreenState extends State<GameScreen> {
     _after();
   });
 
-  String get _status {
+  String _status(AppLocalizations l) {
     final g = _game;
-    if (g.isComplete) return 'Every line drawn!';
-    if (!g.started) return 'Touch a dot to put the pen down.';
-    if (g.isStuck) return 'No line left from this dot — undo.';
+    if (g.isComplete) return l.g89AllDrawn;
+    if (!g.started) return l.g89TouchDot;
+    if (g.isStuck) return l.g89Stuck;
     if (!g.canFinish) {
-      return 'The lines left can no longer all be drawn — undo.';
+      return l.g89CannotFinish;
     }
-    return '${g.linesLeft} lines left.';
+    return l.g89LinesLeft(g.linesLeft);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final best = _bests[_difficulty];
     final total = game.graph.lines.length;
     final trouble = game.started && !game.isComplete && !game.canFinish;
 
     return GameScaffold(
-      title: 'Euler Path',
-      rules: _rules,
+      title: l.game89Name,
+      rules: _rules(l),
       onRestart: _newDrawing,
       confirmRestart: game.drawn.isNotEmpty && !game.isComplete,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: game.started && !game.isComplete ? _undo : null,
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Start this drawing again',
+          tooltip: l.g89RestartDrawing,
           onPressed: game.started && !game.isComplete ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
-          ScorePill(label: 'Lines', value: '${game.drawn.length}/$total'),
           ScorePill(
-            label: 'Best',
+            label: l.commonTime,
+            value: _clock(_seconds),
+            highlighted: true,
+          ),
+          ScorePill(label: l.g89Lines, value: '${game.drawn.length}/$total'),
+          ScorePill(
+            label: l.commonBest,
             value: best == null ? '—' : _clock(best),
             icon: Icons.emoji_events,
           ),
@@ -193,13 +188,16 @@ class _GameScreenState extends State<GameScreen> {
       banner: game.isComplete
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Drawn in ${_clock(_seconds)}',
+              message: l.g89DrawnIn(_clock(_seconds)),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '${_difficulty.label}, ${_difficulty.summary}',
+                  ? l.commonNotRecordedHint
+                  : l.commonCellState(
+                      levelName(l, _difficulty),
+                      l.g89LinesCount(_difficulty.lines),
+                    ),
               isNewRecord: !_usedHint && best == _seconds,
               onPlayAgain: _newDrawing,
-              playAgainLabel: 'New Drawing',
+              playAgainLabel: l.g89NewDrawing,
             )
           : null,
       body: Column(
@@ -209,7 +207,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<EulerDifficulty>(
               segments: [
                 for (final d in EulerDifficulty.values)
-                  ButtonSegment(value: d, label: Text(d.label)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      levelName(l, d),
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -242,17 +246,18 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: trouble || game.isStuck ? GameColors.danger : null,
             ),
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: game.isComplete || trouble ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Hint'),
+            label: Text(l.commonHint, textDirection: context.languageDirection),
           ),
         ],
       ),
@@ -292,6 +297,7 @@ class _Drawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final reach = game.reachable.toSet();
     final g = game.graph;
     return GestureDetector(
@@ -343,11 +349,12 @@ class _Drawing extends StatelessWidget {
               width: unit * 0.6,
               height: unit * 0.6,
               child: Semantics(
-                label:
-                    'Dot ${i + 1}, ${game.linesLeftAt(i)} of '
-                    '${g.degree[i]} lines left'
-                    '${game.pen == i ? ", pen here" : ""}'
-                    '${reach.contains(i) ? ", can draw to" : ""}',
+                label: joinStates(l, [
+                  l.g89Dot(i + 1),
+                  l.g89LinesLeftOf(g.degree[i], game.linesLeftAt(i)),
+                  if (game.pen == i) l.g89PenHere,
+                  if (reach.contains(i)) l.g89CanDraw,
+                ]),
                 button: true,
                 excludeSemantics: true,
                 onTap: () => onTouch(i),

@@ -17,11 +17,9 @@ library;
 import 'dart:math';
 
 enum EulerDifficulty {
-  easy('Easy', rows: 3, cols: 3, lines: 9),
-  medium('Medium', rows: 4, cols: 4, lines: 16),
-  hard('Hard', rows: 5, cols: 5, lines: 26);
-
-  final String label;
+  easy(rows: 3, cols: 3, lines: 9),
+  medium(rows: 4, cols: 4, lines: 16),
+  hard(rows: 5, cols: 5, lines: 26);
 
   /// Dots are placed on a lattice of this size.
   final int rows;
@@ -30,14 +28,11 @@ enum EulerDifficulty {
   /// How many lines a drawing has.
   final int lines;
 
-  const EulerDifficulty(
-    this.label, {
+  const EulerDifficulty({
     required this.rows,
     required this.cols,
     required this.lines,
   });
-
-  String get summary => '$lines lines';
 }
 
 /// A drawing: dots with positions on a lattice, and lines between them.

@@ -55,7 +55,7 @@ class VariantScreen extends StatefulWidget {
   State<VariantScreen> createState() => _VariantScreenState();
 }
 
-String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}'; // l10n-ignore
 
 class _VariantScreenState extends State<VariantScreen> {
   late final Random _random = widget.random ?? Random();
@@ -182,6 +182,7 @@ class _VariantScreenState extends State<VariantScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final best = _bests[_difficulty];
 
@@ -193,16 +194,20 @@ class _VariantScreenState extends State<VariantScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my digits',
+          tooltip: l.g83ClearDigits,
           onPressed: game != null && game.moves > 0 ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
-          ScorePill.number(label: 'Empty', value: game?.emptyCount ?? 0),
           ScorePill(
-            label: 'Best',
+            label: l.commonTime,
+            value: _clock(_seconds),
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.g83Empty, value: game?.emptyCount ?? 0),
+          ScorePill(
+            label: l.commonBest,
             value: best == null ? '—' : _clock(best),
             icon: Icons.emoji_events,
           ),
@@ -211,13 +216,16 @@ class _VariantScreenState extends State<VariantScreen> {
       banner: game != null && game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_clock(_seconds)}',
+              message: l.commonSolvedInTime(_clock(_seconds)),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '${_difficulty.label}, ${_difficulty.summary}',
+                  ? l.commonNotRecordedHint
+                  : l.commonCellState(
+                      levelName(l, _difficulty),
+                      _difficulty.summary,
+                    ),
               isNewRecord: !_usedHint && best == _seconds,
               onPlayAgain: _deal,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -227,7 +235,13 @@ class _VariantScreenState extends State<VariantScreen> {
             child: SegmentedButton<VariantDifficulty>(
               segments: [
                 for (final d in VariantDifficulty.values)
-                  ButtonSegment(value: d, label: Text(d.label)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      levelName(l, d),
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -236,13 +250,16 @@ class _VariantScreenState extends State<VariantScreen> {
           ),
           Expanded(
             child: game == null
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: Insets.sm),
-                        Text('Dealing a puzzle…'),
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: Insets.sm),
+                        Text(
+                          l.g83Dealing,
+                          textDirection: context.languageDirection,
+                        ),
                       ],
                     ),
                   )
@@ -289,7 +306,7 @@ class _VariantScreenState extends State<VariantScreen> {
                             : () => _enter(d),
                       ),
                     Semantics(
-                      label: 'Erase',
+                      label: l.commonErase,
                       button: true,
                       excludeSemantics: true,
                       child: ComicKey(
@@ -307,7 +324,10 @@ class _VariantScreenState extends State<VariantScreen> {
                 OutlinedButton.icon(
                   onPressed: game.isSolved ? null : _hint,
                   icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: const Text('Hint'),
+                  label: Text(
+                    l.commonHint,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ],
             ),
@@ -328,6 +348,7 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final n = game.n;
     final conflicts = game.conflicts;
     // What each square takes part in, for screen readers: the painted
@@ -335,13 +356,13 @@ class _Grid extends StatelessWidget {
     final notes = <(int, int), String>{};
     for (final cage in game.rules.cages) {
       for (final s in cage.cells) {
-        notes[s] = ', in a cage of ${cage.cells.length} adding to ${cage.sum}';
+        notes[s] = l.g83InCage(cage.cells.length, cage.sum);
       }
     }
     for (final a in game.rules.arrows) {
-      notes[a.circle] = ', circle of an arrow of ${a.shaft.length}';
+      notes[a.circle] = l.g83ArrowCircle(a.shaft.length);
       for (final s in a.shaft) {
-        notes[s] = ', on an arrow';
+        notes[s] = l.g83OnArrow;
       }
     }
     return LayoutBuilder(
@@ -408,14 +429,16 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${value == 0 ? "empty" : "$value"}'
-          '${given ? ", given" : ""}'
-          '$note'
-          '${wrong ? ", breaks a rule" : ""}'
-          '${selected ? ", selected" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (value == 0) l.commonEmpty else '$value',
+        if (given) l.commonGiven,
+        if (note.isNotEmpty) note,
+        if (wrong) l.commonBreaksRule,
+        if (selected) l.commonSelected,
+      ]),
       button: !given,
       excludeSemantics: true,
       onTap: onTap,
