@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L11 done; L12a–c (Odd One Out, Cipher, Hangman, Word Search) done. Next: L12d (Wordle), then L12e (Crossword).
+**Status:** L0–L11 done; L12a–d (Odd One Out, Cipher, Hangman, Word Search, Wordle) done. Next: L12e (Mini Crossword, UI and puzzles).
 
 ## Decisions (user, 2026-12-15)
 
@@ -33,7 +33,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L9 | games 71–80 | done |
 | L10 | games 81–90 | done |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content and all of Cipher in L12) | done |
-| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | L12a (Odd One Out), L12b (Cipher), L12c (Hangman, Word Search) done |
+| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | L12a–d (Odd One Out, Cipher, Hangman, Word Search, Wordle) done |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
 
 ## Per game
@@ -180,3 +180,9 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   `HangmanTopic` is now `WordTopic`; Word Search hides the same words in
   capitals and fills with the language's letters. Both re-deal when the
   language changes before the first guess or find; ar/hi/zh play English.
+- 2026-12-15 L12d: Wordle, no new keys. `languages.dart` gives es/de/fr/it/
+  pt/ru/id 110–165 everyday five-letter answers each, the alphabet and the
+  usual keyboard (QWERTY + Ñ, QWERTZ + ÜÖÄ, AZERTY, ЙЦУКЕН with Ъ). There is
+  no full dictionary for those languages here, so any five letters of the
+  alphabet count as a guess (`allowedGuesses` is null); English keeps its
+  dictionary. A game not yet begun is re-dealt when the language changes.

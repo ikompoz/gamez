@@ -414,4 +414,66 @@ void main() {
       expect(g.isWon, isTrue);
     });
   });
+
+  group('every language', () {
+    test(
+      'answers are five letters of the alphabet, keyboard has each once',
+      () {
+        for (final MapEntry(key: lang, value: w) in kWordleLanguages.entries) {
+          expect(w.answers.length, greaterThanOrEqualTo(100), reason: lang);
+          expect(w.answers.toSet().length, w.answers.length, reason: lang);
+          for (final a in w.answers) {
+            expect(a.length, 5, reason: '$lang $a');
+            for (final c in a.toUpperCase().split('')) {
+              expect(w.alphabet, contains(c), reason: '$lang $a');
+            }
+          }
+          expect(
+            (w.keyRows.join().split('')..sort()),
+            (w.alphabet.split('')..sort()),
+            reason: lang,
+          );
+        }
+      },
+    );
+
+    test('a Russian game deals Russian, types Cyrillic, takes any word', () {
+      final game = WordleGame(random: Random(1))..setLanguage('ru');
+      expect(
+        kWordleLanguages['ru']!.answers,
+        contains(game.target.toLowerCase()),
+      );
+      expect(game.typeLetter('q'), isFalse);
+      for (final c in 'абвгд'.split('')) {
+        expect(game.typeLetter(c), isTrue);
+      }
+      expect(game.submit(), isA<GuessAccepted>());
+    });
+
+    test('a German game types umlauts', () {
+      final game = WordleGame(random: Random(2))..setLanguage('de');
+      expect(game.typeLetter('ä'), isTrue);
+      expect(game.draft, 'Ä');
+    });
+
+    test('a game under way keeps its answer when the language changes', () {
+      final game = WordleGame(random: Random(3))..setLanguage('fr');
+      final target = game.target;
+      'arbre'.split('').forEach(game.typeLetter);
+      game.submit();
+      game.setLanguage('es');
+      expect(game.target, target);
+      game.newGame();
+      expect(
+        kWordleLanguages['es']!.answers,
+        contains(game.target.toLowerCase()),
+      );
+    });
+
+    test('English still checks the dictionary', () {
+      final game = WordleGame(random: Random(4))..setLanguage('zh');
+      'zzzzz'.split('').forEach(game.typeLetter);
+      expect(game.submit(), isA<GuessRejected>());
+    });
+  });
 }

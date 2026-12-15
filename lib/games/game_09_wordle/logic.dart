@@ -4,7 +4,10 @@ library;
 
 import 'dart:math';
 
+import 'languages.dart';
 import 'word_list.dart';
+
+export 'languages.dart';
 
 /// How a letter scored in a guess.
 enum LetterScore {
@@ -61,10 +64,20 @@ class WordleGame {
   final Random _random;
 
   /// Words that may be chosen as answers.
-  final List<String> answers;
+  List<String> answers;
 
-  /// Words accepted as guesses. A superset of [answers].
-  final Set<String> allowedGuesses;
+  /// Words accepted as guesses. A superset of [answers]; null takes any
+  /// five letters, for a language without a full dictionary here.
+  Set<String>? allowedGuesses;
+
+  /// The language the words are in.
+  String _language = 'en';
+
+  /// Letters that can be typed, in capitals.
+  String alphabet = kEnglishAlphabet;
+
+  /// The on-screen keyboard, row by row.
+  List<String> keyRows = kEnglishKeyRows;
 
   late String _target;
   final List<String> _guesses = [];
@@ -97,6 +110,23 @@ class WordleGame {
        answers = answers ?? kWordleAnswers,
        allowedGuesses = allowedGuesses ?? kWordleAllowedGuesses {
     _target = target.toUpperCase();
+  }
+
+  /// The language the words are in.
+  String get language => _language;
+
+  /// Switches to [code]'s words: its own answers, letters and keyboard, or
+  /// English. A game not yet begun is dealt again; one under way keeps its
+  /// answer until the next.
+  void setLanguage(String code) {
+    if (code == _language) return;
+    _language = code;
+    final native = kWordleLanguages[code];
+    answers = native?.answers ?? kWordleAnswers;
+    allowedGuesses = native == null ? kWordleAllowedGuesses : null;
+    alphabet = native?.alphabet ?? kEnglishAlphabet;
+    keyRows = native?.keyRows ?? kEnglishKeyRows;
+    if (_guesses.isEmpty && _draft.isEmpty && !isOver) newGame();
   }
 
   /// The answer. Only reveal this once the round is over.
@@ -159,7 +189,7 @@ class WordleGame {
 
     final upper = letter.toUpperCase();
     // Ignore anything that is not a letter, so stray key events do nothing.
-    if (upper.codeUnitAt(0) < 65 || upper.codeUnitAt(0) > 90) return false;
+    if (upper.length != 1 || !alphabet.contains(upper)) return false;
 
     _draft += upper;
     return true;
@@ -178,7 +208,8 @@ class WordleGame {
     if (_draft.length < wordLength) {
       return const GuessRejected(GuessRejection.tooShort);
     }
-    if (!allowedGuesses.contains(_draft.toLowerCase())) {
+    final allowed = allowedGuesses;
+    if (allowed != null && !allowed.contains(_draft.toLowerCase())) {
       return const GuessRejected(GuessRejection.notAWord);
     }
     if (hardMode && hintIgnoredBy(_draft) != null) {

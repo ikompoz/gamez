@@ -57,6 +57,13 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The words and keyboard of the player's language.
+    _game.setLanguage(context.languageCode);
+  }
+
+  @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
@@ -243,6 +250,7 @@ class _GameScreenState extends State<GameScreen> {
           ],
         ),
         footer: _Keyboard(
+          rows: _game.keyRows,
           states: _game.letterStates,
           enabled: !_game.isOver,
           onLetter: _type,
@@ -442,8 +450,8 @@ class _Tile extends StatelessWidget {
 
 /// The on-screen keyboard.
 class _Keyboard extends StatelessWidget {
-  static const _rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-
+  /// The keys, row by row; Enter and Backspace flank the last.
+  final List<String> rows;
   final Map<String, LetterScore> states;
   final bool enabled;
   final ValueChanged<String> onLetter;
@@ -451,6 +459,7 @@ class _Keyboard extends StatelessWidget {
   final VoidCallback onEnter;
 
   const _Keyboard({
+    required this.rows,
     required this.states,
     required this.enabled,
     required this.onLetter,
@@ -463,19 +472,19 @@ class _Keyboard extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < _rows.length; i++)
+        for (var i = 0; i < rows.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: Insets.xs),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Enter and Backspace flank the bottom row, as usual.
-                if (i == 2)
+                if (i == rows.length - 1)
                   _WideKey(
                     label: context.l10n.g09Enter,
                     onTap: enabled ? onEnter : null,
                   ),
-                for (final letter in _rows[i].split(''))
+                for (final letter in rows[i].split(''))
                   Flexible(
                     child: _Key(
                       letter: letter,
@@ -483,7 +492,7 @@ class _Keyboard extends StatelessWidget {
                       onTap: enabled ? () => onLetter(letter) : null,
                     ),
                   ),
-                if (i == 2)
+                if (i == rows.length - 1)
                   _WideKey(
                     icon: Icons.backspace_outlined,
                     onTap: enabled ? onDelete : null,
