@@ -12,70 +12,39 @@ library;
 
 import 'dart:math';
 
-const String _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+import 'phrases.dart';
 
-/// Proverbs in the public domain.
-const List<String> kPhrases = [
-  'THE EARLY BIRD CATCHES THE WORM',
-  'ACTIONS SPEAK LOUDER THAN WORDS',
-  'EVERY CLOUD HAS A SILVER LINING',
-  'LOOK BEFORE YOU LEAP',
-  'BETTER LATE THAN NEVER',
-  'TWO WRONGS DO NOT MAKE A RIGHT',
-  'THE PEN IS MIGHTIER THAN THE SWORD',
-  'WHEN IN ROME DO AS THE ROMANS DO',
-  'A STITCH IN TIME SAVES NINE',
-  'GOOD THINGS COME TO THOSE WHO WAIT',
-  'TOO MANY COOKS SPOIL THE BROTH',
-  'BEGGARS CANNOT BE CHOOSERS',
-  'FORTUNE FAVOURS THE BOLD',
-  'HONESTY IS THE BEST POLICY',
-  'PRACTICE MAKES PERFECT',
-  'ALL THAT GLITTERS IS NOT GOLD',
-  'WHERE THERE IS A WILL THERE IS A WAY',
-  'A FRIEND IN NEED IS A FRIEND INDEED',
-  'ROME WAS NOT BUILT IN A DAY',
-  'NECESSITY IS THE MOTHER OF INVENTION',
-  'BIRDS OF A FEATHER FLOCK TOGETHER',
-  'DO NOT JUDGE A BOOK BY ITS COVER',
-  'MANY HANDS MAKE LIGHT WORK',
-  'STILL WATERS RUN DEEP',
-  'TIME AND TIDE WAIT FOR NO MAN',
-  'KNOWLEDGE IS POWER',
-  'EASY COME EASY GO',
-  'SLOW AND STEADY WINS THE RACE',
-  'THE BEST THINGS IN LIFE ARE FREE',
-  'OUT OF SIGHT OUT OF MIND',
-];
+export 'phrases.dart';
+
+/// The English proverbs.
+final List<String> kPhrases = cipherContent('en').phrases;
 
 enum CipherLevel {
-  easy('Easy', clues: 6),
-  medium('Medium', clues: 3),
-  hard('Hard', clues: 1);
-
-  final String label;
+  easy(clues: 6),
+  medium(clues: 3),
+  hard(clues: 1);
 
   /// Letters given at the start.
   final int clues;
 
-  const CipherLevel(this.label, {required this.clues});
+  const CipherLevel({required this.clues});
 }
 
-/// A random substitution in which no letter stands for itself.
-Map<String, String> makeKey(Random random) {
+/// A random substitution of [alphabet] in which no letter stands for
+/// itself.
+Map<String, String> makeKey(Random random, [String? alphabet]) {
+  final letters = (alphabet ?? cipherContent('en').alphabet).split('');
   while (true) {
-    final shuffled = _alphabet.split('')..shuffle(random);
+    final shuffled = [...letters]..shuffle(random);
     var fixed = false;
-    for (var i = 0; i < 26; i++) {
-      if (shuffled[i] == _alphabet[i]) fixed = true;
+    for (var i = 0; i < letters.length; i++) {
+      if (shuffled[i] == letters[i]) fixed = true;
     }
     if (!fixed) {
-      return {for (var i = 0; i < 26; i++) _alphabet[i]: shuffled[i]};
+      return {for (var i = 0; i < letters.length; i++) letters[i]: shuffled[i]};
     }
   }
 }
-
-bool _isLetter(String c) => _alphabet.contains(c) && c.isNotEmpty;
 
 /// A phrase, its cipher text, and the cipher letters given as clues.
 class Cryptogram {
@@ -87,20 +56,24 @@ class Cryptogram {
 
   Cryptogram(this.phrase, this.key, this.clues);
 
+  /// Whether [c] is enciphered: a letter of the alphabet, not a space,
+  /// apostrophe or hyphen.
+  bool isLetter(String c) => key.containsKey(c);
+
   String get cipherText =>
-      phrase.split('').map((c) => _isLetter(c) ? key[c]! : c).join();
+      phrase.split('').map((c) => isLetter(c) ? key[c]! : c).join();
 
   /// Cipher letter → plain letter, for the letters in the phrase.
   late final Map<String, String> answer = {
     for (final c in phrase.split(''))
-      if (_isLetter(c)) key[c]!: c,
+      if (isLetter(c)) key[c]!: c,
   };
 
   /// The cipher letters that appear, most frequent first.
   late final List<String> letters = () {
     final counts = <String, int>{};
     for (final c in cipherText.split('')) {
-      if (_isLetter(c)) counts[c] = (counts[c] ?? 0) + 1;
+      if (isLetter(c)) counts[c] = (counts[c] ?? 0) + 1;
     }
     return counts.keys.toList()
       ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
@@ -110,13 +83,21 @@ class Cryptogram {
       cipherText.split('').where((c) => c == cipher).length;
 }
 
-/// A cryptogram for [level], from phrase [index] or a random one.
-Cryptogram makeCryptogram(Random random, CipherLevel level, {int? index}) {
-  final phrase = kPhrases[index ?? random.nextInt(kPhrases.length)];
-  final key = makeKey(random);
+/// A cryptogram for [level], from phrase [index] of [content] (English by
+/// default) or a random one.
+Cryptogram makeCryptogram(
+  Random random,
+  CipherLevel level, {
+  int? index,
+  CipherContent? content,
+}) {
+  content ??= cipherContent('en');
+  final phrases = content.phrases;
+  final phrase = phrases[index ?? random.nextInt(phrases.length)];
+  final key = makeKey(random, content.alphabet);
   final present = {
     for (final c in phrase.split(''))
-      if (_isLetter(c)) key[c]!,
+      if (key.containsKey(c)) key[c]!,
   }.toList()..shuffle(random);
   final clues = present.take(min(level.clues, present.length ~/ 2)).toSet();
   return Cryptogram(phrase, key, clues);
@@ -172,7 +153,7 @@ class CipherGame {
   /// The phrase as it reads now, with `_` for letters not yet placed.
   String get decoded => puzzle.cipherText
       .split('')
-      .map((c) => _isLetter(c) ? (_guess[c] ?? '_') : c)
+      .map((c) => puzzle.isLetter(c) ? (_guess[c] ?? '_') : c)
       .join();
 
   int get unsolved =>

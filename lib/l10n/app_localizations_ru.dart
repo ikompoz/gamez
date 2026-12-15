@@ -9644,4 +9644,75 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'маленький размер';
+
+  @override
+  String get g99Objective =>
+      'Каждая буква пословицы заменена другой. Выясните, какая какой.';
+
+  @override
+  String get g99Rule1 =>
+      'Каждая буква обозначает одну другую букву, везде одну и ту же, и никогда саму себя.';
+
+  @override
+  String get g99Rule2 =>
+      'Нажмите букву в шифре, затем букву, которую она, по-вашему, обозначает. Все такие же буквы меняются вместе.';
+
+  @override
+  String get g99Rule3 =>
+      'Зелёные буквы — подсказки, их нельзя изменить. Буква, использованная дважды, становится красной.';
+
+  @override
+  String get g99Rule4 => 'Решите без подсказок, чтобы установить лучшее время.';
+
+  @override
+  String get g99Tip1 =>
+      'Слова из одной буквы — обычно И, В, А или С. НЕ — очень частое слово.';
+
+  @override
+  String get g99Tip2 => 'Чаще всего встречаются буквы О, Е и А.';
+
+  @override
+  String get g99ClearLetters => 'Стереть мои буквы';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Разгадано за $time';
+  }
+
+  @override
+  String get g99NewCipher => 'Новый шифр';
+
+  @override
+  String get g99AllPlacedWrong =>
+      'Все буквы расставлены, но некоторые неверны.';
+
+  @override
+  String get g99RedTwice => 'Красная буква использована для двух разных букв.';
+
+  @override
+  String get g99TapLetter => 'Нажмите букву в шифре.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Теперь выберите, что обозначает $letter.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Шифр $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'читается как $letter';
+  }
+
+  @override
+  String get g99Unknown => 'не разгадана';
+
+  @override
+  String get g99Clue => 'подсказка';
+
+  @override
+  String get g99UsedTwice => 'использована дважды';
 }

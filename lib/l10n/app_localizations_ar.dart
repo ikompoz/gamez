@@ -9577,4 +9577,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'حجم صغير';
+
+  @override
+  String get g99Objective =>
+      'استُبدل كل حرف في مثل إنجليزي بحرف آخر. اكتشف أي حرف هو أي حرف.';
+
+  @override
+  String get g99Rule1 =>
+      'كل حرف يرمز إلى حرف آخر واحد، هو نفسه في كل مكان، ولا يرمز أبدًا إلى نفسه.';
+
+  @override
+  String get g99Rule2 =>
+      'اضغط حرفًا في اللغز، ثم الحرف الذي تظن أنه يرمز إليه. تتغير كل نسخه معًا.';
+
+  @override
+  String get g99Rule3 =>
+      'الحروف الخضراء مفاتيح لا يمكن تغييرها. والحرف الذي استخدمته مرتين يصبح أحمر.';
+
+  @override
+  String get g99Rule4 => 'حلّه دون تلميحات لتسجيل أفضل وقت.';
+
+  @override
+  String get g99Tip1 =>
+      'الكلمات المؤلفة من حرف واحد هي A أو I، وكلمة THE هي أشهر كلمة من ثلاثة أحرف.';
+
+  @override
+  String get g99Tip2 => 'الحرف الأكثر تكرارًا غالبًا E أو T أو A.';
+
+  @override
+  String get g99ClearLetters => 'امسح حروفي';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'فُكّ في $time';
+  }
+
+  @override
+  String get g99NewCipher => 'شفرة جديدة';
+
+  @override
+  String get g99AllPlacedWrong => 'وُضعت كل الحروف، لكن بعضها خاطئ.';
+
+  @override
+  String get g99RedTwice => 'حرف أحمر مستخدم لحرفين مختلفين.';
+
+  @override
+  String get g99TapLetter => 'اضغط حرفًا في اللغز.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'اختر الآن ما يرمز إليه $letter.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'الحرف المشفّر $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'يُقرأ $letter';
+  }
+
+  @override
+  String get g99Unknown => 'غير معروف';
+
+  @override
+  String get g99Clue => 'مفتاح';
+
+  @override
+  String get g99UsedTwice => 'مستخدم مرتين';
 }

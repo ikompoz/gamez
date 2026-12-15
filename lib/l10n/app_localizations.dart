@@ -14717,6 +14717,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'small'**
   String get g94DescSmall;
+
+  /// No description provided for @g99Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Each letter of a proverb has been swapped for another. Work out which is which.'**
+  String get g99Objective;
+
+  /// No description provided for @g99Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every letter stands for one other letter, the same all through, and never for itself.'**
+  String get g99Rule1;
+
+  /// No description provided for @g99Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a letter in the puzzle, then the letter you think it stands for. Every copy changes together.'**
+  String get g99Rule2;
+
+  /// No description provided for @g99Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Green letters are clues and cannot change. A letter you have used twice turns red.'**
+  String get g99Rule3;
+
+  /// No description provided for @g99Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve it with no hints to set a best time.'**
+  String get g99Rule4;
+
+  /// No description provided for @g99Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'One-letter words are A or I. THE is the most common three-letter word.'**
+  String get g99Tip1;
+
+  /// No description provided for @g99Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The letter that turns up most is often E, T or A.'**
+  String get g99Tip2;
+
+  /// No description provided for @g99ClearLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my letters'**
+  String get g99ClearLetters;
+
+  /// No description provided for @g99CrackedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cracked in {time}'**
+  String g99CrackedIn(Object time);
+
+  /// No description provided for @g99NewCipher.
+  ///
+  /// In en, this message translates to:
+  /// **'New Cipher'**
+  String get g99NewCipher;
+
+  /// No description provided for @g99AllPlacedWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Every letter is placed, but some are wrong.'**
+  String get g99AllPlacedWrong;
+
+  /// No description provided for @g99RedTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'A red letter is used for two different ones.'**
+  String get g99RedTwice;
+
+  /// No description provided for @g99TapLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a letter in the puzzle.'**
+  String get g99TapLetter;
+
+  /// No description provided for @g99PickFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Now pick what {letter} stands for.'**
+  String g99PickFor(Object letter);
+
+  /// No description provided for @g99Cipher.
+  ///
+  /// In en, this message translates to:
+  /// **'Cipher {letter}'**
+  String g99Cipher(Object letter);
+
+  /// No description provided for @g99Reads.
+  ///
+  /// In en, this message translates to:
+  /// **'reads {letter}'**
+  String g99Reads(Object letter);
+
+  /// No description provided for @g99Unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get g99Unknown;
+
+  /// No description provided for @g99Clue.
+  ///
+  /// In en, this message translates to:
+  /// **'clue'**
+  String get g99Clue;
+
+  /// No description provided for @g99UsedTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'used twice'**
+  String get g99UsedTwice;
 }
 
 class _AppLocalizationsDelegate

@@ -9392,4 +9392,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'small';
+
+  @override
+  String get g99Objective =>
+      'Each letter of a proverb has been swapped for another. Work out which is which.';
+
+  @override
+  String get g99Rule1 =>
+      'Every letter stands for one other letter, the same all through, and never for itself.';
+
+  @override
+  String get g99Rule2 =>
+      'Tap a letter in the puzzle, then the letter you think it stands for. Every copy changes together.';
+
+  @override
+  String get g99Rule3 =>
+      'Green letters are clues and cannot change. A letter you have used twice turns red.';
+
+  @override
+  String get g99Rule4 => 'Solve it with no hints to set a best time.';
+
+  @override
+  String get g99Tip1 =>
+      'One-letter words are A or I. THE is the most common three-letter word.';
+
+  @override
+  String get g99Tip2 => 'The letter that turns up most is often E, T or A.';
+
+  @override
+  String get g99ClearLetters => 'Clear my letters';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Cracked in $time';
+  }
+
+  @override
+  String get g99NewCipher => 'New Cipher';
+
+  @override
+  String get g99AllPlacedWrong => 'Every letter is placed, but some are wrong.';
+
+  @override
+  String get g99RedTwice => 'A red letter is used for two different ones.';
+
+  @override
+  String get g99TapLetter => 'Tap a letter in the puzzle.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Now pick what $letter stands for.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Cipher $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'reads $letter';
+  }
+
+  @override
+  String get g99Unknown => 'unknown';
+
+  @override
+  String get g99Clue => 'clue';
+
+  @override
+  String get g99UsedTwice => 'used twice';
 }

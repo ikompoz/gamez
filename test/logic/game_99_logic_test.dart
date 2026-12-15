@@ -161,4 +161,61 @@ void main() {
       }
     });
   });
+
+  group('every language', () {
+    test('keyboard holds each letter of the alphabet once', () {
+      for (final MapEntry(key: lang, value: c) in kCipherContent.entries) {
+        final keys = c.keyRows.join().split('')..sort();
+        final letters = c.alphabet.split('')..sort();
+        expect(keys, letters, reason: lang);
+      }
+    });
+
+    test('has 20 proverbs written only in its alphabet', () {
+      for (final MapEntry(key: lang, value: c) in kCipherContent.entries) {
+        expect(c.phrases.length, greaterThanOrEqualTo(20), reason: lang);
+        expect(c.phrases.toSet().length, c.phrases.length, reason: lang);
+        for (final p in c.phrases) {
+          for (final ch in p.split('')) {
+            expect(
+              c.alphabet.contains(ch) || " '-".contains(ch),
+              isTrue,
+              reason: '$lang: "$ch" in $p',
+            );
+          }
+          // A word wider than a phone cannot wrap: at most 12 letters
+          // between spaces and hyphens.
+          for (final w in p.split(RegExp(r' |(?<=-)'))) {
+            expect(w.length, lessThanOrEqualTo(13), reason: '$lang: $w');
+          }
+        }
+      }
+    });
+
+    test('a key never maps a letter to itself, in any alphabet', () {
+      final r = Random(7);
+      for (final c in kCipherContent.values) {
+        final key = makeKey(r, c.alphabet);
+        expect(key.keys.join(), c.alphabet);
+        expect(key.values.toSet().length, c.alphabet.length);
+        key.forEach((a, b) => expect(a, isNot(b)));
+      }
+    });
+
+    test('a German proverb can be solved, punctuation untouched', () {
+      final de = cipherContent('de');
+      final c = makeCryptogram(Random(3), CipherLevel.hard, content: de);
+      final game = CipherGame(c, random: Random(3));
+      for (final x in c.letters) {
+        game.assign(x, c.answer[x]!);
+      }
+      expect(game.isSolved, isTrue);
+      expect(de.phrases, contains(c.phrase));
+    });
+
+    test('a language without its own proverbs plays the English ones', () {
+      expect(cipherContent('zh'), same(cipherContent('en')));
+      expect(cipherContent('ar').phrases, kPhrases);
+    });
+  });
 }

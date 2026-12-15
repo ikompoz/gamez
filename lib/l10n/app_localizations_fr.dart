@@ -9568,4 +9568,78 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'de petite taille';
+
+  @override
+  String get g99Objective =>
+      'Chaque lettre d’un proverbe a été remplacée par une autre. Trouvez laquelle est laquelle.';
+
+  @override
+  String get g99Rule1 =>
+      'Chaque lettre en remplace une autre, toujours la même, et jamais elle-même.';
+
+  @override
+  String get g99Rule2 =>
+      'Touchez une lettre de l’énigme, puis la lettre qu’elle remplace selon vous. Toutes ses copies changent ensemble.';
+
+  @override
+  String get g99Rule3 =>
+      'Les lettres vertes sont des indices et ne peuvent pas changer. Une lettre utilisée deux fois devient rouge.';
+
+  @override
+  String get g99Rule4 =>
+      'Résolvez-la sans indice pour établir un meilleur temps.';
+
+  @override
+  String get g99Tip1 =>
+      'Les mots d’une lettre sont souvent A ou Y. LE, LA et DE sont très courants.';
+
+  @override
+  String get g99Tip2 =>
+      'La lettre la plus fréquente est souvent E, puis A ou S.';
+
+  @override
+  String get g99ClearLetters => 'Effacer mes lettres';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Déchiffré en $time';
+  }
+
+  @override
+  String get g99NewCipher => 'Nouveau code';
+
+  @override
+  String get g99AllPlacedWrong =>
+      'Toutes les lettres sont placées, mais certaines sont fausses.';
+
+  @override
+  String get g99RedTwice =>
+      'Une lettre rouge sert pour deux lettres différentes.';
+
+  @override
+  String get g99TapLetter => 'Touchez une lettre de l’énigme.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Choisissez maintenant ce que remplace $letter.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Lettre codée $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'se lit $letter';
+  }
+
+  @override
+  String get g99Unknown => 'inconnue';
+
+  @override
+  String get g99Clue => 'indice';
+
+  @override
+  String get g99UsedTwice => 'utilisée deux fois';
 }

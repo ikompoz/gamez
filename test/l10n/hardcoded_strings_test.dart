@@ -17,7 +17,6 @@ import 'hardcoded_strings.dart';
 /// Game folders under lib/games/ whose strings are still English in code.
 const kNotYetLocalized = <String>{
   'game_21_crossword', // UI and word content together in L12
-  'game_99_cipher_decode', // UI and proverbs together in L12
   'game_placeholder', //
 };
 

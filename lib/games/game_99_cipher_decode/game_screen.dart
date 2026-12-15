@@ -22,33 +22,19 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Each letter of a proverb has been swapped for another. '
-      'Work out which is which.',
-  rules: [
-    'Every letter stands for one other letter, the same all through, and '
-        'never for itself.',
-    'Tap a letter in the puzzle, then the letter you think it stands for. '
-        'Every copy changes together.',
-    'Green letters are clues and cannot change. A letter you have used '
-        'twice turns red.',
-    'Solve it with no hints to set a best time.',
-  ],
-  tips: [
-    'One-letter words are A or I. THE is the most common three-letter '
-        'word.',
-    'The letter that turns up most is often E, T or A.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g99Objective,
+  rules: [l.g99Rule1, l.g99Rule2, l.g99Rule3, l.g99Rule4],
+  tips: [l.g99Tip1, l.g99Tip2],
 );
 
-const _keyRows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-
-String _clock(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+String _clock(int s) => // l10n-ignore
+    '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
 class _GameScreenState extends State<GameScreen> {
   late final Random _random = widget.random ?? Random();
   late CipherLevel _level = widget.level;
+  late CipherContent _content;
   late CipherGame _game = _deal();
   final Map<CipherLevel, int> _bests = {};
   String? _selected;
@@ -66,6 +52,18 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.isSolved || _game.moves == 0) return;
       setState(() => _seconds++);
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A new language before the first move: deal a proverb in it.
+    final game = _game;
+    if (game.moves == 0 &&
+        !identical(cipherContent(context.languageCode), _content)) {
+      _game = _deal();
+      _selected = null;
+    }
   }
 
   @override
@@ -93,12 +91,14 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   CipherGame _deal() {
-    // A different proverb from the last one.
-    var index = _random.nextInt(kPhrases.length);
-    if (index == _lastPhrase) index = (index + 1) % kPhrases.length;
+    // The player's language; a different proverb from the last one.
+    _content = cipherContent(context.languageCode);
+    final count = _content.phrases.length;
+    var index = _random.nextInt(count);
+    if (index == _lastPhrase) index = (index + 1) % count;
     _lastPhrase = index;
     return CipherGame(
-      makeCryptogram(_random, _level, index: index),
+      makeCryptogram(_random, _level, index: index, content: _content),
       random: _random,
     );
   }
@@ -169,6 +169,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final best = _bests[_level];
     final conflicts = game.conflicts;
@@ -176,23 +177,27 @@ class _GameScreenState extends State<GameScreen> {
     final filledWrong = game.isFilled && !game.isSolved;
 
     return GameScaffold(
-      title: 'Cipher Decoder',
-      rules: _rules,
+      title: l.game99Name,
+      rules: _rules(l),
       onRestart: _newPuzzle,
       confirmRestart: game.moves > 0 && !game.isSolved,
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my letters',
+          tooltip: l.g99ClearLetters,
           onPressed: game.moves > 0 && !game.isSolved ? _restart : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill(label: 'Time', value: _clock(_seconds), highlighted: true),
-          ScorePill.number(label: 'Left', value: game.unsolved),
           ScorePill(
-            label: 'Best',
+            label: l.commonTime,
+            value: _clock(_seconds),
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.commonLeft, value: game.unsolved),
+          ScorePill(
+            label: l.commonBest,
             value: best == null ? '—' : _clock(best),
             icon: Icons.emoji_events,
           ),
@@ -201,13 +206,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Cracked in ${_clock(_seconds)}',
-              detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : game.puzzle.phrase,
+              message: l.g99CrackedIn(_clock(_seconds)),
+              detail: _usedHint ? l.commonNotRecordedHint : game.puzzle.phrase,
               isNewRecord: !_usedHint && best == _seconds,
               onPlayAgain: _newPuzzle,
-              playAgainLabel: 'New Cipher',
+              playAgainLabel: l.g99NewCipher,
             )
           : null,
       body: SingleChildScrollView(
@@ -217,8 +220,14 @@ class _GameScreenState extends State<GameScreen> {
               padding: const EdgeInsets.symmetric(horizontal: Insets.md),
               child: SegmentedButton<CipherLevel>(
                 segments: [
-                  for (final l in CipherLevel.values)
-                    ButtonSegment(value: l, label: Text(l.label)),
+                  for (final level in CipherLevel.values)
+                    ButtonSegment(
+                      value: level,
+                      label: Text(
+                        levelName(l, level),
+                        textDirection: context.languageDirection,
+                      ),
+                    ),
                 ],
                 selected: {_level},
                 onSelectionChanged: (v) => _setLevel(v.first),
@@ -233,19 +242,31 @@ class _GameScreenState extends State<GameScreen> {
                 spacing: Insets.md,
                 runSpacing: Insets.sm,
                 children: [
-                  for (final word in game.puzzle.cipherText.split(' '))
+                  // Words wrap at spaces, and after a hyphen.
+                  for (final word in game.puzzle.cipherText.split(
+                    RegExp(r' |(?<=-)'),
+                  ))
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         for (final c in word.split(''))
-                          _LetterCell(
-                            cipher: c,
-                            plain: game.guessFor(c),
-                            clue: game.isClue(c),
-                            selected: _selected == c,
-                            clash: conflicts.contains(c),
-                            onTap: () => _select(c),
-                          ),
+                          if (!game.puzzle.isLetter(c))
+                            Text(
+                              c,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            )
+                          else
+                            _LetterCell(
+                              cipher: c,
+                              plain: game.guessFor(c),
+                              clue: game.isClue(c),
+                              selected: _selected == c,
+                              clash: conflicts.contains(c),
+                              onTap: () => _select(c),
+                            ),
                       ],
                     ),
                 ],
@@ -254,13 +275,14 @@ class _GameScreenState extends State<GameScreen> {
             const SizedBox(height: Insets.sm),
             Text(
               filledWrong
-                  ? 'Every letter is placed, but some are wrong.'
+                  ? l.g99AllPlacedWrong
                   : conflicts.isNotEmpty
-                  ? 'A red letter is used for two different ones.'
+                  ? l.g99RedTwice
                   : _selected == null
-                  ? 'Tap a letter in the puzzle.'
-                  : 'Now pick what ${_selected!} stands for.',
+                  ? l.g99TapLetter
+                  : l.g99PickFor(_selected!),
               textAlign: TextAlign.center,
+              textDirection: context.languageDirection,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: filledWrong || conflicts.isNotEmpty
                     ? GameColors.danger
@@ -274,12 +296,13 @@ class _GameScreenState extends State<GameScreen> {
           ? null
           : LayoutBuilder(
               builder: (context, constraints) {
-                // Ten keys across the widest row, at most 32 wide.
-                final keyWidth = min(32.0, constraints.maxWidth / 10 - 3);
+                // The widest row fits across, each key at most 32 wide.
+                final keys = _content.keyRows.map((r) => r.length).reduce(max);
+                final keyWidth = min(32.0, constraints.maxWidth / keys - 3);
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final row in _keyRows)
+                    for (final row in _content.keyRows)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Insets.xs),
                         child: Row(
@@ -303,13 +326,19 @@ class _GameScreenState extends State<GameScreen> {
                         OutlinedButton.icon(
                           onPressed: _selected == null ? null : () => _type(''),
                           icon: const Icon(Icons.backspace_outlined, size: 18),
-                          label: const Text('Erase'),
+                          label: Text(
+                            l.commonErase,
+                            textDirection: context.languageDirection,
+                          ),
                         ),
                         const SizedBox(width: Insets.sm),
                         OutlinedButton.icon(
                           onPressed: _hint,
                           icon: const Icon(Icons.lightbulb_outline, size: 18),
-                          label: const Text('Hint'),
+                          label: Text(
+                            l.commonHint,
+                            textDirection: context.languageDirection,
+                          ),
                         ),
                       ],
                     ),
@@ -342,18 +371,20 @@ class _LetterCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final surface = GameSurface.of(context);
+    final l = context.l10n;
     final colour = clash
         ? GameColors.danger
         : clue
         ? GameColors.success
         : scheme.onSurface;
     return Semantics(
-      label:
-          'Cipher $cipher, '
-          '${plain == null ? "unknown" : "reads $plain"}'
-          '${clue ? ", clue" : ""}'
-          '${clash ? ", used twice" : ""}'
-          '${selected ? ", selected" : ""}',
+      label: joinStates(l, [
+        l.g99Cipher(cipher),
+        plain == null ? l.g99Unknown : l.g99Reads(plain!),
+        if (clue) l.g99Clue,
+        if (clash) l.g99UsedTwice,
+        if (selected) l.commonSelected,
+      ]),
       button: !clue,
       excludeSemantics: true,
       onTap: onTap,

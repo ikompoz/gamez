@@ -9560,4 +9560,75 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'klein';
+
+  @override
+  String get g99Objective =>
+      'Jeder Buchstabe eines Sprichworts wurde gegen einen anderen getauscht. Finde heraus, welcher welcher ist.';
+
+  @override
+  String get g99Rule1 =>
+      'Jeder Buchstabe steht für genau einen anderen, überall derselbe, und nie für sich selbst.';
+
+  @override
+  String get g99Rule2 =>
+      'Tippe auf einen Buchstaben im Rätsel und dann auf den, für den er deiner Meinung nach steht. Alle gleichen Buchstaben ändern sich mit.';
+
+  @override
+  String get g99Rule3 =>
+      'Grüne Buchstaben sind Hinweise und lassen sich nicht ändern. Ein Buchstabe, den du zweimal vergeben hast, wird rot.';
+
+  @override
+  String get g99Rule4 => 'Löse es ohne Tipps, um eine Bestzeit aufzustellen.';
+
+  @override
+  String get g99Tip1 => 'DER, DIE, DAS und UND sind häufige kurze Wörter.';
+
+  @override
+  String get g99Tip2 => 'Der häufigste Buchstabe ist meist E, danach N oder I.';
+
+  @override
+  String get g99ClearLetters => 'Meine Buchstaben löschen';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Geknackt in $time';
+  }
+
+  @override
+  String get g99NewCipher => 'Neue Geheimschrift';
+
+  @override
+  String get g99AllPlacedWrong =>
+      'Alle Buchstaben sind gesetzt, aber einige sind falsch.';
+
+  @override
+  String get g99RedTwice =>
+      'Ein roter Buchstabe wird für zwei verschiedene verwendet.';
+
+  @override
+  String get g99TapLetter => 'Tippe auf einen Buchstaben im Rätsel.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Wähle jetzt, wofür $letter steht.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Geheimbuchstabe $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'steht für $letter';
+  }
+
+  @override
+  String get g99Unknown => 'unbekannt';
+
+  @override
+  String get g99Clue => 'Hinweis';
+
+  @override
+  String get g99UsedTwice => 'doppelt verwendet';
 }

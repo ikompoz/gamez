@@ -9357,4 +9357,76 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'छोटा आकार';
+
+  @override
+  String get g99Objective =>
+      'एक अंग्रेज़ी कहावत का हर अक्षर किसी दूसरे अक्षर से बदल दिया गया है। पता लगाइए कि कौन-सा कौन है।';
+
+  @override
+  String get g99Rule1 =>
+      'हर अक्षर किसी एक दूसरे अक्षर की जगह है, हर जगह वही, और कभी ख़ुद की जगह नहीं।';
+
+  @override
+  String get g99Rule2 =>
+      'पहेली में किसी अक्षर पर टैप करें, फिर उस अक्षर पर जिसकी जगह आपको लगता है वह है। उसकी हर प्रति साथ में बदलती है।';
+
+  @override
+  String get g99Rule3 =>
+      'हरे अक्षर संकेत हैं और बदले नहीं जा सकते। जो अक्षर आपने दो बार इस्तेमाल किया, वह लाल हो जाता है।';
+
+  @override
+  String get g99Rule4 =>
+      'सबसे अच्छा समय बनाने के लिए इसे बिना संकेत के हल करें।';
+
+  @override
+  String get g99Tip1 =>
+      'एक अक्षर वाले शब्द A या I होते हैं। THE सबसे आम तीन अक्षरों वाला शब्द है।';
+
+  @override
+  String get g99Tip2 => 'सबसे ज़्यादा आने वाला अक्षर अक्सर E, T या A होता है।';
+
+  @override
+  String get g99ClearLetters => 'मेरे अक्षर मिटाएँ';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return '$time में हल किया';
+  }
+
+  @override
+  String get g99NewCipher => 'नया कूट';
+
+  @override
+  String get g99AllPlacedWrong => 'सारे अक्षर लग गए हैं, पर कुछ ग़लत हैं।';
+
+  @override
+  String get g99RedTwice =>
+      'लाल अक्षर दो अलग-अलग अक्षरों के लिए इस्तेमाल हुआ है।';
+
+  @override
+  String get g99TapLetter => 'पहेली में किसी अक्षर पर टैप करें।';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'अब चुनें कि $letter किसकी जगह है।';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'कूट अक्षर $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'पढ़ा गया $letter';
+  }
+
+  @override
+  String get g99Unknown => 'अज्ञात';
+
+  @override
+  String get g99Clue => 'संकेत';
+
+  @override
+  String get g99UsedTwice => 'दो बार इस्तेमाल';
 }

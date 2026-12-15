@@ -9024,4 +9024,76 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'kecil';
+
+  @override
+  String get g99Objective =>
+      'Setiap huruf dalam sebuah peribahasa ditukar dengan huruf lain. Temukan mana yang mana.';
+
+  @override
+  String get g99Rule1 =>
+      'Setiap huruf mewakili satu huruf lain, selalu sama di mana pun, dan tidak pernah dirinya sendiri.';
+
+  @override
+  String get g99Rule2 =>
+      'Ketuk sebuah huruf di teka-teki, lalu huruf yang menurutmu diwakilinya. Semua salinannya berubah bersamaan.';
+
+  @override
+  String get g99Rule3 =>
+      'Huruf hijau adalah petunjuk dan tidak bisa diubah. Huruf yang kamu pakai dua kali berubah merah.';
+
+  @override
+  String get g99Rule4 =>
+      'Pecahkan tanpa petunjuk untuk mencatat waktu terbaik.';
+
+  @override
+  String get g99Tip1 => 'Kata YANG, DI, dan ADA sangat sering muncul.';
+
+  @override
+  String get g99Tip2 =>
+      'Huruf yang paling sering muncul biasanya A, lalu N atau E.';
+
+  @override
+  String get g99ClearLetters => 'Hapus hurufku';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Terpecahkan dalam $time';
+  }
+
+  @override
+  String get g99NewCipher => 'Sandi baru';
+
+  @override
+  String get g99AllPlacedWrong =>
+      'Semua huruf sudah terisi, tetapi ada yang salah.';
+
+  @override
+  String get g99RedTwice => 'Huruf merah dipakai untuk dua huruf berbeda.';
+
+  @override
+  String get g99TapLetter => 'Ketuk sebuah huruf di teka-teki.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Sekarang pilih huruf yang diwakili $letter.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Huruf sandi $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'dibaca $letter';
+  }
+
+  @override
+  String get g99Unknown => 'belum diketahui';
+
+  @override
+  String get g99Clue => 'petunjuk';
+
+  @override
+  String get g99UsedTwice => 'dipakai dua kali';
 }

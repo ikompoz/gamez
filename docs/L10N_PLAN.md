@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L11 done, L12a (Odd One Out) done. Next: L12b (Cipher), then Hangman + Word Search, Wordle, Crossword.
+**Status:** L0–L11 done; L12a (Odd One Out) and L12b (Cipher) done. Next: L12c (Hangman + Word Search), then Wordle, Crossword.
 
 ## Decisions (user, 2026-12-15)
 
@@ -33,7 +33,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L9 | games 71–80 | done |
 | L10 | games 81–90 | done |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content and all of Cipher in L12) | done |
-| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | L12a (Odd One Out) done |
+| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | L12a (Odd One Out), L12b (Cipher) done |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
 
 ## Per game
@@ -163,3 +163,12 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   carries its `OddRule` (kind, number, group) and the screen words it
   (`oddReason`, `oddItem`). A run takes the language's groups and switches
   them when the language changes. A test deals word rounds in all 11.
+- 2026-12-15 L12b: Cipher Decoder, 19 keys. `phrases.dart` gives each of
+  es/de/fr/it/pt/ru/id its own alphabet (Ñ; ÄÖÜ; 32 Cyrillic letters, Ё as
+  Е), keyboard (QWERTY + Ñ, QWERTZ, AZERTY, ЙЦУКЕН) and 22–24 traditional
+  proverbs in capitals with accents dropped; ar/hi/zh play the English
+  proverbs (their objective says so, and the tips are about English). A
+  key is a derangement of the language's alphabet; apostrophes and hyphens
+  stay as they are, and words wrap after a hyphen. A language change
+  before the first move deals a proverb in the new language. The tips are
+  each language's own (frequent letters and short words).

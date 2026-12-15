@@ -8348,4 +8348,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get g94DescSmall => '小';
+
+  @override
+  String get g99Objective => '一句英文谚语的每个字母都被换成了另一个字母。找出它们各自对应哪个字母。';
+
+  @override
+  String get g99Rule1 => '每个字母代表另一个字母，处处相同，且绝不代表自己。';
+
+  @override
+  String get g99Rule2 => '点按谜题中的一个字母，再点按你认为它代表的字母。相同的字母会一起改变。';
+
+  @override
+  String get g99Rule3 => '绿色字母是提示，不能更改。用了两次的字母会变红。';
+
+  @override
+  String get g99Rule4 => '不使用提示解开谜题，才能创下最佳时间。';
+
+  @override
+  String get g99Tip1 => '单字母单词是 A 或 I。THE 是最常见的三字母单词。';
+
+  @override
+  String get g99Tip2 => '出现最多的字母通常是 E、T 或 A。';
+
+  @override
+  String get g99ClearLetters => '清除我的字母';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return '用时 $time 破解';
+  }
+
+  @override
+  String get g99NewCipher => '新密码';
+
+  @override
+  String get g99AllPlacedWrong => '所有字母都已填好，但有些是错的。';
+
+  @override
+  String get g99RedTwice => '红色字母被用在了两个不同的字母上。';
+
+  @override
+  String get g99TapLetter => '点按谜题中的一个字母。';
+
+  @override
+  String g99PickFor(Object letter) {
+    return '现在选择 $letter 代表的字母。';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return '密文字母 $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return '读作 $letter';
+  }
+
+  @override
+  String get g99Unknown => '未知';
+
+  @override
+  String get g99Clue => '提示';
+
+  @override
+  String get g99UsedTwice => '用了两次';
 }

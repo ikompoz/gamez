@@ -9480,4 +9480,76 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'de tamanho pequeno';
+
+  @override
+  String get g99Objective =>
+      'Cada letra de um provérbio foi trocada por outra. Descubra qual é qual.';
+
+  @override
+  String get g99Rule1 =>
+      'Cada letra representa outra letra, sempre a mesma, e nunca a si mesma.';
+
+  @override
+  String get g99Rule2 =>
+      'Toque numa letra do enigma e depois na letra que acha que ela representa. Todas as cópias mudam juntas.';
+
+  @override
+  String get g99Rule3 =>
+      'As letras verdes são pistas e não podem mudar. Uma letra usada duas vezes fica vermelha.';
+
+  @override
+  String get g99Rule4 => 'Resolva sem dicas para marcar um melhor tempo.';
+
+  @override
+  String get g99Tip1 =>
+      'Palavras de uma letra costumam ser A, E ou O. QUE e NAO são muito comuns.';
+
+  @override
+  String get g99Tip2 => 'A letra que mais aparece costuma ser A, E ou O.';
+
+  @override
+  String get g99ClearLetters => 'Apagar minhas letras';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Decifrado em $time';
+  }
+
+  @override
+  String get g99NewCipher => 'Nova cifra';
+
+  @override
+  String get g99AllPlacedWrong =>
+      'Todas as letras foram colocadas, mas algumas estão erradas.';
+
+  @override
+  String get g99RedTwice =>
+      'Uma letra vermelha está sendo usada para duas diferentes.';
+
+  @override
+  String get g99TapLetter => 'Toque numa letra do enigma.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Agora escolha o que $letter representa.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Letra cifrada $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'lê-se $letter';
+  }
+
+  @override
+  String get g99Unknown => 'desconhecida';
+
+  @override
+  String get g99Clue => 'pista';
+
+  @override
+  String get g99UsedTwice => 'usada duas vezes';
 }

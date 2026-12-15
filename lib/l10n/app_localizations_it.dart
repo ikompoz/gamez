@@ -9528,4 +9528,77 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get g94DescSmall => 'di piccole dimensioni';
+
+  @override
+  String get g99Objective =>
+      'Ogni lettera di un proverbio è stata sostituita da un’altra. Scopri quale è quale.';
+
+  @override
+  String get g99Rule1 =>
+      'Ogni lettera sta per un’altra, sempre la stessa, e mai per sé stessa.';
+
+  @override
+  String get g99Rule2 =>
+      'Tocca una lettera del rebus, poi quella per cui pensi che stia. Tutte le sue copie cambiano insieme.';
+
+  @override
+  String get g99Rule3 =>
+      'Le lettere verdi sono indizi e non si possono cambiare. Una lettera usata due volte diventa rossa.';
+
+  @override
+  String get g99Rule4 =>
+      'Risolvilo senza suggerimenti per stabilire un miglior tempo.';
+
+  @override
+  String get g99Tip1 =>
+      'Le parole di una lettera sono spesso E, A oppure O. CHE e NON sono molto comuni.';
+
+  @override
+  String get g99Tip2 => 'La lettera più frequente è spesso E, A oppure I.';
+
+  @override
+  String get g99ClearLetters => 'Cancella le mie lettere';
+
+  @override
+  String g99CrackedIn(Object time) {
+    return 'Decifrato in $time';
+  }
+
+  @override
+  String get g99NewCipher => 'Nuovo cifrario';
+
+  @override
+  String get g99AllPlacedWrong =>
+      'Tutte le lettere sono inserite, ma alcune sono sbagliate.';
+
+  @override
+  String get g99RedTwice =>
+      'Una lettera rossa è usata per due lettere diverse.';
+
+  @override
+  String get g99TapLetter => 'Tocca una lettera del rebus.';
+
+  @override
+  String g99PickFor(Object letter) {
+    return 'Ora scegli per cosa sta $letter.';
+  }
+
+  @override
+  String g99Cipher(Object letter) {
+    return 'Lettera cifrata $letter';
+  }
+
+  @override
+  String g99Reads(Object letter) {
+    return 'si legge $letter';
+  }
+
+  @override
+  String get g99Unknown => 'sconosciuta';
+
+  @override
+  String get g99Clue => 'indizio';
+
+  @override
+  String get g99UsedTwice => 'usata due volte';
 }
