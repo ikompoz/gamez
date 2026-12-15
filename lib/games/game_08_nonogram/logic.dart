@@ -21,19 +21,14 @@ enum CellMark {
 /// Density near 0.5 produces noisy, ambiguous puzzles; a lower density gives
 /// longer runs of empty cells and cleaner deductions.
 enum NonogramLevel {
-  easy(label: 'Easy', size: 5, density: 0.55),
-  medium(label: 'Medium', size: 10, density: 0.5),
-  hard(label: 'Hard', size: 15, density: 0.48);
+  easy(size: 5, density: 0.55),
+  medium(size: 10, density: 0.5),
+  hard(size: 15, density: 0.48);
 
-  final String label;
   final int size;
   final double density;
 
-  const NonogramLevel({
-    required this.label,
-    required this.size,
-    required this.density,
-  });
+  const NonogramLevel({required this.size, required this.density});
 }
 
 /// A nonogram puzzle: a hidden picture described by run-length clues.

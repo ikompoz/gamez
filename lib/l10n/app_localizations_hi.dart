@@ -955,4 +955,729 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get game100Description => 'स्वाइप करके गेंद को भूलभुलैया से निकालो।';
+
+  @override
+  String get commonScore => 'स्कोर';
+
+  @override
+  String get commonBest => 'सर्वश्रेष्ठ';
+
+  @override
+  String get commonKeepPlaying => 'खेलते रहो';
+
+  @override
+  String get commonNoMovesLeft => 'कोई चाल नहीं बची';
+
+  @override
+  String commonFinalScore(Object score) {
+    return 'अंतिम स्कोर: $score';
+  }
+
+  @override
+  String get commonBoardSize => 'बोर्ड का आकार';
+
+  @override
+  String get commonDifficulty => 'कठिनाई';
+
+  @override
+  String get commonEasy => 'आसान';
+
+  @override
+  String get commonMedium => 'मध्यम';
+
+  @override
+  String get commonHard => 'कठिन';
+
+  @override
+  String get commonTime => 'समय';
+
+  @override
+  String get commonMoves => 'चालें';
+
+  @override
+  String get commonLevel => 'स्तर';
+
+  @override
+  String get commonPause => 'रोकें';
+
+  @override
+  String get commonPlay => 'खेलें';
+
+  @override
+  String get commonStart => 'शुरू करें';
+
+  @override
+  String get commonGameOver => 'खेल ख़त्म';
+
+  @override
+  String get commonYouWin => 'आप जीत गए!';
+
+  @override
+  String get commonDrawBoardFull => 'बराबरी — बोर्ड भर गया';
+
+  @override
+  String commonCellAt(Object col, Object row) {
+    return 'पंक्ति $row, कॉलम $col';
+  }
+
+  @override
+  String commonCellState(Object cell, Object state) {
+    return '$cell, $state';
+  }
+
+  @override
+  String get commonEmpty => 'खाली';
+
+  @override
+  String commonSolvedInTime(Object time) {
+    return '$time में हल किया';
+  }
+
+  @override
+  String commonSolvedInMoves(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चालों में हल किया',
+      one: '$count चाल में हल किया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonShowHint => 'संकेत दिखाएँ';
+
+  @override
+  String get commonRetryPuzzle => 'यही पहेली फिर से';
+
+  @override
+  String get commonErase => 'मिटाएँ';
+
+  @override
+  String get commonDelete => 'हटाएँ';
+
+  @override
+  String get commonYou => 'आप';
+
+  @override
+  String get commonAi => 'AI';
+
+  @override
+  String get commonAiDifficulty => 'AI की कठिनाई';
+
+  @override
+  String get commonAiThinking => 'AI सोच रहा है…';
+
+  @override
+  String get commonTapNewGame => 'फिर खेलने के लिए \'नया गेम\' दबाएँ।';
+
+  @override
+  String get commonMistakes => 'गलतियाँ';
+
+  @override
+  String get commonSolved => 'हल किए';
+
+  @override
+  String get commonStreak => 'लगातार जीत';
+
+  @override
+  String commonLevelWithSize(Object cols, Object level, Object rows) {
+    return '$level · $rows×$cols';
+  }
+
+  @override
+  String commonGridSize(Object size) {
+    return '$size×$size';
+  }
+
+  @override
+  String commonGridSizeEasier(Object size) {
+    return '$size×$size — आसान';
+  }
+
+  @override
+  String commonGridSizeHarder(Object size) {
+    return '$size×$size — कठिन';
+  }
+
+  @override
+  String get g01Objective => 'टाइलें जोड़कर 2048 वाली टाइल बनाओ।';
+
+  @override
+  String get g01Rule1 =>
+      'सभी टाइलें एक दिशा में खिसकाने के लिए स्वाइप करो (या ऐरो कुंजियाँ दबाओ)।';
+
+  @override
+  String get g01Rule2 =>
+      'एक जैसे अंक वाली दो टाइलें मिलकर दोगुने मान की एक टाइल बनती हैं।';
+
+  @override
+  String get g01Rule3 => 'बोर्ड बदलने वाली हर चाल के बाद एक नया 2 या 4 आता है।';
+
+  @override
+  String get g01Rule4 =>
+      'बोर्ड भर जाने और कोई जोड़ न बचने पर खेल ख़त्म होता है।';
+
+  @override
+  String get g01Tip1 =>
+      'सबसे बड़ी टाइल को कोने में रखो और उसकी ओर एक पंक्ति बनाओ।';
+
+  @override
+  String get g01Tip2 =>
+      'उस दिशा में स्वाइप मत करो जिससे सबसे बड़ी टाइल हट जाए।';
+
+  @override
+  String g01Reached(Object tile) {
+    return 'आप $tile तक पहुँच गए!';
+  }
+
+  @override
+  String get g01KeepGoing => 'ज़्यादा स्कोर के लिए खेलते रहो।';
+
+  @override
+  String g01Board(Object size, Object target) {
+    return '$size×$size, $target तक';
+  }
+
+  @override
+  String g01BoardHarder(Object size, Object target) {
+    return '$size×$size, $target तक — कठिन';
+  }
+
+  @override
+  String g01BoardRoomier(Object size, Object target) {
+    return '$size×$size, $target तक — ज़्यादा जगह';
+  }
+
+  @override
+  String get g01Footer => 'टाइलें खिसकाने के लिए स्वाइप करो।';
+
+  @override
+  String get g02Objective =>
+      'हर खाली खाना भरो ताकि हर पंक्ति, कॉलम और 3×3 बॉक्स में 1 से 9 तक के अंक ठीक एक बार आएँ।';
+
+  @override
+  String get g02Rule1 =>
+      'खाना चुनने के लिए उस पर टैप करो, फिर अंक भरने के लिए अंक पर टैप करो।';
+
+  @override
+  String get g02Rule2 =>
+      'खाना खाली करने के लिए वही अंक फिर दबाओ — या मिटाएँ बटन।';
+
+  @override
+  String get g02Rule3 =>
+      'शुरुआती संकेत मोटे अक्षरों में हैं और बदले नहीं जा सकते।';
+
+  @override
+  String get g02Rule4 =>
+      'दोहराए गए अंक हाइलाइट होते हैं ताकि गलती आसानी से दिखे।';
+
+  @override
+  String get g02Tip1 =>
+      'ऐसी पंक्तियाँ, कॉलम या बॉक्स ढूँढो जिनमें पहले से आठ अंक हों।';
+
+  @override
+  String get g02Tip2 => 'अटक जाओ तो संकेत लो — यह एक खाना सही भर देता है।';
+
+  @override
+  String get g02RevealCell => 'एक खाना दिखाएँ';
+
+  @override
+  String g02CellsLeft(Object count) {
+    return '$count बाकी';
+  }
+
+  @override
+  String g02HintsUsed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संकेत इस्तेमाल हुए — रिकॉर्ड के लिए बिना संकेत हल करो।',
+      one: '$count संकेत इस्तेमाल हुआ — रिकॉर्ड के लिए बिना संकेत हल करो।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g03Objective => 'हर वह खाना खोलो जिसमें माइन नहीं है।';
+
+  @override
+  String get g03Rule1 =>
+      'खाना खोलने के लिए उस पर टैप करो। पहला टैप हमेशा सुरक्षित होता है।';
+
+  @override
+  String get g03Rule2 => 'अंक बताता है कि उस खाने को कितनी माइनें छूती हैं।';
+
+  @override
+  String get g03Rule3 =>
+      'संदिग्ध माइन पर झंडा लगाने के लिए खाने को देर तक दबाओ।';
+
+  @override
+  String get g03Rule4 =>
+      'जिस खुले अंक की सभी माइनों पर झंडा हो, उस पर टैप करो, बाकी खुल जाएगा।';
+
+  @override
+  String get g03Rule5 => 'माइन खुली तो राउंड ख़त्म।';
+
+  @override
+  String get g03Tip1 =>
+      'बीच से शुरू करो — पहला टैप हमेशा पूरा इलाका खोल देता है।';
+
+  @override
+  String get g03Tip2 =>
+      'अगर \"1\" ठीक एक छिपे खाने को छूता है, तो उसमें माइन है।';
+
+  @override
+  String g03ClearedIn(Object time) {
+    return '$time में साफ़ किया';
+  }
+
+  @override
+  String get g03HitMine => 'आपने माइन छू ली';
+
+  @override
+  String get g03MinesShown => 'बाकी माइनें लाल रंग में दिख रही हैं।';
+
+  @override
+  String get g03Mines => 'माइनें';
+
+  @override
+  String get g03Reveal => 'खोलें';
+
+  @override
+  String get g03Flag => 'झंडा';
+
+  @override
+  String get g03Flagged => 'झंडा लगा';
+
+  @override
+  String get g03Hidden => 'छिपा हुआ';
+
+  @override
+  String get g03Mine => 'माइन';
+
+  @override
+  String get g04Objective => 'बिना टकराए जितना हो सके उतना खाओ।';
+
+  @override
+  String get g04Rule1 =>
+      'साँप को मोड़ने के लिए स्वाइप करो या ऐरो कुंजियाँ दबाओ।';
+
+  @override
+  String get g04Rule2 => 'हर खाना 10 अंक देता है और साँप को लंबा करता है।';
+
+  @override
+  String get g04Rule3 => 'साँप जितना बढ़ता है, उतना तेज़ होता है।';
+
+  @override
+  String get g04Rule4 => 'दीवार या अपने ही शरीर से टकराने पर खेल ख़त्म।';
+
+  @override
+  String get g04Tip1 =>
+      'अपनी पूँछ के पीछे चलना सुरक्षित है — वह रास्ते से हट जाती है।';
+
+  @override
+  String get g04Tip2 => 'शुरू में किनारों पर रहो और बीच खाली छोड़ो।';
+
+  @override
+  String get g04Perfect => 'परफ़ेक्ट रन — आपने पूरा बोर्ड भर दिया!';
+
+  @override
+  String g04LengthScore(Object length, Object score) {
+    return 'लंबाई $length · स्कोर $score';
+  }
+
+  @override
+  String get g04Length => 'लंबाई';
+
+  @override
+  String get g04FooterRunning => 'मोड़ने के लिए स्वाइप करो।';
+
+  @override
+  String get g04FooterIdle => 'शुरू करने के लिए स्वाइप करो या खेलें दबाओ।';
+
+  @override
+  String get g05Objective =>
+      'ढेर ऊपर तक पहुँचे उससे पहले जितनी हो सके उतनी लाइनें साफ़ करो।';
+
+  @override
+  String get g05Rule1 =>
+      'टुकड़ा खिसकाने के लिए बाएँ या दाएँ स्वाइप करो; घुमाने के लिए टैप करो।';
+
+  @override
+  String get g05Rule2 => 'टुकड़ा तुरंत गिराने के लिए नीचे स्वाइप करो।';
+
+  @override
+  String get g05Rule3 => 'पूरी पंक्ति भरो, वह साफ़ होगी और अंक मिलेंगे।';
+
+  @override
+  String get g05Rule4 =>
+      'एक साथ कई पंक्तियाँ साफ़ करने पर कहीं ज़्यादा अंक मिलते हैं।';
+
+  @override
+  String get g05Rule5 =>
+      'हर दस लाइनों पर स्तर बढ़ता है और टुकड़े तेज़ी से गिरते हैं।';
+
+  @override
+  String get g05Tip1 => 'हल्की रूपरेखा बताती है कि टुकड़ा कहाँ गिरेगा।';
+
+  @override
+  String get g05Tip2 => 'जो टुकड़ा अभी फ़िट न हो, उसे रोककर बाद में वापस लाओ।';
+
+  @override
+  String get g05Tip3 =>
+      'एक कॉलम खाली रखो ताकि लंबा टुकड़ा एक साथ चार लाइनें साफ़ करे।';
+
+  @override
+  String get g05Lines => 'लाइनें';
+
+  @override
+  String get g05ToppedOut => 'ढेर ऊपर तक पहुँच गया';
+
+  @override
+  String g05LinesLevel(Object level, Object lines) {
+    return 'लाइनें: $lines · स्तर: $level';
+  }
+
+  @override
+  String get g05FieldRunning =>
+      'खेल का मैदान। घुमाने के लिए टैप करो; खिसकाने या गिराने के लिए स्वाइप करो।';
+
+  @override
+  String get g05FieldIdle => 'खेल का मैदान। शुरू करने के लिए टैप करो।';
+
+  @override
+  String get g05Hold => 'रोकें';
+
+  @override
+  String get g05Next => 'अगला';
+
+  @override
+  String g05SlotEmpty(Object slot) {
+    return '$slot: खाली';
+  }
+
+  @override
+  String g05SlotPiece(Object piece, Object slot) {
+    return '$slot: $piece टुकड़ा';
+  }
+
+  @override
+  String get g05MoveLeft => 'बाएँ खिसकाएँ';
+
+  @override
+  String get g05Rotate => 'घुमाएँ';
+
+  @override
+  String get g05HardDrop => 'तुरंत गिराएँ';
+
+  @override
+  String get g05MoveRight => 'दाएँ खिसकाएँ';
+
+  @override
+  String get g06Objective =>
+      'टाइलें खिसकाओ ताकि 1 से 15 क्रम में हों और खाली जगह आख़िर में।';
+
+  @override
+  String get g06Rule1 =>
+      'खाली जगह वाली पंक्ति या कॉलम की किसी भी टाइल पर टैप करो।';
+
+  @override
+  String get g06Rule2 =>
+      'टाइल और खाली जगह के बीच की पूरी पंक्ति या कॉलम एक साथ खिसकती है।';
+
+  @override
+  String get g06Rule3 => 'सही जगह पर पहुँची टाइलें हाइलाइट होती हैं।';
+
+  @override
+  String get g06Tip1 =>
+      'पहले ऊपर की पंक्ति, फिर बायाँ कॉलम हल करो, फिर अंदर की ओर बढ़ो।';
+
+  @override
+  String get g06Tip2 => 'हर बोर्ड का हल ज़रूर होता है।';
+
+  @override
+  String get g06Placed => 'सही जगह';
+
+  @override
+  String get g06Footer => 'खिसकाने के लिए उभरी हुई टाइल पर टैप करो।';
+
+  @override
+  String g06Tile(Object col, Object row, Object value) {
+    return 'टाइल $value, पंक्ति $row, कॉलम $col';
+  }
+
+  @override
+  String g06TileMovable(Object col, Object row, Object value) {
+    return 'टाइल $value, पंक्ति $row, कॉलम $col, खिसक सकती है';
+  }
+
+  @override
+  String get g07Objective => 'AI से पहले अपनी चार गोटियों की कतार बनाओ।';
+
+  @override
+  String get g07Rule1 => 'गोटी गिराने के लिए किसी कॉलम पर टैप करो।';
+
+  @override
+  String get g07Rule2 => 'गोटियाँ नीचे से ऊपर जमती हैं।';
+
+  @override
+  String get g07Rule3 => 'चार एक कतार में जीतते हैं — आड़े, खड़े या तिरछे।';
+
+  @override
+  String get g07Rule4 => 'बिना कतार बने बोर्ड भर जाए तो बराबरी।';
+
+  @override
+  String get g07Tip1 =>
+      'बीच वाला कॉलम सबसे ज़्यादा जीतने वाली कतारों में आता है।';
+
+  @override
+  String get g07Tip2 => 'ऐसी चाल देखो जिससे एक साथ दो ख़तरे बनें।';
+
+  @override
+  String get g07FourInRow => 'चार एक कतार में।';
+
+  @override
+  String get g07AiWins => 'AI जीत गया';
+
+  @override
+  String get g07TryCentre => 'अगली बार बीच वाला कॉलम आज़माओ।';
+
+  @override
+  String get g07YourTurn => 'आपकी बारी — गोटी गिराने के लिए कॉलम पर टैप करो।';
+
+  @override
+  String g07ColumnDrop(Object col) {
+    return 'कॉलम $col, गिराने के लिए टैप करो';
+  }
+
+  @override
+  String g07ColumnFull(Object col) {
+    return 'कॉलम $col, भरा हुआ';
+  }
+
+  @override
+  String get g08Objective => 'वे खाने भरो जिनसे छिपी तस्वीर बनती है।';
+
+  @override
+  String get g08Rule1 =>
+      'पंक्ति या कॉलम के पास के अंक क्रम से भरे खानों के समूह बताते हैं।';
+
+  @override
+  String get g08Rule2 =>
+      '\"3 1\" का मतलब: तीन भरे, कम से कम एक खाली, फिर एक भरा।';
+
+  @override
+  String get g08Rule3 =>
+      'खाना भरने के लिए टैप करो; फिर से टैप करने पर खाली होगा।';
+
+  @override
+  String get g08Rule4 =>
+      'जो खाने पक्के खाली हैं, उन्हें क्रॉस मोड से निशान लगाओ।';
+
+  @override
+  String get g08Rule5 => 'पंक्ति के मेल खाते ही संकेत हल्का हो जाता है।';
+
+  @override
+  String get g08Tip1 =>
+      'सबसे लंबे संकेतों से शुरू करो — उनकी सबसे कम संभावित जगहें होती हैं।';
+
+  @override
+  String get g08Tip2 =>
+      'हर पहेली तर्क से हल होती है; अंदाज़ा लगाने की ज़रूरत नहीं।';
+
+  @override
+  String get g08ClearMarks => 'निशान हटाएँ';
+
+  @override
+  String get g08Left => 'बाकी';
+
+  @override
+  String get g08Complete => 'तस्वीर पूरी!';
+
+  @override
+  String get g08NoMistakes => 'बिना एक भी गलती के हल किया।';
+
+  @override
+  String g08MistakesAlongTheWay(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'रास्ते में $count गलतियाँ।',
+      one: 'रास्ते में $count गलती।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g08Fill => 'भरें';
+
+  @override
+  String get g08Cross => 'क्रॉस';
+
+  @override
+  String get g08Filled => 'भरा हुआ';
+
+  @override
+  String get g08Crossed => 'कटा हुआ';
+
+  @override
+  String get g09Objective => 'छह कोशिशों में पाँच अक्षरों का छिपा शब्द पहचानो।';
+
+  @override
+  String get g09Rule1 => 'पाँच अक्षरों का शब्द लिखो और भेजने के लिए एंटर दबाओ।';
+
+  @override
+  String get g09Rule2 => 'हरी टाइल: अक्षर सही है और सही जगह पर है।';
+
+  @override
+  String get g09Rule3 => 'पीली टाइल: अक्षर शब्द में है, पर कहीं और।';
+
+  @override
+  String get g09Rule4 => 'स्लेटी टाइल: अक्षर शब्द में है ही नहीं।';
+
+  @override
+  String get g09Rule5 =>
+      'हर अक्षर के बारे में पता चलते ही कीबोर्ड रंगीन होता जाता है।';
+
+  @override
+  String get g09Rule6 =>
+      'कठिन मोड (लौ वाला बटन, पहले अनुमान से पहले): दिखे हुए हर संकेत का इस्तेमाल ज़रूरी — हरे अक्षर अपनी जगह रहें, पीले शब्द में हों।';
+
+  @override
+  String get g09Tip1 =>
+      'ऐसे शब्द से शुरू करो जिसमें ज़्यादा स्वर और आम व्यंजन हों।';
+
+  @override
+  String get g09Tip2 =>
+      'दोहराया अक्षर उतनी ही बार रंगा जाता है जितनी बार उत्तर में है।';
+
+  @override
+  String get g09HardOn => 'कठिन मोड: दिखे संकेत इस्तेमाल करने होंगे';
+
+  @override
+  String get g09HardOff => 'कठिन मोड बंद';
+
+  @override
+  String get g09TooShort => 'अक्षर कम हैं';
+
+  @override
+  String get g09NotAWord => 'शब्द सूची में नहीं';
+
+  @override
+  String get g09RoundOver => 'राउंड ख़त्म हो गया';
+
+  @override
+  String get g09UseHints => 'संकेतों का इस्तेमाल करो';
+
+  @override
+  String g09MustPlace(Object letter, Object position) {
+    return 'अक्षर $position $letter होना चाहिए।';
+  }
+
+  @override
+  String g09MustContain(Object letter) {
+    return 'शब्द में $letter होना चाहिए।';
+  }
+
+  @override
+  String g09SolvedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कोशिशों में हल किया',
+      one: '$count कोशिश में हल किया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g09StreakValue(Object count) {
+    return 'लगातार जीत: $count';
+  }
+
+  @override
+  String get g09NextWord => 'अगला शब्द';
+
+  @override
+  String g09WordWas(Object word) {
+    return 'शब्द था $word';
+  }
+
+  @override
+  String get g09StreakReset => 'आपकी लगातार जीत शून्य हो गई।';
+
+  @override
+  String get g09TryAnother => 'दूसरा आज़माओ';
+
+  @override
+  String get g09HardModeOnTooltip => 'कठिन मोड चालू है';
+
+  @override
+  String get g09HardModeTooltip => 'कठिन मोड (पहले अनुमान से पहले)';
+
+  @override
+  String get g09Tries => 'कोशिशें';
+
+  @override
+  String get g09Correct => 'सही';
+
+  @override
+  String get g09WrongPlace => 'गलत जगह';
+
+  @override
+  String get g09NotInWord => 'शब्द में नहीं';
+
+  @override
+  String get g09NotSubmitted => 'भेजा नहीं गया';
+
+  @override
+  String get g09Enter => 'एंटर';
+
+  @override
+  String get g10Objective => 'सारी बत्तियाँ बुझा दो।';
+
+  @override
+  String get g10Rule1 =>
+      'बत्ती पर टैप करने से वह और उसके पास की चार बत्तियाँ बदलती हैं।';
+
+  @override
+  String get g10Rule2 => 'तिरछी पड़ोसी बत्तियाँ नहीं बदलतीं।';
+
+  @override
+  String get g10Rule3 => 'एक ही बत्ती दो बार दबाने से असर उलट जाता है।';
+
+  @override
+  String get g10Rule4 => 'हर पहेली हल हो सकती है।';
+
+  @override
+  String get g10Tip1 =>
+      'ऊपर से नीचे चलो: ऊपर की पंक्ति बुझाओ, फिर उसके नीचे वाली पंक्ति का इस्तेमाल करो।';
+
+  @override
+  String get g10Tip2 =>
+      'क्रम मायने नहीं रखता — सिर्फ़ कौन-सी बत्तियाँ और कितनी बार दबाईं।';
+
+  @override
+  String get g10Lit => 'जलीं';
+
+  @override
+  String g10AllOut(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चालों में सारी बत्तियाँ बुझीं',
+      one: '$count चाल में सारी बत्तियाँ बुझीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g10Footer => 'बत्ती और उसकी पड़ोसियों को बदलने के लिए टैप करो।';
+
+  @override
+  String get g10On => 'जली';
+
+  @override
+  String get g10Off => 'बुझी';
 }

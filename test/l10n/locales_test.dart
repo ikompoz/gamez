@@ -7,7 +7,6 @@ import 'package:gamez/core/design/design.dart';
 import 'package:gamez/core/game_registry.dart';
 import 'package:gamez/home/settings_screen.dart';
 import 'package:gamez/l10n/game_texts.dart';
-import 'package:gamez/l10n/l10n.dart';
 import 'package:gamez/main.dart';
 import 'package:gamez/services/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -100,34 +99,40 @@ void main() {
     expect(find.text(en.homeTagline), findsOneWidget);
   });
 
-  testWidgets('right to left: the chrome mirrors, a game board does not', (
-    tester,
-  ) async {
-    await _phone(tester);
-    final ar = lookupAppLocalizations(const Locale('ar'));
-    await tester.pumpWidget(
-      GamezApp(
-        preferences: await _prefs('ar'),
-        home: GameScaffold(
-          title: ar.game01Name,
-          onRestart: () {},
-          footer: const Text('footer'),
-          body: const SizedBox(key: Key('board')),
+  testWidgets(
+    'right to left: the chrome mirrors, a board and its controls do not',
+    (tester) async {
+      await _phone(tester);
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      await tester.pumpWidget(
+        GamezApp(
+          preferences: await _prefs('ar'),
+          home: GameScaffold(
+            title: ar.game01Name,
+            onRestart: () {},
+            statusBar: const Text('status'),
+            footer: const Text('footer'),
+            body: const SizedBox(key: Key('board')),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      Directionality.of(tester.element(find.text('footer'))),
-      TextDirection.rtl,
-    );
-    expect(
-      Directionality.of(tester.element(find.byKey(const Key('board')))),
-      TextDirection.ltr,
-    );
-    expect(find.byTooltip(ar.gameNewGameTooltip), findsOneWidget);
-  });
+      expect(
+        Directionality.of(tester.element(find.text('status'))),
+        TextDirection.rtl,
+      );
+      expect(
+        Directionality.of(tester.element(find.text('footer'))),
+        TextDirection.ltr,
+      );
+      expect(
+        Directionality.of(tester.element(find.byKey(const Key('board')))),
+        TextDirection.ltr,
+      );
+      expect(find.byTooltip(ar.gameNewGameTooltip), findsOneWidget);
+    },
+  );
 
   test('every game has a name and a line in every language', () {
     for (final code in kLocaleNativeNames.keys) {

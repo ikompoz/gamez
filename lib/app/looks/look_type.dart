@@ -21,6 +21,10 @@ const Map<String, List<int>> kBundledFontWeights = {
   'Nunito': [400, 500, 600, 700, 800, 900],
   'Bangers': [400],
   'Comic Neue': [700],
+  'Noto Sans Arabic': [400, 700],
+  'Noto Sans SC': [400],
+  'Baloo 2': [700, 800],
+  'Mukta': [500, 600, 700, 800],
 };
 
 /// The italic weights bundled, per family. A family that is not here has no
@@ -36,14 +40,16 @@ FontWeight bundledWeight(
   FontWeight wanted, {
   bool italic = false,
 }) {
-  final weights =
-      (italic ? kBundledItalicWeights : kBundledFontWeights)[family];
+  final weights = (italic
+      ? kBundledItalicWeights
+      : kBundledFontWeights)[family];
   if (weights == null || weights.isEmpty) return wanted;
   var best = weights.first;
   for (final weight in weights) {
     final distance = (weight - wanted.value).abs();
     final bestDistance = (best - wanted.value).abs();
-    if (distance < bestDistance || (distance == bestDistance && weight > best)) {
+    if (distance < bestDistance ||
+        (distance == bestDistance && weight > best)) {
       best = weight;
     }
   }
@@ -156,9 +162,8 @@ class LookType {
   /// The weight of scores and timers in [languageCode]. With a
   /// [numericFamily] of its own, which no language replaces, that family is
   /// set at [displayWeight]; otherwise they are display text.
-  FontWeight numericWeightFor(String? languageCode) => numericFamily == null
-      ? displayWeightFor(languageCode)
-      : displayWeight;
+  FontWeight numericWeightFor(String? languageCode) =>
+      numericFamily == null ? displayWeightFor(languageCode) : displayWeight;
 
   /// Every family this look can ask for, for tests that check the bundle.
   Set<String> get families => {

@@ -16,10 +16,7 @@ import 'hardcoded_strings.dart';
 
 /// Game folders under lib/games/ whose strings are still English in code.
 const kNotYetLocalized = <String>{
-  'game_01_twenty_forty_eight', 'game_02_sudoku', 'game_03_minesweeper', //
-  'game_04_snake', 'game_05_tetris', 'game_06_fifteen_puzzle', //
-  'game_07_connect_four', 'game_08_nonogram', 'game_09_wordle', //
-  'game_10_lights_out', 'game_11_mastermind', 'game_12_flood_fill', //
+  'game_11_mastermind', 'game_12_flood_fill', //
   'game_13_flow_free', 'game_14_sokoban', 'game_15_pipes', //
   'game_16_simon_says', 'game_17_memory_match', 'game_18_battleship', //
   'game_19_hangman', 'game_20_word_search', 'game_21_crossword', //

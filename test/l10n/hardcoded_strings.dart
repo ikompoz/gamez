@@ -14,24 +14,37 @@ class Finding {
   String toString() => '$file:$line  $text';
 }
 
+/// A string literal in single or double quotes; group 1 or 2 is its text.
+const _lit = r"""(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""";
+
 /// Named arguments whose value the player reads.
 final _uiArgument = RegExp(
-  r'\b(tooltip|label|labelText|hintText|helperText|message|detail|title|'
-  r'subtitle|objective|semanticLabel|semanticsLabel|playAgainLabel|heading|'
-  r'text|caption|hint|name)\s*:\s*'
-  r"(?:const\s+)?(?:Text\(\s*)?'((?:[^'\\]|\\.)*)'",
+  [
+    r'\b(?:tooltip|label|labelText|hintText|helperText|message|detail|title|'
+        r'subtitle|objective|semanticLabel|semanticsLabel|playAgainLabel|'
+        r'heading|text|caption|hint|name)\s*:\s*(?:const\s+)?(?:Text\(\s*)?',
+    _lit,
+  ].join(),
 );
 
 /// `Text('…')` and the like, positional.
 final _textWidget = RegExp(
-  r"\b(?:Text|SelectableText|AutoSizeText|LookHeading|Tooltip)\(\s*'((?:[^'\\]|\\.)*)'",
+  [
+    r'\b(?:Text|SelectableText|AutoSizeText|LookHeading|Tooltip)\(\s*',
+    _lit,
+  ].join(),
 );
 
-/// Any literal with two words in a row: prose wherever it sits (rules lists,
-/// messages built in logic).
-final _prose = RegExp(
-  r"'((?:[^'\\]|\\.)*[A-Za-z]{2,}[,.!?]? [A-Za-z]{2,}(?:[^'\\]|\\.)*)'",
-);
+/// Both branches of `cond ? 'Pause' : 'Play'`.
+final _ternary = RegExp([r'\?\s*', _lit, r'\s*:\s*', _lit].join());
+
+/// A switch arm or arrow body that yields a word: `CellMark.filled => 'filled'`.
+final _arrow = RegExp([r'=>\s*', _lit].join());
+
+/// Any literal: prose (two words in a row) is copy wherever it sits — rules
+/// lists, sentences built in logic, parts of an interpolation.
+final _anyLiteral = RegExp(_lit);
+final _twoWords = RegExp(r'[A-Za-z]{2,}[,.!?]? [A-Za-z]{2,}');
 
 /// Letters a player would read; a literal of only symbols, digits,
 /// interpolation or single letters is not English.
@@ -61,8 +74,7 @@ bool _skipLine(String line) {
       t.contains('debugPrint(') ||
       t.contains('throw ') ||
       t.contains('Error(') ||
-      t.contains('ValueKey(') ||
-      t.contains('Key(') ||
+      RegExp(r'(?<![\w])(Value|Global|Object|Unique)?Key\(').hasMatch(t) ||
       t.contains('// l10n-ignore');
 }
 
@@ -81,13 +93,21 @@ List<Finding> scanFile(File file, {required String root}) {
     }
 
     for (final m in _uiArgument.allMatches(line)) {
-      add(m.group(2)!);
+      add(m.group(1) ?? m.group(2)!);
     }
     for (final m in _textWidget.allMatches(line)) {
-      add(m.group(1)!);
+      add(m.group(1) ?? m.group(2)!);
     }
-    for (final m in _prose.allMatches(line)) {
-      add(m.group(1)!);
+    for (final m in _ternary.allMatches(line)) {
+      add(m.group(1) ?? m.group(2)!);
+      add(m.group(3) ?? m.group(4)!);
+    }
+    for (final m in _arrow.allMatches(line)) {
+      add(m.group(1) ?? m.group(2)!);
+    }
+    for (final m in _anyLiteral.allMatches(line)) {
+      final text = m.group(1) ?? m.group(2)!;
+      if (_twoWords.hasMatch(text)) add(text);
     }
   }
   return findings;

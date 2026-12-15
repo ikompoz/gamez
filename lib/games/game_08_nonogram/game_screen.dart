@@ -14,19 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Fill the squares that make up the hidden picture.',
-  rules: [
-    'Numbers beside a row or column list the runs of filled squares in order.',
-    'A clue of "3 1" means three filled, at least one gap, then one filled.',
-    'Tap a square to fill it; tap again to clear it.',
-    'Use the cross mode to note squares you know are empty.',
-    'A clue turns faint once the line matches it.',
-  ],
-  tips: [
-    'Start with the longest clues — they have the fewest possible positions.',
-    'Every puzzle can be solved by deduction; you never need to guess.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g08Objective,
+  rules: [l.g08Rule1, l.g08Rule2, l.g08Rule3, l.g08Rule4, l.g08Rule5],
+  tips: [l.g08Tip1, l.g08Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -100,42 +91,49 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Nonogram',
-      rules: _rules,
+      title: l.game08Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart:
           !_game.isSolved && _game.remaining < _game.size * _game.size,
       actions: [
         PopupMenuButton<NonogramLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in NonogramLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.backspace_outlined),
-          tooltip: 'Clear marks',
+          tooltip: l.g08ClearMarks,
           onPressed: _game.isSolved ? null : () => setState(_game.clearMarks),
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Left',
+            label: l.g08Left,
             value: _game.remaining,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Mistakes', value: _game.mistakes),
+          ScorePill.number(label: l.commonMistakes, value: _game.mistakes),
           ScorePill.number(
-            label: 'Solved',
+            label: l.commonSolved,
             value: _solves,
             icon: Icons.emoji_events,
           ),
@@ -144,27 +142,26 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Picture complete!',
+              message: l.g08Complete,
               detail: _game.mistakes == 0
-                  ? 'Solved without a single mistake.'
-                  : '${_game.mistakes} mistake'
-                        '${_game.mistakes == 1 ? '' : 's'} along the way.',
+                  ? l.g08NoMistakes
+                  : l.g08MistakesAlongTheWay(_game.mistakes),
               isNewRecord: _game.mistakes == 0,
               onPlayAgain: _newGame,
             )
           : null,
       body: _Puzzle(game: _game, onTap: _tap, onLongPress: _longPress),
       footer: SegmentedButton<bool>(
-        segments: const [
+        segments: [
           ButtonSegment(
             value: false,
-            icon: Icon(Icons.square_rounded, size: 18),
-            label: Text('Fill'),
+            icon: const Icon(Icons.square_rounded, size: 18),
+            label: Text(l.g08Fill),
           ),
           ButtonSegment(
             value: true,
-            icon: Icon(Icons.close, size: 18),
-            label: Text('Cross'),
+            icon: const Icon(Icons.close, size: 18),
+            label: Text(l.g08Cross),
           ),
         ],
         selected: {_crossMode},
@@ -426,12 +423,14 @@ class _Cell extends StatelessWidget {
     final ink = ComicInk.of(context);
 
     return Semantics(
-      label:
-          'Row ${row + 1}, column ${col + 1}, ${switch (mark) {
-            CellMark.filled => 'filled',
-            CellMark.crossed => 'crossed out',
-            CellMark.unknown => 'empty',
-          }}',
+      label: context.l10n.commonCellState(
+        context.l10n.commonCellAt(row + 1, col + 1),
+        switch (mark) {
+          CellMark.filled => context.l10n.g08Filled,
+          CellMark.crossed => context.l10n.g08Crossed,
+          CellMark.unknown => context.l10n.commonEmpty,
+        },
+      ),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(

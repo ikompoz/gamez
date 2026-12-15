@@ -14,17 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Slide the tiles until they read 1 to 15, with the gap last.',
-  rules: [
-    'Tap any tile in the same row or column as the empty space.',
-    'The whole row or column between the tile and the gap slides at once.',
-    'Tiles already in the right place are highlighted.',
-  ],
-  tips: [
-    'Solve the top row first, then the left column, and work inward.',
-    'Every board dealt is guaranteed solvable.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g06Objective,
+  rules: [l.g06Rule1, l.g06Rule2, l.g06Rule3],
+  tips: [l.g06Tip1, l.g06Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -77,24 +70,25 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: '15 Puzzle',
-      rules: _rules,
+      title: l.game06Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _puzzle.moves > 0 && !_puzzle.isSolved,
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _puzzle.moves,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Placed',
+            label: l.g06Placed,
             value: '${_puzzle.tilesHome}/${_puzzle.cellCount - 1}',
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestMoves == null ? '—' : '$_bestMoves',
             icon: Icons.emoji_events,
           ),
@@ -103,7 +97,7 @@ class _GameScreenState extends State<GameScreen> {
       banner: _puzzle.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_puzzle.moves} moves',
+              message: l.commonSolvedInMoves(_puzzle.moves),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
             )
@@ -112,7 +106,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _TileGrid(puzzle: _puzzle, onTap: _tap),
       ),
       footer: Text(
-        'Tap a raised tile to slide it.',
+        l.g06Footer,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -192,9 +186,9 @@ class _Tile extends StatelessWidget {
     final (row, col) = position;
 
     return Semantics(
-      label:
-          'Tile $value, row ${row + 1}, column ${col + 1}'
-          '${canMove ? ', can move' : ''}',
+      label: canMove
+          ? context.l10n.g06TileMovable(value, row + 1, col + 1)
+          : context.l10n.g06Tile(value, row + 1, col + 1),
       button: canMove,
       excludeSemantics: true,
       child: GestureDetector(

@@ -26,6 +26,15 @@ const Map<String, String> kLocaleNativeNames = {
   'zh': '中文',
 };
 
+/// A difficulty level's name, from the games' `easy`, `medium` and `hard`
+/// enum values.
+String levelName(AppLocalizations l, Enum level) => switch (level.name) {
+  'easy' => l.commonEasy,
+  'medium' => l.commonMedium,
+  'hard' => l.commonHard,
+  _ => throw ArgumentError.value(level.name, 'level', 'no localized name'),
+};
+
 final AppLocalizations _english = lookupAppLocalizations(const Locale('en'));
 
 extension L10nContext on BuildContext {

@@ -13,18 +13,17 @@ enum ConnectFourResult { playerWins, aiWins, draw }
 /// AI strength.
 enum AiLevel {
   /// Win, block, then prefer the centre. Fast and beatable.
-  easy(label: 'Easy', depth: 1),
+  easy(depth: 1),
 
   /// Three-ply lookahead.
-  medium(label: 'Medium', depth: 4),
+  medium(depth: 4),
 
   /// Six-ply lookahead with position scoring.
-  hard(label: 'Hard', depth: 6);
+  hard(depth: 6);
 
-  final String label;
   final int depth;
 
-  const AiLevel({required this.label, required this.depth});
+  const AiLevel({required this.depth});
 }
 
 /// A Connect Four board.

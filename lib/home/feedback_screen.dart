@@ -18,7 +18,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/design/design.dart';
 import '../core/feedback/feedback.dart';
-import '../l10n/l10n.dart';
 
 /// Opens [uri] outside the app; returns whether it could.
 typedef UriOpener = Future<bool> Function(Uri uri);

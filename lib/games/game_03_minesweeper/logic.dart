@@ -6,20 +6,18 @@ import 'dart:math';
 
 /// Board presets.
 enum MinesweeperLevel {
-  easy(rows: 9, cols: 9, mines: 10, label: 'Easy'),
-  medium(rows: 16, cols: 16, mines: 40, label: 'Medium'),
-  hard(rows: 16, cols: 30, mines: 99, label: 'Hard');
+  easy(rows: 9, cols: 9, mines: 10),
+  medium(rows: 16, cols: 16, mines: 40),
+  hard(rows: 16, cols: 30, mines: 99);
 
   final int rows;
   final int cols;
   final int mines;
-  final String label;
 
   const MinesweeperLevel({
     required this.rows,
     required this.cols,
     required this.mines,
-    required this.label,
   });
 
   int get cellCount => rows * cols;

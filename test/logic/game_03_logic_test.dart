@@ -58,8 +58,11 @@ void main() {
 
         expect(game.isMine(safe), isFalse, reason: 'seed $seed');
         for (final n in game.neighbours(safe)) {
-          expect(game.isMine(n), isFalse,
-              reason: 'seed $seed: neighbour $n was mined');
+          expect(
+            game.isMine(n),
+            isFalse,
+            reason: 'seed $seed: neighbour $n was mined',
+          );
         }
       }
     });
@@ -74,15 +77,11 @@ void main() {
 
     test('placing mines twice is a no-op', () {
       final game = MinesweeperGame(random: Random(3))..placeMines(0);
-      final before = [
-        for (var i = 0; i < game.cellCount; i++) game.isMine(i),
-      ];
+      final before = [for (var i = 0; i < game.cellCount; i++) game.isMine(i)];
 
       game.placeMines(40);
 
-      final after = [
-        for (var i = 0; i < game.cellCount; i++) game.isMine(i),
-      ];
+      final after = [for (var i = 0; i < game.cellCount; i++) game.isMine(i)];
       expect(after, before);
     });
 
@@ -115,8 +114,7 @@ void main() {
     test('counts mines around a cell', () {
       final game = MinesweeperGame(random: Random(5))..placeMines(0);
       final index = game.indexOf(4, 4);
-      final expected =
-          game.neighbours(index).where(game.isMine).length;
+      final expected = game.neighbours(index).where(game.isMine).length;
       expect(game.adjacentMines(index), expected);
     });
 
@@ -171,8 +169,11 @@ void main() {
         final touchesEmpty = game
             .neighbours(i)
             .any((n) => game.isRevealed(n) && game.adjacentMines(n) == 0);
-        expect(touchesEmpty, isTrue,
-            reason: 'cell $i revealed without touching an empty region');
+        expect(
+          touchesEmpty,
+          isTrue,
+          reason: 'cell $i revealed without touching an empty region',
+        );
       }
     });
 
@@ -373,8 +374,11 @@ void main() {
     test('each preset defines a consistent board', () {
       for (final level in MinesweeperLevel.values) {
         expect(level.cellCount, level.rows * level.cols);
-        expect(level.mines, lessThan(level.cellCount),
-            reason: '${level.label} has more mines than cells');
+        expect(
+          level.mines,
+          lessThan(level.cellCount),
+          reason: '${level.name} has more mines than cells',
+        );
       }
     });
 

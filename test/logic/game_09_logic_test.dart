@@ -381,7 +381,7 @@ void main() {
       final out = g.submit();
       expect(out, isA<GuessRejected>());
       expect((out as GuessRejected).reason, GuessRejection.ignoresHint);
-      expect(g.hintIgnoredBy('STARE'), 'The 2nd letter must be R.');
+      expect(g.hintIgnoredBy('STARE'), const MustPlace(1, 'R'));
     });
 
     test('a yellow letter must appear', () {
@@ -389,7 +389,7 @@ void main() {
       type(g, 'slate'); // T and A yellow-or-green, E green.
       g.submit();
 
-      expect(g.hintIgnoredBy('CRANE'), 'The guess must contain T.');
+      expect(g.hintIgnoredBy('CRANE'), const MustContain('T'));
       expect(g.hintIgnoredBy('REACT'), isNotNull, reason: 'E must stay last');
       expect(g.hintIgnoredBy('TRACE'), isNull);
     });

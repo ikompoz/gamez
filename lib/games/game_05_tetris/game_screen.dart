@@ -17,20 +17,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Clear as many lines as you can before the stack reaches the top.',
-  rules: [
-    'Swipe left or right to move the falling piece; tap to rotate it.',
-    'Swipe down to drop the piece instantly.',
-    'Fill an entire row to clear it and score.',
-    'Clearing several rows at once scores much more.',
-    'Every ten lines raises the level and the pieces fall faster.',
-  ],
-  tips: [
-    'The faint outline shows where the piece will land.',
-    'Hold a piece you cannot place yet and bring it back later.',
-    'Keep one column open for a long piece to score a four-line clear.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g05Objective,
+  rules: [l.g05Rule1, l.g05Rule2, l.g05Rule3, l.g05Rule4, l.g05Rule5],
+  tips: [l.g05Tip1, l.g05Tip2, l.g05Tip3],
 );
 
 /// Piece colours, indexed by [PieceType.index].
@@ -192,34 +182,35 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return KeyboardListener(
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: _handleKey,
       child: GameScaffold(
-        title: 'Tetris',
-        rules: _rules,
+        title: l.game05Name,
+        rules: _rules(l),
         onRestart: _newGame,
         confirmRestart: _running && _game.score > 0,
         actions: [
           if (!_game.isOver)
             IconButton(
               icon: Icon(_running ? Icons.pause : Icons.play_arrow),
-              tooltip: _running ? 'Pause' : 'Play',
+              tooltip: _running ? l.commonPause : l.commonPlay,
               onPressed: _running ? _pause : _start,
             ),
         ],
         statusBar: ScoreBar(
           pills: [
             ScorePill.number(
-              label: 'Score',
+              label: l.commonScore,
               value: _game.score,
               highlighted: true,
             ),
-            ScorePill.number(label: 'Lines', value: _game.lines),
-            ScorePill.number(label: 'Level', value: _game.level),
+            ScorePill.number(label: l.g05Lines, value: _game.lines),
+            ScorePill.number(label: l.commonLevel, value: _game.level),
             ScorePill.number(
-              label: 'Best',
+              label: l.commonBest,
               value: _best,
               icon: Icons.emoji_events,
             ),
@@ -228,8 +219,8 @@ class _GameScreenState extends State<GameScreen> {
         banner: _game.isOver
             ? WinBanner(
                 outcome: GameOutcome.lost,
-                message: 'Stack topped out',
-                detail: '${_game.lines} lines · level ${_game.level}',
+                message: l.g05ToppedOut,
+                detail: l.g05LinesLevel(_game.lines, _game.level),
                 isNewRecord: _game.score >= _best && _game.score > 0,
                 onPlayAgain: _newGame,
               )
@@ -296,9 +287,8 @@ class _PlayArea extends StatelessWidget {
                     Positioned.fill(
                       child: Semantics(
                         label: running
-                            ? 'Playing field. Tap to rotate; swipe to move or '
-                                  'drop.'
-                            : 'Playing field. Tap to start.',
+                            ? context.l10n.g05FieldRunning
+                            : context.l10n.g05FieldIdle,
                         child: GestureDetector(
                           onTap: running ? onRotate : onStart,
                           onHorizontalDragEnd: (details) {
@@ -349,7 +339,7 @@ class _PlayArea extends StatelessWidget {
                           child: FilledButton.icon(
                             onPressed: onStart,
                             icon: const Icon(Icons.play_arrow),
-                            label: const Text('Start'),
+                            label: Text(context.l10n.commonStart),
                           ),
                         ),
                       ),
@@ -364,13 +354,13 @@ class _PlayArea extends StatelessWidget {
             child: Column(
               children: [
                 _PreviewSlot(
-                  label: 'Hold',
+                  label: context.l10n.g05Hold,
                   type: game.held?.type,
                   dimmed: !game.canHold,
                   onTap: onHold,
                 ),
                 const SizedBox(height: Insets.md),
-                _PreviewSlot(label: 'Next', type: game.nextPiece),
+                _PreviewSlot(label: context.l10n.g05Next, type: game.nextPiece),
               ],
             ),
           ),
@@ -409,8 +399,8 @@ class _PreviewSlot extends StatelessWidget {
         const SizedBox(height: Insets.xs),
         Semantics(
           label: type == null
-              ? '$label: empty'
-              : '$label: ${type!.name.toUpperCase()} piece',
+              ? context.l10n.g05SlotEmpty(label)
+              : context.l10n.g05SlotPiece(label, type!.name.toUpperCase()),
           button: onTap != null,
           excludeSemantics: true,
           child: GestureDetector(
@@ -466,27 +456,27 @@ class _Controls extends StatelessWidget {
       children: [
         _ControlButton(
           icon: Icons.chevron_left,
-          tooltip: 'Move left',
+          tooltip: context.l10n.g05MoveLeft,
           onPressed: enabled ? onLeft : null,
         ),
         _ControlButton(
           icon: Icons.rotate_right,
-          tooltip: 'Rotate',
+          tooltip: context.l10n.g05Rotate,
           onPressed: enabled ? onRotate : null,
         ),
         _ControlButton(
           icon: Icons.keyboard_double_arrow_down,
-          tooltip: 'Hard drop',
+          tooltip: context.l10n.g05HardDrop,
           onPressed: enabled ? onDrop : null,
         ),
         _ControlButton(
           icon: Icons.swap_horiz,
-          tooltip: 'Hold',
+          tooltip: context.l10n.g05Hold,
           onPressed: enabled && canHold ? onHold : null,
         ),
         _ControlButton(
           icon: Icons.chevron_right,
-          tooltip: 'Move right',
+          tooltip: context.l10n.g05MoveRight,
           onPressed: enabled ? onRight : null,
         ),
       ],

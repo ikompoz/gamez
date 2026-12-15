@@ -16,18 +16,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Line up four of your discs in a row before the AI does.',
-  rules: [
-    'Tap a column to drop a disc into it.',
-    'Discs stack from the bottom up.',
-    'Four in a row wins — across, down, or diagonally.',
-    'The board filling up with no line is a draw.',
-  ],
-  tips: [
-    'The centre column takes part in the most winning lines.',
-    'Watch for a move that gives you two threats at once.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g07Objective,
+  rules: [l.g07Rule1, l.g07Rule2, l.g07Rule3, l.g07Rule4],
+  tips: [l.g07Tip1, l.g07Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -120,40 +112,41 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {});
   }
 
-  Widget? _buildBanner() {
+  Widget? _buildBanner(AppLocalizations l) {
     return switch (_game.result) {
       ConnectFourResult.playerWins => WinBanner(
         outcome: GameOutcome.won,
-        message: 'You win!',
-        detail: 'Four in a row.',
+        message: l.commonYouWin,
+        detail: l.g07FourInRow,
         onPlayAgain: _newGame,
       ),
       ConnectFourResult.aiWins => WinBanner(
         outcome: GameOutcome.lost,
-        message: 'The AI wins',
-        detail: 'Try the centre column next time.',
+        message: l.g07AiWins,
+        detail: l.g07TryCentre,
         onPlayAgain: _newGame,
       ),
       ConnectFourResult.draw => WinBanner(
         outcome: GameOutcome.draw,
-        message: 'Draw — the board is full',
+        message: l.commonDrawBoardFull,
         onPlayAgain: _newGame,
       ),
       null => null,
     };
   }
 
-  String get _statusText {
-    if (_game.isOver) return 'Tap New Game to play again.';
-    if (_aiThinking) return 'The AI is thinking…';
-    return 'Your turn — tap a column to drop a disc.';
+  String _statusText(AppLocalizations l) {
+    if (_game.isOver) return l.commonTapNewGame;
+    if (_aiThinking) return l.commonAiThinking;
+    return l.g07YourTurn;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Connect Four',
-      rules: _rules,
+      title: l.game07Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart:
           !_game.isOver &&
@@ -161,30 +154,34 @@ class _GameScreenState extends State<GameScreen> {
       actions: [
         PopupMenuButton<AiLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'AI difficulty',
+          tooltip: l.commonAiDifficulty,
           initialValue: _game.aiLevel,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in AiLevel.values)
-              PopupMenuItem(value: level, child: Text(level.label)),
+              PopupMenuItem(value: level, child: Text(levelName(l, level))),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'You', value: _playerWins, highlighted: true),
-          ScorePill.number(label: 'AI', value: _aiWins),
-          ScorePill(label: 'Level', value: _game.aiLevel.label),
+          ScorePill.number(
+            label: l.commonYou,
+            value: _playerWins,
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.commonAi, value: _aiWins),
+          ScorePill(label: l.commonLevel, value: levelName(l, _game.aiLevel)),
         ],
       ),
-      banner: _buildBanner(),
+      banner: _buildBanner(l),
       body: _Board(
         game: _game,
         enabled: _game.isPlayerTurn && !_game.isOver && !_aiThinking,
         onDrop: _drop,
       ),
       footer: Text(
-        _statusText,
+        _statusText(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -249,9 +246,9 @@ class _Column extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label:
-          'Column ${col + 1}'
-          '${enabled ? ', tap to drop' : ', full'}',
+      label: enabled
+          ? context.l10n.g07ColumnDrop(col + 1)
+          : context.l10n.g07ColumnFull(col + 1),
       button: enabled,
       excludeSemantics: true,
       child: GestureDetector(

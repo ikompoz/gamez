@@ -14,18 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Turn every light off.',
-  rules: [
-    'Tapping a light toggles it and the four lights next to it.',
-    'Diagonal neighbours are not affected.',
-    'Pressing the same light twice undoes itself.',
-    'Every puzzle dealt can be solved.',
-  ],
-  tips: [
-    'Work down the board: clear the top row, then use the row beneath it.',
-    'Order does not matter — only which lights you press, and how often.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g10Objective,
+  rules: [l.g10Rule1, l.g10Rule2, l.g10Rule3, l.g10Rule4],
+  tips: [l.g10Tip1, l.g10Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -121,52 +113,51 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Lights Out',
-      rules: _rules,
+      title: l.game10Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<int>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _size,
           onSelected: _setSize,
           itemBuilder: (_) => [
             for (final n in _sizes)
               PopupMenuItem(
                 value: n,
-                child: Text(
-                  '$n×$n${n == 3
-                      ? " — easier"
-                      : n == 7
-                      ? " — harder"
-                      : ""}',
-                ),
+                child: Text(switch (n) {
+                  3 => l.commonGridSizeEasier(n),
+                  7 => l.commonGridSizeHarder(n),
+                  _ => l.commonGridSize(n),
+                }),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.replay),
-          tooltip: 'Retry this puzzle',
+          tooltip: l.commonRetryPuzzle,
           onPressed: _game.moves == 0 ? null : _restart,
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Show a hint',
+          tooltip: l.commonShowHint,
           onPressed: _game.isSolved ? null : _showHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Lit', value: _game.litCount),
+          ScorePill.number(label: l.g10Lit, value: _game.litCount),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestMoves == null ? '—' : '$_bestMoves',
             icon: Icons.emoji_events,
           ),
@@ -175,7 +166,7 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'All lights out in ${_game.moves} moves',
+              message: l.g10AllOut(_game.moves),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
             )
@@ -185,7 +176,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _LightGrid(game: _game, hint: _hint, onPress: _press),
       ),
       footer: Text(
-        'Tap a light to toggle it and its neighbours.',
+        l.g10Footer,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -254,7 +245,10 @@ class _Light extends StatelessWidget {
     final cell = GameSurface.of(context).cell;
 
     return Semantics(
-      label: 'Row ${row + 1}, column ${col + 1}, ${lit ? 'on' : 'off'}',
+      label: context.l10n.commonCellState(
+        context.l10n.commonCellAt(row + 1, col + 1),
+        lit ? context.l10n.g10On : context.l10n.g10Off,
+      ),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(

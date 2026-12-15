@@ -7,15 +7,14 @@ import 'dart:math';
 
 /// Puzzle difficulty, expressed as how many clues are removed.
 enum Difficulty {
-  easy(cluesRemoved: 36, label: 'Easy'),
-  medium(cluesRemoved: 46, label: 'Medium'),
-  hard(cluesRemoved: 54, label: 'Hard');
+  easy(cluesRemoved: 36),
+  medium(cluesRemoved: 46),
+  hard(cluesRemoved: 54);
 
   /// Target number of cells to blank out.
   final int cluesRemoved;
-  final String label;
 
-  const Difficulty({required this.cluesRemoved, required this.label});
+  const Difficulty({required this.cluesRemoved});
 }
 
 /// A 9×9 Sudoku puzzle with its solution.

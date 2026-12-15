@@ -983,4 +983,737 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get game100Description =>
       'Gulirkan bola melewati labirin dengan menggeser.';
+
+  @override
+  String get commonScore => 'Skor';
+
+  @override
+  String get commonBest => 'Terbaik';
+
+  @override
+  String get commonKeepPlaying => 'Lanjut Main';
+
+  @override
+  String get commonNoMovesLeft => 'Tidak ada langkah lagi';
+
+  @override
+  String commonFinalScore(Object score) {
+    return 'Skor akhir: $score';
+  }
+
+  @override
+  String get commonBoardSize => 'Ukuran papan';
+
+  @override
+  String get commonDifficulty => 'Tingkat kesulitan';
+
+  @override
+  String get commonEasy => 'Mudah';
+
+  @override
+  String get commonMedium => 'Sedang';
+
+  @override
+  String get commonHard => 'Sulit';
+
+  @override
+  String get commonTime => 'Waktu';
+
+  @override
+  String get commonMoves => 'Langkah';
+
+  @override
+  String get commonLevel => 'Level';
+
+  @override
+  String get commonPause => 'Jeda';
+
+  @override
+  String get commonPlay => 'Main';
+
+  @override
+  String get commonStart => 'Mulai';
+
+  @override
+  String get commonGameOver => 'Permainan selesai';
+
+  @override
+  String get commonYouWin => 'Kamu menang!';
+
+  @override
+  String get commonDrawBoardFull => 'Seri — papan sudah penuh';
+
+  @override
+  String commonCellAt(Object col, Object row) {
+    return 'Baris $row, kolom $col';
+  }
+
+  @override
+  String commonCellState(Object cell, Object state) {
+    return '$cell, $state';
+  }
+
+  @override
+  String get commonEmpty => 'kosong';
+
+  @override
+  String commonSolvedInTime(Object time) {
+    return 'Selesai dalam $time';
+  }
+
+  @override
+  String commonSolvedInMoves(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Selesai dalam $count langkah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonShowHint => 'Tampilkan petunjuk';
+
+  @override
+  String get commonRetryPuzzle => 'Ulangi teka-teki ini';
+
+  @override
+  String get commonErase => 'Hapus';
+
+  @override
+  String get commonDelete => 'Hapus';
+
+  @override
+  String get commonYou => 'Kamu';
+
+  @override
+  String get commonAi => 'AI';
+
+  @override
+  String get commonAiDifficulty => 'Tingkat kesulitan AI';
+
+  @override
+  String get commonAiThinking => 'AI sedang berpikir…';
+
+  @override
+  String get commonTapNewGame => 'Ketuk Game Baru untuk main lagi.';
+
+  @override
+  String get commonMistakes => 'Kesalahan';
+
+  @override
+  String get commonSolved => 'Selesai';
+
+  @override
+  String get commonStreak => 'Beruntun';
+
+  @override
+  String commonLevelWithSize(Object cols, Object level, Object rows) {
+    return '$level · $rows×$cols';
+  }
+
+  @override
+  String commonGridSize(Object size) {
+    return '$size×$size';
+  }
+
+  @override
+  String commonGridSizeEasier(Object size) {
+    return '$size×$size — lebih mudah';
+  }
+
+  @override
+  String commonGridSizeHarder(Object size) {
+    return '$size×$size — lebih sulit';
+  }
+
+  @override
+  String get g01Objective =>
+      'Gabungkan ubin hingga mendapat ubin bernilai 2048.';
+
+  @override
+  String get g01Rule1 =>
+      'Geser (atau pakai tombol panah) untuk menggerakkan semua ubin ke satu arah.';
+
+  @override
+  String get g01Rule2 =>
+      'Dua ubin dengan angka sama menyatu menjadi satu bernilai dua kali lipat.';
+
+  @override
+  String get g01Rule3 =>
+      'Setiap langkah yang mengubah papan memunculkan 2 atau 4 baru.';
+
+  @override
+  String get g01Rule4 =>
+      'Permainan berakhir saat papan penuh dan tidak ada yang bisa digabung.';
+
+  @override
+  String get g01Tip1 =>
+      'Simpan ubin terbesarmu di sudut dan bangun barisan ke arahnya.';
+
+  @override
+  String get g01Tip2 =>
+      'Hindari menggeser ke arah yang menjauhkan ubin terbesarmu.';
+
+  @override
+  String g01Reached(Object tile) {
+    return 'Kamu mencapai $tile!';
+  }
+
+  @override
+  String get g01KeepGoing => 'Lanjutkan untuk skor lebih tinggi.';
+
+  @override
+  String g01Board(Object size, Object target) {
+    return '$size×$size sampai $target';
+  }
+
+  @override
+  String g01BoardHarder(Object size, Object target) {
+    return '$size×$size sampai $target — lebih sulit';
+  }
+
+  @override
+  String g01BoardRoomier(Object size, Object target) {
+    return '$size×$size sampai $target — lebih lega';
+  }
+
+  @override
+  String get g01Footer => 'Geser untuk memindahkan ubin.';
+
+  @override
+  String get g02Objective =>
+      'Isi setiap kotak kosong agar tiap baris, kolom, dan kotak 3×3 memuat angka 1 sampai 9 tepat sekali.';
+
+  @override
+  String get g02Rule1 =>
+      'Ketuk kotak untuk memilihnya, lalu ketuk angka untuk mengisinya.';
+
+  @override
+  String get g02Rule2 =>
+      'Ketuk angka yang sama lagi — atau tombol hapus — untuk mengosongkan kotak.';
+
+  @override
+  String get g02Rule3 => 'Petunjuk awal ditulis tebal dan tidak bisa diubah.';
+
+  @override
+  String get g02Rule4 => 'Angka kembar disorot agar kesalahan mudah terlihat.';
+
+  @override
+  String get g02Tip1 =>
+      'Cari baris, kolom, atau kotak yang sudah berisi delapan angka.';
+
+  @override
+  String get g02Tip2 =>
+      'Kalau buntu, pakai petunjuk — satu kotak akan terisi dengan benar.';
+
+  @override
+  String get g02RevealCell => 'Buka satu kotak';
+
+  @override
+  String g02CellsLeft(Object count) {
+    return 'Sisa $count';
+  }
+
+  @override
+  String g02HintsUsed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count petunjuk dipakai — selesaikan tanpa petunjuk untuk mencetak rekor.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g03Objective =>
+      'Buka setiap kotak yang tidak menyembunyikan ranjau.';
+
+  @override
+  String get g03Rule1 =>
+      'Ketuk kotak untuk membukanya. Ketukan pertama selalu aman.';
+
+  @override
+  String get g03Rule2 =>
+      'Angka menunjukkan berapa ranjau yang menyentuh kotak itu.';
+
+  @override
+  String get g03Rule3 => 'Tekan lama kotak untuk menandai dugaan ranjau.';
+
+  @override
+  String get g03Rule4 =>
+      'Ketuk angka terbuka yang semua ranjaunya sudah ditandai untuk membuka sisanya.';
+
+  @override
+  String get g03Rule5 => 'Membuka ranjau mengakhiri ronde.';
+
+  @override
+  String get g03Tip1 =>
+      'Mulai dari tengah — ketukan pertama selalu membuka satu area.';
+
+  @override
+  String get g03Tip2 =>
+      'Angka \"1\" yang menyentuh tepat satu kotak tertutup berarti kotak itu ranjau.';
+
+  @override
+  String g03ClearedIn(Object time) {
+    return 'Dibersihkan dalam $time';
+  }
+
+  @override
+  String get g03HitMine => 'Kamu kena ranjau';
+
+  @override
+  String get g03MinesShown => 'Ranjau yang tersisa ditampilkan merah.';
+
+  @override
+  String get g03Mines => 'Ranjau';
+
+  @override
+  String get g03Reveal => 'Buka';
+
+  @override
+  String get g03Flag => 'Tandai';
+
+  @override
+  String get g03Flagged => 'ditandai';
+
+  @override
+  String get g03Hidden => 'tertutup';
+
+  @override
+  String get g03Mine => 'ranjau';
+
+  @override
+  String get g04Objective => 'Makan sebanyak mungkin tanpa menabrak.';
+
+  @override
+  String get g04Rule1 =>
+      'Geser, atau pakai tombol panah, untuk mengarahkan ular.';
+
+  @override
+  String get g04Rule2 =>
+      'Setiap makanan bernilai 10 poin dan membuat ular lebih panjang.';
+
+  @override
+  String get g04Rule3 => 'Ular makin cepat saat makin panjang.';
+
+  @override
+  String get g04Rule4 =>
+      'Menabrak dinding atau tubuhmu sendiri mengakhiri permainan.';
+
+  @override
+  String get g04Tip1 =>
+      'Kamu aman mengikuti ekormu sendiri — ekornya bergeser.';
+
+  @override
+  String get g04Tip2 => 'Di awal, tetap di tepi dan biarkan tengah kosong.';
+
+  @override
+  String get g04Perfect => 'Sempurna — kamu memenuhi papan!';
+
+  @override
+  String g04LengthScore(Object length, Object score) {
+    return 'Panjang $length · Skor $score';
+  }
+
+  @override
+  String get g04Length => 'Panjang';
+
+  @override
+  String get g04FooterRunning => 'Geser untuk berbelok.';
+
+  @override
+  String get g04FooterIdle => 'Geser atau tekan Main untuk mulai.';
+
+  @override
+  String get g05Objective =>
+      'Hapus baris sebanyak mungkin sebelum tumpukan mencapai atas.';
+
+  @override
+  String get g05Rule1 =>
+      'Geser ke kiri atau kanan untuk memindahkan balok; ketuk untuk memutarnya.';
+
+  @override
+  String get g05Rule2 => 'Geser ke bawah untuk menjatuhkan balok seketika.';
+
+  @override
+  String get g05Rule3 =>
+      'Isi satu baris penuh untuk menghapusnya dan mendapat skor.';
+
+  @override
+  String get g05Rule4 =>
+      'Menghapus beberapa baris sekaligus memberi skor jauh lebih besar.';
+
+  @override
+  String get g05Rule5 =>
+      'Setiap sepuluh baris, level naik dan balok jatuh lebih cepat.';
+
+  @override
+  String get g05Tip1 => 'Garis samar menunjukkan tempat balok akan mendarat.';
+
+  @override
+  String get g05Tip2 =>
+      'Simpan balok yang belum bisa dipasang lalu pakai nanti.';
+
+  @override
+  String get g05Tip3 =>
+      'Biarkan satu kolom kosong untuk balok panjang agar empat baris terhapus sekaligus.';
+
+  @override
+  String get g05Lines => 'Baris';
+
+  @override
+  String get g05ToppedOut => 'Tumpukan mencapai atas';
+
+  @override
+  String g05LinesLevel(Object level, Object lines) {
+    return 'Baris: $lines · Level: $level';
+  }
+
+  @override
+  String get g05FieldRunning =>
+      'Arena permainan. Ketuk untuk memutar; geser untuk memindah atau menjatuhkan.';
+
+  @override
+  String get g05FieldIdle => 'Arena permainan. Ketuk untuk mulai.';
+
+  @override
+  String get g05Hold => 'Simpan';
+
+  @override
+  String get g05Next => 'Berikutnya';
+
+  @override
+  String g05SlotEmpty(Object slot) {
+    return '$slot: kosong';
+  }
+
+  @override
+  String g05SlotPiece(Object piece, Object slot) {
+    return '$slot: balok $piece';
+  }
+
+  @override
+  String get g05MoveLeft => 'Geser kiri';
+
+  @override
+  String get g05Rotate => 'Putar';
+
+  @override
+  String get g05HardDrop => 'Jatuhkan langsung';
+
+  @override
+  String get g05MoveRight => 'Geser kanan';
+
+  @override
+  String get g06Objective =>
+      'Geser ubin hingga berurutan 1 sampai 15 dengan celah di akhir.';
+
+  @override
+  String get g06Rule1 =>
+      'Ketuk ubin mana saja di baris atau kolom yang sama dengan celah.';
+
+  @override
+  String get g06Rule2 =>
+      'Seluruh baris atau kolom antara ubin dan celah bergeser sekaligus.';
+
+  @override
+  String get g06Rule3 => 'Ubin yang sudah di tempatnya disorot.';
+
+  @override
+  String get g06Tip1 =>
+      'Selesaikan baris atas dulu, lalu kolom kiri, kemudian ke dalam.';
+
+  @override
+  String get g06Tip2 => 'Setiap papan yang dibagikan pasti bisa diselesaikan.';
+
+  @override
+  String get g06Placed => 'Di tempat';
+
+  @override
+  String get g06Footer => 'Ketuk ubin yang menonjol untuk menggesernya.';
+
+  @override
+  String g06Tile(Object col, Object row, Object value) {
+    return 'Ubin $value, baris $row, kolom $col';
+  }
+
+  @override
+  String g06TileMovable(Object col, Object row, Object value) {
+    return 'Ubin $value, baris $row, kolom $col, bisa digeser';
+  }
+
+  @override
+  String get g07Objective => 'Jajarkan empat cakrammu sebelum AI melakukannya.';
+
+  @override
+  String get g07Rule1 => 'Ketuk kolom untuk menjatuhkan cakram ke dalamnya.';
+
+  @override
+  String get g07Rule2 => 'Cakram menumpuk dari bawah ke atas.';
+
+  @override
+  String get g07Rule3 =>
+      'Empat sejajar menang — mendatar, menurun, atau diagonal.';
+
+  @override
+  String get g07Rule4 => 'Jika papan penuh tanpa garis, hasilnya seri.';
+
+  @override
+  String get g07Tip1 => 'Kolom tengah ikut dalam garis kemenangan terbanyak.';
+
+  @override
+  String get g07Tip2 => 'Cari langkah yang memberimu dua ancaman sekaligus.';
+
+  @override
+  String get g07FourInRow => 'Empat sejajar.';
+
+  @override
+  String get g07AiWins => 'AI menang';
+
+  @override
+  String get g07TryCentre => 'Lain kali coba kolom tengah.';
+
+  @override
+  String get g07YourTurn => 'Giliranmu — ketuk kolom untuk menjatuhkan cakram.';
+
+  @override
+  String g07ColumnDrop(Object col) {
+    return 'Kolom $col, ketuk untuk menjatuhkan';
+  }
+
+  @override
+  String g07ColumnFull(Object col) {
+    return 'Kolom $col, penuh';
+  }
+
+  @override
+  String get g08Objective =>
+      'Isi kotak-kotak yang membentuk gambar tersembunyi.';
+
+  @override
+  String get g08Rule1 =>
+      'Angka di samping baris atau kolom menyebut urutan kelompok kotak terisi.';
+
+  @override
+  String get g08Rule2 =>
+      'Petunjuk \"3 1\" berarti tiga terisi, minimal satu celah, lalu satu terisi.';
+
+  @override
+  String get g08Rule3 =>
+      'Ketuk kotak untuk mengisinya; ketuk lagi untuk mengosongkan.';
+
+  @override
+  String get g08Rule4 =>
+      'Pakai mode silang untuk menandai kotak yang pasti kosong.';
+
+  @override
+  String get g08Rule5 => 'Petunjuk memudar begitu barisnya sudah sesuai.';
+
+  @override
+  String get g08Tip1 =>
+      'Mulai dari petunjuk terpanjang — posisinya paling sedikit.';
+
+  @override
+  String get g08Tip2 =>
+      'Setiap teka-teki bisa dipecahkan dengan logika; tak perlu menebak.';
+
+  @override
+  String get g08ClearMarks => 'Hapus tanda';
+
+  @override
+  String get g08Left => 'Sisa';
+
+  @override
+  String get g08Complete => 'Gambar selesai!';
+
+  @override
+  String get g08NoMistakes => 'Selesai tanpa satu kesalahan pun.';
+
+  @override
+  String g08MistakesAlongTheWay(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kesalahan selama bermain.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g08Fill => 'Isi';
+
+  @override
+  String get g08Cross => 'Silang';
+
+  @override
+  String get g08Filled => 'terisi';
+
+  @override
+  String get g08Crossed => 'disilang';
+
+  @override
+  String get g09Objective =>
+      'Tebak kata tersembunyi lima huruf dalam enam percobaan.';
+
+  @override
+  String get g09Rule1 =>
+      'Ketik kata lima huruf lalu tekan Enter untuk mengirimnya.';
+
+  @override
+  String get g09Rule2 =>
+      'Kotak hijau berarti hurufnya benar dan di tempat yang tepat.';
+
+  @override
+  String get g09Rule3 =>
+      'Kotak kuning berarti huruf ada di kata tapi di tempat lain.';
+
+  @override
+  String get g09Rule4 => 'Kotak abu-abu berarti huruf itu tidak ada di kata.';
+
+  @override
+  String get g09Rule5 =>
+      'Papan ketik berwarna seiring kamu tahu status tiap huruf.';
+
+  @override
+  String get g09Rule6 =>
+      'Mode sulit (ikon api, sebelum tebakan pertama): semua petunjuk yang sudah muncul wajib dipakai — huruf hijau tetap di tempat, huruf kuning harus ada.';
+
+  @override
+  String get g09Tip1 =>
+      'Buka dengan kata yang kaya huruf vokal dan konsonan umum.';
+
+  @override
+  String get g09Tip2 =>
+      'Huruf berulang hanya ditandai sebanyak kemunculannya di jawaban.';
+
+  @override
+  String get g09HardOn => 'Mode sulit: petunjuk yang muncul wajib dipakai';
+
+  @override
+  String get g09HardOff => 'Mode sulit mati';
+
+  @override
+  String get g09TooShort => 'Hurufnya kurang';
+
+  @override
+  String get g09NotAWord => 'Tidak ada di daftar kata';
+
+  @override
+  String get g09RoundOver => 'Ronde sudah selesai';
+
+  @override
+  String get g09UseHints => 'Pakai petunjuknya';
+
+  @override
+  String g09MustPlace(Object letter, Object position) {
+    return 'Huruf ke-$position harus $letter.';
+  }
+
+  @override
+  String g09MustContain(Object letter) {
+    return 'Tebakan harus memuat $letter.';
+  }
+
+  @override
+  String g09SolvedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tertebak dalam $count percobaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g09StreakValue(Object count) {
+    return 'Beruntun: $count';
+  }
+
+  @override
+  String get g09NextWord => 'Kata Berikutnya';
+
+  @override
+  String g09WordWas(Object word) {
+    return 'Katanya adalah $word';
+  }
+
+  @override
+  String get g09StreakReset => 'Rentetan menangmu kembali ke nol.';
+
+  @override
+  String get g09TryAnother => 'Coba Lagi';
+
+  @override
+  String get g09HardModeOnTooltip => 'Mode sulit aktif';
+
+  @override
+  String get g09HardModeTooltip => 'Mode sulit (sebelum tebakan pertama)';
+
+  @override
+  String get g09Tries => 'Percobaan';
+
+  @override
+  String get g09Correct => 'benar';
+
+  @override
+  String get g09WrongPlace => 'tempat salah';
+
+  @override
+  String get g09NotInWord => 'tidak ada';
+
+  @override
+  String get g09NotSubmitted => 'belum dikirim';
+
+  @override
+  String get g09Enter => 'ENTER';
+
+  @override
+  String get g10Objective => 'Matikan semua lampu.';
+
+  @override
+  String get g10Rule1 =>
+      'Mengetuk lampu mengubah lampu itu dan empat tetangganya.';
+
+  @override
+  String get g10Rule2 => 'Tetangga diagonal tidak terpengaruh.';
+
+  @override
+  String get g10Rule3 =>
+      'Menekan lampu yang sama dua kali membatalkan dirinya.';
+
+  @override
+  String get g10Rule4 => 'Setiap teka-teki bisa diselesaikan.';
+
+  @override
+  String get g10Tip1 =>
+      'Kerjakan dari atas: padamkan baris teratas, lalu pakai baris di bawahnya.';
+
+  @override
+  String get g10Tip2 =>
+      'Urutan tidak penting — hanya lampu mana yang ditekan dan berapa kali.';
+
+  @override
+  String get g10Lit => 'Menyala';
+
+  @override
+  String g10AllOut(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Semua lampu padam dalam $count langkah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g10Footer => 'Ketuk lampu untuk mengubahnya beserta tetangganya.';
+
+  @override
+  String get g10On => 'menyala';
+
+  @override
+  String get g10Off => 'padam';
 }

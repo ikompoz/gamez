@@ -15,22 +15,17 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Guess the hidden five-letter word within six tries.',
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g09Objective,
   rules: [
-    'Type a five-letter word and press Enter to submit it.',
-    'A green tile means the letter is correct and in the right place.',
-    'A yellow tile means the letter is in the word but somewhere else.',
-    'A grey tile means the letter is not in the word at all.',
-    'The keyboard colours in as you learn what each letter does.',
-    'Hard mode (the flame, before your first guess): every hint you have '
-        'been shown must be used — green letters stay put, yellow letters '
-        'must appear.',
+    l.g09Rule1,
+    l.g09Rule2,
+    l.g09Rule3,
+    l.g09Rule4,
+    l.g09Rule5,
+    l.g09Rule6,
   ],
-  tips: [
-    'Open with a word rich in vowels and common consonants.',
-    'A repeated letter only shows as many marks as the answer contains.',
-  ],
+  tips: [l.g09Tip1, l.g09Tip2],
 );
 
 /// Tile colours: green, yellow and grey as players expect, in comic hues
@@ -84,8 +79,8 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       _game.hardMode = !_game.hardMode;
       _toast = _game.hardMode
-          ? 'Hard mode: revealed hints must be used'
-          : 'Hard mode off';
+          ? context.l10n.g09HardOn
+          : context.l10n.g09HardOff;
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_hardModeKey, _game.hardMode);
@@ -119,12 +114,21 @@ class _GameScreenState extends State<GameScreen> {
       switch (outcome) {
         case GuessRejected(reason: final reason):
           GameFeel.tap();
+          final l = context.l10n;
           _toast = switch (reason) {
-            GuessRejection.tooShort => 'Not enough letters',
-            GuessRejection.notAWord => 'Not in word list',
-            GuessRejection.gameOver => 'The round is over',
-            GuessRejection.ignoresHint =>
-              _game.hintIgnoredBy(_game.draft) ?? 'Use the hints',
+            GuessRejection.tooShort => l.g09TooShort,
+            GuessRejection.notAWord => l.g09NotAWord,
+            GuessRejection.gameOver => l.g09RoundOver,
+            GuessRejection.ignoresHint => switch (_game.hintIgnoredBy(
+              _game.draft,
+            )) {
+              MustPlace(:final index, :final letter) => l.g09MustPlace(
+                index + 1,
+                letter,
+              ),
+              MustContain(:final letter) => l.g09MustContain(letter),
+              null => l.g09UseHints,
+            },
           };
           _shakingRow = _game.attemptsUsed;
 
@@ -162,26 +166,24 @@ class _GameScreenState extends State<GameScreen> {
     if (label.length == 1) _type(label);
   }
 
-  Widget? _buildBanner() {
+  Widget? _buildBanner(AppLocalizations l) {
     if (_game.isWon) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message:
-            'Solved in ${_game.attemptsUsed} '
-            '${_game.attemptsUsed == 1 ? 'try' : 'tries'}',
+        message: l.g09SolvedIn(_game.attemptsUsed),
         isNewRecord: _game.streak == _bestStreak && _bestStreak > 0,
-        detail: 'Streak: ${_game.streak}',
+        detail: l.g09StreakValue(_game.streak),
         onPlayAgain: _newGame,
-        playAgainLabel: 'Next Word',
+        playAgainLabel: l.g09NextWord,
       );
     }
     if (_game.isLost) {
       return WinBanner(
         outcome: GameOutcome.lost,
-        message: 'The word was ${_game.target}',
-        detail: 'Your streak has reset.',
+        message: l.g09WordWas(_game.target),
+        detail: l.g09StreakReset,
         onPlayAgain: _newGame,
-        playAgainLabel: 'Try Another',
+        playAgainLabel: l.g09TryAnother,
       );
     }
     return null;
@@ -189,13 +191,14 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return KeyboardListener(
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: _handleKey,
       child: GameScaffold(
-        title: 'Wordle',
-        rules: _rules,
+        title: l.game09Name,
+        rules: _rules(l),
         onRestart: _newGame,
         confirmRestart: _game.attemptsUsed > 0 && !_game.isOver,
         actions: [
@@ -204,8 +207,8 @@ class _GameScreenState extends State<GameScreen> {
             icon: const Icon(Icons.local_fire_department_outlined),
             selectedIcon: const Icon(Icons.local_fire_department),
             tooltip: _game.hardMode
-                ? 'Hard mode is on'
-                : 'Hard mode (before your first guess)',
+                ? l.g09HardModeOnTooltip
+                : l.g09HardModeTooltip,
             onPressed: _game.attemptsUsed > 0 && !_game.isOver
                 ? null
                 : _toggleHardMode,
@@ -214,19 +217,19 @@ class _GameScreenState extends State<GameScreen> {
         statusBar: ScoreBar(
           pills: [
             ScorePill.number(
-              label: 'Streak',
+              label: l.commonStreak,
               value: _game.streak,
               highlighted: true,
             ),
-            ScorePill.number(label: 'Tries', value: _game.attemptsLeft),
+            ScorePill.number(label: l.g09Tries, value: _game.attemptsLeft),
             ScorePill.number(
-              label: 'Best',
+              label: l.commonBest,
               value: _bestStreak,
               icon: Icons.emoji_events,
             ),
           ],
         ),
-        banner: _buildBanner(),
+        banner: _buildBanner(l),
         body: Column(
           children: [
             if (_toast != null)
@@ -388,13 +391,13 @@ class _Tile extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       child: Semantics(
         label: letter.isEmpty
-            ? 'Empty'
-            : '$letter, ${switch (score) {
-                LetterScore.correct => 'correct',
-                LetterScore.present => 'wrong place',
-                LetterScore.absent => 'not in word',
-                null => 'not submitted',
-              }}',
+            ? context.l10n.commonEmpty
+            : context.l10n.commonCellState(letter, switch (score) {
+                LetterScore.correct => context.l10n.g09Correct,
+                LetterScore.present => context.l10n.g09WrongPlace,
+                LetterScore.absent => context.l10n.g09NotInWord,
+                null => context.l10n.g09NotSubmitted,
+              }),
         excludeSemantics: true,
         child: AnimatedContainer(
           duration: motion(context, Motion.quick),
@@ -466,7 +469,10 @@ class _Keyboard extends StatelessWidget {
               children: [
                 // Enter and Backspace flank the bottom row, as usual.
                 if (i == 2)
-                  _WideKey(label: 'ENTER', onTap: enabled ? onEnter : null),
+                  _WideKey(
+                    label: context.l10n.g09Enter,
+                    onTap: enabled ? onEnter : null,
+                  ),
                 for (final letter in _rows[i].split(''))
                   Flexible(
                     child: _Key(
@@ -573,7 +579,11 @@ class _WideKey extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
               child: Center(
                 child: icon != null
-                    ? Icon(icon, size: 18, semanticLabel: 'Delete')
+                    ? Icon(
+                        icon,
+                        size: 18,
+                        semanticLabel: context.l10n.commonDelete,
+                      )
                     : Text(
                         label!,
                         style: const TextStyle(

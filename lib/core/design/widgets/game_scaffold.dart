@@ -153,7 +153,9 @@ class GameScaffold extends StatelessWidget {
                   // shakes when the game reports a mistake. A board is a map,
                   // not a line of text: it is laid out left to right in every
                   // language, so a right-to-left one does not mirror it
-                  // against its swipes, coordinates and rules.
+                  // against its swipes, coordinates and rules. The footer holds
+                  // the board's controls (arrows, keyboards), so it is laid
+                  // out the same way.
                   Expanded(
                     child: Shake(
                       listenable: GameFeel.errors,
@@ -172,7 +174,10 @@ class GameScaffold extends StatelessWidget {
                         Insets.lg,
                         Insets.lg,
                       ),
-                      child: footer!,
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: footer!,
+                      ),
                     ),
                 ],
               ),

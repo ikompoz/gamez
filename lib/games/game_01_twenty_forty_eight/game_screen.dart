@@ -21,18 +21,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Merge tiles to create a tile worth 2048.',
-  rules: [
-    'Swipe (or use the arrow keys) to slide every tile in one direction.',
-    'Two tiles with the same number merge into one worth double.',
-    'A new 2 or 4 appears after every move that changes the board.',
-    'The game ends when the board is full and no merges remain.',
-  ],
-  tips: [
-    'Keep your largest tile in a corner and build a row toward it.',
-    'Avoid swiping in the direction that would move your biggest tile away.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g01Objective,
+  rules: [l.g01Rule1, l.g01Rule2, l.g01Rule3, l.g01Rule4],
+  tips: [l.g01Tip1, l.g01Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -138,23 +130,23 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  Widget? _buildBanner() {
+  Widget? _buildBanner(AppLocalizations l) {
     if (_game.shouldAnnounceWin) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message: 'You reached ${_game.winningTile}!',
+        message: l.g01Reached(_game.winningTile),
         isNewRecord: _game.score >= _best && _game.score > 0,
-        detail: 'Keep going for a higher score.',
-        playAgainLabel: 'Keep Playing',
+        detail: l.g01KeepGoing,
+        playAgainLabel: l.commonKeepPlaying,
         onPlayAgain: () => setState(_game.acknowledgeWin),
       );
     }
     if (_game.isGameOver) {
       return WinBanner(
         outcome: GameOutcome.lost,
-        message: 'No moves left',
+        message: l.commonNoMovesLeft,
         isNewRecord: _game.score >= _best && _game.score > 0,
-        detail: 'Final score: ${_game.score}',
+        detail: l.commonFinalScore(_game.score),
         onPlayAgain: _newGame,
       );
     }
@@ -163,32 +155,31 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return KeyboardListener(
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: _handleKey,
       child: GameScaffold(
-        title: '2048',
-        rules: _rules,
+        title: l.game01Name,
+        rules: _rules(l),
         onRestart: _newGame,
         confirmRestart: _game.score > 0 && !_game.isGameOver,
         actions: [
           PopupMenuButton<int>(
             icon: const Icon(Icons.tune),
-            tooltip: 'Board size',
+            tooltip: l.commonBoardSize,
             initialValue: _size,
             onSelected: _setSize,
             itemBuilder: (_) => [
               for (final (n, target) in _boards)
                 PopupMenuItem(
                   value: n,
-                  child: Text(
-                    '$n×$n to $target${n == 3
-                        ? " — harder"
-                        : n == 5
-                        ? " — roomier"
-                        : ""}',
-                  ),
+                  child: Text(switch (n) {
+                    3 => l.g01BoardHarder(n, target),
+                    5 => l.g01BoardRoomier(n, target),
+                    _ => l.g01Board(n, target),
+                  }),
                 ),
             ],
           ),
@@ -196,18 +187,18 @@ class _GameScreenState extends State<GameScreen> {
         statusBar: ScoreBar(
           pills: [
             ScorePill.number(
-              label: 'Score',
+              label: l.commonScore,
               value: _game.score,
               highlighted: true,
             ),
             ScorePill.number(
-              label: 'Best',
+              label: l.commonBest,
               value: _best,
               icon: Icons.emoji_events,
             ),
           ],
         ),
-        banner: _buildBanner(),
+        banner: _buildBanner(l),
         body: GestureDetector(
           onHorizontalDragEnd: _handleSwipe,
           onVerticalDragEnd: _handleSwipe,
@@ -223,7 +214,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
         footer: Text(
-          'Swipe to move the tiles.',
+          l.g01Footer,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),

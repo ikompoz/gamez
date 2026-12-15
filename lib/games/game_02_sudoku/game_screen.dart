@@ -14,20 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill every empty cell so each row, column and 3×3 box contains the '
-      'digits 1 to 9 exactly once.',
-  rules: [
-    'Tap a cell to select it, then tap a digit to fill it in.',
-    'Tap the same digit again — or use the erase key — to clear a cell.',
-    'The starting clues are shown in bold and cannot be changed.',
-    'Duplicated digits are highlighted so mistakes are easy to spot.',
-  ],
-  tips: [
-    'Look for rows, columns or boxes that already have eight digits.',
-    'Use a hint if you get stuck — it fills one cell correctly.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g02Objective,
+  rules: [l.g02Rule1, l.g02Rule2, l.g02Rule3, l.g02Rule4],
+  tips: [l.g02Tip1, l.g02Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -163,38 +153,39 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     final solved = _game.isSolved;
+    final l = context.l10n;
 
     return GameScaffold(
-      title: 'Sudoku',
-      rules: _rules,
+      title: l.game02Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: !solved && _game.emptyCount < _initialBlanks,
       actions: [
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.difficulty,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in Difficulty.values)
-              PopupMenuItem(value: level, child: Text(level.label)),
+              PopupMenuItem(value: level, child: Text(levelName(l, level))),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Reveal one cell',
+          tooltip: l.g02RevealCell,
           onPressed: solved ? null : _hint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: _game.difficulty.label,
-            value: '${_game.emptyCount} left',
+            label: levelName(l, _game.difficulty),
+            value: l.g02CellsLeft(_game.emptyCount),
             highlighted: true,
           ),
           ScorePill.time(
-            label: 'Best',
+            label: l.commonBest,
             value: Duration(seconds: _bestSeconds ?? 0),
             icon: Icons.emoji_events,
           ),
@@ -203,14 +194,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: solved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message:
-                  'Solved in '
-                  '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+              message: l.commonSolvedInTime(
+                ScorePill.formatDuration(_stopwatch.elapsed),
+              ),
               isNewRecord: _isNewRecord,
-              detail: _hintsUsed > 0
-                  ? '$_hintsUsed hint${_hintsUsed == 1 ? '' : 's'} used — '
-                        'solve without hints to set a record.'
-                  : null,
+              detail: _hintsUsed > 0 ? l.g02HintsUsed(_hintsUsed) : null,
               onPlayAgain: _newGame,
             )
           : null,
@@ -281,6 +269,8 @@ class _SudokuGrid extends StatelessWidget {
                         for (var c = 0; c < SudokuGame.n; c++)
                           Expanded(
                             child: _Cell(
+                              row: r,
+                              col: c,
                               value: game.board[r][c],
                               isGiven: game.given[r][c],
                               isSelected:
@@ -352,6 +342,8 @@ class _BoxLinesPainter extends CustomPainter {
 
 /// A single Sudoku cell.
 class _Cell extends StatelessWidget {
+  final int row;
+  final int col;
   final int value;
   final bool isGiven;
   final bool isSelected;
@@ -361,6 +353,8 @@ class _Cell extends StatelessWidget {
   final VoidCallback onTap;
 
   const _Cell({
+    required this.row,
+    required this.col,
     required this.value,
     required this.isGiven,
     required this.isSelected,
@@ -394,7 +388,10 @@ class _Cell extends StatelessWidget {
     };
 
     return Semantics(
-      label: 'Row ${_describe()}',
+      label: context.l10n.commonCellState(
+        context.l10n.commonCellAt(row + 1, col + 1),
+        value == 0 ? context.l10n.commonEmpty : '$value',
+      ),
       selected: isSelected,
       button: true,
       excludeSemantics: true,
@@ -425,8 +422,6 @@ class _Cell extends StatelessWidget {
       ),
     );
   }
-
-  String _describe() => value == 0 ? 'empty' : '$value';
 }
 
 /// The 1–9 entry pad plus an erase key.
@@ -467,7 +462,7 @@ class _NumberPad extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: enabled ? onErase : null,
           icon: const Icon(Icons.backspace_outlined, size: 18),
-          label: const Text('Erase'),
+          label: Text(context.l10n.commonErase),
         ),
       ],
     );

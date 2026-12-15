@@ -5,6 +5,7 @@
 library;
 
 export '../../app/looks/look_theme.dart';
+export '../../l10n/l10n.dart';
 export 'comic.dart';
 export 'comic_theme.dart';
 export 'tokens.dart';

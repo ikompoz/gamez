@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0 and L1 done. Next: L2 (games 01–10).
+**Status:** L0–L2 done. Next: L3 (games 11–20).
 
 ## Decisions (user, 2026-12-15)
 
@@ -23,7 +23,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 |---|---|---|
 | L0 | gen-l10n, 11 ARB files, `context.l10n` (English fallback for bare test apps), `LocaleController` + Settings → Language, script fonts (Nunito for ru, Noto Sans Arabic, Baloo 2 / Mukta, Noto Sans SC) incl. Material text, boards kept LTR in RTL, iOS `CFBundleLocalizations`, Android `localeConfig`, `tool/l10n_add.dart`, guards in `test/l10n/` | done |
 | L1 | Home, game card, Settings, Feedback, game shell (restart dialog, how-to-play, win banner), 100 game names + descriptions, 26 categories | done |
-| L2 | games 01–10 | |
+| L2 | games 01–10 | done |
 | L3 | games 11–20 (UI; word content in L12) | |
 | L4 | games 21–30 | |
 | L5 | games 31–40 | |
@@ -47,7 +47,9 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
    enums/data turned into words in the screen.
 4. Widget tests find by English text: they keep working (tests pump a bare
    `MaterialApp`, which reads English).
-5. `tool/check_game.sh XX`; at batch end `tool/check_batch.sh` and
+5. `test/l10n/games_in_locales_test.dart` then pumps the game in all 11
+   languages with the real fonts (no overflow, no missing font weight).
+6. `tool/check_game.sh XX`; at batch end `tool/check_batch.sh` and
    `flutter test test/l10n`; commit `L10n LN: games A–B in 11 languages`.
 
 ## Log
@@ -55,3 +57,10 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 - 2026-12-15 L0 + L1: 302 keys × 11 locales. Full suite green (5786 + new
   l10n tests). `integration_test/perf_test.dart` imports the deleted
   `core/app_theme.dart` (since Comic Chaos A4) — pre-existing, untouched.
+- 2026-12-15 L2: games 01–10, 197 keys (shared ones as `common*`). Level enums
+  lost their English labels (`levelName(l, level)`); Wordle's hard-mode hint is
+  a `HardModeHint` (MustPlace / MustContain). Arabic / Hindi / Chinese faces
+  added to `kBundledFontWeights` (google_fonts threw for NotoSansArabic-Black).
+  GameScaffold keeps the footer controls LTR as well (Wordle's QWERTY was
+  mirrored in Arabic). New `games_in_locales_test.dart`; gallery takes
+  `GALLERY_LANG`.

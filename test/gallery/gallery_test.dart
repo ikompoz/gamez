@@ -1,11 +1,13 @@
 // Pictures of screens, to look at, not to compare. Skipped unless GALLERY
 // is set:
 //   GALLERY=1 flutter test test/gallery --update-goldens
-// writes test/gallery/shots/*.png (git-ignored).
+// writes test/gallery/shots/*.png (git-ignored). GALLERY_LANG=ar (any app
+// language) pictures the screens in that language, named *_ar.png.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/app/locale_controller.dart';
 import 'package:gamez/app/theme/theme_notifier.dart';
 import 'package:gamez/core/design/design.dart';
 import 'package:gamez/core/game_registry.dart';
@@ -19,6 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/fonts.dart';
 
 final bool _on = Platform.environment.containsKey('GALLERY');
+
+/// The language to picture, empty for the device's (English in tests).
+final String _lang = Platform.environment['GALLERY_LANG'] ?? '';
 
 /// Games pictured by default; GALLERY_GAMES=1,2,3 picks others.
 List<int> get _games {
@@ -43,6 +48,7 @@ Future<void> _shot(
   context.read<ThemeNotifier>()
     ..setThemeMode(mode)
     ..setPalette(palette);
+  context.read<LocaleController>().set(_lang);
   await tester.pump();
   // Images decode outside the fake clock.
   for (var i = 0; i < 3; i++) {
@@ -53,7 +59,7 @@ Future<void> _shot(
   }
   await expectLater(
     find.byType(MaterialApp),
-    matchesGoldenFile('shots/$name.png'),
+    matchesGoldenFile('shots/$name${_lang.isEmpty ? '' : '_$_lang'}.png'),
   );
 }
 

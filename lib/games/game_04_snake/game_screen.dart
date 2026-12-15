@@ -17,18 +17,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Eat as much food as you can without crashing.',
-  rules: [
-    'Swipe, or use the arrow keys, to steer the snake.',
-    'Each piece of food scores 10 points and makes the snake longer.',
-    'The snake speeds up as it grows.',
-    'Hitting a wall or your own body ends the run.',
-  ],
-  tips: [
-    'You can safely follow your own tail — it moves out of the way.',
-    'Keep to the edges early on and leave the middle open.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g04Objective,
+  rules: [l.g04Rule1, l.g04Rule2, l.g04Rule3, l.g04Rule4],
+  tips: [l.g04Tip1, l.g04Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -159,22 +151,22 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  Widget? _buildBanner() {
+  Widget? _buildBanner(AppLocalizations l) {
     if (!_game.isOver) return null;
 
     final isRecord = _game.score >= _best && _game.score > 0;
     if (_game.hasWon) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message: 'Perfect run — you filled the board!',
+        message: l.g04Perfect,
         isNewRecord: isRecord,
         onPlayAgain: _newGame,
       );
     }
     return WinBanner(
       outcome: GameOutcome.lost,
-      message: 'Game over',
-      detail: 'Length ${_game.length} · Score ${_game.score}',
+      message: l.commonGameOver,
+      detail: l.g04LengthScore(_game.length, _game.score),
       isNewRecord: isRecord,
       onPlayAgain: _newGame,
     );
@@ -182,39 +174,40 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return KeyboardListener(
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: _handleKey,
       child: GameScaffold(
-        title: 'Snake',
-        rules: _rules,
+        title: l.game04Name,
+        rules: _rules(l),
         onRestart: _newGame,
         confirmRestart: _running && _game.score > 0,
         actions: [
           if (!_game.isOver)
             IconButton(
               icon: Icon(_running ? Icons.pause : Icons.play_arrow),
-              tooltip: _running ? 'Pause' : 'Play',
+              tooltip: _running ? l.commonPause : l.commonPlay,
               onPressed: _running ? _pause : _start,
             ),
         ],
         statusBar: ScoreBar(
           pills: [
             ScorePill.number(
-              label: 'Score',
+              label: l.commonScore,
               value: _game.score,
               highlighted: true,
             ),
-            ScorePill.number(label: 'Length', value: _game.length),
+            ScorePill.number(label: l.g04Length, value: _game.length),
             ScorePill.number(
-              label: 'Best',
+              label: l.commonBest,
               value: _best,
               icon: Icons.emoji_events,
             ),
           ],
         ),
-        banner: _buildBanner(),
+        banner: _buildBanner(l),
         body: GestureDetector(
           onHorizontalDragEnd: _handleSwipe,
           onVerticalDragEnd: _handleSwipe,
@@ -249,7 +242,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
         footer: Text(
-          _running ? 'Swipe to steer.' : 'Swipe or press play to begin.',
+          _running ? l.g04FooterRunning : l.g04FooterIdle,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -270,7 +263,7 @@ class _StartOverlay extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onStart,
         icon: const Icon(Icons.play_arrow),
-        label: const Text('Start'),
+        label: Text(context.l10n.commonStart),
       ),
     );
   }

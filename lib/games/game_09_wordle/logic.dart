@@ -118,16 +118,15 @@ class WordleGame {
   /// Consecutive wins. Reset by a loss, preserved by a new game after a win.
   int get streak => _streak;
 
-  /// The first revealed hint [guess] ignores, in words, or null when it
-  /// uses them all. Hard mode refuses such a guess.
-  String? hintIgnoredBy(String guess) {
+  /// The first revealed hint [guess] ignores, or null when it uses them
+  /// all. Hard mode refuses such a guess.
+  HardModeHint? hintIgnoredBy(String guess) {
     final g = guess.toUpperCase();
-    const ordinals = ['1st', '2nd', '3rd', '4th', '5th'];
     for (final previous in _guesses) {
       final scores = score(previous, _target);
       for (var i = 0; i < wordLength; i++) {
         if (scores[i] == LetterScore.correct && g[i] != previous[i]) {
-          return 'The ${ordinals[i]} letter must be ${previous[i]}.';
+          return MustPlace(i, previous[i]);
         }
       }
       // Each letter shown yellow or green must appear at least as often.
@@ -139,7 +138,7 @@ class WordleGame {
       }
       for (final e in needed.entries) {
         final have = g.split('').where((c) => c == e.key).length;
-        if (have < e.value) return 'The guess must contain ${e.key}.';
+        if (have < e.value) return MustContain(e.key);
       }
     }
     return null;
@@ -256,4 +255,38 @@ class WordleGame {
 
   /// Ends the streak. Used when the player gives up.
   void resetStreak() => _streak = 0;
+}
+
+/// A hint shown earlier that hard mode requires a guess to use.
+sealed class HardModeHint {
+  const HardModeHint();
+}
+
+/// A green letter: [letter] must stay at [index] (0-based).
+final class MustPlace extends HardModeHint {
+  final int index;
+  final String letter;
+
+  const MustPlace(this.index, this.letter);
+
+  @override
+  bool operator ==(Object other) =>
+      other is MustPlace && other.index == index && other.letter == letter;
+
+  @override
+  int get hashCode => Object.hash(index, letter);
+}
+
+/// A yellow or green letter: the guess must contain [letter].
+final class MustContain extends HardModeHint {
+  final String letter;
+
+  const MustContain(this.letter);
+
+  @override
+  bool operator ==(Object other) =>
+      other is MustContain && other.letter == letter;
+
+  @override
+  int get hashCode => letter.hashCode;
 }

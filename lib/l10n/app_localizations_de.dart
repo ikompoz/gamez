@@ -1005,4 +1005,749 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get game100Description =>
       'Rolle mit Wischgesten eine Kugel durchs Labyrinth.';
+
+  @override
+  String get commonScore => 'Punkte';
+
+  @override
+  String get commonBest => 'Rekord';
+
+  @override
+  String get commonKeepPlaying => 'Weiterspielen';
+
+  @override
+  String get commonNoMovesLeft => 'Keine Züge mehr';
+
+  @override
+  String commonFinalScore(Object score) {
+    return 'Endstand: $score';
+  }
+
+  @override
+  String get commonBoardSize => 'Spielfeldgröße';
+
+  @override
+  String get commonDifficulty => 'Schwierigkeit';
+
+  @override
+  String get commonEasy => 'Leicht';
+
+  @override
+  String get commonMedium => 'Mittel';
+
+  @override
+  String get commonHard => 'Schwer';
+
+  @override
+  String get commonTime => 'Zeit';
+
+  @override
+  String get commonMoves => 'Züge';
+
+  @override
+  String get commonLevel => 'Level';
+
+  @override
+  String get commonPause => 'Pause';
+
+  @override
+  String get commonPlay => 'Spielen';
+
+  @override
+  String get commonStart => 'Start';
+
+  @override
+  String get commonGameOver => 'Spiel vorbei';
+
+  @override
+  String get commonYouWin => 'Du hast gewonnen!';
+
+  @override
+  String get commonDrawBoardFull => 'Unentschieden – das Brett ist voll';
+
+  @override
+  String commonCellAt(Object col, Object row) {
+    return 'Zeile $row, Spalte $col';
+  }
+
+  @override
+  String commonCellState(Object cell, Object state) {
+    return '$cell, $state';
+  }
+
+  @override
+  String get commonEmpty => 'leer';
+
+  @override
+  String commonSolvedInTime(Object time) {
+    return 'Gelöst in $time';
+  }
+
+  @override
+  String commonSolvedInMoves(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gelöst in $count Zügen',
+      one: 'Gelöst in $count Zug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonShowHint => 'Tipp anzeigen';
+
+  @override
+  String get commonRetryPuzzle => 'Dieses Rätsel neu versuchen';
+
+  @override
+  String get commonErase => 'Löschen';
+
+  @override
+  String get commonDelete => 'Löschen';
+
+  @override
+  String get commonYou => 'Du';
+
+  @override
+  String get commonAi => 'KI';
+
+  @override
+  String get commonAiDifficulty => 'KI-Stärke';
+
+  @override
+  String get commonAiThinking => 'Die KI denkt nach…';
+
+  @override
+  String get commonTapNewGame =>
+      'Tippe auf „Neues Spiel“, um noch mal zu spielen.';
+
+  @override
+  String get commonMistakes => 'Fehler';
+
+  @override
+  String get commonSolved => 'Gelöst';
+
+  @override
+  String get commonStreak => 'Serie';
+
+  @override
+  String commonLevelWithSize(Object cols, Object level, Object rows) {
+    return '$level · $rows×$cols';
+  }
+
+  @override
+  String commonGridSize(Object size) {
+    return '$size×$size';
+  }
+
+  @override
+  String commonGridSizeEasier(Object size) {
+    return '$size×$size – leichter';
+  }
+
+  @override
+  String commonGridSizeHarder(Object size) {
+    return '$size×$size – schwerer';
+  }
+
+  @override
+  String get g01Objective => 'Verbinde Kacheln, bis eine 2048 wert ist.';
+
+  @override
+  String get g01Rule1 =>
+      'Wische (oder nutze die Pfeiltasten), um alle Kacheln in eine Richtung zu schieben.';
+
+  @override
+  String get g01Rule2 =>
+      'Zwei Kacheln mit derselben Zahl verschmelzen zu einer mit doppeltem Wert.';
+
+  @override
+  String get g01Rule3 =>
+      'Nach jedem Zug, der das Feld verändert, erscheint eine neue 2 oder 4.';
+
+  @override
+  String get g01Rule4 =>
+      'Das Spiel endet, wenn das Feld voll ist und nichts mehr verschmelzen kann.';
+
+  @override
+  String get g01Tip1 =>
+      'Halte deine größte Kachel in einer Ecke und baue eine Reihe zu ihr hin.';
+
+  @override
+  String get g01Tip2 =>
+      'Wische nicht in die Richtung, die deine größte Kachel wegbewegt.';
+
+  @override
+  String g01Reached(Object tile) {
+    return 'Du hast $tile erreicht!';
+  }
+
+  @override
+  String get g01KeepGoing => 'Spiel weiter für mehr Punkte.';
+
+  @override
+  String g01Board(Object size, Object target) {
+    return '$size×$size bis $target';
+  }
+
+  @override
+  String g01BoardHarder(Object size, Object target) {
+    return '$size×$size bis $target – schwerer';
+  }
+
+  @override
+  String g01BoardRoomier(Object size, Object target) {
+    return '$size×$size bis $target – mehr Platz';
+  }
+
+  @override
+  String get g01Footer => 'Wische, um die Kacheln zu schieben.';
+
+  @override
+  String get g02Objective =>
+      'Fülle jedes leere Feld so, dass jede Zeile, Spalte und jeder 3×3-Block die Ziffern 1 bis 9 genau einmal enthält.';
+
+  @override
+  String get g02Rule1 =>
+      'Tippe auf ein Feld und dann auf eine Ziffer, um es zu füllen.';
+
+  @override
+  String get g02Rule2 =>
+      'Tippe dieselbe Ziffer erneut an – oder die Löschtaste –, um ein Feld zu leeren.';
+
+  @override
+  String get g02Rule3 =>
+      'Die vorgegebenen Zahlen sind fett und lassen sich nicht ändern.';
+
+  @override
+  String get g02Rule4 =>
+      'Doppelte Ziffern werden markiert, damit Fehler leicht auffallen.';
+
+  @override
+  String get g02Tip1 =>
+      'Suche Zeilen, Spalten oder Blöcke, in denen schon acht Ziffern stehen.';
+
+  @override
+  String get g02Tip2 =>
+      'Wenn du feststeckst, nimm einen Tipp – er füllt ein Feld richtig aus.';
+
+  @override
+  String get g02RevealCell => 'Ein Feld aufdecken';
+
+  @override
+  String g02CellsLeft(Object count) {
+    return '$count übrig';
+  }
+
+  @override
+  String g02HintsUsed(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tipps genutzt – löse ohne Tipps für einen Rekord.',
+      one: '$count Tipp genutzt – löse ohne Tipps für einen Rekord.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g03Objective =>
+      'Decke jedes Feld auf, unter dem keine Mine liegt.';
+
+  @override
+  String get g03Rule1 =>
+      'Tippe auf ein Feld, um es aufzudecken. Der erste Tipp ist immer sicher.';
+
+  @override
+  String get g03Rule2 =>
+      'Eine Zahl zeigt, wie viele Minen an dieses Feld grenzen.';
+
+  @override
+  String get g03Rule3 =>
+      'Halte ein Feld gedrückt, um eine vermutete Mine zu markieren.';
+
+  @override
+  String get g03Rule4 =>
+      'Tippe auf eine aufgedeckte Zahl, deren Minen alle markiert sind, um den Rest aufzudecken.';
+
+  @override
+  String get g03Rule5 => 'Deckst du eine Mine auf, ist die Runde vorbei.';
+
+  @override
+  String get g03Tip1 =>
+      'Fang in der Mitte an – der erste Tipp deckt immer einen ganzen Bereich auf.';
+
+  @override
+  String get g03Tip2 =>
+      'Eine „1“, die genau ein verdecktes Feld berührt, heißt: Dort liegt eine Mine.';
+
+  @override
+  String g03ClearedIn(Object time) {
+    return 'Geräumt in $time';
+  }
+
+  @override
+  String get g03HitMine => 'Du hast eine Mine erwischt';
+
+  @override
+  String get g03MinesShown => 'Die übrigen Minen sind rot markiert.';
+
+  @override
+  String get g03Mines => 'Minen';
+
+  @override
+  String get g03Reveal => 'Aufdecken';
+
+  @override
+  String get g03Flag => 'Markieren';
+
+  @override
+  String get g03Flagged => 'markiert';
+
+  @override
+  String get g03Hidden => 'verdeckt';
+
+  @override
+  String get g03Mine => 'Mine';
+
+  @override
+  String get g04Objective => 'Friss so viel wie möglich, ohne zu crashen.';
+
+  @override
+  String get g04Rule1 =>
+      'Wische oder nutze die Pfeiltasten, um die Schlange zu lenken.';
+
+  @override
+  String get g04Rule2 =>
+      'Jedes Futter bringt 10 Punkte und macht die Schlange länger.';
+
+  @override
+  String get g04Rule3 => 'Die Schlange wird schneller, je länger sie wird.';
+
+  @override
+  String get g04Rule4 => 'Wer eine Wand oder sich selbst trifft, verliert.';
+
+  @override
+  String get g04Tip1 =>
+      'Du kannst gefahrlos deinem Schwanz folgen – er weicht rechtzeitig aus.';
+
+  @override
+  String get g04Tip2 => 'Bleib anfangs am Rand und halte die Mitte frei.';
+
+  @override
+  String get g04Perfect => 'Perfekte Runde – du hast das Feld gefüllt!';
+
+  @override
+  String g04LengthScore(Object length, Object score) {
+    return 'Länge $length · Punkte $score';
+  }
+
+  @override
+  String get g04Length => 'Länge';
+
+  @override
+  String get g04FooterRunning => 'Wische zum Lenken.';
+
+  @override
+  String get g04FooterIdle => 'Wische oder tippe auf Spielen, um zu beginnen.';
+
+  @override
+  String get g05Objective =>
+      'Räume so viele Reihen wie möglich ab, bevor der Stapel oben ankommt.';
+
+  @override
+  String get g05Rule1 =>
+      'Wische nach links oder rechts, um das Teil zu bewegen; tippe zum Drehen.';
+
+  @override
+  String get g05Rule2 =>
+      'Wische nach unten, um das Teil sofort fallen zu lassen.';
+
+  @override
+  String get g05Rule3 =>
+      'Fülle eine ganze Reihe, um sie abzuräumen und zu punkten.';
+
+  @override
+  String get g05Rule4 => 'Mehrere Reihen auf einmal bringen viel mehr Punkte.';
+
+  @override
+  String get g05Rule5 =>
+      'Alle zehn Reihen steigt das Level, und die Teile fallen schneller.';
+
+  @override
+  String get g05Tip1 => 'Der blasse Umriss zeigt, wo das Teil landet.';
+
+  @override
+  String get g05Tip2 =>
+      'Leg ein Teil zurück, das noch nicht passt, und hol es später wieder.';
+
+  @override
+  String get g05Tip3 =>
+      'Halte eine Spalte frei, damit ein langes Teil vier Reihen auf einmal abräumt.';
+
+  @override
+  String get g05Lines => 'Reihen';
+
+  @override
+  String get g05ToppedOut => 'Der Stapel ist oben angekommen';
+
+  @override
+  String g05LinesLevel(Object level, Object lines) {
+    return 'Reihen: $lines · Level: $level';
+  }
+
+  @override
+  String get g05FieldRunning =>
+      'Spielfeld. Tippen zum Drehen, wischen zum Bewegen oder Fallenlassen.';
+
+  @override
+  String get g05FieldIdle => 'Spielfeld. Tippe zum Starten.';
+
+  @override
+  String get g05Hold => 'Halten';
+
+  @override
+  String get g05Next => 'Nächstes';
+
+  @override
+  String g05SlotEmpty(Object slot) {
+    return '$slot: leer';
+  }
+
+  @override
+  String g05SlotPiece(Object piece, Object slot) {
+    return '$slot: $piece-Teil';
+  }
+
+  @override
+  String get g05MoveLeft => 'Nach links';
+
+  @override
+  String get g05Rotate => 'Drehen';
+
+  @override
+  String get g05HardDrop => 'Sofort fallen lassen';
+
+  @override
+  String get g05MoveRight => 'Nach rechts';
+
+  @override
+  String get g06Objective =>
+      'Schiebe die Steine, bis sie von 1 bis 15 laufen und die Lücke am Ende ist.';
+
+  @override
+  String get g06Rule1 =>
+      'Tippe auf einen Stein in derselben Zeile oder Spalte wie die Lücke.';
+
+  @override
+  String get g06Rule2 =>
+      'Die ganze Reihe zwischen Stein und Lücke rutscht auf einmal.';
+
+  @override
+  String get g06Rule3 => 'Steine am richtigen Platz sind hervorgehoben.';
+
+  @override
+  String get g06Tip1 =>
+      'Löse zuerst die oberste Zeile, dann die linke Spalte, und arbeite dich nach innen.';
+
+  @override
+  String get g06Tip2 => 'Jedes ausgeteilte Brett ist garantiert lösbar.';
+
+  @override
+  String get g06Placed => 'Am Platz';
+
+  @override
+  String get g06Footer =>
+      'Tippe auf einen erhabenen Stein, um ihn zu schieben.';
+
+  @override
+  String g06Tile(Object col, Object row, Object value) {
+    return 'Stein $value, Zeile $row, Spalte $col';
+  }
+
+  @override
+  String g06TileMovable(Object col, Object row, Object value) {
+    return 'Stein $value, Zeile $row, Spalte $col, verschiebbar';
+  }
+
+  @override
+  String get g07Objective =>
+      'Bring vier deiner Steine in eine Reihe, bevor die KI es schafft.';
+
+  @override
+  String get g07Rule1 =>
+      'Tippe auf eine Spalte, um einen Stein hineinzuwerfen.';
+
+  @override
+  String get g07Rule2 => 'Die Steine stapeln sich von unten nach oben.';
+
+  @override
+  String get g07Rule3 =>
+      'Vier in einer Reihe gewinnen – waagrecht, senkrecht oder diagonal.';
+
+  @override
+  String get g07Rule4 =>
+      'Ist das Brett voll ohne Viererreihe, ist es unentschieden.';
+
+  @override
+  String get g07Tip1 =>
+      'Die mittlere Spalte gehört zu den meisten Gewinnreihen.';
+
+  @override
+  String get g07Tip2 =>
+      'Achte auf einen Zug, der dir zwei Drohungen gleichzeitig verschafft.';
+
+  @override
+  String get g07FourInRow => 'Vier in einer Reihe.';
+
+  @override
+  String get g07AiWins => 'Die KI gewinnt';
+
+  @override
+  String get g07TryCentre => 'Probier nächstes Mal die mittlere Spalte.';
+
+  @override
+  String get g07YourTurn =>
+      'Du bist dran – tippe auf eine Spalte, um einen Stein einzuwerfen.';
+
+  @override
+  String g07ColumnDrop(Object col) {
+    return 'Spalte $col, tippen zum Einwerfen';
+  }
+
+  @override
+  String g07ColumnFull(Object col) {
+    return 'Spalte $col, voll';
+  }
+
+  @override
+  String get g08Objective =>
+      'Fülle die Felder, die das versteckte Bild ergeben.';
+
+  @override
+  String get g08Rule1 =>
+      'Die Zahlen neben Zeilen und Spalten nennen der Reihe nach die Blöcke gefüllter Felder.';
+
+  @override
+  String get g08Rule2 =>
+      'Der Hinweis „3 1“ heißt: drei gefüllt, mindestens eine Lücke, dann eins gefüllt.';
+
+  @override
+  String get g08Rule3 =>
+      'Tippe auf ein Feld, um es zu füllen; tippe erneut, um es zu leeren.';
+
+  @override
+  String get g08Rule4 => 'Markiere im Kreuzmodus Felder, die sicher leer sind.';
+
+  @override
+  String get g08Rule5 =>
+      'Ein Hinweis wird blass, sobald die Reihe ihn erfüllt.';
+
+  @override
+  String get g08Tip1 =>
+      'Fang mit den längsten Hinweisen an – sie haben die wenigsten Möglichkeiten.';
+
+  @override
+  String get g08Tip2 => 'Jedes Rätsel ist logisch lösbar; Raten ist nie nötig.';
+
+  @override
+  String get g08ClearMarks => 'Markierungen löschen';
+
+  @override
+  String get g08Left => 'Übrig';
+
+  @override
+  String get g08Complete => 'Bild fertig!';
+
+  @override
+  String get g08NoMistakes => 'Ohne einen einzigen Fehler gelöst.';
+
+  @override
+  String g08MistakesAlongTheWay(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fehler unterwegs.',
+      one: '$count Fehler unterwegs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g08Fill => 'Füllen';
+
+  @override
+  String get g08Cross => 'Kreuz';
+
+  @override
+  String get g08Filled => 'gefüllt';
+
+  @override
+  String get g08Crossed => 'durchgestrichen';
+
+  @override
+  String get g09Objective =>
+      'Errate das versteckte Wort mit fünf Buchstaben in sechs Versuchen.';
+
+  @override
+  String get g09Rule1 => 'Tippe ein Wort mit fünf Buchstaben und drücke Enter.';
+
+  @override
+  String get g09Rule2 =>
+      'Grün heißt: Der Buchstabe stimmt und steht an der richtigen Stelle.';
+
+  @override
+  String get g09Rule3 =>
+      'Gelb heißt: Der Buchstabe kommt vor, aber an anderer Stelle.';
+
+  @override
+  String get g09Rule4 => 'Grau heißt: Der Buchstabe kommt gar nicht vor.';
+
+  @override
+  String get g09Rule5 =>
+      'Die Tastatur färbt sich, sobald du mehr über die Buchstaben weißt.';
+
+  @override
+  String get g09Rule6 =>
+      'Schwerer Modus (die Flamme, vor dem ersten Versuch): Jeder gezeigte Hinweis muss genutzt werden – grüne Buchstaben bleiben, gelbe müssen vorkommen.';
+
+  @override
+  String get g09Tip1 =>
+      'Beginne mit einem Wort voller Vokale und häufiger Konsonanten.';
+
+  @override
+  String get g09Tip2 =>
+      'Ein doppelter Buchstabe wird nur so oft markiert, wie er im Lösungswort vorkommt.';
+
+  @override
+  String get g09HardOn =>
+      'Schwerer Modus: Gezeigte Hinweise müssen genutzt werden';
+
+  @override
+  String get g09HardOff => 'Schwerer Modus aus';
+
+  @override
+  String get g09TooShort => 'Zu wenige Buchstaben';
+
+  @override
+  String get g09NotAWord => 'Nicht in der Wortliste';
+
+  @override
+  String get g09RoundOver => 'Die Runde ist vorbei';
+
+  @override
+  String get g09UseHints => 'Nutze die Hinweise';
+
+  @override
+  String g09MustPlace(Object letter, Object position) {
+    return 'Buchstabe $position muss $letter sein.';
+  }
+
+  @override
+  String g09MustContain(Object letter) {
+    return 'Das Wort muss $letter enthalten.';
+  }
+
+  @override
+  String g09SolvedIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gelöst in $count Versuchen',
+      one: 'Gelöst in $count Versuch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g09StreakValue(Object count) {
+    return 'Serie: $count';
+  }
+
+  @override
+  String get g09NextWord => 'Nächstes Wort';
+
+  @override
+  String g09WordWas(Object word) {
+    return 'Das Wort war $word';
+  }
+
+  @override
+  String get g09StreakReset => 'Deine Serie ist zurückgesetzt.';
+
+  @override
+  String get g09TryAnother => 'Nächstes probieren';
+
+  @override
+  String get g09HardModeOnTooltip => 'Schwerer Modus ist an';
+
+  @override
+  String get g09HardModeTooltip => 'Schwerer Modus (vor dem ersten Versuch)';
+
+  @override
+  String get g09Tries => 'Versuche';
+
+  @override
+  String get g09Correct => 'richtig';
+
+  @override
+  String get g09WrongPlace => 'falsche Stelle';
+
+  @override
+  String get g09NotInWord => 'nicht im Wort';
+
+  @override
+  String get g09NotSubmitted => 'nicht abgeschickt';
+
+  @override
+  String get g09Enter => 'ENTER';
+
+  @override
+  String get g10Objective => 'Schalte alle Lichter aus.';
+
+  @override
+  String get g10Rule1 =>
+      'Ein Tipp schaltet ein Licht und seine vier Nachbarn um.';
+
+  @override
+  String get g10Rule2 => 'Diagonale Nachbarn bleiben unverändert.';
+
+  @override
+  String get g10Rule3 => 'Zweimal dieselbe Lampe drücken hebt sich auf.';
+
+  @override
+  String get g10Rule4 => 'Jedes Rätsel ist lösbar.';
+
+  @override
+  String get g10Tip1 =>
+      'Arbeite dich nach unten: Mach die oberste Zeile aus und nutze dann die darunter.';
+
+  @override
+  String get g10Tip2 =>
+      'Die Reihenfolge ist egal – nur welche Lichter du drückst und wie oft.';
+
+  @override
+  String get g10Lit => 'An';
+
+  @override
+  String g10AllOut(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle Lichter aus in $count Zügen',
+      one: 'Alle Lichter aus in $count Zug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g10Footer =>
+      'Tippe auf ein Licht, um es und seine Nachbarn umzuschalten.';
+
+  @override
+  String get g10On => 'an';
+
+  @override
+  String get g10Off => 'aus';
 }

@@ -16,19 +16,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Reveal every square that does not hide a mine.',
-  rules: [
-    'Tap a square to reveal it. The first tap is always safe.',
-    'A number tells you how many mines touch that square.',
-    'Long-press a square to flag a suspected mine.',
-    'Tap a revealed number with all its mines flagged to clear the rest.',
-    'Reveal a mine and the round ends.',
-  ],
-  tips: [
-    'Start in the middle — the opening tap always clears a whole region.',
-    'A "1" touching exactly one hidden square means that square is a mine.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g03Objective,
+  rules: [l.g03Rule1, l.g03Rule2, l.g03Rule3, l.g03Rule4, l.g03Rule5],
+  tips: [l.g03Tip1, l.g03Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -155,13 +146,11 @@ class _GameScreenState extends State<GameScreen> {
   bool get _isNewRecord =>
       _game.isWon && _bestSeconds == _stopwatch.elapsed.inSeconds;
 
-  Widget? _buildBanner() {
+  Widget? _buildBanner(AppLocalizations l) {
     if (_game.isWon) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message:
-            'Cleared in '
-            '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+        message: l.g03ClearedIn(ScorePill.formatDuration(_stopwatch.elapsed)),
         isNewRecord: _isNewRecord,
         onPlayAgain: _newGame,
       );
@@ -169,8 +158,8 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isLost) {
       return WinBanner(
         outcome: GameOutcome.lost,
-        message: 'You hit a mine',
-        detail: 'The remaining mines are shown in red.',
+        message: l.g03HitMine,
+        detail: l.g03MinesShown,
         onPlayAgain: _newGame,
       );
     }
@@ -179,22 +168,29 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Minesweeper',
-      rules: _rules,
+      title: l.game03Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.hasStarted && _game.isPlaying,
       actions: [
         PopupMenuButton<MinesweeperLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in MinesweeperLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.rows}×${level.cols}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.rows,
+                    level.cols,
+                  ),
+                ),
               ),
           ],
         ),
@@ -202,20 +198,20 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Mines',
+            label: l.g03Mines,
             value: _game.minesRemaining,
             icon: Icons.flag,
             highlighted: true,
           ),
-          ScorePill.time(label: 'Time', value: _stopwatch.elapsed),
+          ScorePill.time(label: l.commonTime, value: _stopwatch.elapsed),
           ScorePill.time(
-            label: 'Best',
+            label: l.commonBest,
             value: Duration(seconds: _bestSeconds ?? 0),
             icon: Icons.emoji_events,
           ),
         ],
       ),
-      banner: _buildBanner(),
+      banner: _buildBanner(l),
       body: _MineField(
         game: _game,
         onTap: _handleTap,
@@ -358,7 +354,7 @@ class _MineCell extends StatelessWidget {
     final hidden = state != CellState.revealed;
 
     return Semantics(
-      label: _semanticLabel(state, isMine),
+      label: _semanticLabel(context.l10n, state, isMine),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -426,20 +422,17 @@ class _MineCell extends StatelessWidget {
     );
   }
 
-  String _semanticLabel(CellState state, bool isMine) {
-    final row = game.rowOf(index) + 1;
-    final col = game.colOf(index) + 1;
-    final where = 'Row $row, column $col';
-
-    return switch (state) {
-      CellState.flagged => '$where, flagged',
-      CellState.hidden => '$where, hidden',
-      CellState.revealed when isMine => '$where, mine',
+  String _semanticLabel(AppLocalizations l, CellState state, bool isMine) {
+    final where = l.commonCellAt(game.rowOf(index) + 1, game.colOf(index) + 1);
+    return l.commonCellState(where, switch (state) {
+      CellState.flagged => l.g03Flagged,
+      CellState.hidden => l.g03Hidden,
+      CellState.revealed when isMine => l.g03Mine,
       CellState.revealed => switch (game.adjacentMines(index)) {
-        0 => '$where, empty',
-        final n => '$where, $n',
+        0 => l.commonEmpty,
+        final n => '$n',
       },
-    };
+    });
   }
 }
 
@@ -457,17 +450,18 @@ class _FlagModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SegmentedButton<bool>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: false,
-          icon: Icon(Icons.touch_app_outlined, size: 18),
-          label: Text('Reveal'),
+          icon: const Icon(Icons.touch_app_outlined, size: 18),
+          label: Text(l.g03Reveal),
         ),
         ButtonSegment(
           value: true,
-          icon: Icon(Icons.flag_outlined, size: 18),
-          label: Text('Flag'),
+          icon: const Icon(Icons.flag_outlined, size: 18),
+          label: Text(l.g03Flag),
         ),
       ],
       selected: {value},
