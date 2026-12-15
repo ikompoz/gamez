@@ -196,6 +196,36 @@ void main() {
     });
   });
 
+  test('a message with several placeholders lists them in reading order', () {
+    // Without the list gen-l10n orders a method's arguments alphabetically:
+    // `commonCellAt(row, col)` would swap row and column without a type
+    // error. `dart run tool/l10n_add.dart` writes the list.
+    final wrong = <String>[];
+    for (final key in templateKeys) {
+      final source = template[key];
+      if (source is! String) continue;
+      final names = [
+        ...{
+          for (final m in RegExp(
+            r'(?<![A-Za-z])\{(\w+)\s*[,}]',
+          ).allMatches(source))
+            m.group(1)!,
+        },
+      ];
+      if (names.length < 2) continue;
+      final meta = template['@$key'];
+      final listed = meta is Map && meta['placeholders'] is Map
+          ? (meta['placeholders'] as Map).keys.toList()
+          : const [];
+      if (listed.join(',') != names.join(',')) {
+        wrong.add(
+          '$key: reads ${names.join(', ')}, lists ${listed.join(', ')}',
+        );
+      }
+    }
+    expect(wrong, isEmpty, reason: wrong.join('\n'));
+  });
+
   group('placeholder parity', () {
     for (final locale in _requiredLocales.where((l) => l != 'en')) {
       test('app_$locale.arb uses the same placeholders as the template', () {

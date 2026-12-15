@@ -6,19 +6,14 @@ import 'dart:math';
 
 /// Board sizes. Each holds an even number of cards so every symbol pairs up.
 enum MemoryLevel {
-  easy(label: 'Easy', columns: 4, rows: 4),
-  medium(label: 'Medium', columns: 4, rows: 5),
-  hard(label: 'Hard', columns: 5, rows: 6);
+  easy(columns: 4, rows: 4),
+  medium(columns: 4, rows: 5),
+  hard(columns: 5, rows: 6);
 
-  final String label;
   final int columns;
   final int rows;
 
-  const MemoryLevel({
-    required this.label,
-    required this.columns,
-    required this.rows,
-  });
+  const MemoryLevel({required this.columns, required this.rows});
 
   int get cardCount => columns * rows;
 

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/design.dart';
 import 'logic.dart';
+import 'word_list.dart';
 
 /// Hangman — guess the hidden word before the drawing is finished.
 ///
@@ -19,18 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Guess the hidden word one letter at a time.',
-  rules: [
-    'Tap a letter to guess it.',
-    'Correct letters are revealed wherever they appear.',
-    'Each wrong letter draws another part of the figure.',
-    'Six wrong guesses and the round is lost.',
-  ],
-  tips: [
-    'Start with vowels — every word has at least one.',
-    'The category is a real hint; use it to narrow the field.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g19Objective,
+  rules: [l.g19Rule1, l.g19Rule2, l.g19Rule3, l.g19Rule4],
+  tips: [l.g19Tip1, l.g19Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -107,27 +100,28 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Hangman',
-      rules: _rules,
+      title: l.game19Name,
+      rules: _rules(l),
       onRestart: _newGame,
       actions: [
         PopupMenuButton<int>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Word length',
+          tooltip: l.g19WordLength,
           initialValue: _game.level == null ? 0 : _game.level!.index + 1,
           onSelected: _setLevel,
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 0, child: Text('Any length')),
-            for (final l in HangmanLevel.values)
+            PopupMenuItem(value: 0, child: Text(l.g19AnyLength)),
+            for (final level in HangmanLevel.values)
               PopupMenuItem(
-                value: l.index + 1,
-                child: Text(switch (l) {
-                  HangmanLevel.easy => 'Easy — 8 letters or more',
-                  HangmanLevel.medium => 'Medium — 7 letters',
-                  HangmanLevel.hard => 'Hard — 6 letters or fewer',
+                value: level.index + 1,
+                child: Text(switch (level) {
+                  HangmanLevel.easy => l.g19Easy,
+                  HangmanLevel.medium => l.g19Medium,
+                  HangmanLevel.hard => l.g19Hard,
                 }),
               ),
           ],
@@ -137,13 +131,13 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Streak',
+            label: l.commonStreak,
             value: _game.streak,
             highlighted: true,
           ),
-          ScorePill(label: 'Lives', value: '${_game.livesLeft}/$kMaxWrong'),
+          ScorePill(label: l.g19Lives, value: '${_game.livesLeft}/$kMaxWrong'),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -153,13 +147,13 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: _game.hasWon ? GameOutcome.won : GameOutcome.lost,
               message: _game.hasWon
-                  ? 'You got "${_game.word}"'
-                  : 'The word was "${_game.word}"',
+                  ? l.g19YouGot(_game.word)
+                  : l.g19WordWas(_game.word),
               isNewRecord: _isNewRecord,
               // Winning continues the streak; losing has already cleared it,
               // so either way the next word is the right next step.
               onPlayAgain: _nextRound,
-              playAgainLabel: 'Next Word',
+              playAgainLabel: l.g19NextWord,
             )
           : null,
       body: Column(
@@ -172,7 +166,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           const SizedBox(height: Insets.sm),
           Text(
-            _game.category.toUpperCase(),
+            topicName(l, _game.category).toUpperCase(),
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               letterSpacing: 1.2,
@@ -204,7 +198,9 @@ class _WordDisplay extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Semantics(
-      label: 'Word: ${letters.map((l) => l ?? 'blank').join(' ')}',
+      label: context.l10n.g19WordLabel(
+        letters.map((c) => c ?? context.l10n.g19Blank).join(' '),
+      ),
       excludeSemantics: true,
       child: Wrap(
         alignment: WrapAlignment.center,
@@ -304,12 +300,11 @@ class _Key extends StatelessWidget {
     };
 
     return Semantics(
-      label:
-          '$letter, ${switch (state) {
-            _KeyState.untried => 'not tried',
-            _KeyState.hit => 'correct',
-            _KeyState.miss => 'wrong',
-          }}',
+      label: context.l10n.commonCellState(letter, switch (state) {
+        _KeyState.untried => context.l10n.g19NotTried,
+        _KeyState.hit => context.l10n.g19Correct,
+        _KeyState.miss => context.l10n.g19Wrong,
+      }),
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
@@ -356,7 +351,7 @@ class _Gallows extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Semantics(
-      label: '$wrongCount of $kMaxWrong wrong guesses',
+      label: context.l10n.g19WrongGuesses(wrongCount, kMaxWrong),
       excludeSemantics: true,
       // The newest part draws itself in.
       child: TweenAnimationBuilder<double>(
@@ -457,3 +452,14 @@ class _GallowsPainter extends CustomPainter {
       oldDelegate.figureColor != figureColor ||
       oldDelegate.structureColor != structureColor;
 }
+
+/// A word topic in the player's language.
+String topicName(AppLocalizations l, HangmanTopic topic) => switch (topic) {
+  HangmanTopic.animals => l.g19TopicAnimals,
+  HangmanTopic.food => l.g19TopicFood,
+  HangmanTopic.places => l.g19TopicPlaces,
+  HangmanTopic.science => l.g19TopicScience,
+  HangmanTopic.sport => l.g19TopicSport,
+  HangmanTopic.art => l.g19TopicArt,
+  HangmanTopic.everyday => l.g19TopicEveryday,
+};

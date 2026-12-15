@@ -14,18 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Rotate the pipes so every tile is connected to the source.',
-  rules: [
-    'Tap a tile to turn it a quarter-turn clockwise.',
-    'Water flows from the top-left corner.',
-    'Filled pipes are highlighted; dry ones stay dim.',
-    'The puzzle is solved when every tile is fed and no pipe is left open.',
-  ],
-  tips: [
-    'Work outward from the source — a fed tile is settled.',
-    'Corner and edge tiles have fewer valid orientations.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g15Objective,
+  rules: [l.g15Rule1, l.g15Rule2, l.g15Rule3, l.g15Rule4],
+  tips: [l.g15Tip1, l.g15Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -97,41 +89,51 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Pipes',
-      rules: _rules,
+      title: l.game15Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.rotations > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<PipesLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in PipesLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Fix one tile',
+          tooltip: l.g15FixTile,
           onPressed: _game.isSolved ? null : _hint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Turns',
+            label: l.g15Turns,
             value: _game.rotations,
             highlighted: true,
           ),
-          ScorePill(label: 'Fed', value: '${(_game.progress * 100).round()}%'),
           ScorePill(
-            label: 'Best',
+            label: l.g15Fed,
+            value: '${(_game.progress * 100).round()}%',
+          ),
+          ScorePill(
+            label: l.commonBest,
             value: _bestRotations == null ? '—' : '$_bestRotations',
             icon: Icons.emoji_events,
           ),
@@ -140,10 +142,10 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Network complete in ${_game.rotations} turns',
+              message: l.g15Won(_game.rotations),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: GameBoard(
@@ -151,7 +153,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _PipeGrid(game: _game, onTap: _rotate),
       ),
       footer: Text(
-        'Tap a tile to rotate it.',
+        l.g15Hint,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -217,7 +219,7 @@ class _PipeTile extends StatelessWidget {
     final surface = GameSurface.of(context);
 
     return Semantics(
-      label: _describe(),
+      label: _describe(context.l10n),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -254,18 +256,20 @@ class _PipeTile extends StatelessWidget {
     );
   }
 
-  String _describe() {
+  String _describe(AppLocalizations l) {
     final (row, col) = cell;
     final sides = [
-      if (mask & Dir.north != 0) 'up',
-      if (mask & Dir.east != 0) 'right',
-      if (mask & Dir.south != 0) 'down',
-      if (mask & Dir.west != 0) 'left',
+      if (mask & Dir.north != 0) l.commonDirUp,
+      if (mask & Dir.east != 0) l.commonDirRight,
+      if (mask & Dir.south != 0) l.commonDirDown,
+      if (mask & Dir.west != 0) l.commonDirLeft,
     ].join(', ');
+    final flow = isFilled ? l.g15Flowing : l.g15Dry;
 
-    return 'Row ${row + 1}, column ${col + 1}, '
-        '${isSource ? 'source, ' : ''}'
-        'open $sides, ${isFilled ? 'flowing' : 'dry'}';
+    return l.commonCellState(
+      l.commonCellAt(row + 1, col + 1),
+      isSource ? l.g15SourceTile(sides, flow) : l.g15Tile(sides, flow),
+    );
   }
 }
 

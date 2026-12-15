@@ -14,37 +14,38 @@
 /// can be checked against external solvers.
 library;
 
-/// A named level.
+/// A level. Its [id] is not shown: the screen names it in the player's
+/// language (`sokobanLevelName`).
 class SokobanLevel {
-  final String name;
+  final String id;
   final List<String> rows;
 
-  const SokobanLevel({required this.name, required this.rows});
+  const SokobanLevel({required this.id, required this.rows});
 }
 
 /// Levels in rough order of difficulty.
 ///
 /// CLAUDE.md asks for 10+; the game shipped with four.
 const List<SokobanLevel> kSokobanLevels = [
-  SokobanLevel(name: 'First Steps', rows: ['#####', '#@\$.#', '#####']),
+  SokobanLevel(id: 'first-steps', rows: ['#####', '#@\$.#', '#####']),
   SokobanLevel(
-    name: 'Two Boxes',
+    id: 'two-boxes',
     rows: ['######', '#@ \$.#', '#  \$.#', '######'],
   ),
   SokobanLevel(
-    name: 'Corner Store',
+    id: 'corner-store',
     rows: ['######', '#.   #', '# \$  #', '#  @ #', '#    #', '######'],
   ),
   SokobanLevel(
-    name: 'Side by Side',
+    id: 'side-by-side',
     rows: ['#######', '#     #', '# \$\$  #', '# ..  #', '#  @  #', '#######'],
   ),
   SokobanLevel(
-    name: 'The Corridor',
+    id: 'corridor',
     rows: ['#######', '#.    #', '#.\$\$ @#', '#     #', '#######'],
   ),
   SokobanLevel(
-    name: 'Crossing',
+    id: 'crossing',
     rows: [
       '#######',
       '#  .  #',
@@ -56,7 +57,7 @@ const List<SokobanLevel> kSokobanLevels = [
     ],
   ),
   SokobanLevel(
-    name: 'Three in a Row',
+    id: 'three-in-a-row',
     rows: [
       '#######',
       '#  @  #',
@@ -68,11 +69,11 @@ const List<SokobanLevel> kSokobanLevels = [
     ],
   ),
   SokobanLevel(
-    name: 'Around the Block',
+    id: 'around-the-block',
     rows: ['#######', '#.    #', '# \$## #', '# \$  .#', '#  @  #', '#######'],
   ),
   SokobanLevel(
-    name: 'The Pantry',
+    id: 'pantry',
     rows: [
       '########',
       '#      #',
@@ -84,7 +85,7 @@ const List<SokobanLevel> kSokobanLevels = [
     ],
   ),
   SokobanLevel(
-    name: 'Zig Zag',
+    id: 'zig-zag',
     rows: [
       '########',
       '#      #',
@@ -95,7 +96,7 @@ const List<SokobanLevel> kSokobanLevels = [
     ],
   ),
   SokobanLevel(
-    name: 'Four Corners',
+    id: 'four-corners',
     rows: [
       '#######',
       '#.   .#',
@@ -107,7 +108,7 @@ const List<SokobanLevel> kSokobanLevels = [
     ],
   ),
   SokobanLevel(
-    name: 'The Warehouse',
+    id: 'warehouse',
     rows: [
       '########',
       '#   #  #',

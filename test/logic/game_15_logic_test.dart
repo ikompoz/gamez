@@ -21,8 +21,11 @@ void main() {
       expect(Dir.rotate(Dir.north), Dir.east);
       expect(Dir.rotate(Dir.east), Dir.south);
       expect(Dir.rotate(Dir.south), Dir.west);
-      expect(Dir.rotate(Dir.west), Dir.north,
-          reason: 'west must wrap back to north');
+      expect(
+        Dir.rotate(Dir.west),
+        Dir.north,
+        reason: 'west must wrap back to north',
+      );
     });
 
     test('opposites pair up', () {
@@ -158,8 +161,11 @@ void main() {
       ]);
 
       expect(game.filledCells.length, 4);
-      expect(game.isSolved, isFalse,
-          reason: 'a pipe with an open end is not a finished network');
+      expect(
+        game.isSolved,
+        isFalse,
+        reason: 'a pipe with an open end is not a finished network',
+      );
     });
 
     test('a pipe pointing into a closed neighbour is a leak', () {
@@ -233,16 +239,22 @@ void main() {
           var guard = 0;
           while (game.applyHint() && guard++ < 5000) {}
 
-          expect(game.isSolved, isTrue,
-              reason: '${level.label} seed $seed was not solvable');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${level.name} seed $seed was not solvable',
+          );
         }
       }
     });
 
     test('never deals a solved board', () {
       for (var seed = 0; seed < 25; seed++) {
-        expect(PipesGame(random: Random(seed)).isSolved, isFalse,
-            reason: 'seed $seed started solved');
+        expect(
+          PipesGame(random: Random(seed)).isSolved,
+          isFalse,
+          reason: 'seed $seed started solved',
+        );
       }
     });
 
@@ -253,8 +265,11 @@ void main() {
 
         for (var r = 0; r < game.size; r++) {
           for (var c = 0; c < game.size; c++) {
-            expect(game.maskAt((r, c)), isNot(0),
-                reason: 'seed $seed left ($r,$c) blank');
+            expect(
+              game.maskAt((r, c)),
+              isNot(0),
+              reason: 'seed $seed left ($r,$c) blank',
+            );
           }
         }
       }

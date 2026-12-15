@@ -15,18 +15,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Push every box onto a marked goal square.',
-  rules: [
-    'Swipe, or use the arrow keys, to walk.',
-    'Walking into a box pushes it one square.',
-    'You can only push — never pull — and only one box at a time.',
-    'A box with walls on two adjacent sides can never move again.',
-  ],
-  tips: [
-    'Boxes pushed into a corner are stuck; the game will warn you.',
-    'Undo freely — planning ahead beats guessing.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g14Objective,
+  rules: [l.g14Rule1, l.g14Rule2, l.g14Rule3, l.g14Rule4],
+  tips: [l.g14Tip1, l.g14Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -125,14 +117,14 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  Widget? _buildBanner() {
+  Widget? _buildBanner(AppLocalizations l) {
     if (_game.isSolved) {
       return WinBanner(
         outcome: GameOutcome.won,
-        message: 'Level complete in ${_game.moves} moves',
-        detail: '${_game.pushes} pushes.',
+        message: l.g14Complete(_game.moves),
+        detail: l.g14Pushes(_game.pushes),
         onPlayAgain: _nextLevel,
-        playAgainLabel: 'Next Level',
+        playAgainLabel: l.commonNextLevel,
       );
     }
 
@@ -141,10 +133,10 @@ class _GameScreenState extends State<GameScreen> {
     if (_game.isDeadlocked) {
       return WinBanner(
         outcome: GameOutcome.lost,
-        message: 'A box is stuck in a corner',
-        detail: 'Undo, or restart the level.',
+        message: l.g14Stuck,
+        detail: l.g14StuckDetail,
         onPlayAgain: _restartLevel,
-        playAgainLabel: 'Restart',
+        playAgainLabel: l.commonRestart,
       );
     }
     return null;
@@ -152,62 +144,65 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return KeyboardListener(
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: _handleKey,
       child: GameScaffold(
-        title: 'Sokoban',
-        rules: _rules,
+        title: l.game14Name,
+        rules: _rules(l),
         onRestart: _restartLevel,
         confirmRestart: _game.moves > 0 && !_game.isSolved,
         actions: [
           PopupMenuButton<int>(
             icon: const Icon(Icons.list),
-            tooltip: 'Choose level',
+            tooltip: l.commonChooseLevel,
             initialValue: _levelIndex,
             onSelected: _goToLevel,
             itemBuilder: (_) => [
               for (var i = 0; i < kSokobanLevels.length; i++)
                 PopupMenuItem(
                   value: i,
-                  child: Text('${i + 1}. ${kSokobanLevels[i].name}'),
+                  child: Text(
+                    '${i + 1}. ${sokobanLevelName(l, kSokobanLevels[i].id)}',
+                  ),
                 ),
             ],
           ),
           IconButton(
             icon: const Icon(Icons.undo),
-            tooltip: 'Undo',
+            tooltip: l.commonUndo,
             onPressed: _game.canUndo ? _undo : null,
           ),
         ],
         statusBar: ScoreBar(
           pills: [
             ScorePill(
-              label: 'Level',
+              label: l.commonLevel,
               value: '${_levelIndex + 1}/${_game.levelCount}',
               highlighted: true,
             ),
             ScorePill(
-              label: 'Boxes',
+              label: l.g14Boxes,
               value: '${_game.boxesOnGoals}/${_game.goalCount}',
             ),
-            ScorePill.number(label: 'Moves', value: _game.moves),
+            ScorePill.number(label: l.commonMoves, value: _game.moves),
             ScorePill.number(
-              label: 'Done',
+              label: l.g14Done,
               value: _levelsCompleted,
               icon: Icons.emoji_events,
             ),
           ],
         ),
-        banner: _buildBanner(),
+        banner: _buildBanner(l),
         body: GestureDetector(
           onHorizontalDragEnd: _handleSwipe,
           onVerticalDragEnd: _handleSwipe,
           child: _Warehouse(game: _game),
         ),
         footer: Text(
-          _game.levelName,
+          sokobanLevelName(l, _game.levelId),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -265,7 +260,7 @@ class _Tile extends StatelessWidget {
     final stuck = hasBox && game.isBoxStuck(cell);
 
     return Semantics(
-      label: _describe(isWall, isGoal, hasBox, isPlayer),
+      label: _describe(context.l10n, isWall, isGoal, hasBox, isPlayer),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.all(1),
@@ -338,14 +333,40 @@ class _Tile extends StatelessWidget {
     );
   }
 
-  String _describe(bool isWall, bool isGoal, bool hasBox, bool isPlayer) {
+  String _describe(
+    AppLocalizations l,
+    bool isWall,
+    bool isGoal,
+    bool hasBox,
+    bool isPlayer,
+  ) {
     final (row, col) = cell;
-    final where = 'Row ${row + 1}, column ${col + 1}';
-
-    if (isWall) return '$where, wall';
-    if (isPlayer) return '$where, you${isGoal ? ' on a goal' : ''}';
-    if (hasBox) return '$where, box${isGoal ? ' on a goal' : ''}';
-    if (isGoal) return '$where, goal';
-    return '$where, floor';
+    final state = isWall
+        ? l.g14Wall
+        : isPlayer
+        ? (isGoal ? l.g14YouOnGoal : l.g14You)
+        : hasBox
+        ? (isGoal ? l.g14BoxOnGoal : l.g14Box)
+        : isGoal
+        ? l.g14Goal
+        : l.g14Floor;
+    return l.commonCellState(l.commonCellAt(row + 1, col + 1), state);
   }
 }
+
+/// A level's name in the player's language, from its id in `levels.dart`.
+String sokobanLevelName(AppLocalizations l, String id) => switch (id) {
+  'first-steps' => l.g14LevelFirstSteps,
+  'two-boxes' => l.g14LevelTwoBoxes,
+  'corner-store' => l.g14LevelCornerStore,
+  'side-by-side' => l.g14LevelSideBySide,
+  'corridor' => l.g14LevelCorridor,
+  'crossing' => l.g14LevelCrossing,
+  'three-in-a-row' => l.g14LevelThreeInARow,
+  'around-the-block' => l.g14LevelAroundTheBlock,
+  'pantry' => l.g14LevelPantry,
+  'zig-zag' => l.g14LevelZigZag,
+  'four-corners' => l.g14LevelFourCorners,
+  'warehouse' => l.g14LevelWarehouse,
+  _ => id,
+};

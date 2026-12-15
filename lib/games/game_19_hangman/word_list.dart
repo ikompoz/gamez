@@ -9,18 +9,25 @@
 /// display comfortably on a phone.
 library;
 
+/// What a group of words is about; the screen names it in the player's
+/// language.
+enum HangmanTopic { animals, food, places, science, sport, art, everyday }
+
 /// A themed group of words.
 class WordCategory {
-  final String name;
+  final HangmanTopic topic;
   final List<String> words;
 
-  const WordCategory({required this.name, required this.words});
+  const WordCategory({required this.topic, required this.words});
+
+  /// The topic's id, for test messages.
+  String get name => topic.name;
 }
 
 /// Every category Hangman draws from.
 const List<WordCategory> kHangmanCategories = [
   WordCategory(
-    name: 'Animals',
+    topic: HangmanTopic.animals,
     words: [
       'badger',
       'beetle',
@@ -77,7 +84,7 @@ const List<WordCategory> kHangmanCategories = [
     ],
   ),
   WordCategory(
-    name: 'Food & Drink',
+    topic: HangmanTopic.food,
     words: [
       'almond',
       'apricot',
@@ -146,7 +153,7 @@ const List<WordCategory> kHangmanCategories = [
     ],
   ),
   WordCategory(
-    name: 'Places',
+    topic: HangmanTopic.places,
     words: [
       'airport',
       'bakery',
@@ -204,7 +211,7 @@ const List<WordCategory> kHangmanCategories = [
     ],
   ),
   WordCategory(
-    name: 'Science',
+    topic: HangmanTopic.science,
     words: [
       'antibody',
       'asteroid',
@@ -268,7 +275,7 @@ const List<WordCategory> kHangmanCategories = [
     ],
   ),
   WordCategory(
-    name: 'Sport & Games',
+    topic: HangmanTopic.sport,
     words: [
       'archery',
       'athlete',
@@ -322,7 +329,7 @@ const List<WordCategory> kHangmanCategories = [
     ],
   ),
   WordCategory(
-    name: 'Music & Art',
+    topic: HangmanTopic.art,
     words: [
       'acoustic',
       'ballad',
@@ -377,7 +384,7 @@ const List<WordCategory> kHangmanCategories = [
     ],
   ),
   WordCategory(
-    name: 'Everyday',
+    topic: HangmanTopic.everyday,
     words: [
       'blanket',
       'bottle',

@@ -14,18 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Connect each pair of matching dots and fill every square.',
-  rules: [
-    'Drag from one dot to its partner to draw a pipe.',
-    'Pipes may not cross — drawing over another pipe cuts it short.',
-    'Drag back along a pipe to undo part of it.',
-    'The puzzle is solved only when every square is covered.',
-  ],
-  tips: [
-    'Start with dots in corners and along edges — they have fewer routes.',
-    'If a square can only be reached by one colour, that colour must use it.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g13Objective,
+  rules: [l.g13Rule1, l.g13Rule2, l.g13Rule3, l.g13Rule4],
+  tips: [l.g13Tip1, l.g13Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -118,44 +110,51 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Flow Free',
-      rules: _rules,
+      title: l.game13Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.connectedCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<FlowLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in FlowLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.backspace_outlined),
-          tooltip: 'Clear all pipes',
+          tooltip: l.g13ClearAll,
           onPressed: _game.isSolved ? null : () => setState(_game.clearAll),
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Pairs',
+            label: l.commonPairs,
             value: '${_game.connectedCount}/${_game.colorCount}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Filled',
+            label: l.g13Filled,
             value: '${_game.filledCount}/${_game.size * _game.size}',
           ),
           ScorePill.number(
-            label: 'Solved',
+            label: l.commonSolved,
             value: _solved,
             icon: Icons.emoji_events,
           ),
@@ -164,10 +163,10 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every pipe connected',
-              detail: 'Board filled with ${_game.colorCount} colours.',
+              message: l.g13Won,
+              detail: l.g13WonDetail(_game.colorCount),
               onPlayAgain: _newGame,
-              playAgainLabel: 'Next Puzzle',
+              playAgainLabel: l.commonNextPuzzle,
             )
           : null,
       body: _Board(
@@ -178,7 +177,7 @@ class _GameScreenState extends State<GameScreen> {
         onDragEnd: _endDrag,
       ),
       footer: Text(
-        'Drag from a dot to its matching pair.',
+        l.g13Hint,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),

@@ -75,8 +75,11 @@ void main() {
         final secret = List.generate(4, (_) => random.nextInt(6));
         final result = MastermindGame.evaluate(guess, secret);
 
-        expect(result.exact + result.partial, lessThanOrEqualTo(4),
-            reason: 'guess $guess vs secret $secret');
+        expect(
+          result.exact + result.partial,
+          lessThanOrEqualTo(4),
+          reason: 'guess $guess vs secret $secret',
+        );
       }
     });
 
@@ -102,8 +105,11 @@ void main() {
       for (final level in MastermindLevel.values) {
         final game = MastermindGame(level: level, random: Random(2));
         for (final color in game.secret) {
-          expect(color, inInclusiveRange(0, level.colors - 1),
-              reason: '${level.label} produced colour $color');
+          expect(
+            color,
+            inInclusiveRange(0, level.colors - 1),
+            reason: '${level.name} produced colour $color',
+          );
         }
       }
     });
@@ -115,8 +121,11 @@ void main() {
           level: MastermindLevel.easy,
           random: Random(seed),
         );
-        expect(game.secret.toSet(), hasLength(game.secret.length),
-            reason: 'seed $seed repeated a colour');
+        expect(
+          game.secret.toSet(),
+          hasLength(game.secret.length),
+          reason: 'seed $seed repeated a colour',
+        );
       }
     });
 
@@ -248,10 +257,12 @@ void main() {
 
   group('consistent codes', () {
     test('every code is consistent before any guess', () {
-      final game = MastermindGame.withSecret(
-        [0, 1, 2, 3],
-        level: MastermindLevel.medium,
-      );
+      final game = MastermindGame.withSecret([
+        0,
+        1,
+        2,
+        3,
+      ], level: MastermindLevel.medium);
       // 6 colours over 4 slots.
       expect(game.consistentCodes(), hasLength(1296));
     });
@@ -292,10 +303,12 @@ void main() {
     });
 
     test('easy excludes codes that repeat a colour', () {
-      final game = MastermindGame.withSecret(
-        [0, 1, 2, 3],
-        level: MastermindLevel.easy,
-      );
+      final game = MastermindGame.withSecret([
+        0,
+        1,
+        2,
+        3,
+      ], level: MastermindLevel.easy);
 
       for (final candidate in game.consistentCodes()) {
         expect(candidate.toSet(), hasLength(candidate.length));
@@ -370,16 +383,20 @@ void main() {
     });
 
     test('a harder palette scores higher for the same speed', () {
-      final medium = MastermindGame.withSecret(
-        [0, 1, 2, 3],
-        level: MastermindLevel.medium,
-      );
+      final medium = MastermindGame.withSecret([
+        0,
+        1,
+        2,
+        3,
+      ], level: MastermindLevel.medium);
       _guess(medium, [0, 1, 2, 3]);
 
-      final hard = MastermindGame.withSecret(
-        [0, 1, 2, 3],
-        level: MastermindLevel.hard,
-      );
+      final hard = MastermindGame.withSecret([
+        0,
+        1,
+        2,
+        3,
+      ], level: MastermindLevel.hard);
       _guess(hard, [0, 1, 2, 3]);
 
       expect(hard.score, greaterThan(medium.score));
@@ -401,16 +418,22 @@ void main() {
     });
 
     test('levels widen the palette', () {
-      expect(MastermindLevel.easy.colors,
-          lessThan(MastermindLevel.medium.colors));
-      expect(MastermindLevel.medium.colors,
-          lessThan(MastermindLevel.hard.colors));
+      expect(
+        MastermindLevel.easy.colors,
+        lessThan(MastermindLevel.medium.colors),
+      );
+      expect(
+        MastermindLevel.medium.colors,
+        lessThan(MastermindLevel.hard.colors),
+      );
     });
 
     test('easy has at least as many colours as slots', () {
       // Otherwise a no-repeat secret could not be built.
-      expect(MastermindLevel.easy.colors,
-          greaterThanOrEqualTo(MastermindGame.codeLength));
+      expect(
+        MastermindLevel.easy.colors,
+        greaterThanOrEqualTo(MastermindGame.codeLength),
+      );
     });
   });
 

@@ -22,20 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Sink all five enemy ships before the computer sinks yours.',
-  rules: [
-    'Tap a square on the enemy grid to fire.',
-    'A red square is a hit, a pale dot is a miss.',
-    'Ships are 5, 4, 3, 3 and 2 squares long.',
-    'The computer fires back after every shot you take. Choose how well '
-        'it aims from the menu: Easy fires at random, Normal hunts around '
-        'a hit, Hard aims where your ships could still be.',
-  ],
-  tips: [
-    'Sweep in a diagonal lattice — no ship can hide from it.',
-    'Once you hit, work along the row and column to find the rest.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g18Objective,
+  rules: [l.g18Rule1, l.g18Rule2, l.g18Rule3, l.g18Rule4],
+  tips: [l.g18Tip1, l.g18Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -45,8 +35,11 @@ class _GameScreenState extends State<GameScreen> {
   late AiLevel _level = widget.aiLevel;
   int _wins = 0;
 
-  /// The most recent event, shown so the player knows what just happened.
-  String _lastEvent = 'Take your first shot.';
+  /// The player's most recent shot (null before the first), and whether the
+  /// computer's reply sank one of their ships: shown so the player knows
+  /// what just happened.
+  ShotResult? _lastShot;
+  bool _lostShip = false;
 
   @override
   void initState() {
@@ -74,7 +67,8 @@ class _GameScreenState extends State<GameScreen> {
       } else {
         _game.newGame();
       }
-      _lastEvent = 'Take your first shot.';
+      _lastShot = null;
+      _lostShip = false;
     });
   }
 
@@ -96,7 +90,12 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     setState(() {
-      _lastEvent = _describeTurn(result, playerShipsBefore: playerShipsBefore);
+      _lastShot = result;
+      // The AI's reply is inferred from what changed on your board, which
+      // avoids threading its result back through the game object.
+      _lostShip =
+          _game.phase != BattleshipPhase.won &&
+          _game.playerShipsRemaining < playerShipsBefore;
     });
 
     if (_game.phase == BattleshipPhase.won) {
@@ -106,49 +105,43 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// Narrates the player's shot and the computer's reply.
-  String _describeTurn(ShotResult result, {required int playerShipsBefore}) {
-    final yours = switch (result) {
-      ShotResult.sunk => 'You sank an enemy ship!',
-      ShotResult.hit => 'Direct hit!',
-      ShotResult.miss => 'You missed.',
+  String _lastEvent(AppLocalizations l) {
+    final yours = switch (_lastShot) {
+      null => l.g18FirstShot,
+      ShotResult.sunk => l.g18YouSank,
+      ShotResult.hit => l.g18Hit,
+      ShotResult.miss => l.g18Miss,
       ShotResult.invalid => '',
     };
-
-    if (_game.phase == BattleshipPhase.won) return yours;
-
-    // The AI's reply is inferred from what changed on your board, which
-    // avoids threading its result back through the game object.
-    if (_game.playerShipsRemaining < playerShipsBefore) {
-      return '$yours They sank one of yours.';
-    }
-    return yours;
+    return _lostShip ? l.g18TheySank(yours) : yours;
   }
 
   bool get _isNewRecord => _game.phase == BattleshipPhase.won && _wins > 0;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Battleship',
-      rules: _rules,
+      title: l.game18Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.shotsFired > 0 && !_game.isOver,
       actions: [
         PopupMenuButton<AiLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Opponent',
+          tooltip: l.g18Opponent,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
-            for (final l in AiLevel.values)
+            for (final level in AiLevel.values)
               PopupMenuItem(
-                value: l,
-                child: Text(switch (l) {
-                  AiLevel.easy => 'Easy — fires at random',
-                  AiLevel.normal => 'Normal — hunts after a hit',
-                  AiLevel.hard => 'Hard — aims where ships fit',
+                value: level,
+                child: Text(switch (level) {
+                  AiLevel.easy => l.g18AiEasy,
+                  AiLevel.normal => l.g18AiNormal,
+                  AiLevel.hard => l.g18AiHard,
                 }),
               ),
           ],
@@ -157,34 +150,38 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Shots',
+            label: l.g18Shots,
             value: _game.shotsFired,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Enemy',
+            label: l.g18Enemy,
             value: '${_game.enemyShipsRemaining}/${kFleet.length}',
           ),
           ScorePill(
-            label: 'Yours',
+            label: l.g18Yours,
             value: '${_game.playerShipsRemaining}/${kFleet.length}',
           ),
-          ScorePill(label: 'Wins', value: '$_wins', icon: Icons.emoji_events),
+          ScorePill(
+            label: l.commonWins,
+            value: '$_wins',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
       banner: switch (_game.phase) {
         BattleshipPhase.won => WinBanner(
           outcome: GameOutcome.won,
-          message: 'Enemy fleet destroyed in ${_game.shotsFired} shots',
+          message: l.g18Won(_game.shotsFired),
           isNewRecord: _isNewRecord,
           onPlayAgain: _newGame,
-          playAgainLabel: 'New Battle',
+          playAgainLabel: l.g18NewBattle,
         ),
         BattleshipPhase.lost => WinBanner(
           outcome: GameOutcome.lost,
-          message: 'Your fleet was sunk',
+          message: l.g18Lost,
           onPlayAgain: _newGame,
-          playAgainLabel: 'New Battle',
+          playAgainLabel: l.g18NewBattle,
         ),
         BattleshipPhase.playing => null,
       },
@@ -194,16 +191,16 @@ class _GameScreenState extends State<GameScreen> {
         child: Column(
           children: [
             _BoardSection(
-              title: 'Enemy waters',
-              subtitle: 'Tap to fire',
+              title: l.g18EnemyWaters,
+              subtitle: l.g18TapToFire,
               board: _game.enemyBoard,
               revealShips: _game.isOver,
               onTap: _game.isOver ? null : _fireAt,
             ),
             const SizedBox(height: Insets.md),
             _BoardSection(
-              title: 'Your fleet',
-              subtitle: 'Incoming fire',
+              title: l.g18YourFleet,
+              subtitle: l.g18IncomingFire,
               board: _game.playerBoard,
               revealShips: true,
               onTap: null,
@@ -212,7 +209,7 @@ class _GameScreenState extends State<GameScreen> {
         ),
       ),
       footer: Text(
-        _lastEvent,
+        _lastEvent(l),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall,
       ),
@@ -244,18 +241,26 @@ class _BoardSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: Insets.xs),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(title, style: context.look.text.display(18)),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+          padding: const EdgeInsets.fromLTRB(
+            Insets.sm,
+            0,
+            Insets.sm,
+            Insets.xs,
+          ),
+          child: Directionality(
+            textDirection: context.languageDirection,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(title, style: context.look.text.display(18)),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         AspectRatio(
@@ -346,7 +351,7 @@ class _GridCell extends StatelessWidget {
         : sea;
 
     return Semantics(
-      label: _describe(isHit: isHit, isMiss: isMiss, ship: ship),
+      label: _describe(context.l10n, isHit: isHit, isMiss: isMiss, ship: ship),
       button: onTap != null,
       excludeSemantics: true,
       child: GestureDetector(
@@ -391,20 +396,31 @@ class _GridCell extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required bool isHit,
     required bool isMiss,
     required Ship? ship,
   }) {
     final (row, col) = cell;
-    final position = 'Row ${row + 1}, column ${col + 1}';
-
-    if (isHit) {
-      final sunk = ship != null && ship.isSunk;
-      return '$position, hit${sunk ? ', ${ship.name} sunk' : ''}';
-    }
-    if (isMiss) return '$position, miss';
-    if (revealShips && ship != null) return '$position, ${ship.name}';
-    return '$position, unknown';
+    final state = isHit
+        ? (ship != null && ship.isSunk
+              ? l.g18HitSunk(shipName(l, ship.type))
+              : l.g18HitCell)
+        : isMiss
+        ? l.g18MissCell
+        : revealShips && ship != null
+        ? shipName(l, ship.type)
+        : l.g18Unknown;
+    return l.commonCellState(l.commonCellAt(row + 1, col + 1), state);
   }
 }
+
+/// A class of ship in the player's language.
+String shipName(AppLocalizations l, ShipType type) => switch (type) {
+  ShipType.carrier => l.g18Carrier,
+  ShipType.battleship => l.g18Battleship,
+  ShipType.cruiser => l.g18Cruiser,
+  ShipType.submarine => l.g18Submarine,
+  ShipType.destroyer => l.g18Destroyer,
+};

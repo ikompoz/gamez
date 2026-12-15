@@ -100,7 +100,9 @@ void main() {
 
     final category = HangmanGame(random: Random(_seed)).category;
 
-    expect(find.text(category.toUpperCase()), findsOneWidget);
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    expect(find.text(topicName(en, category).toUpperCase()), findsOneWidget);
   });
 
   testWidgets('the word starts hidden', (tester) async {

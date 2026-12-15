@@ -27,20 +27,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Find all ten hidden words in the letter grid.',
-  rules: [
-    'Words run in any direction, including backwards and diagonally — '
-        'except on Easy, where they only run left to right or downwards.',
-    'Pick Easy (10×10), Normal (12×12) or Hard (14×14) from the menu.',
-    'Drag from the first letter to the last to claim a word.',
-    'Found words are highlighted and crossed off the list.',
-    'The puzzle is done when every word is found.',
-  ],
-  tips: [
-    'Scan for unusual letters — Q, X and Z narrow things down fast.',
-    'Check the diagonals; they are the easiest to overlook.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g20Objective,
+  rules: [l.g20Rule1, l.g20Rule2, l.g20Rule3, l.g20Rule4, l.g20Rule5],
+  tips: [l.g20Tip1, l.g20Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -179,24 +169,30 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Word Search',
-      rules: _rules,
+      title: l.game20Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.foundCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<WordSearchLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Level',
+          tooltip: l.commonLevel,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
-            for (final l in WordSearchLevel.values)
+            for (final level in WordSearchLevel.values)
               PopupMenuItem(
-                value: l,
+                value: level,
                 child: Text(
-                  '${l.label} — ${l.size}×${l.size}, ${l.words} words'
-                  '${l == WordSearchLevel.easy ? ", forwards only" : ""}',
+                  (level == WordSearchLevel.easy
+                      ? l.g20LevelOptionForwards
+                      : l.g20LevelOption)(
+                    levelName(l, level),
+                    level.size,
+                    level.words,
+                  ),
                 ),
               ),
           ],
@@ -205,13 +201,13 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Found',
+            label: l.commonFound,
             value: '${_game.foundCount}/${_game.words.length}',
             highlighted: true,
           ),
-          ScorePill.time(label: 'Time', value: _stopwatch.elapsed),
+          ScorePill.time(label: l.commonTime, value: _stopwatch.elapsed),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestSeconds == null
                 ? '—'
                 : ScorePill.formatDuration(Duration(seconds: _bestSeconds!)),
@@ -222,12 +218,10 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message:
-                  'All words found in '
-                  '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+              message: l.g20Won(ScorePill.formatDuration(_stopwatch.elapsed)),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: GameBoard(
@@ -354,9 +348,10 @@ class _LetterCell extends StatelessWidget {
     final foreground = isSelected ? ink.onLight : scheme.onSurface;
 
     return Semantics(
-      label:
-          'Row ${cell.$1 + 1}, column ${cell.$2 + 1}, $letter'
-          '${isFound ? ', found' : ''}',
+      label: context.l10n.commonCellState(
+        context.l10n.commonCellAt(cell.$1 + 1, cell.$2 + 1),
+        isFound ? context.l10n.g20LetterFound(letter) : letter,
+      ),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.all(1),

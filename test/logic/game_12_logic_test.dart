@@ -34,11 +34,7 @@ void main() {
     });
 
     test('claims a whole board of one colour', () {
-      final game = FloodFillGame.fromRows(const [
-        '000',
-        '000',
-        '000',
-      ]);
+      final game = FloodFillGame.fromRows(const ['000', '000', '000']);
 
       expect(game.ownedCount, 9);
       expect(game.isWon, isTrue);
@@ -64,10 +60,7 @@ void main() {
     });
 
     test('counts a move', () {
-      final game = FloodFillGame.fromRows(const [
-        '01',
-        '23',
-      ]);
+      final game = FloodFillGame.fromRows(const ['01', '23']);
 
       game.play(1);
       expect(game.moves, 1);
@@ -75,10 +68,7 @@ void main() {
     });
 
     test('replaying the current colour is refused', () {
-      final game = FloodFillGame.fromRows(const [
-        '01',
-        '23',
-      ]);
+      final game = FloodFillGame.fromRows(const ['01', '23']);
 
       // It would burn a move for no gain.
       expect(game.play(0), isNull);
@@ -86,10 +76,7 @@ void main() {
     });
 
     test('an out-of-range colour is refused', () {
-      final game = FloodFillGame.fromRows(const [
-        '01',
-        '23',
-      ]);
+      final game = FloodFillGame.fromRows(const ['01', '23']);
 
       expect(game.play(-1), isNull);
       expect(game.play(99), isNull);
@@ -135,13 +122,16 @@ void main() {
           if (color == game.currentColor) continue;
 
           final predicted = game.gainFor(color);
-          final probe = FloodFillGame.fromRows(
-            [for (final row in game.grid) row.join()],
-          );
+          final probe = FloodFillGame.fromRows([
+            for (final row in game.grid) row.join(),
+          ]);
           final actual = probe.play(color);
 
-          expect(actual, predicted,
-              reason: 'seed $seed colour $color mispredicted');
+          expect(
+            actual,
+            predicted,
+            reason: 'seed $seed colour $color mispredicted',
+          );
         }
       }
     });
@@ -206,10 +196,7 @@ void main() {
     });
 
     test('returns null once the game is over', () {
-      final game = FloodFillGame.fromRows(const [
-        '00',
-        '00',
-      ]);
+      final game = FloodFillGame.fromRows(const ['00', '00']);
 
       expect(game.isWon, isTrue);
       expect(game.hint(), isNull);
@@ -233,10 +220,7 @@ void main() {
 
   group('winning and losing', () {
     test('claiming every cell wins', () {
-      final game = FloodFillGame.fromRows(const [
-        '01',
-        '11',
-      ]);
+      final game = FloodFillGame.fromRows(const ['01', '11']);
 
       game.play(1);
 
@@ -261,10 +245,7 @@ void main() {
     });
 
     test('moves are refused once the game is over', () {
-      final game = FloodFillGame.fromRows(const [
-        '01',
-        '11',
-      ]);
+      final game = FloodFillGame.fromRows(const ['01', '11']);
       game.play(1);
 
       expect(game.play(2), isNull);
@@ -286,7 +267,7 @@ void main() {
     test('uses the level board size', () {
       for (final level in FloodLevel.values) {
         final game = FloodFillGame(level: level, random: Random(1));
-        expect(game.size, level.size, reason: level.label);
+        expect(game.size, level.size, reason: level.name);
         expect(game.grid.first.length, level.size);
       }
     });
@@ -335,8 +316,11 @@ void main() {
 
     test('harder levels allow proportionally more moves', () {
       for (final level in FloodLevel.values) {
-        expect(level.maxMoves, greaterThan(level.size),
-            reason: '${level.label} cannot be finished in ${level.maxMoves}');
+        expect(
+          level.maxMoves,
+          greaterThan(level.size),
+          reason: '${level.name} cannot be finished in ${level.maxMoves}',
+        );
       }
     });
   });

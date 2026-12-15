@@ -9,10 +9,7 @@ import 'package:gamez/games/game_18_battleship/logic.dart';
 Board _tinyBoard({int size = 3}) => Board(
   size: size,
   ships: [
-    Ship(
-      type: const ShipType(name: 'Destroyer', length: 2),
-      cells: const [(0, 0), (0, 1)],
-    ),
+    Ship(type: ShipType.destroyer, cells: const [(0, 0), (0, 1)]),
   ],
 );
 
@@ -30,7 +27,7 @@ void main() {
   group('Ship', () {
     test('starts afloat', () {
       final ship = Ship(
-        type: const ShipType(name: 'Cruiser', length: 3),
+        type: ShipType.cruiser,
         cells: const [(0, 0), (0, 1), (0, 2)],
       );
 
@@ -40,7 +37,7 @@ void main() {
 
     test('sinks only when every cell is hit', () {
       final ship = Ship(
-        type: const ShipType(name: 'Cruiser', length: 3),
+        type: ShipType.cruiser,
         cells: const [(0, 0), (0, 1), (0, 2)],
       );
 
@@ -55,7 +52,7 @@ void main() {
     test('the same cell hit twice does not sink it', () {
       // Hits are a set, so a repeat must not count toward the total.
       final ship = Ship(
-        type: const ShipType(name: 'Destroyer', length: 2),
+        type: ShipType.destroyer,
         cells: const [(0, 0), (0, 1)],
       );
 
@@ -67,7 +64,7 @@ void main() {
 
     test('a hit off the ship is refused', () {
       final ship = Ship(
-        type: const ShipType(name: 'Destroyer', length: 2),
+        type: ShipType.destroyer,
         cells: const [(0, 0), (0, 1)],
       );
 
@@ -77,7 +74,7 @@ void main() {
 
     test('cells cannot be modified through the getter', () {
       final ship = Ship(
-        type: const ShipType(name: 'Destroyer', length: 2),
+        type: ShipType.destroyer,
         cells: const [(0, 0), (0, 1)],
       );
 
@@ -358,10 +355,7 @@ void main() {
       final board = Board(
         size: 4,
         ships: [
-          Ship(
-            type: const ShipType(name: 'Destroyer', length: 2),
-            cells: const [(0, 0), (0, 1)],
-          ),
+          Ship(type: ShipType.destroyer, cells: const [(0, 0), (0, 1)]),
         ],
       );
       final game = BattleshipGame.fromBoards(
@@ -385,10 +379,7 @@ void main() {
       final board = Board(
         size: 5,
         ships: [
-          Ship(
-            type: const ShipType(name: 'Cruiser', length: 3),
-            cells: const [(2, 1), (2, 2), (2, 3)],
-          ),
+          Ship(type: ShipType.cruiser, cells: const [(2, 1), (2, 2), (2, 3)]),
         ],
       );
       final game = BattleshipGame.fromBoards(
@@ -422,10 +413,7 @@ void main() {
       final board = Board(
         size: 5,
         ships: [
-          Ship(
-            type: const ShipType(name: 'Cruiser', length: 3),
-            cells: const [(2, 1), (2, 2), (2, 3)],
-          ),
+          Ship(type: ShipType.cruiser, cells: const [(2, 1), (2, 2), (2, 3)]),
         ],
       );
       final game = BattleshipGame.fromBoards(
@@ -447,10 +435,7 @@ void main() {
       final board = Board(
         size: 5,
         ships: [
-          Ship(
-            type: const ShipType(name: 'Destroyer', length: 2),
-            cells: const [(2, 2), (2, 3)],
-          ),
+          Ship(type: ShipType.destroyer, cells: const [(2, 2), (2, 3)]),
         ],
       );
       final game = BattleshipGame.fromBoards(

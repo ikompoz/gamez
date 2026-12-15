@@ -231,7 +231,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.help_outline));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('ten hidden words'), findsWidgets);
+    expect(find.textContaining('every hidden word'), findsWidgets);
   });
 
   testWidgets('loads the persisted best time', (tester) async {

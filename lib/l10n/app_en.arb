@@ -511,5 +511,365 @@
   "g10AllOut": "{count, plural, one{All lights out in {count} move} other{All lights out in {count} moves}}",
   "g10Footer": "Tap a light to toggle it and its neighbours.",
   "g10On": "on",
-  "g10Off": "off"
+  "g10Off": "off",
+  "commonColorBlue": "Blue",
+  "commonColorYellow": "Yellow",
+  "commonColorGreen": "Green",
+  "commonColorRed": "Red",
+  "commonColorPurple": "Purple",
+  "commonColorCyan": "Cyan",
+  "commonColorPink": "Pink",
+  "commonColorOrange": "Orange",
+  "commonColorLime": "Lime",
+  "commonColorNavy": "Navy",
+  "commonNormal": "Normal",
+  "commonUndo": "Undo",
+  "commonRestart": "Restart",
+  "commonNewPuzzle": "New Puzzle",
+  "commonNextPuzzle": "Next Puzzle",
+  "commonNextLevel": "Next Level",
+  "commonPlayAgain": "Play Again",
+  "commonChooseLevel": "Choose level",
+  "commonPairs": "Pairs",
+  "commonFound": "Found",
+  "commonWins": "Wins",
+  "commonBestTime": "Best time: {time}",
+  "commonOutOfMoves": "Out of moves",
+  "commonDirUp": "up",
+  "commonDirDown": "down",
+  "commonDirLeft": "left",
+  "commonDirRight": "right",
+  "g11Objective": "Work out the hidden four-colour code within ten guesses.",
+  "g11Rule1": "Tap a slot to select it, then tap a colour to place it.",
+  "g11Rule2": "Submit once all four slots are filled.",
+  "g11Rule3": "A filled peg means a colour is right and in the right place.",
+  "g11Rule4": "A hollow peg means a colour is right but in the wrong place.",
+  "g11Rule5": "Peg positions do not tell you which slot they refer to.",
+  "g11Tip1": "Start by testing which colours appear at all, then place them.",
+  "g11Tip2": "A hint fills in a guess that fits everything you already know.",
+  "g11LevelOption": "{level} · {colors} colours",
+  "g11SuggestGuess": "Suggest a guess",
+  "g11Tries": "Tries",
+  "g11Cracked": "{count, plural, one{Cracked in {count} guess} other{Cracked in {count} guesses}}",
+  "g11OutOfGuesses": "Out of guesses",
+  "g11CodeWas": "The code was {code}.",
+  "g11EmptySlot": "Empty slot",
+  "g11FilledSlot": "Filled slot",
+  "g11Feedback": "{exact} exact, {misplaced} misplaced",
+  "g11Submit": "Submit guess",
+  "g12Objective": "Flood the entire board with a single colour before you run out of moves.",
+  "g12Rule1": "Your region starts at the top-left corner.",
+  "g12Rule2": "Pick a colour to repaint your whole region.",
+  "g12Rule3": "Any touching cells of that colour join your region.",
+  "g12Rule4": "Cells only connect up, down, left and right — never diagonally.",
+  "g12Tip1": "Each swatch shows how many cells it would win you.",
+  "g12Tip2": "The biggest immediate gain is not always the best long-term move.",
+  "g12PlayBestMove": "Play the best move",
+  "g12Claimed": "Claimed",
+  "g12Flooded": "{count, plural, one{Flooded in {count} move} other{Flooded in {count} moves}}",
+  "g12ToSpare": "{count} to spare.",
+  "g12ClaimedPercent": "{percent}% claimed.",
+  "g12CurrentColour": "Current colour",
+  "g12Gains": "{count, plural, one{Gains {count} cell} other{Gains {count} cells}}",
+  "g13Objective": "Connect each pair of matching dots and fill every square.",
+  "g13Rule1": "Drag from one dot to its partner to draw a pipe.",
+  "g13Rule2": "Pipes may not cross — drawing over another pipe cuts it short.",
+  "g13Rule3": "Drag back along a pipe to undo part of it.",
+  "g13Rule4": "The puzzle is solved only when every square is covered.",
+  "g13Tip1": "Start with dots in corners and along edges — they have fewer routes.",
+  "g13Tip2": "If a square can only be reached by one colour, that colour must use it.",
+  "g13ClearAll": "Clear all pipes",
+  "g13Filled": "Filled",
+  "g13Won": "Every pipe connected",
+  "g13WonDetail": "Board filled with {count} colours.",
+  "g13Hint": "Drag from a dot to its matching pair.",
+  "g14Objective": "Push every box onto a marked goal square.",
+  "g14Rule1": "Swipe, or use the arrow keys, to walk.",
+  "g14Rule2": "Walking into a box pushes it one square.",
+  "g14Rule3": "You can only push — never pull — and only one box at a time.",
+  "g14Rule4": "A box with walls on two adjacent sides can never move again.",
+  "g14Tip1": "Boxes pushed into a corner are stuck; the game will warn you.",
+  "g14Tip2": "Undo freely — planning ahead beats guessing.",
+  "g14Complete": "{count, plural, one{Level complete in {count} move} other{Level complete in {count} moves}}",
+  "g14Pushes": "{count, plural, one{{count} push.} other{{count} pushes.}}",
+  "g14Stuck": "A box is stuck in a corner",
+  "g14StuckDetail": "Undo, or restart the level.",
+  "g14Boxes": "Boxes",
+  "g14Done": "Done",
+  "g14Wall": "wall",
+  "g14You": "you",
+  "g14YouOnGoal": "you, on a goal",
+  "g14Box": "box",
+  "g14BoxOnGoal": "box, on a goal",
+  "g14Goal": "goal",
+  "g14Floor": "floor",
+  "g14LevelFirstSteps": "First Steps",
+  "g14LevelTwoBoxes": "Two Boxes",
+  "g14LevelCornerStore": "Corner Store",
+  "g14LevelSideBySide": "Side by Side",
+  "g14LevelCorridor": "The Corridor",
+  "g14LevelCrossing": "Crossing",
+  "g14LevelThreeInARow": "Three in a Row",
+  "g14LevelAroundTheBlock": "Around the Block",
+  "g14LevelPantry": "The Pantry",
+  "g14LevelZigZag": "Zig Zag",
+  "g14LevelFourCorners": "Four Corners",
+  "g14LevelWarehouse": "The Warehouse",
+  "g15Objective": "Rotate the pipes so every tile is connected to the source.",
+  "g15Rule1": "Tap a tile to turn it a quarter-turn clockwise.",
+  "g15Rule2": "Water flows from the top-left corner.",
+  "g15Rule3": "Filled pipes are highlighted; dry ones stay dim.",
+  "g15Rule4": "The puzzle is solved when every tile is fed and no pipe is left open.",
+  "g15Tip1": "Work outward from the source — a fed tile is settled.",
+  "g15Tip2": "Corner and edge tiles have fewer valid orientations.",
+  "g15FixTile": "Fix one tile",
+  "g15Turns": "Turns",
+  "g15Fed": "Fed",
+  "g15Won": "{count, plural, one{Network complete in {count} turn} other{Network complete in {count} turns}}",
+  "g15Hint": "Tap a tile to rotate it.",
+  "g15Tile": "open {sides}, {state}",
+  "g15SourceTile": "source, open {sides}, {state}",
+  "g15Flowing": "flowing",
+  "g15Dry": "dry",
+  "g16Objective": "Repeat the colour sequence. It grows by one every round.",
+  "g16Rule1": "Watch the pads light up in order.",
+  "g16Rule2": "Tap them back in the same order.",
+  "g16Rule3": "One wrong pad ends the run.",
+  "g16Rule4": "The sequence speeds up every five rounds.",
+  "g16Tip1": "Say the colours out loud — sound is easier to hold than sight.",
+  "g16Tip2": "Chunk long sequences into pairs rather than memorising a list.",
+  "g16PressStart": "Press Start to play",
+  "g16Watch": "Watch the sequence…",
+  "g16YourTurn": "Your turn — {count} to go",
+  "g16Reached": "You reached level {level}",
+  "g16Lit": "{color}, lit",
+  "g17Objective": "Find every matching pair in as few moves as you can.",
+  "g17Rule1": "Tap a card to turn it face up.",
+  "g17Rule2": "Turn two cards: if they match they stay up.",
+  "g17Rule3": "If they do not match, both turn back over.",
+  "g17Rule4": "A move is one pair of cards turned.",
+  "g17Tip1": "Work a corner at a time — position is easier to recall than symbol.",
+  "g17Tip2": "When you turn a new card, name what it is and where it sits.",
+  "g17Won": "{count, plural, one{All pairs found in {count} move · {time}} other{All pairs found in {count} moves · {time}}}",
+  "g17NewDeal": "New Deal",
+  "g17Hint": "Tap two cards to find a pair.",
+  "g17Matched": "matched",
+  "g17FaceUp": "face up",
+  "g17FaceDown": "face down",
+  "g17Card": "Card {number}, {state}",
+  "g17CardSymbol": "Card {number}, {state}, symbol {symbol}",
+  "g18Objective": "Sink all five enemy ships before the computer sinks yours.",
+  "g18Rule1": "Tap a square on the enemy grid to fire.",
+  "g18Rule2": "A red square is a hit, a pale dot is a miss.",
+  "g18Rule3": "Ships are 5, 4, 3, 3 and 2 squares long.",
+  "g18Rule4": "The computer fires back after every shot you take. Choose how well it aims from the menu: Easy fires at random, Normal hunts around a hit, Hard aims where your ships could still be.",
+  "g18Tip1": "Sweep in a diagonal lattice — no ship can hide from it.",
+  "g18Tip2": "Once you hit, work along the row and column to find the rest.",
+  "g18FirstShot": "Take your first shot.",
+  "g18YouSank": "You sank an enemy ship!",
+  "g18Hit": "Direct hit!",
+  "g18Miss": "You missed.",
+  "g18TheySank": "{event} They sank one of yours.",
+  "g18Opponent": "Opponent",
+  "g18AiEasy": "Easy — fires at random",
+  "g18AiNormal": "Normal — hunts after a hit",
+  "g18AiHard": "Hard — aims where ships fit",
+  "g18Shots": "Shots",
+  "g18Enemy": "Enemy",
+  "g18Yours": "Yours",
+  "g18Won": "{count, plural, one{Enemy fleet destroyed in {count} shot} other{Enemy fleet destroyed in {count} shots}}",
+  "g18Lost": "Your fleet was sunk",
+  "g18NewBattle": "New Battle",
+  "g18EnemyWaters": "Enemy waters",
+  "g18TapToFire": "Tap to fire",
+  "g18YourFleet": "Your fleet",
+  "g18IncomingFire": "Incoming fire",
+  "g18HitCell": "hit",
+  "g18HitSunk": "hit, {ship} sunk",
+  "g18MissCell": "miss",
+  "g18Unknown": "unknown",
+  "g18Carrier": "Carrier",
+  "g18Battleship": "Battleship",
+  "g18Cruiser": "Cruiser",
+  "g18Submarine": "Submarine",
+  "g18Destroyer": "Destroyer",
+  "g19Objective": "Guess the hidden word one letter at a time.",
+  "g19Rule1": "Tap a letter to guess it.",
+  "g19Rule2": "Correct letters are revealed wherever they appear.",
+  "g19Rule3": "Each wrong letter draws another part of the figure.",
+  "g19Rule4": "Six wrong guesses and the round is lost.",
+  "g19Tip1": "Start with vowels — every word has at least one.",
+  "g19Tip2": "The category is a real hint; use it to narrow the field.",
+  "g19WordLength": "Word length",
+  "g19AnyLength": "Any length",
+  "g19Easy": "Easy — 8 letters or more",
+  "g19Medium": "Medium — 7 letters",
+  "g19Hard": "Hard — 6 letters or fewer",
+  "g19Lives": "Lives",
+  "g19YouGot": "You got \"{word}\"",
+  "g19WordWas": "The word was \"{word}\"",
+  "g19NextWord": "Next Word",
+  "g19WordLabel": "Word: {letters}",
+  "g19Blank": "blank",
+  "g19NotTried": "not tried",
+  "g19Correct": "correct",
+  "g19Wrong": "wrong",
+  "g19WrongGuesses": "{count} of {max} wrong guesses",
+  "g19TopicAnimals": "Animals",
+  "g19TopicFood": "Food & Drink",
+  "g19TopicPlaces": "Places",
+  "g19TopicScience": "Science",
+  "g19TopicSport": "Sport & Games",
+  "g19TopicArt": "Music & Art",
+  "g19TopicEveryday": "Everyday",
+  "g20Objective": "Find every hidden word in the letter grid.",
+  "g20Rule1": "Words run in any direction, including backwards and diagonally — except on Easy, where they only run left to right or downwards.",
+  "g20Rule2": "Pick Easy (10×10), Normal (12×12) or Hard (14×14) from the menu.",
+  "g20Rule3": "Drag from the first letter to the last to claim a word.",
+  "g20Rule4": "Found words are highlighted and crossed off the list.",
+  "g20Rule5": "The puzzle is done when every word is found.",
+  "g20Tip1": "Scan for rare letters first — they narrow things down fast.",
+  "g20Tip2": "Check the diagonals; they are the easiest to overlook.",
+  "g20LevelOption": "{level} — {size}×{size}, {count} words",
+  "g20LevelOptionForwards": "{level} — {size}×{size}, {count} words, forwards only",
+  "g20Won": "All words found in {time}",
+  "g20LetterFound": "{letter}, found",
+  "@commonCellAt": {
+    "placeholders": {
+      "row": {},
+      "col": {}
+    }
+  },
+  "@commonCellState": {
+    "placeholders": {
+      "cell": {},
+      "state": {}
+    }
+  },
+  "@commonLevelWithSize": {
+    "placeholders": {
+      "level": {},
+      "rows": {},
+      "cols": {}
+    }
+  },
+  "@g01Board": {
+    "placeholders": {
+      "size": {},
+      "target": {}
+    }
+  },
+  "@g01BoardHarder": {
+    "placeholders": {
+      "size": {},
+      "target": {}
+    }
+  },
+  "@g01BoardRoomier": {
+    "placeholders": {
+      "size": {},
+      "target": {}
+    }
+  },
+  "@g04LengthScore": {
+    "placeholders": {
+      "length": {},
+      "score": {}
+    }
+  },
+  "@g05LinesLevel": {
+    "placeholders": {
+      "lines": {},
+      "level": {}
+    }
+  },
+  "@g05SlotPiece": {
+    "placeholders": {
+      "slot": {},
+      "piece": {}
+    }
+  },
+  "@g06Tile": {
+    "placeholders": {
+      "value": {},
+      "row": {},
+      "col": {}
+    }
+  },
+  "@g06TileMovable": {
+    "placeholders": {
+      "value": {},
+      "row": {},
+      "col": {}
+    }
+  },
+  "@g09MustPlace": {
+    "placeholders": {
+      "position": {},
+      "letter": {}
+    }
+  },
+  "@g11LevelOption": {
+    "placeholders": {
+      "level": {},
+      "colors": {}
+    }
+  },
+  "@g11Feedback": {
+    "placeholders": {
+      "exact": {},
+      "misplaced": {}
+    }
+  },
+  "@g15Tile": {
+    "placeholders": {
+      "sides": {},
+      "state": {}
+    }
+  },
+  "@g15SourceTile": {
+    "placeholders": {
+      "sides": {},
+      "state": {}
+    }
+  },
+  "@g17Won": {
+    "placeholders": {
+      "count": {},
+      "time": {}
+    }
+  },
+  "@g17Card": {
+    "placeholders": {
+      "number": {},
+      "state": {}
+    }
+  },
+  "@g17CardSymbol": {
+    "placeholders": {
+      "number": {},
+      "state": {},
+      "symbol": {}
+    }
+  },
+  "@g19WrongGuesses": {
+    "placeholders": {
+      "count": {},
+      "max": {}
+    }
+  },
+  "@g20LevelOption": {
+    "placeholders": {
+      "level": {},
+      "size": {},
+      "count": {}
+    }
+  },
+  "@g20LevelOptionForwards": {
+    "placeholders": {
+      "level": {},
+      "size": {},
+      "count": {}
+    }
+  }
 }

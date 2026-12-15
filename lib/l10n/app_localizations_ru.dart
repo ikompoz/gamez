@@ -1045,7 +1045,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonDrawBoardFull => 'Ничья — поле заполнено';
 
   @override
-  String commonCellAt(Object col, Object row) {
+  String commonCellAt(Object row, Object col) {
     return 'Строка $row, столбец $col';
   }
 
@@ -1112,7 +1112,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonStreak => 'Серия';
 
   @override
-  String commonLevelWithSize(Object cols, Object level, Object rows) {
+  String commonLevelWithSize(Object level, Object rows, Object cols) {
     return '$level · $rows×$cols';
   }
 
@@ -1371,7 +1371,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g05ToppedOut => 'Стопка дошла до верха';
 
   @override
-  String g05LinesLevel(Object level, Object lines) {
+  String g05LinesLevel(Object lines, Object level) {
     return 'Ряды: $lines · Уровень: $level';
   }
 
@@ -1394,7 +1394,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String g05SlotPiece(Object piece, Object slot) {
+  String g05SlotPiece(Object slot, Object piece) {
     return '$slot: фигура $piece';
   }
 
@@ -1439,12 +1439,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g06Footer => 'Нажмите на приподнятую фишку, чтобы сдвинуть её.';
 
   @override
-  String g06Tile(Object col, Object row, Object value) {
+  String g06Tile(Object value, Object row, Object col) {
     return 'Фишка $value, строка $row, столбец $col';
   }
 
   @override
-  String g06TileMovable(Object col, Object row, Object value) {
+  String g06TileMovable(Object value, Object row, Object col) {
     return 'Фишка $value, строка $row, столбец $col, можно сдвинуть';
   }
 
@@ -1614,7 +1614,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g09UseHints => 'Используйте подсказки';
 
   @override
-  String g09MustPlace(Object letter, Object position) {
+  String g09MustPlace(Object position, Object letter) {
     return 'Буква $position должна быть $letter.';
   }
 
@@ -1726,4 +1726,838 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get g10Off => 'не горит';
+
+  @override
+  String get commonColorBlue => 'Синий';
+
+  @override
+  String get commonColorYellow => 'Жёлтый';
+
+  @override
+  String get commonColorGreen => 'Зелёный';
+
+  @override
+  String get commonColorRed => 'Красный';
+
+  @override
+  String get commonColorPurple => 'Фиолетовый';
+
+  @override
+  String get commonColorCyan => 'Голубой';
+
+  @override
+  String get commonColorPink => 'Розовый';
+
+  @override
+  String get commonColorOrange => 'Оранжевый';
+
+  @override
+  String get commonColorLime => 'Салатовый';
+
+  @override
+  String get commonColorNavy => 'Тёмно-синий';
+
+  @override
+  String get commonNormal => 'Нормально';
+
+  @override
+  String get commonUndo => 'Отменить';
+
+  @override
+  String get commonRestart => 'Заново';
+
+  @override
+  String get commonNewPuzzle => 'Новая головоломка';
+
+  @override
+  String get commonNextPuzzle => 'Следующая головоломка';
+
+  @override
+  String get commonNextLevel => 'Следующий уровень';
+
+  @override
+  String get commonPlayAgain => 'Играть снова';
+
+  @override
+  String get commonChooseLevel => 'Выбрать уровень';
+
+  @override
+  String get commonPairs => 'Пары';
+
+  @override
+  String get commonFound => 'Найдено';
+
+  @override
+  String get commonWins => 'Победы';
+
+  @override
+  String commonBestTime(Object time) {
+    return 'Лучшее время: $time';
+  }
+
+  @override
+  String get commonOutOfMoves => 'Ходы закончились';
+
+  @override
+  String get commonDirUp => 'вверх';
+
+  @override
+  String get commonDirDown => 'вниз';
+
+  @override
+  String get commonDirLeft => 'влево';
+
+  @override
+  String get commonDirRight => 'вправо';
+
+  @override
+  String get g11Objective =>
+      'Разгадайте скрытый код из четырёх цветов за десять попыток.';
+
+  @override
+  String get g11Rule1 =>
+      'Нажмите на ячейку, чтобы выбрать её, затем на цвет, чтобы поставить его.';
+
+  @override
+  String get g11Rule2 =>
+      'Отправьте попытку, когда заполнены все четыре ячейки.';
+
+  @override
+  String get g11Rule3 =>
+      'Закрашенная фишка: цвет верный и стоит на своём месте.';
+
+  @override
+  String get g11Rule4 =>
+      'Пустая фишка: цвет верный, но стоит не на своём месте.';
+
+  @override
+  String get g11Rule5 =>
+      'Положение фишек не говорит, к какой ячейке они относятся.';
+
+  @override
+  String get g11Tip1 =>
+      'Сначала выясните, какие цвета вообще есть в коде, затем расставьте их.';
+
+  @override
+  String get g11Tip2 =>
+      'Подсказка подставит попытку, которая согласуется со всем, что вы уже знаете.';
+
+  @override
+  String g11LevelOption(Object level, Object colors) {
+    return '$level · цветов: $colors';
+  }
+
+  @override
+  String get g11SuggestGuess => 'Подсказать попытку';
+
+  @override
+  String get g11Tries => 'Попытки';
+
+  @override
+  String g11Cracked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Код разгадан за $count попытки',
+      many: 'Код разгадан за $count попыток',
+      few: 'Код разгадан за $count попытки',
+      one: 'Код разгадан за $count попытку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g11OutOfGuesses => 'Попытки закончились';
+
+  @override
+  String g11CodeWas(Object code) {
+    return 'Код был такой: $code.';
+  }
+
+  @override
+  String get g11EmptySlot => 'Пустая ячейка';
+
+  @override
+  String get g11FilledSlot => 'Заполненная ячейка';
+
+  @override
+  String g11Feedback(Object exact, Object misplaced) {
+    return 'на месте: $exact, не на месте: $misplaced';
+  }
+
+  @override
+  String get g11Submit => 'Проверить';
+
+  @override
+  String get g12Objective =>
+      'Залейте всё поле одним цветом, пока не закончились ходы.';
+
+  @override
+  String get g12Rule1 => 'Ваша область начинается в левом верхнем углу.';
+
+  @override
+  String get g12Rule2 => 'Выберите цвет, чтобы перекрасить всю свою область.';
+
+  @override
+  String get g12Rule3 =>
+      'Соседние клетки этого цвета присоединяются к вашей области.';
+
+  @override
+  String get g12Rule4 =>
+      'Клетки соединяются только по вертикали и горизонтали, не по диагонали.';
+
+  @override
+  String get g12Tip1 => 'На каждом цвете видно, сколько клеток он принесёт.';
+
+  @override
+  String get g12Tip2 =>
+      'Самый большой выигрыш сейчас — не всегда лучший ход в долгую.';
+
+  @override
+  String get g12PlayBestMove => 'Сделать лучший ход';
+
+  @override
+  String get g12Claimed => 'Захвачено';
+
+  @override
+  String g12Flooded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Залито за $count хода',
+      many: 'Залито за $count ходов',
+      few: 'Залито за $count хода',
+      one: 'Залито за $count ход',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g12ToSpare(Object count) {
+    return 'В запасе: $count.';
+  }
+
+  @override
+  String g12ClaimedPercent(Object percent) {
+    return 'Захвачено $percent%.';
+  }
+
+  @override
+  String get g12CurrentColour => 'Текущий цвет';
+
+  @override
+  String g12Gains(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Даёт $count клетки',
+      many: 'Даёт $count клеток',
+      few: 'Даёт $count клетки',
+      one: 'Даёт $count клетку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g13Objective =>
+      'Соедините каждую пару одинаковых точек и заполните все клетки.';
+
+  @override
+  String get g13Rule1 =>
+      'Проведите от точки к её паре, чтобы нарисовать трубу.';
+
+  @override
+  String get g13Rule2 =>
+      'Трубы не пересекаются: если провести по чужой трубе, она укоротится.';
+
+  @override
+  String get g13Rule3 => 'Проведите назад по трубе, чтобы стереть её часть.';
+
+  @override
+  String get g13Rule4 => 'Головоломка решена, только когда заняты все клетки.';
+
+  @override
+  String get g13Tip1 =>
+      'Начинайте с точек в углах и у краёв — у них меньше путей.';
+
+  @override
+  String get g13Tip2 =>
+      'Если до клетки может дотянуться только один цвет, она его.';
+
+  @override
+  String get g13ClearAll => 'Стереть все трубы';
+
+  @override
+  String get g13Filled => 'Заполнено';
+
+  @override
+  String get g13Won => 'Все трубы соединены';
+
+  @override
+  String g13WonDetail(Object count) {
+    return 'Поле заполнено, цветов: $count.';
+  }
+
+  @override
+  String get g13Hint => 'Проведите от точки к её паре.';
+
+  @override
+  String get g14Objective =>
+      'Затолкайте каждый ящик на отмеченную клетку-цель.';
+
+  @override
+  String get g14Rule1 => 'Чтобы идти, проведите пальцем или нажмите стрелки.';
+
+  @override
+  String get g14Rule2 => 'Шагнув в ящик, вы сдвигаете его на одну клетку.';
+
+  @override
+  String get g14Rule3 =>
+      'Ящики можно только толкать, не тянуть, и только по одному.';
+
+  @override
+  String get g14Rule4 =>
+      'Ящик, у которого стены с двух соседних сторон, больше не сдвинуть.';
+
+  @override
+  String get g14Tip1 => 'Ящик в углу застревает навсегда — игра предупредит.';
+
+  @override
+  String get g14Tip2 => 'Смело отменяйте ходы: продумать лучше, чем угадывать.';
+
+  @override
+  String g14Complete(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Уровень пройден за $count хода',
+      many: 'Уровень пройден за $count ходов',
+      few: 'Уровень пройден за $count хода',
+      one: 'Уровень пройден за $count ход',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g14Pushes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Толчков: $count.',
+      many: 'Толчков: $count.',
+      few: 'Толчков: $count.',
+      one: 'Толчков: $count.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g14Stuck => 'Ящик застрял в углу';
+
+  @override
+  String get g14StuckDetail => 'Отмените ход или начните уровень заново.';
+
+  @override
+  String get g14Boxes => 'Ящики';
+
+  @override
+  String get g14Done => 'Пройдено';
+
+  @override
+  String get g14Wall => 'стена';
+
+  @override
+  String get g14You => 'вы';
+
+  @override
+  String get g14YouOnGoal => 'вы, на цели';
+
+  @override
+  String get g14Box => 'ящик';
+
+  @override
+  String get g14BoxOnGoal => 'ящик, на цели';
+
+  @override
+  String get g14Goal => 'цель';
+
+  @override
+  String get g14Floor => 'пол';
+
+  @override
+  String get g14LevelFirstSteps => 'Первые шаги';
+
+  @override
+  String get g14LevelTwoBoxes => 'Два ящика';
+
+  @override
+  String get g14LevelCornerStore => 'Магазин на углу';
+
+  @override
+  String get g14LevelSideBySide => 'Бок о бок';
+
+  @override
+  String get g14LevelCorridor => 'Коридор';
+
+  @override
+  String get g14LevelCrossing => 'Перекрёсток';
+
+  @override
+  String get g14LevelThreeInARow => 'Три в ряд';
+
+  @override
+  String get g14LevelAroundTheBlock => 'Вокруг квартала';
+
+  @override
+  String get g14LevelPantry => 'Кладовая';
+
+  @override
+  String get g14LevelZigZag => 'Зигзаг';
+
+  @override
+  String get g14LevelFourCorners => 'Четыре угла';
+
+  @override
+  String get g14LevelWarehouse => 'Склад';
+
+  @override
+  String get g15Objective =>
+      'Поворачивайте трубы, чтобы каждая клетка была соединена с источником.';
+
+  @override
+  String get g15Rule1 =>
+      'Нажмите на клетку, чтобы повернуть её на четверть оборота по часовой стрелке.';
+
+  @override
+  String get g15Rule2 => 'Вода течёт из левого верхнего угла.';
+
+  @override
+  String get g15Rule3 => 'Трубы с водой подсвечены, сухие остаются тусклыми.';
+
+  @override
+  String get g15Rule4 =>
+      'Головоломка решена, когда вода есть везде и ни одна труба не открыта.';
+
+  @override
+  String get g15Tip1 =>
+      'Двигайтесь от источника наружу: клетка с водой уже на месте.';
+
+  @override
+  String get g15Tip2 => 'У угловых и крайних клеток меньше вариантов поворота.';
+
+  @override
+  String get g15FixTile => 'Повернуть одну клетку';
+
+  @override
+  String get g15Turns => 'Повороты';
+
+  @override
+  String get g15Fed => 'С водой';
+
+  @override
+  String g15Won(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сеть собрана за $count поворота',
+      many: 'Сеть собрана за $count поворотов',
+      few: 'Сеть собрана за $count поворота',
+      one: 'Сеть собрана за $count поворот',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g15Hint => 'Нажмите на клетку, чтобы повернуть её.';
+
+  @override
+  String g15Tile(Object sides, Object state) {
+    return 'открыта: $sides, $state';
+  }
+
+  @override
+  String g15SourceTile(Object sides, Object state) {
+    return 'источник, открыта: $sides, $state';
+  }
+
+  @override
+  String get g15Flowing => 'с водой';
+
+  @override
+  String get g15Dry => 'сухая';
+
+  @override
+  String get g16Objective =>
+      'Повторите последовательность цветов. Каждый раунд она длиннее на один.';
+
+  @override
+  String get g16Rule1 => 'Смотрите, в каком порядке загораются кнопки.';
+
+  @override
+  String get g16Rule2 => 'Нажмите их в том же порядке.';
+
+  @override
+  String get g16Rule3 => 'Одна ошибка — и игра окончена.';
+
+  @override
+  String get g16Rule4 => 'Каждые пять раундов последовательность ускоряется.';
+
+  @override
+  String get g16Tip1 =>
+      'Проговаривайте цвета вслух — звук запомнить легче, чем картинку.';
+
+  @override
+  String get g16Tip2 =>
+      'Разбивайте длинные последовательности на пары, а не заучивайте список.';
+
+  @override
+  String get g16PressStart => 'Нажмите «Старт», чтобы начать';
+
+  @override
+  String get g16Watch => 'Смотрите на последовательность…';
+
+  @override
+  String g16YourTurn(Object count) {
+    return 'Ваш ход — осталось $count';
+  }
+
+  @override
+  String g16Reached(Object level) {
+    return 'Вы дошли до уровня $level';
+  }
+
+  @override
+  String g16Lit(Object color) {
+    return '$color, горит';
+  }
+
+  @override
+  String get g17Objective =>
+      'Найдите все пары за как можно меньшее число ходов.';
+
+  @override
+  String get g17Rule1 => 'Нажмите на карту, чтобы открыть её.';
+
+  @override
+  String get g17Rule2 =>
+      'Откройте две карты: если они одинаковые, они остаются открытыми.';
+
+  @override
+  String get g17Rule3 => 'Если нет, обе снова закрываются.';
+
+  @override
+  String get g17Rule4 => 'Один ход — это две открытые карты.';
+
+  @override
+  String get g17Tip1 =>
+      'Работайте по одному углу — место запомнить легче, чем символ.';
+
+  @override
+  String get g17Tip2 =>
+      'Открыв новую карту, назовите про себя, что на ней и где она лежит.';
+
+  @override
+  String g17Won(num count, Object time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Все пары за $count хода · $time',
+      many: 'Все пары за $count ходов · $time',
+      few: 'Все пары за $count хода · $time',
+      one: 'Все пары за $count ход · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g17NewDeal => 'Новая раздача';
+
+  @override
+  String get g17Hint => 'Откройте две карты, чтобы найти пару.';
+
+  @override
+  String get g17Matched => 'найдена пара';
+
+  @override
+  String get g17FaceUp => 'открыта';
+
+  @override
+  String get g17FaceDown => 'закрыта';
+
+  @override
+  String g17Card(Object number, Object state) {
+    return 'Карта $number, $state';
+  }
+
+  @override
+  String g17CardSymbol(Object number, Object state, Object symbol) {
+    return 'Карта $number, $state, символ $symbol';
+  }
+
+  @override
+  String get g18Objective =>
+      'Потопите все пять вражеских кораблей раньше, чем компьютер потопит ваши.';
+
+  @override
+  String get g18Rule1 => 'Нажмите на клетку вражеского поля, чтобы выстрелить.';
+
+  @override
+  String get g18Rule2 => 'Красная клетка — попадание, бледная точка — промах.';
+
+  @override
+  String get g18Rule3 => 'Длина кораблей: 5, 4, 3, 3 и 2 клетки.';
+
+  @override
+  String get g18Rule4 =>
+      'Компьютер отвечает после каждого вашего выстрела. В меню выберите, как метко он стреляет: «Легко» — наугад, «Нормально» — добивает вокруг попадания, «Сложно» — целится туда, где ещё могут быть ваши корабли.';
+
+  @override
+  String get g18Tip1 =>
+      'Прочёсывайте поле в шахматном порядке по диагоналям — так ни один корабль не спрячется.';
+
+  @override
+  String get g18Tip2 =>
+      'После попадания проверьте строку и столбец, чтобы найти остаток корабля.';
+
+  @override
+  String get g18FirstShot => 'Сделайте первый выстрел.';
+
+  @override
+  String get g18YouSank => 'Вы потопили вражеский корабль!';
+
+  @override
+  String get g18Hit => 'Прямое попадание!';
+
+  @override
+  String get g18Miss => 'Мимо.';
+
+  @override
+  String g18TheySank(Object event) {
+    return '$event Противник потопил ваш корабль.';
+  }
+
+  @override
+  String get g18Opponent => 'Противник';
+
+  @override
+  String get g18AiEasy => 'Легко — стреляет наугад';
+
+  @override
+  String get g18AiNormal => 'Нормально — добивает после попадания';
+
+  @override
+  String get g18AiHard => 'Сложно — целится туда, где помещаются корабли';
+
+  @override
+  String get g18Shots => 'Выстрелы';
+
+  @override
+  String get g18Enemy => 'Враг';
+
+  @override
+  String get g18Yours => 'Ваши';
+
+  @override
+  String g18Won(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вражеский флот уничтожен за $count выстрела',
+      many: 'Вражеский флот уничтожен за $count выстрелов',
+      few: 'Вражеский флот уничтожен за $count выстрела',
+      one: 'Вражеский флот уничтожен за $count выстрел',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g18Lost => 'Ваш флот потоплен';
+
+  @override
+  String get g18NewBattle => 'Новый бой';
+
+  @override
+  String get g18EnemyWaters => 'Вражеские воды';
+
+  @override
+  String get g18TapToFire => 'Нажмите, чтобы стрелять';
+
+  @override
+  String get g18YourFleet => 'Ваш флот';
+
+  @override
+  String get g18IncomingFire => 'Огонь противника';
+
+  @override
+  String get g18HitCell => 'попадание';
+
+  @override
+  String g18HitSunk(Object ship) {
+    return 'попадание, $ship: потоплен';
+  }
+
+  @override
+  String get g18MissCell => 'промах';
+
+  @override
+  String get g18Unknown => 'неизвестно';
+
+  @override
+  String get g18Carrier => 'Авианосец';
+
+  @override
+  String get g18Battleship => 'Линкор';
+
+  @override
+  String get g18Cruiser => 'Крейсер';
+
+  @override
+  String get g18Submarine => 'Подводная лодка';
+
+  @override
+  String get g18Destroyer => 'Эсминец';
+
+  @override
+  String get g19Objective => 'Отгадайте загаданное слово по буквам.';
+
+  @override
+  String get g19Rule1 => 'Нажмите на букву, чтобы назвать её.';
+
+  @override
+  String get g19Rule2 => 'Угаданная буква открывается везде, где она есть.';
+
+  @override
+  String get g19Rule3 => 'Каждая неверная буква дорисовывает часть фигурки.';
+
+  @override
+  String get g19Rule4 => 'Шесть ошибок — и раунд проигран.';
+
+  @override
+  String get g19Tip1 => 'Начните с гласных — они есть в каждом слове.';
+
+  @override
+  String get g19Tip2 =>
+      'Категория — настоящая подсказка, она сужает круг слов.';
+
+  @override
+  String get g19WordLength => 'Длина слова';
+
+  @override
+  String get g19AnyLength => 'Любая длина';
+
+  @override
+  String get g19Easy => 'Легко — от 8 букв';
+
+  @override
+  String get g19Medium => 'Средне — 7 букв';
+
+  @override
+  String get g19Hard => 'Сложно — до 6 букв';
+
+  @override
+  String get g19Lives => 'Жизни';
+
+  @override
+  String g19YouGot(Object word) {
+    return 'Вы отгадали «$word»';
+  }
+
+  @override
+  String g19WordWas(Object word) {
+    return 'Было слово «$word»';
+  }
+
+  @override
+  String get g19NextWord => 'Следующее слово';
+
+  @override
+  String g19WordLabel(Object letters) {
+    return 'Слово: $letters';
+  }
+
+  @override
+  String get g19Blank => 'пусто';
+
+  @override
+  String get g19NotTried => 'не названа';
+
+  @override
+  String get g19Correct => 'есть в слове';
+
+  @override
+  String get g19Wrong => 'нет в слове';
+
+  @override
+  String g19WrongGuesses(Object count, Object max) {
+    return 'Ошибок: $count из $max';
+  }
+
+  @override
+  String get g19TopicAnimals => 'Животные';
+
+  @override
+  String get g19TopicFood => 'Еда и напитки';
+
+  @override
+  String get g19TopicPlaces => 'Места';
+
+  @override
+  String get g19TopicScience => 'Наука';
+
+  @override
+  String get g19TopicSport => 'Спорт и игры';
+
+  @override
+  String get g19TopicArt => 'Музыка и искусство';
+
+  @override
+  String get g19TopicEveryday => 'Повседневное';
+
+  @override
+  String get g20Objective => 'Найдите все слова, спрятанные в сетке букв.';
+
+  @override
+  String get g20Rule1 =>
+      'Слова идут в любом направлении, в том числе задом наперёд и по диагонали, — кроме уровня «Легко», где они идут только слева направо или сверху вниз.';
+
+  @override
+  String get g20Rule2 =>
+      'В меню выберите «Легко» (10×10), «Нормально» (12×12) или «Сложно» (14×14).';
+
+  @override
+  String get g20Rule3 =>
+      'Проведите от первой буквы слова до последней, чтобы отметить его.';
+
+  @override
+  String get g20Rule4 =>
+      'Найденные слова подсвечиваются и вычёркиваются из списка.';
+
+  @override
+  String get g20Rule5 => 'Головоломка решена, когда найдены все слова.';
+
+  @override
+  String get g20Tip1 => 'Сначала ищите редкие буквы — они быстро сужают поиск.';
+
+  @override
+  String get g20Tip2 => 'Проверяйте диагонали — их проще всего пропустить.';
+
+  @override
+  String g20LevelOption(Object level, Object size, Object count) {
+    return '$level — $size×$size, слов: $count';
+  }
+
+  @override
+  String g20LevelOptionForwards(Object level, Object size, Object count) {
+    return '$level — $size×$size, слов: $count, только вперёд';
+  }
+
+  @override
+  String g20Won(Object time) {
+    return 'Все слова найдены за $time';
+  }
+
+  @override
+  String g20LetterFound(Object letter) {
+    return '$letter, найдено';
+  }
 }

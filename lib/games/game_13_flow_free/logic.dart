@@ -9,19 +9,14 @@ typedef Cell = (int row, int col);
 
 /// Board size and how many pairs to connect.
 enum FlowLevel {
-  easy(label: 'Easy', size: 5, pairs: 4),
-  medium(label: 'Medium', size: 7, pairs: 5),
-  hard(label: 'Hard', size: 9, pairs: 6);
+  easy(size: 5, pairs: 4),
+  medium(size: 7, pairs: 5),
+  hard(size: 9, pairs: 6);
 
-  final String label;
   final int size;
   final int pairs;
 
-  const FlowLevel({
-    required this.label,
-    required this.size,
-    required this.pairs,
-  });
+  const FlowLevel({required this.size, required this.pairs});
 }
 
 /// A Flow Free puzzle: connect each pair of dots without crossing.

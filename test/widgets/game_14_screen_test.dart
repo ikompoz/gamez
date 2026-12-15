@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/core/design/design.dart';
 import 'package:gamez/games/game_14_sokoban/game_screen.dart';
+import 'package:gamez/games/game_14_sokoban/levels.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pumpGame(WidgetTester tester) async {
@@ -158,5 +159,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  test('every level has a name in every language', () {
+    for (final code in kLocaleNativeNames.keys) {
+      final l = lookupAppLocalizations(Locale(code));
+      for (final level in kSokobanLevels) {
+        final name = sokobanLevelName(l, level.id);
+        expect(name, isNot(level.id), reason: '$code: ${level.id}');
+        expect(name.trim(), isNotEmpty, reason: '$code: ${level.id}');
+      }
+    }
   });
 }

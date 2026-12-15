@@ -19,6 +19,11 @@
 // appended; an existing key with a different English text is refused
 // unless --replace is given (changing the English means re-translating).
 // Metadata goes into app_en.arb only. Run `flutter gen-l10n` afterwards.
+//
+// Every run also lists, in app_en.arb, the placeholders of each message
+// that has two or more, in the order the English reads them. Without that
+// list gen-l10n orders a method's arguments alphabetically, so
+// `commonCellAt(row, col)` would quietly swap row and column.
 import 'dart:convert';
 import 'dart:io';
 
@@ -77,6 +82,7 @@ void main(List<String> args) {
     final meta = texts['@'];
     if (meta != null) arbs['en']!['@$key'] = meta;
   }
+  orderPlaceholders(arbs['en']!);
 
   const encoder = JsonEncoder.withIndent('  ');
   for (final l in locales) {
@@ -85,4 +91,33 @@ void main(List<String> args) {
     ).writeAsStringSync('${encoder.convert(arbs[l])}\n');
   }
   stdout.writeln('${input.length} key(s) written to ${locales.length} locales');
+}
+
+/// A message's placeholder names in the order the text first uses them.
+///
+/// `{name}` and the selector of `{name, plural, …}` count; the `{…}` after a
+/// plural form such as `one{…}` does not.
+List<String> placeholderNames(String text) => [
+  ...{
+    for (final m in RegExp(r'(?<![A-Za-z])\{(\w+)\s*[,}]').allMatches(text))
+      m.group(1)!,
+  },
+];
+
+/// Gives every message with two or more placeholders an ordered
+/// `placeholders` entry, keeping what an existing entry says about each.
+void orderPlaceholders(Map<String, dynamic> en) {
+  final keys = en.keys.where((k) => !k.startsWith('@')).toList();
+  for (final key in keys) {
+    final value = en[key];
+    if (value is! String) continue;
+    final names = placeholderNames(value);
+    if (names.length < 2) continue;
+    final meta = Map<String, dynamic>.from(
+      (en['@$key'] as Map<String, dynamic>?) ?? const {},
+    );
+    final old = (meta['placeholders'] as Map<String, dynamic>?) ?? const {};
+    meta['placeholders'] = {for (final n in names) n: old[n] ?? {}};
+    en['@$key'] = meta;
+  }
 }

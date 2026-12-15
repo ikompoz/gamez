@@ -134,6 +134,17 @@ void main() {
     },
   );
 
+  test('every palette colour has its own name in every language', () {
+    for (final code in kLocaleNativeNames.keys) {
+      final l = lookupAppLocalizations(Locale(code));
+      final names = {
+        for (var i = 0; i < GameColors.palette.length; i++)
+          paletteColorName(l, i),
+      };
+      expect(names, hasLength(GameColors.palette.length), reason: code);
+    }
+  });
+
   test('every game has a name and a line in every language', () {
     for (final code in kLocaleNativeNames.keys) {
       final l = lookupAppLocalizations(Locale(code));

@@ -1044,7 +1044,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonDrawBoardFull => 'Seri — papan sudah penuh';
 
   @override
-  String commonCellAt(Object col, Object row) {
+  String commonCellAt(Object row, Object col) {
     return 'Baris $row, kolom $col';
   }
 
@@ -1108,7 +1108,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonStreak => 'Beruntun';
 
   @override
-  String commonLevelWithSize(Object cols, Object level, Object rows) {
+  String commonLevelWithSize(Object level, Object rows, Object cols) {
     return '$level · $rows×$cols';
   }
 
@@ -1368,7 +1368,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g05ToppedOut => 'Tumpukan mencapai atas';
 
   @override
-  String g05LinesLevel(Object level, Object lines) {
+  String g05LinesLevel(Object lines, Object level) {
     return 'Baris: $lines · Level: $level';
   }
 
@@ -1391,7 +1391,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String g05SlotPiece(Object piece, Object slot) {
+  String g05SlotPiece(Object slot, Object piece) {
     return '$slot: balok $piece';
   }
 
@@ -1436,12 +1436,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get g06Footer => 'Ketuk ubin yang menonjol untuk menggesernya.';
 
   @override
-  String g06Tile(Object col, Object row, Object value) {
+  String g06Tile(Object value, Object row, Object col) {
     return 'Ubin $value, baris $row, kolom $col';
   }
 
   @override
-  String g06TileMovable(Object col, Object row, Object value) {
+  String g06TileMovable(Object value, Object row, Object col) {
     return 'Ubin $value, baris $row, kolom $col, bisa digeser';
   }
 
@@ -1608,7 +1608,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g09UseHints => 'Pakai petunjuknya';
 
   @override
-  String g09MustPlace(Object letter, Object position) {
+  String g09MustPlace(Object position, Object letter) {
     return 'Huruf ke-$position harus $letter.';
   }
 
@@ -1716,4 +1716,820 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get g10Off => 'padam';
+
+  @override
+  String get commonColorBlue => 'Biru';
+
+  @override
+  String get commonColorYellow => 'Kuning';
+
+  @override
+  String get commonColorGreen => 'Hijau';
+
+  @override
+  String get commonColorRed => 'Merah';
+
+  @override
+  String get commonColorPurple => 'Ungu';
+
+  @override
+  String get commonColorCyan => 'Sian';
+
+  @override
+  String get commonColorPink => 'Merah muda';
+
+  @override
+  String get commonColorOrange => 'Oranye';
+
+  @override
+  String get commonColorLime => 'Hijau limau';
+
+  @override
+  String get commonColorNavy => 'Biru tua';
+
+  @override
+  String get commonNormal => 'Normal';
+
+  @override
+  String get commonUndo => 'Urungkan';
+
+  @override
+  String get commonRestart => 'Ulangi';
+
+  @override
+  String get commonNewPuzzle => 'Teka-teki Baru';
+
+  @override
+  String get commonNextPuzzle => 'Teka-teki Berikutnya';
+
+  @override
+  String get commonNextLevel => 'Level Berikutnya';
+
+  @override
+  String get commonPlayAgain => 'Main Lagi';
+
+  @override
+  String get commonChooseLevel => 'Pilih level';
+
+  @override
+  String get commonPairs => 'Pasangan';
+
+  @override
+  String get commonFound => 'Ditemukan';
+
+  @override
+  String get commonWins => 'Menang';
+
+  @override
+  String commonBestTime(Object time) {
+    return 'Waktu terbaik: $time';
+  }
+
+  @override
+  String get commonOutOfMoves => 'Langkah habis';
+
+  @override
+  String get commonDirUp => 'atas';
+
+  @override
+  String get commonDirDown => 'bawah';
+
+  @override
+  String get commonDirLeft => 'kiri';
+
+  @override
+  String get commonDirRight => 'kanan';
+
+  @override
+  String get g11Objective =>
+      'Pecahkan kode rahasia empat warna dalam sepuluh tebakan.';
+
+  @override
+  String get g11Rule1 =>
+      'Ketuk slot untuk memilihnya, lalu ketuk warna untuk menaruhnya.';
+
+  @override
+  String get g11Rule2 => 'Kirim setelah keempat slot terisi.';
+
+  @override
+  String get g11Rule3 =>
+      'Pasak terisi berarti warna benar di tempat yang benar.';
+
+  @override
+  String get g11Rule4 =>
+      'Pasak kosong berarti warna benar tetapi tempatnya salah.';
+
+  @override
+  String get g11Rule5 =>
+      'Posisi pasak tidak menunjukkan slot mana yang dimaksud.';
+
+  @override
+  String get g11Tip1 =>
+      'Mulailah dengan mencari warna apa saja yang ada, lalu atur posisinya.';
+
+  @override
+  String get g11Tip2 =>
+      'Petunjuk mengisi tebakan yang cocok dengan semua yang sudah kamu ketahui.';
+
+  @override
+  String g11LevelOption(Object level, Object colors) {
+    return '$level · $colors warna';
+  }
+
+  @override
+  String get g11SuggestGuess => 'Sarankan tebakan';
+
+  @override
+  String get g11Tries => 'Sisa';
+
+  @override
+  String g11Cracked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Terpecahkan dalam $count tebakan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g11OutOfGuesses => 'Tebakan habis';
+
+  @override
+  String g11CodeWas(Object code) {
+    return 'Kodenya adalah $code.';
+  }
+
+  @override
+  String get g11EmptySlot => 'Slot kosong';
+
+  @override
+  String get g11FilledSlot => 'Slot terisi';
+
+  @override
+  String g11Feedback(Object exact, Object misplaced) {
+    return '$exact tepat, $misplaced salah tempat';
+  }
+
+  @override
+  String get g11Submit => 'Kirim tebakan';
+
+  @override
+  String get g12Objective =>
+      'Banjiri seluruh papan dengan satu warna sebelum langkahmu habis.';
+
+  @override
+  String get g12Rule1 => 'Wilayahmu dimulai dari sudut kiri atas.';
+
+  @override
+  String get g12Rule2 => 'Pilih warna untuk mengecat ulang seluruh wilayahmu.';
+
+  @override
+  String get g12Rule3 =>
+      'Sel yang bersentuhan dengan warna itu bergabung ke wilayahmu.';
+
+  @override
+  String get g12Rule4 =>
+      'Sel hanya terhubung ke atas, bawah, kiri, dan kanan, tidak pernah diagonal.';
+
+  @override
+  String get g12Tip1 =>
+      'Setiap contoh warna menunjukkan berapa sel yang akan kamu dapat.';
+
+  @override
+  String get g12Tip2 =>
+      'Keuntungan terbesar saat ini belum tentu langkah terbaik untuk jangka panjang.';
+
+  @override
+  String get g12PlayBestMove => 'Mainkan langkah terbaik';
+
+  @override
+  String get g12Claimed => 'Dikuasai';
+
+  @override
+  String g12Flooded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Terbanjiri dalam $count langkah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g12ToSpare(Object count) {
+    return 'Sisa $count.';
+  }
+
+  @override
+  String g12ClaimedPercent(Object percent) {
+    return '$percent% dikuasai.';
+  }
+
+  @override
+  String get g12CurrentColour => 'Warna saat ini';
+
+  @override
+  String g12Gains(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dapat $count sel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g13Objective =>
+      'Hubungkan setiap pasang titik yang sama dan isi semua kotak.';
+
+  @override
+  String get g13Rule1 =>
+      'Seret dari satu titik ke pasangannya untuk menggambar pipa.';
+
+  @override
+  String get g13Rule2 =>
+      'Pipa tidak boleh bersilangan; menggambar di atas pipa lain akan memotongnya.';
+
+  @override
+  String get g13Rule3 =>
+      'Seret mundur di sepanjang pipa untuk membatalkan sebagiannya.';
+
+  @override
+  String get g13Rule4 => 'Teka-teki selesai hanya jika semua kotak tertutup.';
+
+  @override
+  String get g13Tip1 =>
+      'Mulailah dari titik di sudut dan tepi, jalurnya lebih sedikit.';
+
+  @override
+  String get g13Tip2 =>
+      'Jika sebuah kotak hanya bisa dicapai satu warna, warna itu harus melewatinya.';
+
+  @override
+  String get g13ClearAll => 'Hapus semua pipa';
+
+  @override
+  String get g13Filled => 'Terisi';
+
+  @override
+  String get g13Won => 'Semua pipa terhubung';
+
+  @override
+  String g13WonDetail(Object count) {
+    return 'Papan terisi dengan $count warna.';
+  }
+
+  @override
+  String get g13Hint => 'Seret dari titik ke pasangannya.';
+
+  @override
+  String get g14Objective =>
+      'Dorong setiap kotak ke petak tujuan yang ditandai.';
+
+  @override
+  String get g14Rule1 => 'Geser layar atau pakai tombol panah untuk berjalan.';
+
+  @override
+  String get g14Rule2 => 'Berjalan ke arah kotak akan mendorongnya satu petak.';
+
+  @override
+  String get g14Rule3 =>
+      'Kamu hanya bisa mendorong, tidak menarik, dan satu kotak sekali dorong.';
+
+  @override
+  String get g14Rule4 =>
+      'Kotak dengan dinding di dua sisi yang berdampingan tidak akan bisa bergerak lagi.';
+
+  @override
+  String get g14Tip1 =>
+      'Kotak yang terdorong ke sudut akan macet; permainan akan memperingatkanmu.';
+
+  @override
+  String get g14Tip2 =>
+      'Urungkan sesukamu; merencanakan lebih baik daripada menebak.';
+
+  @override
+  String g14Complete(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Level selesai dalam $count langkah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g14Pushes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dorongan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g14Stuck => 'Sebuah kotak macet di sudut';
+
+  @override
+  String get g14StuckDetail => 'Urungkan, atau ulangi level.';
+
+  @override
+  String get g14Boxes => 'Kotak';
+
+  @override
+  String get g14Done => 'Selesai';
+
+  @override
+  String get g14Wall => 'dinding';
+
+  @override
+  String get g14You => 'kamu';
+
+  @override
+  String get g14YouOnGoal => 'kamu, di tujuan';
+
+  @override
+  String get g14Box => 'kotak';
+
+  @override
+  String get g14BoxOnGoal => 'kotak, di tujuan';
+
+  @override
+  String get g14Goal => 'tujuan';
+
+  @override
+  String get g14Floor => 'lantai';
+
+  @override
+  String get g14LevelFirstSteps => 'Langkah Pertama';
+
+  @override
+  String get g14LevelTwoBoxes => 'Dua Kotak';
+
+  @override
+  String get g14LevelCornerStore => 'Toko di Pojok';
+
+  @override
+  String get g14LevelSideBySide => 'Berdampingan';
+
+  @override
+  String get g14LevelCorridor => 'Lorong';
+
+  @override
+  String get g14LevelCrossing => 'Persimpangan';
+
+  @override
+  String get g14LevelThreeInARow => 'Tiga Berjajar';
+
+  @override
+  String get g14LevelAroundTheBlock => 'Keliling Blok';
+
+  @override
+  String get g14LevelPantry => 'Gudang Makanan';
+
+  @override
+  String get g14LevelZigZag => 'Zig-zag';
+
+  @override
+  String get g14LevelFourCorners => 'Empat Sudut';
+
+  @override
+  String get g14LevelWarehouse => 'Gudang';
+
+  @override
+  String get g15Objective =>
+      'Putar pipa sampai setiap ubin terhubung ke sumber.';
+
+  @override
+  String get g15Rule1 =>
+      'Ketuk ubin untuk memutarnya seperempat putaran searah jarum jam.';
+
+  @override
+  String get g15Rule2 => 'Air mengalir dari sudut kiri atas.';
+
+  @override
+  String get g15Rule3 => 'Pipa berisi air menyala; pipa kering tetap redup.';
+
+  @override
+  String get g15Rule4 =>
+      'Teka-teki selesai saat setiap ubin teraliri dan tidak ada pipa yang terbuka.';
+
+  @override
+  String get g15Tip1 =>
+      'Kerjakan dari sumber ke luar; ubin yang sudah teraliri sudah beres.';
+
+  @override
+  String get g15Tip2 =>
+      'Ubin di sudut dan tepi punya lebih sedikit arah yang mungkin.';
+
+  @override
+  String get g15FixTile => 'Perbaiki satu ubin';
+
+  @override
+  String get g15Turns => 'Putaran';
+
+  @override
+  String get g15Fed => 'Teraliri';
+
+  @override
+  String g15Won(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jaringan selesai dalam $count putaran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g15Hint => 'Ketuk ubin untuk memutarnya.';
+
+  @override
+  String g15Tile(Object sides, Object state) {
+    return 'terbuka ke $sides, $state';
+  }
+
+  @override
+  String g15SourceTile(Object sides, Object state) {
+    return 'sumber, terbuka ke $sides, $state';
+  }
+
+  @override
+  String get g15Flowing => 'teraliri';
+
+  @override
+  String get g15Dry => 'kering';
+
+  @override
+  String get g16Objective =>
+      'Ulangi urutan warna. Urutannya bertambah satu setiap ronde.';
+
+  @override
+  String get g16Rule1 => 'Perhatikan tombol menyala secara berurutan.';
+
+  @override
+  String get g16Rule2 => 'Ketuk dengan urutan yang sama.';
+
+  @override
+  String get g16Rule3 => 'Satu tombol salah mengakhiri permainan.';
+
+  @override
+  String get g16Rule4 => 'Urutan makin cepat setiap lima ronde.';
+
+  @override
+  String get g16Tip1 =>
+      'Ucapkan warnanya keras-keras; suara lebih mudah diingat daripada gambar.';
+
+  @override
+  String get g16Tip2 =>
+      'Pecah urutan panjang menjadi pasangan alih-alih menghafal daftar.';
+
+  @override
+  String get g16PressStart => 'Tekan Mulai untuk bermain';
+
+  @override
+  String get g16Watch => 'Perhatikan urutannya…';
+
+  @override
+  String g16YourTurn(Object count) {
+    return 'Giliranmu — tinggal $count';
+  }
+
+  @override
+  String g16Reached(Object level) {
+    return 'Kamu mencapai level $level';
+  }
+
+  @override
+  String g16Lit(Object color) {
+    return '$color, menyala';
+  }
+
+  @override
+  String get g17Objective =>
+      'Temukan semua pasangan dengan langkah sesedikit mungkin.';
+
+  @override
+  String get g17Rule1 => 'Ketuk kartu untuk membukanya.';
+
+  @override
+  String get g17Rule2 => 'Buka dua kartu: jika cocok, keduanya tetap terbuka.';
+
+  @override
+  String get g17Rule3 => 'Jika tidak cocok, keduanya tertutup lagi.';
+
+  @override
+  String get g17Rule4 => 'Satu langkah adalah membuka sepasang kartu.';
+
+  @override
+  String get g17Tip1 =>
+      'Kerjakan satu sudut sekaligus; posisi lebih mudah diingat daripada simbol.';
+
+  @override
+  String get g17Tip2 =>
+      'Saat membuka kartu baru, sebutkan apa gambarnya dan di mana letaknya.';
+
+  @override
+  String g17Won(num count, Object time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Semua pasangan dalam $count langkah · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g17NewDeal => 'Bagi Ulang';
+
+  @override
+  String get g17Hint => 'Ketuk dua kartu untuk menemukan pasangan.';
+
+  @override
+  String get g17Matched => 'cocok';
+
+  @override
+  String get g17FaceUp => 'terbuka';
+
+  @override
+  String get g17FaceDown => 'tertutup';
+
+  @override
+  String g17Card(Object number, Object state) {
+    return 'Kartu $number, $state';
+  }
+
+  @override
+  String g17CardSymbol(Object number, Object state, Object symbol) {
+    return 'Kartu $number, $state, simbol $symbol';
+  }
+
+  @override
+  String get g18Objective =>
+      'Tenggelamkan kelima kapal musuh sebelum komputer menenggelamkan kapalmu.';
+
+  @override
+  String get g18Rule1 => 'Ketuk petak di papan musuh untuk menembak.';
+
+  @override
+  String get g18Rule2 =>
+      'Petak merah berarti kena, titik pucat berarti meleset.';
+
+  @override
+  String get g18Rule3 => 'Panjang kapal 5, 4, 3, 3, dan 2 petak.';
+
+  @override
+  String get g18Rule4 =>
+      'Komputer membalas setiap tembakanmu. Pilih ketepatannya di menu: Mudah menembak acak, Normal memburu di sekitar tembakan kena, Sulit membidik tempat kapalmu mungkin masih berada.';
+
+  @override
+  String get g18Tip1 =>
+      'Sisir papan dengan pola diagonal berselang; tak ada kapal yang bisa bersembunyi.';
+
+  @override
+  String get g18Tip2 =>
+      'Setelah kena, telusuri baris dan kolomnya untuk menemukan sisanya.';
+
+  @override
+  String get g18FirstShot => 'Lepaskan tembakan pertamamu.';
+
+  @override
+  String get g18YouSank => 'Kamu menenggelamkan kapal musuh!';
+
+  @override
+  String get g18Hit => 'Tepat sasaran!';
+
+  @override
+  String get g18Miss => 'Meleset.';
+
+  @override
+  String g18TheySank(Object event) {
+    return '$event Mereka menenggelamkan satu kapalmu.';
+  }
+
+  @override
+  String get g18Opponent => 'Lawan';
+
+  @override
+  String get g18AiEasy => 'Mudah — menembak acak';
+
+  @override
+  String get g18AiNormal => 'Normal — memburu setelah kena';
+
+  @override
+  String get g18AiHard => 'Sulit — membidik tempat kapal muat';
+
+  @override
+  String get g18Shots => 'Tembakan';
+
+  @override
+  String get g18Enemy => 'Musuh';
+
+  @override
+  String get g18Yours => 'Milikmu';
+
+  @override
+  String g18Won(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Armada musuh hancur dalam $count tembakan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g18Lost => 'Armadamu tenggelam';
+
+  @override
+  String get g18NewBattle => 'Pertempuran Baru';
+
+  @override
+  String get g18EnemyWaters => 'Perairan musuh';
+
+  @override
+  String get g18TapToFire => 'Ketuk untuk menembak';
+
+  @override
+  String get g18YourFleet => 'Armadamu';
+
+  @override
+  String get g18IncomingFire => 'Tembakan masuk';
+
+  @override
+  String get g18HitCell => 'kena';
+
+  @override
+  String g18HitSunk(Object ship) {
+    return 'kena, $ship tenggelam';
+  }
+
+  @override
+  String get g18MissCell => 'meleset';
+
+  @override
+  String get g18Unknown => 'belum diketahui';
+
+  @override
+  String get g18Carrier => 'Kapal induk';
+
+  @override
+  String get g18Battleship => 'Kapal tempur';
+
+  @override
+  String get g18Cruiser => 'Kapal penjelajah';
+
+  @override
+  String get g18Submarine => 'Kapal selam';
+
+  @override
+  String get g18Destroyer => 'Kapal perusak';
+
+  @override
+  String get g19Objective => 'Tebak kata tersembunyi huruf demi huruf.';
+
+  @override
+  String get g19Rule1 => 'Ketuk huruf untuk menebaknya.';
+
+  @override
+  String get g19Rule2 => 'Huruf yang benar muncul di semua tempatnya.';
+
+  @override
+  String get g19Rule3 =>
+      'Setiap huruf salah menggambar satu bagian lagi dari sosoknya.';
+
+  @override
+  String get g19Rule4 => 'Enam tebakan salah dan ronde kalah.';
+
+  @override
+  String get g19Tip1 =>
+      'Mulailah dengan huruf vokal; setiap kata punya setidaknya satu.';
+
+  @override
+  String get g19Tip2 =>
+      'Kategori adalah petunjuk sungguhan; gunakan untuk mempersempit pilihan.';
+
+  @override
+  String get g19WordLength => 'Panjang kata';
+
+  @override
+  String get g19AnyLength => 'Panjang berapa pun';
+
+  @override
+  String get g19Easy => 'Mudah — 8 huruf atau lebih';
+
+  @override
+  String get g19Medium => 'Sedang — 7 huruf';
+
+  @override
+  String get g19Hard => 'Sulit — 6 huruf atau kurang';
+
+  @override
+  String get g19Lives => 'Nyawa';
+
+  @override
+  String g19YouGot(Object word) {
+    return 'Kamu menebak \"$word\"';
+  }
+
+  @override
+  String g19WordWas(Object word) {
+    return 'Katanya adalah \"$word\"';
+  }
+
+  @override
+  String get g19NextWord => 'Kata Berikutnya';
+
+  @override
+  String g19WordLabel(Object letters) {
+    return 'Kata: $letters';
+  }
+
+  @override
+  String get g19Blank => 'kosong';
+
+  @override
+  String get g19NotTried => 'belum dicoba';
+
+  @override
+  String get g19Correct => 'benar';
+
+  @override
+  String get g19Wrong => 'salah';
+
+  @override
+  String g19WrongGuesses(Object count, Object max) {
+    return '$count dari $max tebakan salah';
+  }
+
+  @override
+  String get g19TopicAnimals => 'Hewan';
+
+  @override
+  String get g19TopicFood => 'Makanan & Minuman';
+
+  @override
+  String get g19TopicPlaces => 'Tempat';
+
+  @override
+  String get g19TopicScience => 'Sains';
+
+  @override
+  String get g19TopicSport => 'Olahraga & Permainan';
+
+  @override
+  String get g19TopicArt => 'Musik & Seni';
+
+  @override
+  String get g19TopicEveryday => 'Sehari-hari';
+
+  @override
+  String get g20Objective => 'Temukan semua kata tersembunyi di kisi huruf.';
+
+  @override
+  String get g20Rule1 =>
+      'Kata bisa ke segala arah, termasuk terbalik dan diagonal, kecuali di level Mudah yang hanya dari kiri ke kanan atau ke bawah.';
+
+  @override
+  String get g20Rule2 =>
+      'Pilih Mudah (10×10), Normal (12×12), atau Sulit (14×14) dari menu.';
+
+  @override
+  String get g20Rule3 =>
+      'Seret dari huruf pertama ke huruf terakhir untuk menandai kata.';
+
+  @override
+  String get g20Rule4 => 'Kata yang ditemukan disorot dan dicoret dari daftar.';
+
+  @override
+  String get g20Rule5 => 'Teka-teki selesai saat semua kata ditemukan.';
+
+  @override
+  String get g20Tip1 =>
+      'Cari huruf yang jarang dulu; itu cepat mempersempit pencarian.';
+
+  @override
+  String get g20Tip2 => 'Periksa diagonal; paling mudah terlewat.';
+
+  @override
+  String g20LevelOption(Object level, Object size, Object count) {
+    return '$level — $size×$size, $count kata';
+  }
+
+  @override
+  String g20LevelOptionForwards(Object level, Object size, Object count) {
+    return '$level — $size×$size, $count kata, hanya maju';
+  }
+
+  @override
+  String g20Won(Object time) {
+    return 'Semua kata ditemukan dalam $time';
+  }
+
+  @override
+  String g20LetterFound(Object letter) {
+    return '$letter, ditemukan';
+  }
 }

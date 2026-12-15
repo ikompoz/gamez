@@ -407,7 +407,7 @@ void main() {
   group('levels', () {
     for (final level in WordSearchLevel.values) {
       test(
-        '${level.label}: ${level.size}×${level.size} with ${level.words} words',
+        '${level.name}: ${level.size}×${level.size} with ${level.words} words',
         () {
           for (var seed = 0; seed < 20; seed++) {
             final g = WordSearchGame.forLevel(level, random: Random(seed));

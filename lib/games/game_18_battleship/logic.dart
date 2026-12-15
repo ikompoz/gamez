@@ -9,20 +9,19 @@ typedef Cell = (int row, int col);
 
 /// The standard fleet, longest first so the tight fits are placed while the
 /// board is still empty.
-const List<ShipType> kFleet = [
-  ShipType(name: 'Carrier', length: 5),
-  ShipType(name: 'Battleship', length: 4),
-  ShipType(name: 'Cruiser', length: 3),
-  ShipType(name: 'Submarine', length: 3),
-  ShipType(name: 'Destroyer', length: 2),
-];
+const List<ShipType> kFleet = ShipType.values;
 
-/// A class of ship.
-class ShipType {
-  final String name;
+/// A class of ship; the screen names it in the player's language.
+enum ShipType {
+  carrier(5),
+  battleship(4),
+  cruiser(3),
+  submarine(3),
+  destroyer(2);
+
   final int length;
 
-  const ShipType({required this.name, required this.length});
+  const ShipType(this.length);
 }
 
 /// A placed ship and the damage it has taken.
@@ -126,18 +125,15 @@ enum BattleshipPhase { playing, won, lost }
 /// How the computer aims.
 enum AiLevel {
   /// Fires at random, even after a hit.
-  easy('Easy'),
+  easy,
 
   /// Fires at random until it hits, then probes the squares around.
-  normal('Normal'),
+  normal,
 
   /// Fires where the remaining ships could most often be, counting every
   /// placement that fits the misses and sunk ships, and heavily favouring
   /// those through a hit it has not yet sunk.
-  hard('Hard');
-
-  final String label;
-  const AiLevel(this.label);
+  hard,
 }
 
 class BattleshipGame {

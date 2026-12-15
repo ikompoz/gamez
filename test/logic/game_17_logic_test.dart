@@ -18,9 +18,10 @@ import 'package:gamez/games/game_17_memory_match/logic.dart';
 /// Finds two indices holding different symbols.
 (int, int) _mismatchIn(MemoryGame game) {
   final first = 0;
-  final other = List.generate(game.cards.length, (i) => i).firstWhere(
-    (i) => game.cardAt(i).symbol != game.cardAt(first).symbol,
-  );
+  final other = List.generate(
+    game.cards.length,
+    (i) => i,
+  ).firstWhere((i) => game.cardAt(i).symbol != game.cardAt(first).symbol);
   return (first, other);
 }
 
@@ -38,15 +39,18 @@ void main() {
     test('deals the right number of cards for each level', () {
       for (final level in MemoryLevel.values) {
         final game = MemoryGame(level: level, random: Random(1));
-        expect(game.cards, hasLength(level.cardCount),
-            reason: '${level.label} board');
+        expect(
+          game.cards,
+          hasLength(level.cardCount),
+          reason: '${level.name} board',
+        );
       }
     });
 
     test('every level holds an even number of cards', () {
       // An odd board would leave one card that can never be matched.
       for (final level in MemoryLevel.values) {
-        expect(level.cardCount.isEven, isTrue, reason: level.label);
+        expect(level.cardCount.isEven, isTrue, reason: level.name);
       }
     });
 
@@ -59,8 +63,11 @@ void main() {
         }
 
         expect(counts, hasLength(level.pairCount));
-        expect(counts.values.every((c) => c == 2), isTrue,
-            reason: '${level.label} has an unpaired symbol');
+        expect(
+          counts.values.every((c) => c == 2),
+          isTrue,
+          reason: '${level.name} has an unpaired symbol',
+        );
       }
     });
 
@@ -281,7 +288,7 @@ void main() {
         final game = MemoryGame(level: level, random: Random(8));
         _solve(game);
 
-        expect(game.isWon, isTrue, reason: '${level.label} board');
+        expect(game.isWon, isTrue, reason: '${level.name} board');
       }
     });
 

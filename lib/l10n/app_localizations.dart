@@ -2046,7 +2046,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Row {row}, column {col}'**
-  String commonCellAt(Object col, Object row);
+  String commonCellAt(Object row, Object col);
 
   /// No description provided for @commonCellState.
   ///
@@ -2148,7 +2148,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{level} · {rows}×{cols}'**
-  String commonLevelWithSize(Object cols, Object level, Object rows);
+  String commonLevelWithSize(Object level, Object rows, Object cols);
 
   /// No description provided for @commonGridSize.
   ///
@@ -2550,7 +2550,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Lines: {lines} · Level: {level}'**
-  String g05LinesLevel(Object level, Object lines);
+  String g05LinesLevel(Object lines, Object level);
 
   /// No description provided for @g05FieldRunning.
   ///
@@ -2586,7 +2586,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{slot}: {piece} piece'**
-  String g05SlotPiece(Object piece, Object slot);
+  String g05SlotPiece(Object slot, Object piece);
 
   /// No description provided for @g05MoveLeft.
   ///
@@ -2664,13 +2664,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Tile {value}, row {row}, column {col}'**
-  String g06Tile(Object col, Object row, Object value);
+  String g06Tile(Object value, Object row, Object col);
 
   /// No description provided for @g06TileMovable.
   ///
   /// In en, this message translates to:
   /// **'Tile {value}, row {row}, column {col}, can move'**
-  String g06TileMovable(Object col, Object row, Object value);
+  String g06TileMovable(Object value, Object row, Object col);
 
   /// No description provided for @g07Objective.
   ///
@@ -2946,7 +2946,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Letter {position} must be {letter}.'**
-  String g09MustPlace(Object letter, Object position);
+  String g09MustPlace(Object position, Object letter);
 
   /// No description provided for @g09MustContain.
   ///
@@ -3109,6 +3109,1338 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'off'**
   String get g10Off;
+
+  /// No description provided for @commonColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get commonColorBlue;
+
+  /// No description provided for @commonColorYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get commonColorYellow;
+
+  /// No description provided for @commonColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get commonColorGreen;
+
+  /// No description provided for @commonColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get commonColorRed;
+
+  /// No description provided for @commonColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get commonColorPurple;
+
+  /// No description provided for @commonColorCyan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get commonColorCyan;
+
+  /// No description provided for @commonColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get commonColorPink;
+
+  /// No description provided for @commonColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get commonColorOrange;
+
+  /// No description provided for @commonColorLime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime'**
+  String get commonColorLime;
+
+  /// No description provided for @commonColorNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get commonColorNavy;
+
+  /// No description provided for @commonNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get commonNormal;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @commonRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get commonRestart;
+
+  /// No description provided for @commonNewPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Puzzle'**
+  String get commonNewPuzzle;
+
+  /// No description provided for @commonNextPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Puzzle'**
+  String get commonNextPuzzle;
+
+  /// No description provided for @commonNextLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Level'**
+  String get commonNextLevel;
+
+  /// No description provided for @commonPlayAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Again'**
+  String get commonPlayAgain;
+
+  /// No description provided for @commonChooseLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose level'**
+  String get commonChooseLevel;
+
+  /// No description provided for @commonPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs'**
+  String get commonPairs;
+
+  /// No description provided for @commonFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get commonFound;
+
+  /// No description provided for @commonWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get commonWins;
+
+  /// No description provided for @commonBestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Best time: {time}'**
+  String commonBestTime(Object time);
+
+  /// No description provided for @commonOutOfMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of moves'**
+  String get commonOutOfMoves;
+
+  /// No description provided for @commonDirUp.
+  ///
+  /// In en, this message translates to:
+  /// **'up'**
+  String get commonDirUp;
+
+  /// No description provided for @commonDirDown.
+  ///
+  /// In en, this message translates to:
+  /// **'down'**
+  String get commonDirDown;
+
+  /// No description provided for @commonDirLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get commonDirLeft;
+
+  /// No description provided for @commonDirRight.
+  ///
+  /// In en, this message translates to:
+  /// **'right'**
+  String get commonDirRight;
+
+  /// No description provided for @g11Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out the hidden four-colour code within ten guesses.'**
+  String get g11Objective;
+
+  /// No description provided for @g11Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a slot to select it, then tap a colour to place it.'**
+  String get g11Rule1;
+
+  /// No description provided for @g11Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit once all four slots are filled.'**
+  String get g11Rule2;
+
+  /// No description provided for @g11Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A filled peg means a colour is right and in the right place.'**
+  String get g11Rule3;
+
+  /// No description provided for @g11Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A hollow peg means a colour is right but in the wrong place.'**
+  String get g11Rule4;
+
+  /// No description provided for @g11Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Peg positions do not tell you which slot they refer to.'**
+  String get g11Rule5;
+
+  /// No description provided for @g11Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by testing which colours appear at all, then place them.'**
+  String get g11Tip1;
+
+  /// No description provided for @g11Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A hint fills in a guess that fits everything you already know.'**
+  String get g11Tip2;
+
+  /// No description provided for @g11LevelOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} · {colors} colours'**
+  String g11LevelOption(Object level, Object colors);
+
+  /// No description provided for @g11SuggestGuess.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a guess'**
+  String get g11SuggestGuess;
+
+  /// No description provided for @g11Tries.
+  ///
+  /// In en, this message translates to:
+  /// **'Tries'**
+  String get g11Tries;
+
+  /// No description provided for @g11Cracked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Cracked in {count} guess} other{Cracked in {count} guesses}}'**
+  String g11Cracked(num count);
+
+  /// No description provided for @g11OutOfGuesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of guesses'**
+  String get g11OutOfGuesses;
+
+  /// No description provided for @g11CodeWas.
+  ///
+  /// In en, this message translates to:
+  /// **'The code was {code}.'**
+  String g11CodeWas(Object code);
+
+  /// No description provided for @g11EmptySlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty slot'**
+  String get g11EmptySlot;
+
+  /// No description provided for @g11FilledSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled slot'**
+  String get g11FilledSlot;
+
+  /// No description provided for @g11Feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'{exact} exact, {misplaced} misplaced'**
+  String g11Feedback(Object exact, Object misplaced);
+
+  /// No description provided for @g11Submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit guess'**
+  String get g11Submit;
+
+  /// No description provided for @g12Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Flood the entire board with a single colour before you run out of moves.'**
+  String get g12Objective;
+
+  /// No description provided for @g12Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your region starts at the top-left corner.'**
+  String get g12Rule1;
+
+  /// No description provided for @g12Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour to repaint your whole region.'**
+  String get g12Rule2;
+
+  /// No description provided for @g12Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Any touching cells of that colour join your region.'**
+  String get g12Rule3;
+
+  /// No description provided for @g12Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells only connect up, down, left and right — never diagonally.'**
+  String get g12Rule4;
+
+  /// No description provided for @g12Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each swatch shows how many cells it would win you.'**
+  String get g12Tip1;
+
+  /// No description provided for @g12Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The biggest immediate gain is not always the best long-term move.'**
+  String get g12Tip2;
+
+  /// No description provided for @g12PlayBestMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the best move'**
+  String get g12PlayBestMove;
+
+  /// No description provided for @g12Claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get g12Claimed;
+
+  /// No description provided for @g12Flooded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Flooded in {count} move} other{Flooded in {count} moves}}'**
+  String g12Flooded(num count);
+
+  /// No description provided for @g12ToSpare.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to spare.'**
+  String g12ToSpare(Object count);
+
+  /// No description provided for @g12ClaimedPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% claimed.'**
+  String g12ClaimedPercent(Object percent);
+
+  /// No description provided for @g12CurrentColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Current colour'**
+  String get g12CurrentColour;
+
+  /// No description provided for @g12Gains.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Gains {count} cell} other{Gains {count} cells}}'**
+  String g12Gains(num count);
+
+  /// No description provided for @g13Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect each pair of matching dots and fill every square.'**
+  String get g13Objective;
+
+  /// No description provided for @g13Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag from one dot to its partner to draw a pipe.'**
+  String get g13Rule1;
+
+  /// No description provided for @g13Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipes may not cross — drawing over another pipe cuts it short.'**
+  String get g13Rule2;
+
+  /// No description provided for @g13Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag back along a pipe to undo part of it.'**
+  String get g13Rule3;
+
+  /// No description provided for @g13Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The puzzle is solved only when every square is covered.'**
+  String get g13Rule4;
+
+  /// No description provided for @g13Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with dots in corners and along edges — they have fewer routes.'**
+  String get g13Tip1;
+
+  /// No description provided for @g13Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If a square can only be reached by one colour, that colour must use it.'**
+  String get g13Tip2;
+
+  /// No description provided for @g13ClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all pipes'**
+  String get g13ClearAll;
+
+  /// No description provided for @g13Filled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled'**
+  String get g13Filled;
+
+  /// No description provided for @g13Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every pipe connected'**
+  String get g13Won;
+
+  /// No description provided for @g13WonDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Board filled with {count} colours.'**
+  String g13WonDetail(Object count);
+
+  /// No description provided for @g13Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag from a dot to its matching pair.'**
+  String get g13Hint;
+
+  /// No description provided for @g14Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Push every box onto a marked goal square.'**
+  String get g14Objective;
+
+  /// No description provided for @g14Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe, or use the arrow keys, to walk.'**
+  String get g14Rule1;
+
+  /// No description provided for @g14Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking into a box pushes it one square.'**
+  String get g14Rule2;
+
+  /// No description provided for @g14Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only push — never pull — and only one box at a time.'**
+  String get g14Rule3;
+
+  /// No description provided for @g14Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A box with walls on two adjacent sides can never move again.'**
+  String get g14Rule4;
+
+  /// No description provided for @g14Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Boxes pushed into a corner are stuck; the game will warn you.'**
+  String get g14Tip1;
+
+  /// No description provided for @g14Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo freely — planning ahead beats guessing.'**
+  String get g14Tip2;
+
+  /// No description provided for @g14Complete.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Level complete in {count} move} other{Level complete in {count} moves}}'**
+  String g14Complete(num count);
+
+  /// No description provided for @g14Pushes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} push.} other{{count} pushes.}}'**
+  String g14Pushes(num count);
+
+  /// No description provided for @g14Stuck.
+  ///
+  /// In en, this message translates to:
+  /// **'A box is stuck in a corner'**
+  String get g14Stuck;
+
+  /// No description provided for @g14StuckDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo, or restart the level.'**
+  String get g14StuckDetail;
+
+  /// No description provided for @g14Boxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Boxes'**
+  String get g14Boxes;
+
+  /// No description provided for @g14Done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get g14Done;
+
+  /// No description provided for @g14Wall.
+  ///
+  /// In en, this message translates to:
+  /// **'wall'**
+  String get g14Wall;
+
+  /// No description provided for @g14You.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get g14You;
+
+  /// No description provided for @g14YouOnGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'you, on a goal'**
+  String get g14YouOnGoal;
+
+  /// No description provided for @g14Box.
+  ///
+  /// In en, this message translates to:
+  /// **'box'**
+  String get g14Box;
+
+  /// No description provided for @g14BoxOnGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'box, on a goal'**
+  String get g14BoxOnGoal;
+
+  /// No description provided for @g14Goal.
+  ///
+  /// In en, this message translates to:
+  /// **'goal'**
+  String get g14Goal;
+
+  /// No description provided for @g14Floor.
+  ///
+  /// In en, this message translates to:
+  /// **'floor'**
+  String get g14Floor;
+
+  /// No description provided for @g14LevelFirstSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'First Steps'**
+  String get g14LevelFirstSteps;
+
+  /// No description provided for @g14LevelTwoBoxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Boxes'**
+  String get g14LevelTwoBoxes;
+
+  /// No description provided for @g14LevelCornerStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner Store'**
+  String get g14LevelCornerStore;
+
+  /// No description provided for @g14LevelSideBySide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side by Side'**
+  String get g14LevelSideBySide;
+
+  /// No description provided for @g14LevelCorridor.
+  ///
+  /// In en, this message translates to:
+  /// **'The Corridor'**
+  String get g14LevelCorridor;
+
+  /// No description provided for @g14LevelCrossing.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossing'**
+  String get g14LevelCrossing;
+
+  /// No description provided for @g14LevelThreeInARow.
+  ///
+  /// In en, this message translates to:
+  /// **'Three in a Row'**
+  String get g14LevelThreeInARow;
+
+  /// No description provided for @g14LevelAroundTheBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Around the Block'**
+  String get g14LevelAroundTheBlock;
+
+  /// No description provided for @g14LevelPantry.
+  ///
+  /// In en, this message translates to:
+  /// **'The Pantry'**
+  String get g14LevelPantry;
+
+  /// No description provided for @g14LevelZigZag.
+  ///
+  /// In en, this message translates to:
+  /// **'Zig Zag'**
+  String get g14LevelZigZag;
+
+  /// No description provided for @g14LevelFourCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Four Corners'**
+  String get g14LevelFourCorners;
+
+  /// No description provided for @g14LevelWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'The Warehouse'**
+  String get g14LevelWarehouse;
+
+  /// No description provided for @g15Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate the pipes so every tile is connected to the source.'**
+  String get g15Objective;
+
+  /// No description provided for @g15Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tile to turn it a quarter-turn clockwise.'**
+  String get g15Rule1;
+
+  /// No description provided for @g15Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Water flows from the top-left corner.'**
+  String get g15Rule2;
+
+  /// No description provided for @g15Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled pipes are highlighted; dry ones stay dim.'**
+  String get g15Rule3;
+
+  /// No description provided for @g15Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The puzzle is solved when every tile is fed and no pipe is left open.'**
+  String get g15Rule4;
+
+  /// No description provided for @g15Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Work outward from the source — a fed tile is settled.'**
+  String get g15Tip1;
+
+  /// No description provided for @g15Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner and edge tiles have fewer valid orientations.'**
+  String get g15Tip2;
+
+  /// No description provided for @g15FixTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix one tile'**
+  String get g15FixTile;
+
+  /// No description provided for @g15Turns.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns'**
+  String get g15Turns;
+
+  /// No description provided for @g15Fed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed'**
+  String get g15Fed;
+
+  /// No description provided for @g15Won.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Network complete in {count} turn} other{Network complete in {count} turns}}'**
+  String g15Won(num count);
+
+  /// No description provided for @g15Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tile to rotate it.'**
+  String get g15Hint;
+
+  /// No description provided for @g15Tile.
+  ///
+  /// In en, this message translates to:
+  /// **'open {sides}, {state}'**
+  String g15Tile(Object sides, Object state);
+
+  /// No description provided for @g15SourceTile.
+  ///
+  /// In en, this message translates to:
+  /// **'source, open {sides}, {state}'**
+  String g15SourceTile(Object sides, Object state);
+
+  /// No description provided for @g15Flowing.
+  ///
+  /// In en, this message translates to:
+  /// **'flowing'**
+  String get g15Flowing;
+
+  /// No description provided for @g15Dry.
+  ///
+  /// In en, this message translates to:
+  /// **'dry'**
+  String get g15Dry;
+
+  /// No description provided for @g16Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the colour sequence. It grows by one every round.'**
+  String get g16Objective;
+
+  /// No description provided for @g16Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the pads light up in order.'**
+  String get g16Rule1;
+
+  /// No description provided for @g16Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap them back in the same order.'**
+  String get g16Rule2;
+
+  /// No description provided for @g16Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'One wrong pad ends the run.'**
+  String get g16Rule3;
+
+  /// No description provided for @g16Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The sequence speeds up every five rounds.'**
+  String get g16Rule4;
+
+  /// No description provided for @g16Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the colours out loud — sound is easier to hold than sight.'**
+  String get g16Tip1;
+
+  /// No description provided for @g16Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Chunk long sequences into pairs rather than memorising a list.'**
+  String get g16Tip2;
+
+  /// No description provided for @g16PressStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Start to play'**
+  String get g16PressStart;
+
+  /// No description provided for @g16Watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the sequence…'**
+  String get g16Watch;
+
+  /// No description provided for @g16YourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — {count} to go'**
+  String g16YourTurn(Object count);
+
+  /// No description provided for @g16Reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached level {level}'**
+  String g16Reached(Object level);
+
+  /// No description provided for @g16Lit.
+  ///
+  /// In en, this message translates to:
+  /// **'{color}, lit'**
+  String g16Lit(Object color);
+
+  /// No description provided for @g17Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find every matching pair in as few moves as you can.'**
+  String get g17Objective;
+
+  /// No description provided for @g17Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to turn it face up.'**
+  String get g17Rule1;
+
+  /// No description provided for @g17Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn two cards: if they match they stay up.'**
+  String get g17Rule2;
+
+  /// No description provided for @g17Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'If they do not match, both turn back over.'**
+  String get g17Rule3;
+
+  /// No description provided for @g17Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A move is one pair of cards turned.'**
+  String get g17Rule4;
+
+  /// No description provided for @g17Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Work a corner at a time — position is easier to recall than symbol.'**
+  String get g17Tip1;
+
+  /// No description provided for @g17Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'When you turn a new card, name what it is and where it sits.'**
+  String get g17Tip2;
+
+  /// No description provided for @g17Won.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{All pairs found in {count} move · {time}} other{All pairs found in {count} moves · {time}}}'**
+  String g17Won(num count, Object time);
+
+  /// No description provided for @g17NewDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'New Deal'**
+  String get g17NewDeal;
+
+  /// No description provided for @g17Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap two cards to find a pair.'**
+  String get g17Hint;
+
+  /// No description provided for @g17Matched.
+  ///
+  /// In en, this message translates to:
+  /// **'matched'**
+  String get g17Matched;
+
+  /// No description provided for @g17FaceUp.
+  ///
+  /// In en, this message translates to:
+  /// **'face up'**
+  String get g17FaceUp;
+
+  /// No description provided for @g17FaceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'face down'**
+  String get g17FaceDown;
+
+  /// No description provided for @g17Card.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {number}, {state}'**
+  String g17Card(Object number, Object state);
+
+  /// No description provided for @g17CardSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {number}, {state}, symbol {symbol}'**
+  String g17CardSymbol(Object number, Object state, Object symbol);
+
+  /// No description provided for @g18Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Sink all five enemy ships before the computer sinks yours.'**
+  String get g18Objective;
+
+  /// No description provided for @g18Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square on the enemy grid to fire.'**
+  String get g18Rule1;
+
+  /// No description provided for @g18Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A red square is a hit, a pale dot is a miss.'**
+  String get g18Rule2;
+
+  /// No description provided for @g18Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ships are 5, 4, 3, 3 and 2 squares long.'**
+  String get g18Rule3;
+
+  /// No description provided for @g18Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer fires back after every shot you take. Choose how well it aims from the menu: Easy fires at random, Normal hunts around a hit, Hard aims where your ships could still be.'**
+  String get g18Rule4;
+
+  /// No description provided for @g18Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweep in a diagonal lattice — no ship can hide from it.'**
+  String get g18Tip1;
+
+  /// No description provided for @g18Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you hit, work along the row and column to find the rest.'**
+  String get g18Tip2;
+
+  /// No description provided for @g18FirstShot.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your first shot.'**
+  String get g18FirstShot;
+
+  /// No description provided for @g18YouSank.
+  ///
+  /// In en, this message translates to:
+  /// **'You sank an enemy ship!'**
+  String get g18YouSank;
+
+  /// No description provided for @g18Hit.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct hit!'**
+  String get g18Hit;
+
+  /// No description provided for @g18Miss.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed.'**
+  String get g18Miss;
+
+  /// No description provided for @g18TheySank.
+  ///
+  /// In en, this message translates to:
+  /// **'{event} They sank one of yours.'**
+  String g18TheySank(Object event);
+
+  /// No description provided for @g18Opponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent'**
+  String get g18Opponent;
+
+  /// No description provided for @g18AiEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy — fires at random'**
+  String get g18AiEasy;
+
+  /// No description provided for @g18AiNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal — hunts after a hit'**
+  String get g18AiNormal;
+
+  /// No description provided for @g18AiHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard — aims where ships fit'**
+  String get g18AiHard;
+
+  /// No description provided for @g18Shots.
+  ///
+  /// In en, this message translates to:
+  /// **'Shots'**
+  String get g18Shots;
+
+  /// No description provided for @g18Enemy.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemy'**
+  String get g18Enemy;
+
+  /// No description provided for @g18Yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get g18Yours;
+
+  /// No description provided for @g18Won.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Enemy fleet destroyed in {count} shot} other{Enemy fleet destroyed in {count} shots}}'**
+  String g18Won(num count);
+
+  /// No description provided for @g18Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fleet was sunk'**
+  String get g18Lost;
+
+  /// No description provided for @g18NewBattle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Battle'**
+  String get g18NewBattle;
+
+  /// No description provided for @g18EnemyWaters.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemy waters'**
+  String get g18EnemyWaters;
+
+  /// No description provided for @g18TapToFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to fire'**
+  String get g18TapToFire;
+
+  /// No description provided for @g18YourFleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fleet'**
+  String get g18YourFleet;
+
+  /// No description provided for @g18IncomingFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming fire'**
+  String get g18IncomingFire;
+
+  /// No description provided for @g18HitCell.
+  ///
+  /// In en, this message translates to:
+  /// **'hit'**
+  String get g18HitCell;
+
+  /// No description provided for @g18HitSunk.
+  ///
+  /// In en, this message translates to:
+  /// **'hit, {ship} sunk'**
+  String g18HitSunk(Object ship);
+
+  /// No description provided for @g18MissCell.
+  ///
+  /// In en, this message translates to:
+  /// **'miss'**
+  String get g18MissCell;
+
+  /// No description provided for @g18Unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get g18Unknown;
+
+  /// No description provided for @g18Carrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrier'**
+  String get g18Carrier;
+
+  /// No description provided for @g18Battleship.
+  ///
+  /// In en, this message translates to:
+  /// **'Battleship'**
+  String get g18Battleship;
+
+  /// No description provided for @g18Cruiser.
+  ///
+  /// In en, this message translates to:
+  /// **'Cruiser'**
+  String get g18Cruiser;
+
+  /// No description provided for @g18Submarine.
+  ///
+  /// In en, this message translates to:
+  /// **'Submarine'**
+  String get g18Submarine;
+
+  /// No description provided for @g18Destroyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Destroyer'**
+  String get g18Destroyer;
+
+  /// No description provided for @g19Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Guess the hidden word one letter at a time.'**
+  String get g19Objective;
+
+  /// No description provided for @g19Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a letter to guess it.'**
+  String get g19Rule1;
+
+  /// No description provided for @g19Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct letters are revealed wherever they appear.'**
+  String get g19Rule2;
+
+  /// No description provided for @g19Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Each wrong letter draws another part of the figure.'**
+  String get g19Rule3;
+
+  /// No description provided for @g19Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Six wrong guesses and the round is lost.'**
+  String get g19Rule4;
+
+  /// No description provided for @g19Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with vowels — every word has at least one.'**
+  String get g19Tip1;
+
+  /// No description provided for @g19Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The category is a real hint; use it to narrow the field.'**
+  String get g19Tip2;
+
+  /// No description provided for @g19WordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Word length'**
+  String get g19WordLength;
+
+  /// No description provided for @g19AnyLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Any length'**
+  String get g19AnyLength;
+
+  /// No description provided for @g19Easy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy — 8 letters or more'**
+  String get g19Easy;
+
+  /// No description provided for @g19Medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium — 7 letters'**
+  String get g19Medium;
+
+  /// No description provided for @g19Hard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard — 6 letters or fewer'**
+  String get g19Hard;
+
+  /// No description provided for @g19Lives.
+  ///
+  /// In en, this message translates to:
+  /// **'Lives'**
+  String get g19Lives;
+
+  /// No description provided for @g19YouGot.
+  ///
+  /// In en, this message translates to:
+  /// **'You got \"{word}\"'**
+  String g19YouGot(Object word);
+
+  /// No description provided for @g19WordWas.
+  ///
+  /// In en, this message translates to:
+  /// **'The word was \"{word}\"'**
+  String g19WordWas(Object word);
+
+  /// No description provided for @g19NextWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Word'**
+  String get g19NextWord;
+
+  /// No description provided for @g19WordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Word: {letters}'**
+  String g19WordLabel(Object letters);
+
+  /// No description provided for @g19Blank.
+  ///
+  /// In en, this message translates to:
+  /// **'blank'**
+  String get g19Blank;
+
+  /// No description provided for @g19NotTried.
+  ///
+  /// In en, this message translates to:
+  /// **'not tried'**
+  String get g19NotTried;
+
+  /// No description provided for @g19Correct.
+  ///
+  /// In en, this message translates to:
+  /// **'correct'**
+  String get g19Correct;
+
+  /// No description provided for @g19Wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong'**
+  String get g19Wrong;
+
+  /// No description provided for @g19WrongGuesses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} wrong guesses'**
+  String g19WrongGuesses(Object count, Object max);
+
+  /// No description provided for @g19TopicAnimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get g19TopicAnimals;
+
+  /// No description provided for @g19TopicFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food & Drink'**
+  String get g19TopicFood;
+
+  /// No description provided for @g19TopicPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get g19TopicPlaces;
+
+  /// No description provided for @g19TopicScience.
+  ///
+  /// In en, this message translates to:
+  /// **'Science'**
+  String get g19TopicScience;
+
+  /// No description provided for @g19TopicSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport & Games'**
+  String get g19TopicSport;
+
+  /// No description provided for @g19TopicArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Music & Art'**
+  String get g19TopicArt;
+
+  /// No description provided for @g19TopicEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday'**
+  String get g19TopicEveryday;
+
+  /// No description provided for @g20Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find every hidden word in the letter grid.'**
+  String get g20Objective;
+
+  /// No description provided for @g20Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Words run in any direction, including backwards and diagonally — except on Easy, where they only run left to right or downwards.'**
+  String get g20Rule1;
+
+  /// No description provided for @g20Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Easy (10×10), Normal (12×12) or Hard (14×14) from the menu.'**
+  String get g20Rule2;
+
+  /// No description provided for @g20Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag from the first letter to the last to claim a word.'**
+  String get g20Rule3;
+
+  /// No description provided for @g20Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Found words are highlighted and crossed off the list.'**
+  String get g20Rule4;
+
+  /// No description provided for @g20Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'The puzzle is done when every word is found.'**
+  String get g20Rule5;
+
+  /// No description provided for @g20Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for rare letters first — they narrow things down fast.'**
+  String get g20Tip1;
+
+  /// No description provided for @g20Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the diagonals; they are the easiest to overlook.'**
+  String get g20Tip2;
+
+  /// No description provided for @g20LevelOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} — {size}×{size}, {count} words'**
+  String g20LevelOption(Object level, Object size, Object count);
+
+  /// No description provided for @g20LevelOptionForwards.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} — {size}×{size}, {count} words, forwards only'**
+  String g20LevelOptionForwards(Object level, Object size, Object count);
+
+  /// No description provided for @g20Won.
+  ///
+  /// In en, this message translates to:
+  /// **'All words found in {time}'**
+  String g20Won(Object time);
+
+  /// No description provided for @g20LetterFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{letter}, found'**
+  String g20LetterFound(Object letter);
 }
 
 class _AppLocalizationsDelegate

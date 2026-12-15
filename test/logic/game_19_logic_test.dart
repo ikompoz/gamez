@@ -87,7 +87,7 @@ void main() {
       final game = HangmanGame(random: Random(1));
 
       expect(game.word, isNotEmpty);
-      expect(game.category, isNotEmpty);
+      expect(HangmanTopic.values, contains(game.category));
     });
 
     test('the category matches the word', () {
@@ -95,7 +95,7 @@ void main() {
       for (var seed = 0; seed < 30; seed++) {
         final game = HangmanGame(random: Random(seed));
         final category = kHangmanCategories.firstWhere(
-          (c) => c.name == game.category,
+          (c) => c.topic == game.category,
         );
 
         expect(category.words, contains(game.word), reason: 'seed $seed');
@@ -420,7 +420,7 @@ void main() {
     test('each level deals words of its length, from every category', () {
       for (final level in HangmanLevel.values) {
         final g = HangmanGame(random: Random(1), level: level);
-        final categories = <String>{};
+        final categories = <HangmanTopic>{};
         for (var k = 0; k < 120; k++) {
           expect(level.fits(g.word), isTrue, reason: '${level.name} ${g.word}');
           categories.add(g.category);

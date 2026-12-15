@@ -7,13 +7,10 @@ import 'package:gamez/games/game_13_flow_free/logic.dart';
 
 /// A 3x3 board with two colours whose regions tile it exactly:
 /// colour 0 runs along the top row, colour 1 covers the rest.
-FlowFreeGame _tiny() => FlowFreeGame.fromEndpoints(
-      const [
-        ((0, 0), (0, 2)),
-        ((1, 0), (2, 2)),
-      ],
-      level: FlowLevel.easy,
-    );
+FlowFreeGame _tiny() => FlowFreeGame.fromEndpoints(const [
+  ((0, 0), (0, 2)),
+  ((1, 0), (2, 2)),
+], level: FlowLevel.easy);
 
 /// Searches for a routing that joins every pair and covers every cell.
 ///
@@ -89,8 +86,11 @@ void main() {
       final game = _tiny();
 
       expect(game.beginPath(0, (0, 0)), isTrue);
-      expect(game.beginPath(0, (1, 1)), isFalse,
-          reason: 'not an endpoint of colour 0');
+      expect(
+        game.beginPath(0, (1, 1)),
+        isFalse,
+        reason: 'not an endpoint of colour 0',
+      );
     });
 
     test('either endpoint may be the start', () {
@@ -170,8 +170,11 @@ void main() {
       expect(game.extendPath(0, (1, 1)), isTrue);
 
       expect(game.paths[0], contains((1, 1)));
-      expect(game.paths[1], isNot(contains((1, 1))),
-          reason: 'the crossed path must give up the shared cell');
+      expect(
+        game.paths[1],
+        isNot(contains((1, 1))),
+        reason: 'the crossed path must give up the shared cell',
+      );
     });
   });
 
@@ -241,8 +244,11 @@ void main() {
 
       expect(game.connectedCount, 2);
       // Both pairs joined, but three cells are still empty.
-      expect(game.isSolved, isFalse,
-          reason: 'Flow Free also requires every cell to be used');
+      expect(
+        game.isSolved,
+        isFalse,
+        reason: 'Flow Free also requires every cell to be used',
+      );
     });
 
     test('all pairs joined but cells left over is not solved', () {
@@ -296,8 +302,11 @@ void main() {
       for (final level in FlowLevel.values) {
         for (var seed = 0; seed < 10; seed++) {
           final game = FlowFreeGame(level: level, random: Random(seed));
-          expect(game.colorCount, level.pairs,
-              reason: '${level.label} seed $seed');
+          expect(
+            game.colorCount,
+            level.pairs,
+            reason: '${level.name} seed $seed',
+          );
         }
       }
     });
@@ -328,8 +337,11 @@ void main() {
       // routing to fill the board.
       for (var seed = 0; seed < 8; seed++) {
         final game = FlowFreeGame(level: FlowLevel.easy, random: Random(seed));
-        expect(_hasFullCoverageSolution(game), isTrue,
-            reason: 'seed $seed produced an unsolvable board');
+        expect(
+          _hasFullCoverageSolution(game),
+          isTrue,
+          reason: 'seed $seed produced an unsolvable board',
+        );
       }
     });
 

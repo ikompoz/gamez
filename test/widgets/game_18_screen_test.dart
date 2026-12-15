@@ -82,6 +82,8 @@ String _labelAt(WidgetTester tester, Cell cell) {
   return semantics.properties.label ?? '';
 }
 
+final _en = lookupAppLocalizations(const Locale('en'));
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -192,7 +194,9 @@ void main() {
     final named = find.byWidgetPredicate(
       (w) =>
           w is Semantics &&
-          kFleet.any((t) => (w.properties.label ?? '').endsWith(t.name)),
+          kFleet.any(
+            (t) => (w.properties.label ?? '').endsWith(shipName(_en, t)),
+          ),
     );
     expect(named, findsWidgets);
   });

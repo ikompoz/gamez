@@ -34,19 +34,14 @@ enum GuessResult {
 /// How long the hidden word is. Long words are easier: more letters
 /// to find means more of them land.
 enum HangmanLevel {
-  easy('Easy', minLength: 8, maxLength: 99),
-  medium('Medium', minLength: 7, maxLength: 7),
-  hard('Hard', minLength: 1, maxLength: 6);
+  easy(minLength: 8, maxLength: 99),
+  medium(minLength: 7, maxLength: 7),
+  hard(minLength: 1, maxLength: 6);
 
-  final String label;
   final int minLength;
   final int maxLength;
 
-  const HangmanLevel(
-    this.label, {
-    required this.minLength,
-    required this.maxLength,
-  });
+  const HangmanLevel({required this.minLength, required this.maxLength});
 
   bool fits(String word) =>
       word.length >= minLength && word.length <= maxLength;
@@ -56,7 +51,7 @@ class HangmanGame {
   final Random _random;
 
   late String _word;
-  late String _category;
+  late HangmanTopic _category;
 
   final Set<String> _guessed = {};
   int _wrongCount = 0;
@@ -72,8 +67,11 @@ class HangmanGame {
   }
 
   /// Builds a round on a known word, for tests.
-  HangmanGame.withWord(String word, {String category = 'Test', Random? random})
-    : _random = random ?? Random() {
+  HangmanGame.withWord(
+    String word, {
+    HangmanTopic category = HangmanTopic.everyday,
+    Random? random,
+  }) : _random = random ?? Random() {
     _word = word.toLowerCase();
     _category = category;
   }
@@ -82,7 +80,7 @@ class HangmanGame {
   String get word => _word;
 
   /// The themed hint shown to the player.
-  String get category => _category;
+  HangmanTopic get category => _category;
 
   /// Letters tried so far, in no particular order.
   Set<String> get guessedLetters => Set.unmodifiable(_guessed);
@@ -177,17 +175,17 @@ class HangmanGame {
     if (lvl == null) {
       final category =
           kHangmanCategories[_random.nextInt(kHangmanCategories.length)];
-      _category = category.name;
+      _category = category.topic;
       _word = category.words[_random.nextInt(category.words.length)];
       return;
     }
     final pool = [
       for (final c in kHangmanCategories)
         for (final w in c.words)
-          if (lvl.fits(w)) (c.name, w),
+          if (lvl.fits(w)) (c.topic, w),
     ];
-    final (name, word) = pool[_random.nextInt(pool.length)];
-    _category = name;
+    final (topic, word) = pool[_random.nextInt(pool.length)];
+    _category = topic;
     _word = word;
   }
 }

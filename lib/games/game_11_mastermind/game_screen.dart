@@ -14,19 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Work out the hidden four-colour code within ten guesses.',
-  rules: [
-    'Tap a slot to select it, then tap a colour to place it.',
-    'Submit once all four slots are filled.',
-    'A filled peg means a colour is right and in the right place.',
-    'A hollow peg means a colour is right but in the wrong place.',
-    'Peg positions do not tell you which slot they refer to.',
-  ],
-  tips: [
-    'Start by testing which colours appear at all, then place them.',
-    'A hint fills in a guess that fits everything you already know.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g11Objective,
+  rules: [l.g11Rule1, l.g11Rule2, l.g11Rule3, l.g11Rule4, l.g11Rule5],
+  tips: [l.g11Tip1, l.g11Tip2],
 );
 
 /// Peg colours for a palette of [count] colours.
@@ -35,18 +26,6 @@ const _rules = GameRules(
 /// the most common forms of colour vision deficiency.
 List<Color> _paletteFor(int count) => [
   for (var i = 0; i < count; i++) GameColors.paletteAt(i),
-];
-
-/// Names matching the shared palette order, for screen readers.
-const _colorNames = [
-  'Blue',
-  'Yellow',
-  'Green',
-  'Red',
-  'Purple',
-  'Cyan',
-  'Pink',
-  'Orange',
 ];
 
 class _GameScreenState extends State<GameScreen> {
@@ -126,48 +105,51 @@ class _GameScreenState extends State<GameScreen> {
     setState(() => _selectedSlot = 0);
   }
 
-  String _describeCode(List<int> code) =>
-      code.map((c) => _colorNames[c % _colorNames.length]).join(', ');
+  String _describeCode(AppLocalizations l, List<int> code) =>
+      code.map((c) => paletteColorName(l, c)).join(', ');
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final palette = _paletteFor(_game.level.colors);
 
     return GameScaffold(
-      title: 'Mastermind',
-      rules: _rules,
+      title: l.game11Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.attemptsUsed > 0 && !_game.isOver,
       actions: [
         PopupMenuButton<MastermindLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in MastermindLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.colors} colours'),
+                child: Text(
+                  l.g11LevelOption(levelName(l, level), level.colors),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Suggest a guess',
+          tooltip: l.g11SuggestGuess,
           onPressed: _game.isOver ? null : _hint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Tries',
+            label: l.g11Tries,
             value: _game.attemptsLeft,
             highlighted: true,
           ),
-          ScorePill(label: 'Level', value: _game.level.label),
+          ScorePill(label: l.commonLevel, value: levelName(l, _game.level)),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -177,12 +159,11 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: _game.isWon ? GameOutcome.won : GameOutcome.lost,
               message: _game.isWon
-                  ? 'Cracked in ${_game.attemptsUsed} '
-                        '${_game.attemptsUsed == 1 ? 'guess' : 'guesses'}'
-                  : 'Out of guesses',
+                  ? l.g11Cracked(_game.attemptsUsed)
+                  : l.g11OutOfGuesses,
               detail: _game.isWon
-                  ? 'Score: ${_game.score}'
-                  : 'The code was ${_describeCode(_game.secret)}.',
+                  ? l.commonFinalScore(_game.score)
+                  : l.g11CodeWas(_describeCode(l, _game.secret)),
               isNewRecord: _game.isWon && _game.score >= _best,
               onPlayAgain: _newGame,
             )
@@ -329,7 +310,9 @@ class _Peg extends StatelessWidget {
     final ink = ComicInk.of(context);
 
     return Semantics(
-      label: color == null ? 'Empty slot' : 'Filled slot',
+      label: color == null
+          ? context.l10n.g11EmptySlot
+          : context.l10n.g11FilledSlot,
       selected: selected,
       button: onTap != null,
       excludeSemantics: true,
@@ -388,7 +371,7 @@ class _FeedbackPegs extends StatelessWidget {
     );
 
     return Semantics(
-      label: '${feedback.exact} exact, ${feedback.partial} misplaced',
+      label: context.l10n.g11Feedback(feedback.exact, feedback.partial),
       excludeSemantics: true,
       child: SizedBox(
         width: 34,
@@ -439,7 +422,7 @@ class _ColorPicker extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(Insets.xs),
                 child: Semantics(
-                  label: _colorNames[i % _colorNames.length],
+                  label: paletteColorName(context.l10n, i),
                   button: true,
                   excludeSemantics: true,
                   child: GestureDetector(
@@ -473,7 +456,7 @@ class _ColorPicker extends StatelessWidget {
         FilledButton.icon(
           onPressed: canSubmit ? onSubmit : null,
           icon: const Icon(Icons.check, size: 18),
-          label: const Text('Submit guess'),
+          label: Text(context.l10n.g11Submit),
         ),
       ],
     );

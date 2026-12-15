@@ -9,14 +9,13 @@ typedef Cell = (int row, int col);
 
 /// Board size.
 enum PipesLevel {
-  easy(label: 'Easy', size: 5),
-  medium(label: 'Medium', size: 7),
-  hard(label: 'Hard', size: 9);
+  easy(size: 5),
+  medium(size: 7),
+  hard(size: 9);
 
-  final String label;
   final int size;
 
-  const PipesLevel({required this.label, required this.size});
+  const PipesLevel({required this.size});
 }
 
 /// Edge directions, clockwise from north.

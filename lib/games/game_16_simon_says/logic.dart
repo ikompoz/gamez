@@ -5,16 +5,7 @@ library;
 import 'dart:math';
 
 /// The four pads, in a fixed order.
-enum Pad {
-  red(label: 'Red'),
-  blue(label: 'Blue'),
-  green(label: 'Green'),
-  yellow(label: 'Yellow');
-
-  final String label;
-
-  const Pad({required this.label});
-}
+enum Pad { red, blue, green, yellow }
 
 /// What the game is waiting for.
 enum SimonPhase {

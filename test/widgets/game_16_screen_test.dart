@@ -57,12 +57,16 @@ Future<void> _tapPad(WidgetTester tester, Pad pad) async {
         .byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              (w.properties.label ?? '').startsWith(pad.label),
+              (w.properties.label ?? '').startsWith(_name(pad)),
         )
         .first,
   );
   await tester.pump();
 }
+
+/// The pad's English name, as the screen shows it in tests.
+String _name(Pad pad) =>
+    padName(lookupAppLocalizations(const Locale('en')), pad);
 
 void main() {
   setUp(() {
@@ -87,7 +91,7 @@ void main() {
     await _pumpGame(tester);
 
     for (final pad in Pad.values) {
-      expect(find.text(pad.label), findsOneWidget);
+      expect(find.text(_name(pad)), findsOneWidget);
 
       // Each pad is reachable by screen readers, which is also how the
       // tests below drive them.
@@ -95,7 +99,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              (w.properties.label ?? '').startsWith(pad.label),
+              (w.properties.label ?? '').startsWith(_name(pad)),
         ),
         findsWidgets,
       );

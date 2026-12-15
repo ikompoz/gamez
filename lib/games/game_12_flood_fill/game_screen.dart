@@ -14,20 +14,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Flood the entire board with a single colour before you run '
-      'out of moves.',
-  rules: [
-    'Your region starts at the top-left corner.',
-    'Pick a colour to repaint your whole region.',
-    'Any touching cells of that colour join your region.',
-    'Cells only connect up, down, left and right — never diagonally.',
-  ],
-  tips: [
-    'Each swatch shows how many cells it would win you.',
-    'The biggest immediate gain is not always the best long-term move.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g12Objective,
+  rules: [l.g12Rule1, l.g12Rule2, l.g12Rule3, l.g12Rule4],
+  tips: [l.g12Tip1, l.g12Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -93,44 +83,51 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Flood Fill',
-      rules: _rules,
+      title: l.game12Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isOver,
       actions: [
         PopupMenuButton<FloodLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in FloodLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.size}×${level.size}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.size,
+                    level.size,
+                  ),
+                ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Play the best move',
+          tooltip: l.g12PlayBestMove,
           onPressed: _game.isOver ? null : _hint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Moves',
+            label: l.commonMoves,
             value: '${_game.moves}/${_game.maxMoves}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Claimed',
+            label: l.g12Claimed,
             value: '${(_game.progress * 100).round()}%',
           ),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -140,11 +137,11 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: _game.isWon ? GameOutcome.won : GameOutcome.lost,
               message: _game.isWon
-                  ? 'Flooded in ${_game.moves} moves'
-                  : 'Out of moves',
+                  ? l.g12Flooded(_game.moves)
+                  : l.commonOutOfMoves,
               detail: _game.isWon
-                  ? '${_game.movesLeft} to spare.'
-                  : '${(_game.progress * 100).round()}% claimed.',
+                  ? l.g12ToSpare(_game.movesLeft)
+                  : l.g12ClaimedPercent((_game.progress * 100).round()),
               isNewRecord: _game.isWon && _game.movesLeft * 10 >= _best,
               onPlayAgain: _newGame,
             )
@@ -235,6 +232,7 @@ class _ColorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return Wrap(
@@ -250,9 +248,10 @@ class _ColorBar extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.all(Insets.xs),
                 child: Semantics(
-                  label: isCurrent
-                      ? 'Current colour'
-                      : 'Gains $gain cell${gain == 1 ? '' : 's'}',
+                  label: l.commonCellState(
+                    paletteColorName(l, color),
+                    isCurrent ? l.g12CurrentColour : l.g12Gains(gain),
+                  ),
                   button: enabled,
                   excludeSemantics: true,
                   child: GestureDetector(

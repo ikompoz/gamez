@@ -980,7 +980,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonDrawBoardFull => '平局——棋盘已满';
 
   @override
-  String commonCellAt(Object col, Object row) {
+  String commonCellAt(Object row, Object col) {
     return '第 $row 行，第 $col 列';
   }
 
@@ -1044,7 +1044,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonStreak => '连胜';
 
   @override
-  String commonLevelWithSize(Object cols, Object level, Object rows) {
+  String commonLevelWithSize(Object level, Object rows, Object cols) {
     return '$level · $rows×$cols';
   }
 
@@ -1274,7 +1274,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g05ToppedOut => '方块堆到顶了';
 
   @override
-  String g05LinesLevel(Object level, Object lines) {
+  String g05LinesLevel(Object lines, Object level) {
     return '行数：$lines · 等级：$level';
   }
 
@@ -1296,7 +1296,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String g05SlotPiece(Object piece, Object slot) {
+  String g05SlotPiece(Object slot, Object piece) {
     return '$slot：$piece 形方块';
   }
 
@@ -1337,12 +1337,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g06Footer => '点击凸起的方块即可滑动。';
 
   @override
-  String g06Tile(Object col, Object row, Object value) {
+  String g06Tile(Object value, Object row, Object col) {
     return '方块 $value，第 $row 行，第 $col 列';
   }
 
   @override
-  String g06TileMovable(Object col, Object row, Object value) {
+  String g06TileMovable(Object value, Object row, Object col) {
     return '方块 $value，第 $row 行，第 $col 列，可移动';
   }
 
@@ -1493,7 +1493,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g09UseHints => '请使用提示';
 
   @override
-  String g09MustPlace(Object letter, Object position) {
+  String g09MustPlace(Object position, Object letter) {
     return '第 $position 个字母必须是 $letter。';
   }
 
@@ -1597,4 +1597,775 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get g10Off => '灭';
+
+  @override
+  String get commonColorBlue => '蓝色';
+
+  @override
+  String get commonColorYellow => '黄色';
+
+  @override
+  String get commonColorGreen => '绿色';
+
+  @override
+  String get commonColorRed => '红色';
+
+  @override
+  String get commonColorPurple => '紫色';
+
+  @override
+  String get commonColorCyan => '青色';
+
+  @override
+  String get commonColorPink => '粉色';
+
+  @override
+  String get commonColorOrange => '橙色';
+
+  @override
+  String get commonColorLime => '黄绿色';
+
+  @override
+  String get commonColorNavy => '藏青色';
+
+  @override
+  String get commonNormal => '普通';
+
+  @override
+  String get commonUndo => '撤销';
+
+  @override
+  String get commonRestart => '重新开始';
+
+  @override
+  String get commonNewPuzzle => '新谜题';
+
+  @override
+  String get commonNextPuzzle => '下一题';
+
+  @override
+  String get commonNextLevel => '下一关';
+
+  @override
+  String get commonPlayAgain => '再玩一次';
+
+  @override
+  String get commonChooseLevel => '选择关卡';
+
+  @override
+  String get commonPairs => '配对';
+
+  @override
+  String get commonFound => '已找到';
+
+  @override
+  String get commonWins => '胜场';
+
+  @override
+  String commonBestTime(Object time) {
+    return '最佳用时：$time';
+  }
+
+  @override
+  String get commonOutOfMoves => '步数用完了';
+
+  @override
+  String get commonDirUp => '上';
+
+  @override
+  String get commonDirDown => '下';
+
+  @override
+  String get commonDirLeft => '左';
+
+  @override
+  String get commonDirRight => '右';
+
+  @override
+  String get g11Objective => '在十次猜测内破解隐藏的四色密码。';
+
+  @override
+  String get g11Rule1 => '点一个空位选中它，再点一种颜色放进去。';
+
+  @override
+  String get g11Rule2 => '四个空位都填好后提交。';
+
+  @override
+  String get g11Rule3 => '实心小钉表示颜色正确且位置正确。';
+
+  @override
+  String get g11Rule4 => '空心小钉表示颜色正确但位置不对。';
+
+  @override
+  String get g11Rule5 => '小钉的位置并不对应具体是哪个空位。';
+
+  @override
+  String get g11Tip1 => '先试出有哪些颜色，再确定它们的位置。';
+
+  @override
+  String get g11Tip2 => '提示会填入一个与已知信息全部相符的猜测。';
+
+  @override
+  String g11LevelOption(Object level, Object colors) {
+    return '$level · $colors 种颜色';
+  }
+
+  @override
+  String get g11SuggestGuess => '推荐一次猜测';
+
+  @override
+  String get g11Tries => '次数';
+
+  @override
+  String g11Cracked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '用 $count 次猜中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g11OutOfGuesses => '次数用完了';
+
+  @override
+  String g11CodeWas(Object code) {
+    return '密码是：$code。';
+  }
+
+  @override
+  String get g11EmptySlot => '空位';
+
+  @override
+  String get g11FilledSlot => '已填空位';
+
+  @override
+  String g11Feedback(Object exact, Object misplaced) {
+    return '$exact 个全对，$misplaced 个位置不对';
+  }
+
+  @override
+  String get g11Submit => '提交猜测';
+
+  @override
+  String get g12Objective => '在步数用完前把整个棋盘染成同一种颜色。';
+
+  @override
+  String get g12Rule1 => '你的区域从左上角开始。';
+
+  @override
+  String get g12Rule2 => '选一种颜色，把你的整个区域重新涂色。';
+
+  @override
+  String get g12Rule3 => '相邻的同色格子会并入你的区域。';
+
+  @override
+  String get g12Rule4 => '格子只按上下左右相连，不算斜向。';
+
+  @override
+  String get g12Tip1 => '每个色块都显示选它能赢得多少格。';
+
+  @override
+  String get g12Tip2 => '眼前收益最大的一步，长远看不一定最好。';
+
+  @override
+  String get g12PlayBestMove => '走最佳一步';
+
+  @override
+  String get g12Claimed => '已占领';
+
+  @override
+  String g12Flooded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 步染满',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g12ToSpare(Object count) {
+    return '还剩 $count 步。';
+  }
+
+  @override
+  String g12ClaimedPercent(Object percent) {
+    return '已占领 $percent%。';
+  }
+
+  @override
+  String get g12CurrentColour => '当前颜色';
+
+  @override
+  String g12Gains(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '可得 $count 格',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g13Objective => '把每对同色圆点连起来，并填满所有格子。';
+
+  @override
+  String get g13Rule1 => '从一个圆点拖到它的同伴，画出一条管道。';
+
+  @override
+  String get g13Rule2 => '管道不能交叉，画过别的管道会把它截短。';
+
+  @override
+  String get g13Rule3 => '沿管道往回拖可以撤销一部分。';
+
+  @override
+  String get g13Rule4 => '只有所有格子都被覆盖才算完成。';
+
+  @override
+  String get g13Tip1 => '先连角落和边上的圆点，它们的路线更少。';
+
+  @override
+  String get g13Tip2 => '如果某格只有一种颜色能到达，它就必须走那格。';
+
+  @override
+  String get g13ClearAll => '清除所有管道';
+
+  @override
+  String get g13Filled => '已填';
+
+  @override
+  String get g13Won => '所有管道都已连通';
+
+  @override
+  String g13WonDetail(Object count) {
+    return '用 $count 种颜色填满了棋盘。';
+  }
+
+  @override
+  String get g13Hint => '从圆点拖到与它配对的圆点。';
+
+  @override
+  String get g14Objective => '把每个箱子推到标记的目标格上。';
+
+  @override
+  String get g14Rule1 => '滑动或使用方向键行走。';
+
+  @override
+  String get g14Rule2 => '走向箱子会把它推动一格。';
+
+  @override
+  String get g14Rule3 => '只能推，不能拉，而且一次只能推一个箱子。';
+
+  @override
+  String get g14Rule4 => '两个相邻侧面都靠墙的箱子再也推不动。';
+
+  @override
+  String get g14Tip1 => '推进角落的箱子会卡死，游戏会提醒你。';
+
+  @override
+  String get g14Tip2 => '放心撤销——提前规划胜过瞎猜。';
+
+  @override
+  String g14Complete(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 步过关',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g14Pushes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '推了 $count 次。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g14Stuck => '有箱子卡在角落了';
+
+  @override
+  String get g14StuckDetail => '撤销，或重新开始本关。';
+
+  @override
+  String get g14Boxes => '箱子';
+
+  @override
+  String get g14Done => '已过关';
+
+  @override
+  String get g14Wall => '墙';
+
+  @override
+  String get g14You => '你';
+
+  @override
+  String get g14YouOnGoal => '你，在目标格上';
+
+  @override
+  String get g14Box => '箱子';
+
+  @override
+  String get g14BoxOnGoal => '箱子，在目标格上';
+
+  @override
+  String get g14Goal => '目标格';
+
+  @override
+  String get g14Floor => '地面';
+
+  @override
+  String get g14LevelFirstSteps => '第一步';
+
+  @override
+  String get g14LevelTwoBoxes => '两个箱子';
+
+  @override
+  String get g14LevelCornerStore => '街角小店';
+
+  @override
+  String get g14LevelSideBySide => '并排';
+
+  @override
+  String get g14LevelCorridor => '走廊';
+
+  @override
+  String get g14LevelCrossing => '十字路口';
+
+  @override
+  String get g14LevelThreeInARow => '三连排';
+
+  @override
+  String get g14LevelAroundTheBlock => '绕街区';
+
+  @override
+  String get g14LevelPantry => '储藏室';
+
+  @override
+  String get g14LevelZigZag => '之字形';
+
+  @override
+  String get g14LevelFourCorners => '四个角';
+
+  @override
+  String get g14LevelWarehouse => '仓库';
+
+  @override
+  String get g15Objective => '旋转管道，让每一块都连到水源。';
+
+  @override
+  String get g15Rule1 => '点一块管道，让它顺时针转四分之一圈。';
+
+  @override
+  String get g15Rule2 => '水从左上角流出。';
+
+  @override
+  String get g15Rule3 => '有水的管道会高亮，干的保持暗淡。';
+
+  @override
+  String get g15Rule4 => '每块都有水且没有管道敞口时就完成了。';
+
+  @override
+  String get g15Tip1 => '从水源向外推进，有水的块就定下来了。';
+
+  @override
+  String get g15Tip2 => '角落和边上的块可选方向更少。';
+
+  @override
+  String get g15FixTile => '修正一块';
+
+  @override
+  String get g15Turns => '旋转';
+
+  @override
+  String get g15Fed => '通水';
+
+  @override
+  String g15Won(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '旋转 $count 次接通全网',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g15Hint => '点一块管道来旋转它。';
+
+  @override
+  String g15Tile(Object sides, Object state) {
+    return '开口：$sides，$state';
+  }
+
+  @override
+  String g15SourceTile(Object sides, Object state) {
+    return '水源，开口：$sides，$state';
+  }
+
+  @override
+  String get g15Flowing => '有水';
+
+  @override
+  String get g15Dry => '无水';
+
+  @override
+  String get g16Objective => '重复颜色序列，每轮会多一个。';
+
+  @override
+  String get g16Rule1 => '看按键依次亮起。';
+
+  @override
+  String get g16Rule2 => '按同样的顺序点回去。';
+
+  @override
+  String get g16Rule3 => '按错一个就结束。';
+
+  @override
+  String get g16Rule4 => '每五轮序列会加快一次。';
+
+  @override
+  String get g16Tip1 => '把颜色念出来，声音比画面更好记。';
+
+  @override
+  String get g16Tip2 => '把长序列拆成两个一组，而不是死记一串。';
+
+  @override
+  String get g16PressStart => '点“开始”来玩';
+
+  @override
+  String get g16Watch => '注意看序列…';
+
+  @override
+  String g16YourTurn(Object count) {
+    return '轮到你了——还剩 $count 个';
+  }
+
+  @override
+  String g16Reached(Object level) {
+    return '你到达了第 $level 关';
+  }
+
+  @override
+  String g16Lit(Object color) {
+    return '$color，亮着';
+  }
+
+  @override
+  String get g17Objective => '用尽量少的步数找出所有配对。';
+
+  @override
+  String get g17Rule1 => '点一张牌把它翻开。';
+
+  @override
+  String get g17Rule2 => '翻两张牌：相同就保持翻开。';
+
+  @override
+  String get g17Rule3 => '不同则两张都翻回去。';
+
+  @override
+  String get g17Rule4 => '翻开两张牌算一步。';
+
+  @override
+  String get g17Tip1 => '一次专注一个角，位置比图案好记。';
+
+  @override
+  String get g17Tip2 => '翻开新牌时，默念它是什么、在哪里。';
+
+  @override
+  String g17Won(num count, Object time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 步找齐所有配对 · $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g17NewDeal => '重新发牌';
+
+  @override
+  String get g17Hint => '点两张牌找出一对。';
+
+  @override
+  String get g17Matched => '已配对';
+
+  @override
+  String get g17FaceUp => '正面朝上';
+
+  @override
+  String get g17FaceDown => '背面朝上';
+
+  @override
+  String g17Card(Object number, Object state) {
+    return '第 $number 张牌，$state';
+  }
+
+  @override
+  String g17CardSymbol(Object number, Object state, Object symbol) {
+    return '第 $number 张牌，$state，图案 $symbol';
+  }
+
+  @override
+  String get g18Objective => '在电脑击沉你的舰队之前，击沉敌方全部五艘船。';
+
+  @override
+  String get g18Rule1 => '点敌方海域的一格开火。';
+
+  @override
+  String get g18Rule2 => '红格是命中，浅色圆点是落空。';
+
+  @override
+  String get g18Rule3 => '船长分别为 5、4、3、3、2 格。';
+
+  @override
+  String get g18Rule4 =>
+      '你每开一炮，电脑都会还击。在菜单里选它的准头：简单是随机开火，普通会在命中点周围搜索，困难会瞄准你的船可能还在的位置。';
+
+  @override
+  String get g18Tip1 => '按斜向棋盘格扫射，任何船都藏不住。';
+
+  @override
+  String get g18Tip2 => '命中后沿行和列搜索，找到船的其余部分。';
+
+  @override
+  String get g18FirstShot => '开出你的第一炮。';
+
+  @override
+  String get g18YouSank => '你击沉了一艘敌船！';
+
+  @override
+  String get g18Hit => '直接命中！';
+
+  @override
+  String get g18Miss => '没打中。';
+
+  @override
+  String g18TheySank(Object event) {
+    return '$event对方击沉了你的一艘船。';
+  }
+
+  @override
+  String get g18Opponent => '对手';
+
+  @override
+  String get g18AiEasy => '简单——随机开火';
+
+  @override
+  String get g18AiNormal => '普通——命中后追击';
+
+  @override
+  String get g18AiHard => '困难——瞄准船能放下的位置';
+
+  @override
+  String get g18Shots => '炮数';
+
+  @override
+  String get g18Enemy => '敌方';
+
+  @override
+  String get g18Yours => '我方';
+
+  @override
+  String g18Won(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 炮摧毁敌方舰队',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g18Lost => '你的舰队被击沉了';
+
+  @override
+  String get g18NewBattle => '新战斗';
+
+  @override
+  String get g18EnemyWaters => '敌方海域';
+
+  @override
+  String get g18TapToFire => '点击开火';
+
+  @override
+  String get g18YourFleet => '我方舰队';
+
+  @override
+  String get g18IncomingFire => '敌方炮火';
+
+  @override
+  String get g18HitCell => '命中';
+
+  @override
+  String g18HitSunk(Object ship) {
+    return '命中，$ship已沉没';
+  }
+
+  @override
+  String get g18MissCell => '落空';
+
+  @override
+  String get g18Unknown => '未知';
+
+  @override
+  String get g18Carrier => '航空母舰';
+
+  @override
+  String get g18Battleship => '战列舰';
+
+  @override
+  String get g18Cruiser => '巡洋舰';
+
+  @override
+  String get g18Submarine => '潜艇';
+
+  @override
+  String get g18Destroyer => '驱逐舰';
+
+  @override
+  String get g19Objective => '一次猜一个字母，猜出隐藏的单词。';
+
+  @override
+  String get g19Rule1 => '点一个字母来猜。';
+
+  @override
+  String get g19Rule2 => '猜对的字母会在所有出现的位置显示。';
+
+  @override
+  String get g19Rule3 => '每猜错一个字母，就多画一笔小人。';
+
+  @override
+  String get g19Rule4 => '猜错六次本轮就输了。';
+
+  @override
+  String get g19Tip1 => '先猜元音，每个单词至少有一个。';
+
+  @override
+  String get g19Tip2 => '类别是真正的提示，用它缩小范围。';
+
+  @override
+  String get g19WordLength => '单词长度';
+
+  @override
+  String get g19AnyLength => '任意长度';
+
+  @override
+  String get g19Easy => '简单——8 个字母或以上';
+
+  @override
+  String get g19Medium => '中等——7 个字母';
+
+  @override
+  String get g19Hard => '困难——6 个字母或以下';
+
+  @override
+  String get g19Lives => '生命';
+
+  @override
+  String g19YouGot(Object word) {
+    return '你猜中了“$word”';
+  }
+
+  @override
+  String g19WordWas(Object word) {
+    return '单词是“$word”';
+  }
+
+  @override
+  String get g19NextWord => '下一个词';
+
+  @override
+  String g19WordLabel(Object letters) {
+    return '单词：$letters';
+  }
+
+  @override
+  String get g19Blank => '空';
+
+  @override
+  String get g19NotTried => '未猜';
+
+  @override
+  String get g19Correct => '猜对';
+
+  @override
+  String get g19Wrong => '猜错';
+
+  @override
+  String g19WrongGuesses(Object count, Object max) {
+    return '已猜错 $count/$max 次';
+  }
+
+  @override
+  String get g19TopicAnimals => '动物';
+
+  @override
+  String get g19TopicFood => '食物与饮品';
+
+  @override
+  String get g19TopicPlaces => '地点';
+
+  @override
+  String get g19TopicScience => '科学';
+
+  @override
+  String get g19TopicSport => '体育与游戏';
+
+  @override
+  String get g19TopicArt => '音乐与艺术';
+
+  @override
+  String get g19TopicEveryday => '日常';
+
+  @override
+  String get g20Objective => '在字母网格中找出所有隐藏的单词。';
+
+  @override
+  String get g20Rule1 => '单词可朝任意方向排列，包括倒着和斜着；简单难度只从左到右或从上到下。';
+
+  @override
+  String get g20Rule2 => '在菜单中选择简单（10×10）、普通（12×12）或困难（14×14）。';
+
+  @override
+  String get g20Rule3 => '从首字母拖到末字母来圈出单词。';
+
+  @override
+  String get g20Rule4 => '找到的单词会高亮并从列表中划掉。';
+
+  @override
+  String get g20Rule5 => '找出所有单词即完成。';
+
+  @override
+  String get g20Tip1 => '先找罕见字母，能很快缩小范围。';
+
+  @override
+  String get g20Tip2 => '多看斜线，最容易漏掉。';
+
+  @override
+  String g20LevelOption(Object level, Object size, Object count) {
+    return '$level——$size×$size，$count 个词';
+  }
+
+  @override
+  String g20LevelOptionForwards(Object level, Object size, Object count) {
+    return '$level——$size×$size，$count 个词，仅正向';
+  }
+
+  @override
+  String g20Won(Object time) {
+    return '用时 $time 找出所有单词';
+  }
+
+  @override
+  String g20LetterFound(Object letter) {
+    return '$letter，已找到';
+  }
 }

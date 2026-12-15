@@ -51,7 +51,7 @@ void main() {
     await _pumpGame(tester);
 
     final before = _pillValue(tester, 'MOVES');
-    await tester.tap(find.bySemanticsLabel('Current colour'));
+    await tester.tap(find.bySemanticsLabel(RegExp('Current colour')));
     await tester.pumpAndSettle();
 
     expect(

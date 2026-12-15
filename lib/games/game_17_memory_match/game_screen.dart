@@ -20,18 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Find every matching pair in as few moves as you can.',
-  rules: [
-    'Tap a card to turn it face up.',
-    'Turn two cards: if they match they stay up.',
-    'If they do not match, both turn back over.',
-    'A move is one pair of cards turned.',
-  ],
-  tips: [
-    'Work a corner at a time — position is easier to recall than symbol.',
-    'When you turn a new card, name what it is and where it sits.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g17Objective,
+  rules: [l.g17Rule1, l.g17Rule2, l.g17Rule3, l.g17Rule4],
+  tips: [l.g17Tip1, l.g17Tip2],
 );
 
 /// Symbols used for the card faces, indexed by [MemoryCard.symbol].
@@ -165,22 +157,29 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Memory Match',
-      rules: _rules,
+      title: l.game17Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isWon,
       actions: [
         PopupMenuButton<MemoryLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final level in MemoryLevel.values)
               PopupMenuItem(
                 value: level,
-                child: Text('${level.label} · ${level.columns}×${level.rows}'),
+                child: Text(
+                  l.commonLevelWithSize(
+                    levelName(l, level),
+                    level.columns,
+                    level.rows,
+                  ),
+                ),
               ),
           ],
         ),
@@ -188,17 +187,17 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
-          ScorePill.time(label: 'Time', value: _stopwatch.elapsed),
+          ScorePill.time(label: l.commonTime, value: _stopwatch.elapsed),
           ScorePill(
-            label: 'Pairs',
+            label: l.commonPairs,
             value: '${_game.pairsFound}/${_game.pairCount}',
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestMoves == null ? '—' : '$_bestMoves',
             icon: Icons.emoji_events,
           ),
@@ -207,12 +206,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isWon
           ? WinBanner(
               outcome: GameOutcome.won,
-              message:
-                  'All pairs found in ${_game.moves} moves · '
-                  '${ScorePill.formatDuration(_stopwatch.elapsed)}',
+              message: l.g17Won(
+                _game.moves,
+                ScorePill.formatDuration(_stopwatch.elapsed),
+              ),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Deal',
+              playAgainLabel: l.g17NewDeal,
             )
           : null,
       body: GameBoard(
@@ -221,8 +221,10 @@ class _GameScreenState extends State<GameScreen> {
       ),
       footer: Text(
         _bestSeconds == null
-            ? 'Tap two cards to find a pair.'
-            : 'Best time: ${ScorePill.formatDuration(Duration(seconds: _bestSeconds!))}',
+            ? l.g17Hint
+            : l.commonBestTime(
+                ScorePill.formatDuration(Duration(seconds: _bestSeconds!)),
+              ),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -288,7 +290,7 @@ class _CardTile extends StatelessWidget {
     final revealed = card.isRevealed;
 
     return Semantics(
-      label: _describe(),
+      label: _describe(context.l10n),
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -347,14 +349,15 @@ class _CardTile extends StatelessWidget {
 
   /// Cards are identified by position, which is both what a screen reader
   /// needs and how the widget tests target a specific card.
-  String _describe() {
+  String _describe(AppLocalizations l) {
     final state = card.matched
-        ? 'matched'
+        ? l.g17Matched
         : card.faceUp
-        ? 'face up'
-        : 'face down';
-    final face = card.isRevealed ? ', symbol ${card.symbol + 1}' : '';
+        ? l.g17FaceUp
+        : l.g17FaceDown;
 
-    return 'Card ${index + 1}, $state$face';
+    return card.isRevealed
+        ? l.g17CardSymbol(index + 1, state, card.symbol + 1)
+        : l.g17Card(index + 1, state);
   }
 }

@@ -76,14 +76,13 @@ class SokobanGame {
 
   /// Builds a game from explicit rows, for tests.
   SokobanGame.fromRows(List<String> rows) : levelIndex = 0 {
-    _load(SokobanLevel(name: 'test', rows: rows));
+    _load(SokobanLevel(id: 'test', rows: rows));
   }
 
   int get rows => _walls.length;
   int get cols => _walls.first.length;
 
-  String get levelName =>
-      kSokobanLevels[levelIndex % kSokobanLevels.length].name;
+  String get levelId => kSokobanLevels[levelIndex % kSokobanLevels.length].id;
   int get levelCount => kSokobanLevels.length;
 
   Cell get player => _player;

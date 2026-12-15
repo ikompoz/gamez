@@ -30,21 +30,19 @@ const String _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /// may run.
 enum WordSearchLevel {
   /// Forwards only: left to right and top to bottom.
-  easy('Easy', size: 10, words: 8, directions: [(0, 1), (1, 0)]),
+  easy(size: 10, words: 8, directions: [(0, 1), (1, 0)]),
 
   /// The brief's puzzle: 12×12, ten words, any of eight directions.
-  normal('Normal', size: 12, words: 10, directions: kDirections),
+  normal(size: 12, words: 10, directions: kDirections),
 
   /// A bigger grid and more words, any direction.
-  hard('Hard', size: 14, words: 14, directions: kDirections);
+  hard(size: 14, words: 14, directions: kDirections);
 
-  final String label;
   final int size;
   final int words;
   final List<(int, int)> directions;
 
-  const WordSearchLevel(
-    this.label, {
+  const WordSearchLevel({
     required this.size,
     required this.words,
     required this.directions,

@@ -28,7 +28,12 @@ bool _isSolvable(SokobanGame level, {int stateLimit = 500000}) {
     final beyond = (target.$1 + move.dRow, target.$2 + move.dCol);
     if (level.isWall(beyond) || boxes.contains(beyond)) return null;
 
-    return (target, Set<Cell>.of(boxes)..remove(target)..add(beyond));
+    return (
+      target,
+      Set<Cell>.of(boxes)
+        ..remove(target)
+        ..add(beyond),
+    );
   }
 
   final seen = <String>{keyOf(level.player, level.boxes)};
@@ -63,58 +68,66 @@ void main() {
       for (var i = 0; i < kSokobanLevels.length; i++) {
         final game = SokobanGame(levelIndex: i);
         if (!_isSolvable(game)) {
-          unsolvable.add('$i (${kSokobanLevels[i].name})');
+          unsolvable.add('$i (${kSokobanLevels[i].id})');
         }
       }
 
-      expect(unsolvable, isEmpty,
-          reason: 'unsolvable levels: ${unsolvable.join(', ')}');
+      expect(
+        unsolvable,
+        isEmpty,
+        reason: 'unsolvable levels: ${unsolvable.join(', ')}',
+      );
     });
 
     test('every level has as many boxes as goals', () {
       for (var i = 0; i < kSokobanLevels.length; i++) {
         final game = SokobanGame(levelIndex: i);
-        expect(game.boxes.length, game.goals.length,
-            reason: '${kSokobanLevels[i].name} is mismatched');
+        expect(
+          game.boxes.length,
+          game.goals.length,
+          reason: '${kSokobanLevels[i].id} is mismatched',
+        );
       }
     });
 
     test('every level has at least one goal and a player', () {
       for (var i = 0; i < kSokobanLevels.length; i++) {
         final game = SokobanGame(levelIndex: i);
-        expect(game.goals, isNotEmpty, reason: kSokobanLevels[i].name);
-        expect(game.isWall(game.player), isFalse,
-            reason: '${kSokobanLevels[i].name} starts inside a wall');
+        expect(game.goals, isNotEmpty, reason: kSokobanLevels[i].id);
+        expect(
+          game.isWall(game.player),
+          isFalse,
+          reason: '${kSokobanLevels[i].id} starts inside a wall',
+        );
       }
     });
 
     test('no level starts already solved', () {
       for (var i = 0; i < kSokobanLevels.length; i++) {
-        expect(SokobanGame(levelIndex: i).isSolved, isFalse,
-            reason: kSokobanLevels[i].name);
+        expect(
+          SokobanGame(levelIndex: i).isSolved,
+          isFalse,
+          reason: kSokobanLevels[i].id,
+        );
       }
     });
 
     test('levels are named', () {
       for (final level in kSokobanLevels) {
-        expect(level.name.trim(), isNotEmpty);
+        expect(level.id.trim(), isNotEmpty);
       }
     });
 
     test('the level index wraps', () {
       final first = SokobanGame(levelIndex: 0);
       final wrapped = SokobanGame(levelIndex: kSokobanLevels.length);
-      expect(wrapped.levelName, first.levelName);
+      expect(wrapped.levelId, first.levelId);
     });
   });
 
   group('parsing', () {
     test('reads walls, goals, boxes and the player', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        r'#@$.#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', r'#@$.#', '#####']);
 
       expect(game.player, (1, 1));
       expect(game.boxes, {(1, 2)});
@@ -124,11 +137,7 @@ void main() {
     });
 
     test('a box already on a goal is both', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        '#@*.#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', '#@*.#', '#####']);
 
       expect(game.boxes, contains((1, 2)));
       expect(game.goals, contains((1, 2)));
@@ -136,22 +145,14 @@ void main() {
     });
 
     test('a player standing on a goal is both', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        r'#+$.#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', r'#+$.#', '#####']);
 
       expect(game.player, (1, 1));
       expect(game.goals, contains((1, 1)));
     });
 
     test('ragged rows are padded with wall', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        r'#@$.#',
-        '##',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', r'#@$.#', '##']);
 
       expect(game.isWall((2, 4)), isTrue);
     });
@@ -161,12 +162,12 @@ void main() {
     // Every fixture needs a goal and a box: a board with no goals would be
     // vacuously solved and refuse all movement.
     SokobanGame open() => SokobanGame.fromRows(const [
-          '#####',
-          '#  .#',
-          '# @ #',
-          r'#$  #',
-          '#####',
-        ]);
+      '#####',
+      '#  .#',
+      '# @ #',
+      r'#$  #',
+      '#####',
+    ]);
 
     test('walking into floor moves the player', () {
       final game = open();
@@ -205,11 +206,7 @@ void main() {
 
   group('pushing', () {
     test('pushing a box into floor moves both', () {
-      final game = SokobanGame.fromRows(const [
-        '######',
-        r'#@$ .#',
-        '######',
-      ]);
+      final game = SokobanGame.fromRows(const ['######', r'#@$ .#', '######']);
 
       expect(game.move(Move.right), MoveOutcome.pushed);
       expect(game.player, (1, 2));
@@ -218,11 +215,7 @@ void main() {
     });
 
     test('a box against a wall cannot be pushed', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        r'#@$##',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', r'#@$##', '#####']);
 
       expect(game.move(Move.right), MoveOutcome.blocked);
       expect(game.boxes, {(1, 2)});
@@ -257,11 +250,7 @@ void main() {
 
   group('solving', () {
     test('pushing every box onto a goal wins', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        r'#@$.#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', r'#@$.#', '#####']);
 
       expect(game.isSolved, isFalse);
       game.move(Move.right);
@@ -281,11 +270,7 @@ void main() {
     });
 
     test('moves are refused once solved', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        r'#@$.#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', r'#@$.#', '#####']);
       game.move(Move.right);
 
       expect(game.move(Move.left), MoveOutcome.blocked);
@@ -307,11 +292,7 @@ void main() {
     });
 
     test('reverts a push, including the box', () {
-      final game = SokobanGame.fromRows(const [
-        '######',
-        r'#@$ .#',
-        '######',
-      ]);
+      final game = SokobanGame.fromRows(const ['######', r'#@$ .#', '######']);
 
       game.move(Move.right);
       game.undo();
@@ -412,11 +393,7 @@ void main() {
     });
 
     test('a box on a goal is never stuck', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        '#* @#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', '#* @#', '#####']);
 
       // Cornered, but it is already where it belongs.
       expect(game.isBoxStuck((1, 1)), isFalse);
@@ -424,11 +401,7 @@ void main() {
     });
 
     test('an empty cell is never stuck', () {
-      final game = SokobanGame.fromRows(const [
-        '#####',
-        '#@ .#',
-        '#####',
-      ]);
+      final game = SokobanGame.fromRows(const ['#####', '#@ .#', '#####']);
 
       expect(game.isBoxStuck((1, 2)), isFalse);
     });

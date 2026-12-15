@@ -6,11 +6,9 @@ import 'dart:math';
 
 /// Difficulty, expressed as the palette size and whether colours may repeat.
 enum MastermindLevel {
-  easy(label: 'Easy', colors: 4, allowRepeats: false),
-  medium(label: 'Medium', colors: 6, allowRepeats: true),
-  hard(label: 'Hard', colors: 8, allowRepeats: true);
-
-  final String label;
+  easy(colors: 4, allowRepeats: false),
+  medium(colors: 6, allowRepeats: true),
+  hard(colors: 8, allowRepeats: true);
 
   /// Number of distinct pegs available.
   final int colors;
@@ -18,11 +16,7 @@ enum MastermindLevel {
   /// Whether the secret may contain the same colour twice.
   final bool allowRepeats;
 
-  const MastermindLevel({
-    required this.label,
-    required this.colors,
-    required this.allowRepeats,
-  });
+  const MastermindLevel({required this.colors, required this.allowRepeats});
 }
 
 /// Result of comparing a guess against the secret.
@@ -46,7 +40,7 @@ class PegFeedback {
   int get hashCode => Object.hash(exact, partial);
 
   @override
-  String toString() => 'PegFeedback(exact: $exact, partial: $partial)';
+  String toString() => 'PegFeedback(exact: $exact, partial: $partial)'; // l10n-ignore
 }
 
 /// A game of Mastermind.

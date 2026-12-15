@@ -10,17 +10,15 @@ import 'dart:math';
 /// `(size + colors) * 1.4` is the accepted rule of thumb for a fair but
 /// challenging Flood It board.
 enum FloodLevel {
-  easy(label: 'Easy', size: 10, colors: 5, maxMoves: 21),
-  medium(label: 'Medium', size: 14, colors: 6, maxMoves: 25),
-  hard(label: 'Hard', size: 18, colors: 7, maxMoves: 32);
+  easy(size: 10, colors: 5, maxMoves: 21),
+  medium(size: 14, colors: 6, maxMoves: 25),
+  hard(size: 18, colors: 7, maxMoves: 32);
 
-  final String label;
   final int size;
   final int colors;
   final int maxMoves;
 
   const FloodLevel({
-    required this.label,
     required this.size,
     required this.colors,
     required this.maxMoves,

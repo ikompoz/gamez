@@ -21,18 +21,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Repeat the colour sequence. It grows by one every round.',
-  rules: [
-    'Watch the pads light up in order.',
-    'Tap them back in the same order.',
-    'One wrong pad ends the run.',
-    'The sequence speeds up every five rounds.',
-  ],
-  tips: [
-    'Say the colours out loud — sound is easier to hold than sight.',
-    'Chunk long sequences into pairs rather than memorising a list.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g16Objective,
+  rules: [l.g16Rule1, l.g16Rule2, l.g16Rule3, l.g16Rule4],
+  tips: [l.g16Tip1, l.g16Tip2],
 );
 
 /// Pad colours, in the order of [Pad.values].
@@ -166,31 +158,32 @@ class _GameScreenState extends State<GameScreen> {
 
   bool get _isNewRecord => _game.level > 0 && _game.level == _bestLevel;
 
-  String get _statusText => switch (_game.phase) {
-    SimonPhase.idle => 'Press Start to play',
-    SimonPhase.showing => 'Watch the sequence…',
-    SimonPhase.input => 'Your turn — ${_game.remaining} to go',
-    SimonPhase.gameOver => 'Game over',
+  String _statusText(AppLocalizations l) => switch (_game.phase) {
+    SimonPhase.idle => l.g16PressStart,
+    SimonPhase.showing => l.g16Watch,
+    SimonPhase.input => l.g16YourTurn(_game.remaining),
+    SimonPhase.gameOver => l.commonGameOver,
   };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Simon Says',
-      rules: _rules,
+      title: l.game16Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.level > 0 && !_game.isGameOver,
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Level',
+            label: l.commonLevel,
             value: _game.level,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _bestLevel == 0 ? '—' : '$_bestLevel',
             icon: Icons.emoji_events,
           ),
@@ -199,10 +192,10 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isGameOver
           ? WinBanner(
               outcome: GameOutcome.lost,
-              message: 'You reached level ${_game.level}',
+              message: l.g16Reached(_game.level),
               isNewRecord: _isNewRecord,
               onPlayAgain: _newGame,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       body: GameBoard(
@@ -217,7 +210,7 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _statusText,
+            _statusText(l),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
           ),
@@ -226,7 +219,7 @@ class _GameScreenState extends State<GameScreen> {
             FilledButton.icon(
               onPressed: _start,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Start'),
+              label: Text(l.commonStart),
             ),
           ],
         ],
@@ -293,10 +286,12 @@ class _PadButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _padColors[pad.index];
     final ink = ComicInk.of(context);
+    final l = context.l10n;
+    final name = padName(l, pad);
     const depth = 6.0;
 
     return Semantics(
-      label: '${pad.label}${isLit ? ', lit' : ''}',
+      label: isLit ? l.g16Lit(name) : name,
       button: true,
       enabled: interactive,
       excludeSemantics: true,
@@ -329,7 +324,7 @@ class _PadButton extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                pad.label,
+                name,
                 style: context.look.text.display(
                   22,
                   // Every pad, lit or resting, is light enough for ink.
@@ -343,3 +338,11 @@ class _PadButton extends StatelessWidget {
     );
   }
 }
+
+/// A pad's colour in the player's language.
+String padName(AppLocalizations l, Pad pad) => switch (pad) {
+  Pad.red => l.commonColorRed,
+  Pad.blue => l.commonColorBlue,
+  Pad.green => l.commonColorGreen,
+  Pad.yellow => l.commonColorYellow,
+};
