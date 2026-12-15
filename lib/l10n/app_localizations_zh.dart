@@ -8145,4 +8145,207 @@ class AppLocalizationsZh extends AppLocalizations {
   String g100Tilt(Object direction) {
     return '向$direction倾斜';
   }
+
+  @override
+  String get g94OthersCircles => '其他的都是圆形。';
+
+  @override
+  String get g94OthersTriangles => '其他的都是三角形。';
+
+  @override
+  String get g94OthersSquares => '其他的都是正方形。';
+
+  @override
+  String get g94OthersPentagons => '其他的都是五边形。';
+
+  @override
+  String get g94OthersStars => '其他的都是星形。';
+
+  @override
+  String get g94OthersBlue => '其他的都是蓝色的。';
+
+  @override
+  String get g94OthersAmber => '其他的都是琥珀色的。';
+
+  @override
+  String get g94OthersGreen => '其他的都是绿色的。';
+
+  @override
+  String get g94OthersRed => '其他的都是红色的。';
+
+  @override
+  String get g94OthersSolid => '其他的都是实心的。';
+
+  @override
+  String get g94OthersOutlined => '其他的都是空心的。';
+
+  @override
+  String get g94OthersLarge => '其他的都是大的。';
+
+  @override
+  String get g94OthersSmall => '其他的都是小的。';
+
+  @override
+  String get g94OthersEven => '其他的都是偶数。';
+
+  @override
+  String get g94OthersOdd => '其他的都是奇数。';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return '其他的都是$n的倍数。';
+  }
+
+  @override
+  String get g94OthersTwoDigit => '其他的都是两位数。';
+
+  @override
+  String get g94OthersSquareNumbers => '其他的都是平方数。';
+
+  @override
+  String get g94OthersPrime => '其他的都是质数。';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return '其他数的各位数字之和都是$n。';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return '其他四个都是水果，$word不是。';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return '其他四个都是蔬菜，$word不是。';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return '其他四个都是颜色，$word不是。';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return '其他四个都是哺乳动物，$word不是。';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return '其他四个都是鸟类，$word不是。';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return '其他四个都是鱼类，$word不是。';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return '其他四个都是行星，$word不是。';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return '其他四个都是金属，$word不是。';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return '其他四个都是乐器，$word不是。';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return '其他四个都是星期几，$word不是。';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return '其他四个都是月份，$word不是。';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return '其他四个都是身体部位，$word不是。';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return '其他四个都是家具，$word不是。';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return '其他四个都是工具，$word不是。';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return '其他四个都是交通工具，$word不是。';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return '其他四个都是树木，$word不是。';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return '其他四个都是体育项目，$word不是。';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return '其他四个都是天气现象，$word不是。';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$size$fill$colour$shape';
+  }
+
+  @override
+  String get g94Circle => '圆形';
+
+  @override
+  String get g94Triangle => '三角形';
+
+  @override
+  String get g94Square => '正方形';
+
+  @override
+  String get g94Pentagon => '五边形';
+
+  @override
+  String get g94Star => '星形';
+
+  @override
+  String get g94DescBlue => '蓝色';
+
+  @override
+  String get g94DescAmber => '琥珀色';
+
+  @override
+  String get g94DescGreen => '绿色';
+
+  @override
+  String get g94DescRed => '红色';
+
+  @override
+  String get g94DescSolid => '实心';
+
+  @override
+  String get g94DescOutlined => '空心';
+
+  @override
+  String get g94DescLarge => '大';
+
+  @override
+  String get g94DescSmall => '小';
 }

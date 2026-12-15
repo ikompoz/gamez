@@ -9374,4 +9374,207 @@ class AppLocalizationsAr extends AppLocalizations {
   String g100Tilt(Object direction) {
     return 'أمِل: $direction';
   }
+
+  @override
+  String get g94OthersCircles => 'كل الأشكال الأخرى دوائر.';
+
+  @override
+  String get g94OthersTriangles => 'كل الأشكال الأخرى مثلثات.';
+
+  @override
+  String get g94OthersSquares => 'كل الأشكال الأخرى مربعات.';
+
+  @override
+  String get g94OthersPentagons => 'كل الأشكال الأخرى خماسية.';
+
+  @override
+  String get g94OthersStars => 'كل الأشكال الأخرى نجوم.';
+
+  @override
+  String get g94OthersBlue => 'كل الأشكال الأخرى زرقاء.';
+
+  @override
+  String get g94OthersAmber => 'كل الأشكال الأخرى كهرمانية.';
+
+  @override
+  String get g94OthersGreen => 'كل الأشكال الأخرى خضراء.';
+
+  @override
+  String get g94OthersRed => 'كل الأشكال الأخرى حمراء.';
+
+  @override
+  String get g94OthersSolid => 'كل الأشكال الأخرى مصمتة.';
+
+  @override
+  String get g94OthersOutlined => 'كل الأشكال الأخرى مفرغة.';
+
+  @override
+  String get g94OthersLarge => 'كل الأشكال الأخرى كبيرة.';
+
+  @override
+  String get g94OthersSmall => 'كل الأشكال الأخرى صغيرة.';
+
+  @override
+  String get g94OthersEven => 'كل الأعداد الأخرى زوجية.';
+
+  @override
+  String get g94OthersOdd => 'كل الأعداد الأخرى فردية.';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'كل الأعداد الأخرى من مضاعفات $n.';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'كل الأعداد الأخرى من رقمين.';
+
+  @override
+  String get g94OthersSquareNumbers => 'كل الأعداد الأخرى مربعات كاملة.';
+
+  @override
+  String get g94OthersPrime => 'كل الأعداد الأخرى أعداد أولية.';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'مجموع أرقام كل عدد من الأعداد الأخرى يساوي $n.';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'الكلمات الأربع الأخرى فواكه، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'الكلمات الأربع الأخرى خضروات، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'الكلمات الأربع الأخرى ألوان، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'الكلمات الأربع الأخرى ثدييات، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'الكلمات الأربع الأخرى طيور، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'الكلمات الأربع الأخرى أسماك، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'الكلمات الأربع الأخرى كواكب، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'الكلمات الأربع الأخرى معادن، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'الكلمات الأربع الأخرى آلات موسيقية، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'الكلمات الأربع الأخرى أيام الأسبوع، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'الكلمات الأربع الأخرى أشهر، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'الكلمات الأربع الأخرى أعضاء في الجسم، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'الكلمات الأربع الأخرى قطع أثاث، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'الكلمات الأربع الأخرى أدوات، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'الكلمات الأربع الأخرى مركبات، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'الكلمات الأربع الأخرى أشجار، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'الكلمات الأربع الأخرى رياضات، أما $word فلا.';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'الكلمات الأربع الأخرى ظواهر جوية، أما $word فلا.';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$shape، $colour، $fill، $size';
+  }
+
+  @override
+  String get g94Circle => 'دائرة';
+
+  @override
+  String get g94Triangle => 'مثلث';
+
+  @override
+  String get g94Square => 'مربع';
+
+  @override
+  String get g94Pentagon => 'شكل خماسي';
+
+  @override
+  String get g94Star => 'نجمة';
+
+  @override
+  String get g94DescBlue => 'لون أزرق';
+
+  @override
+  String get g94DescAmber => 'لون كهرماني';
+
+  @override
+  String get g94DescGreen => 'لون أخضر';
+
+  @override
+  String get g94DescRed => 'لون أحمر';
+
+  @override
+  String get g94DescSolid => 'مع تعبئة';
+
+  @override
+  String get g94DescOutlined => 'حدود فقط';
+
+  @override
+  String get g94DescLarge => 'حجم كبير';
+
+  @override
+  String get g94DescSmall => 'حجم صغير';
 }

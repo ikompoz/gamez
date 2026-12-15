@@ -8,6 +8,12 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_94_odd_one_out/logic.dart';
 
+/// Whether the four other items meet the round's rule.
+bool _meetsAll(OddRound r) => [
+  for (var i = 0; i < 5; i++)
+    if (i != r.odd) r.rule.test(r.items[i]),
+].every((m) => m);
+
 Set<int> _outsidersOf(OddRound r) => switch (r.kind) {
   OddKind.shape => outsiders(r.items.cast<ShapeItem>(), shapeRules),
   OddKind.number => outsiders(r.items.cast<int>(), numberRules),
@@ -58,7 +64,9 @@ void main() {
           final x = makeRound(r, round);
           expect(x.items.length, 5);
           expect(_outsidersOf(x), {x.odd}, reason: '${x.items}');
-          expect(x.reason, startsWith('The others are all '));
+          // The rule named is the one the four meet and the odd one fails.
+          expect(_meetsAll(x), isTrue, reason: '${x.items}');
+          expect(x.rule.test(x.items[x.odd]), isFalse, reason: '${x.items}');
         }
       }
     });
@@ -94,18 +102,14 @@ void main() {
 
     test('hard rounds draw on the subtler number rules', () {
       final r = Random(3);
-      final reasons = {for (var t = 0; t < 120; t++) makeRound(r, 29).reason};
-      expect(
-        reasons.any(
-          (s) => s.contains('prime') || s.contains('square') || s.contains('7'),
-        ),
-        isTrue,
-      );
-      final easy = {for (var t = 0; t < 60; t++) makeRound(r, 2).reason};
-      expect(
-        easy.every((s) => !s.contains('prime') && !s.contains('square')),
-        isTrue,
-      );
+      bool subtle(OddRule<Object?> x) =>
+          x.kind == OddRuleKind.prime ||
+          x.kind == OddRuleKind.square ||
+          (x.kind == OddRuleKind.multiple && x.arg == 7);
+      final rules = [for (var t = 0; t < 120; t++) makeRound(r, 29).rule];
+      expect(rules.any(subtle), isTrue);
+      final easy = [for (var t = 0; t < 60; t++) makeRound(r, 2).rule];
+      expect(easy.any(subtle), isFalse);
     });
 
     test('harder word rounds can pit near groups against each other', () {
@@ -113,8 +117,8 @@ void main() {
       final rounds = [for (var t = 0; t < 200; t++) makeRound(r, 30)];
       final foods = rounds.where((x) {
         final odd = x.items[x.odd] as String;
-        return x.reason.contains('fruits') &&
-            wordGroups['vegetables']!.contains(odd);
+        return x.rule.group == WordGroup.fruits &&
+            wordGroups[WordGroup.vegetables]!.contains(odd);
       });
       expect(foods, isNotEmpty);
     });
@@ -173,6 +177,47 @@ void main() {
       expect(run.round, OddRun.rounds);
       expect(run.score, OddRun.rounds);
       expect(run.won, isTrue);
+    });
+  });
+
+  group('every language', () {
+    test('has its own words for every group', () {
+      for (final MapEntry(key: lang, value: groups) in kOddWords.entries) {
+        expect(groups.keys.toSet(), WordGroup.values.toSet(), reason: lang);
+        for (final MapEntry(key: g, value: words) in groups.entries) {
+          expect(words.length, greaterThanOrEqualTo(7), reason: '$lang $g');
+          expect(words.toSet().length, words.length, reason: '$lang $g');
+        }
+      }
+    });
+
+    test('deals word rounds with exactly one answer', () {
+      for (final MapEntry(key: lang, value: groups) in kOddWords.entries) {
+        final rules = wordRulesFor(groups);
+        final r = Random(lang.hashCode);
+        for (final round in [3, 15, 30, 60, 99]) {
+          for (var t = 0; t < 40; t++) {
+            final x = makeRound(r, round, groups);
+            final items = x.items.cast<String>();
+            expect(items.toSet().length, 5, reason: '$lang $items');
+            expect(outsiders(items, rules), {x.odd}, reason: '$lang $items');
+          }
+        }
+      }
+    });
+
+    test('a run plays in the language it is given', () {
+      final run = OddRun(random: Random(1), words: oddWordGroups('de'));
+      while (run.current.kind != OddKind.word) {
+        run.pick(run.current.odd);
+        run.next();
+      }
+      final german = oddWordGroups('de').values.expand((w) => w).toSet();
+      expect(german.containsAll(run.current.items.cast<String>()), isTrue);
+    });
+
+    test('a language without its own words falls back to English', () {
+      expect(oddWordGroups('xx'), same(wordGroups));
     });
   });
 }

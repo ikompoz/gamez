@@ -14400,6 +14400,323 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tilt {direction}'**
   String g100Tilt(Object direction);
+
+  /// No description provided for @g94OthersCircles.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all circles.'**
+  String get g94OthersCircles;
+
+  /// No description provided for @g94OthersTriangles.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all triangles.'**
+  String get g94OthersTriangles;
+
+  /// No description provided for @g94OthersSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all squares.'**
+  String get g94OthersSquares;
+
+  /// No description provided for @g94OthersPentagons.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all pentagons.'**
+  String get g94OthersPentagons;
+
+  /// No description provided for @g94OthersStars.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all stars.'**
+  String get g94OthersStars;
+
+  /// No description provided for @g94OthersBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all blue.'**
+  String get g94OthersBlue;
+
+  /// No description provided for @g94OthersAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all amber.'**
+  String get g94OthersAmber;
+
+  /// No description provided for @g94OthersGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all green.'**
+  String get g94OthersGreen;
+
+  /// No description provided for @g94OthersRed.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all red.'**
+  String get g94OthersRed;
+
+  /// No description provided for @g94OthersSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all solid.'**
+  String get g94OthersSolid;
+
+  /// No description provided for @g94OthersOutlined.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all outlined.'**
+  String get g94OthersOutlined;
+
+  /// No description provided for @g94OthersLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all large.'**
+  String get g94OthersLarge;
+
+  /// No description provided for @g94OthersSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all small.'**
+  String get g94OthersSmall;
+
+  /// No description provided for @g94OthersEven.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all even.'**
+  String get g94OthersEven;
+
+  /// No description provided for @g94OthersOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all odd.'**
+  String get g94OthersOdd;
+
+  /// No description provided for @g94OthersMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all multiples of {n}.'**
+  String g94OthersMultiple(Object n);
+
+  /// No description provided for @g94OthersTwoDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all two-digit numbers.'**
+  String get g94OthersTwoDigit;
+
+  /// No description provided for @g94OthersSquareNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all square numbers.'**
+  String get g94OthersSquareNumbers;
+
+  /// No description provided for @g94OthersPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all prime numbers.'**
+  String get g94OthersPrime;
+
+  /// No description provided for @g94OthersDigitSum.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all numbers whose digits add up to {n}.'**
+  String g94OthersDigitSum(Object n);
+
+  /// No description provided for @g94WordsFruits.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all fruits — {word} is not.'**
+  String g94WordsFruits(Object word);
+
+  /// No description provided for @g94WordsVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all vegetables — {word} is not.'**
+  String g94WordsVegetables(Object word);
+
+  /// No description provided for @g94WordsColours.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all colours — {word} is not.'**
+  String g94WordsColours(Object word);
+
+  /// No description provided for @g94WordsMammals.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all mammals — {word} is not.'**
+  String g94WordsMammals(Object word);
+
+  /// No description provided for @g94WordsBirds.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all birds — {word} is not.'**
+  String g94WordsBirds(Object word);
+
+  /// No description provided for @g94WordsFish.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all fish — {word} is not.'**
+  String g94WordsFish(Object word);
+
+  /// No description provided for @g94WordsPlanets.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all planets — {word} is not.'**
+  String g94WordsPlanets(Object word);
+
+  /// No description provided for @g94WordsMetals.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all metals — {word} is not.'**
+  String g94WordsMetals(Object word);
+
+  /// No description provided for @g94WordsInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all instruments — {word} is not.'**
+  String g94WordsInstruments(Object word);
+
+  /// No description provided for @g94WordsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all days of the week — {word} is not.'**
+  String g94WordsDays(Object word);
+
+  /// No description provided for @g94WordsMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all months — {word} is not.'**
+  String g94WordsMonths(Object word);
+
+  /// No description provided for @g94WordsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all body parts — {word} is not.'**
+  String g94WordsBody(Object word);
+
+  /// No description provided for @g94WordsFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all furniture — {word} is not.'**
+  String g94WordsFurniture(Object word);
+
+  /// No description provided for @g94WordsTools.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all tools — {word} is not.'**
+  String g94WordsTools(Object word);
+
+  /// No description provided for @g94WordsVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all vehicles — {word} is not.'**
+  String g94WordsVehicles(Object word);
+
+  /// No description provided for @g94WordsTrees.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all trees — {word} is not.'**
+  String g94WordsTrees(Object word);
+
+  /// No description provided for @g94WordsSports.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all sports — {word} is not.'**
+  String g94WordsSports(Object word);
+
+  /// No description provided for @g94WordsWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are all weather — {word} is not.'**
+  String g94WordsWeather(Object word);
+
+  /// No description provided for @g94ShapeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} {fill} {colour} {shape}'**
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  );
+
+  /// No description provided for @g94Circle.
+  ///
+  /// In en, this message translates to:
+  /// **'circle'**
+  String get g94Circle;
+
+  /// No description provided for @g94Triangle.
+  ///
+  /// In en, this message translates to:
+  /// **'triangle'**
+  String get g94Triangle;
+
+  /// No description provided for @g94Square.
+  ///
+  /// In en, this message translates to:
+  /// **'square'**
+  String get g94Square;
+
+  /// No description provided for @g94Pentagon.
+  ///
+  /// In en, this message translates to:
+  /// **'pentagon'**
+  String get g94Pentagon;
+
+  /// No description provided for @g94Star.
+  ///
+  /// In en, this message translates to:
+  /// **'star'**
+  String get g94Star;
+
+  /// No description provided for @g94DescBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'blue'**
+  String get g94DescBlue;
+
+  /// No description provided for @g94DescAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'amber'**
+  String get g94DescAmber;
+
+  /// No description provided for @g94DescGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'green'**
+  String get g94DescGreen;
+
+  /// No description provided for @g94DescRed.
+  ///
+  /// In en, this message translates to:
+  /// **'red'**
+  String get g94DescRed;
+
+  /// No description provided for @g94DescSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'solid'**
+  String get g94DescSolid;
+
+  /// No description provided for @g94DescOutlined.
+  ///
+  /// In en, this message translates to:
+  /// **'outlined'**
+  String get g94DescOutlined;
+
+  /// No description provided for @g94DescLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'large'**
+  String get g94DescLarge;
+
+  /// No description provided for @g94DescSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'small'**
+  String get g94DescSmall;
 }
 
 class _AppLocalizationsDelegate

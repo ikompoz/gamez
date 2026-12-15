@@ -9189,4 +9189,207 @@ class AppLocalizationsEn extends AppLocalizations {
   String g100Tilt(Object direction) {
     return 'Tilt $direction';
   }
+
+  @override
+  String get g94OthersCircles => 'The others are all circles.';
+
+  @override
+  String get g94OthersTriangles => 'The others are all triangles.';
+
+  @override
+  String get g94OthersSquares => 'The others are all squares.';
+
+  @override
+  String get g94OthersPentagons => 'The others are all pentagons.';
+
+  @override
+  String get g94OthersStars => 'The others are all stars.';
+
+  @override
+  String get g94OthersBlue => 'The others are all blue.';
+
+  @override
+  String get g94OthersAmber => 'The others are all amber.';
+
+  @override
+  String get g94OthersGreen => 'The others are all green.';
+
+  @override
+  String get g94OthersRed => 'The others are all red.';
+
+  @override
+  String get g94OthersSolid => 'The others are all solid.';
+
+  @override
+  String get g94OthersOutlined => 'The others are all outlined.';
+
+  @override
+  String get g94OthersLarge => 'The others are all large.';
+
+  @override
+  String get g94OthersSmall => 'The others are all small.';
+
+  @override
+  String get g94OthersEven => 'The others are all even.';
+
+  @override
+  String get g94OthersOdd => 'The others are all odd.';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'The others are all multiples of $n.';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'The others are all two-digit numbers.';
+
+  @override
+  String get g94OthersSquareNumbers => 'The others are all square numbers.';
+
+  @override
+  String get g94OthersPrime => 'The others are all prime numbers.';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'The others are all numbers whose digits add up to $n.';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'The others are all fruits — $word is not.';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'The others are all vegetables — $word is not.';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'The others are all colours — $word is not.';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'The others are all mammals — $word is not.';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'The others are all birds — $word is not.';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'The others are all fish — $word is not.';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'The others are all planets — $word is not.';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'The others are all metals — $word is not.';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'The others are all instruments — $word is not.';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'The others are all days of the week — $word is not.';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'The others are all months — $word is not.';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'The others are all body parts — $word is not.';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'The others are all furniture — $word is not.';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'The others are all tools — $word is not.';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'The others are all vehicles — $word is not.';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'The others are all trees — $word is not.';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'The others are all sports — $word is not.';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'The others are all weather — $word is not.';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$size $fill $colour $shape';
+  }
+
+  @override
+  String get g94Circle => 'circle';
+
+  @override
+  String get g94Triangle => 'triangle';
+
+  @override
+  String get g94Square => 'square';
+
+  @override
+  String get g94Pentagon => 'pentagon';
+
+  @override
+  String get g94Star => 'star';
+
+  @override
+  String get g94DescBlue => 'blue';
+
+  @override
+  String get g94DescAmber => 'amber';
+
+  @override
+  String get g94DescGreen => 'green';
+
+  @override
+  String get g94DescRed => 'red';
+
+  @override
+  String get g94DescSolid => 'solid';
+
+  @override
+  String get g94DescOutlined => 'outlined';
+
+  @override
+  String get g94DescLarge => 'large';
+
+  @override
+  String get g94DescSmall => 'small';
 }

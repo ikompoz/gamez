@@ -19,6 +19,10 @@ library;
 
 import 'dart:math';
 
+import 'words.dart';
+
+export 'words.dart';
+
 enum OddKind { shape, number, word }
 
 /// A drawn shape.
@@ -39,19 +43,6 @@ class ShapeItem {
     required this.large,
   });
 
-  static const shapeNames = [
-    'circle',
-    'triangle',
-    'square',
-    'pentagon',
-    'star',
-  ];
-  static const colourNames = ['blue', 'amber', 'green', 'red'];
-
-  String get description =>
-      '${large ? "large" : "small"} ${filled ? "solid" : "outlined"} '
-      '${colourNames[colour]} ${shapeNames[shape]}';
-
   @override
   bool operator ==(Object other) =>
       other is ShapeItem &&
@@ -64,12 +55,33 @@ class ShapeItem {
   int get hashCode => Object.hash(shape, colour, filled, large);
 }
 
-/// A rule some items meet: [what] completes "The others are all …".
+/// What a rule is about; the screen puts it into words.
+enum OddRuleKind {
+  shape,
+  colour,
+  solid,
+  outlined,
+  large,
+  small,
+  even,
+  odd,
+  multiple,
+  twoDigit,
+  square,
+  prime,
+  digitSum,
+  group,
+}
+
+/// A rule some items meet. [arg] is the shape, colour, divisor or digit
+/// sum the rule is about; [group] the word group.
 class OddRule<T> {
-  final String what;
+  final OddRuleKind kind;
+  final int arg;
+  final WordGroup? group;
   final bool Function(T) test;
 
-  const OddRule(this.what, this.test);
+  const OddRule(this.kind, this.test, {this.arg = 0, this.group});
 }
 
 /// Items that stand out under [rules]: the one item failing a rule the
@@ -99,13 +111,13 @@ Set<int> outsiders<T>(List<T> items, List<OddRule<T>> rules) {
 
 final List<OddRule<ShapeItem>> shapeRules = [
   for (var s = 0; s < 5; s++)
-    OddRule('${ShapeItem.shapeNames[s]}s', (x) => x.shape == s),
+    OddRule(OddRuleKind.shape, (x) => x.shape == s, arg: s),
   for (var c = 0; c < 4; c++)
-    OddRule(ShapeItem.colourNames[c], (x) => x.colour == c),
-  OddRule('solid', (x) => x.filled),
-  OddRule('outlined', (x) => !x.filled),
-  OddRule('large', (x) => x.large),
-  OddRule('small', (x) => !x.large),
+    OddRule(OddRuleKind.colour, (x) => x.colour == c, arg: c),
+  OddRule(OddRuleKind.solid, (x) => x.filled),
+  OddRule(OddRuleKind.outlined, (x) => !x.filled),
+  OddRule(OddRuleKind.large, (x) => x.large),
+  OddRule(OddRuleKind.small, (x) => !x.large),
 ];
 
 bool _isPrime(int n) {
@@ -124,19 +136,22 @@ bool _isSquare(int n) {
 /// Number rules, easiest first; [numberTier] says how many each level
 /// may use to build a round. All of them are checked for clashes.
 final List<OddRule<int>> numberRules = [
-  OddRule('even', (n) => n.isEven),
-  OddRule('odd', (n) => n.isOdd),
-  OddRule('multiples of 10', (n) => n % 10 == 0),
-  OddRule('multiples of 5', (n) => n % 5 == 0),
-  OddRule('two-digit numbers', (n) => n >= 10 && n < 100),
-  OddRule('multiples of 3', (n) => n % 3 == 0),
-  OddRule('square numbers', _isSquare),
-  OddRule('prime numbers', _isPrime),
-  OddRule('multiples of 4', (n) => n % 4 == 0),
-  OddRule('multiples of 7', (n) => n % 7 == 0),
-  OddRule('multiples of 9', (n) => n % 9 == 0),
-  OddRule('numbers whose digits add up to 10', (n) => _digitSum(n) == 10),
+  OddRule(OddRuleKind.even, (n) => n.isEven),
+  OddRule(OddRuleKind.odd, (n) => n.isOdd),
+  _multiple(10),
+  _multiple(5),
+  OddRule(OddRuleKind.twoDigit, (n) => n >= 10 && n < 100),
+  _multiple(3),
+  OddRule(OddRuleKind.square, _isSquare),
+  OddRule(OddRuleKind.prime, _isPrime),
+  _multiple(4),
+  _multiple(7),
+  _multiple(9),
+  OddRule(OddRuleKind.digitSum, (n) => _digitSum(n) == 10, arg: 10),
 ];
+
+OddRule<int> _multiple(int d) =>
+    OddRule(OddRuleKind.multiple, (n) => n % d == 0, arg: d);
 
 int _digitSum(int n) {
   var s = 0;
@@ -146,89 +161,17 @@ int _digitSum(int n) {
   return s;
 }
 
-/// Word groups. A word may sit in several — Orange is a fruit and a
-/// colour — and every group is checked, so such a word only appears where
-/// it cannot make a second answer.
-const Map<String, List<String>> wordGroups = {
-  'fruits': [
-    'Apple', 'Banana', 'Cherry', 'Grape', 'Lemon', 'Mango', 'Orange', //
-    'Peach', 'Pear', 'Plum', 'Lime', 'Melon', 'Kiwi',
-  ],
-  'vegetables': [
-    'Carrot', 'Potato', 'Onion', 'Cabbage', 'Leek', 'Pea', 'Turnip', //
-    'Celery', 'Spinach', 'Lettuce', 'Radish',
-  ],
-  'colours': [
-    'Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Orange', 'Pink', //
-    'Brown', 'Grey', 'Lime', 'Peach', 'Plum',
-  ],
-  'mammals': [
-    'Lion', 'Tiger', 'Horse', 'Whale', 'Rabbit', 'Bear', 'Wolf', 'Fox', //
-    'Mouse', 'Bat', 'Seal', 'Otter',
-  ],
-  'birds': [
-    'Eagle', 'Robin', 'Owl', 'Crow', 'Swan', 'Duck', 'Parrot', 'Hawk', //
-    'Crane', 'Penguin', 'Falcon',
-  ],
-  'fish': [
-    'Salmon', 'Trout', 'Tuna', 'Cod', 'Bass', 'Carp', 'Pike', 'Herring', //
-    'Perch', 'Sole',
-  ],
-  'planets': [
-    'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', //
-    'Neptune',
-  ],
-  'metals': [
-    'Iron', 'Copper', 'Gold', 'Silver', 'Tin', 'Zinc', 'Lead', 'Mercury', //
-    'Nickel',
-  ],
-  'instruments': [
-    'Piano', 'Violin', 'Guitar', 'Drum', 'Flute', 'Trumpet', 'Harp', //
-    'Cello', 'Bass', 'Organ',
-  ],
-  'days of the week': [
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', //
-    'Sunday',
-  ],
-  'months': [
-    'January', 'March', 'April', 'May', 'June', 'July', 'August', //
-    'October', 'December',
-  ],
-  'body parts': [
-    'Arm', 'Leg', 'Hand', 'Foot', 'Knee', 'Elbow', 'Ear', 'Nose', //
-    'Shoulder', 'Palm',
-  ],
-  'furniture': [
-    'Chair', 'Table', 'Sofa', 'Desk', 'Bed', 'Shelf', 'Stool', 'Bench', //
-    'Wardrobe',
-  ],
-  'tools': [
-    'Hammer', 'Saw', 'Drill', 'Wrench', 'Chisel', 'Pliers', 'Spanner', //
-    'File', 'Plane',
-  ],
-  'vehicles': [
-    'Car', 'Bus', 'Train', 'Bicycle', 'Truck', 'Tram', 'Plane', 'Boat', //
-    'Scooter', 'Crane',
-  ],
-  'trees': [
-    'Oak', 'Pine', 'Birch', 'Maple', 'Willow', 'Elm', 'Ash', 'Cedar', //
-    'Palm', 'Plum',
-  ],
-  'sports': [
-    'Football', 'Tennis', 'Golf', 'Rugby', 'Hockey', 'Cricket', 'Boxing', //
-    'Rowing', 'Cycling',
-  ],
-  'weather': [
-    'Rain', 'Snow', 'Hail', 'Fog', 'Wind', 'Sleet', 'Thunder', 'Frost', //
-    'Drizzle',
-  ],
-};
+/// English word groups, for tests and as the default.
+final WordGroups wordGroups = oddWordGroups('en');
 
-/// One rule per group, for checking word rounds.
-final List<OddRule<String>> wordRules = [
-  for (final e in wordGroups.entries)
-    OddRule(e.key, (w) => e.value.contains(w)),
+/// One rule per group, for checking word rounds in a language.
+List<OddRule<String>> wordRulesFor(WordGroups groups) => [
+  for (final e in groups.entries)
+    OddRule(OddRuleKind.group, (w) => e.value.contains(w), group: e.key),
 ];
+
+/// The rules for the English groups.
+final List<OddRule<String>> wordRules = wordRulesFor(wordGroups);
 
 // ── Rounds ─────────────────────────────────────────────────────────────────
 
@@ -241,22 +184,16 @@ OddTier tierFor(int round) => round <= 10
     ? OddTier.medium
     : OddTier.hard;
 
-/// A round: five items, which one is odd, and why.
+/// A round: five items, which one is odd, and the rule that makes it so.
 class OddRound {
   final OddKind kind;
 
   /// [ShapeItem]s, ints or Strings, by [kind].
   final List<Object> items;
   final int odd;
-  final String reason;
+  final OddRule<Object?> rule;
 
-  const OddRound(this.kind, this.items, this.odd, this.reason);
-
-  /// An item in words, for labels and screen readers.
-  String describe(int i) => switch (kind) {
-    OddKind.shape => (items[i] as ShapeItem).description,
-    _ => '${items[i]}',
-  };
+  const OddRound(this.kind, this.items, this.odd, this.rule);
 }
 
 ShapeItem _randomShape(Random r) => ShapeItem(
@@ -330,13 +267,15 @@ OddRound? _shapeRound(Random r, OddTier tier) {
   final at = r.nextInt(5);
   items.insert(at, odd);
   if (!_onlyOutsider(items, shapeRules, at)) return null;
-  final what = switch (feature) {
-    0 => '${ShapeItem.shapeNames[base.shape]}s',
-    1 => ShapeItem.colourNames[base.colour],
-    2 => base.filled ? 'solid' : 'outlined',
-    _ => base.large ? 'large' : 'small',
-  };
-  return OddRound(OddKind.shape, items, at, 'The others are all $what.');
+  final rule = shapeRules.firstWhere(
+    (r) => switch (feature) {
+      0 => r.kind == OddRuleKind.shape && r.arg == base.shape,
+      1 => r.kind == OddRuleKind.colour && r.arg == base.colour,
+      2 => r.kind == (base.filled ? OddRuleKind.solid : OddRuleKind.outlined),
+      _ => r.kind == (base.large ? OddRuleKind.large : OddRuleKind.small),
+    },
+  );
+  return OddRound(OddKind.shape, items, at, _loose(rule));
 }
 
 OddRound? _numberRound(Random r, OddTier tier) {
@@ -362,52 +301,50 @@ OddRound? _numberRound(Random r, OddTier tier) {
   final at = r.nextInt(5);
   items.insert(at, fail.single);
   if (!_onlyOutsider(items, numberRules, at)) return null;
-  return OddRound(
-    OddKind.number,
-    items,
-    at,
-    'The others are all ${rule.what}.',
-  );
+  return OddRound(OddKind.number, items, at, _loose(rule));
 }
 
-OddRound? _wordRound(Random r, OddTier tier) {
-  final groups = wordGroups.keys.toList();
+/// A rule as one that takes any item, for [OddRound.rule].
+OddRule<Object?> _loose<T>(OddRule<T> r) =>
+    OddRule<Object?>(r.kind, (x) => r.test(x as T), arg: r.arg, group: r.group);
+
+OddRound? _wordRound(Random r, OddTier tier, WordGroups words) {
+  final groups = words.keys.toList();
   final g = groups[r.nextInt(groups.length)];
-  final members = [...wordGroups[g]!]..shuffle(r);
+  final members = [...words[g]!]..shuffle(r);
   final four = members.take(4).toList();
   // Easy rounds draw the odd word from a far group; harder ones from a
   // near one (another food, another animal) as well.
   const near = {
-    'fruits': ['vegetables'],
-    'vegetables': ['fruits'],
-    'mammals': ['birds', 'fish'],
-    'birds': ['mammals', 'fish'],
-    'fish': ['mammals', 'birds'],
-    'tools': ['furniture'],
-    'furniture': ['tools'],
-    'days of the week': ['months'],
-    'months': ['days of the week'],
-    'planets': ['metals'],
-    'metals': ['planets'],
+    WordGroup.fruits: [WordGroup.vegetables],
+    WordGroup.vegetables: [WordGroup.fruits],
+    WordGroup.mammals: [WordGroup.birds, WordGroup.fish],
+    WordGroup.birds: [WordGroup.mammals, WordGroup.fish],
+    WordGroup.fish: [WordGroup.mammals, WordGroup.birds],
+    WordGroup.tools: [WordGroup.furniture],
+    WordGroup.furniture: [WordGroup.tools],
+    WordGroup.days: [WordGroup.months],
+    WordGroup.months: [WordGroup.days],
+    WordGroup.planets: [WordGroup.metals],
+    WordGroup.metals: [WordGroup.planets],
   };
   final from = tier != OddTier.easy && near.containsKey(g) && r.nextBool()
       ? near[g]![r.nextInt(near[g]!.length)]
       : groups[r.nextInt(groups.length)];
   if (from == g) return null;
-  final pool = wordGroups[from]!
-      .where((w) => !wordGroups[g]!.contains(w))
-      .toList();
+  final pool = words[from]!.where((w) => !words[g]!.contains(w)).toList();
   final word = pool[r.nextInt(pool.length)];
   final items = [...four];
   final at = r.nextInt(5);
   items.insert(at, word);
   if (items.toSet().length < 5) return null;
-  if (!_onlyOutsider(items, wordRules, at)) return null;
+  final rules = wordRulesFor(words);
+  if (!_onlyOutsider(items, rules, at)) return null;
   return OddRound(
     OddKind.word,
     items,
     at,
-    'The others are all $g — $word is not.',
+    _loose(rules.firstWhere((x) => x.group == g)),
   );
 }
 
@@ -416,15 +353,17 @@ bool _onlyOutsider<T>(List<T> items, List<OddRule<T>> rules, int at) {
   return o.length == 1 && o.single == at;
 }
 
-/// Deals a round for [tier], cycling through the three kinds by [round].
-OddRound makeRound(Random random, int round) {
+/// Deals a round for [tier], cycling through the three kinds by [round];
+/// word rounds use [words], one language's groups.
+OddRound makeRound(Random random, int round, [WordGroups? words]) {
+  words ??= wordGroups;
   final tier = tierFor(round);
   final kind = OddKind.values[(round - 1) % 3];
   while (true) {
     final r = switch (kind) {
       OddKind.shape => _shapeRound(random, tier),
       OddKind.number => _numberRound(random, tier),
-      OddKind.word => _wordRound(random, tier),
+      OddKind.word => _wordRound(random, tier, words),
     };
     if (r != null) return r;
   }
@@ -437,6 +376,9 @@ class OddRun {
   static const int lives = 3;
 
   final Random _random;
+
+  /// The word groups of the player's language, for rounds still to come.
+  WordGroups words;
   late OddRound current;
   int round = 1;
   int score = 0;
@@ -445,8 +387,10 @@ class OddRun {
   /// The pick on the current round, once made.
   int? picked;
 
-  OddRun({Random? random}) : _random = random ?? Random() {
-    current = makeRound(_random, round);
+  OddRun({Random? random, WordGroups? words})
+    : _random = random ?? Random(),
+      words = words ?? wordGroups {
+    current = makeRound(_random, round, this.words);
   }
 
   bool get answered => picked != null;
@@ -471,7 +415,7 @@ class OddRun {
     if (!answered || isOver) return false;
     round++;
     picked = null;
-    current = makeRound(_random, round);
+    current = makeRound(_random, round, words);
     return true;
   }
 }

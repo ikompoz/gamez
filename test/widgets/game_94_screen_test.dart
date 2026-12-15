@@ -12,6 +12,8 @@ import 'package:gamez/games/game_94_odd_one_out/game_screen.dart';
 import 'package:gamez/games/game_94_odd_one_out/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _en = lookupAppLocalizations(const Locale('en'));
+
 const _seed = 5;
 
 Future<void> _pumpGame(WidgetTester tester) async {
@@ -71,7 +73,10 @@ void main() {
     final shadow = _shadow();
 
     for (var i = 0; i < 5; i++) {
-      expect(_label(tester, i), 'Item ${i + 1}, ${shadow.current.describe(i)}');
+      expect(
+        _label(tester, i),
+        'Item ${i + 1}, ${oddItem(_en, shadow.current, i)}',
+      );
     }
     expect(find.textContaining('Round 1 of 100'), findsOneWidget);
   });
@@ -83,7 +88,10 @@ void main() {
     await _pick(tester, shadow, right: true);
 
     expect(_pill(tester, 'SCORE').value, '1');
-    expect(find.textContaining('Right! ${shadow.current.reason}'), findsOne);
+    expect(
+      find.textContaining('Right! ${oddReason(_en, shadow.current)}'),
+      findsOne,
+    );
     expect(_label(tester, shadow.current.odd), endsWith('the odd one out'));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('game_94_bestscore'), 1);

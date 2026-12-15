@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L11 done (games 21 and 99 moved to L12). Next: L12 (word content).
+**Status:** L0–L11 done, L12a (Odd One Out) done. Next: L12b (Cipher), then Hangman + Word Search, Wordle, Crossword.
 
 ## Decisions (user, 2026-12-15)
 
@@ -33,7 +33,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L9 | games 71–80 | done |
 | L10 | games 81–90 | done |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content and all of Cipher in L12) | done |
-| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Stroop + Odd One Out (11) | |
+| L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Odd One Out (11) | L12a (Odd One Out) done |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
 
 ## Per game
@@ -149,9 +149,17 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   screen words all 50 rules (`seqRule`). 24 Game and Target Numbers share
   `commonOp*`, `commonPlace`, `commonUsed`, `commonMadeFrom`. Odd One Out
   keeps its item names and reasons in English until L12 (it stays on
-  `kNotYetLocalized`); Stroop's UI is done, its colour words move in L12.
+  `kNotYetLocalized`); Stroop's colour words are the `commonColor*` keys.
   Cipher (99) moves wholly to L12 with its proverbs. Promoted to `common*`:
   `commonPicked`, `commonCheck`, `commonDot`; new `commonRound`,
   `commonPoints`, `commonNextRound`, `commonRight`, `commonMinus`,
   `commonLives`, `commonOutOfLives`, `commonRightCount`, `commonNewRun`,
   `commonYourPick`, `commonSecondsCount`.
+- 2026-12-15 L12a: Odd One Out, 52 keys. Each language has its own word
+  groups (`words.dart`, `kOddWords`): not translations of the English, but
+  words of that language, with a word listed in every group it belongs to
+  there (es Naranja, fr Mars, ru Уран), so the one-answer check works per
+  language; ambiguous words were left out (it Organo, ar أرز). A round
+  carries its `OddRule` (kind, number, group) and the screen words it
+  (`oddReason`, `oddItem`). A run takes the language's groups and switches
+  them when the language changes. A test deals word rounds in all 11.

@@ -9276,4 +9276,208 @@ class AppLocalizationsPt extends AppLocalizations {
   String g100Tilt(Object direction) {
     return 'Inclinar: $direction';
   }
+
+  @override
+  String get g94OthersCircles => 'Todas as outras são círculos.';
+
+  @override
+  String get g94OthersTriangles => 'Todas as outras são triângulos.';
+
+  @override
+  String get g94OthersSquares => 'Todas as outras são quadrados.';
+
+  @override
+  String get g94OthersPentagons => 'Todas as outras são pentágonos.';
+
+  @override
+  String get g94OthersStars => 'Todas as outras são estrelas.';
+
+  @override
+  String get g94OthersBlue => 'Todas as outras são azuis.';
+
+  @override
+  String get g94OthersAmber => 'Todas as outras são cor de âmbar.';
+
+  @override
+  String get g94OthersGreen => 'Todas as outras são verdes.';
+
+  @override
+  String get g94OthersRed => 'Todas as outras são vermelhas.';
+
+  @override
+  String get g94OthersSolid => 'Todas as outras são preenchidas.';
+
+  @override
+  String get g94OthersOutlined => 'Todas as outras têm só o contorno.';
+
+  @override
+  String get g94OthersLarge => 'Todas as outras são grandes.';
+
+  @override
+  String get g94OthersSmall => 'Todas as outras são pequenas.';
+
+  @override
+  String get g94OthersEven => 'Todos os outros são pares.';
+
+  @override
+  String get g94OthersOdd => 'Todos os outros são ímpares.';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'Todos os outros são múltiplos de $n.';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'Todos os outros têm dois algarismos.';
+
+  @override
+  String get g94OthersSquareNumbers =>
+      'Todos os outros são quadrados perfeitos.';
+
+  @override
+  String get g94OthersPrime => 'Todos os outros são números primos.';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'Em todos os outros, os algarismos somam $n.';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'As outras quatro palavras são frutas; $word, não.';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'As outras quatro palavras são legumes; $word, não.';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'As outras quatro palavras são cores; $word, não.';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'As outras quatro palavras são mamíferos; $word, não.';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'As outras quatro palavras são aves; $word, não.';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'As outras quatro palavras são peixes; $word, não.';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'As outras quatro palavras são planetas; $word, não.';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'As outras quatro palavras são metais; $word, não.';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'As outras quatro palavras são instrumentos musicais; $word, não.';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'As outras quatro palavras são dias da semana; $word, não.';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'As outras quatro palavras são meses; $word, não.';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'As outras quatro palavras são partes do corpo; $word, não.';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'As outras quatro palavras são móveis; $word, não.';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'As outras quatro palavras são ferramentas; $word, não.';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'As outras quatro palavras são veículos; $word, não.';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'As outras quatro palavras são árvores; $word, não.';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'As outras quatro palavras são esportes; $word, não.';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'As outras quatro palavras são fenômenos do tempo; $word, não.';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$shape $colour, $fill, $size';
+  }
+
+  @override
+  String get g94Circle => 'círculo';
+
+  @override
+  String get g94Triangle => 'triângulo';
+
+  @override
+  String get g94Square => 'quadrado';
+
+  @override
+  String get g94Pentagon => 'pentágono';
+
+  @override
+  String get g94Star => 'estrela';
+
+  @override
+  String get g94DescBlue => 'de cor azul';
+
+  @override
+  String get g94DescAmber => 'de cor âmbar';
+
+  @override
+  String get g94DescGreen => 'de cor verde';
+
+  @override
+  String get g94DescRed => 'de cor vermelha';
+
+  @override
+  String get g94DescSolid => 'com preenchimento';
+
+  @override
+  String get g94DescOutlined => 'só contorno';
+
+  @override
+  String get g94DescLarge => 'de tamanho grande';
+
+  @override
+  String get g94DescSmall => 'de tamanho pequeno';
 }

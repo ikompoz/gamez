@@ -9154,4 +9154,207 @@ class AppLocalizationsHi extends AppLocalizations {
   String g100Tilt(Object direction) {
     return '$direction झुकाएँ';
   }
+
+  @override
+  String get g94OthersCircles => 'बाकी सभी वृत्त हैं।';
+
+  @override
+  String get g94OthersTriangles => 'बाकी सभी त्रिभुज हैं।';
+
+  @override
+  String get g94OthersSquares => 'बाकी सभी वर्ग हैं।';
+
+  @override
+  String get g94OthersPentagons => 'बाकी सभी पंचभुज हैं।';
+
+  @override
+  String get g94OthersStars => 'बाकी सभी तारे हैं।';
+
+  @override
+  String get g94OthersBlue => 'बाकी सभी नीले हैं।';
+
+  @override
+  String get g94OthersAmber => 'बाकी सभी अंबर रंग के हैं।';
+
+  @override
+  String get g94OthersGreen => 'बाकी सभी हरे हैं।';
+
+  @override
+  String get g94OthersRed => 'बाकी सभी लाल हैं।';
+
+  @override
+  String get g94OthersSolid => 'बाकी सभी भरे हुए हैं।';
+
+  @override
+  String get g94OthersOutlined => 'बाकी सभी केवल रूपरेखा हैं।';
+
+  @override
+  String get g94OthersLarge => 'बाकी सभी बड़े हैं।';
+
+  @override
+  String get g94OthersSmall => 'बाकी सभी छोटे हैं।';
+
+  @override
+  String get g94OthersEven => 'बाकी सभी सम संख्याएँ हैं।';
+
+  @override
+  String get g94OthersOdd => 'बाकी सभी विषम संख्याएँ हैं।';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'बाकी सभी $n के गुणज हैं।';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'बाकी सभी दो अंकों की संख्याएँ हैं।';
+
+  @override
+  String get g94OthersSquareNumbers => 'बाकी सभी पूर्ण वर्ग हैं।';
+
+  @override
+  String get g94OthersPrime => 'बाकी सभी अभाज्य संख्याएँ हैं।';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'बाकी सभी के अंकों का योग $n है।';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'बाकी चारों फल हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'बाकी चारों सब्ज़ियाँ हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'बाकी चारों रंग हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'बाकी चारों स्तनधारी हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'बाकी चारों पक्षी हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'बाकी चारों मछलियाँ हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'बाकी चारों ग्रह हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'बाकी चारों धातुएँ हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'बाकी चारों वाद्य यंत्र हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'बाकी चारों सप्ताह के दिन हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'बाकी चारों महीने हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'बाकी चारों शरीर के अंग हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'बाकी चारों फ़र्नीचर हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'बाकी चारों औज़ार हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'बाकी चारों वाहन हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'बाकी चारों पेड़ हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'बाकी चारों खेल हैं, $word नहीं।';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'बाकी चारों मौसम की घटनाएँ हैं, $word नहीं।';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$shape, $colour, $fill, $size';
+  }
+
+  @override
+  String get g94Circle => 'वृत्त';
+
+  @override
+  String get g94Triangle => 'त्रिभुज';
+
+  @override
+  String get g94Square => 'वर्ग';
+
+  @override
+  String get g94Pentagon => 'पंचभुज';
+
+  @override
+  String get g94Star => 'तारा';
+
+  @override
+  String get g94DescBlue => 'नीला रंग';
+
+  @override
+  String get g94DescAmber => 'अंबर रंग';
+
+  @override
+  String get g94DescGreen => 'हरा रंग';
+
+  @override
+  String get g94DescRed => 'लाल रंग';
+
+  @override
+  String get g94DescSolid => 'भराव सहित';
+
+  @override
+  String get g94DescOutlined => 'केवल रूपरेखा';
+
+  @override
+  String get g94DescLarge => 'बड़ा आकार';
+
+  @override
+  String get g94DescSmall => 'छोटा आकार';
 }

@@ -8821,4 +8821,207 @@ class AppLocalizationsId extends AppLocalizations {
   String g100Tilt(Object direction) {
     return 'Miringkan ke $direction';
   }
+
+  @override
+  String get g94OthersCircles => 'Yang lain semuanya lingkaran.';
+
+  @override
+  String get g94OthersTriangles => 'Yang lain semuanya segitiga.';
+
+  @override
+  String get g94OthersSquares => 'Yang lain semuanya persegi.';
+
+  @override
+  String get g94OthersPentagons => 'Yang lain semuanya segi lima.';
+
+  @override
+  String get g94OthersStars => 'Yang lain semuanya bintang.';
+
+  @override
+  String get g94OthersBlue => 'Yang lain semuanya biru.';
+
+  @override
+  String get g94OthersAmber => 'Yang lain semuanya kuning amber.';
+
+  @override
+  String get g94OthersGreen => 'Yang lain semuanya hijau.';
+
+  @override
+  String get g94OthersRed => 'Yang lain semuanya merah.';
+
+  @override
+  String get g94OthersSolid => 'Yang lain semuanya terisi.';
+
+  @override
+  String get g94OthersOutlined => 'Yang lain semuanya hanya garis tepi.';
+
+  @override
+  String get g94OthersLarge => 'Yang lain semuanya besar.';
+
+  @override
+  String get g94OthersSmall => 'Yang lain semuanya kecil.';
+
+  @override
+  String get g94OthersEven => 'Yang lain semuanya genap.';
+
+  @override
+  String get g94OthersOdd => 'Yang lain semuanya ganjil.';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'Yang lain semuanya kelipatan $n.';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'Yang lain semuanya bilangan dua angka.';
+
+  @override
+  String get g94OthersSquareNumbers => 'Yang lain semuanya bilangan kuadrat.';
+
+  @override
+  String get g94OthersPrime => 'Yang lain semuanya bilangan prima.';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'Pada yang lain, jumlah angkanya $n.';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'Empat kata lainnya buah, $word bukan.';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'Empat kata lainnya sayuran, $word bukan.';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'Empat kata lainnya warna, $word bukan.';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'Empat kata lainnya mamalia, $word bukan.';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'Empat kata lainnya burung, $word bukan.';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'Empat kata lainnya ikan, $word bukan.';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'Empat kata lainnya planet, $word bukan.';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'Empat kata lainnya logam, $word bukan.';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'Empat kata lainnya alat musik, $word bukan.';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'Empat kata lainnya nama hari, $word bukan.';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'Empat kata lainnya nama bulan, $word bukan.';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'Empat kata lainnya anggota tubuh, $word bukan.';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'Empat kata lainnya perabot, $word bukan.';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'Empat kata lainnya perkakas, $word bukan.';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'Empat kata lainnya kendaraan, $word bukan.';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'Empat kata lainnya pohon, $word bukan.';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'Empat kata lainnya olahraga, $word bukan.';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'Empat kata lainnya fenomena cuaca, $word bukan.';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$shape $colour $size, $fill';
+  }
+
+  @override
+  String get g94Circle => 'lingkaran';
+
+  @override
+  String get g94Triangle => 'segitiga';
+
+  @override
+  String get g94Square => 'persegi';
+
+  @override
+  String get g94Pentagon => 'segi lima';
+
+  @override
+  String get g94Star => 'bintang';
+
+  @override
+  String get g94DescBlue => 'biru';
+
+  @override
+  String get g94DescAmber => 'amber';
+
+  @override
+  String get g94DescGreen => 'hijau';
+
+  @override
+  String get g94DescRed => 'merah';
+
+  @override
+  String get g94DescSolid => 'terisi';
+
+  @override
+  String get g94DescOutlined => 'hanya garis tepi';
+
+  @override
+  String get g94DescLarge => 'besar';
+
+  @override
+  String get g94DescSmall => 'kecil';
 }

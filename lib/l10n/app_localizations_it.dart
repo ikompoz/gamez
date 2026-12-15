@@ -9324,4 +9324,208 @@ class AppLocalizationsIt extends AppLocalizations {
   String g100Tilt(Object direction) {
     return 'Inclina: $direction';
   }
+
+  @override
+  String get g94OthersCircles => 'Tutte le altre sono cerchi.';
+
+  @override
+  String get g94OthersTriangles => 'Tutte le altre sono triangoli.';
+
+  @override
+  String get g94OthersSquares => 'Tutte le altre sono quadrati.';
+
+  @override
+  String get g94OthersPentagons => 'Tutte le altre sono pentagoni.';
+
+  @override
+  String get g94OthersStars => 'Tutte le altre sono stelle.';
+
+  @override
+  String get g94OthersBlue => 'Tutte le altre sono blu.';
+
+  @override
+  String get g94OthersAmber => 'Tutte le altre sono color ambra.';
+
+  @override
+  String get g94OthersGreen => 'Tutte le altre sono verdi.';
+
+  @override
+  String get g94OthersRed => 'Tutte le altre sono rosse.';
+
+  @override
+  String get g94OthersSolid => 'Tutte le altre sono piene.';
+
+  @override
+  String get g94OthersOutlined => 'Tutte le altre sono solo contorni.';
+
+  @override
+  String get g94OthersLarge => 'Tutte le altre sono grandi.';
+
+  @override
+  String get g94OthersSmall => 'Tutte le altre sono piccole.';
+
+  @override
+  String get g94OthersEven => 'Tutti gli altri sono pari.';
+
+  @override
+  String get g94OthersOdd => 'Tutti gli altri sono dispari.';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'Tutti gli altri sono multipli di $n.';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'Tutti gli altri hanno due cifre.';
+
+  @override
+  String get g94OthersSquareNumbers =>
+      'Tutti gli altri sono quadrati perfetti.';
+
+  @override
+  String get g94OthersPrime => 'Tutti gli altri sono numeri primi.';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'In tutti gli altri la somma delle cifre è $n.';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'Le altre quattro parole sono frutti; $word no.';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'Le altre quattro parole sono ortaggi; $word no.';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'Le altre quattro parole sono colori; $word no.';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'Le altre quattro parole sono mammiferi; $word no.';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'Le altre quattro parole sono uccelli; $word no.';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'Le altre quattro parole sono pesci; $word no.';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'Le altre quattro parole sono pianeti; $word no.';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'Le altre quattro parole sono metalli; $word no.';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'Le altre quattro parole sono strumenti musicali; $word no.';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'Le altre quattro parole sono giorni della settimana; $word no.';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'Le altre quattro parole sono mesi; $word no.';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'Le altre quattro parole sono parti del corpo; $word no.';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'Le altre quattro parole sono mobili; $word no.';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'Le altre quattro parole sono attrezzi; $word no.';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'Le altre quattro parole sono veicoli; $word no.';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'Le altre quattro parole sono alberi; $word no.';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'Le altre quattro parole sono sport; $word no.';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'Le altre quattro parole sono fenomeni meteorologici; $word no.';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$shape $colour, $fill, $size';
+  }
+
+  @override
+  String get g94Circle => 'cerchio';
+
+  @override
+  String get g94Triangle => 'triangolo';
+
+  @override
+  String get g94Square => 'quadrato';
+
+  @override
+  String get g94Pentagon => 'pentagono';
+
+  @override
+  String get g94Star => 'stella';
+
+  @override
+  String get g94DescBlue => 'di colore blu';
+
+  @override
+  String get g94DescAmber => 'di colore ambra';
+
+  @override
+  String get g94DescGreen => 'di colore verde';
+
+  @override
+  String get g94DescRed => 'di colore rosso';
+
+  @override
+  String get g94DescSolid => 'con riempimento';
+
+  @override
+  String get g94DescOutlined => 'solo contorno';
+
+  @override
+  String get g94DescLarge => 'di grandi dimensioni';
+
+  @override
+  String get g94DescSmall => 'di piccole dimensioni';
 }

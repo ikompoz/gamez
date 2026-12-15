@@ -32,11 +32,95 @@ const List<Color> _colours = [
   Color(0xFFD1495B),
 ];
 
+/// Why the round's odd item is odd, in the player's language.
+String oddReason(AppLocalizations l, OddRound round) {
+  final r = round.rule;
+  return switch (r.kind) {
+    OddRuleKind.shape => switch (r.arg) {
+      0 => l.g94OthersCircles,
+      1 => l.g94OthersTriangles,
+      2 => l.g94OthersSquares,
+      3 => l.g94OthersPentagons,
+      _ => l.g94OthersStars,
+    },
+    OddRuleKind.colour => switch (r.arg) {
+      0 => l.g94OthersBlue,
+      1 => l.g94OthersAmber,
+      2 => l.g94OthersGreen,
+      _ => l.g94OthersRed,
+    },
+    OddRuleKind.solid => l.g94OthersSolid,
+    OddRuleKind.outlined => l.g94OthersOutlined,
+    OddRuleKind.large => l.g94OthersLarge,
+    OddRuleKind.small => l.g94OthersSmall,
+    OddRuleKind.even => l.g94OthersEven,
+    OddRuleKind.odd => l.g94OthersOdd,
+    OddRuleKind.multiple => l.g94OthersMultiple(r.arg),
+    OddRuleKind.twoDigit => l.g94OthersTwoDigit,
+    OddRuleKind.square => l.g94OthersSquareNumbers,
+    OddRuleKind.prime => l.g94OthersPrime,
+    OddRuleKind.digitSum => l.g94OthersDigitSum(r.arg),
+    OddRuleKind.group => _groupReason(
+      l,
+      r.group!,
+      round.items[round.odd] as String,
+    ),
+  };
+}
+
+String _groupReason(AppLocalizations l, WordGroup g, String word) =>
+    switch (g) {
+      WordGroup.fruits => l.g94WordsFruits(word),
+      WordGroup.vegetables => l.g94WordsVegetables(word),
+      WordGroup.colours => l.g94WordsColours(word),
+      WordGroup.mammals => l.g94WordsMammals(word),
+      WordGroup.birds => l.g94WordsBirds(word),
+      WordGroup.fish => l.g94WordsFish(word),
+      WordGroup.planets => l.g94WordsPlanets(word),
+      WordGroup.metals => l.g94WordsMetals(word),
+      WordGroup.instruments => l.g94WordsInstruments(word),
+      WordGroup.days => l.g94WordsDays(word),
+      WordGroup.months => l.g94WordsMonths(word),
+      WordGroup.body => l.g94WordsBody(word),
+      WordGroup.furniture => l.g94WordsFurniture(word),
+      WordGroup.tools => l.g94WordsTools(word),
+      WordGroup.vehicles => l.g94WordsVehicles(word),
+      WordGroup.trees => l.g94WordsTrees(word),
+      WordGroup.sports => l.g94WordsSports(word),
+      WordGroup.weather => l.g94WordsWeather(word),
+    };
+
+/// Item [i] of [round] in words, for labels and screen readers.
+String oddItem(AppLocalizations l, OddRound round, int i) {
+  final item = round.items[i];
+  if (item is! ShapeItem) return '$item';
+  return l.g94ShapeDescription(
+    item.large ? l.g94DescLarge : l.g94DescSmall,
+    item.filled ? l.g94DescSolid : l.g94DescOutlined,
+    switch (item.colour) {
+      0 => l.g94DescBlue,
+      1 => l.g94DescAmber,
+      2 => l.g94DescGreen,
+      _ => l.g94DescRed,
+    },
+    switch (item.shape) {
+      0 => l.g94Circle,
+      1 => l.g94Triangle,
+      2 => l.g94Square,
+      3 => l.g94Pentagon,
+      _ => l.g94Star,
+    },
+  );
+}
+
 class _GameScreenState extends State<GameScreen> {
   static const _bestKey = 'game_94_bestscore';
 
   late final Random _random = widget.random ?? Random();
-  late OddRun _run = OddRun(random: _random);
+  late OddRun _run = OddRun(
+    random: _random,
+    words: oddWordGroups(context.languageCode),
+  );
   int _best = 0;
   bool _recorded = false;
 
@@ -57,8 +141,15 @@ class _GameScreenState extends State<GameScreen> {
     await prefs.setInt(_bestKey, value);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Rounds still to come use the words of the language now chosen.
+    _run.words = oddWordGroups(context.languageCode);
+  }
+
   void _newRun() => setState(() {
-    _run = OddRun(random: _random);
+    _run = OddRun(random: _random, words: oddWordGroups(context.languageCode));
     _recorded = false;
   });
 
@@ -194,8 +285,8 @@ class _GameScreenState extends State<GameScreen> {
               children: [
                 Text(
                   right
-                      ? l.g94RightReason(round.reason)
-                      : l.g94WrongReason(round.reason),
+                      ? l.g94RightReason(oddReason(l, round))
+                      : l.g94WrongReason(oddReason(l, round)),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: right ? GameColors.success : GameColors.danger,
@@ -250,7 +341,7 @@ class _ItemCard extends StatelessWidget {
     return Semantics(
       label: joinStates(l, [
         l.g94Item(index + 1),
-        round.describe(index),
+        oddItem(l, round, index),
         if (state == _CardState.odd) l.g94TheOdd,
         if (state == _CardState.wrong) l.commonYourPick,
       ]),
@@ -292,12 +383,16 @@ class _ItemCard extends StatelessWidget {
                   child: CustomPaint(painter: _ShapePainter(item)),
                 )
               : Center(
-                  child: FittedBox(
-                    child: Text(
-                      '$item',
-                      style: context.look.text.display(
-                        26,
-                        color: scheme.onSurface,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+                    child: FittedBox(
+                      child: Text(
+                        '$item',
+                        style: context.look.text.display(
+                          26,
+                          color: scheme.onSurface,
+                        ),
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ),

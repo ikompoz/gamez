@@ -9441,4 +9441,207 @@ class AppLocalizationsRu extends AppLocalizations {
   String g100Tilt(Object direction) {
     return 'Наклонить: $direction';
   }
+
+  @override
+  String get g94OthersCircles => 'Все остальные — круги.';
+
+  @override
+  String get g94OthersTriangles => 'Все остальные — треугольники.';
+
+  @override
+  String get g94OthersSquares => 'Все остальные — квадраты.';
+
+  @override
+  String get g94OthersPentagons => 'Все остальные — пятиугольники.';
+
+  @override
+  String get g94OthersStars => 'Все остальные — звёзды.';
+
+  @override
+  String get g94OthersBlue => 'Все остальные — синие.';
+
+  @override
+  String get g94OthersAmber => 'Все остальные — янтарные.';
+
+  @override
+  String get g94OthersGreen => 'Все остальные — зелёные.';
+
+  @override
+  String get g94OthersRed => 'Все остальные — красные.';
+
+  @override
+  String get g94OthersSolid => 'Все остальные — закрашенные.';
+
+  @override
+  String get g94OthersOutlined => 'Все остальные — только контуры.';
+
+  @override
+  String get g94OthersLarge => 'Все остальные — большие.';
+
+  @override
+  String get g94OthersSmall => 'Все остальные — маленькие.';
+
+  @override
+  String get g94OthersEven => 'Все остальные — чётные.';
+
+  @override
+  String get g94OthersOdd => 'Все остальные — нечётные.';
+
+  @override
+  String g94OthersMultiple(Object n) {
+    return 'Все остальные делятся на $n.';
+  }
+
+  @override
+  String get g94OthersTwoDigit => 'Все остальные — двузначные.';
+
+  @override
+  String get g94OthersSquareNumbers => 'Все остальные — точные квадраты.';
+
+  @override
+  String get g94OthersPrime => 'Все остальные — простые числа.';
+
+  @override
+  String g94OthersDigitSum(Object n) {
+    return 'У всех остальных сумма цифр равна $n.';
+  }
+
+  @override
+  String g94WordsFruits(Object word) {
+    return 'Остальные четыре — фрукты, а $word — нет.';
+  }
+
+  @override
+  String g94WordsVegetables(Object word) {
+    return 'Остальные четыре — овощи, а $word — нет.';
+  }
+
+  @override
+  String g94WordsColours(Object word) {
+    return 'Остальные четыре — цвета, а $word — нет.';
+  }
+
+  @override
+  String g94WordsMammals(Object word) {
+    return 'Остальные четыре — млекопитающие, а $word — нет.';
+  }
+
+  @override
+  String g94WordsBirds(Object word) {
+    return 'Остальные четыре — птицы, а $word — нет.';
+  }
+
+  @override
+  String g94WordsFish(Object word) {
+    return 'Остальные четыре — рыбы, а $word — нет.';
+  }
+
+  @override
+  String g94WordsPlanets(Object word) {
+    return 'Остальные четыре — планеты, а $word — нет.';
+  }
+
+  @override
+  String g94WordsMetals(Object word) {
+    return 'Остальные четыре — металлы, а $word — нет.';
+  }
+
+  @override
+  String g94WordsInstruments(Object word) {
+    return 'Остальные четыре — музыкальные инструменты, а $word — нет.';
+  }
+
+  @override
+  String g94WordsDays(Object word) {
+    return 'Остальные четыре — дни недели, а $word — нет.';
+  }
+
+  @override
+  String g94WordsMonths(Object word) {
+    return 'Остальные четыре — месяцы, а $word — нет.';
+  }
+
+  @override
+  String g94WordsBody(Object word) {
+    return 'Остальные четыре — части тела, а $word — нет.';
+  }
+
+  @override
+  String g94WordsFurniture(Object word) {
+    return 'Остальные четыре — мебель, а $word — нет.';
+  }
+
+  @override
+  String g94WordsTools(Object word) {
+    return 'Остальные четыре — рабочие инструменты, а $word — нет.';
+  }
+
+  @override
+  String g94WordsVehicles(Object word) {
+    return 'Остальные четыре — транспортные средства, а $word — нет.';
+  }
+
+  @override
+  String g94WordsTrees(Object word) {
+    return 'Остальные четыре — деревья, а $word — нет.';
+  }
+
+  @override
+  String g94WordsSports(Object word) {
+    return 'Остальные четыре — виды спорта, а $word — нет.';
+  }
+
+  @override
+  String g94WordsWeather(Object word) {
+    return 'Остальные четыре — погодные явления, а $word — нет.';
+  }
+
+  @override
+  String g94ShapeDescription(
+    Object size,
+    Object fill,
+    Object colour,
+    Object shape,
+  ) {
+    return '$shape: $colour, $fill, $size';
+  }
+
+  @override
+  String get g94Circle => 'круг';
+
+  @override
+  String get g94Triangle => 'треугольник';
+
+  @override
+  String get g94Square => 'квадрат';
+
+  @override
+  String get g94Pentagon => 'пятиугольник';
+
+  @override
+  String get g94Star => 'звезда';
+
+  @override
+  String get g94DescBlue => 'синий цвет';
+
+  @override
+  String get g94DescAmber => 'янтарный цвет';
+
+  @override
+  String get g94DescGreen => 'зелёный цвет';
+
+  @override
+  String get g94DescRed => 'красный цвет';
+
+  @override
+  String get g94DescSolid => 'с заливкой';
+
+  @override
+  String get g94DescOutlined => 'только контур';
+
+  @override
+  String get g94DescLarge => 'большой размер';
+
+  @override
+  String get g94DescSmall => 'маленький размер';
 }
