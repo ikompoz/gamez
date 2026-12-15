@@ -12,6 +12,8 @@ import 'package:gamez/games/game_93_sequence_guess/game_screen.dart';
 import 'package:gamez/games/game_93_sequence_guess/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _en = lookupAppLocalizations(const Locale('en'));
+
 const _seed = 5;
 
 Future<void> _pumpGame(
@@ -116,7 +118,7 @@ void main() {
     await _answer(tester, c.answer);
 
     expect(find.text('Right!'), findsOneWidget);
-    expect(find.text(c.rule), findsOneWidget);
+    expect(find.text(seqRule(_en, c)), findsOneWidget);
     expect(_pill(tester, 'STREAK').value, '1');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('game_93_bestscore_easy'), 1);
@@ -147,7 +149,7 @@ void main() {
     await _answer(tester, cs[1].answer + 2);
 
     expect(find.text('The answer is ${cs[1].answer}.'), findsOneWidget);
-    expect(find.text(cs[1].rule), findsOneWidget);
+    expect(find.text(seqRule(_en, cs[1])), findsOneWidget);
     expect(_pill(tester, 'STREAK').value, '0');
     expect(_pill(tester, 'BEST').value, '1');
   });

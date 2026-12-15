@@ -13,6 +13,8 @@ import 'package:gamez/games/game_97_stroop_test/game_screen.dart';
 import 'package:gamez/games/game_97_stroop_test/logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _en = lookupAppLocalizations(const Locale('en'));
+
 const _seed = 5;
 
 Future<void> _pumpGame(WidgetTester tester) async {
@@ -42,7 +44,9 @@ Future<void> _answer(
       ? shadow.trial.ink
       : InkColour.values.firstWhere((i) => i != shadow.trial.ink);
   shadow.answer(ink);
-  await tester.tap(find.widgetWithText(OutlinedButton, ink.word));
+  await tester.tap(
+    find.widgetWithText(OutlinedButton, inkName(_en, ink).toUpperCase()),
+  );
   await tester.pump();
 }
 
@@ -83,7 +87,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'The word ${t.word.word} in ${t.ink.word.toLowerCase()} ink',
+        'The word ${inkName(_en, t.word).toUpperCase()}, ink colour: ${inkName(_en, t.ink)}',
       ),
       findsOneWidget,
     );

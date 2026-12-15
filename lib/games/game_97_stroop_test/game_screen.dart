@@ -20,23 +20,24 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Tap the name of the colour the word is printed in — not the word '
-      'itself.',
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g97Objective,
   rules: [
-    'BLUE printed in red ink: tap RED.',
-    'Sometimes the word matches its ink, so you cannot just avoid it.',
-    'You have ${StroopSession.seconds} seconds. Each wrong answer costs '
-        '${StroopSession.penalty} of them and ends your streak.',
-    'At the end you see your own Stroop effect: how much longer you took '
-        'when the word and ink disagreed.',
+    l.g97Rule1,
+    l.g97Rule2,
+    l.g97Rule3(StroopSession.seconds, StroopSession.penalty),
+    l.g97Rule4,
   ],
-  tips: [
-    'Look at the colour, not the letters — blur your eyes slightly.',
-    'Accuracy matters: a mistake costs more time than a careful answer.',
-  ],
+  tips: [l.g97Tip1, l.g97Tip2],
 );
+
+/// The colour's name in the player's language.
+String inkName(AppLocalizations l, InkColour c) => switch (c) {
+  InkColour.red => l.commonColorRed,
+  InkColour.blue => l.commonColorBlue,
+  InkColour.green => l.commonColorGreen,
+  InkColour.yellow => l.commonColorYellow,
+};
 
 const Map<InkColour, Color> _inkColours = {
   InkColour.red: Color(0xFFD1495B),
@@ -116,36 +117,38 @@ class _GameScreenState extends State<GameScreen> {
     if (_session.isOver) _finish();
   }
 
-  String _effectText(StroopSession s) {
+  String _effectText(AppLocalizations l, StroopSession s) {
+    final summary = l.g97Summary(s.mistakes, s.bestStreak);
     final e = s.stroopEffect;
-    if (e == null) {
-      return '${s.mistakes} mistakes, best streak ${s.bestStreak}.';
-    }
+    if (e == null) return summary;
     final ms = e.round();
-    final effect = ms >= 0
-        ? 'Mismatched words slowed you by $ms ms'
-        : 'You were ${-ms} ms faster on mismatched words';
-    return '$effect. ${s.mistakes} mistakes, best streak ${s.bestStreak}.';
+    final effect = ms >= 0 ? l.g97Slowed(ms) : l.g97Faster(-ms);
+    return l.g97Effect(effect, summary);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final s = _session;
     final theme = Theme.of(context);
     final over = _started && s.isOver;
     final secondsLeft = (s.msLeft / 1000).ceil();
 
     return GameScaffold(
-      title: 'Stroop Challenge',
-      rules: _rules,
+      title: l.game97Name,
+      rules: _rules(l),
       onRestart: _start,
       confirmRestart: _started && !over && s.score > 0,
       statusBar: ScoreBar(
         pills: [
-          ScorePill(label: 'Time', value: '${secondsLeft}s', highlighted: true),
-          ScorePill.number(label: 'Score', value: s.score),
+          ScorePill(
+            label: l.commonTime,
+            value: l.g97SecondsShort(secondsLeft),
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.commonScore, value: s.score),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -154,11 +157,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: over
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '${s.score} right',
-              detail: _effectText(s),
+              message: l.commonRightCount(s.score),
+              detail: _effectText(l, s),
               isNewRecord: s.score == _best && s.score > 0,
               onPlayAgain: _start,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       body: Column(
@@ -177,22 +180,27 @@ class _GameScreenState extends State<GameScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Name the INK colour,\nnot the word.',
+                          l.g97NameInk,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge,
+                          textDirection: context.languageDirection,
                         ),
                         const SizedBox(height: Insets.lg),
                         FilledButton.icon(
                           onPressed: _start,
                           icon: const Icon(Icons.play_arrow),
-                          label: const Text('Start'),
+                          label: Text(
+                            l.commonStart,
+                            textDirection: context.languageDirection,
+                          ),
                         ),
                       ],
                     )
                   : Semantics(
-                      label:
-                          'The word ${s.trial.word.word} in '
-                          '${s.trial.ink.word.toLowerCase()} ink',
+                      label: l.g97WordInInk(
+                        inkName(l, s.trial.word).toUpperCase(),
+                        inkName(l, s.trial.ink),
+                      ),
                       excludeSemantics: true,
                       child: Pop(
                         trigger: s.trial,
@@ -200,13 +208,14 @@ class _GameScreenState extends State<GameScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(Insets.lg),
                             child: Text(
-                              s.trial.word.word,
+                              inkName(l, s.trial.word).toUpperCase(),
                               style: TextStyle(
                                 fontSize: 64,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 4,
                                 color: _inkColours[s.trial.ink],
                               ),
+                              textDirection: context.languageDirection,
                             ),
                           ),
                         ),
@@ -225,12 +234,13 @@ class _GameScreenState extends State<GameScreen> {
                 ? null
                 : Text(
                     _last!
-                        ? 'Right — streak ${s.streak}'
-                        : 'Wrong — −${StroopSession.penalty}s',
+                        ? l.g97RightStreak(s.streak)
+                        : l.g97WrongPenalty(StroopSession.penalty),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: _last! ? GameColors.success : GameColors.danger,
                       fontWeight: FontWeight.w600,
                     ),
+                    textDirection: context.languageDirection,
                   ),
           ),
           const SizedBox(height: Insets.xs),
@@ -246,12 +256,16 @@ class _GameScreenState extends State<GameScreen> {
                   height: 52,
                   child: OutlinedButton(
                     onPressed: _started && !over ? () => _answer(ink) : null,
-                    child: Text(
-                      ink.word,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        inkName(l, ink).toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1,
+                        ),
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ),

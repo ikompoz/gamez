@@ -5,8 +5,13 @@
 // one-answer guarantee, dealing, and the two-try question.
 import 'dart:math';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_93_sequence_guess/game_screen.dart';
 import 'package:gamez/games/game_93_sequence_guess/logic.dart';
+import 'package:gamez/l10n/l10n.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
 
 SequenceCase _case(String family, List<int> shown) => allCases.firstWhere(
   (c) => c.family == family && c.shown.join(',') == shown.join(','),
@@ -34,28 +39,22 @@ void main() {
     });
 
     test('known sequences come out right', () {
-      expect(_case('Add', [3, 7, 11, 15, 19]).answer, 23);
-      expect(_case('Square numbers', [1, 4, 9, 16, 25]).answer, 36);
-      expect(_case('Add the two before', [1, 1, 2, 3, 5]).answer, 8);
-      expect(_case('Prime numbers', [2, 3, 5, 7, 11]).answer, 13);
-      expect(_case('Triangle numbers', [1, 3, 6, 10, 15]).answer, 21);
-      expect(_case('Times one more', [1, 2, 6, 24, 120]).answer, 720);
-      expect(
-        _case('Halve or triple and add one', [7, 22, 11, 34, 17]).answer,
-        52,
-      );
-      expect(_case('Times minus two', [1, -2, 4, -8, 16]).answer, -32);
-      expect(
-        _case('Next digit on the end', [1, 12, 123, 1234, 12345]).answer,
-        123456,
-      );
-      expect(_case('Two sequences', [1, 10, 3, 13, 5]).answer, 16);
+      expect(_case('add', [3, 7, 11, 15, 19]).answer, 23);
+      expect(_case('squares', [1, 4, 9, 16, 25]).answer, 36);
+      expect(_case('addTwoBefore', [1, 1, 2, 3, 5]).answer, 8);
+      expect(_case('primes', [2, 3, 5, 7, 11]).answer, 13);
+      expect(_case('triangles', [1, 3, 6, 10, 15]).answer, 21);
+      expect(_case('timesOneMore', [1, 2, 6, 24, 120]).answer, 720);
+      expect(_case('collatz', [7, 22, 11, 34, 17]).answer, 52);
+      expect(_case('timesMinusTwo', [1, -2, 4, -8, 16]).answer, -32);
+      expect(_case('nextDigit', [1, 12, 123, 1234, 12345]).answer, 123456);
+      expect(_case('twoSequences', [1, 10, 3, 13, 5]).answer, 16);
     });
 
     test('every rule is written out', () {
       for (final c in allCases) {
-        expect(c.rule, isNotEmpty);
-        expect(c.rule, endsWith('.'));
+        expect(seqRule(_en, c), isNotEmpty);
+        expect(seqRule(_en, c), endsWith('.'));
       }
     });
 
@@ -72,8 +71,8 @@ void main() {
     test('a sequence two rules read differently is never dealt', () {
       // Add 1, 2, 4, 8 (the step doubles) gives 41; adding its digits
       // gives 32.
-      final doubles = _case('Step doubles', [10, 11, 13, 17, 25]);
-      final digits = _case('Add its digits', [10, 11, 13, 17, 25]);
+      final doubles = _case('stepDoubles', [10, 11, 13, 17, 25]);
+      final digits = _case('addDigits', [10, 11, 13, 17, 25]);
 
       expect(doubles.answer, 41);
       expect(digits.answer, 32);
@@ -128,7 +127,7 @@ void main() {
   });
 
   group('questions', () {
-    final squares = _case('Square numbers', [1, 4, 9, 16, 25]);
+    final squares = _case('squares', [1, 4, 9, 16, 25]);
 
     test('a right answer solves it', () {
       final q = SequenceQuestion(squares);

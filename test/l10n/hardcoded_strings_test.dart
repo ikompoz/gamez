@@ -17,10 +17,9 @@ import 'hardcoded_strings.dart';
 /// Game folders under lib/games/ whose strings are still English in code.
 const kNotYetLocalized = <String>{
   'game_21_crossword', // UI and word content together in L12
-  'game_91_math_24', 'game_92_countdown_numbers', 'game_93_sequence_guess', //
-  'game_94_odd_one_out', 'game_95_pattern_lock', 'game_96_spatial_rotate', //
-  'game_97_stroop_test', 'game_98_reaction_time', 'game_99_cipher_decode', //
-  'game_100_sliding_maze', 'game_placeholder', //
+  'game_94_odd_one_out', // reasons and words: content in L12
+  'game_99_cipher_decode', // UI and proverbs together in L12
+  'game_placeholder', //
 };
 
 /// Files that hold English on purpose, and why.

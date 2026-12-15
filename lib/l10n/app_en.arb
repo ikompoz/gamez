@@ -2621,7 +2621,7 @@
   "g81LasersCount": "{count, plural, one{{count} laser} other{{count} lasers}}",
   "g81WrongChecks": "{count, plural, one{{count} wrong check} other{{count} wrong checks}}",
   "g81NewBox": "New Box",
-  "g81Check": "Check",
+  "commonCheck": "Check",
   "g81ShowMirror": "Show a mirror",
   "g81Port": "Port {side} {number}",
   "g81Fire": "fire",
@@ -2746,7 +2746,7 @@
   "g89DrawnIn": "Drawn in {time}",
   "g89NewDrawing": "New Drawing",
   "g89LinesCount": "{count, plural, one{{count} line} other{{count} lines}}",
-  "g89Dot": "Dot {number}",
+  "commonDot": "Dot {number}",
   "g89LinesLeftOf": "{total, plural, one{{left} of {total} line left} other{{left} of {total} lines left}}",
   "g89PenHere": "pen here",
   "g89CanDraw": "can draw to",
@@ -2780,7 +2780,7 @@
   "g90DeckLine": "Deck: {deck}  ·  Misses: {misses}",
   "g90TapThree": "Tap three cards that make a triple.",
   "g90Card": "Card {number}",
-  "g90Picked": "picked",
+  "commonPicked": "picked",
   "@g81NotYet": {
     "placeholders": {
       "count": {},
@@ -2841,6 +2841,400 @@
     "placeholders": {
       "deck": {},
       "misses": {}
+    }
+  },
+  "g93Objective": "Work out the rule behind five numbers and give the sixth.",
+  "g93Rule1": "Type your answer on the keypad and press Check. You have two tries.",
+  "g93Rule2": "Every question has exactly one answer among the 50 kinds of sequence the game knows; the rule is shown afterwards.",
+  "g93Rule3": "Right answers in a row build a streak. A wrong answer, giving up or skipping ends it; a right answer after a hint keeps it but does not add to it.",
+  "g93Tip1": "Look at the gaps between numbers. If the gaps change, look at the gaps between the gaps.",
+  "g93Tip2": "If the numbers grow very fast, try dividing each by the one before.",
+  "g93Tip3": "Hint shows the gaps for you.",
+  "g93NotValue": "Not {value} — one more try.",
+  "g93Tries": "Tries",
+  "g93SeqLabel": "Sequence {terms}, then what?",
+  "g93YourAnswer": "Your answer {answer}",
+  "g93Gaps": "Gaps: {gaps}",
+  "g93NextSequence": "Next Sequence",
+  "g93GiveUp": "Give up",
+  "g93RightHint": "Right — with a hint.",
+  "g93AnswerIs": "The answer is {answer}.",
+  "g93SeqAdd": "Add {a} each time.",
+  "g93SeqTakeAway": "Take away {a} each time.",
+  "g93SeqDoubleEach": "Double each time.",
+  "g93SeqTriple": "Multiply by 3 each time.",
+  "g93SeqTimesTen": "Multiply by 10 each time.",
+  "g93SeqHalve": "Halve each time.",
+  "g93SeqSquares": "Square numbers: n × n.",
+  "g93SeqTwoSteps": "Add {a}, then {b}, in turn.",
+  "g93SeqEachTwice": "Each number twice, counting up.",
+  "g93SeqTriangles": "Triangle numbers: add one more each time.",
+  "g93SeqCubes": "Cube numbers: n × n × n.",
+  "g93SeqAddTwoBefore": "Add the two numbers before.",
+  "g93SeqTimesFour": "Multiply by 4 each time.",
+  "g93SeqTimesFive": "Multiply by 5 each time.",
+  "g93SeqStepGrowsOne": "Add {a}, then {b}, then {c}: the step grows by 1.",
+  "g93SeqStepGrowsMore": "Add {a}, then {b}, then {c}: the step grows by {k}.",
+  "g93SeqSquaresPlus": "Square numbers plus {a}.",
+  "g93SeqSquaresMinusOne": "Square numbers minus 1.",
+  "g93SeqDoubleAdd": "Double, then add {a}.",
+  "g93SeqDoubleTakeAway": "Double, then take away {a}.",
+  "g93SeqTripleTakeAway": "Multiply by 3, then take away {a}.",
+  "g93SeqPrimes": "Prime numbers.",
+  "g93SeqOblong": "n × (n + 1): 1 × 2, 2 × 3, 3 × 4, and so on.",
+  "g93SeqStepDoubles": "Add {a}, then {b}, then {c}: the step doubles.",
+  "g93SeqOddSquares": "Squares of odd numbers.",
+  "g93SeqSquaresDown": "Square numbers, counting down.",
+  "g93SeqUpDown": "Add {a}, then take away {b}, in turn.",
+  "g93SeqTwoSequences": "Two sequences take turns: one adds {a}, the other adds {b}.",
+  "g93SeqPowersMinusOne": "One less than 2, 4, 8, 16, and so on.",
+  "g93SeqDoubleAddTurn": "Double, then add {a}, in turn.",
+  "g93SeqTimesOneMore": "Multiply by 2, then 3, then 4, and so on.",
+  "g93SeqAddThreeBefore": "Add the three numbers before.",
+  "g93SeqDoubleAddBefore": "Double the last number and add the one before it.",
+  "g93SeqStepsSquares": "Add 1, then 4, then 9, then 16: square numbers.",
+  "g93SeqStepsPrimes": "Add 2, then 3, then 5, then 7: prime numbers.",
+  "g93SeqTetrahedral": "Add the triangle numbers 1, 3, 6, 10 … in turn.",
+  "g93SeqCubesPlusOne": "Cube numbers plus 1.",
+  "g93SeqCentredSquares": "Add 4, then 8, then 12: the step grows by 4.",
+  "g93SeqPowersPlusN": "2ⁿ + n: a power of two plus its position.",
+  "g93SeqCollatz": "Halve an even number; for an odd one, times 3 plus 1.",
+  "g93SeqAddDigits": "Add the number's own digits to it.",
+  "g93SeqOneMoreDigit": "Write one more {a} on the end.",
+  "g93SeqNextDigit": "Write the next digit on the end.",
+  "g93SeqTimesMinusTwo": "Multiply by −2 each time.",
+  "g93SeqTakeAwayMore": "Take away {a}, then {b}, then {c}: one more each time.",
+  "g93SeqDivideThree": "Divide by 3 each time.",
+  "g93SeqTimesTwoThree": "Multiply by 2, then by 3, in turn.",
+  "g93SeqPrimeSquares": "Squares of prime numbers.",
+  "g93SeqSumBefore": "Each number is the sum of all the numbers before it.",
+  "g93SeqAddDouble": "Add {a}, then double, in turn.",
+  "commonOpAdd": "Add",
+  "commonOpSubtract": "Subtract",
+  "commonOpMultiply": "Multiply",
+  "commonOpDivide": "Divide",
+  "commonPlace": "Place {number}",
+  "commonUsed": "used",
+  "commonMadeFrom": "made from {expression}",
+  "commonRound": "Round",
+  "commonPoints": "{count, plural, one{{count} point} other{{count} points}}",
+  "commonNextRound": "Next Round",
+  "commonRight": "Right!",
+  "commonMinus": "Minus",
+  "commonLives": "Lives",
+  "commonOutOfLives": "Out of lives",
+  "commonRightCount": "{count} right",
+  "commonNewRun": "New Run",
+  "commonYourPick": "your pick",
+  "commonSecondsCount": "{count, plural, one{{count} second} other{{count} seconds}}",
+  "g91Objective": "Use all four numbers, each once, with + − × ÷ to make 24.",
+  "g91Rule1": "Tap a number, an operation, then another number: the two become their result, in the second number's place.",
+  "g91Rule2": "Keep going until one number is left. If it is 24, you win.",
+  "g91Rule3": "Division is exact — fractions such as 8/3 are kept.",
+  "g91Rule4": "Undo takes back a step. Every deal can be made.",
+  "g91Rule5": "Solve deals in a row to build a streak. A hint, the answer or skipping ends the streak.",
+  "g91Tip1": "Look for two numbers that make 24 together — 3 and 8, 4 and 6, 2 and 12 — and try to build one from the rest.",
+  "g91Tip2": "Hard deals need a fraction on the way, or have very few answers.",
+  "g91DivZero": "Cannot divide by zero.",
+  "g91NotTwentyFour": "That makes {value}, not 24 — undo and try again.",
+  "g91NoLonger": "24 can no longer be made from these — undo.",
+  "g91NextStep": "Next step: {step}",
+  "g91WithHelp": "{expression} — with help",
+  "g91NextDeal": "Next Deal",
+  "g91OneAnswer": "One answer",
+  "g91TapNumber": "Tap a number.",
+  "g91NowOperation": "Now an operation — or another number.",
+  "g91NowSecond": "Now the second number.",
+  "g91Answer": "Answer",
+  "g92Objective": "Combine six numbers with + − × ÷ to get as close to the target as you can.",
+  "g92Rule2": "Every step must give a whole number above zero. Not every number has to be used.",
+  "g92Rule3": "Hit the target and the round ends. Otherwise press Done: your closest number counts.",
+  "g92Rule4": "Exact scores 10, within 5 scores 7, within 10 scores 5. A game is five rounds; every target can be made exactly.",
+  "g92Tip1": "Get near the target with the large numbers first, then fix the difference with the small ones.",
+  "g92Tip2": "Multiplying by a small number and adding or taking away another is the usual way in.",
+  "g92SubOrder": "Take the smaller from the larger — results stay above zero.",
+  "g92NotExact": "That does not divide exactly.",
+  "g92Exact": "Exact! {expression} = {target}. +10",
+  "g92ClosestPts": "Closest: {value}, {off} away. +{points}",
+  "g92OneWay": "One way: {answer} = {target}",
+  "g92RoundsDetail": "Rounds: {scores} (out of {max})",
+  "g92Dealing": "Dealing…",
+  "g92TargetLabel": "Target {target}",
+  "g92ClosestSoFar": "Closest so far: {value} ({off} away).",
+  "g92DonePoints": "{count, plural, one{Done — {count} point} other{Done — {count} points}}",
+  "g94Objective": "Find the one item of five that does not belong.",
+  "g94Rule1": "Four items share something — a shape, a colour, a kind of number, a group of words. Tap the fifth.",
+  "g94Rule2": "Every round has exactly one answer; the reason is shown after you pick.",
+  "g94Rule3": "A run is 100 rounds with 3 lives. A wrong pick costs a life.",
+  "g94Rule4": "Rounds get harder as you go: shapes vary in more ways, numbers follow subtler rules, and words come from nearer groups.",
+  "g94Tip1": "Check each feature in turn: for shapes, the shape, colour, fill and size.",
+  "g94Tip2": "For numbers, try even and odd, multiples, squares and primes.",
+  "g94AllRounds": "All {count} rounds!",
+  "g94OutOfLivesAt": "Out of lives at round {round}",
+  "g94RoundOf": "Round {round} of {total}: which one does not belong?",
+  "g94TapOdd": "Tap the odd one out.",
+  "g94RightReason": "Right! {reason}",
+  "g94WrongReason": "Not that one. {reason}",
+  "g94Item": "Item {number}",
+  "g94TheOdd": "the odd one out",
+  "g95Objective": "Watch a pattern drawn on the dots, then draw it again.",
+  "g95Rule1": "The pattern is drawn line by line, then hidden.",
+  "g95Rule2": "Draw it with one swipe — or tap the dots in order. A line that passes over an unused dot joins it in, as on a phone lock.",
+  "g95Rule3": "Lift your finger to check. Patterns start at 4 dots and grow by one every two right answers, up to 9.",
+  "g95Rule4": "You have 3 lives. A wrong pattern costs one and shows the right one.",
+  "g95Tip1": "Say the shape to yourself: \"down, across, up the diagonal\".",
+  "g95Tip2": "Watch where it starts — the first dot is ringed.",
+  "g95Watch": "Watch…",
+  "g95DrawNow": "{count, plural, one{Now draw it — {count} dot.} other{Now draw it — {count} dots.}}",
+  "g95DotsOf": "{drawn} of {total} dots.",
+  "g95NotQuite": "Not quite — the right pattern is in green.",
+  "g95ClearDrawing": "Clear my drawing",
+  "g95PatternsRight": "{count, plural, one{{count} pattern right} other{{count} patterns right}}",
+  "g95DotPattern": "{count}-dot pattern",
+  "g95NextPattern": "Next Pattern",
+  "g95Drawn": "drawn {order}",
+  "g95PatternOrder": "pattern {order}",
+  "g96Objective": "Find the option that is the shape turned — not flipped.",
+  "g96Rule1": "One option is the shape turned a quarter, half or three quarters. The others are its mirror image, or a shape with one square moved.",
+  "g96Rule2": "Each round has {seconds} seconds. A right pick scores 10 plus a point for each second left.",
+  "g96Rule3": "A run is {rounds} rounds; the shapes grow as it goes.",
+  "g96Tip1": "Pick one end of the shape and follow it round.",
+  "g96Tip2": "A mirror image can never be turned to match — look for the side the bump is on.",
+  "g96QuarterCw": "a quarter turn clockwise",
+  "g96HalfTurn": "a half turn",
+  "g96QuarterCcw": "a quarter turn anticlockwise",
+  "g96TimeUp": "Time! Option {option} was {turn}.",
+  "g96RightTurn": "Right — {turn}. +{points}",
+  "g96NotThat": "Not that one. Option {option} was {turn}.",
+  "g96RightOf": "{right} of {total} right",
+  "g96Shape": "Shape: {shape}",
+  "g96Which": "Which is it turned, not flipped?",
+  "g96TimeLeft": "{count, plural, one{Time left, {count} second} other{Time left, {count} seconds}}",
+  "g96Option": "Option {number}",
+  "g96TheTurned": "the turned shape",
+  "g97Objective": "Tap the name of the colour the word is printed in — not the word itself.",
+  "g97Rule1": "BLUE printed in red ink: tap RED.",
+  "g97Rule2": "Sometimes the word matches its ink, so you cannot just avoid it.",
+  "g97Rule3": "You have {seconds} seconds. Each wrong answer costs {penalty} of them and ends your streak.",
+  "g97Rule4": "At the end you see your own Stroop effect: how much longer you took when the word and ink disagreed.",
+  "g97Tip1": "Look at the colour, not the letters — blur your eyes slightly.",
+  "g97Tip2": "Accuracy matters: a mistake costs more time than a careful answer.",
+  "g97Summary": "{mistakes, plural, one{{mistakes} mistake, best streak {streak}.} other{{mistakes} mistakes, best streak {streak}.}}",
+  "g97Slowed": "Mismatched words slowed you by {ms} ms",
+  "g97Faster": "You were {ms} ms faster on mismatched words",
+  "g97Effect": "{effect}. {summary}",
+  "g97SecondsShort": "{count}s",
+  "g97NameInk": "Name the INK colour,\nnot the word.",
+  "g97WordInInk": "The word {word}, ink colour: {ink}",
+  "g97RightStreak": "Right — streak {streak}",
+  "g97WrongPenalty": "Wrong — −{penalty}s",
+  "g98Objective": "Tap as soon as the panel turns green.",
+  "g98Rule1": "Tap the panel to begin. Wait while it is dark — the wait is random.",
+  "g98Rule2": "When it turns green, tap as fast as you can.",
+  "g98Rule3": "Tapping before green, or within {ms} ms of it (faster than anyone can react, so a guess), is a false start: the round is run again.",
+  "g98Rule4": "Ten rounds; your score is the average.",
+  "g98Tip1": "Rest a finger just above the panel.",
+  "g98Tip2": "Watch the panel, not the finger.",
+  "g98TapToStart": "Tap to start",
+  "g98RoundsCount": "{count, plural, one{{count} round} other{{count} rounds}}",
+  "g98Tap": "TAP!",
+  "g98WaitGreen": "Wait for green…",
+  "g98RoundOf": "Round {round} of {total}",
+  "g98TooSoon": "Too soon!",
+  "g98TryAgain": "Tap to try round {round} again",
+  "g98Ms": "{ms} ms",
+  "g98TapForRound": "Tap for round {round}",
+  "g98AverageOf": "Average of {count}",
+  "g98AvgMs": "Avg ms",
+  "g98BestMs": "Best ms",
+  "g98AverageMs": "Average {ms} ms",
+  "g98FastSlow": "Fastest {fastest} ms, slowest {slowest} ms",
+  "g98FalseStarts": "{count, plural, one{{count} false start} other{{count} false starts}}",
+  "g100Objective": "Roll the ball into the goal without falling into a hole.",
+  "g100Rule1": "Swipe, use the arrows or the arrow keys to tilt the board. The ball rolls until a wall stops it.",
+  "g100Rule2": "Rolling over the goal drops the ball in: level cleared.",
+  "g100Rule3": "Rolling over a hole drops it in too — and it goes back to the start.",
+  "g100Rule4": "Each level shows its par, the fewest moves it can be done in. Clear a level to open the next; there are {levels}.",
+  "g100Tip1": "Think backwards: which walls could stop the ball in line with the goal?",
+  "g100Tip2": "Hint shows the first move of a shortest way from where the ball is.",
+  "g100IntoHole": "Into a hole — back to the start.",
+  "g100LevelIn": "{moves, plural, one{Level {level} in {moves} move} other{Level {level} in {moves} moves}}",
+  "g100ThatIsPar": "That is par!",
+  "g100LevelInfo": "Level {level}/{total} · {size}×{size}",
+  "g100Holes": "{count, plural, one{{count} hole} other{{count} holes}}",
+  "g100BallAt": "Ball at row {ballRow}, column {ballCol}; goal at row {goalRow}, column {goalCol}",
+  "g100Try": "Try {direction}.",
+  "g100Swipe": "Swipe to tilt the board.",
+  "g100Tilt": "Tilt {direction}",
+  "@g93SeqTwoSteps": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g93SeqStepGrowsOne": {
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "c": {}
+    }
+  },
+  "@g93SeqStepGrowsMore": {
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "c": {},
+      "k": {}
+    }
+  },
+  "@g93SeqStepDoubles": {
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "c": {}
+    }
+  },
+  "@g93SeqUpDown": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g93SeqTwoSequences": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g93SeqTakeAwayMore": {
+    "placeholders": {
+      "a": {},
+      "b": {},
+      "c": {}
+    }
+  },
+  "@g92Exact": {
+    "placeholders": {
+      "expression": {},
+      "target": {}
+    }
+  },
+  "@g92ClosestPts": {
+    "placeholders": {
+      "value": {},
+      "off": {},
+      "points": {}
+    }
+  },
+  "@g92OneWay": {
+    "placeholders": {
+      "answer": {},
+      "target": {}
+    }
+  },
+  "@g92RoundsDetail": {
+    "placeholders": {
+      "scores": {},
+      "max": {}
+    }
+  },
+  "@g92ClosestSoFar": {
+    "placeholders": {
+      "value": {},
+      "off": {}
+    }
+  },
+  "@g94RoundOf": {
+    "placeholders": {
+      "round": {},
+      "total": {}
+    }
+  },
+  "@g95DotsOf": {
+    "placeholders": {
+      "drawn": {},
+      "total": {}
+    }
+  },
+  "@g96TimeUp": {
+    "placeholders": {
+      "option": {},
+      "turn": {}
+    }
+  },
+  "@g96RightTurn": {
+    "placeholders": {
+      "turn": {},
+      "points": {}
+    }
+  },
+  "@g96NotThat": {
+    "placeholders": {
+      "option": {},
+      "turn": {}
+    }
+  },
+  "@g96RightOf": {
+    "placeholders": {
+      "right": {},
+      "total": {}
+    }
+  },
+  "@g97Rule3": {
+    "placeholders": {
+      "seconds": {},
+      "penalty": {}
+    }
+  },
+  "@g97Summary": {
+    "placeholders": {
+      "mistakes": {},
+      "streak": {}
+    }
+  },
+  "@g97Effect": {
+    "placeholders": {
+      "effect": {},
+      "summary": {}
+    }
+  },
+  "@g97WordInInk": {
+    "placeholders": {
+      "word": {},
+      "ink": {}
+    }
+  },
+  "@g98RoundOf": {
+    "placeholders": {
+      "round": {},
+      "total": {}
+    }
+  },
+  "@g98FastSlow": {
+    "placeholders": {
+      "fastest": {},
+      "slowest": {}
+    }
+  },
+  "@g100LevelIn": {
+    "placeholders": {
+      "moves": {},
+      "level": {}
+    }
+  },
+  "@g100LevelInfo": {
+    "placeholders": {
+      "level": {},
+      "total": {},
+      "size": {}
+    }
+  },
+  "@g100BallAt": {
+    "placeholders": {
+      "ballRow": {},
+      "ballCol": {},
+      "goalRow": {},
+      "goalCol": {}
     }
   }
 }

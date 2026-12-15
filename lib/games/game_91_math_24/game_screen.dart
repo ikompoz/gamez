@@ -25,22 +25,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Use all four numbers, each once, with + − × ÷ to make 24.',
-  rules: [
-    'Tap a number, an operation, then another number: the two become '
-        'their result, in the second number\'s place.',
-    'Keep going until one number is left. If it is 24, you win.',
-    'Division is exact — fractions such as 8/3 are kept.',
-    'Undo takes back a step. Every deal can be made.',
-    'Solve deals in a row to build a streak. A hint, the answer or skipping '
-        'ends the streak.',
-  ],
-  tips: [
-    'Look for two numbers that make 24 together — 3 and 8, 4 and 6, 2 '
-        'and 12 — and try to build one from the rest.',
-    'Hard deals need a fraction on the way, or have very few answers.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g91Objective,
+  rules: [l.g91Rule1, l.g91Rule2, l.g91Rule3, l.g91Rule4, l.g91Rule5],
+  tips: [l.g91Tip1, l.g91Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -57,7 +45,7 @@ class _GameScreenState extends State<GameScreen> {
   String? _revealed;
   bool _helped = false;
   bool _counted = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -115,7 +103,7 @@ class _GameScreenState extends State<GameScreen> {
       final before = _game.left;
       if (!_game.tapCard(i)) {
         if (dividing && _game.cards[i] != null) {
-          _notice = 'Cannot divide by zero.';
+          _notice = (l) => l.g91DivZero;
           GameFeel.tap();
         }
         return;
@@ -123,11 +111,10 @@ class _GameScreenState extends State<GameScreen> {
       GameFeel.tick();
       if (_game.left < before) {
         if (_game.left == 1 && !_game.isSolved) {
-          _notice =
-              'That makes ${_game.cards.whereType<Term>().first.value}, '
-              'not 24 — undo and try again.';
+          final value = _game.cards.whereType<Term>().first.value;
+          _notice = (l) => l.g91NotTwentyFour(value);
         } else if (_game.left > 1 && !_game.canFinish) {
-          _notice = '24 can no longer be made from these — undo.';
+          _notice = (l) => l.g91NoLonger;
         }
       }
       _after();
@@ -155,11 +142,11 @@ class _GameScreenState extends State<GameScreen> {
   void _hint() => setState(() {
     final step = _game.hint();
     if (step == null) {
-      _notice = '24 can no longer be made from these — undo.';
+      _notice = (l) => l.g91NoLonger;
       return;
     }
     _help();
-    _notice = 'Next step: $step';
+    _notice = (l) => l.g91NextStep(step);
     _after();
   });
 
@@ -170,27 +157,32 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final cards = game.cards;
 
     return GameScaffold(
-      title: '24 Game',
-      rules: _rules,
+      title: l.game91Name,
+      rules: _rules(l),
       onRestart: _next,
       confirmRestart: _streak > 0 && !_over,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: game.canUndo && !_over ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
-          ScorePill.number(label: 'Solved', value: _solved),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonStreak,
+            value: _streak,
+            highlighted: true,
+          ),
+          ScorePill.number(label: l.commonSolved, value: _solved),
+          ScorePill.number(
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -201,19 +193,19 @@ class _GameScreenState extends State<GameScreen> {
               outcome: GameOutcome.won,
               message: '24!',
               detail: _helped
-                  ? '${cards.whereType<Term>().first.expression} — with help'
+                  ? l.g91WithHelp(cards.whereType<Term>().first.expression)
                   : cards.whereType<Term>().first.expression,
               isNewRecord: !_helped && _streak == _best && _streak > 1,
               onPlayAgain: _next,
-              playAgainLabel: 'Next Deal',
+              playAgainLabel: l.g91NextDeal,
             )
           : _revealed != null
           ? WinBanner(
               outcome: GameOutcome.lost,
-              message: 'One answer',
+              message: l.g91OneAnswer,
               detail: '$_revealed = 24',
               onPlayAgain: _next,
-              playAgainLabel: 'Next Deal',
+              playAgainLabel: l.g91NextDeal,
             )
           : null,
       body: Column(
@@ -223,7 +215,13 @@ class _GameScreenState extends State<GameScreen> {
             child: SegmentedButton<Difficulty24>(
               segments: [
                 for (final d in Difficulty24.values)
-                  ButtonSegment(value: d, label: Text(d.label)),
+                  ButtonSegment(
+                    value: d,
+                    label: Text(
+                      levelName(l, d),
+                      textDirection: context.languageDirection,
+                    ),
+                  ),
               ],
               selected: {_difficulty},
               onSelectionChanged: (v) => _setDifficulty(v.first),
@@ -265,14 +263,15 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _notice ??
+            _notice?.call(l) ??
                 (game.picked == null
-                    ? 'Tap a number.'
+                    ? l.g91TapNumber
                     : game.op == null
-                    ? 'Now an operation — or another number.'
-                    : 'Now the second number.'),
+                    ? l.g91NowOperation
+                    : l.g91NowSecond),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           Row(
@@ -298,12 +297,18 @@ class _GameScreenState extends State<GameScreen> {
               OutlinedButton.icon(
                 onPressed: _over ? null : _hint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: const Text('Hint'),
+                label: Text(
+                  l.commonHint,
+                  textDirection: context.languageDirection,
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: _over ? null : _reveal,
                 icon: const Icon(Icons.visibility_outlined, size: 18),
-                label: const Text('Answer'),
+                label: Text(
+                  l.g91Answer,
+                  textDirection: context.languageDirection,
+                ),
               ),
             ],
           ),
@@ -333,7 +338,10 @@ class _NumberCard extends StatelessWidget {
     final t = term;
     if (t == null) {
       return Semantics(
-        label: 'Place ${index + 1}, used',
+        label: joinStates(context.l10n, [
+          context.l10n.commonPlace(index + 1),
+          context.l10n.commonUsed,
+        ]),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: Corners.mdAll,
@@ -351,11 +359,14 @@ class _NumberCard extends StatelessWidget {
         : made
         ? Color.alphaBlend(GameColors.info.withValues(alpha: 0.2), surface.cell)
         : surface.cell;
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Place ${index + 1}, ${t.value}'
-          '${made ? ", made from ${t.expression}" : ""}'
-          '${picked ? ", picked" : ""}',
+      label: joinStates(l, [
+        l.commonPlace(index + 1),
+        '${t.value}',
+        if (made) l.commonMadeFrom(t.expression),
+        if (picked) l.commonPicked,
+      ]),
       button: true,
       selected: picked,
       excludeSemantics: true,
@@ -398,6 +409,7 @@ class _NumberCard extends StatelessWidget {
                       color: (picked ? GameColors.ink : scheme.onSurface)
                           .withValues(alpha: 0.7),
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
             ],
@@ -421,17 +433,15 @@ class _OpButton extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _names = {
-    Op.add: 'Add',
-    Op.sub: 'Subtract',
-    Op.mul: 'Multiply',
-    Op.div: 'Divide',
-  };
-
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: _names[op],
+      message: switch (op) {
+        Op.add => context.l10n.commonOpAdd,
+        Op.sub => context.l10n.commonOpSubtract,
+        Op.mul => context.l10n.commonOpMultiply,
+        Op.div => context.l10n.commonOpDivide,
+      },
       child: ComicKey(
         label: op.symbol,
         width: 56,

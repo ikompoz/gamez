@@ -276,7 +276,7 @@ class _GameScreenState extends State<GameScreen> {
                 onPressed: _game.isSolved ? null : _check,
                 icon: const Icon(Icons.check, size: 18),
                 label: Text(
-                  l.g81Check,
+                  l.commonCheck,
                   textDirection: context.languageDirection,
                 ),
               ),

@@ -19,22 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Find the one item of five that does not belong.',
-  rules: [
-    'Four items share something — a shape, a colour, a kind of number, a '
-        'group of words. Tap the fifth.',
-    'Every round has exactly one answer; the reason is shown after you '
-        'pick.',
-    'A run is 100 rounds with 3 lives. A wrong pick costs a life.',
-    'Rounds get harder as you go: shapes vary in more ways, numbers follow '
-        'subtler rules, and words come from nearer groups.',
-  ],
-  tips: [
-    'Check each feature in turn: for shapes, the shape, colour, fill and '
-        'size.',
-    'For numbers, try even and odd, multiples, squares and primes.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g94Objective,
+  rules: [l.g94Rule1, l.g94Rule2, l.g94Rule3, l.g94Rule4],
+  tips: [l.g94Tip1, l.g94Tip2],
 );
 
 const List<Color> _colours = [
@@ -95,26 +83,31 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final run = _run;
     final round = run.current;
     final theme = Theme.of(context);
     final right = run.answered && run.picked == round.odd;
 
     return GameScaffold(
-      title: 'Odd One Out',
-      rules: _rules,
+      title: l.game94Name,
+      rules: _rules(l),
       onRestart: _newRun,
       confirmRestart: run.score > 0 && !run.isOver,
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Score', value: run.score, highlighted: true),
+          ScorePill.number(
+            label: l.commonScore,
+            value: run.score,
+            highlighted: true,
+          ),
           ScorePill(
-            label: 'Lives',
+            label: l.commonLives,
             value:
                 '${'♥' * run.livesLeft}${'♡' * (OddRun.lives - run.livesLeft)}',
           ),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -124,12 +117,12 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: run.won ? GameOutcome.won : GameOutcome.lost,
               message: run.won
-                  ? 'All ${OddRun.rounds} rounds!'
-                  : 'Out of lives at round ${run.round}',
-              detail: '${run.score} right',
+                  ? l.g94AllRounds(OddRun.rounds)
+                  : l.g94OutOfLivesAt(run.round),
+              detail: l.commonRightCount(run.score),
               isNewRecord: _recorded && run.score == _best && run.score > 0,
               onPlayAgain: _newRun,
-              playAgainLabel: 'New Run',
+              playAgainLabel: l.commonNewRun,
             )
           : null,
       body: Column(
@@ -137,10 +130,10 @@ class _GameScreenState extends State<GameScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Insets.md),
             child: Text(
-              'Round ${run.round} of ${OddRun.rounds}: which one does not '
-              'belong?',
+              l.g94RoundOf(run.round, OddRun.rounds),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
+              textDirection: context.languageDirection,
             ),
           ),
           Expanded(
@@ -191,26 +184,34 @@ class _GameScreenState extends State<GameScreen> {
         ],
       ),
       footer: !run.answered
-          ? Text('Tap the odd one out.', style: theme.textTheme.bodyMedium)
+          ? Text(
+              l.g94TapOdd,
+              style: theme.textTheme.bodyMedium,
+              textDirection: context.languageDirection,
+            )
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   right
-                      ? 'Right! ${round.reason}'
-                      : 'Not that one. ${round.reason}',
+                      ? l.g94RightReason(round.reason)
+                      : l.g94WrongReason(round.reason),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: right ? GameColors.success : GameColors.danger,
                     fontWeight: FontWeight.w600,
                   ),
+                  textDirection: context.languageDirection,
                 ),
                 if (!run.isOver) ...[
                   const SizedBox(height: Insets.sm),
                   FilledButton.icon(
                     onPressed: _next,
                     icon: const Icon(Icons.arrow_forward, size: 18),
-                    label: const Text('Next Round'),
+                    label: Text(
+                      l.commonNextRound,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ],
               ],
@@ -245,11 +246,14 @@ class _ItemCard extends StatelessWidget {
       _ => ink.line,
     };
     final item = round.items[index];
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Item ${index + 1}, ${round.describe(index)}'
-          '${state == _CardState.odd ? ", the odd one out" : ""}'
-          '${state == _CardState.wrong ? ", your pick" : ""}',
+      label: joinStates(l, [
+        l.g94Item(index + 1),
+        round.describe(index),
+        if (state == _CardState.odd) l.g94TheOdd,
+        if (state == _CardState.wrong) l.commonYourPick,
+      ]),
       button: state == _CardState.open,
       excludeSemantics: true,
       onTap: onTap,

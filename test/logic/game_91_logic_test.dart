@@ -177,7 +177,7 @@ void main() {
 
   group('dealing', () {
     for (final d in Difficulty24.values) {
-      test('${d.label} deals can all be made, and rate ${d.label}', () {
+      test('${d.name} deals can all be made, and rate ${d.name}', () {
         for (var seed = 0; seed < 15; seed++) {
           final n = deal(Random(seed), d);
           expect(n.length, 4);

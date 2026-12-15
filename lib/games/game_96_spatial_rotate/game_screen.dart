@@ -21,21 +21,14 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Find the option that is the shape turned — not flipped.',
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g96Objective,
   rules: [
-    'One option is the shape turned a quarter, half or three quarters. '
-        'The others are its mirror image, or a shape with one square '
-        'moved.',
-    'Each round has ${RotationRun.seconds} seconds. A right pick scores 10 '
-        'plus a point for each second left.',
-    'A run is ${RotationRun.rounds} rounds; the shapes grow as it goes.',
+    l.g96Rule1,
+    l.g96Rule2(RotationRun.seconds),
+    l.g96Rule3(RotationRun.rounds),
   ],
-  tips: [
-    'Pick one end of the shape and follow it round.',
-    'A mirror image can never be turned to match — look for the side the '
-        'bump is on.',
-  ],
+  tips: [l.g96Tip1, l.g96Tip2],
 );
 
 const Color _shapeColour = Color(0xFF4A7FE0);
@@ -121,22 +114,23 @@ class _GameScreenState extends State<GameScreen> {
     _lastPoints = null;
   });
 
-  String get _result {
+  String _result(AppLocalizations l) {
     final r = _run.current;
     final turn = switch (r.quarters) {
-      1 => 'a quarter turn clockwise',
-      2 => 'a half turn',
-      _ => 'a quarter turn anticlockwise',
+      1 => l.g96QuarterCw,
+      2 => l.g96HalfTurn,
+      _ => l.g96QuarterCcw,
     };
-    if (_run.picked == -1) return 'Time! Option ${r.answer + 1} was $turn.';
-    if (_lastPoints != null && _lastPoints! > 0) {
-      return 'Right — $turn. +$_lastPoints';
+    if (_run.picked == -1) return l.g96TimeUp(r.answer + 1, turn);
+    if (_lastPoints case final points? when points > 0) {
+      return l.g96RightTurn(turn, points);
     }
-    return 'Not that one. Option ${r.answer + 1} was $turn.';
+    return l.g96NotThat(r.answer + 1, turn);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final run = _run;
     final round = run.current;
     final theme = Theme.of(context);
@@ -146,19 +140,23 @@ class _GameScreenState extends State<GameScreen> {
         .reduce(max);
 
     return GameScaffold(
-      title: 'Mental Rotation',
-      rules: _rules,
+      title: l.game96Name,
+      rules: _rules(l),
       onRestart: _newRun,
       confirmRestart: run.index > 0 && !run.isOver,
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Round',
+            label: l.commonRound,
             value: '${run.index + 1}/${RotationRun.rounds}',
           ),
-          ScorePill.number(label: 'Score', value: run.score, highlighted: true),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonScore,
+            value: run.score,
+            highlighted: true,
+          ),
+          ScorePill.number(
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -167,11 +165,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: run.isOver
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '${run.score} points',
-              detail: '${run.right} of ${RotationRun.rounds} right',
+              message: l.commonPoints(run.score),
+              detail: l.g96RightOf(run.right, RotationRun.rounds),
               isNewRecord: run.score == _best && run.score > 0,
               onPlayAgain: _newRun,
-              playAgainLabel: 'New Run',
+              playAgainLabel: l.commonNewRun,
             )
           : null,
       body: LayoutBuilder(
@@ -184,7 +182,7 @@ class _GameScreenState extends State<GameScreen> {
           return Column(
             children: [
               Semantics(
-                label: 'Shape: ${_describe(round.reference)}',
+                label: l.g96Shape(_describe(round.reference)),
                 excludeSemantics: true,
                 child: SizedBox.square(
                   dimension: unit * 0.75,
@@ -199,9 +197,10 @@ class _GameScreenState extends State<GameScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Insets.md),
                 child: Text(
-                  'Which is it turned, not flipped?',
+                  l.g96Which,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium,
+                  textDirection: context.languageDirection,
                 ),
               ),
               const SizedBox(height: Insets.xs),
@@ -210,7 +209,7 @@ class _GameScreenState extends State<GameScreen> {
                 child: LinearProgressIndicator(
                   value: _left / RotationRun.seconds,
                   color: _left <= 3 ? GameColors.danger : null,
-                  semanticsLabel: 'Time left, $_left seconds',
+                  semanticsLabel: l.g96TimeLeft(_left),
                 ),
               ),
               const SizedBox(height: Insets.sm),
@@ -225,10 +224,15 @@ class _GameScreenState extends State<GameScreen> {
                   children: [
                     for (var i = 0; i < 4; i++)
                       Semantics(
-                        label:
-                            'Option ${i + 1}, ${_describe(round.options[i])}'
-                            '${run.answered && i == round.answer ? ", the turned shape" : ""}'
-                            '${run.answered && i == run.picked && i != round.answer ? ", your pick" : ""}',
+                        label: joinStates(l, [
+                          l.g96Option(i + 1),
+                          _describe(round.options[i]),
+                          if (run.answered && i == round.answer) l.g96TheTurned,
+                          if (run.answered &&
+                              i == run.picked &&
+                              i != round.answer)
+                            l.commonYourPick,
+                        ]),
                         button: !run.answered,
                         excludeSemantics: true,
                         onTap: () => _pick(i),
@@ -259,7 +263,7 @@ class _GameScreenState extends State<GameScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _result,
+                  _result(l),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
@@ -267,22 +271,27 @@ class _GameScreenState extends State<GameScreen> {
                         ? GameColors.success
                         : GameColors.danger,
                   ),
+                  textDirection: context.languageDirection,
                 ),
                 if (!run.isOver) ...[
                   const SizedBox(height: Insets.sm),
                   FilledButton.icon(
                     onPressed: _next,
                     icon: const Icon(Icons.arrow_forward, size: 18),
-                    label: const Text('Next Round'),
+                    label: Text(
+                      l.commonNextRound,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ],
               ],
             )
           : Text(
-              '$_left seconds',
+              l.commonSecondsCount(_left),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: _left <= 3 ? GameColors.danger : null,
               ),
+              textDirection: context.languageDirection,
             ),
     );
   }
@@ -295,7 +304,8 @@ String _describe(Cells cells) {
   return [
     for (var r = 0; r < rows; r++)
       [
-        for (var c = 0; c < cols; c++) cells.contains((r, c)) ? 'X' : 'o',
+        for (var c = 0; c < cols; c++)
+          cells.contains((r, c)) ? 'X' : 'o', // l10n-ignore
       ].join(),
   ].join(' / ');
 }

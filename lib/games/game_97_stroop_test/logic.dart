@@ -15,15 +15,7 @@ library;
 
 import 'dart:math';
 
-enum InkColour {
-  red('RED'),
-  blue('BLUE'),
-  green('GREEN'),
-  yellow('YELLOW');
-
-  final String word;
-  const InkColour(this.word);
-}
+enum InkColour { red, blue, green, yellow }
 
 /// One word in one ink.
 class StroopTrial {

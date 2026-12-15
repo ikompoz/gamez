@@ -223,12 +223,11 @@ bool needsFraction(List<int> numbers) {
 }
 
 enum Difficulty24 {
-  easy('Easy'),
-  medium('Medium'),
-  hard('Hard');
+  easy,
+  medium,
+  hard;
 
-  final String label;
-  const Difficulty24(this.label);
+  const Difficulty24();
 }
 
 /// How hard a solvable deal is: hard if every answer passes through a

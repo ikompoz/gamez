@@ -24,20 +24,15 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Tap as soon as the panel turns green.',
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g98Objective,
   rules: [
-    'Tap the panel to begin. Wait while it is dark — the wait is random.',
-    'When it turns green, tap as fast as you can.',
-    'Tapping before green, or within ${ReactionSession.minHumanMs} ms of it '
-        '(faster than anyone can react, so a guess), is a false start: the '
-        'round is run again.',
-    'Ten rounds; your score is the average.',
+    l.g98Rule1,
+    l.g98Rule2,
+    l.g98Rule3(ReactionSession.minHumanMs),
+    l.g98Rule4,
   ],
-  tips: [
-    'Rest a finger just above the panel.',
-    'Watch the panel, not the finger.',
-  ],
+  tips: [l.g98Tip1, l.g98Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -128,6 +123,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final s = _session;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -137,52 +133,52 @@ class _GameScreenState extends State<GameScreen> {
     final (Color panel, String title, String sub) = switch (s.phase) {
       ReactionPhase.idle => (
         context.look.colors.accent,
-        'Tap to start',
-        '${ReactionSession.rounds} rounds',
+        l.g98TapToStart,
+        l.g98RoundsCount(ReactionSession.rounds),
       ),
       ReactionPhase.waiting ||
-      ReactionPhase.go when _green => (GameColors.success, 'TAP!', ''),
+      ReactionPhase.go when _green => (GameColors.success, l.g98Tap, ''),
       ReactionPhase.waiting => (
         GameSurface.of(context).board,
-        'Wait for green…',
-        'Round $round of ${ReactionSession.rounds}',
+        l.g98WaitGreen,
+        l.g98RoundOf(round, ReactionSession.rounds),
       ),
-      ReactionPhase.go => (GameColors.success, 'TAP!', ''),
+      ReactionPhase.go => (GameColors.success, l.g98Tap, ''),
       ReactionPhase.tooSoon => (
         GameColors.warning,
-        'Too soon!',
-        'Tap to try round $round again',
+        l.g98TooSoon,
+        l.g98TryAgain(round),
       ),
       ReactionPhase.result => (
         context.look.colors.accent,
-        '${s.last} ms',
-        'Tap for round $round',
+        l.g98Ms('${s.last}'),
+        l.g98TapForRound(round),
       ),
       ReactionPhase.done => (
         scheme.primaryContainer,
-        '${s.average} ms',
-        'Average of ${ReactionSession.rounds}',
+        l.g98Ms('${s.average}'),
+        l.g98AverageOf(ReactionSession.rounds),
       ),
     };
 
     return GameScaffold(
-      title: 'Reaction Time',
-      rules: _rules,
+      title: l.game98Name,
+      rules: _rules(l),
       onRestart: _restart,
       confirmRestart: s.times.isNotEmpty && !done,
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Avg ms',
+            label: l.g98AvgMs,
             value: s.average == null ? '—' : '${s.average}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Round',
+            label: l.commonRound,
             value: '${s.times.length}/${ReactionSession.rounds}',
           ),
           ScorePill(
-            label: 'Best ms',
+            label: l.g98BestMs,
             value: _best == null ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -191,11 +187,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: done
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Average ${s.average} ms',
-              detail:
-                  'Fastest ${s.fastest} ms, slowest ${s.slowest} ms, '
-                  '${s.falseStarts} false '
-                  '${s.falseStarts == 1 ? "start" : "starts"}',
+              message: l.g98AverageMs('${s.average}'),
+              detail: joinStates(l, [
+                l.g98FastSlow('${s.fastest}', '${s.slowest}'),
+                l.g98FalseStarts(s.falseStarts),
+              ]),
               isNewRecord: _best == s.average,
               onPlayAgain: _restart,
             )
@@ -203,7 +199,7 @@ class _GameScreenState extends State<GameScreen> {
       body: Padding(
         padding: const EdgeInsets.all(Insets.md),
         child: Semantics(
-          label: '$title. $sub',
+          label: sub.isEmpty ? title : '$title. $sub', // l10n-ignore
           button: !done,
           liveRegion: true,
           excludeSemantics: true,
@@ -232,6 +228,7 @@ class _GameScreenState extends State<GameScreen> {
                         fontWeight: FontWeight.w800,
                         color: ComicInk.of(context).on(panel),
                       ),
+                      textDirection: context.languageDirection,
                     ),
                     if (sub.isNotEmpty) ...[
                       const SizedBox(height: Insets.sm),
@@ -240,6 +237,7 @@ class _GameScreenState extends State<GameScreen> {
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: ComicInk.of(context).on(panel),
                         ),
+                        textDirection: context.languageDirection,
                       ),
                     ],
                   ],
@@ -272,7 +270,7 @@ class _Bars extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: i < times.length
                   ? Tooltip(
-                      message: '${times[i]} ms',
+                      message: context.l10n.g98Ms(times[i]),
                       child: Container(
                         height: 8 + 52 * times[i] / top,
                         decoration: BoxDecoration(

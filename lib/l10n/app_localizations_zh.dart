@@ -6753,7 +6753,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g81NewBox => '新盒子';
 
   @override
-  String get g81Check => '检查';
+  String get commonCheck => '检查';
 
   @override
   String get g81ShowMirror => '显示一面镜子';
@@ -7180,7 +7180,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String g89Dot(Object number) {
+  String commonDot(Object number) {
     return '第 $number 个点';
   }
 
@@ -7304,5 +7304,845 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get g90Picked => '已选';
+  String get commonPicked => '已选';
+
+  @override
+  String get g93Objective => '找出五个数背后的规律，给出第六个数。';
+
+  @override
+  String get g93Rule1 => '在数字键盘上输入答案，然后按“检查”。你有两次机会。';
+
+  @override
+  String get g93Rule2 => '在游戏知道的 50 种数列中，每道题只有一个答案；答完后会显示规律。';
+
+  @override
+  String get g93Rule3 => '连续答对会累计连胜。答错、放弃或跳过会中断连胜；用提示后答对能保住连胜，但不会增加。';
+
+  @override
+  String get g93Tip1 => '看看相邻数之差。如果差在变，就看差与差之间的差。';
+
+  @override
+  String get g93Tip2 => '如果数增长得很快，试试用每个数除以前一个数。';
+
+  @override
+  String get g93Tip3 => '提示会为你显示差值。';
+
+  @override
+  String g93NotValue(Object value) {
+    return '不是 $value——还有一次机会。';
+  }
+
+  @override
+  String get g93Tries => '机会';
+
+  @override
+  String g93SeqLabel(Object terms) {
+    return '数列 $terms，下一个是什么？';
+  }
+
+  @override
+  String g93YourAnswer(Object answer) {
+    return '你的答案 $answer';
+  }
+
+  @override
+  String g93Gaps(Object gaps) {
+    return '差值：$gaps';
+  }
+
+  @override
+  String get g93NextSequence => '下一题';
+
+  @override
+  String get g93GiveUp => '放弃';
+
+  @override
+  String get g93RightHint => '答对了——用了提示。';
+
+  @override
+  String g93AnswerIs(Object answer) {
+    return '答案是 $answer。';
+  }
+
+  @override
+  String g93SeqAdd(Object a) {
+    return '每次加 $a。';
+  }
+
+  @override
+  String g93SeqTakeAway(Object a) {
+    return '每次减 $a。';
+  }
+
+  @override
+  String get g93SeqDoubleEach => '每次乘 2。';
+
+  @override
+  String get g93SeqTriple => '每次乘 3。';
+
+  @override
+  String get g93SeqTimesTen => '每次乘 10。';
+
+  @override
+  String get g93SeqHalve => '每次除以 2。';
+
+  @override
+  String get g93SeqSquares => '平方数：n × n。';
+
+  @override
+  String g93SeqTwoSteps(Object a, Object b) {
+    return '交替加 $a 和 $b。';
+  }
+
+  @override
+  String get g93SeqEachTwice => '每个数出现两次，依次递增。';
+
+  @override
+  String get g93SeqTriangles => '三角形数：每次多加 1。';
+
+  @override
+  String get g93SeqCubes => '立方数：n × n × n。';
+
+  @override
+  String get g93SeqAddTwoBefore => '前两个数相加。';
+
+  @override
+  String get g93SeqTimesFour => '每次乘 4。';
+
+  @override
+  String get g93SeqTimesFive => '每次乘 5。';
+
+  @override
+  String g93SeqStepGrowsOne(Object a, Object b, Object c) {
+    return '加 $a，再加 $b，再加 $c：每步多 1。';
+  }
+
+  @override
+  String g93SeqStepGrowsMore(Object a, Object b, Object c, Object k) {
+    return '加 $a，再加 $b，再加 $c：每步多 $k。';
+  }
+
+  @override
+  String g93SeqSquaresPlus(Object a) {
+    return '平方数加 $a。';
+  }
+
+  @override
+  String get g93SeqSquaresMinusOne => '平方数减 1。';
+
+  @override
+  String g93SeqDoubleAdd(Object a) {
+    return '乘 2，再加 $a。';
+  }
+
+  @override
+  String g93SeqDoubleTakeAway(Object a) {
+    return '乘 2，再减 $a。';
+  }
+
+  @override
+  String g93SeqTripleTakeAway(Object a) {
+    return '乘 3，再减 $a。';
+  }
+
+  @override
+  String get g93SeqPrimes => '质数。';
+
+  @override
+  String get g93SeqOblong => 'n × (n + 1)：1 × 2、2 × 3、3 × 4，依此类推。';
+
+  @override
+  String g93SeqStepDoubles(Object a, Object b, Object c) {
+    return '加 $a，再加 $b，再加 $c：每步翻倍。';
+  }
+
+  @override
+  String get g93SeqOddSquares => '奇数的平方。';
+
+  @override
+  String get g93SeqSquaresDown => '平方数，倒着数。';
+
+  @override
+  String g93SeqUpDown(Object a, Object b) {
+    return '交替加 $a、减 $b。';
+  }
+
+  @override
+  String g93SeqTwoSequences(Object a, Object b) {
+    return '两个数列交替出现：一个每次加 $a，另一个每次加 $b。';
+  }
+
+  @override
+  String get g93SeqPowersMinusOne => '比 2、4、8、16……各少 1。';
+
+  @override
+  String g93SeqDoubleAddTurn(Object a) {
+    return '交替乘 2、加 $a。';
+  }
+
+  @override
+  String get g93SeqTimesOneMore => '乘 2，再乘 3，再乘 4，依此类推。';
+
+  @override
+  String get g93SeqAddThreeBefore => '前三个数相加。';
+
+  @override
+  String get g93SeqDoubleAddBefore => '最后一个数乘 2，再加上它前面的数。';
+
+  @override
+  String get g93SeqStepsSquares => '加 1，再加 4、9、16：都是平方数。';
+
+  @override
+  String get g93SeqStepsPrimes => '加 2，再加 3、5、7：都是质数。';
+
+  @override
+  String get g93SeqTetrahedral => '依次加三角形数 1、3、6、10……';
+
+  @override
+  String get g93SeqCubesPlusOne => '立方数加 1。';
+
+  @override
+  String get g93SeqCentredSquares => '加 4，再加 8，再加 12：每步多 4。';
+
+  @override
+  String get g93SeqPowersPlusN => '2ⁿ + n：2 的幂加上它的位置。';
+
+  @override
+  String get g93SeqCollatz => '偶数除以 2；奇数乘 3 加 1。';
+
+  @override
+  String get g93SeqAddDigits => '加上这个数自己各位数字之和。';
+
+  @override
+  String g93SeqOneMoreDigit(Object a) {
+    return '在末尾再写一个 $a。';
+  }
+
+  @override
+  String get g93SeqNextDigit => '在末尾写上下一个数字。';
+
+  @override
+  String get g93SeqTimesMinusTwo => '每次乘 −2。';
+
+  @override
+  String g93SeqTakeAwayMore(Object a, Object b, Object c) {
+    return '减 $a，再减 $b，再减 $c：每次多减 1。';
+  }
+
+  @override
+  String get g93SeqDivideThree => '每次除以 3。';
+
+  @override
+  String get g93SeqTimesTwoThree => '交替乘 2、乘 3。';
+
+  @override
+  String get g93SeqPrimeSquares => '质数的平方。';
+
+  @override
+  String get g93SeqSumBefore => '每个数都是前面所有数之和。';
+
+  @override
+  String g93SeqAddDouble(Object a) {
+    return '交替加 $a、乘 2。';
+  }
+
+  @override
+  String get commonOpAdd => '加';
+
+  @override
+  String get commonOpSubtract => '减';
+
+  @override
+  String get commonOpMultiply => '乘';
+
+  @override
+  String get commonOpDivide => '除';
+
+  @override
+  String commonPlace(Object number) {
+    return '第 $number 位';
+  }
+
+  @override
+  String get commonUsed => '已用';
+
+  @override
+  String commonMadeFrom(Object expression) {
+    return '由 $expression 得到';
+  }
+
+  @override
+  String get commonRound => '回合';
+
+  @override
+  String commonPoints(num count) {
+    return '$count 分';
+  }
+
+  @override
+  String get commonNextRound => '下一回合';
+
+  @override
+  String get commonRight => '答对了！';
+
+  @override
+  String get commonMinus => '负号';
+
+  @override
+  String get commonLives => '生命';
+
+  @override
+  String get commonOutOfLives => '生命用完了';
+
+  @override
+  String commonRightCount(Object count) {
+    return '答对 $count 个';
+  }
+
+  @override
+  String get commonNewRun => '新一轮';
+
+  @override
+  String get commonYourPick => '你选的';
+
+  @override
+  String commonSecondsCount(num count) {
+    return '$count 秒';
+  }
+
+  @override
+  String get g91Objective => '用 + − × ÷ 把四个数各用一次，算出 24。';
+
+  @override
+  String get g91Rule1 => '点一个数、一个运算符，再点另一个数：两数变成结果，放在第二个数的位置。';
+
+  @override
+  String get g91Rule2 => '一直算到只剩一个数。是 24 就赢了。';
+
+  @override
+  String get g91Rule3 => '除法是精确的——会保留 8/3 这样的分数。';
+
+  @override
+  String get g91Rule4 => '撤销可退回一步。每一手都有解。';
+
+  @override
+  String get g91Rule5 => '连续解出可累计连胜。用提示、看答案或跳过都会中断连胜。';
+
+  @override
+  String get g91Tip1 => '找两个能凑成 24 的数——3 和 8、4 和 6、2 和 12——再用剩下的数凑出其中一个。';
+
+  @override
+  String get g91Tip2 => '难题途中需要用到分数，或者解很少。';
+
+  @override
+  String get g91DivZero => '不能除以零。';
+
+  @override
+  String g91NotTwentyFour(Object value) {
+    return '结果是 $value，不是 24——撤销后再试。';
+  }
+
+  @override
+  String get g91NoLonger => '这些数已经凑不出 24 了——撤销吧。';
+
+  @override
+  String g91NextStep(Object step) {
+    return '下一步：$step';
+  }
+
+  @override
+  String g91WithHelp(Object expression) {
+    return '$expression——借助了帮助';
+  }
+
+  @override
+  String get g91NextDeal => '下一手';
+
+  @override
+  String get g91OneAnswer => '一种解法';
+
+  @override
+  String get g91TapNumber => '点一个数。';
+
+  @override
+  String get g91NowOperation => '现在点运算符——或换一个数。';
+
+  @override
+  String get g91NowSecond => '现在点第二个数。';
+
+  @override
+  String get g91Answer => '答案';
+
+  @override
+  String get g92Objective => '用 + − × ÷ 组合六个数，尽量接近目标数。';
+
+  @override
+  String get g92Rule2 => '每一步结果都必须是大于零的整数。不必用完所有数。';
+
+  @override
+  String get g92Rule3 => '凑中目标，本回合即结束。否则按“完成”：以你最接近的数计分。';
+
+  @override
+  String get g92Rule4 => '正好得 10 分，差 5 以内得 7 分，差 10 以内得 5 分。一局五回合；每个目标都能凑得正好。';
+
+  @override
+  String get g92Tip1 => '先用大数接近目标，再用小数补齐差值。';
+
+  @override
+  String get g92Tip2 => '常见做法是先乘一个小数，再加或减另一个数。';
+
+  @override
+  String get g92SubOrder => '用大数减小数——结果必须大于零。';
+
+  @override
+  String get g92NotExact => '不能整除。';
+
+  @override
+  String g92Exact(Object expression, Object target) {
+    return '正好！$expression = $target。+10';
+  }
+
+  @override
+  String g92ClosestPts(Object value, Object off, Object points) {
+    return '最接近：$value，差 $off。+$points';
+  }
+
+  @override
+  String g92OneWay(Object answer, Object target) {
+    return '一种算法：$answer = $target';
+  }
+
+  @override
+  String g92RoundsDetail(Object scores, Object max) {
+    return '各回合：$scores（满分 $max）';
+  }
+
+  @override
+  String get g92Dealing => '发牌中…';
+
+  @override
+  String g92TargetLabel(Object target) {
+    return '目标 $target';
+  }
+
+  @override
+  String g92ClosestSoFar(Object value, Object off) {
+    return '目前最接近：$value（差 $off）。';
+  }
+
+  @override
+  String g92DonePoints(num count) {
+    return '完成——$count 分';
+  }
+
+  @override
+  String get g94Objective => '找出五个里不属于同类的那一个。';
+
+  @override
+  String get g94Rule1 => '有四个具有共同点——形状、颜色、数的种类或同一类词。点第五个。';
+
+  @override
+  String get g94Rule2 => '每回合只有一个答案；选完后会显示原因。';
+
+  @override
+  String get g94Rule3 => '一轮共 100 回合、3 条命。选错扣一条命。';
+
+  @override
+  String get g94Rule4 => '越往后越难：形状变化更多，数字规律更隐蔽，词语来自更相近的类别。';
+
+  @override
+  String get g94Tip1 => '逐个特征检查：对图形看形状、颜色、填充和大小。';
+
+  @override
+  String get g94Tip2 => '对数字，试试奇偶、倍数、平方数和质数。';
+
+  @override
+  String g94AllRounds(Object count) {
+    return '全部 $count 回合！';
+  }
+
+  @override
+  String g94OutOfLivesAt(Object round) {
+    return '第 $round 回合生命用完';
+  }
+
+  @override
+  String g94RoundOf(Object round, Object total) {
+    return '第 $round/$total 回合：哪个不属于同类？';
+  }
+
+  @override
+  String get g94TapOdd => '点出不同的那一个。';
+
+  @override
+  String g94RightReason(Object reason) {
+    return '答对了！$reason';
+  }
+
+  @override
+  String g94WrongReason(Object reason) {
+    return '不是这个。$reason';
+  }
+
+  @override
+  String g94Item(Object number) {
+    return '第 $number 项';
+  }
+
+  @override
+  String get g94TheOdd => '不同的那个';
+
+  @override
+  String get g95Objective => '看点阵上画出的图案，然后把它重画一遍。';
+
+  @override
+  String get g95Rule1 => '图案一笔一笔画出，然后隐藏。';
+
+  @override
+  String get g95Rule2 => '一笔滑出——或按顺序点按各点。线经过未用的点时会把它连进来，就像手机解锁。';
+
+  @override
+  String get g95Rule3 => '抬起手指即检查。图案从 4 个点开始，每答对两次加一个点，最多 9 个。';
+
+  @override
+  String get g95Rule4 => '你有 3 条命。画错扣一条，并显示正确图案。';
+
+  @override
+  String get g95Tip1 => '在心里念出形状：“向下、横过去、沿对角线向上”。';
+
+  @override
+  String get g95Tip2 => '留意起点——第一个点带有圆圈。';
+
+  @override
+  String get g95Watch => '看好…';
+
+  @override
+  String g95DrawNow(num count) {
+    return '现在画出来——共 $count 个点。';
+  }
+
+  @override
+  String g95DotsOf(Object drawn, Object total) {
+    return '已画 $drawn/$total 个点。';
+  }
+
+  @override
+  String get g95NotQuite => '差一点——正确图案显示为绿色。';
+
+  @override
+  String get g95ClearDrawing => '清除我画的线';
+
+  @override
+  String g95PatternsRight(num count) {
+    return '答对 $count 个图案';
+  }
+
+  @override
+  String g95DotPattern(Object count) {
+    return '$count 点图案';
+  }
+
+  @override
+  String get g95NextPattern => '下一个图案';
+
+  @override
+  String g95Drawn(Object order) {
+    return '第 $order 个画的';
+  }
+
+  @override
+  String g95PatternOrder(Object order) {
+    return '图案第 $order 个';
+  }
+
+  @override
+  String get g96Objective => '找出是原图旋转（而不是翻转）得到的选项。';
+
+  @override
+  String get g96Rule1 => '其中一个选项是原图转了四分之一、半圈或四分之三圈。其他是它的镜像，或移动了一格的图形。';
+
+  @override
+  String g96Rule2(Object seconds) {
+    return '每回合 $seconds 秒。选对得 10 分，每剩一秒再加 1 分。';
+  }
+
+  @override
+  String g96Rule3(Object rounds) {
+    return '一轮共 $rounds 回合；图形会越来越大。';
+  }
+
+  @override
+  String get g96Tip1 => '选定图形的一端，跟着它转一圈。';
+
+  @override
+  String get g96Tip2 => '镜像无论怎么转都对不上——看凸出的部分在哪一侧。';
+
+  @override
+  String get g96QuarterCw => '顺时针转四分之一圈';
+
+  @override
+  String get g96HalfTurn => '转半圈';
+
+  @override
+  String get g96QuarterCcw => '逆时针转四分之一圈';
+
+  @override
+  String g96TimeUp(Object option, Object turn) {
+    return '时间到！选项 $option 是$turn。';
+  }
+
+  @override
+  String g96RightTurn(Object turn, Object points) {
+    return '答对了——$turn。+$points';
+  }
+
+  @override
+  String g96NotThat(Object option, Object turn) {
+    return '不是这个。选项 $option 是$turn。';
+  }
+
+  @override
+  String g96RightOf(Object right, Object total) {
+    return '答对 $right/$total';
+  }
+
+  @override
+  String g96Shape(Object shape) {
+    return '图形：$shape';
+  }
+
+  @override
+  String get g96Which => '哪个是旋转得到的，而不是翻转？';
+
+  @override
+  String g96TimeLeft(num count) {
+    return '剩余时间 $count 秒';
+  }
+
+  @override
+  String g96Option(Object number) {
+    return '选项 $number';
+  }
+
+  @override
+  String get g96TheTurned => '旋转后的图形';
+
+  @override
+  String get g97Objective => '点出这个词所用墨水颜色的名称——不是词本身。';
+
+  @override
+  String get g97Rule1 => '用红墨水写的“蓝”：点“红”。';
+
+  @override
+  String get g97Rule2 => '有时词义和墨色相同，所以不能一味避开词义。';
+
+  @override
+  String g97Rule3(Object seconds, Object penalty) {
+    return '你有 $seconds 秒。每答错一次扣 $penalty 秒，并中断连胜。';
+  }
+
+  @override
+  String get g97Rule4 => '最后会显示你自己的斯特鲁普效应：词义和墨色不一致时你多用了多久。';
+
+  @override
+  String get g97Tip1 => '看颜色，别看字——让视线稍微模糊一点。';
+
+  @override
+  String get g97Tip2 => '准确最重要：答错比仔细作答更费时间。';
+
+  @override
+  String g97Summary(num mistakes, Object streak) {
+    return '错 $mistakes 次，最佳连胜 $streak。';
+  }
+
+  @override
+  String g97Slowed(Object ms) {
+    return '不一致的词让你慢了 $ms 毫秒';
+  }
+
+  @override
+  String g97Faster(Object ms) {
+    return '在不一致的词上你快了 $ms 毫秒';
+  }
+
+  @override
+  String g97Effect(Object effect, Object summary) {
+    return '$effect。$summary';
+  }
+
+  @override
+  String g97SecondsShort(Object count) {
+    return '$count 秒';
+  }
+
+  @override
+  String get g97NameInk => '说出墨水的颜色，\n而不是字。';
+
+  @override
+  String g97WordInInk(Object word, Object ink) {
+    return '“$word”一词，墨水颜色：$ink';
+  }
+
+  @override
+  String g97RightStreak(Object streak) {
+    return '答对了——连胜 $streak';
+  }
+
+  @override
+  String g97WrongPenalty(Object penalty) {
+    return '答错了——扣 $penalty 秒';
+  }
+
+  @override
+  String get g98Objective => '面板一变绿就点。';
+
+  @override
+  String get g98Rule1 => '点面板开始。面板暗着时请等待——等待时间是随机的。';
+
+  @override
+  String get g98Rule2 => '变绿时，尽快点击。';
+
+  @override
+  String g98Rule3(Object ms) {
+    return '变绿前点击，或变绿后 $ms 毫秒内点击（快过任何人的反应，只能是猜的），都算抢跑：本回合重来。';
+  }
+
+  @override
+  String get g98Rule4 => '共十回合；成绩取平均值。';
+
+  @override
+  String get g98Tip1 => '把一根手指悬在面板正上方。';
+
+  @override
+  String get g98Tip2 => '盯着面板，别看手指。';
+
+  @override
+  String get g98TapToStart => '点击开始';
+
+  @override
+  String g98RoundsCount(num count) {
+    return '$count 回合';
+  }
+
+  @override
+  String get g98Tap => '点！';
+
+  @override
+  String get g98WaitGreen => '等待变绿…';
+
+  @override
+  String g98RoundOf(Object round, Object total) {
+    return '第 $round/$total 回合';
+  }
+
+  @override
+  String get g98TooSoon => '太早了！';
+
+  @override
+  String g98TryAgain(Object round) {
+    return '点击重来第 $round 回合';
+  }
+
+  @override
+  String g98Ms(Object ms) {
+    return '$ms 毫秒';
+  }
+
+  @override
+  String g98TapForRound(Object round) {
+    return '点击进入第 $round 回合';
+  }
+
+  @override
+  String g98AverageOf(Object count) {
+    return '$count 次平均';
+  }
+
+  @override
+  String get g98AvgMs => '平均毫秒';
+
+  @override
+  String get g98BestMs => '最佳毫秒';
+
+  @override
+  String g98AverageMs(Object ms) {
+    return '平均 $ms 毫秒';
+  }
+
+  @override
+  String g98FastSlow(Object fastest, Object slowest) {
+    return '最快 $fastest 毫秒，最慢 $slowest 毫秒';
+  }
+
+  @override
+  String g98FalseStarts(num count) {
+    return '抢跑 $count 次';
+  }
+
+  @override
+  String get g100Objective => '把球滚进终点，别掉进洞里。';
+
+  @override
+  String get g100Rule1 => '滑动、点箭头或按方向键来倾斜棋盘。球会一直滚，直到被墙挡住。';
+
+  @override
+  String get g100Rule2 => '球滚过终点就会落进去：过关。';
+
+  @override
+  String get g100Rule3 => '滚过洞也会掉进去——然后回到起点。';
+
+  @override
+  String g100Rule4(Object levels) {
+    return '每关都会显示标准步数，即最少的步数。过关才能解锁下一关；共 $levels 关。';
+  }
+
+  @override
+  String get g100Tip1 => '倒过来想：哪些墙能让球停在与终点同一直线上？';
+
+  @override
+  String get g100Tip2 => '提示会显示从球所在位置出发的最短路线的第一步。';
+
+  @override
+  String get g100IntoHole => '掉进洞了——回到起点。';
+
+  @override
+  String g100LevelIn(num moves, Object level) {
+    return '第 $level 关，用了 $moves 步';
+  }
+
+  @override
+  String get g100ThatIsPar => '正好是标准步数！';
+
+  @override
+  String g100LevelInfo(Object level, Object total, Object size) {
+    return '第 $level/$total 关 · $size×$size';
+  }
+
+  @override
+  String g100Holes(num count) {
+    return '$count 个洞';
+  }
+
+  @override
+  String g100BallAt(
+    Object ballRow,
+    Object ballCol,
+    Object goalRow,
+    Object goalCol,
+  ) {
+    return '球在第 $ballRow 行第 $ballCol 列；终点在第 $goalRow 行第 $goalCol 列';
+  }
+
+  @override
+  String g100Try(Object direction) {
+    return '试试向$direction。';
+  }
+
+  @override
+  String get g100Swipe => '滑动来倾斜棋盘。';
+
+  @override
+  String g100Tilt(Object direction) {
+    return '向$direction倾斜';
+  }
 }

@@ -12098,11 +12098,11 @@ abstract class AppLocalizations {
   /// **'New Box'**
   String get g81NewBox;
 
-  /// No description provided for @g81Check.
+  /// No description provided for @commonCheck.
   ///
   /// In en, this message translates to:
   /// **'Check'**
-  String get g81Check;
+  String get commonCheck;
 
   /// No description provided for @g81ShowMirror.
   ///
@@ -12848,11 +12848,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} line} other{{count} lines}}'**
   String g89LinesCount(num count);
 
-  /// No description provided for @g89Dot.
+  /// No description provided for @commonDot.
   ///
   /// In en, this message translates to:
   /// **'Dot {number}'**
-  String g89Dot(Object number);
+  String commonDot(Object number);
 
   /// No description provided for @g89LinesLeftOf.
   ///
@@ -13052,11 +13052,1354 @@ abstract class AppLocalizations {
   /// **'Card {number}'**
   String g90Card(Object number);
 
-  /// No description provided for @g90Picked.
+  /// No description provided for @commonPicked.
   ///
   /// In en, this message translates to:
   /// **'picked'**
-  String get g90Picked;
+  String get commonPicked;
+
+  /// No description provided for @g93Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out the rule behind five numbers and give the sixth.'**
+  String get g93Objective;
+
+  /// No description provided for @g93Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer on the keypad and press Check. You have two tries.'**
+  String get g93Rule1;
+
+  /// No description provided for @g93Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every question has exactly one answer among the 50 kinds of sequence the game knows; the rule is shown afterwards.'**
+  String get g93Rule2;
+
+  /// No description provided for @g93Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Right answers in a row build a streak. A wrong answer, giving up or skipping ends it; a right answer after a hint keeps it but does not add to it.'**
+  String get g93Rule3;
+
+  /// No description provided for @g93Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the gaps between numbers. If the gaps change, look at the gaps between the gaps.'**
+  String get g93Tip1;
+
+  /// No description provided for @g93Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'If the numbers grow very fast, try dividing each by the one before.'**
+  String get g93Tip2;
+
+  /// No description provided for @g93Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint shows the gaps for you.'**
+  String get g93Tip3;
+
+  /// No description provided for @g93NotValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not {value} — one more try.'**
+  String g93NotValue(Object value);
+
+  /// No description provided for @g93Tries.
+  ///
+  /// In en, this message translates to:
+  /// **'Tries'**
+  String get g93Tries;
+
+  /// No description provided for @g93SeqLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence {terms}, then what?'**
+  String g93SeqLabel(Object terms);
+
+  /// No description provided for @g93YourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer {answer}'**
+  String g93YourAnswer(Object answer);
+
+  /// No description provided for @g93Gaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaps: {gaps}'**
+  String g93Gaps(Object gaps);
+
+  /// No description provided for @g93NextSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Sequence'**
+  String get g93NextSequence;
+
+  /// No description provided for @g93GiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up'**
+  String get g93GiveUp;
+
+  /// No description provided for @g93RightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Right — with a hint.'**
+  String get g93RightHint;
+
+  /// No description provided for @g93AnswerIs.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is {answer}.'**
+  String g93AnswerIs(Object answer);
+
+  /// No description provided for @g93SeqAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a} each time.'**
+  String g93SeqAdd(Object a);
+
+  /// No description provided for @g93SeqTakeAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Take away {a} each time.'**
+  String g93SeqTakeAway(Object a);
+
+  /// No description provided for @g93SeqDoubleEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Double each time.'**
+  String get g93SeqDoubleEach;
+
+  /// No description provided for @g93SeqTriple.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 3 each time.'**
+  String get g93SeqTriple;
+
+  /// No description provided for @g93SeqTimesTen.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 10 each time.'**
+  String get g93SeqTimesTen;
+
+  /// No description provided for @g93SeqHalve.
+  ///
+  /// In en, this message translates to:
+  /// **'Halve each time.'**
+  String get g93SeqHalve;
+
+  /// No description provided for @g93SeqSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Square numbers: n × n.'**
+  String get g93SeqSquares;
+
+  /// No description provided for @g93SeqTwoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a}, then {b}, in turn.'**
+  String g93SeqTwoSteps(Object a, Object b);
+
+  /// No description provided for @g93SeqEachTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Each number twice, counting up.'**
+  String get g93SeqEachTwice;
+
+  /// No description provided for @g93SeqTriangles.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle numbers: add one more each time.'**
+  String get g93SeqTriangles;
+
+  /// No description provided for @g93SeqCubes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cube numbers: n × n × n.'**
+  String get g93SeqCubes;
+
+  /// No description provided for @g93SeqAddTwoBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the two numbers before.'**
+  String get g93SeqAddTwoBefore;
+
+  /// No description provided for @g93SeqTimesFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 4 each time.'**
+  String get g93SeqTimesFour;
+
+  /// No description provided for @g93SeqTimesFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 5 each time.'**
+  String get g93SeqTimesFive;
+
+  /// No description provided for @g93SeqStepGrowsOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a}, then {b}, then {c}: the step grows by 1.'**
+  String g93SeqStepGrowsOne(Object a, Object b, Object c);
+
+  /// No description provided for @g93SeqStepGrowsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a}, then {b}, then {c}: the step grows by {k}.'**
+  String g93SeqStepGrowsMore(Object a, Object b, Object c, Object k);
+
+  /// No description provided for @g93SeqSquaresPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Square numbers plus {a}.'**
+  String g93SeqSquaresPlus(Object a);
+
+  /// No description provided for @g93SeqSquaresMinusOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Square numbers minus 1.'**
+  String get g93SeqSquaresMinusOne;
+
+  /// No description provided for @g93SeqDoubleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Double, then add {a}.'**
+  String g93SeqDoubleAdd(Object a);
+
+  /// No description provided for @g93SeqDoubleTakeAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Double, then take away {a}.'**
+  String g93SeqDoubleTakeAway(Object a);
+
+  /// No description provided for @g93SeqTripleTakeAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 3, then take away {a}.'**
+  String g93SeqTripleTakeAway(Object a);
+
+  /// No description provided for @g93SeqPrimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prime numbers.'**
+  String get g93SeqPrimes;
+
+  /// No description provided for @g93SeqOblong.
+  ///
+  /// In en, this message translates to:
+  /// **'n × (n + 1): 1 × 2, 2 × 3, 3 × 4, and so on.'**
+  String get g93SeqOblong;
+
+  /// No description provided for @g93SeqStepDoubles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a}, then {b}, then {c}: the step doubles.'**
+  String g93SeqStepDoubles(Object a, Object b, Object c);
+
+  /// No description provided for @g93SeqOddSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Squares of odd numbers.'**
+  String get g93SeqOddSquares;
+
+  /// No description provided for @g93SeqSquaresDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Square numbers, counting down.'**
+  String get g93SeqSquaresDown;
+
+  /// No description provided for @g93SeqUpDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a}, then take away {b}, in turn.'**
+  String g93SeqUpDown(Object a, Object b);
+
+  /// No description provided for @g93SeqTwoSequences.
+  ///
+  /// In en, this message translates to:
+  /// **'Two sequences take turns: one adds {a}, the other adds {b}.'**
+  String g93SeqTwoSequences(Object a, Object b);
+
+  /// No description provided for @g93SeqPowersMinusOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One less than 2, 4, 8, 16, and so on.'**
+  String get g93SeqPowersMinusOne;
+
+  /// No description provided for @g93SeqDoubleAddTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Double, then add {a}, in turn.'**
+  String g93SeqDoubleAddTurn(Object a);
+
+  /// No description provided for @g93SeqTimesOneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 2, then 3, then 4, and so on.'**
+  String get g93SeqTimesOneMore;
+
+  /// No description provided for @g93SeqAddThreeBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the three numbers before.'**
+  String get g93SeqAddThreeBefore;
+
+  /// No description provided for @g93SeqDoubleAddBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Double the last number and add the one before it.'**
+  String get g93SeqDoubleAddBefore;
+
+  /// No description provided for @g93SeqStepsSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 1, then 4, then 9, then 16: square numbers.'**
+  String get g93SeqStepsSquares;
+
+  /// No description provided for @g93SeqStepsPrimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 2, then 3, then 5, then 7: prime numbers.'**
+  String get g93SeqStepsPrimes;
+
+  /// No description provided for @g93SeqTetrahedral.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the triangle numbers 1, 3, 6, 10 … in turn.'**
+  String get g93SeqTetrahedral;
+
+  /// No description provided for @g93SeqCubesPlusOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Cube numbers plus 1.'**
+  String get g93SeqCubesPlusOne;
+
+  /// No description provided for @g93SeqCentredSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 4, then 8, then 12: the step grows by 4.'**
+  String get g93SeqCentredSquares;
+
+  /// No description provided for @g93SeqPowersPlusN.
+  ///
+  /// In en, this message translates to:
+  /// **'2ⁿ + n: a power of two plus its position.'**
+  String get g93SeqPowersPlusN;
+
+  /// No description provided for @g93SeqCollatz.
+  ///
+  /// In en, this message translates to:
+  /// **'Halve an even number; for an odd one, times 3 plus 1.'**
+  String get g93SeqCollatz;
+
+  /// No description provided for @g93SeqAddDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the number\'s own digits to it.'**
+  String get g93SeqAddDigits;
+
+  /// No description provided for @g93SeqOneMoreDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Write one more {a} on the end.'**
+  String g93SeqOneMoreDigit(Object a);
+
+  /// No description provided for @g93SeqNextDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the next digit on the end.'**
+  String get g93SeqNextDigit;
+
+  /// No description provided for @g93SeqTimesMinusTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by −2 each time.'**
+  String get g93SeqTimesMinusTwo;
+
+  /// No description provided for @g93SeqTakeAwayMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Take away {a}, then {b}, then {c}: one more each time.'**
+  String g93SeqTakeAwayMore(Object a, Object b, Object c);
+
+  /// No description provided for @g93SeqDivideThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide by 3 each time.'**
+  String get g93SeqDivideThree;
+
+  /// No description provided for @g93SeqTimesTwoThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 2, then by 3, in turn.'**
+  String get g93SeqTimesTwoThree;
+
+  /// No description provided for @g93SeqPrimeSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Squares of prime numbers.'**
+  String get g93SeqPrimeSquares;
+
+  /// No description provided for @g93SeqSumBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Each number is the sum of all the numbers before it.'**
+  String get g93SeqSumBefore;
+
+  /// No description provided for @g93SeqAddDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {a}, then double, in turn.'**
+  String g93SeqAddDouble(Object a);
+
+  /// No description provided for @commonOpAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonOpAdd;
+
+  /// No description provided for @commonOpSubtract.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract'**
+  String get commonOpSubtract;
+
+  /// No description provided for @commonOpMultiply.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply'**
+  String get commonOpMultiply;
+
+  /// No description provided for @commonOpDivide.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide'**
+  String get commonOpDivide;
+
+  /// No description provided for @commonPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {number}'**
+  String commonPlace(Object number);
+
+  /// No description provided for @commonUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'used'**
+  String get commonUsed;
+
+  /// No description provided for @commonMadeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'made from {expression}'**
+  String commonMadeFrom(Object expression);
+
+  /// No description provided for @commonRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get commonRound;
+
+  /// No description provided for @commonPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} point} other{{count} points}}'**
+  String commonPoints(num count);
+
+  /// No description provided for @commonNextRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Round'**
+  String get commonNextRound;
+
+  /// No description provided for @commonRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right!'**
+  String get commonRight;
+
+  /// No description provided for @commonMinus.
+  ///
+  /// In en, this message translates to:
+  /// **'Minus'**
+  String get commonMinus;
+
+  /// No description provided for @commonLives.
+  ///
+  /// In en, this message translates to:
+  /// **'Lives'**
+  String get commonLives;
+
+  /// No description provided for @commonOutOfLives.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of lives'**
+  String get commonOutOfLives;
+
+  /// No description provided for @commonRightCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} right'**
+  String commonRightCount(Object count);
+
+  /// No description provided for @commonNewRun.
+  ///
+  /// In en, this message translates to:
+  /// **'New Run'**
+  String get commonNewRun;
+
+  /// No description provided for @commonYourPick.
+  ///
+  /// In en, this message translates to:
+  /// **'your pick'**
+  String get commonYourPick;
+
+  /// No description provided for @commonSecondsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} second} other{{count} seconds}}'**
+  String commonSecondsCount(num count);
+
+  /// No description provided for @g91Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Use all four numbers, each once, with + − × ÷ to make 24.'**
+  String get g91Objective;
+
+  /// No description provided for @g91Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a number, an operation, then another number: the two become their result, in the second number\'s place.'**
+  String get g91Rule1;
+
+  /// No description provided for @g91Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going until one number is left. If it is 24, you win.'**
+  String get g91Rule2;
+
+  /// No description provided for @g91Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Division is exact — fractions such as 8/3 are kept.'**
+  String get g91Rule3;
+
+  /// No description provided for @g91Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back a step. Every deal can be made.'**
+  String get g91Rule4;
+
+  /// No description provided for @g91Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve deals in a row to build a streak. A hint, the answer or skipping ends the streak.'**
+  String get g91Rule5;
+
+  /// No description provided for @g91Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for two numbers that make 24 together — 3 and 8, 4 and 6, 2 and 12 — and try to build one from the rest.'**
+  String get g91Tip1;
+
+  /// No description provided for @g91Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard deals need a fraction on the way, or have very few answers.'**
+  String get g91Tip2;
+
+  /// No description provided for @g91DivZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot divide by zero.'**
+  String get g91DivZero;
+
+  /// No description provided for @g91NotTwentyFour.
+  ///
+  /// In en, this message translates to:
+  /// **'That makes {value}, not 24 — undo and try again.'**
+  String g91NotTwentyFour(Object value);
+
+  /// No description provided for @g91NoLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'24 can no longer be made from these — undo.'**
+  String get g91NoLonger;
+
+  /// No description provided for @g91NextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step: {step}'**
+  String g91NextStep(Object step);
+
+  /// No description provided for @g91WithHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{expression} — with help'**
+  String g91WithHelp(Object expression);
+
+  /// No description provided for @g91NextDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Deal'**
+  String get g91NextDeal;
+
+  /// No description provided for @g91OneAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'One answer'**
+  String get g91OneAnswer;
+
+  /// No description provided for @g91TapNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a number.'**
+  String get g91TapNumber;
+
+  /// No description provided for @g91NowOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Now an operation — or another number.'**
+  String get g91NowOperation;
+
+  /// No description provided for @g91NowSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Now the second number.'**
+  String get g91NowSecond;
+
+  /// No description provided for @g91Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get g91Answer;
+
+  /// No description provided for @g92Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine six numbers with + − × ÷ to get as close to the target as you can.'**
+  String get g92Objective;
+
+  /// No description provided for @g92Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every step must give a whole number above zero. Not every number has to be used.'**
+  String get g92Rule2;
+
+  /// No description provided for @g92Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the target and the round ends. Otherwise press Done: your closest number counts.'**
+  String get g92Rule3;
+
+  /// No description provided for @g92Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact scores 10, within 5 scores 7, within 10 scores 5. A game is five rounds; every target can be made exactly.'**
+  String get g92Rule4;
+
+  /// No description provided for @g92Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Get near the target with the large numbers first, then fix the difference with the small ones.'**
+  String get g92Tip1;
+
+  /// No description provided for @g92Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplying by a small number and adding or taking away another is the usual way in.'**
+  String get g92Tip2;
+
+  /// No description provided for @g92SubOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the smaller from the larger — results stay above zero.'**
+  String get g92SubOrder;
+
+  /// No description provided for @g92NotExact.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not divide exactly.'**
+  String get g92NotExact;
+
+  /// No description provided for @g92Exact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact! {expression} = {target}. +10'**
+  String g92Exact(Object expression, Object target);
+
+  /// No description provided for @g92ClosestPts.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest: {value}, {off} away. +{points}'**
+  String g92ClosestPts(Object value, Object off, Object points);
+
+  /// No description provided for @g92OneWay.
+  ///
+  /// In en, this message translates to:
+  /// **'One way: {answer} = {target}'**
+  String g92OneWay(Object answer, Object target);
+
+  /// No description provided for @g92RoundsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds: {scores} (out of {max})'**
+  String g92RoundsDetail(Object scores, Object max);
+
+  /// No description provided for @g92Dealing.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealing…'**
+  String get g92Dealing;
+
+  /// No description provided for @g92TargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {target}'**
+  String g92TargetLabel(Object target);
+
+  /// No description provided for @g92ClosestSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest so far: {value} ({off} away).'**
+  String g92ClosestSoFar(Object value, Object off);
+
+  /// No description provided for @g92DonePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Done — {count} point} other{Done — {count} points}}'**
+  String g92DonePoints(num count);
+
+  /// No description provided for @g94Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the one item of five that does not belong.'**
+  String get g94Objective;
+
+  /// No description provided for @g94Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Four items share something — a shape, a colour, a kind of number, a group of words. Tap the fifth.'**
+  String get g94Rule1;
+
+  /// No description provided for @g94Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every round has exactly one answer; the reason is shown after you pick.'**
+  String get g94Rule2;
+
+  /// No description provided for @g94Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A run is 100 rounds with 3 lives. A wrong pick costs a life.'**
+  String get g94Rule3;
+
+  /// No description provided for @g94Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds get harder as you go: shapes vary in more ways, numbers follow subtler rules, and words come from nearer groups.'**
+  String get g94Rule4;
+
+  /// No description provided for @g94Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Check each feature in turn: for shapes, the shape, colour, fill and size.'**
+  String get g94Tip1;
+
+  /// No description provided for @g94Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'For numbers, try even and odd, multiples, squares and primes.'**
+  String get g94Tip2;
+
+  /// No description provided for @g94AllRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} rounds!'**
+  String g94AllRounds(Object count);
+
+  /// No description provided for @g94OutOfLivesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of lives at round {round}'**
+  String g94OutOfLivesAt(Object round);
+
+  /// No description provided for @g94RoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {total}: which one does not belong?'**
+  String g94RoundOf(Object round, Object total);
+
+  /// No description provided for @g94TapOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the odd one out.'**
+  String get g94TapOdd;
+
+  /// No description provided for @g94RightReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Right! {reason}'**
+  String g94RightReason(Object reason);
+
+  /// No description provided for @g94WrongReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Not that one. {reason}'**
+  String g94WrongReason(Object reason);
+
+  /// No description provided for @g94Item.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {number}'**
+  String g94Item(Object number);
+
+  /// No description provided for @g94TheOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'the odd one out'**
+  String get g94TheOdd;
+
+  /// No description provided for @g95Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a pattern drawn on the dots, then draw it again.'**
+  String get g95Objective;
+
+  /// No description provided for @g95Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern is drawn line by line, then hidden.'**
+  String get g95Rule1;
+
+  /// No description provided for @g95Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw it with one swipe — or tap the dots in order. A line that passes over an unused dot joins it in, as on a phone lock.'**
+  String get g95Rule2;
+
+  /// No description provided for @g95Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift your finger to check. Patterns start at 4 dots and grow by one every two right answers, up to 9.'**
+  String get g95Rule3;
+
+  /// No description provided for @g95Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 3 lives. A wrong pattern costs one and shows the right one.'**
+  String get g95Rule4;
+
+  /// No description provided for @g95Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the shape to yourself: \"down, across, up the diagonal\".'**
+  String get g95Tip1;
+
+  /// No description provided for @g95Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch where it starts — the first dot is ringed.'**
+  String get g95Tip2;
+
+  /// No description provided for @g95Watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch…'**
+  String get g95Watch;
+
+  /// No description provided for @g95DrawNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Now draw it — {count} dot.} other{Now draw it — {count} dots.}}'**
+  String g95DrawNow(num count);
+
+  /// No description provided for @g95DotsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{drawn} of {total} dots.'**
+  String g95DotsOf(Object drawn, Object total);
+
+  /// No description provided for @g95NotQuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite — the right pattern is in green.'**
+  String get g95NotQuite;
+
+  /// No description provided for @g95ClearDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my drawing'**
+  String get g95ClearDrawing;
+
+  /// No description provided for @g95PatternsRight.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} pattern right} other{{count} patterns right}}'**
+  String g95PatternsRight(num count);
+
+  /// No description provided for @g95DotPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-dot pattern'**
+  String g95DotPattern(Object count);
+
+  /// No description provided for @g95NextPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Pattern'**
+  String get g95NextPattern;
+
+  /// No description provided for @g95Drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'drawn {order}'**
+  String g95Drawn(Object order);
+
+  /// No description provided for @g95PatternOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'pattern {order}'**
+  String g95PatternOrder(Object order);
+
+  /// No description provided for @g96Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the option that is the shape turned — not flipped.'**
+  String get g96Objective;
+
+  /// No description provided for @g96Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'One option is the shape turned a quarter, half or three quarters. The others are its mirror image, or a shape with one square moved.'**
+  String get g96Rule1;
+
+  /// No description provided for @g96Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each round has {seconds} seconds. A right pick scores 10 plus a point for each second left.'**
+  String g96Rule2(Object seconds);
+
+  /// No description provided for @g96Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A run is {rounds} rounds; the shapes grow as it goes.'**
+  String g96Rule3(Object rounds);
+
+  /// No description provided for @g96Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one end of the shape and follow it round.'**
+  String get g96Tip1;
+
+  /// No description provided for @g96Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A mirror image can never be turned to match — look for the side the bump is on.'**
+  String get g96Tip2;
+
+  /// No description provided for @g96QuarterCw.
+  ///
+  /// In en, this message translates to:
+  /// **'a quarter turn clockwise'**
+  String get g96QuarterCw;
+
+  /// No description provided for @g96HalfTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'a half turn'**
+  String get g96HalfTurn;
+
+  /// No description provided for @g96QuarterCcw.
+  ///
+  /// In en, this message translates to:
+  /// **'a quarter turn anticlockwise'**
+  String get g96QuarterCcw;
+
+  /// No description provided for @g96TimeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time! Option {option} was {turn}.'**
+  String g96TimeUp(Object option, Object turn);
+
+  /// No description provided for @g96RightTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Right — {turn}. +{points}'**
+  String g96RightTurn(Object turn, Object points);
+
+  /// No description provided for @g96NotThat.
+  ///
+  /// In en, this message translates to:
+  /// **'Not that one. Option {option} was {turn}.'**
+  String g96NotThat(Object option, Object turn);
+
+  /// No description provided for @g96RightOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{right} of {total} right'**
+  String g96RightOf(Object right, Object total);
+
+  /// No description provided for @g96Shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape: {shape}'**
+  String g96Shape(Object shape);
+
+  /// No description provided for @g96Which.
+  ///
+  /// In en, this message translates to:
+  /// **'Which is it turned, not flipped?'**
+  String get g96Which;
+
+  /// No description provided for @g96TimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Time left, {count} second} other{Time left, {count} seconds}}'**
+  String g96TimeLeft(num count);
+
+  /// No description provided for @g96Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {number}'**
+  String g96Option(Object number);
+
+  /// No description provided for @g96TheTurned.
+  ///
+  /// In en, this message translates to:
+  /// **'the turned shape'**
+  String get g96TheTurned;
+
+  /// No description provided for @g97Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the name of the colour the word is printed in — not the word itself.'**
+  String get g97Objective;
+
+  /// No description provided for @g97Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'BLUE printed in red ink: tap RED.'**
+  String get g97Rule1;
+
+  /// No description provided for @g97Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sometimes the word matches its ink, so you cannot just avoid it.'**
+  String get g97Rule2;
+
+  /// No description provided for @g97Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {seconds} seconds. Each wrong answer costs {penalty} of them and ends your streak.'**
+  String g97Rule3(Object seconds, Object penalty);
+
+  /// No description provided for @g97Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end you see your own Stroop effect: how much longer you took when the word and ink disagreed.'**
+  String get g97Rule4;
+
+  /// No description provided for @g97Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the colour, not the letters — blur your eyes slightly.'**
+  String get g97Tip1;
+
+  /// No description provided for @g97Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy matters: a mistake costs more time than a careful answer.'**
+  String get g97Tip2;
+
+  /// No description provided for @g97Summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{mistakes, plural, one{{mistakes} mistake, best streak {streak}.} other{{mistakes} mistakes, best streak {streak}.}}'**
+  String g97Summary(num mistakes, Object streak);
+
+  /// No description provided for @g97Slowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mismatched words slowed you by {ms} ms'**
+  String g97Slowed(Object ms);
+
+  /// No description provided for @g97Faster.
+  ///
+  /// In en, this message translates to:
+  /// **'You were {ms} ms faster on mismatched words'**
+  String g97Faster(Object ms);
+
+  /// No description provided for @g97Effect.
+  ///
+  /// In en, this message translates to:
+  /// **'{effect}. {summary}'**
+  String g97Effect(Object effect, Object summary);
+
+  /// No description provided for @g97SecondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s'**
+  String g97SecondsShort(Object count);
+
+  /// No description provided for @g97NameInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the INK colour,\nnot the word.'**
+  String get g97NameInk;
+
+  /// No description provided for @g97WordInInk.
+  ///
+  /// In en, this message translates to:
+  /// **'The word {word}, ink colour: {ink}'**
+  String g97WordInInk(Object word, Object ink);
+
+  /// No description provided for @g97RightStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Right — streak {streak}'**
+  String g97RightStreak(Object streak);
+
+  /// No description provided for @g97WrongPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong — −{penalty}s'**
+  String g97WrongPenalty(Object penalty);
+
+  /// No description provided for @g98Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap as soon as the panel turns green.'**
+  String get g98Objective;
+
+  /// No description provided for @g98Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the panel to begin. Wait while it is dark — the wait is random.'**
+  String get g98Rule1;
+
+  /// No description provided for @g98Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'When it turns green, tap as fast as you can.'**
+  String get g98Rule2;
+
+  /// No description provided for @g98Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tapping before green, or within {ms} ms of it (faster than anyone can react, so a guess), is a false start: the round is run again.'**
+  String g98Rule3(Object ms);
+
+  /// No description provided for @g98Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten rounds; your score is the average.'**
+  String get g98Rule4;
+
+  /// No description provided for @g98Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest a finger just above the panel.'**
+  String get g98Tip1;
+
+  /// No description provided for @g98Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the panel, not the finger.'**
+  String get g98Tip2;
+
+  /// No description provided for @g98TapToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get g98TapToStart;
+
+  /// No description provided for @g98RoundsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} round} other{{count} rounds}}'**
+  String g98RoundsCount(num count);
+
+  /// No description provided for @g98Tap.
+  ///
+  /// In en, this message translates to:
+  /// **'TAP!'**
+  String get g98Tap;
+
+  /// No description provided for @g98WaitGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for green…'**
+  String get g98WaitGreen;
+
+  /// No description provided for @g98RoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {total}'**
+  String g98RoundOf(Object round, Object total);
+
+  /// No description provided for @g98TooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Too soon!'**
+  String get g98TooSoon;
+
+  /// No description provided for @g98TryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to try round {round} again'**
+  String g98TryAgain(Object round);
+
+  /// No description provided for @g98Ms.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String g98Ms(Object ms);
+
+  /// No description provided for @g98TapForRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap for round {round}'**
+  String g98TapForRound(Object round);
+
+  /// No description provided for @g98AverageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of {count}'**
+  String g98AverageOf(Object count);
+
+  /// No description provided for @g98AvgMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg ms'**
+  String get g98AvgMs;
+
+  /// No description provided for @g98BestMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Best ms'**
+  String get g98BestMs;
+
+  /// No description provided for @g98AverageMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Average {ms} ms'**
+  String g98AverageMs(Object ms);
+
+  /// No description provided for @g98FastSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest {fastest} ms, slowest {slowest} ms'**
+  String g98FastSlow(Object fastest, Object slowest);
+
+  /// No description provided for @g98FalseStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} false start} other{{count} false starts}}'**
+  String g98FalseStarts(num count);
+
+  /// No description provided for @g100Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll the ball into the goal without falling into a hole.'**
+  String get g100Objective;
+
+  /// No description provided for @g100Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe, use the arrows or the arrow keys to tilt the board. The ball rolls until a wall stops it.'**
+  String get g100Rule1;
+
+  /// No description provided for @g100Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling over the goal drops the ball in: level cleared.'**
+  String get g100Rule2;
+
+  /// No description provided for @g100Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling over a hole drops it in too — and it goes back to the start.'**
+  String get g100Rule3;
+
+  /// No description provided for @g100Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Each level shows its par, the fewest moves it can be done in. Clear a level to open the next; there are {levels}.'**
+  String g100Rule4(Object levels);
+
+  /// No description provided for @g100Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Think backwards: which walls could stop the ball in line with the goal?'**
+  String get g100Tip1;
+
+  /// No description provided for @g100Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint shows the first move of a shortest way from where the ball is.'**
+  String get g100Tip2;
+
+  /// No description provided for @g100IntoHole.
+  ///
+  /// In en, this message translates to:
+  /// **'Into a hole — back to the start.'**
+  String get g100IntoHole;
+
+  /// No description provided for @g100LevelIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{moves, plural, one{Level {level} in {moves} move} other{Level {level} in {moves} moves}}'**
+  String g100LevelIn(num moves, Object level);
+
+  /// No description provided for @g100ThatIsPar.
+  ///
+  /// In en, this message translates to:
+  /// **'That is par!'**
+  String get g100ThatIsPar;
+
+  /// No description provided for @g100LevelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}/{total} · {size}×{size}'**
+  String g100LevelInfo(Object level, Object total, Object size);
+
+  /// No description provided for @g100Holes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} hole} other{{count} holes}}'**
+  String g100Holes(num count);
+
+  /// No description provided for @g100BallAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ball at row {ballRow}, column {ballCol}; goal at row {goalRow}, column {goalCol}'**
+  String g100BallAt(
+    Object ballRow,
+    Object ballCol,
+    Object goalRow,
+    Object goalCol,
+  );
+
+  /// No description provided for @g100Try.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {direction}.'**
+  String g100Try(Object direction);
+
+  /// No description provided for @g100Swipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to tilt the board.'**
+  String get g100Swipe;
+
+  /// No description provided for @g100Tilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt {direction}'**
+  String g100Tilt(Object direction);
 }
 
 class _AppLocalizationsDelegate

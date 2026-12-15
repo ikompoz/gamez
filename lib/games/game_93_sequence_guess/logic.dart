@@ -15,23 +15,19 @@ library;
 
 import 'dart:math';
 
-enum SeqLevel {
-  easy('Easy'),
-  medium('Medium'),
-  hard('Hard');
-
-  final String label;
-  const SeqLevel(this.label);
-}
+enum SeqLevel { easy, medium, hard }
 
 /// One sequence: six terms (five shown, the sixth to find) and its rule.
 class SequenceCase {
+  /// The family's id; the screen words the rule from it and [args].
   final String family;
-  final String rule;
+
+  /// The numbers the rule names, in the order the words give them.
+  final List<int> args;
   final SeqLevel level;
   final List<int> terms;
 
-  const SequenceCase(this.family, this.rule, this.level, this.terms);
+  const SequenceCase(this.family, this.args, this.level, this.terms);
 
   List<int> get shown => terms.sublist(0, 5);
   int get answer => terms[5];
@@ -43,7 +39,7 @@ const int _cap = 999999;
 class _Family {
   final String name;
   final SeqLevel level;
-  final Iterable<(List<int>, String)> Function() make;
+  final Iterable<(List<int>, List<int>)> Function() make;
 
   const _Family(this.name, this.level, this.make);
 }
@@ -91,260 +87,219 @@ int _digitSum(int n) {
 
 final List<_Family> _families = [
   // ── Easy ────────────────────────────────────────────────────────────────
-  _Family('Add', SeqLevel.easy, () sync* {
+  _Family('add', SeqLevel.easy, () sync* {
     for (final a in _range(1, 20)) {
       for (final d in _range(1, 12)) {
-        yield (_iterate(a, (x, _) => x + d), 'Add $d each time.');
+        yield (_iterate(a, (x, _) => x + d), [d]);
       }
     }
   }),
-  _Family('Take away', SeqLevel.easy, () sync* {
+  _Family('takeAway', SeqLevel.easy, () sync* {
     for (final a in _range(40, 99)) {
       for (final d in _range(2, 9)) {
         if (a - 5 * d >= 0) {
-          yield (_iterate(a, (x, _) => x - d), 'Take away $d each time.');
+          yield (_iterate(a, (x, _) => x - d), [d]);
         }
       }
     }
   }),
-  _Family('Double', SeqLevel.easy, () sync* {
+  _Family('doubleEach', SeqLevel.easy, () sync* {
     for (final a in _range(1, 12)) {
-      yield (_iterate(a, (x, _) => x * 2), 'Double each time.');
+      yield (_iterate(a, (x, _) => x * 2), const []);
     }
   }),
-  _Family('Triple', SeqLevel.easy, () sync* {
+  _Family('triple', SeqLevel.easy, () sync* {
     for (final a in _range(1, 6)) {
-      yield (_iterate(a, (x, _) => x * 3), 'Multiply by 3 each time.');
+      yield (_iterate(a, (x, _) => x * 3), const []);
     }
   }),
-  _Family('Times ten', SeqLevel.easy, () sync* {
+  _Family('timesTen', SeqLevel.easy, () sync* {
     for (final a in _range(1, 9)) {
-      yield (_iterate(a, (x, _) => x * 10), 'Multiply by 10 each time.');
+      yield (_iterate(a, (x, _) => x * 10), const []);
     }
   }),
-  _Family('Halve', SeqLevel.easy, () sync* {
+  _Family('halve', SeqLevel.easy, () sync* {
     for (final c in _range(1, 5)) {
-      yield (_iterate(c * 32, (x, _) => x ~/ 2), 'Halve each time.');
+      yield (_iterate(c * 32, (x, _) => x ~/ 2), const []);
     }
   }),
-  _Family('Square numbers', SeqLevel.easy, () sync* {
+  _Family('squares', SeqLevel.easy, () sync* {
     for (final s in _range(1, 10)) {
-      yield (_from(s, (n) => n * n), 'Square numbers: n × n.');
+      yield (_from(s, (n) => n * n), const []);
     }
   }),
-  _Family('Two steps in turn', SeqLevel.easy, () sync* {
+  _Family('twoSteps', SeqLevel.easy, () sync* {
     for (final x0 in _range(1, 10)) {
       for (final a in _range(1, 6)) {
         for (final b in _range(1, 6)) {
           if (a == b) continue;
-          yield (
-            _iterate(x0, (x, i) => x + (i.isOdd ? a : b)),
-            'Add $a, then $b, in turn.',
-          );
+          yield (_iterate(x0, (x, i) => x + (i.isOdd ? a : b)), [a, b]);
         }
       }
     }
   }),
-  _Family('Each twice', SeqLevel.easy, () sync* {
+  _Family('eachTwice', SeqLevel.easy, () sync* {
     for (final s in _range(1, 20)) {
-      yield (
-        [s, s, s + 1, s + 1, s + 2, s + 2],
-        'Each number twice, counting up.',
-      );
+      yield ([s, s, s + 1, s + 1, s + 2, s + 2], const []);
     }
   }),
-  _Family('Triangle numbers', SeqLevel.easy, () sync* {
+  _Family('triangles', SeqLevel.easy, () sync* {
     for (final s in _range(1, 8)) {
-      yield (
-        _from(s, (n) => n * (n + 1) ~/ 2),
-        'Triangle numbers: add one more each time.',
-      );
+      yield (_from(s, (n) => n * (n + 1) ~/ 2), const []);
     }
   }),
 
   // ── Medium ──────────────────────────────────────────────────────────────
-  _Family('Cube numbers', SeqLevel.medium, () sync* {
+  _Family('cubes', SeqLevel.medium, () sync* {
     for (final s in _range(1, 6)) {
-      yield (_from(s, (n) => n * n * n), 'Cube numbers: n × n × n.');
+      yield (_from(s, (n) => n * n * n), const []);
     }
   }),
-  _Family('Add the two before', SeqLevel.medium, () sync* {
+  _Family('addTwoBefore', SeqLevel.medium, () sync* {
     for (final a in _range(1, 9)) {
       for (final b in _range(1, 9)) {
         final t = [a, b];
         while (t.length < 6) {
           t.add(t[t.length - 1] + t[t.length - 2]);
         }
-        yield (t, 'Add the two numbers before.');
+        yield (t, const []);
       }
     }
   }),
-  _Family('Times four', SeqLevel.medium, () sync* {
+  _Family('timesFour', SeqLevel.medium, () sync* {
     for (final a in _range(1, 3)) {
-      yield (_iterate(a, (x, _) => x * 4), 'Multiply by 4 each time.');
+      yield (_iterate(a, (x, _) => x * 4), const []);
     }
   }),
-  _Family('Times five', SeqLevel.medium, () sync* {
+  _Family('timesFive', SeqLevel.medium, () sync* {
     for (final a in _range(1, 3)) {
-      yield (_iterate(a, (x, _) => x * 5), 'Multiply by 5 each time.');
+      yield (_iterate(a, (x, _) => x * 5), const []);
     }
   }),
-  _Family('Step grows by one', SeqLevel.medium, () sync* {
+  _Family('stepGrowsOne', SeqLevel.medium, () sync* {
     for (final x0 in _range(1, 20)) {
       for (final d0 in _range(1, 5)) {
-        yield (
-          _iterate(x0, (x, i) => x + d0 + i - 1),
-          'Add $d0, then ${d0 + 1}, then ${d0 + 2}: the step grows by 1.',
-        );
+        yield (_iterate(x0, (x, i) => x + d0 + i - 1), [d0, d0 + 1, d0 + 2]);
       }
     }
   }),
-  _Family('Step grows by more', SeqLevel.medium, () sync* {
+  _Family('stepGrowsMore', SeqLevel.medium, () sync* {
     for (final k in _range(2, 4)) {
       for (final x0 in _range(1, 10)) {
         for (final d0 in _range(1, 5)) {
           yield (
             _iterate(x0, (x, i) => x + d0 + k * (i - 1)),
-            'Add $d0, then ${d0 + k}, then ${d0 + 2 * k}: the step grows '
-                'by $k.',
+            [d0, d0 + k, d0 + 2 * k, k],
           );
         }
       }
     }
   }),
-  _Family('Squares plus', SeqLevel.medium, () sync* {
+  _Family('squaresPlus', SeqLevel.medium, () sync* {
     for (final c in _range(1, 5)) {
       for (final s in _range(1, 6)) {
-        yield (_from(s, (n) => n * n + c), 'Square numbers plus $c.');
+        yield (_from(s, (n) => n * n + c), [c]);
       }
     }
   }),
-  _Family('Squares minus one', SeqLevel.medium, () sync* {
+  _Family('squaresMinusOne', SeqLevel.medium, () sync* {
     for (final s in _range(2, 7)) {
-      yield (_from(s, (n) => n * n - 1), 'Square numbers minus 1.');
+      yield (_from(s, (n) => n * n - 1), const []);
     }
   }),
-  _Family('Double and add', SeqLevel.medium, () sync* {
+  _Family('doubleAdd', SeqLevel.medium, () sync* {
     for (final x0 in _range(1, 6)) {
       for (final c in _range(1, 3)) {
-        yield (_iterate(x0, (x, _) => 2 * x + c), 'Double, then add $c.');
+        yield (_iterate(x0, (x, _) => 2 * x + c), [c]);
       }
     }
   }),
-  _Family('Double and take away', SeqLevel.medium, () sync* {
+  _Family('doubleTakeAway', SeqLevel.medium, () sync* {
     for (final x0 in _range(3, 8)) {
       for (final c in _range(1, x0 - 2)) {
-        yield (_iterate(x0, (x, _) => 2 * x - c), 'Double, then take away $c.');
+        yield (_iterate(x0, (x, _) => 2 * x - c), [c]);
       }
     }
   }),
-  _Family('Triple and take away', SeqLevel.medium, () sync* {
+  _Family('tripleTakeAway', SeqLevel.medium, () sync* {
     for (final x0 in _range(1, 4)) {
       for (final c in _range(1, 2)) {
         if (3 * x0 - c <= x0) continue;
-        yield (
-          _iterate(x0, (x, _) => 3 * x - c),
-          'Multiply by 3, then take away $c.',
-        );
+        yield (_iterate(x0, (x, _) => 3 * x - c), [c]);
       }
     }
   }),
-  _Family('Prime numbers', SeqLevel.medium, () sync* {
+  _Family('primes', SeqLevel.medium, () sync* {
     for (final s in _range(0, 12)) {
-      yield (_primes.sublist(s, s + 6), 'Prime numbers.');
+      yield (_primes.sublist(s, s + 6), const []);
     }
   }),
-  _Family('n × (n + 1)', SeqLevel.medium, () sync* {
+  _Family('oblong', SeqLevel.medium, () sync* {
     for (final s in _range(1, 8)) {
-      yield (
-        _from(s, (n) => n * (n + 1)),
-        'n × (n + 1): 1 × 2, 2 × 3, 3 × 4, and so on.',
-      );
+      yield (_from(s, (n) => n * (n + 1)), const []);
     }
   }),
-  _Family('Step doubles', SeqLevel.medium, () sync* {
+  _Family('stepDoubles', SeqLevel.medium, () sync* {
     for (final x0 in _range(1, 10)) {
       for (final d0 in _range(1, 4)) {
         yield (
           _iterate(x0, (x, i) => x + d0 * _pow(2, i - 1)),
-          'Add $d0, then ${d0 * 2}, then ${d0 * 4}: the step doubles.',
+          [d0, d0 * 2, d0 * 4],
         );
       }
     }
   }),
-  _Family('Odd squares', SeqLevel.medium, () sync* {
+  _Family('oddSquares', SeqLevel.medium, () sync* {
     for (final s in _range(0, 3)) {
-      yield (
-        _from(s, (n) => (2 * n + 1) * (2 * n + 1)),
-        'Squares of odd numbers.',
-      );
+      yield (_from(s, (n) => (2 * n + 1) * (2 * n + 1)), const []);
     }
   }),
-  _Family('Squares counting down', SeqLevel.medium, () sync* {
+  _Family('squaresDown', SeqLevel.medium, () sync* {
     for (final k in _range(7, 12)) {
-      yield (
-        _from(0, (n) => (k - n) * (k - n)),
-        'Square numbers, counting '
-            'down.',
-      );
+      yield (_from(0, (n) => (k - n) * (k - n)), const []);
     }
   }),
-  _Family('Up and down', SeqLevel.medium, () sync* {
+  _Family('upDown', SeqLevel.medium, () sync* {
     for (final x0 in _range(1, 20)) {
       for (final a in _range(3, 9)) {
         for (final b in _range(1, a - 1)) {
-          yield (
-            _iterate(x0, (x, i) => i.isOdd ? x + a : x - b),
-            'Add $a, then take away $b, in turn.',
-          );
+          yield (_iterate(x0, (x, i) => i.isOdd ? x + a : x - b), [a, b]);
         }
       }
     }
   }),
-  _Family('Two sequences', SeqLevel.medium, () sync* {
+  _Family('twoSequences', SeqLevel.medium, () sync* {
     for (final a0 in _range(1, 9)) {
       for (final b0 in _range(10, 30)) {
         for (final d in _range(1, 5)) {
           for (final e in _range(1, 5)) {
             if (d == e) continue;
-            yield (
-              [a0, b0, a0 + d, b0 + e, a0 + 2 * d, b0 + 2 * e],
-              'Two sequences take turns: one adds $d, the other adds $e.',
-            );
+            yield ([a0, b0, a0 + d, b0 + e, a0 + 2 * d, b0 + 2 * e], [d, e]);
           }
         }
       }
     }
   }),
-  _Family('Powers of two minus one', SeqLevel.medium, () sync* {
+  _Family('powersMinusOne', SeqLevel.medium, () sync* {
     for (final s in _range(1, 4)) {
-      yield (
-        _from(s, (n) => _pow(2, n) - 1),
-        'One less than 2, 4, 8, 16, and so on.',
-      );
+      yield (_from(s, (n) => _pow(2, n) - 1), const []);
     }
   }),
-  _Family('Double and add, in turn', SeqLevel.medium, () sync* {
+  _Family('doubleAddTurn', SeqLevel.medium, () sync* {
     for (final x0 in _range(1, 5)) {
       for (final k in _range(1, 4)) {
-        yield (
-          _iterate(x0, (x, i) => i.isOdd ? x * 2 : x + k),
-          'Double, then add $k, in turn.',
-        );
+        yield (_iterate(x0, (x, i) => i.isOdd ? x * 2 : x + k), [k]);
       }
     }
   }),
 
   // ── Hard ────────────────────────────────────────────────────────────────
-  _Family('Times one more', SeqLevel.hard, () sync* {
+  _Family('timesOneMore', SeqLevel.hard, () sync* {
     for (final x0 in _range(1, 5)) {
-      yield (
-        _iterate(x0, (x, i) => x * (i + 1)),
-        'Multiply by 2, then 3, then 4, and so on.',
-      );
+      yield (_iterate(x0, (x, i) => x * (i + 1)), const []);
     }
   }),
-  _Family('Add the three before', SeqLevel.hard, () sync* {
+  _Family('addThreeBefore', SeqLevel.hard, () sync* {
     for (final a in _range(1, 4)) {
       for (final b in _range(1, 4)) {
         for (final c in _range(1, 4)) {
@@ -352,155 +307,116 @@ final List<_Family> _families = [
           while (t.length < 6) {
             t.add(t[t.length - 1] + t[t.length - 2] + t[t.length - 3]);
           }
-          yield (t, 'Add the three numbers before.');
+          yield (t, const []);
         }
       }
     }
   }),
-  _Family('Double and add the one before', SeqLevel.hard, () sync* {
+  _Family('doubleAddBefore', SeqLevel.hard, () sync* {
     for (final a in _range(1, 3)) {
       for (final b in _range(2, 5)) {
         final t = [a, b];
         while (t.length < 6) {
           t.add(2 * t[t.length - 1] + t[t.length - 2]);
         }
-        yield (t, 'Double the last number and add the one before it.');
+        yield (t, const []);
       }
     }
   }),
-  _Family('Steps are squares', SeqLevel.hard, () sync* {
+  _Family('stepsSquares', SeqLevel.hard, () sync* {
     for (final x0 in _range(1, 20)) {
-      yield (
-        _iterate(x0, (x, i) => x + i * i),
-        'Add 1, then 4, then 9, then 16: square numbers.',
-      );
+      yield (_iterate(x0, (x, i) => x + i * i), const []);
     }
   }),
-  _Family('Steps are primes', SeqLevel.hard, () sync* {
+  _Family('stepsPrimes', SeqLevel.hard, () sync* {
     for (final x0 in _range(1, 20)) {
-      yield (
-        _iterate(x0, (x, i) => x + _primes[i - 1]),
-        'Add 2, then 3, then 5, then 7: prime numbers.',
-      );
+      yield (_iterate(x0, (x, i) => x + _primes[i - 1]), const []);
     }
   }),
-  _Family('Tetrahedral numbers', SeqLevel.hard, () sync* {
+  _Family('tetrahedral', SeqLevel.hard, () sync* {
     for (final s in _range(1, 6)) {
-      yield (
-        _from(s, (n) => n * (n + 1) * (n + 2) ~/ 6),
-        'Add the triangle numbers 1, 3, 6, 10 … in turn.',
-      );
+      yield (_from(s, (n) => n * (n + 1) * (n + 2) ~/ 6), const []);
     }
   }),
-  _Family('Cubes plus one', SeqLevel.hard, () sync* {
+  _Family('cubesPlusOne', SeqLevel.hard, () sync* {
     for (final s in _range(1, 5)) {
-      yield (_from(s, (n) => n * n * n + 1), 'Cube numbers plus 1.');
+      yield (_from(s, (n) => n * n * n + 1), const []);
     }
   }),
-  _Family('Centred squares', SeqLevel.hard, () sync* {
+  _Family('centredSquares', SeqLevel.hard, () sync* {
     for (final s in _range(1, 6)) {
-      yield (
-        _from(s, (n) => n * n + (n - 1) * (n - 1)),
-        'Add 4, then 8, then 12: the step grows by 4.',
-      );
+      yield (_from(s, (n) => n * n + (n - 1) * (n - 1)), const []);
     }
   }),
-  _Family('Powers of two plus n', SeqLevel.hard, () sync* {
+  _Family('powersPlusN', SeqLevel.hard, () sync* {
     for (final s in _range(0, 4)) {
-      yield (
-        _from(s, (n) => _pow(2, n) + n),
-        '2ⁿ + n: a power of two plus '
-            'its position.',
-      );
+      yield (_from(s, (n) => _pow(2, n) + n), const []);
     }
   }),
-  _Family('Halve or triple and add one', SeqLevel.hard, () sync* {
+  _Family('collatz', SeqLevel.hard, () sync* {
     for (final x0 in _range(6, 40)) {
       final t = _iterate(x0, (x, _) => x.isEven ? x ~/ 2 : 3 * x + 1);
       if (t.contains(1)) continue;
-      yield (t, 'Halve an even number; for an odd one, times 3 plus 1.');
+      yield (t, const []);
     }
   }),
-  _Family('Add its digits', SeqLevel.hard, () sync* {
+  _Family('addDigits', SeqLevel.hard, () sync* {
     for (final x0 in _range(10, 40)) {
-      yield (
-        _iterate(x0, (x, _) => x + _digitSum(x)),
-        'Add the number\'s own digits to it.',
-      );
+      yield (_iterate(x0, (x, _) => x + _digitSum(x)), const []);
     }
   }),
-  _Family('One more digit', SeqLevel.hard, () sync* {
+  _Family('oneMoreDigit', SeqLevel.hard, () sync* {
     for (final d in _range(1, 9)) {
-      yield (
-        _iterate(d, (x, _) => x * 10 + d),
-        'Write one more $d on the '
-            'end.',
-      );
+      yield (_iterate(d, (x, _) => x * 10 + d), [d]);
     }
   }),
-  _Family('Next digit on the end', SeqLevel.hard, () sync* {
+  _Family('nextDigit', SeqLevel.hard, () sync* {
     for (final s in _range(1, 4)) {
-      yield (
-        _iterate(s, (x, i) => x * 10 + s + i),
-        'Write the next digit on the end.',
-      );
+      yield (_iterate(s, (x, i) => x * 10 + s + i), const []);
     }
   }),
-  _Family('Times minus two', SeqLevel.hard, () sync* {
+  _Family('timesMinusTwo', SeqLevel.hard, () sync* {
     for (final x0 in _range(1, 5)) {
-      yield (_iterate(x0, (x, _) => x * -2), 'Multiply by −2 each time.');
+      yield (_iterate(x0, (x, _) => x * -2), const []);
     }
   }),
-  _Family('Take away one more', SeqLevel.hard, () sync* {
+  _Family('takeAwayMore', SeqLevel.hard, () sync* {
     for (final x0 in _range(60, 99)) {
       for (final d0 in _range(1, 3)) {
-        yield (
-          _iterate(x0, (x, i) => x - d0 - (i - 1)),
-          'Take away $d0, then ${d0 + 1}, then ${d0 + 2}: one more each '
-              'time.',
-        );
+        yield (_iterate(x0, (x, i) => x - d0 - (i - 1)), [d0, d0 + 1, d0 + 2]);
       }
     }
   }),
-  _Family('Divide by three', SeqLevel.hard, () sync* {
+  _Family('divideThree', SeqLevel.hard, () sync* {
     for (final c in _range(1, 3)) {
-      yield (_iterate(c * 243, (x, _) => x ~/ 3), 'Divide by 3 each time.');
+      yield (_iterate(c * 243, (x, _) => x ~/ 3), const []);
     }
   }),
-  _Family('Times two, times three', SeqLevel.hard, () sync* {
+  _Family('timesTwoThree', SeqLevel.hard, () sync* {
     for (final x0 in _range(1, 4)) {
-      yield (
-        _iterate(x0, (x, i) => x * (i.isOdd ? 2 : 3)),
-        'Multiply by 2, then by 3, in turn.',
-      );
+      yield (_iterate(x0, (x, i) => x * (i.isOdd ? 2 : 3)), const []);
     }
   }),
-  _Family('Squares of primes', SeqLevel.hard, () sync* {
+  _Family('primeSquares', SeqLevel.hard, () sync* {
     for (final s in _range(0, 3)) {
-      yield (
-        [for (final p in _primes.sublist(s, s + 6)) p * p],
-        'Squares of prime numbers.',
-      );
+      yield ([for (final p in _primes.sublist(s, s + 6)) p * p], const []);
     }
   }),
-  _Family('Sum of all before', SeqLevel.hard, () sync* {
+  _Family('sumBefore', SeqLevel.hard, () sync* {
     for (final a in _range(1, 5)) {
       for (final b in _range(1, 5)) {
         final t = [a, b];
         while (t.length < 6) {
           t.add(t.reduce((x, y) => x + y));
         }
-        yield (t, 'Each number is the sum of all the numbers before it.');
+        yield (t, const []);
       }
     }
   }),
-  _Family('Add, then double, in turn', SeqLevel.hard, () sync* {
+  _Family('addDouble', SeqLevel.hard, () sync* {
     for (final x0 in _range(1, 5)) {
       for (final k in _range(1, 3)) {
-        yield (
-          _iterate(x0, (x, i) => i.isOdd ? x + k : x * 2),
-          'Add $k, then double, in turn.',
-        );
+        yield (_iterate(x0, (x, i) => i.isOdd ? x + k : x * 2), [k]);
       }
     }
   }),
@@ -512,9 +428,9 @@ int get familyCount => _families.length;
 /// Every instance of every family, within the size limit.
 final List<SequenceCase> allCases = [
   for (final f in _families)
-    for (final (terms, rule) in f.make())
+    for (final (terms, args) in f.make())
       if (terms.every((t) => t.abs() <= _cap) && terms.toSet().length > 1)
-        SequenceCase(f.name, rule, f.level, terms),
+        SequenceCase(f.name, args, f.level, terms),
 ];
 
 /// For each five shown terms, every sixth term some instance gives.

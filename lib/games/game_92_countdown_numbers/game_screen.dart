@@ -32,26 +32,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Combine six numbers with + − × ÷ to get as close to the target as '
-      'you can.',
-  rules: [
-    'Tap a number, an operation, then another number: the two become '
-        'their result, in the second number\'s place.',
-    'Every step must give a whole number above zero. Not every number has '
-        'to be used.',
-    'Hit the target and the round ends. Otherwise press Done: your closest '
-        'number counts.',
-    'Exact scores 10, within 5 scores 7, within 10 scores 5. A game is five '
-        'rounds; every target can be made exactly.',
-  ],
-  tips: [
-    'Get near the target with the large numbers first, then fix the '
-        'difference with the small ones.',
-    'Multiplying by a small number and adding or taking away another is '
-        'the usual way in.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g92Objective,
+  rules: [l.g91Rule1, l.g92Rule2, l.g92Rule3, l.g92Rule4],
+  tips: [l.g92Tip1, l.g92Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -63,7 +47,7 @@ class _GameScreenState extends State<GameScreen> {
   int _dealing = 0;
   int? _best;
   int? _lastPoints;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -126,10 +110,8 @@ class _GameScreenState extends State<GameScreen> {
       if (!game.tapTile(i)) {
         if (stepping && game.tiles[i] != null) {
           _notice = switch (op!) {
-            IntOp.sub =>
-              'Take the smaller from the larger — results stay '
-                  'above zero.',
-            IntOp.div => 'That does not divide exactly.',
+            IntOp.sub => (l) => l.g92SubOrder,
+            IntOp.div => (l) => l.g92NotExact,
             _ => null,
           };
           GameFeel.tap();
@@ -160,48 +142,51 @@ class _GameScreenState extends State<GameScreen> {
     _score();
   });
 
-  String _roundResult(TargetGame game) {
+  String _roundResult(AppLocalizations l, TargetGame game) {
     final c = game.closest;
     final pts = _lastPoints ?? 0;
-    if (game.isExact) return 'Exact! ${c.expression} = ${game.target}. +10';
-    return 'Closest: ${c.value}, ${game.off} away. +$pts\n'
-        'One way: ${game.round.answer} = ${game.target}';
+    if (game.isExact) return l.g92Exact(c.expression, game.target);
+    return [
+      l.g92ClosestPts(c.value, game.off, pts),
+      l.g92OneWay(game.round.answer, game.target),
+    ].join('\n');
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final best = _best;
     final theme = Theme.of(context);
     final over = game != null && game.finished;
 
     return GameScaffold(
-      title: 'Target Numbers',
-      rules: _rules,
+      title: l.game92Name,
+      rules: _rules(l),
       onRestart: _newMatch,
       confirmRestart: _match.played > 0 && !_match.isOver,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: game != null && game.canUndo && !over ? _undo : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Round',
+            label: l.commonRound,
             value:
                 '${min(_match.played + (over ? 0 : 1), TargetMatch.rounds)}'
                 '/${TargetMatch.rounds}',
           ),
           ScorePill.number(
-            label: 'Score',
+            label: l.commonScore,
             value: _match.total,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : '$best',
             icon: Icons.emoji_events,
           ),
@@ -210,29 +195,30 @@ class _GameScreenState extends State<GameScreen> {
       banner: _match.isOver
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '${_match.total} points',
-              detail:
-                  'Rounds: ${_match.scores.join(" · ")} '
-                  '(out of ${TargetMatch.rounds * 10})',
+              message: l.commonPoints(_match.total),
+              detail: l.g92RoundsDetail(
+                _match.scores.join(' · '),
+                TargetMatch.rounds * 10,
+              ),
               isNewRecord: best == _match.total && _match.total > 0,
               onPlayAgain: _newMatch,
             )
           : null,
       body: game == null
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: Insets.sm),
-                  Text('Dealing…'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: Insets.sm),
+                  Text(l.g92Dealing, textDirection: context.languageDirection),
                 ],
               ),
             )
           : Column(
               children: [
                 Semantics(
-                  label: 'Target ${game.target}',
+                  label: l.g92TargetLabel(game.target),
                   excludeSemantics: true,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -299,14 +285,14 @@ class _GameScreenState extends State<GameScreen> {
               children: [
                 Text(
                   over
-                      ? _roundResult(game)
-                      : _notice ??
-                            'Closest so far: ${game.closest.value} '
-                                '(${game.off} away).',
+                      ? _roundResult(l, game)
+                      : _notice?.call(l) ??
+                            l.g92ClosestSoFar(game.closest.value, game.off),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: !over && _notice != null ? GameColors.danger : null,
                   ),
+                  textDirection: context.languageDirection,
                 ),
                 const SizedBox(height: Insets.sm),
                 if (!over)
@@ -332,13 +318,19 @@ class _GameScreenState extends State<GameScreen> {
                   FilledButton.icon(
                     onPressed: _done,
                     icon: const Icon(Icons.flag_outlined, size: 18),
-                    label: Text('Done — ${game.points} points'),
+                    label: Text(
+                      l.g92DonePoints(game.points),
+                      textDirection: context.languageDirection,
+                    ),
                   )
                 else if (!_match.isOver)
                   FilledButton.icon(
                     onPressed: _deal,
                     icon: const Icon(Icons.arrow_forward, size: 18),
-                    label: const Text('Next Round'),
+                    label: Text(
+                      l.commonNextRound,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
               ],
             ),
@@ -366,7 +358,10 @@ class _TileView extends StatelessWidget {
     final t = tile;
     if (t == null) {
       return Semantics(
-        label: 'Place ${index + 1}, used',
+        label: joinStates(context.l10n, [
+          context.l10n.commonPlace(index + 1),
+          context.l10n.commonUsed,
+        ]),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: Corners.mdAll,
@@ -383,11 +378,14 @@ class _TileView extends StatelessWidget {
         : t.made
         ? Color.alphaBlend(GameColors.info.withValues(alpha: 0.2), surface.cell)
         : surface.cell;
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Place ${index + 1}, ${t.value}'
-          '${t.made ? ", made from ${t.expression}" : ""}'
-          '${picked ? ", picked" : ""}',
+      label: joinStates(l, [
+        l.commonPlace(index + 1),
+        '${t.value}',
+        if (t.made) l.commonMadeFrom(t.expression),
+        if (picked) l.commonPicked,
+      ]),
       button: true,
       selected: picked,
       excludeSemantics: true,
@@ -430,6 +428,7 @@ class _TileView extends StatelessWidget {
                       color: (picked ? GameColors.ink : scheme.onSurface)
                           .withValues(alpha: 0.7),
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
             ],
@@ -453,17 +452,15 @@ class _OpButton extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _names = {
-    IntOp.add: 'Add',
-    IntOp.sub: 'Subtract',
-    IntOp.mul: 'Multiply',
-    IntOp.div: 'Divide',
-  };
-
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: _names[op],
+      message: switch (op) {
+        IntOp.add => context.l10n.commonOpAdd,
+        IntOp.sub => context.l10n.commonOpSubtract,
+        IntOp.mul => context.l10n.commonOpMultiply,
+        IntOp.div => context.l10n.commonOpDivide,
+      },
       child: ComicKey(
         label: op.symbol,
         width: 56,

@@ -330,7 +330,7 @@ class _Card extends StatelessWidget {
       label: joinStates(l, [
         l.g90Card(index + 1),
         describeCard(l, card),
-        if (picked) l.g90Picked,
+        if (picked) l.commonPicked,
       ]),
       button: true,
       selected: picked,

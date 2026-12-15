@@ -21,23 +21,69 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Work out the rule behind five numbers and give the sixth.',
-  rules: [
-    'Type your answer on the keypad and press Check. You have two tries.',
-    'Every question has exactly one answer among the 50 kinds of sequence '
-        'the game knows; the rule is shown afterwards.',
-    'Right answers in a row build a streak. A wrong answer, giving up or '
-        'skipping ends it; a right answer after a hint keeps it but does not add '
-        'to it.',
-  ],
-  tips: [
-    'Look at the gaps between numbers. If the gaps change, look at the '
-        'gaps between the gaps.',
-    'If the numbers grow very fast, try dividing each by the one before.',
-    'Hint shows the gaps for you.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g93Objective,
+  rules: [l.g93Rule1, l.g93Rule2, l.g93Rule3],
+  tips: [l.g93Tip1, l.g93Tip2, l.g93Tip3],
 );
+
+/// A sequence's rule in words, from its family and numbers.
+String seqRule(AppLocalizations l, SequenceCase c) {
+  final a = c.args;
+  return switch (c.family) {
+    'add' => l.g93SeqAdd(a[0]),
+    'takeAway' => l.g93SeqTakeAway(a[0]),
+    'doubleEach' => l.g93SeqDoubleEach,
+    'triple' => l.g93SeqTriple,
+    'timesTen' => l.g93SeqTimesTen,
+    'halve' => l.g93SeqHalve,
+    'squares' => l.g93SeqSquares,
+    'twoSteps' => l.g93SeqTwoSteps(a[0], a[1]),
+    'eachTwice' => l.g93SeqEachTwice,
+    'triangles' => l.g93SeqTriangles,
+    'cubes' => l.g93SeqCubes,
+    'addTwoBefore' => l.g93SeqAddTwoBefore,
+    'timesFour' => l.g93SeqTimesFour,
+    'timesFive' => l.g93SeqTimesFive,
+    'stepGrowsOne' => l.g93SeqStepGrowsOne(a[0], a[1], a[2]),
+    'stepGrowsMore' => l.g93SeqStepGrowsMore(a[0], a[1], a[2], a[3]),
+    'squaresPlus' => l.g93SeqSquaresPlus(a[0]),
+    'squaresMinusOne' => l.g93SeqSquaresMinusOne,
+    'doubleAdd' => l.g93SeqDoubleAdd(a[0]),
+    'doubleTakeAway' => l.g93SeqDoubleTakeAway(a[0]),
+    'tripleTakeAway' => l.g93SeqTripleTakeAway(a[0]),
+    'primes' => l.g93SeqPrimes,
+    'oblong' => l.g93SeqOblong,
+    'stepDoubles' => l.g93SeqStepDoubles(a[0], a[1], a[2]),
+    'oddSquares' => l.g93SeqOddSquares,
+    'squaresDown' => l.g93SeqSquaresDown,
+    'upDown' => l.g93SeqUpDown(a[0], a[1]),
+    'twoSequences' => l.g93SeqTwoSequences(a[0], a[1]),
+    'powersMinusOne' => l.g93SeqPowersMinusOne,
+    'doubleAddTurn' => l.g93SeqDoubleAddTurn(a[0]),
+    'timesOneMore' => l.g93SeqTimesOneMore,
+    'addThreeBefore' => l.g93SeqAddThreeBefore,
+    'doubleAddBefore' => l.g93SeqDoubleAddBefore,
+    'stepsSquares' => l.g93SeqStepsSquares,
+    'stepsPrimes' => l.g93SeqStepsPrimes,
+    'tetrahedral' => l.g93SeqTetrahedral,
+    'cubesPlusOne' => l.g93SeqCubesPlusOne,
+    'centredSquares' => l.g93SeqCentredSquares,
+    'powersPlusN' => l.g93SeqPowersPlusN,
+    'collatz' => l.g93SeqCollatz,
+    'addDigits' => l.g93SeqAddDigits,
+    'oneMoreDigit' => l.g93SeqOneMoreDigit(a[0]),
+    'nextDigit' => l.g93SeqNextDigit,
+    'timesMinusTwo' => l.g93SeqTimesMinusTwo,
+    'takeAwayMore' => l.g93SeqTakeAwayMore(a[0], a[1], a[2]),
+    'divideThree' => l.g93SeqDivideThree,
+    'timesTwoThree' => l.g93SeqTimesTwoThree,
+    'primeSquares' => l.g93SeqPrimeSquares,
+    'sumBefore' => l.g93SeqSumBefore,
+    'addDouble' => l.g93SeqAddDouble(a[0]),
+    _ => throw ArgumentError.value(c.family),
+  };
+}
 
 class _GameScreenState extends State<GameScreen> {
   late final Random _random = widget.random ?? Random();
@@ -47,7 +93,7 @@ class _GameScreenState extends State<GameScreen> {
   final Map<SeqLevel, int> _bests = {};
   int _streak = 0;
   String _entry = '';
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   @override
   void initState() {
@@ -132,7 +178,7 @@ class _GameScreenState extends State<GameScreen> {
           }
         case GuessResult.tryAgain:
           GameFeel.error();
-          _notice = 'Not $value — one more try.';
+          _notice = (l) => l.g93NotValue(value);
           _entry = '';
         case GuessResult.wrong:
           GameFeel.error();
@@ -154,6 +200,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final q = _q;
     final best = _bests[_level] ?? 0;
     final theme = Theme.of(context);
@@ -161,16 +208,23 @@ class _GameScreenState extends State<GameScreen> {
     final c = q.sequence;
 
     return GameScaffold(
-      title: 'Sequence Guess',
-      rules: _rules,
+      title: l.game93Name,
+      rules: _rules(l),
       onRestart: _skip,
       confirmRestart: _streak > 0 && !q.isOver,
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
-          ScorePill(label: 'Tries', value: q.isOver ? '—' : '${q.triesLeft}'),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonStreak,
+            value: _streak,
+            highlighted: true,
+          ),
+          ScorePill(
+            label: l.g93Tries,
+            value: q.isOver ? '—' : '${q.triesLeft}',
+          ),
+          ScorePill.number(
+            label: l.commonBest,
             value: best,
             icon: Icons.emoji_events,
           ),
@@ -183,8 +237,14 @@ class _GameScreenState extends State<GameScreen> {
               padding: const EdgeInsets.symmetric(horizontal: Insets.md),
               child: SegmentedButton<SeqLevel>(
                 segments: [
-                  for (final l in SeqLevel.values)
-                    ButtonSegment(value: l, label: Text(l.label)),
+                  for (final level in SeqLevel.values)
+                    ButtonSegment(
+                      value: level,
+                      label: Text(
+                        levelName(l, level),
+                        textDirection: context.languageDirection,
+                      ),
+                    ),
                 ],
                 selected: {_level},
                 onSelectionChanged: (v) => _setLevel(v.first),
@@ -195,9 +255,10 @@ class _GameScreenState extends State<GameScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.md),
               child: Semantics(
-                label:
-                    'Sequence ${c.shown.join(", ")}, then what? '
-                    '${_entry.isEmpty ? "" : "Your answer $_entry"}',
+                label: [
+                  l.g93SeqLabel(c.shown.join(', ')),
+                  if (_entry.isNotEmpty) l.g93YourAnswer(_entry),
+                ].join(' '),
                 excludeSemantics: true,
                 child: Wrap(
                   alignment: WrapAlignment.center,
@@ -223,23 +284,29 @@ class _GameScreenState extends State<GameScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: Insets.md),
                 child: Text(
                   textAlign: TextAlign.center,
-                  'Gaps: ${differences(c.shown).map((d) => d >= 0 ? "+$d" : "−${-d}").join("  ")}',
+                  l.g93Gaps(
+                    differences(
+                      c.shown,
+                    ).map((d) => d >= 0 ? '+$d' : '−${-d}').join('  '),
+                  ),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w600,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
             ],
             const SizedBox(height: Insets.md),
             if (q.isOver)
               _Result(question: q)
-            else if (_notice != null)
+            else if (_notice case final notice?)
               Text(
-                _notice!,
+                notice(l),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: GameColors.danger,
                 ),
+                textDirection: context.languageDirection,
               ),
           ],
         ),
@@ -248,7 +315,10 @@ class _GameScreenState extends State<GameScreen> {
           ? FilledButton.icon(
               onPressed: _next,
               icon: const Icon(Icons.arrow_forward, size: 18),
-              label: const Text('Next Sequence'),
+              label: Text(
+                l.g93NextSequence,
+                textDirection: context.languageDirection,
+              ),
             )
           : Column(
               mainAxisSize: MainAxisSize.min,
@@ -262,15 +332,24 @@ class _GameScreenState extends State<GameScreen> {
                     OutlinedButton.icon(
                       onPressed: q.hinted ? null : _hint,
                       icon: const Icon(Icons.lightbulb_outline, size: 18),
-                      label: const Text('Hint'),
+                      label: Text(
+                        l.commonHint,
+                        textDirection: context.languageDirection,
+                      ),
                     ),
                     OutlinedButton(
                       onPressed: _giveUp,
-                      child: const Text('Give up'),
+                      child: Text(
+                        l.g93GiveUp,
+                        textDirection: context.languageDirection,
+                      ),
                     ),
                     FilledButton(
                       onPressed: int.tryParse(_entry) == null ? null : _check,
-                      child: const Text('Check'),
+                      child: Text(
+                        l.commonCheck,
+                        textDirection: context.languageDirection,
+                      ),
                     ),
                   ],
                 ),
@@ -310,6 +389,7 @@ class _Term extends StatelessWidget {
             fontWeight: FontWeight.w700,
             color: accent ?? scheme.onSurface,
           ),
+          textDirection: context.languageDirection,
         ),
       ),
     );
@@ -325,9 +405,10 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = question.sequence;
+    final l = context.l10n;
     final headline = question.solved
-        ? (question.hinted ? 'Right — with a hint.' : 'Right!')
-        : 'The answer is ${c.answer}.';
+        ? (question.hinted ? l.g93RightHint : l.commonRight)
+        : l.g93AnswerIs(c.answer);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
       child: Column(
@@ -339,12 +420,14 @@ class _Result extends StatelessWidget {
               color: question.solved ? GameColors.success : GameColors.danger,
               fontWeight: FontWeight.w700,
             ),
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Text(
-            c.rule,
+            seqRule(l, c),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
         ],
       ),
@@ -386,15 +469,18 @@ class _Keypad extends StatelessWidget {
                         ),
                         onPressed: () => onKey(k),
                         child: k == '⌫'
-                            ? const Icon(
+                            ? Icon(
                                 Icons.backspace_outlined,
                                 size: 18,
-                                semanticLabel: 'Delete',
+                                semanticLabel: context.l10n.commonDelete,
                               )
                             : Text(
                                 k,
-                                semanticsLabel: k == '−' ? 'Minus' : null,
+                                semanticsLabel: k == '−'
+                                    ? context.l10n.commonMinus
+                                    : null,
                                 style: const TextStyle(fontSize: 20),
+                                textDirection: context.languageDirection,
                               ),
                       ),
                     ),

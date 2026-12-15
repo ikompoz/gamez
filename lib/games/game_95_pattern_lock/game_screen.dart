@@ -20,20 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Watch a pattern drawn on the dots, then draw it again.',
-  rules: [
-    'The pattern is drawn line by line, then hidden.',
-    'Draw it with one swipe — or tap the dots in order. A line that passes '
-        'over an unused dot joins it in, as on a phone lock.',
-    'Lift your finger to check. Patterns start at 4 dots and grow by one '
-        'every two right answers, up to 9.',
-    'You have 3 lives. A wrong pattern costs one and shows the right one.',
-  ],
-  tips: [
-    'Say the shape to yourself: "down, across, up the diagonal".',
-    'Watch where it starts — the first dot is ringed.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g95Objective,
+  rules: [l.g95Rule1, l.g95Rule2, l.g95Rule3, l.g95Rule4],
+  tips: [l.g95Tip1, l.g95Tip2],
 );
 
 /// Each line takes this long to draw.
@@ -142,32 +132,30 @@ class _GameScreenState extends State<GameScreen>
     if (_draw.dots.length >= _run.pattern.length) _submit();
   }
 
-  String get _status => switch (_phase) {
-    _Phase.showing => 'Watch…',
+  String _status(AppLocalizations l) => switch (_phase) {
+    _Phase.showing => l.g95Watch,
     _Phase.drawing =>
       _draw.isEmpty
-          ? 'Now draw it — ${_run.pattern.length} dots.'
-          : '${_draw.dots.length} of ${_run.pattern.length} dots.',
-    _Phase.result =>
-      _run.lastRight == true
-          ? 'Right!'
-          : 'Not quite — the right pattern is in green.',
+          ? l.g95DrawNow(_run.pattern.length)
+          : l.g95DotsOf(_draw.dots.length, _run.pattern.length),
+    _Phase.result => _run.lastRight == true ? l.commonRight : l.g95NotQuite,
   };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final run = _run;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Pattern Lock',
-      rules: _rules,
+      title: l.game95Name,
+      rules: _rules(l),
       onRestart: _newRun,
       confirmRestart: run.score > 0 && !run.isOver,
       actions: [
         IconButton(
           icon: const Icon(Icons.replay),
-          tooltip: 'Clear my drawing',
+          tooltip: l.g95ClearDrawing,
           onPressed: _phase == _Phase.drawing && !_draw.isEmpty
               ? () => setState(_draw.clear)
               : null,
@@ -175,14 +163,18 @@ class _GameScreenState extends State<GameScreen>
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Score', value: run.score, highlighted: true),
+          ScorePill.number(
+            label: l.commonScore,
+            value: run.score,
+            highlighted: true,
+          ),
           ScorePill(
-            label: 'Lives',
+            label: l.commonLives,
             value:
                 '${'♥' * run.livesLeft}${'♡' * (LockRun.lives - run.livesLeft)}',
           ),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -191,18 +183,19 @@ class _GameScreenState extends State<GameScreen>
       banner: run.isOver
           ? WinBanner(
               outcome: GameOutcome.lost,
-              message: 'Out of lives',
-              detail: '${run.score} patterns right',
+              message: l.commonOutOfLives,
+              detail: l.g95PatternsRight(run.score),
               isNewRecord: run.score == _best && run.score > 0,
               onPlayAgain: _newRun,
-              playAgainLabel: 'New Run',
+              playAgainLabel: l.commonNewRun,
             )
           : null,
       body: Column(
         children: [
           Text(
-            '${run.pattern.length}-dot pattern',
+            l.g95DotPattern(run.pattern.length),
             style: theme.textTheme.titleMedium,
+            textDirection: context.languageDirection,
           ),
           Expanded(
             child: GameBoard(
@@ -235,7 +228,7 @@ class _GameScreenState extends State<GameScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: _phase == _Phase.result
@@ -245,13 +238,17 @@ class _GameScreenState extends State<GameScreen>
                   : null,
               fontWeight: FontWeight.w600,
             ),
+            textDirection: context.languageDirection,
           ),
           if (_phase == _Phase.result && !run.isOver) ...[
             const SizedBox(height: Insets.sm),
             FilledButton.icon(
               onPressed: _next,
               icon: const Icon(Icons.arrow_forward, size: 18),
-              label: const Text('Next Pattern'),
+              label: Text(
+                l.g95NextPattern,
+                textDirection: context.languageDirection,
+              ),
             ),
           ],
         ],
@@ -296,6 +293,7 @@ class _Pad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final drawing = phase == _Phase.drawing;
     return GestureDetector(
@@ -342,10 +340,12 @@ class _Pad extends StatelessWidget {
               width: side / 4.5,
               height: side / 4.5,
               child: Semantics(
-                label:
-                    'Dot ${d + 1}'
-                    '${drawn.contains(d) ? ", drawn ${drawn.indexOf(d) + 1}" : ""}'
-                    '${phase != _Phase.drawing && pattern.contains(d) ? ", pattern ${pattern.indexOf(d) + 1}" : ""}',
+                label: joinStates(l, [
+                  l.commonDot(d + 1),
+                  if (drawn.contains(d)) l.g95Drawn(drawn.indexOf(d) + 1),
+                  if (phase != _Phase.drawing && pattern.contains(d))
+                    l.g95PatternOrder(pattern.indexOf(d) + 1),
+                ]),
                 button: drawing,
                 excludeSemantics: true,
                 onTap: drawing ? () => onTapDot(d) : null,

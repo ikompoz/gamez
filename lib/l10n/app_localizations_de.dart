@@ -7680,7 +7680,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get g81NewBox => 'Neue Kiste';
 
   @override
-  String get g81Check => 'Prüfen';
+  String get commonCheck => 'Prüfen';
 
   @override
   String get g81ShowMirror => 'Einen Spiegel zeigen';
@@ -8227,7 +8227,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String g89Dot(Object number) {
+  String commonDot(Object number) {
     return 'Punkt $number';
   }
 
@@ -8395,5 +8395,966 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get g90Picked => 'gewählt';
+  String get commonPicked => 'gewählt';
+
+  @override
+  String get g93Objective =>
+      'Finde die Regel hinter fünf Zahlen und nenne die sechste.';
+
+  @override
+  String get g93Rule1 =>
+      'Tippe deine Antwort auf dem Ziffernblock ein und drücke Prüfen. Du hast zwei Versuche.';
+
+  @override
+  String get g93Rule2 =>
+      'Jede Frage hat genau eine Antwort unter den 50 Folgenarten, die das Spiel kennt; die Regel wird danach gezeigt.';
+
+  @override
+  String get g93Rule3 =>
+      'Richtige Antworten nacheinander bilden eine Serie. Eine falsche Antwort, Aufgeben oder Überspringen beendet sie; eine richtige Antwort nach einem Tipp hält sie, erhöht sie aber nicht.';
+
+  @override
+  String get g93Tip1 =>
+      'Sieh dir die Abstände zwischen den Zahlen an. Ändern sie sich, sieh dir die Abstände zwischen den Abständen an.';
+
+  @override
+  String get g93Tip2 =>
+      'Wachsen die Zahlen sehr schnell, teile jede durch die vorige.';
+
+  @override
+  String get g93Tip3 => 'Der Tipp zeigt dir die Abstände.';
+
+  @override
+  String g93NotValue(Object value) {
+    return 'Nicht $value – noch ein Versuch.';
+  }
+
+  @override
+  String get g93Tries => 'Versuche';
+
+  @override
+  String g93SeqLabel(Object terms) {
+    return 'Folge $terms, und dann?';
+  }
+
+  @override
+  String g93YourAnswer(Object answer) {
+    return 'Deine Antwort $answer';
+  }
+
+  @override
+  String g93Gaps(Object gaps) {
+    return 'Abstände: $gaps';
+  }
+
+  @override
+  String get g93NextSequence => 'Nächste Folge';
+
+  @override
+  String get g93GiveUp => 'Aufgeben';
+
+  @override
+  String get g93RightHint => 'Richtig – mit Tipp.';
+
+  @override
+  String g93AnswerIs(Object answer) {
+    return 'Die Antwort ist $answer.';
+  }
+
+  @override
+  String g93SeqAdd(Object a) {
+    return 'Jedes Mal $a dazu.';
+  }
+
+  @override
+  String g93SeqTakeAway(Object a) {
+    return 'Jedes Mal $a weg.';
+  }
+
+  @override
+  String get g93SeqDoubleEach => 'Jedes Mal verdoppeln.';
+
+  @override
+  String get g93SeqTriple => 'Jedes Mal mal 3.';
+
+  @override
+  String get g93SeqTimesTen => 'Jedes Mal mal 10.';
+
+  @override
+  String get g93SeqHalve => 'Jedes Mal halbieren.';
+
+  @override
+  String get g93SeqSquares => 'Quadratzahlen: n × n.';
+
+  @override
+  String g93SeqTwoSteps(Object a, Object b) {
+    return 'Abwechselnd $a und $b dazu.';
+  }
+
+  @override
+  String get g93SeqEachTwice => 'Jede Zahl zweimal, aufwärts gezählt.';
+
+  @override
+  String get g93SeqTriangles => 'Dreieckszahlen: jedes Mal eins mehr dazu.';
+
+  @override
+  String get g93SeqCubes => 'Kubikzahlen: n × n × n.';
+
+  @override
+  String get g93SeqAddTwoBefore => 'Addiere die zwei Zahlen davor.';
+
+  @override
+  String get g93SeqTimesFour => 'Jedes Mal mal 4.';
+
+  @override
+  String get g93SeqTimesFive => 'Jedes Mal mal 5.';
+
+  @override
+  String g93SeqStepGrowsOne(Object a, Object b, Object c) {
+    return '$a dazu, dann $b, dann $c: Der Schritt wächst um 1.';
+  }
+
+  @override
+  String g93SeqStepGrowsMore(Object a, Object b, Object c, Object k) {
+    return '$a dazu, dann $b, dann $c: Der Schritt wächst um $k.';
+  }
+
+  @override
+  String g93SeqSquaresPlus(Object a) {
+    return 'Quadratzahlen plus $a.';
+  }
+
+  @override
+  String get g93SeqSquaresMinusOne => 'Quadratzahlen minus 1.';
+
+  @override
+  String g93SeqDoubleAdd(Object a) {
+    return 'Verdoppeln, dann $a dazu.';
+  }
+
+  @override
+  String g93SeqDoubleTakeAway(Object a) {
+    return 'Verdoppeln, dann $a weg.';
+  }
+
+  @override
+  String g93SeqTripleTakeAway(Object a) {
+    return 'Mal 3, dann $a weg.';
+  }
+
+  @override
+  String get g93SeqPrimes => 'Primzahlen.';
+
+  @override
+  String get g93SeqOblong => 'n × (n + 1): 1 × 2, 2 × 3, 3 × 4 und so weiter.';
+
+  @override
+  String g93SeqStepDoubles(Object a, Object b, Object c) {
+    return '$a dazu, dann $b, dann $c: Der Schritt verdoppelt sich.';
+  }
+
+  @override
+  String get g93SeqOddSquares => 'Quadrate ungerader Zahlen.';
+
+  @override
+  String get g93SeqSquaresDown => 'Quadratzahlen, abwärts gezählt.';
+
+  @override
+  String g93SeqUpDown(Object a, Object b) {
+    return 'Abwechselnd $a dazu und $b weg.';
+  }
+
+  @override
+  String g93SeqTwoSequences(Object a, Object b) {
+    return 'Zwei Folgen wechseln sich ab: Die eine addiert $a, die andere $b.';
+  }
+
+  @override
+  String get g93SeqPowersMinusOne =>
+      'Eins weniger als 2, 4, 8, 16 und so weiter.';
+
+  @override
+  String g93SeqDoubleAddTurn(Object a) {
+    return 'Abwechselnd verdoppeln und $a dazu.';
+  }
+
+  @override
+  String get g93SeqTimesOneMore =>
+      'Mal 2, dann mal 3, dann mal 4 und so weiter.';
+
+  @override
+  String get g93SeqAddThreeBefore => 'Addiere die drei Zahlen davor.';
+
+  @override
+  String get g93SeqDoubleAddBefore =>
+      'Verdopple die letzte Zahl und addiere die davor.';
+
+  @override
+  String get g93SeqStepsSquares =>
+      '1 dazu, dann 4, dann 9, dann 16: Quadratzahlen.';
+
+  @override
+  String get g93SeqStepsPrimes => '2 dazu, dann 3, dann 5, dann 7: Primzahlen.';
+
+  @override
+  String get g93SeqTetrahedral =>
+      'Addiere nacheinander die Dreieckszahlen 1, 3, 6, 10 …';
+
+  @override
+  String get g93SeqCubesPlusOne => 'Kubikzahlen plus 1.';
+
+  @override
+  String get g93SeqCentredSquares =>
+      '4 dazu, dann 8, dann 12: Der Schritt wächst um 4.';
+
+  @override
+  String get g93SeqPowersPlusN => '2ⁿ + n: eine Zweierpotenz plus ihre Stelle.';
+
+  @override
+  String get g93SeqCollatz => 'Gerade Zahl halbieren; ungerade mal 3 plus 1.';
+
+  @override
+  String get g93SeqAddDigits => 'Addiere zur Zahl ihre eigenen Ziffern.';
+
+  @override
+  String g93SeqOneMoreDigit(Object a) {
+    return 'Hänge noch eine $a an.';
+  }
+
+  @override
+  String get g93SeqNextDigit => 'Hänge die nächste Ziffer an.';
+
+  @override
+  String get g93SeqTimesMinusTwo => 'Jedes Mal mal −2.';
+
+  @override
+  String g93SeqTakeAwayMore(Object a, Object b, Object c) {
+    return '$a weg, dann $b, dann $c: jedes Mal eins mehr.';
+  }
+
+  @override
+  String get g93SeqDivideThree => 'Jedes Mal durch 3.';
+
+  @override
+  String get g93SeqTimesTwoThree => 'Abwechselnd mal 2 und mal 3.';
+
+  @override
+  String get g93SeqPrimeSquares => 'Quadrate von Primzahlen.';
+
+  @override
+  String get g93SeqSumBefore => 'Jede Zahl ist die Summe aller Zahlen davor.';
+
+  @override
+  String g93SeqAddDouble(Object a) {
+    return 'Abwechselnd $a dazu und verdoppeln.';
+  }
+
+  @override
+  String get commonOpAdd => 'Addieren';
+
+  @override
+  String get commonOpSubtract => 'Subtrahieren';
+
+  @override
+  String get commonOpMultiply => 'Multiplizieren';
+
+  @override
+  String get commonOpDivide => 'Dividieren';
+
+  @override
+  String commonPlace(Object number) {
+    return 'Platz $number';
+  }
+
+  @override
+  String get commonUsed => 'verbraucht';
+
+  @override
+  String commonMadeFrom(Object expression) {
+    return 'aus $expression';
+  }
+
+  @override
+  String get commonRound => 'Runde';
+
+  @override
+  String commonPoints(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte',
+      one: '$count Punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonNextRound => 'Nächste Runde';
+
+  @override
+  String get commonRight => 'Richtig!';
+
+  @override
+  String get commonMinus => 'Minus';
+
+  @override
+  String get commonLives => 'Leben';
+
+  @override
+  String get commonOutOfLives => 'Keine Leben mehr';
+
+  @override
+  String commonRightCount(Object count) {
+    return '$count richtig';
+  }
+
+  @override
+  String get commonNewRun => 'Neuer Lauf';
+
+  @override
+  String get commonYourPick => 'deine Wahl';
+
+  @override
+  String commonSecondsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sekunden',
+      one: '$count Sekunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g91Objective =>
+      'Nutze alle vier Zahlen je einmal mit + − × ÷, um 24 zu erhalten.';
+
+  @override
+  String get g91Rule1 =>
+      'Tippe eine Zahl, eine Rechenart, dann eine weitere Zahl an: Beide werden zu ihrem Ergebnis, an der Stelle der zweiten.';
+
+  @override
+  String get g91Rule2 =>
+      'Mach weiter, bis eine Zahl übrig ist. Ist sie 24, gewinnst du.';
+
+  @override
+  String get g91Rule3 =>
+      'Division ist exakt – Brüche wie 8/3 bleiben erhalten.';
+
+  @override
+  String get g91Rule4 =>
+      'Rückgängig nimmt einen Schritt zurück. Jede Aufgabe ist lösbar.';
+
+  @override
+  String get g91Rule5 =>
+      'Löse Aufgaben nacheinander für eine Serie. Ein Tipp, die Lösung oder Überspringen beendet sie.';
+
+  @override
+  String get g91Tip1 =>
+      'Suche zwei Zahlen, die zusammen 24 ergeben – 3 und 8, 4 und 6, 2 und 12 – und baue eine aus dem Rest.';
+
+  @override
+  String get g91Tip2 =>
+      'Schwere Aufgaben brauchen unterwegs einen Bruch oder haben sehr wenige Lösungen.';
+
+  @override
+  String get g91DivZero => 'Durch null kann man nicht teilen.';
+
+  @override
+  String g91NotTwentyFour(Object value) {
+    return 'Das ergibt $value, nicht 24 – nimm zurück und versuche es erneut.';
+  }
+
+  @override
+  String get g91NoLonger =>
+      'Daraus lässt sich 24 nicht mehr bilden – nimm zurück.';
+
+  @override
+  String g91NextStep(Object step) {
+    return 'Nächster Schritt: $step';
+  }
+
+  @override
+  String g91WithHelp(Object expression) {
+    return '$expression – mit Hilfe';
+  }
+
+  @override
+  String get g91NextDeal => 'Nächste Aufgabe';
+
+  @override
+  String get g91OneAnswer => 'Eine Lösung';
+
+  @override
+  String get g91TapNumber => 'Tippe eine Zahl an.';
+
+  @override
+  String get g91NowOperation => 'Jetzt eine Rechenart – oder eine andere Zahl.';
+
+  @override
+  String get g91NowSecond => 'Jetzt die zweite Zahl.';
+
+  @override
+  String get g91Answer => 'Lösung';
+
+  @override
+  String get g92Objective =>
+      'Kombiniere sechs Zahlen mit + − × ÷, um möglichst nah ans Ziel zu kommen.';
+
+  @override
+  String get g92Rule2 =>
+      'Jeder Schritt muss eine ganze Zahl über null ergeben. Nicht jede Zahl muss verwendet werden.';
+
+  @override
+  String get g92Rule3 =>
+      'Triffst du das Ziel, endet die Runde. Sonst drücke Fertig: Deine nächste Zahl zählt.';
+
+  @override
+  String get g92Rule4 =>
+      'Exakt gibt 10, bis 5 daneben 7, bis 10 daneben 5. Ein Spiel hat fünf Runden; jedes Ziel ist exakt erreichbar.';
+
+  @override
+  String get g92Tip1 =>
+      'Komm zuerst mit den großen Zahlen nah ans Ziel und gleiche den Rest mit den kleinen aus.';
+
+  @override
+  String get g92Tip2 =>
+      'Mit einer kleinen Zahl malnehmen und eine andere addieren oder abziehen ist der übliche Weg.';
+
+  @override
+  String get g92SubOrder =>
+      'Zieh die kleinere von der größeren ab – Ergebnisse bleiben über null.';
+
+  @override
+  String get g92NotExact => 'Das geht nicht glatt auf.';
+
+  @override
+  String g92Exact(Object expression, Object target) {
+    return 'Exakt! $expression = $target. +10';
+  }
+
+  @override
+  String g92ClosestPts(Object value, Object off, Object points) {
+    return 'Am nächsten: $value, $off daneben. +$points';
+  }
+
+  @override
+  String g92OneWay(Object answer, Object target) {
+    return 'Ein Weg: $answer = $target';
+  }
+
+  @override
+  String g92RoundsDetail(Object scores, Object max) {
+    return 'Runden: $scores (von $max)';
+  }
+
+  @override
+  String get g92Dealing => 'Wird ausgeteilt…';
+
+  @override
+  String g92TargetLabel(Object target) {
+    return 'Ziel $target';
+  }
+
+  @override
+  String g92ClosestSoFar(Object value, Object off) {
+    return 'Bisher am nächsten: $value ($off daneben).';
+  }
+
+  @override
+  String g92DonePoints(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fertig – $count Punkte',
+      one: 'Fertig – $count Punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g94Objective => 'Finde das eine von fünf, das nicht dazugehört.';
+
+  @override
+  String get g94Rule1 =>
+      'Vier haben etwas gemeinsam – eine Form, eine Farbe, eine Art Zahl, eine Wortgruppe. Tippe das fünfte an.';
+
+  @override
+  String get g94Rule2 =>
+      'Jede Runde hat genau eine Antwort; der Grund erscheint nach deiner Wahl.';
+
+  @override
+  String get g94Rule3 =>
+      'Ein Lauf hat 100 Runden und 3 Leben. Eine falsche Wahl kostet ein Leben.';
+
+  @override
+  String get g94Rule4 =>
+      'Die Runden werden schwerer: Formen unterscheiden sich mehr, Zahlen folgen feineren Regeln, Wörter stammen aus näheren Gruppen.';
+
+  @override
+  String get g94Tip1 =>
+      'Prüfe jedes Merkmal nacheinander: bei Formen Form, Farbe, Füllung und Größe.';
+
+  @override
+  String get g94Tip2 =>
+      'Bei Zahlen: gerade und ungerade, Vielfache, Quadrate und Primzahlen.';
+
+  @override
+  String g94AllRounds(Object count) {
+    return 'Alle $count Runden!';
+  }
+
+  @override
+  String g94OutOfLivesAt(Object round) {
+    return 'Keine Leben mehr in Runde $round';
+  }
+
+  @override
+  String g94RoundOf(Object round, Object total) {
+    return 'Runde $round von $total: Was gehört nicht dazu?';
+  }
+
+  @override
+  String get g94TapOdd => 'Tippe auf das, was nicht dazugehört.';
+
+  @override
+  String g94RightReason(Object reason) {
+    return 'Richtig! $reason';
+  }
+
+  @override
+  String g94WrongReason(Object reason) {
+    return 'Nicht dieses. $reason';
+  }
+
+  @override
+  String g94Item(Object number) {
+    return 'Element $number';
+  }
+
+  @override
+  String get g94TheOdd => 'gehört nicht dazu';
+
+  @override
+  String get g95Objective =>
+      'Sieh dir ein Muster auf den Punkten an und zeichne es dann nach.';
+
+  @override
+  String get g95Rule1 =>
+      'Das Muster wird Linie für Linie gezeichnet und dann verborgen.';
+
+  @override
+  String get g95Rule2 =>
+      'Zeichne es in einem Zug – oder tippe die Punkte der Reihe nach an. Eine Linie über einen unbenutzten Punkt nimmt ihn mit, wie bei der Handysperre.';
+
+  @override
+  String get g95Rule3 =>
+      'Heb den Finger zum Prüfen. Muster beginnen mit 4 Punkten und wachsen alle zwei richtigen Antworten um einen, bis 9.';
+
+  @override
+  String get g95Rule4 =>
+      'Du hast 3 Leben. Ein falsches Muster kostet eines und zeigt das richtige.';
+
+  @override
+  String get g95Tip1 =>
+      'Sag dir die Form vor: „runter, rüber, die Diagonale hoch\".';
+
+  @override
+  String get g95Tip2 => 'Achte auf den Anfang – der erste Punkt ist umringt.';
+
+  @override
+  String get g95Watch => 'Schau zu…';
+
+  @override
+  String g95DrawNow(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jetzt zeichnen – $count Punkte.',
+      one: 'Jetzt zeichnen – $count Punkt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g95DotsOf(Object drawn, Object total) {
+    return '$drawn von $total Punkten.';
+  }
+
+  @override
+  String get g95NotQuite => 'Nicht ganz – das richtige Muster ist grün.';
+
+  @override
+  String get g95ClearDrawing => 'Meine Zeichnung löschen';
+
+  @override
+  String g95PatternsRight(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Muster richtig',
+      one: '$count Muster richtig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g95DotPattern(Object count) {
+    return 'Muster mit $count Punkten';
+  }
+
+  @override
+  String get g95NextPattern => 'Nächstes Muster';
+
+  @override
+  String g95Drawn(Object order) {
+    return 'gezeichnet als $order.';
+  }
+
+  @override
+  String g95PatternOrder(Object order) {
+    return 'Muster $order.';
+  }
+
+  @override
+  String get g96Objective =>
+      'Finde die Option, die die Form gedreht zeigt – nicht gespiegelt.';
+
+  @override
+  String get g96Rule1 =>
+      'Eine Option ist die Form um ein Viertel, halb oder drei Viertel gedreht. Die anderen sind ihr Spiegelbild oder eine Form mit einem verschobenen Feld.';
+
+  @override
+  String g96Rule2(Object seconds) {
+    return 'Jede Runde hat $seconds Sekunden. Eine richtige Wahl gibt 10 plus einen Punkt pro verbleibender Sekunde.';
+  }
+
+  @override
+  String g96Rule3(Object rounds) {
+    return 'Ein Lauf hat $rounds Runden; die Formen wachsen dabei.';
+  }
+
+  @override
+  String get g96Tip1 => 'Wähle ein Ende der Form und verfolge es beim Drehen.';
+
+  @override
+  String get g96Tip2 =>
+      'Ein Spiegelbild lässt sich nie passend drehen – achte darauf, auf welcher Seite die Ausbuchtung ist.';
+
+  @override
+  String get g96QuarterCw => 'eine Vierteldrehung im Uhrzeigersinn';
+
+  @override
+  String get g96HalfTurn => 'eine halbe Drehung';
+
+  @override
+  String get g96QuarterCcw => 'eine Vierteldrehung gegen den Uhrzeigersinn';
+
+  @override
+  String g96TimeUp(Object option, Object turn) {
+    return 'Zeit um! Option $option war $turn.';
+  }
+
+  @override
+  String g96RightTurn(Object turn, Object points) {
+    return 'Richtig – $turn. +$points';
+  }
+
+  @override
+  String g96NotThat(Object option, Object turn) {
+    return 'Nicht diese. Option $option war $turn.';
+  }
+
+  @override
+  String g96RightOf(Object right, Object total) {
+    return '$right von $total richtig';
+  }
+
+  @override
+  String g96Shape(Object shape) {
+    return 'Form: $shape';
+  }
+
+  @override
+  String get g96Which => 'Welche ist gedreht, nicht gespiegelt?';
+
+  @override
+  String g96TimeLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restzeit: $count Sekunden',
+      one: 'Restzeit: $count Sekunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g96Option(Object number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get g96TheTurned => 'die gedrehte Form';
+
+  @override
+  String get g97Objective =>
+      'Tippe den Namen der Farbe an, in der das Wort gedruckt ist – nicht das Wort selbst.';
+
+  @override
+  String get g97Rule1 => 'BLAU in roter Tinte: Tippe ROT.';
+
+  @override
+  String get g97Rule2 =>
+      'Manchmal passt das Wort zur Tinte, du kannst es also nicht einfach meiden.';
+
+  @override
+  String g97Rule3(Object seconds, Object penalty) {
+    return 'Du hast $seconds Sekunden. Jede falsche Antwort kostet $penalty davon und beendet deine Serie.';
+  }
+
+  @override
+  String get g97Rule4 =>
+      'Am Ende siehst du deinen eigenen Stroop-Effekt: wie viel länger du brauchtest, wenn Wort und Tinte nicht passten.';
+
+  @override
+  String get g97Tip1 =>
+      'Achte auf die Farbe, nicht die Buchstaben – blick leicht unscharf.';
+
+  @override
+  String get g97Tip2 =>
+      'Genauigkeit zählt: Ein Fehler kostet mehr Zeit als eine sorgfältige Antwort.';
+
+  @override
+  String g97Summary(num mistakes, Object streak) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mistakes,
+      locale: localeName,
+      other: '$mistakes Fehler, beste Serie $streak.',
+      one: '$mistakes Fehler, beste Serie $streak.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g97Slowed(Object ms) {
+    return 'Unpassende Wörter haben dich um $ms ms gebremst';
+  }
+
+  @override
+  String g97Faster(Object ms) {
+    return 'Bei unpassenden Wörtern warst du $ms ms schneller';
+  }
+
+  @override
+  String g97Effect(Object effect, Object summary) {
+    return '$effect. $summary';
+  }
+
+  @override
+  String g97SecondsShort(Object count) {
+    return '$count s';
+  }
+
+  @override
+  String get g97NameInk => 'Nenne die TINTENFARBE,\nnicht das Wort.';
+
+  @override
+  String g97WordInInk(Object word, Object ink) {
+    return 'Das Wort $word, Tintenfarbe: $ink';
+  }
+
+  @override
+  String g97RightStreak(Object streak) {
+    return 'Richtig – Serie $streak';
+  }
+
+  @override
+  String g97WrongPenalty(Object penalty) {
+    return 'Falsch – −$penalty s';
+  }
+
+  @override
+  String get g98Objective => 'Tippe, sobald die Fläche grün wird.';
+
+  @override
+  String get g98Rule1 =>
+      'Tippe zum Start auf die Fläche. Warte, solange sie dunkel ist – die Wartezeit ist zufällig.';
+
+  @override
+  String get g98Rule2 => 'Wird sie grün, tippe so schnell du kannst.';
+
+  @override
+  String g98Rule3(Object ms) {
+    return 'Tippen vor Grün oder innerhalb von $ms ms danach (schneller, als jemand reagieren kann, also geraten) ist ein Fehlstart: Die Runde wird wiederholt.';
+  }
+
+  @override
+  String get g98Rule4 => 'Zehn Runden; dein Ergebnis ist der Durchschnitt.';
+
+  @override
+  String get g98Tip1 => 'Halte einen Finger knapp über der Fläche.';
+
+  @override
+  String get g98Tip2 => 'Sieh auf die Fläche, nicht auf den Finger.';
+
+  @override
+  String get g98TapToStart => 'Zum Starten tippen';
+
+  @override
+  String g98RoundsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Runden',
+      one: '$count Runde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g98Tap => 'TIPPEN!';
+
+  @override
+  String get g98WaitGreen => 'Warte auf Grün…';
+
+  @override
+  String g98RoundOf(Object round, Object total) {
+    return 'Runde $round von $total';
+  }
+
+  @override
+  String get g98TooSoon => 'Zu früh!';
+
+  @override
+  String g98TryAgain(Object round) {
+    return 'Tippe, um Runde $round zu wiederholen';
+  }
+
+  @override
+  String g98Ms(Object ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String g98TapForRound(Object round) {
+    return 'Tippe für Runde $round';
+  }
+
+  @override
+  String g98AverageOf(Object count) {
+    return 'Durchschnitt aus $count';
+  }
+
+  @override
+  String get g98AvgMs => 'Ø ms';
+
+  @override
+  String get g98BestMs => 'Bestwert ms';
+
+  @override
+  String g98AverageMs(Object ms) {
+    return 'Durchschnitt $ms ms';
+  }
+
+  @override
+  String g98FastSlow(Object fastest, Object slowest) {
+    return 'Schnellste $fastest ms, langsamste $slowest ms';
+  }
+
+  @override
+  String g98FalseStarts(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fehlstarts',
+      one: '$count Fehlstart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g100Objective =>
+      'Roll die Kugel ins Ziel, ohne in ein Loch zu fallen.';
+
+  @override
+  String get g100Rule1 =>
+      'Wische, nutze die Pfeile oder die Pfeiltasten, um das Brett zu kippen. Die Kugel rollt, bis eine Wand sie stoppt.';
+
+  @override
+  String get g100Rule2 =>
+      'Rollt die Kugel übers Ziel, fällt sie hinein: Level geschafft.';
+
+  @override
+  String get g100Rule3 =>
+      'Rollt sie über ein Loch, fällt sie auch hinein – und es geht zurück zum Start.';
+
+  @override
+  String g100Rule4(Object levels) {
+    return 'Jedes Level zeigt sein Par, die wenigsten möglichen Züge. Schaffe ein Level, um das nächste zu öffnen; es gibt $levels.';
+  }
+
+  @override
+  String get g100Tip1 =>
+      'Denk rückwärts: Welche Wände könnten die Kugel auf einer Linie mit dem Ziel stoppen?';
+
+  @override
+  String get g100Tip2 =>
+      'Der Tipp zeigt den ersten Zug eines kürzesten Wegs von der Kugel aus.';
+
+  @override
+  String get g100IntoHole => 'Ins Loch – zurück zum Start.';
+
+  @override
+  String g100LevelIn(num moves, Object level) {
+    String _temp0 = intl.Intl.pluralLogic(
+      moves,
+      locale: localeName,
+      other: 'Level $level in $moves Zügen',
+      one: 'Level $level in $moves Zug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g100ThatIsPar => 'Das ist Par!';
+
+  @override
+  String g100LevelInfo(Object level, Object total, Object size) {
+    return 'Level $level/$total · $size×$size';
+  }
+
+  @override
+  String g100Holes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Löcher',
+      one: '$count Loch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g100BallAt(
+    Object ballRow,
+    Object ballCol,
+    Object goalRow,
+    Object goalCol,
+  ) {
+    return 'Kugel in Zeile $ballRow, Spalte $ballCol; Ziel in Zeile $goalRow, Spalte $goalCol';
+  }
+
+  @override
+  String g100Try(Object direction) {
+    return 'Versuch es nach $direction.';
+  }
+
+  @override
+  String get g100Swipe => 'Wische, um das Brett zu kippen.';
+
+  @override
+  String g100Tilt(Object direction) {
+    return 'Nach $direction kippen';
+  }
 }

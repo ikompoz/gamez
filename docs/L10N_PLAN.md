@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L10 done (game 21 moved to L12). Next: L11 (games 91–100).
+**Status:** L0–L11 done (games 21 and 99 moved to L12). Next: L12 (word content).
 
 ## Decisions (user, 2026-12-15)
 
@@ -32,7 +32,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L8 | games 61–70 | done |
 | L9 | games 71–80 | done |
 | L10 | games 81–90 | done |
-| L11 | games 91–100 (UI; Stroop / Odd One Out content in L12) | |
+| L11 | games 91–100 (UI; Stroop / Odd One Out content and all of Cipher in L12) | done |
 | L12 | word content: Wordle, Hangman, Word Search, Crossword (UI too), Cipher (7 languages), Stroop + Odd One Out (11) | |
 | L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
 
@@ -144,3 +144,14 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   Triples reads a card as `{count} shapes, colour, fill` and names the
   broken features in a list. `g62ClearColours` became `commonClearColours`;
   new `commonRestartPuzzle`, `commonRowNumber`, `commonColorAmber`.
+- 2026-12-15 L11: games 91–98 and 100, 223 keys. Sequence Guess keeps
+  each rule as a family id plus its numbers (`SequenceCase.args`); the
+  screen words all 50 rules (`seqRule`). 24 Game and Target Numbers share
+  `commonOp*`, `commonPlace`, `commonUsed`, `commonMadeFrom`. Odd One Out
+  keeps its item names and reasons in English until L12 (it stays on
+  `kNotYetLocalized`); Stroop's UI is done, its colour words move in L12.
+  Cipher (99) moves wholly to L12 with its proverbs. Promoted to `common*`:
+  `commonPicked`, `commonCheck`, `commonDot`; new `commonRound`,
+  `commonPoints`, `commonNextRound`, `commonRight`, `commonMinus`,
+  `commonLives`, `commonOutOfLives`, `commonRightCount`, `commonNewRun`,
+  `commonYourPick`, `commonSecondsCount`.

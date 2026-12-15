@@ -23,25 +23,22 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Roll the ball into the goal without falling into a hole.',
-  rules: [
-    'Swipe, use the arrows or the arrow keys to tilt the board. The ball '
-        'rolls until a wall stops it.',
-    'Rolling over the goal drops the ball in: level cleared.',
-    'Rolling over a hole drops it in too — and it goes back to the start.',
-    'Each level shows its par, the fewest moves it can be done in. Clear a '
-        'level to open the next; there are $kLevels.',
-  ],
-  tips: [
-    'Think backwards: which walls could stop the ball in line with the '
-        'goal?',
-    'Hint shows the first move of a shortest way from where the ball is.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g100Objective,
+  rules: [l.g100Rule1, l.g100Rule2, l.g100Rule3, l.g100Rule4(kLevels)],
+  tips: [l.g100Tip1, l.g100Tip2],
 );
 
 /// How long the ball takes to roll one cell.
 const int _msPerCell = 70;
+
+/// A tilt direction in words.
+String _dirName(AppLocalizations l, Dir d) => switch (d) {
+  Dir.up => l.commonDirUp,
+  Dir.down => l.commonDirDown,
+  Dir.left => l.commonDirLeft,
+  Dir.right => l.commonDirRight,
+};
 
 class _GameScreenState extends State<GameScreen> {
   static const _clearedKey = 'game_100_bestscore';
@@ -59,7 +56,7 @@ class _GameScreenState extends State<GameScreen> {
   int _rollMs = 0;
   bool _falling = false;
   bool _busy = false;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
   Dir? _hinted;
   Offset _drag = Offset.zero;
   Timer? _after;
@@ -131,7 +128,7 @@ class _GameScreenState extends State<GameScreen> {
         _busy = false;
         switch (r.outcome) {
           case SlideOutcome.hole:
-            _notice = 'Into a hole — back to the start.';
+            _notice = (l) => l.g100IntoHole;
             _falling = true;
             _busy = true;
             GameFeel.error();
@@ -201,6 +198,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final game = _game;
     final m = game.maze;
     final theme = Theme.of(context);
@@ -220,27 +218,27 @@ class _GameScreenState extends State<GameScreen> {
       child: Focus(
         autofocus: true,
         child: GameScaffold(
-          title: 'Sliding Maze',
-          rules: _rules,
+          title: l.game100Name,
+          rules: _rules(l),
           onRestart: _reset,
           confirmRestart: false,
           actions: [
             IconButton(
               icon: const Icon(Icons.undo),
-              tooltip: 'Undo',
+              tooltip: l.commonUndo,
               onPressed: game.canUndo && !_busy ? _undo : null,
             ),
           ],
           statusBar: ScoreBar(
             pills: [
               ScorePill.number(
-                label: 'Moves',
+                label: l.commonMoves,
                 value: game.moves,
                 highlighted: true,
               ),
-              ScorePill.number(label: 'Par', value: game.par),
+              ScorePill.number(label: l.commonPar, value: game.par),
               ScorePill(
-                label: 'Best',
+                label: l.commonBest,
                 value: best == null ? '—' : '$best',
                 icon: Icons.emoji_events,
               ),
@@ -249,17 +247,17 @@ class _GameScreenState extends State<GameScreen> {
           banner: won
               ? WinBanner(
                   outcome: GameOutcome.won,
-                  message: 'Level ${_level + 1} in ${game.moves} moves',
+                  message: l.g100LevelIn(game.moves, _level + 1),
                   detail: game.moves <= game.par
-                      ? 'That is par!'
-                      : 'Par is ${game.par}.',
+                      ? l.g100ThatIsPar
+                      : l.commonParIs(game.par),
                   isNewRecord: best == game.moves,
                   onPlayAgain: _level + 1 < kLevels
                       ? () => _open(_level + 1)
                       : _reset,
                   playAgainLabel: _level + 1 < kLevels
-                      ? 'Next Level'
-                      : 'Play Again',
+                      ? l.commonNextLevel
+                      : l.commonPlayAgain,
                 )
               : null,
           body: Column(
@@ -268,7 +266,7 @@ class _GameScreenState extends State<GameScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    tooltip: 'Previous level',
+                    tooltip: l.commonLevelPrevious,
                     onPressed: _level > 0 ? () => _open(_level - 1) : null,
                     icon: const Icon(Icons.chevron_left),
                   ),
@@ -276,15 +274,17 @@ class _GameScreenState extends State<GameScreen> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'Level ${_level + 1}/$kLevels · ${m.size}×${m.size} · '
-                        '${m.holes.length} '
-                        '${m.holes.length == 1 ? "hole" : "holes"}',
+                        [
+                          l.g100LevelInfo(_level + 1, kLevels, m.size),
+                          l.g100Holes(m.holes.length),
+                        ].join(' · '),
                         style: theme.textTheme.bodyMedium,
+                        textDirection: context.languageDirection,
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Next level',
+                    tooltip: l.commonLevelNext,
                     onPressed: _level < min(_cleared, kLevels - 1)
                         ? () => _open(_level + 1)
                         : null,
@@ -338,11 +338,12 @@ class _GameScreenState extends State<GameScreen> {
                                     ),
                                     scale: _falling ? 0.1 : 1,
                                     child: Semantics(
-                                      label:
-                                          'Ball at row ${_shown.$1 + 1}, '
-                                          'column ${_shown.$2 + 1}; goal at '
-                                          'row ${m.goal.$1 + 1}, column '
-                                          '${m.goal.$2 + 1}',
+                                      label: l.g100BallAt(
+                                        _shown.$1 + 1,
+                                        _shown.$2 + 1,
+                                        m.goal.$1 + 1,
+                                        m.goal.$2 + 1,
+                                      ),
                                       child: Padding(
                                         padding: EdgeInsets.all(cell * 0.18),
                                         // An inked blue ball with a glint,
@@ -397,13 +398,14 @@ class _GameScreenState extends State<GameScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _notice ??
+                _notice?.call(l) ??
                     (_hinted != null
-                        ? 'Try ${_hinted!.name}.'
-                        : 'Swipe to tilt the board.'),
+                        ? l.g100Try(_dirName(l, _hinted!))
+                        : l.g100Swipe),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: _notice != null ? GameColors.danger : null,
                 ),
+                textDirection: context.languageDirection,
               ),
               const SizedBox(height: Insets.xs),
               Row(
@@ -418,7 +420,7 @@ class _GameScreenState extends State<GameScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: IconButton.outlined(
-                        tooltip: 'Tilt ${d.name}',
+                        tooltip: l.g100Tilt(_dirName(l, d)),
                         isSelected: _hinted == d,
                         onPressed: game.won ? null : () => _move(d),
                         icon: Icon(icon),
@@ -426,7 +428,7 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                   const SizedBox(width: Insets.sm),
                   IconButton.outlined(
-                    tooltip: 'Hint',
+                    tooltip: l.commonHint,
                     onPressed: game.won ? null : _hint,
                     icon: const Icon(Icons.lightbulb_outline),
                   ),

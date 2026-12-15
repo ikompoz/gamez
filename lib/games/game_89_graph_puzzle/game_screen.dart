@@ -350,7 +350,7 @@ class _Drawing extends StatelessWidget {
               height: unit * 0.6,
               child: Semantics(
                 label: joinStates(l, [
-                  l.g89Dot(i + 1),
+                  l.commonDot(i + 1),
                   l.g89LinesLeftOf(g.degree[i], game.linesLeftAt(i)),
                   if (game.pen == i) l.g89PenHere,
                   if (reach.contains(i)) l.g89CanDraw,

@@ -7316,7 +7316,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g81NewBox => 'Kotak baru';
 
   @override
-  String get g81Check => 'Periksa';
+  String get commonCheck => 'Periksa';
 
   @override
   String get g81ShowMirror => 'Tunjukkan satu cermin';
@@ -7793,7 +7793,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String g89Dot(Object number) {
+  String commonDot(Object number) {
     return 'Titik $number';
   }
 
@@ -7924,5 +7924,901 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get g90Picked => 'dipilih';
+  String get commonPicked => 'dipilih';
+
+  @override
+  String get g93Objective =>
+      'Temukan aturan di balik lima angka dan sebutkan yang keenam.';
+
+  @override
+  String get g93Rule1 =>
+      'Ketik jawabanmu di papan angka lalu tekan Periksa. Kamu punya dua kesempatan.';
+
+  @override
+  String get g93Rule2 =>
+      'Setiap soal punya tepat satu jawaban di antara 50 jenis barisan yang dikenal permainan; aturannya ditunjukkan sesudahnya.';
+
+  @override
+  String get g93Rule3 =>
+      'Jawaban benar berturut-turut membangun runtunan. Jawaban salah, menyerah, atau melewati mengakhirinya; jawaban benar setelah petunjuk mempertahankannya tetapi tidak menambahnya.';
+
+  @override
+  String get g93Tip1 =>
+      'Lihat selisih antarangka. Jika selisihnya berubah, lihat selisih antarselisih.';
+
+  @override
+  String get g93Tip2 =>
+      'Jika angkanya tumbuh sangat cepat, coba bagi masing-masing dengan angka sebelumnya.';
+
+  @override
+  String get g93Tip3 => 'Petunjuk menunjukkan selisihnya untukmu.';
+
+  @override
+  String g93NotValue(Object value) {
+    return 'Bukan $value — satu kesempatan lagi.';
+  }
+
+  @override
+  String get g93Tries => 'Kesempatan';
+
+  @override
+  String g93SeqLabel(Object terms) {
+    return 'Barisan $terms, lalu apa?';
+  }
+
+  @override
+  String g93YourAnswer(Object answer) {
+    return 'Jawabanmu $answer';
+  }
+
+  @override
+  String g93Gaps(Object gaps) {
+    return 'Selisih: $gaps';
+  }
+
+  @override
+  String get g93NextSequence => 'Barisan berikutnya';
+
+  @override
+  String get g93GiveUp => 'Menyerah';
+
+  @override
+  String get g93RightHint => 'Benar — dengan petunjuk.';
+
+  @override
+  String g93AnswerIs(Object answer) {
+    return 'Jawabannya $answer.';
+  }
+
+  @override
+  String g93SeqAdd(Object a) {
+    return 'Tambah $a setiap kali.';
+  }
+
+  @override
+  String g93SeqTakeAway(Object a) {
+    return 'Kurangi $a setiap kali.';
+  }
+
+  @override
+  String get g93SeqDoubleEach => 'Kalikan dua setiap kali.';
+
+  @override
+  String get g93SeqTriple => 'Kalikan 3 setiap kali.';
+
+  @override
+  String get g93SeqTimesTen => 'Kalikan 10 setiap kali.';
+
+  @override
+  String get g93SeqHalve => 'Bagi dua setiap kali.';
+
+  @override
+  String get g93SeqSquares => 'Bilangan kuadrat: n × n.';
+
+  @override
+  String g93SeqTwoSteps(Object a, Object b) {
+    return 'Tambah $a, lalu $b, bergantian.';
+  }
+
+  @override
+  String get g93SeqEachTwice => 'Setiap angka dua kali, menghitung naik.';
+
+  @override
+  String get g93SeqTriangles =>
+      'Bilangan segitiga: tambah satu lebih banyak setiap kali.';
+
+  @override
+  String get g93SeqCubes => 'Bilangan kubik: n × n × n.';
+
+  @override
+  String get g93SeqAddTwoBefore => 'Jumlahkan dua angka sebelumnya.';
+
+  @override
+  String get g93SeqTimesFour => 'Kalikan 4 setiap kali.';
+
+  @override
+  String get g93SeqTimesFive => 'Kalikan 5 setiap kali.';
+
+  @override
+  String g93SeqStepGrowsOne(Object a, Object b, Object c) {
+    return 'Tambah $a, lalu $b, lalu $c: langkahnya bertambah 1.';
+  }
+
+  @override
+  String g93SeqStepGrowsMore(Object a, Object b, Object c, Object k) {
+    return 'Tambah $a, lalu $b, lalu $c: langkahnya bertambah $k.';
+  }
+
+  @override
+  String g93SeqSquaresPlus(Object a) {
+    return 'Bilangan kuadrat ditambah $a.';
+  }
+
+  @override
+  String get g93SeqSquaresMinusOne => 'Bilangan kuadrat dikurangi 1.';
+
+  @override
+  String g93SeqDoubleAdd(Object a) {
+    return 'Kalikan dua, lalu tambah $a.';
+  }
+
+  @override
+  String g93SeqDoubleTakeAway(Object a) {
+    return 'Kalikan dua, lalu kurangi $a.';
+  }
+
+  @override
+  String g93SeqTripleTakeAway(Object a) {
+    return 'Kalikan 3, lalu kurangi $a.';
+  }
+
+  @override
+  String get g93SeqPrimes => 'Bilangan prima.';
+
+  @override
+  String get g93SeqOblong =>
+      'n × (n + 1): 1 × 2, 2 × 3, 3 × 4, dan seterusnya.';
+
+  @override
+  String g93SeqStepDoubles(Object a, Object b, Object c) {
+    return 'Tambah $a, lalu $b, lalu $c: langkahnya berlipat dua.';
+  }
+
+  @override
+  String get g93SeqOddSquares => 'Kuadrat bilangan ganjil.';
+
+  @override
+  String get g93SeqSquaresDown => 'Bilangan kuadrat, menghitung mundur.';
+
+  @override
+  String g93SeqUpDown(Object a, Object b) {
+    return 'Tambah $a, lalu kurangi $b, bergantian.';
+  }
+
+  @override
+  String g93SeqTwoSequences(Object a, Object b) {
+    return 'Dua barisan bergantian: satu bertambah $a, yang lain bertambah $b.';
+  }
+
+  @override
+  String get g93SeqPowersMinusOne =>
+      'Satu kurang dari 2, 4, 8, 16, dan seterusnya.';
+
+  @override
+  String g93SeqDoubleAddTurn(Object a) {
+    return 'Kalikan dua, lalu tambah $a, bergantian.';
+  }
+
+  @override
+  String get g93SeqTimesOneMore => 'Kalikan 2, lalu 3, lalu 4, dan seterusnya.';
+
+  @override
+  String get g93SeqAddThreeBefore => 'Jumlahkan tiga angka sebelumnya.';
+
+  @override
+  String get g93SeqDoubleAddBefore =>
+      'Kalikan dua angka terakhir lalu tambah angka sebelumnya.';
+
+  @override
+  String get g93SeqStepsSquares =>
+      'Tambah 1, lalu 4, lalu 9, lalu 16: bilangan kuadrat.';
+
+  @override
+  String get g93SeqStepsPrimes =>
+      'Tambah 2, lalu 3, lalu 5, lalu 7: bilangan prima.';
+
+  @override
+  String get g93SeqTetrahedral =>
+      'Tambahkan bilangan segitiga 1, 3, 6, 10 … berurutan.';
+
+  @override
+  String get g93SeqCubesPlusOne => 'Bilangan kubik ditambah 1.';
+
+  @override
+  String get g93SeqCentredSquares =>
+      'Tambah 4, lalu 8, lalu 12: langkahnya bertambah 4.';
+
+  @override
+  String get g93SeqPowersPlusN => '2ⁿ + n: pangkat dua ditambah posisinya.';
+
+  @override
+  String get g93SeqCollatz =>
+      'Bagi dua bilangan genap; bilangan ganjil dikali 3 tambah 1.';
+
+  @override
+  String get g93SeqAddDigits => 'Tambahkan digit-digit angka itu ke dirinya.';
+
+  @override
+  String g93SeqOneMoreDigit(Object a) {
+    return 'Tulis satu $a lagi di akhir.';
+  }
+
+  @override
+  String get g93SeqNextDigit => 'Tulis digit berikutnya di akhir.';
+
+  @override
+  String get g93SeqTimesMinusTwo => 'Kalikan −2 setiap kali.';
+
+  @override
+  String g93SeqTakeAwayMore(Object a, Object b, Object c) {
+    return 'Kurangi $a, lalu $b, lalu $c: satu lebih banyak setiap kali.';
+  }
+
+  @override
+  String get g93SeqDivideThree => 'Bagi 3 setiap kali.';
+
+  @override
+  String get g93SeqTimesTwoThree => 'Kalikan 2, lalu 3, bergantian.';
+
+  @override
+  String get g93SeqPrimeSquares => 'Kuadrat bilangan prima.';
+
+  @override
+  String get g93SeqSumBefore =>
+      'Setiap angka adalah jumlah semua angka sebelumnya.';
+
+  @override
+  String g93SeqAddDouble(Object a) {
+    return 'Tambah $a, lalu kalikan dua, bergantian.';
+  }
+
+  @override
+  String get commonOpAdd => 'Tambah';
+
+  @override
+  String get commonOpSubtract => 'Kurangi';
+
+  @override
+  String get commonOpMultiply => 'Kali';
+
+  @override
+  String get commonOpDivide => 'Bagi';
+
+  @override
+  String commonPlace(Object number) {
+    return 'Tempat $number';
+  }
+
+  @override
+  String get commonUsed => 'terpakai';
+
+  @override
+  String commonMadeFrom(Object expression) {
+    return 'dari $expression';
+  }
+
+  @override
+  String get commonRound => 'Ronde';
+
+  @override
+  String commonPoints(num count) {
+    return '$count poin';
+  }
+
+  @override
+  String get commonNextRound => 'Ronde berikutnya';
+
+  @override
+  String get commonRight => 'Benar!';
+
+  @override
+  String get commonMinus => 'Minus';
+
+  @override
+  String get commonLives => 'Nyawa';
+
+  @override
+  String get commonOutOfLives => 'Nyawa habis';
+
+  @override
+  String commonRightCount(Object count) {
+    return '$count benar';
+  }
+
+  @override
+  String get commonNewRun => 'Permainan baru';
+
+  @override
+  String get commonYourPick => 'pilihanmu';
+
+  @override
+  String commonSecondsCount(num count) {
+    return '$count detik';
+  }
+
+  @override
+  String get g91Objective =>
+      'Gunakan keempat angka, masing-masing sekali, dengan + − × ÷ untuk mendapat 24.';
+
+  @override
+  String get g91Rule1 =>
+      'Ketuk angka, operasi, lalu angka lain: keduanya menjadi hasilnya, di tempat angka kedua.';
+
+  @override
+  String get g91Rule2 =>
+      'Lanjutkan sampai tersisa satu angka. Jika 24, kamu menang.';
+
+  @override
+  String get g91Rule3 =>
+      'Pembagian bersifat tepat — pecahan seperti 8/3 tetap disimpan.';
+
+  @override
+  String get g91Rule4 =>
+      'Urungkan membatalkan satu langkah. Setiap soal bisa diselesaikan.';
+
+  @override
+  String get g91Rule5 =>
+      'Selesaikan soal berturut-turut untuk membangun runtunan. Petunjuk, jawaban, atau melewati mengakhirinya.';
+
+  @override
+  String get g91Tip1 =>
+      'Cari dua angka yang bersama-sama menjadi 24 — 3 dan 8, 4 dan 6, 2 dan 12 — lalu coba bentuk salah satunya dari sisanya.';
+
+  @override
+  String get g91Tip2 =>
+      'Soal sulit butuh pecahan di tengah jalan, atau jawabannya sangat sedikit.';
+
+  @override
+  String get g91DivZero => 'Tidak bisa membagi dengan nol.';
+
+  @override
+  String g91NotTwentyFour(Object value) {
+    return 'Hasilnya $value, bukan 24 — urungkan dan coba lagi.';
+  }
+
+  @override
+  String get g91NoLonger =>
+      '24 tidak bisa lagi dibuat dari angka ini — urungkan.';
+
+  @override
+  String g91NextStep(Object step) {
+    return 'Langkah berikutnya: $step';
+  }
+
+  @override
+  String g91WithHelp(Object expression) {
+    return '$expression — dengan bantuan';
+  }
+
+  @override
+  String get g91NextDeal => 'Soal berikutnya';
+
+  @override
+  String get g91OneAnswer => 'Satu jawaban';
+
+  @override
+  String get g91TapNumber => 'Ketuk sebuah angka.';
+
+  @override
+  String get g91NowOperation => 'Sekarang operasi — atau angka lain.';
+
+  @override
+  String get g91NowSecond => 'Sekarang angka kedua.';
+
+  @override
+  String get g91Answer => 'Jawaban';
+
+  @override
+  String get g92Objective =>
+      'Gabungkan enam angka dengan + − × ÷ untuk mendekati target sedekat mungkin.';
+
+  @override
+  String get g92Rule2 =>
+      'Setiap langkah harus menghasilkan bilangan bulat di atas nol. Tidak semua angka harus dipakai.';
+
+  @override
+  String get g92Rule3 =>
+      'Kena target maka ronde selesai. Jika tidak, tekan Selesai: angka terdekatmu yang dihitung.';
+
+  @override
+  String get g92Rule4 =>
+      'Tepat dapat 10, selisih sampai 5 dapat 7, sampai 10 dapat 5. Satu permainan lima ronde; setiap target bisa dibuat tepat.';
+
+  @override
+  String get g92Tip1 =>
+      'Dekati target dengan angka besar dulu, lalu perbaiki selisihnya dengan angka kecil.';
+
+  @override
+  String get g92Tip2 =>
+      'Cara biasa: kalikan dengan angka kecil lalu tambah atau kurangi angka lain.';
+
+  @override
+  String get g92SubOrder =>
+      'Kurangi yang lebih kecil dari yang lebih besar — hasil tetap di atas nol.';
+
+  @override
+  String get g92NotExact => 'Itu tidak habis dibagi.';
+
+  @override
+  String g92Exact(Object expression, Object target) {
+    return 'Tepat! $expression = $target. +10';
+  }
+
+  @override
+  String g92ClosestPts(Object value, Object off, Object points) {
+    return 'Terdekat: $value, selisih $off. +$points';
+  }
+
+  @override
+  String g92OneWay(Object answer, Object target) {
+    return 'Salah satu cara: $answer = $target';
+  }
+
+  @override
+  String g92RoundsDetail(Object scores, Object max) {
+    return 'Ronde: $scores (dari $max)';
+  }
+
+  @override
+  String get g92Dealing => 'Membagikan…';
+
+  @override
+  String g92TargetLabel(Object target) {
+    return 'Target $target';
+  }
+
+  @override
+  String g92ClosestSoFar(Object value, Object off) {
+    return 'Terdekat sejauh ini: $value (selisih $off).';
+  }
+
+  @override
+  String g92DonePoints(num count) {
+    return 'Selesai — $count poin';
+  }
+
+  @override
+  String get g94Objective => 'Temukan satu dari lima yang tidak cocok.';
+
+  @override
+  String get g94Rule1 =>
+      'Empat item punya kesamaan — bentuk, warna, jenis angka, kelompok kata. Ketuk yang kelima.';
+
+  @override
+  String get g94Rule2 =>
+      'Setiap ronde punya tepat satu jawaban; alasannya ditampilkan setelah kamu memilih.';
+
+  @override
+  String get g94Rule3 =>
+      'Satu permainan 100 ronde dengan 3 nyawa. Pilihan salah mengurangi satu nyawa.';
+
+  @override
+  String get g94Rule4 =>
+      'Ronde makin sulit: bentuk berbeda dalam lebih banyak cara, angka mengikuti aturan yang lebih halus, dan kata berasal dari kelompok yang lebih dekat.';
+
+  @override
+  String get g94Tip1 =>
+      'Periksa setiap ciri bergiliran: untuk bentuk, bentuknya, warna, isian, dan ukuran.';
+
+  @override
+  String get g94Tip2 =>
+      'Untuk angka, coba genap dan ganjil, kelipatan, kuadrat, dan prima.';
+
+  @override
+  String g94AllRounds(Object count) {
+    return 'Semua $count ronde!';
+  }
+
+  @override
+  String g94OutOfLivesAt(Object round) {
+    return 'Nyawa habis di ronde $round';
+  }
+
+  @override
+  String g94RoundOf(Object round, Object total) {
+    return 'Ronde $round dari $total: mana yang tidak cocok?';
+  }
+
+  @override
+  String get g94TapOdd => 'Ketuk yang berbeda.';
+
+  @override
+  String g94RightReason(Object reason) {
+    return 'Benar! $reason';
+  }
+
+  @override
+  String g94WrongReason(Object reason) {
+    return 'Bukan yang itu. $reason';
+  }
+
+  @override
+  String g94Item(Object number) {
+    return 'Item $number';
+  }
+
+  @override
+  String get g94TheOdd => 'yang berbeda';
+
+  @override
+  String get g95Objective =>
+      'Perhatikan pola yang digambar di titik-titik, lalu gambar lagi.';
+
+  @override
+  String get g95Rule1 => 'Pola digambar garis demi garis, lalu disembunyikan.';
+
+  @override
+  String get g95Rule2 =>
+      'Gambar dengan sekali usap — atau ketuk titik-titik berurutan. Garis yang melewati titik belum terpakai ikut menyertakannya, seperti kunci ponsel.';
+
+  @override
+  String get g95Rule3 =>
+      'Angkat jari untuk memeriksa. Pola dimulai dari 4 titik dan bertambah satu setiap dua jawaban benar, sampai 9.';
+
+  @override
+  String get g95Rule4 =>
+      'Kamu punya 3 nyawa. Pola salah mengurangi satu dan menunjukkan yang benar.';
+
+  @override
+  String get g95Tip1 =>
+      'Ucapkan bentuknya dalam hati: \"turun, menyamping, naik diagonal\".';
+
+  @override
+  String get g95Tip2 => 'Perhatikan titik awalnya — titik pertama dilingkari.';
+
+  @override
+  String get g95Watch => 'Perhatikan…';
+
+  @override
+  String g95DrawNow(num count) {
+    return 'Sekarang gambar — $count titik.';
+  }
+
+  @override
+  String g95DotsOf(Object drawn, Object total) {
+    return '$drawn dari $total titik.';
+  }
+
+  @override
+  String get g95NotQuite => 'Belum tepat — pola yang benar berwarna hijau.';
+
+  @override
+  String get g95ClearDrawing => 'Hapus gambarku';
+
+  @override
+  String g95PatternsRight(num count) {
+    return '$count pola benar';
+  }
+
+  @override
+  String g95DotPattern(Object count) {
+    return 'Pola $count titik';
+  }
+
+  @override
+  String get g95NextPattern => 'Pola berikutnya';
+
+  @override
+  String g95Drawn(Object order) {
+    return 'digambar ke-$order';
+  }
+
+  @override
+  String g95PatternOrder(Object order) {
+    return 'pola ke-$order';
+  }
+
+  @override
+  String get g96Objective =>
+      'Temukan opsi yang merupakan bentuk diputar — bukan dibalik.';
+
+  @override
+  String get g96Rule1 =>
+      'Satu opsi adalah bentuk yang diputar seperempat, setengah, atau tiga perempat putaran. Lainnya adalah bayangan cerminnya, atau bentuk dengan satu kotak dipindah.';
+
+  @override
+  String g96Rule2(Object seconds) {
+    return 'Setiap ronde $seconds detik. Pilihan benar dapat 10 ditambah satu poin per detik tersisa.';
+  }
+
+  @override
+  String g96Rule3(Object rounds) {
+    return 'Satu permainan $rounds ronde; bentuknya makin besar.';
+  }
+
+  @override
+  String get g96Tip1 => 'Pilih satu ujung bentuk dan ikuti putarannya.';
+
+  @override
+  String get g96Tip2 =>
+      'Bayangan cermin tidak akan pernah cocok jika diputar — lihat di sisi mana tonjolannya.';
+
+  @override
+  String get g96QuarterCw => 'seperempat putaran searah jarum jam';
+
+  @override
+  String get g96HalfTurn => 'setengah putaran';
+
+  @override
+  String get g96QuarterCcw => 'seperempat putaran berlawanan jarum jam';
+
+  @override
+  String g96TimeUp(Object option, Object turn) {
+    return 'Waktu habis! Opsi $option adalah $turn.';
+  }
+
+  @override
+  String g96RightTurn(Object turn, Object points) {
+    return 'Benar — $turn. +$points';
+  }
+
+  @override
+  String g96NotThat(Object option, Object turn) {
+    return 'Bukan yang itu. Opsi $option adalah $turn.';
+  }
+
+  @override
+  String g96RightOf(Object right, Object total) {
+    return '$right dari $total benar';
+  }
+
+  @override
+  String g96Shape(Object shape) {
+    return 'Bentuk: $shape';
+  }
+
+  @override
+  String get g96Which => 'Mana yang diputar, bukan dibalik?';
+
+  @override
+  String g96TimeLeft(num count) {
+    return 'Sisa waktu $count detik';
+  }
+
+  @override
+  String g96Option(Object number) {
+    return 'Opsi $number';
+  }
+
+  @override
+  String get g96TheTurned => 'bentuk yang diputar';
+
+  @override
+  String get g97Objective => 'Ketuk nama warna tinta kata itu — bukan katanya.';
+
+  @override
+  String get g97Rule1 => 'BIRU tertulis dengan tinta merah: ketuk MERAH.';
+
+  @override
+  String get g97Rule2 =>
+      'Kadang kata itu sama dengan warna tintanya, jadi tidak bisa sekadar dihindari.';
+
+  @override
+  String g97Rule3(Object seconds, Object penalty) {
+    return 'Kamu punya $seconds detik. Setiap jawaban salah memakan $penalty detik dan mengakhiri runtunanmu.';
+  }
+
+  @override
+  String get g97Rule4 =>
+      'Di akhir kamu melihat efek Stroop-mu sendiri: berapa lama lebih lambat saat kata dan tinta tidak cocok.';
+
+  @override
+  String get g97Tip1 =>
+      'Lihat warnanya, bukan hurufnya — buat pandanganmu sedikit kabur.';
+
+  @override
+  String get g97Tip2 =>
+      'Ketepatan penting: satu kesalahan memakan lebih banyak waktu daripada jawaban yang hati-hati.';
+
+  @override
+  String g97Summary(num mistakes, Object streak) {
+    return '$mistakes kesalahan, runtunan terbaik $streak.';
+  }
+
+  @override
+  String g97Slowed(Object ms) {
+    return 'Kata yang tidak cocok memperlambatmu $ms md';
+  }
+
+  @override
+  String g97Faster(Object ms) {
+    return 'Kamu $ms md lebih cepat pada kata yang tidak cocok';
+  }
+
+  @override
+  String g97Effect(Object effect, Object summary) {
+    return '$effect. $summary';
+  }
+
+  @override
+  String g97SecondsShort(Object count) {
+    return '$count dtk';
+  }
+
+  @override
+  String get g97NameInk => 'Sebutkan warna TINTA,\nbukan katanya.';
+
+  @override
+  String g97WordInInk(Object word, Object ink) {
+    return 'Kata $word, warna tinta: $ink';
+  }
+
+  @override
+  String g97RightStreak(Object streak) {
+    return 'Benar — runtunan $streak';
+  }
+
+  @override
+  String g97WrongPenalty(Object penalty) {
+    return 'Salah — −$penalty dtk';
+  }
+
+  @override
+  String get g98Objective => 'Ketuk begitu panel berubah hijau.';
+
+  @override
+  String get g98Rule1 =>
+      'Ketuk panel untuk mulai. Tunggu selama gelap — waktu tunggunya acak.';
+
+  @override
+  String get g98Rule2 => 'Saat berubah hijau, ketuk secepat mungkin.';
+
+  @override
+  String g98Rule3(Object ms) {
+    return 'Mengetuk sebelum hijau, atau dalam $ms md setelahnya (lebih cepat dari reaksi siapa pun, jadi menebak), adalah start palsu: ronde diulang.';
+  }
+
+  @override
+  String get g98Rule4 => 'Sepuluh ronde; skormu adalah rata-ratanya.';
+
+  @override
+  String get g98Tip1 => 'Letakkan satu jari tepat di atas panel.';
+
+  @override
+  String get g98Tip2 => 'Lihat panelnya, bukan jarinya.';
+
+  @override
+  String get g98TapToStart => 'Ketuk untuk mulai';
+
+  @override
+  String g98RoundsCount(num count) {
+    return '$count ronde';
+  }
+
+  @override
+  String get g98Tap => 'KETUK!';
+
+  @override
+  String get g98WaitGreen => 'Tunggu hijau…';
+
+  @override
+  String g98RoundOf(Object round, Object total) {
+    return 'Ronde $round dari $total';
+  }
+
+  @override
+  String get g98TooSoon => 'Terlalu cepat!';
+
+  @override
+  String g98TryAgain(Object round) {
+    return 'Ketuk untuk mengulang ronde $round';
+  }
+
+  @override
+  String g98Ms(Object ms) {
+    return '$ms md';
+  }
+
+  @override
+  String g98TapForRound(Object round) {
+    return 'Ketuk untuk ronde $round';
+  }
+
+  @override
+  String g98AverageOf(Object count) {
+    return 'Rata-rata dari $count';
+  }
+
+  @override
+  String get g98AvgMs => 'Rata md';
+
+  @override
+  String get g98BestMs => 'Terbaik md';
+
+  @override
+  String g98AverageMs(Object ms) {
+    return 'Rata-rata $ms md';
+  }
+
+  @override
+  String g98FastSlow(Object fastest, Object slowest) {
+    return 'Tercepat $fastest md, terlambat $slowest md';
+  }
+
+  @override
+  String g98FalseStarts(num count) {
+    return '$count start palsu';
+  }
+
+  @override
+  String get g100Objective => 'Gulirkan bola ke tujuan tanpa jatuh ke lubang.';
+
+  @override
+  String get g100Rule1 =>
+      'Usap, pakai panah atau tombol panah untuk memiringkan papan. Bola menggelinding sampai dihentikan dinding.';
+
+  @override
+  String get g100Rule2 =>
+      'Bola yang melewati tujuan akan masuk: level selesai.';
+
+  @override
+  String get g100Rule3 =>
+      'Melewati lubang juga membuatnya jatuh — dan kembali ke awal.';
+
+  @override
+  String g100Rule4(Object levels) {
+    return 'Setiap level menunjukkan par-nya, langkah paling sedikit yang mungkin. Selesaikan level untuk membuka yang berikutnya; ada $levels.';
+  }
+
+  @override
+  String get g100Tip1 =>
+      'Berpikir mundur: dinding mana yang bisa menghentikan bola segaris dengan tujuan?';
+
+  @override
+  String get g100Tip2 =>
+      'Petunjuk menunjukkan langkah pertama dari jalan terpendek dari posisi bola.';
+
+  @override
+  String get g100IntoHole => 'Masuk lubang — kembali ke awal.';
+
+  @override
+  String g100LevelIn(num moves, Object level) {
+    return 'Level $level dalam $moves langkah';
+  }
+
+  @override
+  String get g100ThatIsPar => 'Itu par!';
+
+  @override
+  String g100LevelInfo(Object level, Object total, Object size) {
+    return 'Level $level/$total · $size×$size';
+  }
+
+  @override
+  String g100Holes(num count) {
+    return '$count lubang';
+  }
+
+  @override
+  String g100BallAt(
+    Object ballRow,
+    Object ballCol,
+    Object goalRow,
+    Object goalCol,
+  ) {
+    return 'Bola di baris $ballRow, kolom $ballCol; tujuan di baris $goalRow, kolom $goalCol';
+  }
+
+  @override
+  String g100Try(Object direction) {
+    return 'Coba ke $direction.';
+  }
+
+  @override
+  String get g100Swipe => 'Usap untuk memiringkan papan.';
+
+  @override
+  String g100Tilt(Object direction) {
+    return 'Miringkan ke $direction';
+  }
 }
