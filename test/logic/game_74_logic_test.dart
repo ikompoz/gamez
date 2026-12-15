@@ -156,9 +156,8 @@ void main() {
       for (var trial = 0; trial < 300; trial++) {
         final rows = [
           for (var r = 0; r < 3; r++)
-            [
-              for (var c = 0; c < 4; c++) random.nextDouble() < 0.55 ? 'o' : '_',
-            ].join(),
+            [for (var c = 0; c < 4; c++) random.nextDouble() < 0.55 ? 'o' : '_']
+                .join(),
         ];
         final finish = (random.nextInt(3), random.nextInt(4));
         final game = PegGame.fromRows(rows, finish: finish);

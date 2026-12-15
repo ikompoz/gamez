@@ -43,9 +43,10 @@ void main() {
       final produced = <String>{};
       for (var seed = 0; seed < 60; seed++) {
         produced.add(
-          MagicSquareGame(level: MagicLevel.three, random: Random(seed))
-              .solution
-              .toString(),
+          MagicSquareGame(
+            level: MagicLevel.three,
+            random: Random(seed),
+          ).solution.toString(),
         );
       }
 
@@ -81,8 +82,11 @@ void main() {
         for (var seed = 0; seed < 20; seed++) {
           final game = MagicSquareGame(level: level, random: Random(seed));
 
-          expect(MagicSquareGame.isMagic(game.solution), isTrue,
-              reason: '${level.label} seed $seed is not magic');
+          expect(
+            MagicSquareGame.isMagic(game.solution),
+            isTrue,
+            reason: '${level.label} seed $seed is not magic',
+          );
         }
       }
     });
@@ -92,11 +96,16 @@ void main() {
       // safe if every line still sums to 34, so that is checked directly
       // rather than assumed.
       for (var seed = 0; seed < 60; seed++) {
-        final game =
-            MagicSquareGame(level: MagicLevel.four, random: Random(seed));
+        final game = MagicSquareGame(
+          level: MagicLevel.four,
+          random: Random(seed),
+        );
 
-        expect(MagicSquareGame.isMagic(game.solution), isTrue,
-            reason: 'seed $seed broke the square');
+        expect(
+          MagicSquareGame.isMagic(game.solution),
+          isTrue,
+          reason: 'seed $seed broke the square',
+        );
       }
     });
 
@@ -106,9 +115,10 @@ void main() {
       final seen = <String>{};
       for (var seed = 0; seed < 60; seed++) {
         seen.add(
-          MagicSquareGame(level: MagicLevel.four, random: Random(seed))
-              .solution
-              .toString(),
+          MagicSquareGame(
+            level: MagicLevel.four,
+            random: Random(seed),
+          ).solution.toString(),
         );
       }
 
@@ -119,8 +129,11 @@ void main() {
       for (final level in MagicLevel.values) {
         final game = MagicSquareGame(level: level, random: Random(1));
 
-        expect(game.solution.toSet(), hasLength(game.cellCount),
-            reason: level.label);
+        expect(
+          game.solution.toSet(),
+          hasLength(game.cellCount),
+          reason: level.label,
+        );
         for (var n = 1; n <= game.cellCount; n++) {
           expect(game.solution, contains(n), reason: '${level.label}: $n');
         }
@@ -132,8 +145,11 @@ void main() {
         final game = MagicSquareGame(level: level, random: Random(2));
 
         expect(game.givens, isNotEmpty, reason: level.label);
-        expect(game.givens.length, lessThan(game.cellCount),
-            reason: '${level.label} gave the whole board away');
+        expect(
+          game.givens.length,
+          lessThan(game.cellCount),
+          reason: '${level.label} gave the whole board away',
+        );
 
         for (var i = 0; i < game.cellCount; i++) {
           if (game.isGiven(i)) {
@@ -172,9 +188,17 @@ void main() {
 
   group('placing numbers', () {
     test('a number lands in an empty cell', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       expect(game.place(0, 5), isTrue);
       expect(game.valueAt(0), 5);
@@ -182,9 +206,17 @@ void main() {
     });
 
     test('null clears a cell', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
       game.place(0, 5);
 
       expect(game.place(0, null), isTrue);
@@ -194,9 +226,17 @@ void main() {
     test('a number already on the board moves', () {
       // Each number appears once, so placing it again lifts it from where
       // it was — which is what dragging a tile means.
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       game.place(0, 5);
       game.place(4, 5);
@@ -229,9 +269,17 @@ void main() {
     });
 
     test('numbers outside the range are refused', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       expect(game.place(0, 0), isFalse);
       expect(game.place(0, 10), isFalse);
@@ -239,18 +287,34 @@ void main() {
     });
 
     test('out-of-bounds cells are refused', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       expect(game.place(-1, 1), isFalse);
       expect(game.place(99, 1), isFalse);
     });
 
     test('remaining numbers exclude what is placed', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       expect(game.remainingNumbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
@@ -279,9 +343,17 @@ void main() {
 
   group('lines', () {
     test('rows, columns and diagonals read correctly', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
       game.revealSolution();
 
       expect(game.rowAt(0), [2, 7, 6]);
@@ -291,9 +363,17 @@ void main() {
     });
 
     test('a complete correct line is satisfied', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
       game.revealSolution();
 
       expect(game.isLineSatisfied(game.rowAt(0)), isTrue);
@@ -301,9 +381,17 @@ void main() {
     });
 
     test('a complete wrong line is broken', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       game.place(0, 1);
       game.place(1, 2);
@@ -315,9 +403,17 @@ void main() {
 
     test('a part-filled line is neither', () {
       // The player is still working on it; flagging it would be noise.
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       game.place(0, 1);
 
@@ -327,9 +423,17 @@ void main() {
     });
 
     test('satisfiedLines counts the finished lines', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       expect(game.satisfiedLines, 0);
 
@@ -354,9 +458,17 @@ void main() {
       // Judged by the rules rather than a stored answer. A 3x3 dealt with
       // three givens is ambiguous about 5% of the time, and every
       // completion of it is a legitimate magic square.
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       // A different one of the eight, placed by hand.
       const other = [4, 9, 2, 3, 5, 7, 8, 1, 6];
@@ -374,9 +486,17 @@ void main() {
     });
 
     test('a full board with a wrong line is not solved', () {
-      final game = MagicSquareGame.fromSolution(
-        const [2, 7, 6, 9, 5, 1, 4, 3, 8],
-      );
+      final game = MagicSquareGame.fromSolution(const [
+        2,
+        7,
+        6,
+        9,
+        5,
+        1,
+        4,
+        3,
+        8,
+      ]);
 
       for (var i = 0; i < 9; i++) {
         game.place(i, i + 1);

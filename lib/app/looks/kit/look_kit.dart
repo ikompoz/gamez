@@ -714,7 +714,11 @@ class LookModeTile extends StatelessWidget {
 
 /// "3 in a row" during play. Shown by the caller for a moment.
 class LookStreakCallout extends StatelessWidget {
-  const LookStreakCallout({super.key, required this.count, required this.label});
+  const LookStreakCallout({
+    super.key,
+    required this.count,
+    required this.label,
+  });
 
   /// Right answers in a row.
   final int count;

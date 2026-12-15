@@ -49,7 +49,9 @@ class LookPage extends StatelessWidget {
                     icon: Directionality.of(context) == TextDirection.rtl
                         ? Icons.arrow_forward_rounded
                         : Icons.arrow_back_rounded,
-                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
                     onTap: onBack ?? () => Navigator.of(context).maybePop(),
                   ),
                 ),

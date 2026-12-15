@@ -102,8 +102,11 @@ void main() {
         seen.add(game.current.type);
       }
 
-      expect(seen.toSet(), hasLength(7),
-          reason: 'a seven-bag must not repeat within a bag');
+      expect(
+        seen.toSet(),
+        hasLength(7),
+        reason: 'a seven-bag must not repeat within a bag',
+      );
     });
 
     test('nextPiece peeks without consuming', () {
@@ -222,8 +225,11 @@ void main() {
       final below = ghost.copyWith(row: ghost.row + 1);
 
       expect(game.isValid(ghost), isTrue);
-      expect(game.isValid(below), isFalse,
-          reason: 'the ghost must be as low as the piece can go');
+      expect(
+        game.isValid(below),
+        isFalse,
+        reason: 'the ghost must be as low as the piece can go',
+      );
     });
 
     test('matches where a hard drop lands', () {
@@ -244,10 +250,7 @@ void main() {
       final result = game.hardDrop();
 
       expect(result.topOut, isFalse);
-      expect(
-        game.board.expand((row) => row).any((cell) => cell != -1),
-        isTrue,
-      );
+      expect(game.board.expand((row) => row).any((cell) => cell != -1), isTrue);
     });
 
     test('scores two points per row dropped', () {
@@ -311,8 +314,10 @@ void main() {
 
   group('line clears', () {
     /// A row filled except for columns 0 and 1 — an O-piece-shaped gap.
-    List<int> rowWithGap({int cols = 10}) =>
-        [for (var c = 0; c < cols; c++) if (c < 2) -1 else 0];
+    List<int> rowWithGap({int cols = 10}) => [
+      for (var c = 0; c < cols; c++)
+        if (c < 2) -1 else 0,
+    ];
 
     test('completing two rows at once clears both', () {
       // The O is 2x2, so dropping it into a two-wide, two-deep gap completes

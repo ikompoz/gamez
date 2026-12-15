@@ -63,15 +63,12 @@ void main() {
       });
 
       for (final size in const [Size(320, 568), Size(390, 844)]) {
-        testWidgets(
-          'opens without overflow at ${size.width.toInt()}×'
-          '${size.height.toInt()}',
-          (tester) async {
-            await _open(tester, game, size);
-            expect(tester.takeException(), isNull);
-            await tester.pumpWidget(const SizedBox());
-          },
-        );
+        testWidgets('opens without overflow at ${size.width.toInt()}×'
+            '${size.height.toInt()}', (tester) async {
+          await _open(tester, game, size);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        });
       }
 
       testWidgets('labels everything a player can tap', (tester) async {

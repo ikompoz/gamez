@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_08_nonogram/logic.dart';
 
 /// Parses `#` as filled, anything else as empty.
-List<List<bool>> _grid(List<String> rows) =>
-    [for (final row in rows) [for (final ch in row.split('')) ch == '#']];
+List<List<bool>> _grid(List<String> rows) => [
+  for (final row in rows) [for (final ch in row.split('')) ch == '#'],
+];
 
 void main() {
   group('runsOf', () {
@@ -16,10 +17,11 @@ void main() {
     });
 
     test('describes several runs', () {
-      expect(
-        NonogramGame.runsOf([true, false, true, true, false, true]),
-        [1, 2, 1],
-      );
+      expect(NonogramGame.runsOf([true, false, true, true, false, true]), [
+        1,
+        2,
+        1,
+      ]);
     });
 
     test('an empty line reads as zero', () {
@@ -67,8 +69,11 @@ void main() {
         [3],
       ]) {
         for (final candidate in NonogramGame.lineCandidates(clue, 7)) {
-          expect(NonogramGame.runsOf(candidate), clue,
-              reason: 'candidate for $clue did not match');
+          expect(
+            NonogramGame.runsOf(candidate),
+            clue,
+            reason: 'candidate for $clue did not match',
+          );
         }
       }
     });
@@ -81,11 +86,7 @@ void main() {
 
   group('clue generation', () {
     test('row and column clues describe the solution', () {
-      final game = NonogramGame.fromSolution(_grid([
-        '##.',
-        '.#.',
-        '..#',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['##.', '.#.', '..#']));
 
       expect(game.rowClues, [
         [2],
@@ -100,11 +101,7 @@ void main() {
     });
 
     test('an empty row is described by zero', () {
-      final game = NonogramGame.fromSolution(_grid([
-        '...',
-        '###',
-        '...',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['...', '###', '...']));
 
       expect(game.rowClues.first, [0]);
     });
@@ -150,8 +147,10 @@ void main() {
     test('avoids near-empty and near-full boards', () {
       for (var seed = 0; seed < 8; seed++) {
         final game = NonogramGame(random: Random(seed));
-        final filled =
-            game.solution.expand((row) => row).where((v) => v).length;
+        final filled = game.solution
+            .expand((row) => row)
+            .where((v) => v)
+            .length;
         final total = game.size * game.size;
 
         expect(filled, greaterThan(total * 0.2), reason: 'seed $seed');
@@ -160,10 +159,14 @@ void main() {
     });
 
     test('board size follows the difficulty', () {
-      expect(NonogramGame(level: NonogramLevel.easy, random: Random(1)).size,
-          NonogramLevel.easy.size);
-      expect(NonogramGame(level: NonogramLevel.hard, random: Random(1)).size,
-          NonogramLevel.hard.size);
+      expect(
+        NonogramGame(level: NonogramLevel.easy, random: Random(1)).size,
+        NonogramLevel.easy.size,
+      );
+      expect(
+        NonogramGame(level: NonogramLevel.hard, random: Random(1)).size,
+        NonogramLevel.hard.size,
+      );
     });
 
     test('starts with every cell unknown', () {
@@ -185,29 +188,20 @@ void main() {
 
   group('hasUniqueSolution', () {
     test('accepts a puzzle with one answer', () {
-      final game = NonogramGame.fromSolution(_grid([
-        '##',
-        '..',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['##', '..']));
       expect(game.hasUniqueSolution(), isTrue);
     });
 
     test('rejects a puzzle with several answers', () {
       // A diagonal pair: the clues cannot distinguish the two diagonals.
-      final game = NonogramGame.fromSolution(_grid([
-        '#.',
-        '.#',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['#.', '.#']));
       expect(game.hasUniqueSolution(), isFalse);
     });
   });
 
   group('marking', () {
-    NonogramGame fixture() => NonogramGame.fromSolution(_grid([
-          '##.',
-          '.#.',
-          '..#',
-        ]));
+    NonogramGame fixture() =>
+        NonogramGame.fromSolution(_grid(['##.', '.#.', '..#']));
 
     test('toggling fills a cell and toggling again clears it', () {
       final game = fixture();
@@ -270,11 +264,8 @@ void main() {
   });
 
   group('solving', () {
-    NonogramGame fixture() => NonogramGame.fromSolution(_grid([
-          '##.',
-          '.#.',
-          '..#',
-        ]));
+    NonogramGame fixture() =>
+        NonogramGame.fromSolution(_grid(['##.', '.#.', '..#']));
 
     test('a fresh puzzle is not solved', () {
       expect(fixture().isSolved, isFalse);
@@ -300,8 +291,11 @@ void main() {
       game.toggleFilled(1, 1);
       game.toggleFilled(2, 2);
 
-      expect(game.isSolved, isFalse,
-          reason: 'a filled cell that is not in the picture blocks the win');
+      expect(
+        game.isSolved,
+        isFalse,
+        reason: 'a filled cell that is not in the picture blocks the win',
+      );
     });
 
     test('crosses do not affect solving', () {
@@ -337,11 +331,7 @@ void main() {
 
   group('clue completion', () {
     test('a row reads complete when its marks match its clue', () {
-      final game = NonogramGame.fromSolution(_grid([
-        '##.',
-        '.#.',
-        '..#',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['##.', '.#.', '..#']));
 
       expect(game.isRowComplete(0), isFalse);
 
@@ -351,22 +341,14 @@ void main() {
     });
 
     test('a column reads complete when its marks match its clue', () {
-      final game = NonogramGame.fromSolution(_grid([
-        '##.',
-        '.#.',
-        '..#',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['##.', '.#.', '..#']));
 
       game.toggleFilled(0, 0);
       expect(game.isColComplete(0), isTrue);
     });
 
     test('the right count in the wrong place is not complete', () {
-      final game = NonogramGame.fromSolution(_grid([
-        '##.',
-        '...',
-        '...',
-      ]));
+      final game = NonogramGame.fromSolution(_grid(['##.', '...', '...']));
 
       // Two filled cells, but split rather than adjacent.
       game.toggleFilled(0, 0);
@@ -378,10 +360,7 @@ void main() {
   group('board invariants', () {
     test('marks are not modifiable through the public getter', () {
       final game = NonogramGame(random: Random(1));
-      expect(
-        () => game.marks[0][0] = CellMark.filled,
-        throwsUnsupportedError,
-      );
+      expect(() => game.marks[0][0] = CellMark.filled, throwsUnsupportedError);
     });
 
     test('fromSolution copies rather than aliases its input', () {

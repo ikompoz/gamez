@@ -98,8 +98,11 @@ void main() {
 
     test('the optimum is two to the power N minus one', () {
       for (final discs in HanoiGame.discOptions) {
-        expect(HanoiGame(discs: discs).optimalMoves, (1 << discs) - 1,
-            reason: '$discs discs');
+        expect(
+          HanoiGame(discs: discs).optimalMoves,
+          (1 << discs) - 1,
+          reason: '$discs discs',
+        );
       }
     });
 
@@ -257,8 +260,11 @@ void main() {
         for (var p = 0; p < HanoiGame.pegCount; p++) {
           final discs = game.peg(p);
           for (var i = 1; i < discs.length; i++) {
-            expect(discs[i], lessThan(discs[i - 1]),
-                reason: 'peg $p went out of order at step $step');
+            expect(
+              discs[i],
+              lessThan(discs[i - 1]),
+              reason: 'peg $p went out of order at step $step',
+            );
           }
         }
       }
@@ -455,8 +461,11 @@ void main() {
     test('the opening solution is exactly the optimum', () {
       for (final discs in HanoiGame.discOptions) {
         final game = HanoiGame(discs: discs);
-        expect(game.solution().length, game.optimalMoves,
-            reason: '$discs discs');
+        expect(
+          game.solution().length,
+          game.optimalMoves,
+          reason: '$discs discs',
+        );
       }
     });
 
@@ -489,8 +498,11 @@ void main() {
         if (game.isSolved) break;
         final hint = game.hint();
         expect(hint, isNotNull, reason: 'step $step');
-        expect(game.canMove(hint!.from, hint.to), isTrue,
-            reason: 'step $step suggested an illegal move');
+        expect(
+          game.canMove(hint!.from, hint.to),
+          isTrue,
+          reason: 'step $step suggested an illegal move',
+        );
 
         state = (state * 1103515245 + 12345) & 0x7fffffff;
         if (state % 4 == 0) {
@@ -516,8 +528,11 @@ void main() {
         }
 
         expect(game.isSolved, isTrue, reason: '$discs discs');
-        expect(game.moves, game.optimalMoves,
-            reason: '$discs discs should take the optimal route');
+        expect(
+          game.moves,
+          game.optimalMoves,
+          reason: '$discs discs should take the optimal route',
+        );
       }
     });
 
@@ -535,14 +550,23 @@ void main() {
           final solution = game.solution();
           final replay = HanoiGame.fromPegs(pegs, discs: discs);
           for (final move in solution) {
-            expect(replay.move(move.from, move.to), isTrue,
-                reason: '$discs discs: illegal move in the solution');
+            expect(
+              replay.move(move.from, move.to),
+              isTrue,
+              reason: '$discs discs: illegal move in the solution',
+            );
           }
 
-          expect(replay.isSolved, isTrue,
-              reason: '$discs discs: the solution did not finish');
-          expect(solution.length, bfsShortest(positionOf(pegs, discs), discs),
-              reason: '$discs discs: not the shortest route');
+          expect(
+            replay.isSolved,
+            isTrue,
+            reason: '$discs discs: the solution did not finish',
+          );
+          expect(
+            solution.length,
+            bfsShortest(positionOf(pegs, discs), discs),
+            reason: '$discs discs: not the shortest route',
+          );
         }
         expect(checked, greaterThan(20), reason: '$discs discs');
       }
@@ -560,8 +584,11 @@ void main() {
 
       expect(game.peg(1).length, greaterThan(game.peg(2).length));
       expect(game.solution().length, 5);
-      expect(game.solution().last.to, 2,
-          reason: 'the empty peg finishes sooner here');
+      expect(
+        game.solution().last.to,
+        2,
+        reason: 'the empty peg finishes sooner here',
+      );
     });
 
     test('movesRemaining falls as the puzzle is played', () {

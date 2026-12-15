@@ -105,10 +105,8 @@ import 'package:gamez/games/game_98_reaction_time/game_screen.dart' as g98;
 import 'package:gamez/games/game_99_cipher_decode/game_screen.dart' as g99;
 import 'package:gamez/games/game_100_sliding_maze/game_screen.dart' as g100;
 
-Widget _wrap(Widget child) => MaterialApp(
-      theme: ThemeData.dark(useMaterial3: true),
-      home: child,
-    );
+Widget _wrap(Widget child) =>
+    MaterialApp(theme: ThemeData.dark(useMaterial3: true), home: child);
 
 Future<void> _smoke(WidgetTester tester, Widget game) async {
   SharedPreferences.setMockInitialValues({});
@@ -127,103 +125,316 @@ void main() {
   group('Game smoke tests', () {
     testWidgets('01 – 2048', (t) async => _smoke(t, const g01.GameScreen()));
     testWidgets('02 – Sudoku', (t) async => _smoke(t, const g02.GameScreen()));
-    testWidgets('03 – Minesweeper', (t) async => _smoke(t, const g03.GameScreen()));
+    testWidgets(
+      '03 – Minesweeper',
+      (t) async => _smoke(t, const g03.GameScreen()),
+    );
     testWidgets('04 – Snake', (t) async => _smoke(t, const g04.GameScreen()));
     testWidgets('05 – Tetris', (t) async => _smoke(t, const g05.GameScreen()));
-    testWidgets('06 – 15 Puzzle', (t) async => _smoke(t, const g06.GameScreen()));
-    testWidgets('07 – Connect Four', (t) async => _smoke(t, const g07.GameScreen()));
-    testWidgets('08 – Nonogram', (t) async => _smoke(t, const g08.GameScreen()));
+    testWidgets(
+      '06 – 15 Puzzle',
+      (t) async => _smoke(t, const g06.GameScreen()),
+    );
+    testWidgets(
+      '07 – Connect Four',
+      (t) async => _smoke(t, const g07.GameScreen()),
+    );
+    testWidgets(
+      '08 – Nonogram',
+      (t) async => _smoke(t, const g08.GameScreen()),
+    );
     testWidgets('09 – Wordle', (t) async => _smoke(t, const g09.GameScreen()));
-    testWidgets('10 – Lights Out', (t) async => _smoke(t, const g10.GameScreen()));
-    testWidgets('11 – Mastermind', (t) async => _smoke(t, const g11.GameScreen()));
-    testWidgets('12 – Flood Fill', (t) async => _smoke(t, const g12.GameScreen()));
-    testWidgets('13 – Flow Free', (t) async => _smoke(t, const g13.GameScreen()));
+    testWidgets(
+      '10 – Lights Out',
+      (t) async => _smoke(t, const g10.GameScreen()),
+    );
+    testWidgets(
+      '11 – Mastermind',
+      (t) async => _smoke(t, const g11.GameScreen()),
+    );
+    testWidgets(
+      '12 – Flood Fill',
+      (t) async => _smoke(t, const g12.GameScreen()),
+    );
+    testWidgets(
+      '13 – Flow Free',
+      (t) async => _smoke(t, const g13.GameScreen()),
+    );
     testWidgets('14 – Sokoban', (t) async => _smoke(t, const g14.GameScreen()));
     testWidgets('15 – Pipes', (t) async => _smoke(t, const g15.GameScreen()));
-    testWidgets('16 – Simon Says', (t) async => _smoke(t, const g16.GameScreen()));
-    testWidgets('17 – Memory Match', (t) async => _smoke(t, const g17.GameScreen()));
-    testWidgets('18 – Battleship', (t) async => _smoke(t, const g18.GameScreen()));
+    testWidgets(
+      '16 – Simon Says',
+      (t) async => _smoke(t, const g16.GameScreen()),
+    );
+    testWidgets(
+      '17 – Memory Match',
+      (t) async => _smoke(t, const g17.GameScreen()),
+    );
+    testWidgets(
+      '18 – Battleship',
+      (t) async => _smoke(t, const g18.GameScreen()),
+    );
     testWidgets('19 – Hangman', (t) async => _smoke(t, const g19.GameScreen()));
-    testWidgets('20 – Word Search', (t) async => _smoke(t, const g20.GameScreen()));
-    testWidgets('21 – Mini Crossword', (t) async => _smoke(t, const g21.GameScreen()));
-    testWidgets('22 – 8 Puzzle', (t) async => _smoke(t, const g22.GameScreen()));
+    testWidgets(
+      '20 – Word Search',
+      (t) async => _smoke(t, const g20.GameScreen()),
+    );
+    testWidgets(
+      '21 – Mini Crossword',
+      (t) async => _smoke(t, const g21.GameScreen()),
+    );
+    testWidgets(
+      '22 – 8 Puzzle',
+      (t) async => _smoke(t, const g22.GameScreen()),
+    );
     testWidgets('23 – Kakuro', (t) async => _smoke(t, const g23.GameScreen()));
     testWidgets('24 – Hitori', (t) async => _smoke(t, const g24.GameScreen()));
-    testWidgets('25 – Nurikabe', (t) async => _smoke(t, const g25.GameScreen()));
-    testWidgets('26 – Slitherlink', (t) async => _smoke(t, const g26.GameScreen()));
+    testWidgets(
+      '25 – Nurikabe',
+      (t) async => _smoke(t, const g25.GameScreen()),
+    );
+    testWidgets(
+      '26 – Slitherlink',
+      (t) async => _smoke(t, const g26.GameScreen()),
+    );
     testWidgets('27 – Akari', (t) async => _smoke(t, const g27.GameScreen()));
     testWidgets('28 – Tents', (t) async => _smoke(t, const g28.GameScreen()));
-    testWidgets('29 – Picross Slice', (t) async => _smoke(t, const g29.GameScreen()));
+    testWidgets(
+      '29 – Picross Slice',
+      (t) async => _smoke(t, const g29.GameScreen()),
+    );
     testWidgets('30 – KenKen', (t) async => _smoke(t, const g30.GameScreen()));
-    testWidgets('31 – Alphametics', (t) async => _smoke(t, const g31.GameScreen()));
-    testWidgets('32 – Magic Square', (t) async => _smoke(t, const g32.GameScreen()));
-    testWidgets('33 – Logic Gates', (t) async => _smoke(t, const g33.GameScreen()));
+    testWidgets(
+      '31 – Alphametics',
+      (t) async => _smoke(t, const g31.GameScreen()),
+    );
+    testWidgets(
+      '32 – Magic Square',
+      (t) async => _smoke(t, const g32.GameScreen()),
+    );
+    testWidgets(
+      '33 – Logic Gates',
+      (t) async => _smoke(t, const g33.GameScreen()),
+    );
     testWidgets('34 – Nim', (t) async => _smoke(t, const g34.GameScreen()));
-    testWidgets('35 – Dots & Boxes', (t) async => _smoke(t, const g35.GameScreen()));
-    testWidgets('36 – Tic-Tac-Toe', (t) async => _smoke(t, const g36.GameScreen()));
+    testWidgets(
+      '35 – Dots & Boxes',
+      (t) async => _smoke(t, const g35.GameScreen()),
+    );
+    testWidgets(
+      '36 – Tic-Tac-Toe',
+      (t) async => _smoke(t, const g36.GameScreen()),
+    );
     testWidgets('37 – Gomoku', (t) async => _smoke(t, const g37.GameScreen()));
     testWidgets('38 – Reversi', (t) async => _smoke(t, const g38.GameScreen()));
-    testWidgets('39 – Chess Puzzles', (t) async => _smoke(t, const g39.GameScreen()));
-    testWidgets('40 – Checkers', (t) async => _smoke(t, const g40.GameScreen()));
-    testWidgets('41 – Mahjong Solitaire', (t) async => _smoke(t, const g41.GameScreen()));
-    testWidgets('42 – Klondike Solitaire', (t) async => _smoke(t, const g42.GameScreen()));
-    testWidgets('43 – FreeCell', (t) async => _smoke(t, const g43.GameScreen()));
-    testWidgets('44 – Spider Solitaire', (t) async => _smoke(t, const g44.GameScreen()));
+    testWidgets(
+      '39 – Chess Puzzles',
+      (t) async => _smoke(t, const g39.GameScreen()),
+    );
+    testWidgets(
+      '40 – Checkers',
+      (t) async => _smoke(t, const g40.GameScreen()),
+    );
+    testWidgets(
+      '41 – Mahjong Solitaire',
+      (t) async => _smoke(t, const g41.GameScreen()),
+    );
+    testWidgets(
+      '42 – Klondike Solitaire',
+      (t) async => _smoke(t, const g42.GameScreen()),
+    );
+    testWidgets(
+      '43 – FreeCell',
+      (t) async => _smoke(t, const g43.GameScreen()),
+    );
+    testWidgets(
+      '44 – Spider Solitaire',
+      (t) async => _smoke(t, const g44.GameScreen()),
+    );
     testWidgets('45 – Mancala', (t) async => _smoke(t, const g45.GameScreen()));
-    testWidgets('46 – Towers of Hanoi', (t) async => _smoke(t, const g46.GameScreen()));
+    testWidgets(
+      '46 – Towers of Hanoi',
+      (t) async => _smoke(t, const g46.GameScreen()),
+    );
     testWidgets('47 – Maze', (t) async => _smoke(t, const g47.GameScreen()));
-    testWidgets('48 – Shortest Path', (t) async => _smoke(t, const g48.GameScreen()));
+    testWidgets(
+      '48 – Shortest Path',
+      (t) async => _smoke(t, const g48.GameScreen()),
+    );
     testWidgets('49 – Bridges', (t) async => _smoke(t, const g49.GameScreen()));
-    testWidgets('50 – Binary Puzzle', (t) async => _smoke(t, const g50.GameScreen()));
-    testWidgets('51 – Einstein Riddle', (t) async => _smoke(t, const g51.GameScreen()));
-    testWidgets('52 – Star Battle', (t) async => _smoke(t, const g52.GameScreen()));
-    testWidgets('53 – Thermometers', (t) async => _smoke(t, const g53.GameScreen()));
+    testWidgets(
+      '50 – Binary Puzzle',
+      (t) async => _smoke(t, const g50.GameScreen()),
+    );
+    testWidgets(
+      '51 – Einstein Riddle',
+      (t) async => _smoke(t, const g51.GameScreen()),
+    );
+    testWidgets(
+      '52 – Star Battle',
+      (t) async => _smoke(t, const g52.GameScreen()),
+    );
+    testWidgets(
+      '53 – Thermometers',
+      (t) async => _smoke(t, const g53.GameScreen()),
+    );
     testWidgets('54 – Binairo', (t) async => _smoke(t, const g54.GameScreen()));
-    testWidgets('55 – Skyscrapers', (t) async => _smoke(t, const g55.GameScreen()));
-    testWidgets('56 – Futoshiki', (t) async => _smoke(t, const g56.GameScreen()));
+    testWidgets(
+      '55 – Skyscrapers',
+      (t) async => _smoke(t, const g55.GameScreen()),
+    );
+    testWidgets(
+      '56 – Futoshiki',
+      (t) async => _smoke(t, const g56.GameScreen()),
+    );
     testWidgets('57 – Hidato', (t) async => _smoke(t, const g57.GameScreen()));
     testWidgets('58 – Numbrix', (t) async => _smoke(t, const g58.GameScreen()));
-    testWidgets('59 – Calcudoku', (t) async => _smoke(t, const g59.GameScreen()));
+    testWidgets(
+      '59 – Calcudoku',
+      (t) async => _smoke(t, const g59.GameScreen()),
+    );
     testWidgets('60 – Suguru', (t) async => _smoke(t, const g60.GameScreen()));
-    testWidgets('61 – Galaxies', (t) async => _smoke(t, const g61.GameScreen()));
-    testWidgets('62 – Yin-Yang', (t) async => _smoke(t, const g62.GameScreen()));
-    testWidgets('63 – Dominosa', (t) async => _smoke(t, const g63.GameScreen()));
+    testWidgets(
+      '61 – Galaxies',
+      (t) async => _smoke(t, const g61.GameScreen()),
+    );
+    testWidgets(
+      '62 – Yin-Yang',
+      (t) async => _smoke(t, const g62.GameScreen()),
+    );
+    testWidgets(
+      '63 – Dominosa',
+      (t) async => _smoke(t, const g63.GameScreen()),
+    );
     testWidgets('64 – Masyu', (t) async => _smoke(t, const g64.GameScreen()));
     testWidgets('65 – Creek', (t) async => _smoke(t, const g65.GameScreen()));
-    testWidgets('66 – Mochikoro', (t) async => _smoke(t, const g66.GameScreen()));
-    testWidgets('67 – Shakashaka', (t) async => _smoke(t, const g67.GameScreen()));
-    testWidgets('68 – Block Puzzle', (t) async => _smoke(t, const g68.GameScreen()));
+    testWidgets(
+      '66 – Mochikoro',
+      (t) async => _smoke(t, const g66.GameScreen()),
+    );
+    testWidgets(
+      '67 – Shakashaka',
+      (t) async => _smoke(t, const g67.GameScreen()),
+    );
+    testWidgets(
+      '68 – Block Puzzle',
+      (t) async => _smoke(t, const g68.GameScreen()),
+    );
     testWidgets('69 – Tangram', (t) async => _smoke(t, const g69.GameScreen()));
-    testWidgets('70 – Pentomino Fit', (t) async => _smoke(t, const g70.GameScreen()));
-    testWidgets('71 – Color Sort', (t) async => _smoke(t, const g71.GameScreen()));
-    testWidgets('72 – Water Sort', (t) async => _smoke(t, const g72.GameScreen()));
-    testWidgets('73 – Ball Sort', (t) async => _smoke(t, const g73.GameScreen()));
-    testWidgets('74 – Peg Solitaire', (t) async => _smoke(t, const g74.GameScreen()));
+    testWidgets(
+      '70 – Pentomino Fit',
+      (t) async => _smoke(t, const g70.GameScreen()),
+    );
+    testWidgets(
+      '71 – Color Sort',
+      (t) async => _smoke(t, const g71.GameScreen()),
+    );
+    testWidgets(
+      '72 – Water Sort',
+      (t) async => _smoke(t, const g72.GameScreen()),
+    );
+    testWidgets(
+      '73 – Ball Sort',
+      (t) async => _smoke(t, const g73.GameScreen()),
+    );
+    testWidgets(
+      '74 – Peg Solitaire',
+      (t) async => _smoke(t, const g74.GameScreen()),
+    );
     testWidgets('75 – Hi-Q', (t) async => _smoke(t, const g75.GameScreen()));
-    testWidgets('76 – Rush Hour', (t) async => _smoke(t, const g76.GameScreen()));
-    testWidgets('77 – Unblock Me', (t) async => _smoke(t, const g77.GameScreen()));
-    testWidgets('78 – Parking Jam', (t) async => _smoke(t, const g78.GameScreen()));
-    testWidgets('79 – Logic Jigsaw', (t) async => _smoke(t, const g79.GameScreen()));
-    testWidgets('80 – Mirror Maze', (t) async => _smoke(t, const g80.GameScreen()));
-    testWidgets('81 – Laser Box', (t) async => _smoke(t, const g81.GameScreen()));
-    testWidgets('82 – Number Cross', (t) async => _smoke(t, const g82.GameScreen()));
-    testWidgets('83 – Jigsaw Sudoku', (t) async => _smoke(t, const g83.GameScreen()));
-    testWidgets('84 – Arrow Sudoku', (t) async => _smoke(t, const g84.GameScreen()));
-    testWidgets('85 – Killer Sudoku', (t) async => _smoke(t, const g85.GameScreen()));
-    testWidgets('86 – N-Queens', (t) async => _smoke(t, const g86.GameScreen()));
-    testWidgets('87 – Knight\'s Tour', (t) async => _smoke(t, const g87.GameScreen()));
-    testWidgets('88 – Map Coloring', (t) async => _smoke(t, const g88.GameScreen()));
-    testWidgets('89 – Euler Path', (t) async => _smoke(t, const g89.GameScreen()));
+    testWidgets(
+      '76 – Rush Hour',
+      (t) async => _smoke(t, const g76.GameScreen()),
+    );
+    testWidgets(
+      '77 – Unblock Me',
+      (t) async => _smoke(t, const g77.GameScreen()),
+    );
+    testWidgets(
+      '78 – Parking Jam',
+      (t) async => _smoke(t, const g78.GameScreen()),
+    );
+    testWidgets(
+      '79 – Logic Jigsaw',
+      (t) async => _smoke(t, const g79.GameScreen()),
+    );
+    testWidgets(
+      '80 – Mirror Maze',
+      (t) async => _smoke(t, const g80.GameScreen()),
+    );
+    testWidgets(
+      '81 – Laser Box',
+      (t) async => _smoke(t, const g81.GameScreen()),
+    );
+    testWidgets(
+      '82 – Number Cross',
+      (t) async => _smoke(t, const g82.GameScreen()),
+    );
+    testWidgets(
+      '83 – Jigsaw Sudoku',
+      (t) async => _smoke(t, const g83.GameScreen()),
+    );
+    testWidgets(
+      '84 – Arrow Sudoku',
+      (t) async => _smoke(t, const g84.GameScreen()),
+    );
+    testWidgets(
+      '85 – Killer Sudoku',
+      (t) async => _smoke(t, const g85.GameScreen()),
+    );
+    testWidgets(
+      '86 – N-Queens',
+      (t) async => _smoke(t, const g86.GameScreen()),
+    );
+    testWidgets(
+      '87 – Knight\'s Tour',
+      (t) async => _smoke(t, const g87.GameScreen()),
+    );
+    testWidgets(
+      '88 – Map Coloring',
+      (t) async => _smoke(t, const g88.GameScreen()),
+    );
+    testWidgets(
+      '89 – Euler Path',
+      (t) async => _smoke(t, const g89.GameScreen()),
+    );
     testWidgets('90 – Triples', (t) async => _smoke(t, const g90.GameScreen()));
     testWidgets('91 – 24 Game', (t) async => _smoke(t, const g91.GameScreen()));
-    testWidgets('92 – Target Numbers', (t) async => _smoke(t, const g92.GameScreen()));
-    testWidgets('93 – Sequence Guess', (t) async => _smoke(t, const g93.GameScreen()));
-    testWidgets('94 – Odd One Out', (t) async => _smoke(t, const g94.GameScreen()));
-    testWidgets('95 – Pattern Lock', (t) async => _smoke(t, const g95.GameScreen()));
-    testWidgets('96 – Mental Rotation', (t) async => _smoke(t, const g96.GameScreen()));
-    testWidgets('97 – Stroop Challenge', (t) async => _smoke(t, const g97.GameScreen()));
-    testWidgets('98 – Reaction Time', (t) async => _smoke(t, const g98.GameScreen()));
-    testWidgets('99 – Cipher Decoder', (t) async => _smoke(t, const g99.GameScreen()));
-    testWidgets('100 – Sliding Maze', (t) async => _smoke(t, const g100.GameScreen()));
+    testWidgets(
+      '92 – Target Numbers',
+      (t) async => _smoke(t, const g92.GameScreen()),
+    );
+    testWidgets(
+      '93 – Sequence Guess',
+      (t) async => _smoke(t, const g93.GameScreen()),
+    );
+    testWidgets(
+      '94 – Odd One Out',
+      (t) async => _smoke(t, const g94.GameScreen()),
+    );
+    testWidgets(
+      '95 – Pattern Lock',
+      (t) async => _smoke(t, const g95.GameScreen()),
+    );
+    testWidgets(
+      '96 – Mental Rotation',
+      (t) async => _smoke(t, const g96.GameScreen()),
+    );
+    testWidgets(
+      '97 – Stroop Challenge',
+      (t) async => _smoke(t, const g97.GameScreen()),
+    );
+    testWidgets(
+      '98 – Reaction Time',
+      (t) async => _smoke(t, const g98.GameScreen()),
+    );
+    testWidgets(
+      '99 – Cipher Decoder',
+      (t) async => _smoke(t, const g99.GameScreen()),
+    );
+    testWidgets(
+      '100 – Sliding Maze',
+      (t) async => _smoke(t, const g100.GameScreen()),
+    );
   });
 }

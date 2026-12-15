@@ -57,10 +57,12 @@ void main() {
       for (final slot in kTurtleLayout.slots) {
         if (slot.layer == 0) continue;
 
-        final supported = kTurtleLayout.slots.any((other) =>
-            other.layer == slot.layer - 1 &&
-            (other.x - slot.x).abs() < 2 &&
-            (other.y - slot.y).abs() < 2);
+        final supported = kTurtleLayout.slots.any(
+          (other) =>
+              other.layer == slot.layer - 1 &&
+              (other.x - slot.x).abs() < 2 &&
+              (other.y - slot.y).abs() < 2,
+        );
 
         if (!supported) floating.add('$slot');
       }
@@ -80,12 +82,18 @@ void main() {
       final suits = kMahjongKinds.map((k) => k.suit).toSet();
 
       expect(suits, containsAll(TileSuit.values));
-      expect(kMahjongKinds.where((k) => k.suit == TileSuit.circles),
-          hasLength(9));
-      expect(kMahjongKinds.where((k) => k.suit == TileSuit.winds),
-          hasLength(4));
-      expect(kMahjongKinds.where((k) => k.suit == TileSuit.dragons),
-          hasLength(3));
+      expect(
+        kMahjongKinds.where((k) => k.suit == TileSuit.circles),
+        hasLength(9),
+      );
+      expect(
+        kMahjongKinds.where((k) => k.suit == TileSuit.winds),
+        hasLength(4),
+      );
+      expect(
+        kMahjongKinds.where((k) => k.suit == TileSuit.dragons),
+        hasLength(3),
+      );
     });
 
     test('every kind has a distinct id and a symbol', () {
@@ -113,8 +121,9 @@ void main() {
 
     test('any flower matches any other flower', () {
       // The standard exception to "match the identical tile".
-      final flowers =
-          kMahjongKinds.where((k) => k.suit == TileSuit.flowers).toList();
+      final flowers = kMahjongKinds
+          .where((k) => k.suit == TileSuit.flowers)
+          .toList();
 
       expect(flowers.length, greaterThan(1));
       expect(flowers.first.matches(flowers.last), isTrue);
@@ -122,18 +131,21 @@ void main() {
     });
 
     test('any season matches any other season', () {
-      final seasons =
-          kMahjongKinds.where((k) => k.suit == TileSuit.seasons).toList();
+      final seasons = kMahjongKinds
+          .where((k) => k.suit == TileSuit.seasons)
+          .toList();
 
       expect(seasons.length, greaterThan(1));
       expect(seasons.first.matches(seasons.last), isTrue);
     });
 
     test('a flower does not match a season', () {
-      final flower =
-          kMahjongKinds.firstWhere((k) => k.suit == TileSuit.flowers);
-      final season =
-          kMahjongKinds.firstWhere((k) => k.suit == TileSuit.seasons);
+      final flower = kMahjongKinds.firstWhere(
+        (k) => k.suit == TileSuit.flowers,
+      );
+      final season = kMahjongKinds.firstWhere(
+        (k) => k.suit == TileSuit.seasons,
+      );
 
       expect(flower.matches(season), isFalse);
     });
@@ -161,10 +173,16 @@ void main() {
         final game = MahjongGame(random: Random(seed));
 
         for (final (a, b) in game.solutionOrder) {
-          expect(game.isFree(a), isTrue,
-              reason: 'seed $seed: slot $a should be free');
-          expect(game.isFree(b), isTrue,
-              reason: 'seed $seed: slot $b should be free');
+          expect(
+            game.isFree(a),
+            isTrue,
+            reason: 'seed $seed: slot $a should be free',
+          );
+          expect(
+            game.isFree(b),
+            isTrue,
+            reason: 'seed $seed: slot $b should be free',
+          );
 
           game.tapSlot(a);
           game.tapSlot(b);
@@ -192,8 +210,11 @@ void main() {
           ..add(b);
       }
 
-      expect(named.toSet(), hasLength(named.length),
-          reason: 'a slot appears twice');
+      expect(
+        named.toSet(),
+        hasLength(named.length),
+        reason: 'a slot appears twice',
+      );
       expect(named, hasLength(game.totalTiles));
     });
 
@@ -204,8 +225,11 @@ void main() {
         final first = game.tileAt(a)!;
         final second = game.tileAt(b)!;
 
-        expect(first.kind.matches(second.kind), isTrue,
-            reason: '${first.kind.id} does not match ${second.kind.id}');
+        expect(
+          first.kind.matches(second.kind),
+          isTrue,
+          reason: '${first.kind.id} does not match ${second.kind.id}',
+        );
       }
     });
 
@@ -233,17 +257,18 @@ void main() {
 
       // The capstone is the only tile on the top layer, so whatever sits
       // beneath it must be covered.
-      final top = kTurtleLayout.slots
-          .asMap()
-          .entries
-          .firstWhere((e) => e.value.layer == kTurtleLayout.layers - 1);
+      final top = kTurtleLayout.slots.asMap().entries.firstWhere(
+        (e) => e.value.layer == kTurtleLayout.layers - 1,
+      );
 
       expect(game.isFree(top.key), isTrue, reason: 'nothing is above it');
 
-      final beneath = kTurtleLayout.slots.asMap().entries.firstWhere((e) =>
-          e.value.layer == top.value.layer - 1 &&
-          (e.value.x - top.value.x).abs() < 2 &&
-          (e.value.y - top.value.y).abs() < 2);
+      final beneath = kTurtleLayout.slots.asMap().entries.firstWhere(
+        (e) =>
+            e.value.layer == top.value.layer - 1 &&
+            (e.value.x - top.value.x).abs() < 2 &&
+            (e.value.y - top.value.y).abs() < 2,
+      );
 
       expect(game.isFree(beneath.key), isFalse);
     });
@@ -252,12 +277,13 @@ void main() {
       final game = MahjongGame(random: Random(1));
 
       // The bottom row of the shell, left to right.
-      final row = kTurtleLayout.slots
-          .asMap()
-          .entries
-          .where((e) => e.value.layer == 0 && e.value.y == 0)
-          .toList()
-        ..sort((a, b) => a.value.x.compareTo(b.value.x));
+      final row =
+          kTurtleLayout.slots
+              .asMap()
+              .entries
+              .where((e) => e.value.layer == 0 && e.value.y == 0)
+              .toList()
+            ..sort((a, b) => a.value.x.compareTo(b.value.x));
 
       expect(row.length, greaterThan(2));
       expect(game.isFree(row.first.key), isTrue, reason: 'left end');
@@ -329,22 +355,30 @@ void main() {
         orElse: () => first,
       );
 
-      expect(other, isNot(first),
-          reason: 'the deal should offer a non-matching free tile');
+      expect(
+        other,
+        isNot(first),
+        reason: 'the deal should offer a non-matching free tile',
+      );
 
       game.tapSlot(first);
       expect(game.tapSlot(other), isFalse);
 
-      expect(game.selectedSlot, other,
-          reason: 'changing your mind should pick the new tile');
+      expect(
+        game.selectedSlot,
+        other,
+        reason: 'changing your mind should pick the new tile',
+      );
       expect(game.remaining, game.totalTiles);
     });
 
     test('a covered tile cannot be tapped', () {
       final game = MahjongGame(random: Random(1));
 
-      final blocked = List.generate(game.totalTiles, (i) => i)
-          .firstWhere((slot) => !game.isFree(slot));
+      final blocked = List.generate(
+        game.totalTiles,
+        (i) => i,
+      ).firstWhere((slot) => !game.isFree(slot));
 
       expect(game.tapSlot(blocked), isFalse);
       expect(game.selectedSlot, isNull);

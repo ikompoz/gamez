@@ -13,8 +13,12 @@ import 'package:gamez/games/game_71_color_sort/logic.dart';
 
 const _pour = SortConfig(colors: 2, capacity: 3, spareTubes: 1);
 const _small3 = SortConfig(colors: 3, capacity: 3, spareTubes: 1);
-const _balls3 =
-    SortConfig(colors: 3, capacity: 3, spareTubes: 1, mode: MoveMode.single);
+const _balls3 = SortConfig(
+  colors: 3,
+  capacity: 3,
+  spareTubes: 1,
+  mode: MoveMode.single,
+);
 
 /// Whether [tubes] can be solved, by breadth-first search over every legal
 /// move with no pruning at all. Only for tiny configs.
@@ -31,7 +35,9 @@ bool _bruteSolvable(SortConfig config, List<List<int>> tubes) {
       for (var b = 0; b < state.length; b++) {
         final next = SortGame.fromTubes(config, state);
         if (!next.move(a, b)) continue;
-        final tubesAfter = [for (var t = 0; t < state.length; t++) next.tube(t).toList()];
+        final tubesAfter = [
+          for (var t = 0; t < state.length; t++) next.tube(t).toList(),
+        ];
         if (seen.add(key(tubesAfter))) queue.add(tubesAfter);
       }
     }
@@ -101,7 +107,11 @@ void main() {
       // Ball Sort was the same code as Color Sort and poured whole runs.
       final game = SortGame.fromTubes(
         const SortConfig(
-            colors: 2, capacity: 4, spareTubes: 1, mode: MoveMode.single),
+          colors: 2,
+          capacity: 4,
+          spareTubes: 1,
+          mode: MoveMode.single,
+        ),
         [
           [1, 0, 0, 0],
           [0, 1, 1, 1],
@@ -229,7 +239,10 @@ void main() {
 
     test('its plan really solves the deal', () {
       for (var seed = 0; seed < 10; seed++) {
-        final game = SortGame(const SortConfig(colors: 6), random: Random(seed));
+        final game = SortGame(
+          const SortConfig(colors: 6),
+          random: Random(seed),
+        );
         for (final (a, b) in game.solve()!) {
           expect(game.move(a, b), isTrue);
         }
@@ -259,8 +272,11 @@ void main() {
       ]) {
         for (var seed = 0; seed < 5; seed++) {
           final game = SortGame(config, random: Random(seed));
-          expect(game.solve(), isNotNull,
-              reason: '${config.colors} colours seed $seed');
+          expect(
+            game.solve(),
+            isNotNull,
+            reason: '${config.colors} colours seed $seed',
+          );
         }
       }
     });
@@ -268,9 +284,10 @@ void main() {
     test('one spare tube really does reject unsolvable deals', () {
       var rejected = 0;
       for (var seed = 0; seed < 5; seed++) {
-        rejected += SortGame(const SortConfig(colors: 6, spareTubes: 1),
-                random: Random(seed))
-            .dealsRejected;
+        rejected += SortGame(
+          const SortConfig(colors: 6, spareTubes: 1),
+          random: Random(seed),
+        ).dealsRejected;
       }
       expect(rejected, greaterThan(0));
     });
@@ -331,8 +348,11 @@ void main() {
             game.move(move!.$1, move.$2);
             hints++;
           }
-          expect(game.isSolved, isTrue,
-              reason: '${config.colors} colours seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${config.colors} colours seed $seed',
+          );
           expect(hints, lessThanOrEqualTo(planLength));
         }
       }

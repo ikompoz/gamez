@@ -17,8 +17,11 @@ import 'package:gamez/games/game_70_pentomino/logic.dart';
 void _apply(PentominoGame game, List<Placement> plan) {
   for (final step in plan) {
     _orient(game, step.piece, step.orientation);
-    expect(game.place(step.piece, step.top, step.left), isTrue,
-        reason: 'piece ${kPentominoes[step.piece]}');
+    expect(
+      game.place(step.piece, step.top, step.left),
+      isTrue,
+      reason: 'piece ${kPentominoes[step.piece]}',
+    );
   }
 }
 
@@ -63,7 +66,8 @@ void main() {
 
     test('have the classic number of distinct orientations — 63 in all', () {
       final counts = {
-        for (final letter in kPentominoes) letter: distinctShapes(letter).length,
+        for (final letter in kPentominoes)
+          letter: distinctShapes(letter).length,
       };
       expect(counts, {
         'F': 8, 'I': 2, 'L': 8, 'N': 8, 'P': 8, 'T': 4, //
@@ -106,8 +110,11 @@ void main() {
           final turned = game.shapeOf(piece);
           game.flip(piece);
 
-          expect(game.shapeOf(piece).key, _mirror(turned).key,
-              reason: '${kPentominoes[piece]} after $turns turns');
+          expect(
+            game.shapeOf(piece).key,
+            _mirror(turned).key,
+            reason: '${kPentominoes[piece]} after $turns turns',
+          );
         }
       }
     });
@@ -159,8 +166,11 @@ void main() {
       // The old pieces were fixed in one orientation each.
       for (final board in Board.values) {
         final plan = PentominoGame(board: board).solve()!;
-        expect(plan.any((p) => p.orientation != 0), isTrue,
-            reason: board.label);
+        expect(
+          plan.any((p) => p.orientation != 0),
+          isTrue,
+          reason: board.label,
+        );
       }
     });
   });
@@ -305,8 +315,7 @@ void main() {
             final game = PentominoGame();
             _apply(game, [
               for (final step in full)
-                if (step.piece != a && step.piece != b && step.piece != c)
-                  step,
+                if (step.piece != a && step.piece != b && step.piece != c) step,
             ]);
             expect(game.solve(), isNotNull, reason: 'without $a $b $c');
             checked++;

@@ -34,8 +34,10 @@ void main() {
       // Half of all 3x3 layouts are unreachable from the goal, so a naive
       // shuffle deals an impossible puzzle half the time.
       for (var seed = 0; seed < 40; seed++) {
-        final puzzle =
-            SlidingPuzzle(size: kEightPuzzleSize, random: Random(seed));
+        final puzzle = SlidingPuzzle(
+          size: kEightPuzzleSize,
+          random: Random(seed),
+        );
 
         expect(
           SlidingPuzzle.isSolvableLayout(puzzle.tiles, kEightPuzzleSize),
@@ -47,8 +49,10 @@ void main() {
 
     test('a dealt board is not already solved', () {
       for (var seed = 0; seed < 40; seed++) {
-        final puzzle =
-            SlidingPuzzle(size: kEightPuzzleSize, random: Random(seed));
+        final puzzle = SlidingPuzzle(
+          size: kEightPuzzleSize,
+          random: Random(seed),
+        );
 
         expect(puzzle.isSolved, isFalse, reason: 'seed $seed started solved');
       }
@@ -104,28 +108,38 @@ void main() {
     test('the returned taps actually solve the board', () {
       // The count alone could be right while the path is wrong.
       for (var seed = 0; seed < 25; seed++) {
-        final puzzle =
-            SlidingPuzzle(size: kEightPuzzleSize, random: Random(seed));
+        final puzzle = SlidingPuzzle(
+          size: kEightPuzzleSize,
+          random: Random(seed),
+        );
         final taps = EightPuzzleSolver.solve(puzzle.tiles);
 
         expect(taps, isNotNull, reason: 'seed $seed had no solution');
         final finished = _apply(puzzle.tiles, taps!);
 
-        expect(finished.isSolved, isTrue,
-            reason: 'seed $seed: the path did not solve it');
+        expect(
+          finished.isSolved,
+          isTrue,
+          reason: 'seed $seed: the path did not solve it',
+        );
       }
     });
 
     test('every tap in a solution is a legal move', () {
       for (var seed = 0; seed < 15; seed++) {
-        final puzzle =
-            SlidingPuzzle(size: kEightPuzzleSize, random: Random(seed));
+        final puzzle = SlidingPuzzle(
+          size: kEightPuzzleSize,
+          random: Random(seed),
+        );
         final taps = EightPuzzleSolver.solve(puzzle.tiles)!;
 
         final board = SlidingPuzzle.fromTiles(puzzle.tiles);
         for (final tap in taps) {
-          expect(board.canMove(tap), isTrue,
-              reason: 'seed $seed: tap $tap was not legal');
+          expect(
+            board.canMove(tap),
+            isTrue,
+            reason: 'seed $seed: tap $tap was not legal',
+          );
           board.move(tap);
         }
       }
@@ -133,8 +147,10 @@ void main() {
 
     test('the move count matches the path length', () {
       for (var seed = 0; seed < 15; seed++) {
-        final puzzle =
-            SlidingPuzzle(size: kEightPuzzleSize, random: Random(seed));
+        final puzzle = SlidingPuzzle(
+          size: kEightPuzzleSize,
+          random: Random(seed),
+        );
 
         expect(
           EightPuzzleSolver.optimalMoves(puzzle.tiles),
@@ -148,12 +164,17 @@ void main() {
       // Verified independently against a plain breadth-first search, so a
       // bug in the bidirectional search cannot hide behind itself.
       for (var seed = 0; seed < 8; seed++) {
-        final puzzle =
-            SlidingPuzzle(size: kEightPuzzleSize, random: Random(seed));
+        final puzzle = SlidingPuzzle(
+          size: kEightPuzzleSize,
+          random: Random(seed),
+        );
         final claimed = EightPuzzleSolver.optimalMoves(puzzle.tiles)!;
 
-        expect(_plainBfsDistance(puzzle.tiles), claimed,
-            reason: 'seed $seed: not actually optimal');
+        expect(
+          _plainBfsDistance(puzzle.tiles),
+          claimed,
+          reason: 'seed $seed: not actually optimal',
+        );
       }
     });
 
@@ -207,8 +228,7 @@ void main() {
     });
 
     test('solving with the optimal path gives the optimal count', () {
-      final puzzle =
-          SlidingPuzzle(size: kEightPuzzleSize, random: Random(5));
+      final puzzle = SlidingPuzzle(size: kEightPuzzleSize, random: Random(5));
       final optimal = EightPuzzleSolver.optimalMoves(puzzle.tiles)!;
 
       for (final tap in EightPuzzleSolver.solve(puzzle.tiles)!) {

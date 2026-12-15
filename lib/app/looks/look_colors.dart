@@ -158,9 +158,7 @@ class LookColors {
   /// Colour of the game mode with colour index [index].
   Color mode(int index) {
     final own = modes;
-    return own == null || own.isEmpty
-        ? answer(index)
-        : own[index % own.length];
+    return own == null || own.isEmpty ? answer(index) : own[index % own.length];
   }
 
   /// Text and icon colour on [mode] at [index].

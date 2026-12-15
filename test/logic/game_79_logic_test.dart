@@ -66,9 +66,12 @@ void main() {
 
       expect(game.mismatches, isEmpty);
       expect(game.isSolved, isFalse);
-      expect(JigsawGame.fromPieces(1, [
-        [kFlat, kFlat, kFlat, kFlat],
-      ]).isSolved, isTrue);
+      expect(
+        JigsawGame.fromPieces(1, [
+          [kFlat, kFlat, kFlat, kFlat],
+        ]).isSolved,
+        isTrue,
+      );
     });
 
     test('the whole square turned a quarter also wins', () {

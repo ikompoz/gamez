@@ -27,10 +27,8 @@ List<List<int>> _puzzleWithTwoBlanks() {
   return board;
 }
 
-SudokuGame _fixture() => SudokuGame.fromBoards(
-      board: _puzzleWithTwoBlanks(),
-      solution: _solved,
-    );
+SudokuGame _fixture() =>
+    SudokuGame.fromBoards(board: _puzzleWithTwoBlanks(), solution: _solved);
 
 void main() {
   group('isPlacementValid', () {
@@ -295,10 +293,14 @@ void main() {
     });
 
     test('each level defines how many clues to remove', () {
-      expect(Difficulty.easy.cluesRemoved,
-          lessThan(Difficulty.medium.cluesRemoved));
-      expect(Difficulty.medium.cluesRemoved,
-          lessThan(Difficulty.hard.cluesRemoved));
+      expect(
+        Difficulty.easy.cluesRemoved,
+        lessThan(Difficulty.medium.cluesRemoved),
+      );
+      expect(
+        Difficulty.medium.cluesRemoved,
+        lessThan(Difficulty.hard.cluesRemoved),
+      );
     });
   });
 

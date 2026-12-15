@@ -80,8 +80,11 @@ void main() {
     test('never deals an already solved board', () {
       // Dealing a solved board would end the game before it began.
       for (var seed = 0; seed < 40; seed++) {
-        expect(SlidingPuzzle(random: Random(seed)).isSolved, isFalse,
-            reason: 'seed $seed');
+        expect(
+          SlidingPuzzle(random: Random(seed)).isSolved,
+          isFalse,
+          reason: 'seed $seed',
+        );
       }
     });
 

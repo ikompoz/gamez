@@ -10,12 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_44_spider_solitaire/logic.dart';
 
 /// Face-up cards from a list of ranks, bottom of the column first.
-List<SpiderCard> up(List<int> ranks) =>
-    [for (final r in ranks) SpiderCard(r, faceUp: true)];
+List<SpiderCard> up(List<int> ranks) => [
+  for (final r in ranks) SpiderCard(r, faceUp: true),
+];
 
 /// Face-down cards.
-List<SpiderCard> down(List<int> ranks) =>
-    [for (final r in ranks) SpiderCard(r, faceUp: false)];
+List<SpiderCard> down(List<int> ranks) => [
+  for (final r in ranks) SpiderCard(r, faceUp: false),
+];
 
 /// A complete King-to-Ace run.
 List<SpiderCard> fullRun() => up([for (var r = 12; r >= 0; r--) r]);
@@ -101,12 +103,14 @@ void main() {
     test('a new game reshuffles', () {
       final game = SpiderGame(random: Random(7));
       final before = [
-        for (var i = 0; i < SpiderGame.columnCount; i++) game.column(i).last.rank,
+        for (var i = 0; i < SpiderGame.columnCount; i++)
+          game.column(i).last.rank,
       ];
 
       game.newGame();
       final after = [
-        for (var i = 0; i < SpiderGame.columnCount; i++) game.column(i).last.rank,
+        for (var i = 0; i < SpiderGame.columnCount; i++)
+          game.column(i).last.rank,
       ];
 
       expect(after, isNot(equals(before)));
@@ -117,7 +121,10 @@ void main() {
     test('a card lands on the rank directly above it', () {
       // Ranks are indices: 0 is the Ace, so up([6]) is a seven and the card
       // that lands on it is rank 5, a six.
-      final game = SpiderGame.fromColumns([up([5]), up([6])]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+        up([6]),
+      ]);
 
       expect(game.canPlaceRank(5, 1), isTrue);
       expect(game.canPlaceRank(4, 1), isFalse, reason: 'a five is two below');
@@ -125,7 +132,10 @@ void main() {
 
     test('a King may not land on an Ace', () {
       // The shipped version allowed exactly this.
-      final game = SpiderGame.fromColumns([up([12]), up([0])]);
+      final game = SpiderGame.fromColumns([
+        up([12]),
+        up([0]),
+      ]);
 
       expect(game.moveRun(0, 1), isFalse);
       expect(game.column(1).length, 1);
@@ -137,7 +147,10 @@ void main() {
       var wrong = 0;
       for (var moving = 0; moving < kRankCount; moving++) {
         for (var target = 0; target < kRankCount; target++) {
-          final game = SpiderGame.fromColumns([up([moving]), up([target])]);
+          final game = SpiderGame.fromColumns([
+            up([moving]),
+            up([target]),
+          ]);
           if (game.moveRun(0, 1) != (target == moving + 1)) wrong++;
         }
       }
@@ -146,26 +159,37 @@ void main() {
     });
 
     test('equal ranks do not stack', () {
-      final game = SpiderGame.fromColumns([up([5]), up([5])]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+        up([5]),
+      ]);
 
       expect(game.moveRun(0, 1), isFalse);
     });
 
     test('any card may start an empty column', () {
-      final game = SpiderGame.fromColumns([up([9, 5]), []]);
+      final game = SpiderGame.fromColumns([
+        up([9, 5]),
+        [],
+      ]);
 
       expect(game.canPlaceRank(0, 1), isTrue);
       expect(game.canPlaceRank(12, 1), isTrue);
     });
 
     test('nothing lands on a face-down card', () {
-      final game = SpiderGame.fromColumns([up([4]), down([5])]);
+      final game = SpiderGame.fromColumns([
+        up([4]),
+        down([5]),
+      ]);
 
       expect(game.canPlaceRank(4, 1), isFalse);
     });
 
     test('an out-of-range column is refused', () {
-      final game = SpiderGame.fromColumns([up([4])]);
+      final game = SpiderGame.fromColumns([
+        up([4]),
+      ]);
 
       expect(game.canPlaceRank(3, -1), isFalse);
       expect(game.canPlaceRank(3, 99), isFalse);
@@ -174,14 +198,18 @@ void main() {
 
   group('picking up a run', () {
     test('a descending face-up run is movable', () {
-      final game = SpiderGame.fromColumns([up([7, 6, 5])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6, 5]),
+      ]);
 
       expect(game.canPickUp(0, 0), isTrue);
       expect(game.runLengthAt(0, 0), 3);
     });
 
     test('a run with a gap is not movable from below the gap', () {
-      final game = SpiderGame.fromColumns([up([7, 5, 4])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 5, 4]),
+      ]);
 
       expect(game.canPickUp(0, 0), isFalse);
       expect(game.canPickUp(0, 1), isTrue);
@@ -198,20 +226,26 @@ void main() {
 
     test('a run with cards on top of it is pinned', () {
       // 6-5 is a run but the 9 sits above it, so it cannot leave.
-      final game = SpiderGame.fromColumns([up([6, 5, 9])]);
+      final game = SpiderGame.fromColumns([
+        up([6, 5, 9]),
+      ]);
 
       expect(game.canPickUp(0, 0), isFalse);
       expect(game.canPickUp(0, 2), isTrue);
     });
 
     test('an ascending pair is not a run', () {
-      final game = SpiderGame.fromColumns([up([5, 6])]);
+      final game = SpiderGame.fromColumns([
+        up([5, 6]),
+      ]);
 
       expect(game.canPickUp(0, 0), isFalse);
     });
 
     test('out-of-range indices are refused', () {
-      final game = SpiderGame.fromColumns([up([5])]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+      ]);
 
       expect(game.canPickUp(0, -1), isFalse);
       expect(game.canPickUp(0, 5), isFalse);
@@ -228,7 +262,9 @@ void main() {
 
   group('selection', () {
     test('selectLongestRun takes the whole run, not just the top card', () {
-      final game = SpiderGame.fromColumns([up([9, 7, 6, 5])]);
+      final game = SpiderGame.fromColumns([
+        up([9, 7, 6, 5]),
+      ]);
 
       expect(game.selectLongestRun(0), isTrue);
       expect(game.selectedIndex, 1);
@@ -236,7 +272,9 @@ void main() {
     });
 
     test('tapping the held run puts it down', () {
-      final game = SpiderGame.fromColumns([up([7, 6])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6]),
+      ]);
 
       game.select(0, 0);
       expect(game.selectedColumn, 0);
@@ -247,21 +285,27 @@ void main() {
     });
 
     test('selecting an unmovable card changes nothing', () {
-      final game = SpiderGame.fromColumns([up([7, 5])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 5]),
+      ]);
 
       expect(game.select(0, 0), isFalse);
       expect(game.selectedColumn, isNull);
     });
 
     test('canDropOn refuses the column the run came from', () {
-      final game = SpiderGame.fromColumns([up([7, 6])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6]),
+      ]);
 
       game.selectLongestRun(0);
       expect(game.canDropOn(0), isFalse);
     });
 
     test('selectLongestRunAt takes the tapped card when it is movable', () {
-      final game = SpiderGame.fromColumns([up([9, 7, 6, 5])]);
+      final game = SpiderGame.fromColumns([
+        up([9, 7, 6, 5]),
+      ]);
 
       expect(game.selectLongestRunAt(0, 2), isTrue);
       expect(game.selectedIndex, 2, reason: 'the tapped card, not the run');
@@ -271,7 +315,9 @@ void main() {
     test('selectLongestRunAt falls back when the tapped card is buried', () {
       // Cards overlap on screen, so a tap often lands on a card that cannot
       // move on its own. Taking the run below it is what the tap looked like.
-      final game = SpiderGame.fromColumns([up([9, 7, 6, 5])]);
+      final game = SpiderGame.fromColumns([
+        up([9, 7, 6, 5]),
+      ]);
 
       expect(game.selectLongestRunAt(0, 0), isTrue);
       expect(game.selectedIndex, 1, reason: 'the 8 cannot move, the 7-6-5 can');
@@ -279,7 +325,10 @@ void main() {
     });
 
     test('canDropOn is false with nothing held', () {
-      final game = SpiderGame.fromColumns([up([7]), up([8])]);
+      final game = SpiderGame.fromColumns([
+        up([7]),
+        up([8]),
+      ]);
 
       expect(game.canDropOn(1), isFalse);
     });
@@ -287,16 +336,26 @@ void main() {
 
   group('moving', () {
     test('a run moves as a unit', () {
-      final game = SpiderGame.fromColumns([up([7, 6, 5]), up([8])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6, 5]),
+        up([8]),
+      ]);
 
       expect(game.moveRun(0, 1), isTrue);
       expect(game.column(0), isEmpty);
-      expect(game.column(1).map((c) => c.rank), [8, 7, 6, 5],
-          reason: 'the 8 stays put and the run lands on it');
+      expect(game.column(1).map((c) => c.rank), [
+        8,
+        7,
+        6,
+        5,
+      ], reason: 'the 8 stays put and the run lands on it');
     });
 
     test('a move counts once however many cards it carries', () {
-      final game = SpiderGame.fromColumns([up([7, 6, 5]), up([8])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6, 5]),
+        up([8]),
+      ]);
 
       game.moveRun(0, 1);
 
@@ -304,7 +363,10 @@ void main() {
     });
 
     test('an illegal move leaves the board and counter alone', () {
-      final game = SpiderGame.fromColumns([up([7, 6, 5]), up([0])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6, 5]),
+        up([0]),
+      ]);
 
       expect(game.moveRun(0, 1), isFalse);
       expect(game.column(0).length, 3);
@@ -325,14 +387,20 @@ void main() {
     });
 
     test('emptying a column exposes nothing', () {
-      final game = SpiderGame.fromColumns([up([4]), up([5])]);
+      final game = SpiderGame.fromColumns([
+        up([4]),
+        up([5]),
+      ]);
 
       expect(game.moveRun(0, 1), isTrue);
       expect(game.column(0), isEmpty);
     });
 
     test('a run moves onto an empty column', () {
-      final game = SpiderGame.fromColumns([up([9, 7, 6]), []]);
+      final game = SpiderGame.fromColumns([
+        up([9, 7, 6]),
+        [],
+      ]);
 
       expect(game.moveRun(0, 1), isTrue);
       expect(game.column(1).map((c) => c.rank), [7, 6]);
@@ -340,7 +408,11 @@ void main() {
     });
 
     test('moveRun leaves the selection alone when it fails', () {
-      final game = SpiderGame.fromColumns([up([7]), up([0]), up([8])]);
+      final game = SpiderGame.fromColumns([
+        up([7]),
+        up([0]),
+        up([8]),
+      ]);
 
       game.selectLongestRun(2);
       expect(game.moveRun(0, 1), isFalse);
@@ -385,22 +457,28 @@ void main() {
 
     test('a run sitting on other cards still leaves', () {
       final game = SpiderGame.fromColumns([
-        [SpiderCard(3), ...up([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1])],
+        [
+          SpiderCard(3),
+          ...up([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]),
+        ],
         up([0]),
       ]);
 
       expect(game.moveRun(1, 0), isTrue);
       expect(game.completedRuns, 1);
       expect(game.column(0).length, 1);
-      expect(game.column(0).last.faceUp, isTrue,
-          reason: 'the card underneath is exposed');
+      expect(
+        game.column(0).last.faceUp,
+        isTrue,
+        reason: 'the card underneath is exposed',
+      );
     });
 
     test('eight runs wins', () {
-      final game = SpiderGame.fromColumns(
-        [up([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]), up([0])],
-        completedRuns: 7,
-      );
+      final game = SpiderGame.fromColumns([
+        up([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]),
+        up([0]),
+      ], completedRuns: 7);
 
       expect(game.isWon, isFalse);
       game.moveRun(1, 0);
@@ -460,7 +538,11 @@ void main() {
       // Standard Spider. The shipped version dealt regardless, spending the
       // most valuable thing on the board for nothing.
       final game = SpiderGame.fromColumns(
-        [up([5]), [], for (var i = 2; i < 10; i++) up([7])],
+        [
+          up([5]),
+          [],
+          for (var i = 2; i < 10; i++) up([7]),
+        ],
         stock: [up(List.filled(10, 6))],
       );
 
@@ -474,7 +556,11 @@ void main() {
       // Column 0 keeps a card back, otherwise the move that fills the gap
       // just opens another one and the deal stays blocked.
       final game = SpiderGame.fromColumns(
-        [up([9, 7, 6]), [], for (var i = 2; i < 10; i++) up([7])],
+        [
+          up([9, 7, 6]),
+          [],
+          for (var i = 2; i < 10; i++) up([7]),
+        ],
         stock: [up(List.filled(10, 3))],
       );
 
@@ -504,7 +590,10 @@ void main() {
     });
 
     test('isBlockedByEmptyColumn is false once the stock runs out', () {
-      final game = SpiderGame.fromColumns([up([5]), []]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+        [],
+      ]);
 
       expect(game.isBlockedByEmptyColumn, isFalse);
     });
@@ -512,7 +601,10 @@ void main() {
 
   group('undo', () {
     test('puts a moved run back', () {
-      final game = SpiderGame.fromColumns([up([7, 6, 5]), up([8])]);
+      final game = SpiderGame.fromColumns([
+        up([7, 6, 5]),
+        up([8]),
+      ]);
 
       game.moveRun(0, 1);
       expect(game.undo(), isTrue);
@@ -549,8 +641,20 @@ void main() {
       expect(game.undo(), isTrue);
 
       expect(game.completedRuns, 0);
-      expect(game.column(0).map((c) => c.rank),
-          [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+      expect(game.column(0).map((c) => c.rank), [
+        12,
+        11,
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+      ]);
       expect(game.column(1).map((c) => c.rank), [0]);
     });
 
@@ -563,7 +667,11 @@ void main() {
     });
 
     test('unwinds several moves in order', () {
-      final game = SpiderGame.fromColumns([up([5]), up([6]), up([7])]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+        up([6]),
+        up([7]),
+      ]);
 
       game.moveRun(0, 1);
       game.moveRun(1, 2);
@@ -602,8 +710,11 @@ void main() {
           SpiderGame(random: Random(seed)).availableMoves().length,
       ];
 
-      expect(counts.where((c) => c > 0).length, greaterThan(40),
-          reason: 'most openings should offer a move');
+      expect(
+        counts.where((c) => c > 0).length,
+        greaterThan(40),
+        reason: 'most openings should offer a move',
+      );
     });
 
     test('an opening with no moves can still deal', () {
@@ -618,7 +729,11 @@ void main() {
         expect(game.isStuck, isFalse);
       }
 
-      expect(checked, greaterThan(0), reason: 'seeds 0-199 include such a deal');
+      expect(
+        checked,
+        greaterThan(0),
+        reason: 'seeds 0-199 include such a deal',
+      );
     });
 
     test('reports a board with nothing to do', () {
@@ -646,7 +761,8 @@ void main() {
       // Otherwise a board holding one card and nine gaps would report moves
       // forever and never admit it was finished.
       final game = SpiderGame.fromColumns([
-        up([7, 6]), for (var i = 1; i < 10; i++) <SpiderCard>[],
+        up([7, 6]),
+        for (var i = 1; i < 10; i++) <SpiderCard>[],
       ]);
 
       expect(game.availableMoves(), isEmpty);
@@ -664,7 +780,10 @@ void main() {
     });
 
     test('a board with undo left is not stuck', () {
-      final game = SpiderGame.fromColumns([up([5]), up([6])]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+        up([6]),
+      ]);
 
       game.moveRun(0, 1);
 
@@ -677,8 +796,11 @@ void main() {
         final game = SpiderGame(random: Random(seed));
         for (final (from, to) in game.availableMoves()) {
           final copy = SpiderGame(random: Random(seed));
-          expect(copy.moveRun(from, to), isTrue,
-              reason: 'seed $seed: $from -> $to was reported but refused');
+          expect(
+            copy.moveRun(from, to),
+            isTrue,
+            reason: 'seed $seed: $from -> $to was reported but refused',
+          );
         }
       }
     });
@@ -692,7 +814,10 @@ void main() {
     });
 
     test('drops by one per move', () {
-      final game = SpiderGame.fromColumns([up([5]), up([6])]);
+      final game = SpiderGame.fromColumns([
+        up([5]),
+        up([6]),
+      ]);
 
       game.moveRun(0, 1);
 
@@ -759,8 +884,11 @@ void main() {
         totalRuns += game.completedRuns;
       }
 
-      expect(totalRuns, greaterThan(0),
-          reason: 'twenty random games should finish at least one run');
+      expect(
+        totalRuns,
+        greaterThan(0),
+        reason: 'twenty random games should finish at least one run',
+      );
     });
 
     test('undo restores the board exactly', () {
@@ -768,9 +896,12 @@ void main() {
       final rng = Random(21);
 
       String snapshot() => [
-            for (var i = 0; i < SpiderGame.columnCount; i++)
-              game.column(i).map((c) => '${c.rank}${c.faceUp ? 'u' : 'd'}').join(','),
-          ].join('|');
+        for (var i = 0; i < SpiderGame.columnCount; i++)
+          game
+              .column(i)
+              .map((c) => '${c.rank}${c.faceUp ? 'u' : 'd'}')
+              .join(','),
+      ].join('|');
 
       final before = snapshot();
       final applied = <int>[];

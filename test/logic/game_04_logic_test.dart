@@ -41,8 +41,10 @@ void main() {
     });
 
     test('is deterministic for a given seed', () {
-      expect(SnakeGame(random: Random(5)).food,
-          SnakeGame(random: Random(5)).food);
+      expect(
+        SnakeGame(random: Random(5)).food,
+        SnakeGame(random: Random(5)).food,
+      );
     });
 
     test('reset restores the starting state', () {
@@ -135,8 +137,11 @@ void main() {
       );
 
       expect(game.turn(Direction.up), isTrue);
-      expect(game.turn(Direction.down), isFalse,
-          reason: 'down reverses the queued up');
+      expect(
+        game.turn(Direction.down),
+        isFalse,
+        reason: 'down reverses the queued up',
+      );
       expect(game.turn(Direction.left), isTrue);
 
       game.tick();
@@ -287,12 +292,18 @@ void main() {
         ).tickInterval;
       }
 
-      expect(intervalFor(5).inMilliseconds,
-          greaterThan(intervalFor(15).inMilliseconds));
-      expect(intervalFor(15).inMilliseconds,
-          greaterThan(intervalFor(25).inMilliseconds));
-      expect(intervalFor(25).inMilliseconds,
-          greaterThan(intervalFor(40).inMilliseconds));
+      expect(
+        intervalFor(5).inMilliseconds,
+        greaterThan(intervalFor(15).inMilliseconds),
+      );
+      expect(
+        intervalFor(15).inMilliseconds,
+        greaterThan(intervalFor(25).inMilliseconds),
+      );
+      expect(
+        intervalFor(25).inMilliseconds,
+        greaterThan(intervalFor(40).inMilliseconds),
+      );
     });
 
     test('speed bottoms out rather than reaching zero', () {

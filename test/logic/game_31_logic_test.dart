@@ -40,24 +40,33 @@ void main() {
       for (final puzzle in kAlphametics) {
         final game = AlphameticGame(puzzle: puzzle);
 
-        expect(game.countSolutions(limit: 3), 1,
-            reason: '${puzzle.display} does not have one answer');
+        expect(
+          game.countSolutions(limit: 3),
+          1,
+          reason: '${puzzle.display} does not have one answer',
+        );
       }
     });
 
     test('every puzzle uses at most ten letters', () {
       // There are only ten digits, so an eleventh letter is unsolvable.
       for (final puzzle in kAlphametics) {
-        expect(puzzle.letters.length, lessThanOrEqualTo(10),
-            reason: puzzle.display);
+        expect(
+          puzzle.letters.length,
+          lessThanOrEqualTo(10),
+          reason: puzzle.display,
+        );
       }
     });
 
     test('every word is uppercase A-Z', () {
       for (final puzzle in kAlphametics) {
         for (final word in [...puzzle.addends, puzzle.sum]) {
-          expect(RegExp(r'^[A-Z]+$').hasMatch(word), isTrue,
-              reason: '${puzzle.display}: "$word"');
+          expect(
+            RegExp(r'^[A-Z]+$').hasMatch(word),
+            isTrue,
+            reason: '${puzzle.display}: "$word"',
+          );
         }
       }
     });
@@ -316,8 +325,10 @@ void main() {
       game.solve();
       second.stop();
 
-      expect(second.elapsedMicroseconds,
-          lessThanOrEqualTo(first.elapsedMicroseconds));
+      expect(
+        second.elapsedMicroseconds,
+        lessThanOrEqualTo(first.elapsedMicroseconds),
+      );
     });
   });
 

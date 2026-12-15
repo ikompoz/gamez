@@ -34,13 +34,14 @@ const _empty = [
   '..........',
 ];
 
-List<String> _withRow(int row, String text) =>
-    [for (var r = 0; r < 10; r++) r == row ? text : _empty[r]];
+List<String> _withRow(int row, String text) => [
+  for (var r = 0; r < 10; r++) r == row ? text : _empty[r],
+];
 
 /// A piece turned a quarter clockwise.
 Piece _rotate(Piece piece) => Piece(piece.family, [
-      for (final (r, c) in piece.cells) (c, piece.height - 1 - r),
-    ]);
+  for (final (r, c) in piece.cells) (c, piece.height - 1 - r),
+]);
 
 String _key(Piece piece) => piece.rows.join('/');
 
@@ -83,8 +84,11 @@ void main() {
           var turned = piece;
           for (var quarter = 1; quarter < 4; quarter++) {
             turned = _rotate(turned);
-            expect(keys, contains(_key(turned)),
-                reason: '$piece turned $quarter× is missing');
+            expect(
+              keys,
+              contains(_key(turned)),
+              reason: '$piece turned $quarter× is missing',
+            );
           }
         }
       }
@@ -150,11 +154,7 @@ void main() {
 
     test('the gaps in a shape may sit over filled squares', () {
       final game = BlockPuzzleGame.fromRows(
-        [
-          '..........',
-          '.#........',
-          ..._empty.skip(2),
-        ],
+        ['..........', '.#........', ..._empty.skip(2)],
         hand: [_corner],
       );
 
@@ -193,8 +193,7 @@ void main() {
 
   group('clearing and scoring', () {
     test('each square placed scores a point', () {
-      final game =
-          BlockPuzzleGame.fromRows(_empty, hand: [_square3, _single]);
+      final game = BlockPuzzleGame.fromRows(_empty, hand: [_square3, _single]);
       final result = game.place(0, 0, 0)!;
 
       expect(result.points, 9);
@@ -229,10 +228,7 @@ void main() {
       // The square at their crossing belongs to both, so both must be
       // found before either is emptied.
       final game = BlockPuzzleGame.fromRows(
-        [
-          '#########.',
-          for (var r = 1; r < 10; r++) '.........#',
-        ],
+        ['#########.', for (var r = 1; r < 10; r++) '.........#'],
         hand: [_single, _single],
       );
       final result = game.place(0, 0, 9)!;
@@ -354,8 +350,10 @@ void main() {
         for (var r = 0; r < 10; r++)
           [for (var c = 0; c < 10; c++) (r + c).isEven ? '#' : '.'].join(),
       ];
-      final game =
-          BlockPuzzleGame.fromRows(rows, hand: [_square3, _single, _bar5]);
+      final game = BlockPuzzleGame.fromRows(
+        rows,
+        hand: [_square3, _single, _bar5],
+      );
 
       expect(game.isGameOver, isFalse);
       game.place(1, 0, 1);
@@ -441,9 +439,10 @@ void main() {
             top + (piece.height - 1) ~/ 2,
             left + (piece.width - 1) ~/ 2,
           );
-          expect(BlockPuzzleGame.originFor(piece, aim.$1, aim.$2),
-              (top, left),
-              reason: '$piece');
+          expect(BlockPuzzleGame.originFor(piece, aim.$1, aim.$2), (
+            top,
+            left,
+          ), reason: '$piece');
         }
       }
     });
