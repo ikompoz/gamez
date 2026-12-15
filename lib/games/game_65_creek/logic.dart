@@ -48,12 +48,6 @@ enum Difficulty {
 
   const Difficulty({required this.size, required this.shadeFraction});
 
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
-
   String get summary => '$size×$size';
 }
 
@@ -96,7 +90,7 @@ class CreekGame {
       throw ArgumentError.value(
         clueMask,
         'clueMask',
-        'must be ${size + 1}×${size + 1}',
+        'must be ${size + 1}×${size + 1}', // l10n-ignore
       );
     }
 
@@ -483,7 +477,9 @@ class CreekGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// How long generation may run before it gives up.

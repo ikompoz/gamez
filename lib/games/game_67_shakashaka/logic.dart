@@ -82,12 +82,6 @@ enum Difficulty {
 
   const Difficulty({required this.size});
 
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
-
   String get summary => '$size×$size';
 }
 
@@ -639,7 +633,9 @@ class ShakashakaGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// Takes numbers away one at a time while the answer stays unique.

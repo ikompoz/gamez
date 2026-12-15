@@ -42,13 +42,13 @@ Finder _square(int row, int col) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
       (w.properties.label ?? '').startsWith(
-        'Row ${row + 1} column ${col + 1},',
+        'Row ${row + 1}, column ${col + 1},',
       ),
 );
 
 bool _isFilled(WidgetTester tester, int row, int col) => _labels(
   tester,
-  'Row ${row + 1} column ${col + 1},',
+  'Row ${row + 1}, column ${col + 1},',
 ).single.endsWith('filled');
 
 ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(

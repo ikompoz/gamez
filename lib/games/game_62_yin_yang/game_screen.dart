@@ -22,25 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Colour every cell light or dark so that each colour forms '
-      'one connected region, and no 2×2 square is all one colour.',
-  rules: [
-    'Connected means joined edge to edge — touching at a corner does not '
-        'count.',
-    'Every cell ends up one colour or the other; none is left blank.',
-    'Tap a cell to cycle it: blank, light, dark, blank.',
-    'Given cells are marked and cannot be changed.',
-  ],
-  tips: [
-    'Look for a cell where one colour would make a 2×2 block. The other '
-        'colour is then forced.',
-    'A colour cannot be walled off. If colouring a cell would cut a '
-        'region in two, it must be the other colour.',
-    'Corners are a good start: a corner and its two neighbours often '
-        'settle each other.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g62Objective,
+  rules: [l.g62Rule1, l.g62Rule2, l.g62Rule3, l.g62Rule4],
+  tips: [l.g62Tip1, l.g62Tip2, l.g62Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -138,14 +123,13 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Both regions are whole, with no 2×2 block.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g62AllWhole;
 
     if (_checkWork) {
       final blocks = _game.squareBlocks.length;
       if (blocks > 0) {
-        return '$blocks 2×2 ${blocks == 1 ? "square is" : "squares are"} all '
-            'one colour.';
+        return l.g62Blocks(blocks);
       }
 
       // Only worth reporting once the board is full: a half-coloured
@@ -153,51 +137,49 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.emptyCount == 0) {
         final split = _game.splitColours;
         if (split.isNotEmpty) {
-          final names = split
-              .map((colour) => colour == kWhite ? 'light' : 'dark')
-              .join(' and ');
-          return 'The $names ${split.length == 1 ? "region is" : "regions are"} '
-              'in more than one piece.';
+          if (split.length > 1) return l.g62BothSplit;
+          return split.first == kWhite ? l.g62LightSplit : l.g62DarkSplit;
         }
       }
     }
 
     final left = _game.emptyCount;
-    return '$left ${left == 1 ? "cell" : "cells"} left to colour.';
+    return l.g62CellsLeft(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
     final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
 
     return GameScaffold(
-      title: 'Yin-Yang',
-      rules: _rules,
+      title: l.game62Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my colours',
+          tooltip: l.g62ClearColours,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.emptyCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -206,13 +188,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -230,15 +212,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -259,7 +245,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -357,16 +349,18 @@ class _Cell extends StatelessWidget {
       _ => null,
     };
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${switch (colour) {
-            kWhite => 'light',
-            kBlack => 'dark',
-            _ => 'blank',
-          }}'
-          '${given ? ", given" : ""}'
-          '${wrong ? ", in a 2 by 2 square of one colour" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        switch (colour) {
+          kWhite => l.g62Light,
+          kBlack => l.g62Dark,
+          _ => l.commonBlank,
+        },
+        if (given) l.commonGiven,
+        if (wrong) l.g62InBlock,
+      ]),
       button: !given,
       excludeSemantics: true,
       onTap: onTap,

@@ -22,27 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Draw one closed loop through the circles. The loop runs '
-      'between neighbouring cells, never crosses itself, and need not '
-      'visit every cell.',
-  rules: [
-    'A white circle: the loop passes straight through, and must turn in '
-        'at least one of the cells on either side.',
-    'A black circle: the loop turns at the circle, and must run straight '
-        'through both cells on either side.',
-    'Tap between two neighbouring cells to draw or erase that segment.',
-    'Every circle must lie on the loop.',
-  ],
-  tips: [
-    'A black circle on an edge of the grid has only one way to turn, so '
-        'start there.',
-    'Two white circles side by side must both run straight, so the loop '
-        'goes straight along both and has to turn just beyond them.',
-    'A black circle needs two cells of clear run on each side, so it can '
-        'never sit next to the border in the direction it runs.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g64Objective,
+  rules: [l.g64Rule1, l.g64Rule2, l.g64Rule3, l.g64Rule4],
+  tips: [l.g64Tip1, l.g64Tip2, l.g64Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -137,24 +120,22 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'One loop, and every circle obeyed.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g64AllDone;
 
     if (_game.drawnCount == 0) {
-      return 'Tap between two cells to draw a segment.';
+      return l.g64TapBetween;
     }
 
     if (_checkWork) {
       final branches = _game.branchingCells.length;
       if (branches > 0) {
-        return '$branches ${branches == 1 ? "cell has" : "cells have"} more '
-            'than two segments.';
+        return l.g64Branches(branches);
       }
 
       final loose = _game.looseEnds.length;
       if (loose > 0) {
-        return '$loose loose ${loose == 1 ? "end" : "ends"} — the loop must '
-            'close.';
+        return l.g64LooseEnds(loose);
       }
 
       // Circles are only worth reporting once the line closes. Every
@@ -164,45 +145,45 @@ class _GameScreenState extends State<GameScreen> {
       // anything.
       final broken = _game.brokenClues.length;
       if (broken > 0) {
-        return '$broken ${broken == 1 ? "circle is" : "circles are"} not '
-            'satisfied.';
+        return l.g64CirclesBroken(broken);
       }
     }
 
-    return '${_game.drawnCount} segments drawn.';
+    return l.g64SegmentsDrawn(_game.drawnCount);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
 
     return GameScaffold(
-      title: 'Masyu',
-      rules: _rules,
+      title: l.game64Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Erase my loop',
+          tooltip: l.g64EraseLoop,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Circles',
+            label: l.g64Circles,
             value: '${_game.clueCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -211,13 +192,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -239,15 +220,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a segment'),
+            label: Text(
+              l.g64RevealSegment,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -268,7 +253,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -399,10 +390,10 @@ class _EdgeTarget extends StatelessWidget {
       width: width,
       height: height,
       child: Semantics(
-        label:
-            'Segment between row ${r1 + 1} column ${c1 + 1} and row '
-            '${r2 + 1} column ${c2 + 1}'
-            '${drawn ? ", drawn" : ", empty"}',
+        label: joinStates(context.l10n, [
+          context.l10n.g64Segment(r1 + 1, c1 + 1, r2 + 1, c2 + 1),
+          if (drawn) context.l10n.g64Drawn else context.l10n.commonEmpty,
+        ]),
         button: true,
         excludeSemantics: true,
         onTap: onTap,

@@ -16,8 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_67_shakashaka/logic.dart';
 
 /// Whether the stored answer of a fixture breaks no rule.
-bool _legal(List<String> rows) =>
-    ShakashakaGame.fromRows(rows).solutionIsValid;
+bool _legal(List<String> rows) => ShakashakaGame.fromRows(rows).solutionIsValid;
 
 /// Counts answers by trying every filling. Only for tiny boards.
 int _bruteForce(ShakashakaGame game) {
@@ -41,21 +40,11 @@ int _bruteForce(ShakashakaGame game) {
 }
 
 /// The diamond: four triangles round a 2×2, walled in.
-const _diamond = [
-  '####',
-  '#◤◥#',
-  '#◣◢#',
-  '####',
-];
+const _diamond = ['####', '#◤◥#', '#◣◢#', '####'];
 
 /// A 2×2 white square, walled in, with no numbers: it may stay square
 /// or become a diamond.
-const _ambiguous = [
-  '####',
-  '#..#',
-  '#..#',
-  '####',
-];
+const _ambiguous = ['####', '#..#', '#..#', '####'];
 
 void main() {
   group('the rectangle rule', () {
@@ -91,10 +80,7 @@ void main() {
 
     test('two diamonds meeting at a point are two rectangles', () {
       // Areas join across edges, not at points, so this is legal.
-      expect(
-        _legal(['◤◥◤◥', '◣◢◣◢', '####', '####']),
-        isTrue,
-      );
+      expect(_legal(['◤◥◤◥', '◣◢◣◢', '####', '####']), isTrue);
     });
 
     test('a diamond is legal alone but not pressed into a white area', () {
@@ -109,8 +95,12 @@ void main() {
         for (var b = 1; b <= 3; b++) {
           final n = a + b;
           final rows = List.generate(n, (_) => List.filled(n, '#'));
-          for (final (r, c, state)
-              in ShakashakaGame.tiltedRectangleCells(0, b, a, b)) {
+          for (final (r, c, state) in ShakashakaGame.tiltedRectangleCells(
+            0,
+            b,
+            a,
+            b,
+          )) {
             rows[r][c] = switch (state) {
               kTriNE => '◥',
               kTriSE => '◢',
@@ -119,8 +109,11 @@ void main() {
               _ => '.',
             };
           }
-          expect(_legal([for (final row in rows) row.join()]), isTrue,
-              reason: '$a×$b');
+          expect(
+            _legal([for (final row in rows) row.join()]),
+            isTrue,
+            reason: '$a×$b',
+          );
         }
       }
     });
@@ -179,16 +172,18 @@ void main() {
       expect(game.brokenClues, {(0, 1)});
     });
 
-    test('a number short of triangles is broken only once it is closed in',
-        () {
+    test('a number short of triangles is broken only once it is closed in', () {
       final game = ShakashakaGame.fromRows(const [
         '#1##',
         '#..#',
         '#..#',
         '####',
       ]);
-      expect(game.brokenClues, isEmpty,
-          reason: 'the cell beside it is still open');
+      expect(
+        game.brokenClues,
+        isEmpty,
+        reason: 'the cell beside it is still open',
+      );
 
       game.setState(1, 1, kDot);
       expect(game.brokenClues, {(0, 1)});
@@ -209,8 +204,7 @@ void main() {
   });
 
   group('playing', () {
-    test('a tap on a corner places that triangle and a second removes it',
-        () {
+    test('a tap on a corner places that triangle and a second removes it', () {
       final game = ShakashakaGame.fromRows(_ambiguous);
 
       expect(game.toggle(1, 1, kTriNW), isTrue);
@@ -285,12 +279,11 @@ void main() {
   group('mistakes', () {
     test('an untouched board shows no mistakes', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ShakashakaGame(difficulty: difficulty, random: Random(11));
+        final game = ShakashakaGame(difficulty: difficulty, random: Random(11));
 
-        expect(game.mistakes, isEmpty, reason: difficulty.label);
-        expect(game.badPoints, isEmpty, reason: difficulty.label);
-        expect(game.brokenClues, isEmpty, reason: difficulty.label);
+        expect(game.mistakes, isEmpty, reason: difficulty.name);
+        expect(game.badPoints, isEmpty, reason: difficulty.name);
+        expect(game.brokenClues, isEmpty, reason: difficulty.name);
       }
     });
 
@@ -308,11 +301,7 @@ void main() {
     });
 
     test('a triangle that no filling could fix is flagged', () {
-      final game = ShakashakaGame.fromRows(const [
-        '###',
-        '#.#',
-        '###',
-      ]);
+      final game = ShakashakaGame.fromRows(const ['###', '#.#', '###']);
       game.setState(1, 1, kTriNW);
 
       expect(game.badPoints, isNotEmpty);
@@ -332,8 +321,10 @@ void main() {
     });
 
     test('the solved board has no mistakes', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.easy, random: Random(12));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.easy,
+        random: Random(12),
+      );
       game.fillFromSolution();
 
       expect(game.mistakes, isEmpty);
@@ -345,28 +336,34 @@ void main() {
     test('the stored answer wins', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 4; seed++) {
-          final game =
-              ShakashakaGame(difficulty: difficulty, random: Random(seed));
+          final game = ShakashakaGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           game.fillFromSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
 
     test('an untouched board is not a win', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ShakashakaGame(difficulty: difficulty, random: Random(13));
+        final game = ShakashakaGame(difficulty: difficulty, random: Random(13));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
     test('one triangle short is not a win', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.easy, random: Random(14));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.easy,
+        random: Random(14),
+      );
       game.fillFromSolution();
       final (r, c) = [
         for (var r = 0; r < game.size; r++)
@@ -462,8 +459,9 @@ void main() {
         final open = rows.join().split('').where((ch) => ch == '.').length;
         if (open > 7) continue;
 
-        final solved = ShakashakaGame.fromRows(rows)
-            .countSolutions(limit: 1000);
+        final solved = ShakashakaGame.fromRows(
+          rows,
+        ).countSolutions(limit: 1000);
         final brute = _bruteForce(ShakashakaGame.fromRows(rows));
         expect(solved, brute, reason: rows.join('/'));
         checked++;
@@ -472,8 +470,10 @@ void main() {
     });
 
     test('an exhausted search is not reported as unique', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.hard, random: Random(15));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.hard,
+        random: Random(15),
+      );
 
       game.countSolutions(limit: 2, maxSteps: 5);
 
@@ -481,8 +481,10 @@ void main() {
     });
 
     test('a time budget stops a long search', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.hard, random: Random(16));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.hard,
+        random: Random(16),
+      );
 
       final clock = Stopwatch()..start();
       game.countSolutions(limit: 1 << 30, within: Duration.zero);
@@ -494,8 +496,7 @@ void main() {
   group('generated puzzles', () {
     test('a board is dealt at every level', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ShakashakaGame(difficulty: difficulty, random: Random(1));
+        final game = ShakashakaGame(difficulty: difficulty, random: Random(1));
 
         expect(game.size, difficulty.size);
         expect(game.wallCount, greaterThan(0));
@@ -508,11 +509,16 @@ void main() {
       // rule.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              ShakashakaGame(difficulty: difficulty, random: Random(seed));
+          final game = ShakashakaGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -520,11 +526,16 @@ void main() {
     test('every board has exactly one answer', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 4; seed++) {
-          final game =
-              ShakashakaGame(difficulty: difficulty, random: Random(seed));
+          final game = ShakashakaGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -532,42 +543,56 @@ void main() {
 
     test('the answer uses triangles, not only upright rectangles', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ShakashakaGame(difficulty: difficulty, random: Random(2));
+        final game = ShakashakaGame(difficulty: difficulty, random: Random(2));
 
-        expect(game.solutionTriangleCount, greaterThanOrEqualTo(4),
-            reason: difficulty.label);
+        expect(
+          game.solutionTriangleCount,
+          greaterThanOrEqualTo(4),
+          reason: difficulty.name,
+        );
       }
     });
 
     test('numbers are dug out, not all left on', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            ShakashakaGame(difficulty: difficulty, random: Random(3));
+        final game = ShakashakaGame(difficulty: difficulty, random: Random(3));
 
-        expect(game.clueCount, lessThan(game.wallCount),
-            reason: difficulty.label);
+        expect(
+          game.clueCount,
+          lessThan(game.wallCount),
+          reason: difficulty.name,
+        );
       }
     });
 
     test('boards differ between seeds', () {
       final seen = <String>{};
       for (var seed = 0; seed < 10; seed++) {
-        final game =
-            ShakashakaGame(difficulty: Difficulty.easy, random: Random(seed));
-        seen.add([
-          for (var r = 0; r < game.size; r++)
-            for (var c = 0; c < game.size; c++)
-              game.isWall(r, c) ? '#' : '${game.solutionAt(r, c)}',
-        ].join());
+        final game = ShakashakaGame(
+          difficulty: Difficulty.easy,
+          random: Random(seed),
+        );
+        seen.add(
+          [
+            for (var r = 0; r < game.size; r++)
+              for (var c = 0; c < game.size; c++)
+                game.isWall(r, c) ? '#' : '${game.solutionAt(r, c)}',
+          ].join(),
+        );
       }
 
       expect(seen.length, greaterThan(7));
     });
 
     test('the same seed gives the same board', () {
-      final a = ShakashakaGame(difficulty: Difficulty.medium, random: Random(4));
-      final b = ShakashakaGame(difficulty: Difficulty.medium, random: Random(4));
+      final a = ShakashakaGame(
+        difficulty: Difficulty.medium,
+        random: Random(4),
+      );
+      final b = ShakashakaGame(
+        difficulty: Difficulty.medium,
+        random: Random(4),
+      );
 
       for (var r = 0; r < a.size; r++) {
         for (var c = 0; c < a.size; c++) {
@@ -583,16 +608,21 @@ void main() {
         final clock = Stopwatch()..start();
         ShakashakaGame(difficulty: difficulty, random: Random(5));
 
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
   });
 
   group('hints', () {
     test('a hint puts the answer in one cell', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.easy, random: Random(6));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.easy,
+        random: Random(6),
+      );
       final (r, c) = game.revealCell()!;
 
       final answer = game.solutionAt(r, c);
@@ -609,8 +639,10 @@ void main() {
     });
 
     test('hints eventually solve the board', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.medium, random: Random(7));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.medium,
+        random: Random(7),
+      );
       for (var i = 0; i < game.size * game.size; i++) {
         if (game.revealCell() == null) break;
       }
@@ -628,8 +660,10 @@ void main() {
     });
 
     test('changing level deals a board of the new size', () {
-      final game =
-          ShakashakaGame(difficulty: Difficulty.easy, random: Random(8));
+      final game = ShakashakaGame(
+        difficulty: Difficulty.easy,
+        random: Random(8),
+      );
       game.toggle(0, 0, kTriNE);
       game.setDifficulty(Difficulty.medium);
 
@@ -639,16 +673,19 @@ void main() {
 
     test('every level has a label and a summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
       }
     });
 
     test('a fixture must be square and use known cells', () {
-      expect(() => ShakashakaGame.fromRows(const ['..', '...']),
-          throwsArgumentError);
-      expect(() => ShakashakaGame.fromRows(const ['.x', '..']),
-          throwsArgumentError);
+      expect(
+        () => ShakashakaGame.fromRows(const ['..', '...']),
+        throwsArgumentError,
+      );
+      expect(
+        () => ShakashakaGame.fromRows(const ['.x', '..']),
+        throwsArgumentError,
+      );
     });
   });
 }

@@ -49,12 +49,6 @@ enum Difficulty {
   /// Grid width.
   int get cols => maxPip + 2;
 
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
-
   String get summary => '0–$maxPip';
 }
 
@@ -121,7 +115,7 @@ class DominosaGame {
       throw ArgumentError.value(
         solutionId,
         'solutionId',
-        'must match the grid shape',
+        'must match the grid shape', // l10n-ignore
       );
     }
 
@@ -463,7 +457,9 @@ class DominosaGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// How long generation may run before it gives up.

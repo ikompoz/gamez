@@ -348,7 +348,7 @@ class _Square extends StatelessWidget {
     final (row, col) = cell;
     return l.commonCellState(
       l.commonCellAt(row + 1, col + 1),
-      clue == null ? l.g27Wall : l.g27WallNeeding(clue),
+      clue == null ? l.commonWall : l.g27WallNeeding(clue),
     );
   }
 

@@ -19,25 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fit pieces onto the board and clear lines for as long as '
-      'you can.',
-  rules: [
-    'Drag a piece from the tray onto the board. Or tap a piece, then tap '
-        'where its middle should go.',
-    'A row or column with every square filled clears at once.',
-    'Pieces cannot be turned. A new set of three arrives when all three '
-        'are placed.',
-    'The game ends when none of the pieces left will fit.',
-    'Each square placed scores 1. Lines score 10, and clearing several at '
-        'once scores more: 30 for two, 60 for three.',
-  ],
-  tips: [
-    'Keep room for the big 3×3 square and the straight five — they need '
-        'the most space.',
-    'Clearing a row and a column together counts as two lines.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g68Objective,
+  rules: [l.g68Rule1, l.g68Rule2, l.g68Rule3, l.g68Rule4, l.g68Rule5],
+  tips: [l.g68Tip1, l.g68Tip2],
 );
 
 /// Colours for the piece families, in [kFamilies] order.
@@ -78,7 +63,7 @@ class _GameScreenState extends State<GameScreen> {
   /// Squares cleared by the last placement, flashed once.
   Set<(int, int)> _justCleared = {};
 
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   final _boardKey = GlobalKey();
 
@@ -129,7 +114,7 @@ class _GameScreenState extends State<GameScreen> {
   void _tapSquare(int row, int col) {
     final index = _selected;
     if (index == null) {
-      setState(() => _notice = 'Pick a piece first.');
+      setState(() => _notice = (l) => l.commonPickPieceFirst);
       return;
     }
     final piece = _game.pieceAt(index)!;
@@ -142,7 +127,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       _hover = null;
       if (result == null) {
-        _notice = 'That piece does not fit there.';
+        _notice = (l) => l.commonPieceNoFit;
         GameFeel.tap();
         return;
       }
@@ -204,32 +189,33 @@ class _GameScreenState extends State<GameScreen> {
     _place(index, top, left);
   }
 
-  String get _status {
-    if (_game.isGameOver) return 'No room left for any piece.';
-    if (_notice != null) return _notice!;
-    if (_selected != null) return 'Tap where the middle of the piece goes.';
-    return 'Drag a piece onto the board, or tap it and then a square.';
+  String _status(AppLocalizations l) {
+    if (_game.isGameOver) return l.g68NoRoom;
+    if (_notice case final notice?) return notice(l);
+    if (_selected != null) return l.g68TapMiddle;
+    return l.g68DragHint;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final record = _game.score > _bestBefore && _game.score == _best;
 
     return GameScaffold(
-      title: 'Block Puzzle',
-      rules: _rules,
+      title: l.game68Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.piecesPlaced > 0 && !_game.isGameOver,
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Score',
+            label: l.commonScore,
             value: _game.score,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Lines', value: _game.lines),
+          ScorePill.number(label: l.g68Lines, value: _game.lines),
           ScorePill.number(
-            label: 'Best',
+            label: l.commonBest,
             value: _best,
             icon: Icons.emoji_events,
           ),
@@ -238,10 +224,8 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isGameOver
           ? WinBanner(
               outcome: GameOutcome.lost,
-              message: 'No room left',
-              detail:
-                  'Final score: ${_game.score} · '
-                  '${_game.lines} ${_game.lines == 1 ? "line" : "lines"}',
+              message: l.g68NoRoomBanner,
+              detail: l.g68FinalScore(_game.lines, _game.score),
               isNewRecord: record,
               onPlayAgain: _newGame,
             )
@@ -295,9 +279,10 @@ class _GameScreenState extends State<GameScreen> {
         ),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
+        textDirection: context.languageDirection,
       ),
     );
   }
@@ -392,10 +377,12 @@ class _Square extends StatelessWidget {
       color = surface.cell;
     }
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${family != null ? "filled" : "empty"}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (family != null) l.g68Filled else l.commonEmpty,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -457,7 +444,10 @@ class _Tray extends StatelessWidget {
 
     if (piece == null) {
       return Semantics(
-        label: 'Piece ${index + 1} of 3, placed',
+        label: joinStates(context.l10n, [
+          context.l10n.g68PieceOf(index + 1),
+          context.l10n.g68Placed,
+        ]),
         excludeSemantics: true,
         child: const SizedBox.expand(),
       );
@@ -472,13 +462,15 @@ class _Tray extends StatelessWidget {
       color: fits ? color : color.withValues(alpha: 0.3),
     );
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Piece ${index + 1} of 3, ${piece.size} '
-          '${piece.size == 1 ? "square" : "squares"}, '
-          '${piece.width} wide by ${piece.height} tall'
-          '${fits ? "" : ", does not fit anywhere"}'
-          '${isSelected ? ", selected" : ""}',
+      label: joinStates(l, [
+        l.g68PieceOf(index + 1),
+        l.g68Squares(piece.size),
+        l.g68Size(piece.width, piece.height),
+        if (!fits) l.g68FitsNowhere,
+        if (isSelected) l.commonSelected,
+      ]),
       button: true,
       selected: isSelected,
       excludeSemantics: true,

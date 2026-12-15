@@ -76,6 +76,12 @@ String cardSuitName(AppLocalizations l, Enum suit) => switch (suit.name) {
 String cardName(AppLocalizations l, int rank, Enum suit) =>
     l.commonCardName(cardRankName(l, rank), cardSuitName(l, suit));
 
+/// A screen-reader label built from its parts, joined with the language's
+/// list comma ([AppLocalizations.commonCellState]): `joinStates(l,
+/// [l.commonCellAt(1, 2), l.commonEmpty])` reads "Row 1, column 2, empty".
+String joinStates(AppLocalizations l, List<String> parts) =>
+    parts.reduce(l.commonCellState);
+
 final AppLocalizations _english = lookupAppLocalizations(const Locale('en'));
 
 extension L10nContext on BuildContext {

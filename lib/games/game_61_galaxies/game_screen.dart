@@ -22,27 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Divide the whole grid into regions, one around each dot, '
-      'so every region looks the same after a half turn about its dot.',
-  rules: [
-    'Every cell belongs to exactly one region, and every region holds '
-        'exactly one dot.',
-    'A region must be unchanged by a 180° turn about its own dot.',
-    'A region has to be joined up — cells touching only at a corner are '
-        'not connected.',
-    'Tap a cell to give it to the nearest galaxy that can take it. Tap '
-        'again to cycle through the others, and long-press to clear it.',
-  ],
-  tips: [
-    'Each tap claims the cell and its mirror at once, so you are always '
-        'placing a symmetric pair.',
-    'Start at the corners and edges. A cell near the rim can only belong '
-        'to a dot near the same rim, so there is often just one choice.',
-    'A dot in the middle of a cell can own that cell alone; a dot on an '
-        'edge or corner always owns at least two or four.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g61Objective,
+  rules: [l.g61Rule1, l.g61Rule2, l.g61Rule3, l.g61Rule4],
+  tips: [l.g61Tip1, l.g61Tip2, l.g61Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -194,60 +177,58 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every galaxy is whole and symmetric.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g61AllWhole;
 
     if (_checkWork) {
       final broken = _game.disconnectedGalaxies.length;
       if (broken > 0) {
-        return '$broken ${broken == 1 ? "galaxy is" : "galaxies are"} not '
-            'joined up.';
+        return l.g61NotJoined(broken);
       }
       final lopsided = _game.asymmetricCells.length;
       if (lopsided > 0) {
-        return '$lopsided ${lopsided == 1 ? "cell has" : "cells have"} no '
-            'mirror in their galaxy.';
+        return l.g61NoMirror(lopsided);
       }
     }
 
     final left = _game.unclaimedCount;
-    if (left == 0) return 'Every cell is claimed — check the shapes.';
-    return '$left ${left == 1 ? "cell" : "cells"} left to claim. '
-        'Filling galaxy ${_selected + 1}.';
+    if (left == 0) return l.g61AllClaimed;
+    return l.g61LeftClaim(left, _selected + 1);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
     final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
 
     return GameScaffold(
-      title: 'Galaxies',
-      rules: _rules,
+      title: l.game61Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my claims',
+          tooltip: l.g61ClearClaims,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.unclaimedCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -256,14 +237,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : '${_game.difficulty.summary} · '
-                        '${_game.galaxyCount} galaxies',
+                  ? l.commonNotRecordedHint
+                  : l.g61Detail(_game.galaxyCount, _game.difficulty.size),
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -287,9 +267,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           _GalaxyPicker(
@@ -302,7 +283,10 @@ class _GameScreenState extends State<GameScreen> {
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -323,7 +307,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -367,7 +357,10 @@ class _GalaxyPicker extends StatelessWidget {
           final tint = _Cell.tintFor(index);
 
           return Semantics(
-            label: 'Galaxy ${index + 1}${isSelected ? ", selected" : ""}',
+            label: joinStates(context.l10n, [
+              context.l10n.g61Galaxy(index + 1),
+              if (isSelected) context.l10n.commonSelected,
+            ]),
             button: true,
             selected: isSelected,
             excludeSemantics: true,
@@ -393,6 +386,7 @@ class _GalaxyPicker extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
             ),
@@ -615,15 +609,19 @@ class _Cell extends StatelessWidget {
     // that will be refused looks refused before it is made.
     final outOfReach = !isDot && !reachable;
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${galaxy == kUnclaimed ? "unclaimed" : "galaxy ${galaxy + 1}"}'
-          '${isDot ? ", dot" : ""}'
-          '${wrong ? ", breaks a rule" : ""}'
-          '${!isDot && !reachable ? ", out of reach for galaxy ${selected + 1}" : ""}'
-          ', ${candidates.length} '
-          '${candidates.length == 1 ? "option" : "options"}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (galaxy == kUnclaimed)
+          l.g61Unclaimed
+        else
+          l.g61GalaxyCell(galaxy + 1),
+        if (isDot) l.g61Dot,
+        if (wrong) l.commonBreaksRule,
+        if (!isDot && !reachable) l.g61OutOfReach(selected + 1),
+        l.g61Options(candidates.length),
+      ]),
       button: !isDot,
       excludeSemantics: true,
       onTap: onTap,

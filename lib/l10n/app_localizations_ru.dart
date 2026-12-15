@@ -2744,7 +2744,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g24Hint => 'Нажмите на клетку, чтобы закрасить её.';
 
   @override
-  String get g24ShadedState => 'закрашена';
+  String get commonShaded => 'закрашена';
 
   @override
   String get g24CircledState => 'обведена';
@@ -2880,7 +2880,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => 'пусто';
+  String get commonBlank => 'пусто';
 
   @override
   String get g26Line => 'линия';
@@ -2943,7 +2943,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g27Won => 'Все клетки освещены';
 
   @override
-  String get g27Wall => 'стена';
+  String get commonWall => 'стена';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3305,7 +3305,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g32FillOne => 'Заполнить одну клетку';
 
   @override
-  String get g32Placed => 'Поставлено';
+  String get commonPlaced => 'Поставлено';
 
   @override
   String get g32Lines => 'Линии';
@@ -3859,10 +3859,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get g39MateIn2 => 'Мат в 2 хода';
 
   @override
-  String get g39Previous => 'Предыдущая задача';
+  String get commonPuzzlePrevious => 'Предыдущая задача';
 
   @override
-  String get g39Next => 'Следующая задача';
+  String get commonPuzzleNext => 'Следующая задача';
 
   @override
   String g39Title1(Object piece) {
@@ -5534,7 +5534,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => 'Стереть мои пометки';
+  String get commonClearMarks => 'Стереть мои пометки';
 
   @override
   String get g52Stars => 'Звёзды';
@@ -6054,4 +6054,959 @@ class AppLocalizationsRu extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return 'область $region, клеток: $size';
   }
+
+  @override
+  String get g61Objective =>
+      'Разделите всё поле на области, по одной вокруг каждой точки, чтобы каждая область не менялась при повороте на пол-оборота вокруг своей точки.';
+
+  @override
+  String get g61Rule1 =>
+      'Каждая клетка принадлежит ровно одной области, и в каждой области ровно одна точка.';
+
+  @override
+  String get g61Rule2 =>
+      'Область не должна меняться при повороте на 180° вокруг своей точки.';
+
+  @override
+  String get g61Rule3 =>
+      'Область должна быть связной — клетки, касающиеся только углом, не соединены.';
+
+  @override
+  String get g61Rule4 =>
+      'Нажмите на клетку, чтобы отдать её ближайшей галактике, которая может её взять. Нажимайте ещё, чтобы перебрать другие, а долгое нажатие очищает клетку.';
+
+  @override
+  String get g61Tip1 =>
+      'Каждое нажатие занимает клетку и её отражение сразу, так что вы всегда ставите симметричную пару.';
+
+  @override
+  String get g61Tip2 =>
+      'Начинайте с углов и краёв. Клетка у края может принадлежать только точке у того же края, так что выбор часто единственный.';
+
+  @override
+  String get g61Tip3 =>
+      'Точка в центре клетки может владеть только этой клеткой; точка на стороне или в углу всегда владеет минимум двумя или четырьмя.';
+
+  @override
+  String get g61AllWhole => 'Все галактики целы и симметричны.';
+
+  @override
+  String g61NotJoined(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count галактики не связны.',
+      many: '$count галактик не связны.',
+      few: '$count галактики не связны.',
+      one: '$count галактика не связна.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'У $count клетки нет отражения в галактике.',
+      many: 'У $count клеток нет отражения в их галактике.',
+      few: 'У $count клеток нет отражения в их галактике.',
+      one: 'У $count клетки нет отражения в её галактике.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61AllClaimed => 'Все клетки заняты — проверьте формы.';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count свободной клетки. Заполняется галактика $galaxy.',
+      many: 'Осталось $count свободных клеток. Заполняется галактика $galaxy.',
+      few: 'Осталось $count свободные клетки. Заполняется галактика $galaxy.',
+      one: 'Осталась $count свободная клетка. Заполняется галактика $galaxy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61ClearClaims => 'Стереть мою разметку';
+
+  @override
+  String g61Detail(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size · $count галактики',
+      many: '$size×$size · $count галактик',
+      few: '$size×$size · $count галактики',
+      one: '$size×$size · $count галактика',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return 'Галактика $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return 'галактика $number';
+  }
+
+  @override
+  String get g61Unclaimed => 'свободна';
+
+  @override
+  String get g61Dot => 'точка';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return 'недоступна для галактики $number';
+  }
+
+  @override
+  String g61Options(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count варианта',
+      many: '$count вариантов',
+      few: '$count варианта',
+      one: '$count вариант',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62Objective =>
+      'Окрасьте каждую клетку в светлый или тёмный цвет так, чтобы каждый цвет образовал одну связную область и ни один квадрат 2×2 не был одноцветным.';
+
+  @override
+  String get g62Rule1 =>
+      'Связность — по сторонам клеток; касание углом не считается.';
+
+  @override
+  String get g62Rule2 => 'Каждая клетка в итоге окрашена; пустых не остаётся.';
+
+  @override
+  String get g62Rule3 =>
+      'Нажимайте на клетку для смены: пусто, светлая, тёмная, пусто.';
+
+  @override
+  String get g62Rule4 => 'Заданные клетки отмечены и не меняются.';
+
+  @override
+  String get g62Tip1 =>
+      'Ищите клетку, где один цвет дал бы квадрат 2×2. Тогда нужен другой цвет.';
+
+  @override
+  String get g62Tip2 =>
+      'Цвет нельзя отрезать. Если окраска клетки разрежет область надвое, клетка должна быть другого цвета.';
+
+  @override
+  String get g62Tip3 =>
+      'Углы — хорошее начало: угол и два его соседа часто определяют друг друга.';
+
+  @override
+  String get g62AllWhole => 'Обе области цельные, квадратов 2×2 нет.';
+
+  @override
+  String g62Blocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count квадрата 2×2 одного цвета.',
+      many: '$count квадратов 2×2 одного цвета.',
+      few: '$count квадрата 2×2 одного цвета.',
+      one: '$count квадрат 2×2 одного цвета.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62LightSplit => 'Светлая область распалась на части.';
+
+  @override
+  String get g62DarkSplit => 'Тёмная область распалась на части.';
+
+  @override
+  String get g62BothSplit => 'Обе области распались на части.';
+
+  @override
+  String g62CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось окрасить $count клетки.',
+      many: 'Осталось окрасить $count клеток.',
+      few: 'Осталось окрасить $count клетки.',
+      one: 'Осталось окрасить $count клетку.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62ClearColours => 'Стереть мои цвета';
+
+  @override
+  String get g62Light => 'светлая';
+
+  @override
+  String get g62Dark => 'тёмная';
+
+  @override
+  String get g62InBlock => 'в одноцветном квадрате 2×2';
+
+  @override
+  String get g63Objective =>
+      'Полный набор костей домино выложен лицом вверх, но линии между ними стёрты. Объединяйте соседние клетки в пары, чтобы найти каждую кость.';
+
+  @override
+  String get g63Rule1 => 'Каждая кость занимает две клетки с общей стороной.';
+
+  @override
+  String get g63Rule2 =>
+      'Каждая кость набора встречается ровно один раз, поэтому две пары не могут совпадать.';
+
+  @override
+  String get g63Rule3 => 'Каждая клетка принадлежит ровно одной кости.';
+
+  @override
+  String get g63Rule4 =>
+      'Нажмите клетку, а затем соседнюю, чтобы соединить их; дважды нажмите на клетку в паре, чтобы разъединить.';
+
+  @override
+  String get g63Tip1 =>
+      'Начните с пары чисел, которая встречается на поле лишь раз, — у этой кости только одно место.';
+
+  @override
+  String get g63Tip2 =>
+      'Список ниже показывает, какие кости ещё не найдены. Присмотритесь к числу, которое встречается редко.';
+
+  @override
+  String get g63Tip3 =>
+      'У угловой клетки всего два соседа, поэтому она часто решается рано.';
+
+  @override
+  String get g63AllFound => 'Все кости найдены.';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return 'Вы использовали $dominoes больше одного раза.';
+  }
+
+  @override
+  String get g63TapNeighbour => 'Теперь нажмите на соседнюю клетку.';
+
+  @override
+  String g63StillToFind(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось найти $count кости.',
+      many: 'Осталось найти $count костей.',
+      few: 'Осталось найти $count кости.',
+      one: 'Осталось найти $count кость.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g63ClearPairings => 'Стереть мои пары';
+
+  @override
+  String g63Set(Object range) {
+    return 'Набор $range';
+  }
+
+  @override
+  String get g63RevealDomino => 'Открыть кость';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return 'Кость $low $high';
+  }
+
+  @override
+  String get g63ToFind => 'ещё не найдена';
+
+  @override
+  String get g63Found => 'найдена';
+
+  @override
+  String get g63Paired => 'в паре';
+
+  @override
+  String get g63Unpaired => 'без пары';
+
+  @override
+  String get g63Duplicate => 'повтор кости';
+
+  @override
+  String get g64Objective =>
+      'Нарисуйте одну замкнутую петлю через кружки. Она идёт между соседними клетками, не пересекает себя и не обязана проходить через все клетки.';
+
+  @override
+  String get g64Rule1 =>
+      'Белый кружок: петля проходит прямо и должна повернуть хотя бы в одной из соседних клеток по ходу.';
+
+  @override
+  String get g64Rule2 =>
+      'Чёрный кружок: петля поворачивает в нём и идёт прямо через обе следующие клетки по обе стороны.';
+
+  @override
+  String get g64Rule3 =>
+      'Нажмите между двумя соседними клетками, чтобы нарисовать или стереть отрезок.';
+
+  @override
+  String get g64Rule4 => 'Каждый кружок должен лежать на петле.';
+
+  @override
+  String get g64Tip1 =>
+      'Чёрный кружок у края может повернуть лишь одним способом — начните с него.';
+
+  @override
+  String get g64Tip2 =>
+      'Два белых кружка рядом идут прямо, поэтому петля проходит их напрямую и должна повернуть сразу за ними.';
+
+  @override
+  String get g64Tip3 =>
+      'Чёрному кружку нужно по две свободные клетки с каждой стороны, поэтому он не может стоять вплотную к краю в направлении хода.';
+
+  @override
+  String get g64AllDone => 'Одна петля, и все кружки соблюдены.';
+
+  @override
+  String get g64TapBetween =>
+      'Нажмите между двумя клетками, чтобы нарисовать отрезок.';
+
+  @override
+  String g64Branches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'У $count клетки больше двух отрезков.',
+      many: 'У $count клеток больше двух отрезков.',
+      few: 'У $count клеток больше двух отрезков.',
+      one: 'У $count клетки больше двух отрезков.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count свободного конца — петля должна замкнуться.',
+      many: '$count свободных концов — петля должна замкнуться.',
+      few: '$count свободных конца — петля должна замкнуться.',
+      one: '$count свободный конец — петля должна замкнуться.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не выполнено $count кружка.',
+      many: 'Не выполнено $count кружков.',
+      few: 'Не выполнены $count кружка.',
+      one: 'Не выполнен $count кружок.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нарисовано $count отрезка.',
+      many: 'Нарисовано $count отрезков.',
+      few: 'Нарисовано $count отрезка.',
+      one: 'Нарисован $count отрезок.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g64EraseLoop => 'Стереть мою петлю';
+
+  @override
+  String get g64Circles => 'Кружки';
+
+  @override
+  String get g64RevealSegment => 'Открыть отрезок';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return 'Отрезок между строкой $row1 столбцом $col1 и строкой $row2 столбцом $col2';
+  }
+
+  @override
+  String get g64Drawn => 'нарисован';
+
+  @override
+  String get g65Objective =>
+      'Закрасьте клетки так, чтобы каждый пронумерованный угол касался ровно стольких закрашенных клеток, а все незакрашенные оставались связаны.';
+
+  @override
+  String get g65Rule1 =>
+      'Число стоит в углу, а не в клетке, и считает клетки вокруг этого угла: четыре внутри поля, две у края, одну в углу поля.';
+
+  @override
+  String get g65Rule2 =>
+      'Незакрашенные клетки образуют ручей, и он должен быть цельным: клетки связаны сторонами, а не только углами.';
+
+  @override
+  String get g65Rule3 =>
+      'Нажимайте на клетку для смены: пусто, закрашена, свободна, пусто.';
+
+  @override
+  String get g65Rule4 =>
+      'Отметка «свободна» — пометка для себя, и ручей проверяется по ним.';
+
+  @override
+  String get g65Tip1 => '0 сразу определяет все клетки вокруг, и 4 тоже.';
+
+  @override
+  String get g65Tip2 =>
+      'Угол поля касается одной клетки, поэтому его число сразу даёт ответ для неё.';
+
+  @override
+  String get g65Tip3 =>
+      'Следите за закрашенной диагональю: клетки, касающиеся лишь углом, не соединяют ручей, так что диагональ режет его надвое.';
+
+  @override
+  String get g65AllDone => 'Все углы совпадают, и ручей цельный.';
+
+  @override
+  String g65CornersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count угла уже не выполнить.',
+      many: '$count углов уже не выполнить.',
+      few: '$count угла уже не выполнить.',
+      one: '$count угол уже не выполнить.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g65Split => 'Ручей распался на части.';
+
+  @override
+  String get g65AllDecided => 'Все клетки определены — проверьте углы.';
+
+  @override
+  String get g65ClearShading => 'Стереть мою закраску';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return 'Угол $row, $col: $value';
+  }
+
+  @override
+  String get g65CannotSatisfy => 'не выполнить';
+
+  @override
+  String get g65Clear => 'свободна';
+
+  @override
+  String get g65BesideBroken => 'рядом с невыполнимым углом';
+
+  @override
+  String get commonTurn => 'Повернуть';
+
+  @override
+  String get commonFlip => 'Отразить';
+
+  @override
+  String get commonPickPieceFirst => 'Сначала выберите фигуру.';
+
+  @override
+  String get commonPieceNoFit => 'Эта фигура туда не помещается.';
+
+  @override
+  String commonPiece(Object name) {
+    return 'Фигура $name';
+  }
+
+  @override
+  String get commonInTray => 'в лотке';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return 'на поле, строка $row, столбец $col';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return 'поворот $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return 'Поставлено фигур: $placed из $total.';
+  }
+
+  @override
+  String get g66Objective =>
+      'Закрасьте вокруг каждого числа прямоугольник такой площади, как говорит число, оставив незакрашенную воду цельной.';
+
+  @override
+  String get g66Rule1 =>
+      'Каждый закрашенный блок — прямоугольник ровно с одним числом, и его площадь равна этому числу.';
+
+  @override
+  String get g66Rule2 =>
+      'Два закрашенных прямоугольника никогда не касаются, даже углом.';
+
+  @override
+  String get g66Rule3 =>
+      'Все незакрашенные клетки должны быть связаны сторонами.';
+
+  @override
+  String get g66Rule4 =>
+      'Ни один квадрат 2×2 не может быть полностью незакрашенным.';
+
+  @override
+  String get g66Rule5 =>
+      'Нажимайте на клетку для смены: пусто, вода, закрашена, пусто.';
+
+  @override
+  String get g66Tip1 =>
+      '1 — это прямоугольник сам по себе, поэтому все клетки вокруг — вода.';
+
+  @override
+  String get g66Tip2 =>
+      'Главную работу делает правило 2×2: любой квадрат 2×2 из воды значит, что в него должен зайти прямоугольник.';
+
+  @override
+  String get g66Tip3 =>
+      'У числа у края меньше вариантов формы: 6 в одной клетке от края может быть только 2×3.';
+
+  @override
+  String get g66AllDone => 'Все прямоугольники на месте, и вода цельная.';
+
+  @override
+  String g66WaterBlocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count квадрата 2×2 целиком из воды.',
+      many: '$count квадратов 2×2 целиком из воды.',
+      few: '$count квадрата 2×2 целиком из воды.',
+      one: '$count квадрат 2×2 целиком из воды.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66NotRectangle => 'Закрашенный блок — не прямоугольник.';
+
+  @override
+  String get g66WrongNumber => 'Закрашенный блок не совпадает со своим числом.';
+
+  @override
+  String get g66CornerTouch => 'Два закрашенных блока касаются углом.';
+
+  @override
+  String get g66WaterSplit => 'Вода распалась на части.';
+
+  @override
+  String get g66AllDecided =>
+      'Все клетки определены — проверьте прямоугольники.';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось решить $count клетки.',
+      many: 'Осталось решить $count клеток.',
+      few: 'Осталось решить $count клетки.',
+      one: 'Осталось решить $count клетку.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66Water => 'вода';
+
+  @override
+  String get g67Objective =>
+      'Ставьте чёрные треугольники в белые клетки так, чтобы каждая оставшаяся белая область была прямоугольником — прямым или повёрнутым на 45°.';
+
+  @override
+  String get g67Rule1 =>
+      'Треугольник занимает пол-клетки, разрезанной по диагонали. Не больше одного на клетку.';
+
+  @override
+  String get g67Rule2 =>
+      'Число на чёрной стене считает треугольники в клетках прямо рядом с ней.';
+
+  @override
+  String get g67Rule3 =>
+      'Нажмите у угла клетки, чтобы поставить треугольник в этот угол; нажмите тот же угол ещё раз, чтобы убрать.';
+
+  @override
+  String get g67Rule4 =>
+      'Нажмите в центр клетки, чтобы поставить точку — пометку, что треугольника там нет.';
+
+  @override
+  String get g67Tip1 =>
+      '0 значит, что все клетки рядом остаются полностью белыми.';
+
+  @override
+  String get g67Tip2 =>
+      'Повёрнутые прямоугольники обрамлены треугольниками по всему краю — четыре дают самый маленький ромб.';
+
+  @override
+  String get g67Tip3 =>
+      'Белый угол не бывает острым: если область заканчивается клином в 45°, рядом ошибка.';
+
+  @override
+  String get g67AllDone => 'Каждая белая область — прямоугольник.';
+
+  @override
+  String g67NumbersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count числа уже не выполнить.',
+      many: '$count чисел уже не выполнить.',
+      few: '$count числа уже не выполнить.',
+      one: '$count число уже не выполнить.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67NotRectangle =>
+      'Белая область уже не может стать прямоугольником.';
+
+  @override
+  String get g67TapCorner =>
+      'Нажмите угол клетки, чтобы поставить треугольник.';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Поставлено $count треугольника.',
+      many: 'Поставлено $count треугольников.',
+      few: 'Поставлено $count треугольника.',
+      one: 'Поставлен $count треугольник.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67ClearTriangles => 'Стереть мои треугольники';
+
+  @override
+  String get g67Triangles => 'Треугольники';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return 'стена с числом $number';
+  }
+
+  @override
+  String get g67CannotMeet => 'не выполнить';
+
+  @override
+  String get commonSatisfied => 'выполнено';
+
+  @override
+  String get g67TriNE => 'треугольник в северо-восточном углу';
+
+  @override
+  String get g67TriSE => 'треугольник в юго-восточном углу';
+
+  @override
+  String get g67TriSW => 'треугольник в юго-западном углу';
+
+  @override
+  String get g67TriNW => 'треугольник в северо-западном углу';
+
+  @override
+  String get g67Dotted => 'с точкой';
+
+  @override
+  String get g67BreaksRectangle => 'нарушает прямоугольник';
+
+  @override
+  String get g68Objective =>
+      'Ставьте фигуры на поле и очищайте линии как можно дольше.';
+
+  @override
+  String get g68Rule1 =>
+      'Перетащите фигуру из лотка на поле. Или нажмите на фигуру, а затем туда, где должна быть её середина.';
+
+  @override
+  String get g68Rule2 =>
+      'Полностью заполненная строка или столбец сразу очищается.';
+
+  @override
+  String get g68Rule3 =>
+      'Фигуры нельзя поворачивать. Когда все три поставлены, приходят три новые.';
+
+  @override
+  String get g68Rule4 =>
+      'Игра заканчивается, когда ни одна из оставшихся фигур не помещается.';
+
+  @override
+  String get g68Rule5 =>
+      'Каждая поставленная клетка даёт 1 очко. Линия — 10, а несколько сразу — больше: 30 за две, 60 за три.';
+
+  @override
+  String get g68Tip1 =>
+      'Оставляйте место для большого квадрата 3×3 и прямой пятёрки — им нужно больше всего места.';
+
+  @override
+  String get g68Tip2 =>
+      'Одновременная очистка строки и столбца считается как две линии.';
+
+  @override
+  String get g68NoRoom => 'Ни одной фигуре больше нет места.';
+
+  @override
+  String get g68TapMiddle => 'Нажмите туда, где будет середина фигуры.';
+
+  @override
+  String get g68DragHint =>
+      'Перетащите фигуру на поле или нажмите на неё, а потом на клетку.';
+
+  @override
+  String get g68Lines => 'Линии';
+
+  @override
+  String get g68NoRoomBanner => 'Места нет';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Итог: $score · $count линии',
+      many: 'Итог: $score · $count линий',
+      few: 'Итог: $score · $count линии',
+      one: 'Итог: $score · $count линия',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g68Filled => 'занята';
+
+  @override
+  String g68PieceOf(Object number) {
+    return 'Фигура $number из 3';
+  }
+
+  @override
+  String get g68Placed => 'поставлена';
+
+  @override
+  String g68Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count клетки',
+      many: '$count клеток',
+      few: '$count клетки',
+      one: '$count клетка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return '$width в ширину, $height в высоту';
+  }
+
+  @override
+  String get g68FitsNowhere => 'никуда не помещается';
+
+  @override
+  String get g69Objective =>
+      'Заполните тёмный силуэт ровно всеми семью фигурами: два больших треугольника, средний, два маленьких, квадрат и параллелограмм.';
+
+  @override
+  String get g69Rule1 =>
+      'Перетащите фигуру из лотка на поле или нажмите на неё, а потом на поле.';
+
+  @override
+  String get g69Rule2 =>
+      'Перетаскивайте фигуру на поле, чтобы сдвинуть её. Нажмите, чтобы выбрать.';
+
+  @override
+  String get g69Rule3 =>
+      'Кнопками под полем поверните выбранную фигуру на четверть оборота, отразите её или верните в лоток.';
+
+  @override
+  String get g69Rule4 =>
+      'Фигуры не могут перекрываться или выступать. Засчитывается любое расположение, заполняющее форму.';
+
+  @override
+  String get g69Tip1 =>
+      'Сначала ставьте два больших треугольника — они определяют большую часть фигуры.';
+
+  @override
+  String get g69Tip2 => 'При отражении меняется только параллелограмм.';
+
+  @override
+  String get g69Tip3 =>
+      'Фигура нарисована повёрнутой на 45° относительно обычной картинки, поэтому классический квадрат стоит на углу.';
+
+  @override
+  String get g69Filled => 'Силуэт заполнен.';
+
+  @override
+  String get g69Overlap => 'Две фигуры перекрываются.';
+
+  @override
+  String get g69Spill => 'Фигура выступает за силуэт.';
+
+  @override
+  String get g69DragHint => 'Перетащите фигуру на силуэт.';
+
+  @override
+  String get g69BackToTray => 'Вернуть в лоток';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return 'Поле, силуэт «$name», закрыто $covered из 32 частей';
+  }
+
+  @override
+  String get g69PieceLarge => 'большой треугольник';
+
+  @override
+  String get g69PieceMedium => 'средний треугольник';
+
+  @override
+  String get g69PieceSmall => 'маленький треугольник';
+
+  @override
+  String get g69PieceSquare => 'квадрат';
+
+  @override
+  String get g69PieceParallelogram => 'параллелограмм';
+
+  @override
+  String get g69Square => 'Квадрат';
+
+  @override
+  String get g69Rectangle => 'Прямоугольник';
+
+  @override
+  String get g69Triangle => 'Треугольник';
+
+  @override
+  String get g69Parallelogram => 'Параллелограмм';
+
+  @override
+  String get g69Trapezoid => 'Трапеция';
+
+  @override
+  String get g69House => 'Дом';
+
+  @override
+  String get g69Arrow => 'Стрела';
+
+  @override
+  String get g69Hexagon => 'Шестиугольник';
+
+  @override
+  String get g69Sailboat => 'Парусник';
+
+  @override
+  String get g69Tent => 'Палатка';
+
+  @override
+  String get g69Steps => 'Ступени';
+
+  @override
+  String get g69Bridge => 'Мост';
+
+  @override
+  String get g69LetterT => 'Буква T';
+
+  @override
+  String get g69Boot => 'Сапог';
+
+  @override
+  String get g69Rocket => 'Ракета';
+
+  @override
+  String get g69Hourglass => 'Песочные часы';
+
+  @override
+  String get g69Lamp => 'Лампа';
+
+  @override
+  String get g69Chevron => 'Шеврон';
+
+  @override
+  String get g69Signpost => 'Указатель';
+
+  @override
+  String get g69Turtle => 'Черепаха';
+
+  @override
+  String get g70Objective =>
+      'Уложите все двенадцать пентамино в прямоугольник без пустот и наложений.';
+
+  @override
+  String get g70Rule1 =>
+      'Выберите фигуру в лотке. Поверните или отразите её кнопками, затем перетащите на поле или нажмите туда, где должна быть её середина.';
+
+  @override
+  String get g70Rule2 => 'Нажмите на фигуру на поле, чтобы снова взять её.';
+
+  @override
+  String get g70Rule3 =>
+      'На каждом поле ровно 60 клеток — двенадцать фигур по пять.';
+
+  @override
+  String get g70Rule4 =>
+      'Отсчёт времени начинается с первой фигуры. Лучшее время сохраняется для каждого поля.';
+
+  @override
+  String get g70Tip1 => 'Сначала заполняйте углы и края; X и U там неудобны.';
+
+  @override
+  String get g70Tip2 =>
+      'Замкнутую пустоту, размер которой не кратен пяти, заполнить нельзя — подсказка скажет, если ваши фигуры уже не дадут решения.';
+
+  @override
+  String get g70Tip3 => 'У 3×20 всего два решения. У 6×10 — 2339.';
+
+  @override
+  String get g70NoAnswer =>
+      'Все эти фигуры остаться не могут — ни одно решение их не сохраняет.';
+
+  @override
+  String get g70HintTimeout =>
+      'Подсказку не удалось найти вовремя. Попробуйте ещё раз.';
+
+  @override
+  String get g70AllFit => 'Все двенадцать фигур на месте.';
+
+  @override
+  String get g70TurnHint =>
+      'Поверните или отразите её, затем перетащите или нажмите, куда поставить.';
 }

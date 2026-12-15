@@ -2697,7 +2697,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get g24Hint => 'Tap a square to shade it.';
 
   @override
-  String get g24ShadedState => 'shaded';
+  String get commonShaded => 'shaded';
 
   @override
   String get g24CircledState => 'circled';
@@ -2830,7 +2830,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => 'blank';
+  String get commonBlank => 'blank';
 
   @override
   String get g26Line => 'line';
@@ -2891,7 +2891,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get g27Won => 'Every square is lit';
 
   @override
-  String get g27Wall => 'wall';
+  String get commonWall => 'wall';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3240,7 +3240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get g32FillOne => 'Fill one square';
 
   @override
-  String get g32Placed => 'Placed';
+  String get commonPlaced => 'Placed';
 
   @override
   String get g32Lines => 'Lines';
@@ -3783,10 +3783,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get g39MateIn2 => 'Mate in two';
 
   @override
-  String get g39Previous => 'Previous puzzle';
+  String get commonPuzzlePrevious => 'Previous puzzle';
 
   @override
-  String get g39Next => 'Next puzzle';
+  String get commonPuzzleNext => 'Next puzzle';
 
   @override
   String g39Title1(Object piece) {
@@ -5423,7 +5423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => 'Clear my marks';
+  String get commonClearMarks => 'Clear my marks';
 
   @override
   String get g52Stars => 'Stars';
@@ -5924,4 +5924,912 @@ class AppLocalizationsEn extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return 'region $region of $size cells';
   }
+
+  @override
+  String get g61Objective =>
+      'Divide the whole grid into regions, one around each dot, so every region looks the same after a half turn about its dot.';
+
+  @override
+  String get g61Rule1 =>
+      'Every cell belongs to exactly one region, and every region holds exactly one dot.';
+
+  @override
+  String get g61Rule2 =>
+      'A region must be unchanged by a 180° turn about its own dot.';
+
+  @override
+  String get g61Rule3 =>
+      'A region has to be joined up — cells touching only at a corner are not connected.';
+
+  @override
+  String get g61Rule4 =>
+      'Tap a cell to give it to the nearest galaxy that can take it. Tap again to cycle through the others, and long-press to clear it.';
+
+  @override
+  String get g61Tip1 =>
+      'Each tap claims the cell and its mirror at once, so you are always placing a symmetric pair.';
+
+  @override
+  String get g61Tip2 =>
+      'Start at the corners and edges. A cell near the rim can only belong to a dot near the same rim, so there is often just one choice.';
+
+  @override
+  String get g61Tip3 =>
+      'A dot in the middle of a cell can own that cell alone; a dot on an edge or corner always owns at least two or four.';
+
+  @override
+  String get g61AllWhole => 'Every galaxy is whole and symmetric.';
+
+  @override
+  String g61NotJoined(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count galaxies are not joined up.',
+      one: '$count galaxy is not joined up.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cells have no mirror in their galaxy.',
+      one: '$count cell has no mirror in its galaxy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61AllClaimed => 'Every cell is claimed — check the shapes.';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cells left to claim. Filling galaxy $galaxy.',
+      one: '$count cell left to claim. Filling galaxy $galaxy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61ClearClaims => 'Clear my claims';
+
+  @override
+  String g61Detail(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size · $count galaxies',
+      one: '$size×$size · $count galaxy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return 'Galaxy $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return 'galaxy $number';
+  }
+
+  @override
+  String get g61Unclaimed => 'unclaimed';
+
+  @override
+  String get g61Dot => 'dot';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return 'out of reach for galaxy $number';
+  }
+
+  @override
+  String g61Options(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count options',
+      one: '$count option',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62Objective =>
+      'Colour every cell light or dark so that each colour forms one connected region, and no 2×2 square is all one colour.';
+
+  @override
+  String get g62Rule1 =>
+      'Connected means joined edge to edge — touching at a corner does not count.';
+
+  @override
+  String get g62Rule2 =>
+      'Every cell ends up one colour or the other; none is left blank.';
+
+  @override
+  String get g62Rule3 => 'Tap a cell to cycle it: blank, light, dark, blank.';
+
+  @override
+  String get g62Rule4 => 'Given cells are marked and cannot be changed.';
+
+  @override
+  String get g62Tip1 =>
+      'Look for a cell where one colour would make a 2×2 block. The other colour is then forced.';
+
+  @override
+  String get g62Tip2 =>
+      'A colour cannot be walled off. If colouring a cell would cut a region in two, it must be the other colour.';
+
+  @override
+  String get g62Tip3 =>
+      'Corners are a good start: a corner and its two neighbours often settle each other.';
+
+  @override
+  String get g62AllWhole => 'Both regions are whole, with no 2×2 block.';
+
+  @override
+  String g62Blocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 2×2 squares are all one colour.',
+      one: '$count 2×2 square is all one colour.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62LightSplit => 'The light region is in more than one piece.';
+
+  @override
+  String get g62DarkSplit => 'The dark region is in more than one piece.';
+
+  @override
+  String get g62BothSplit => 'Both regions are in more than one piece.';
+
+  @override
+  String g62CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cells left to colour.',
+      one: '$count cell left to colour.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62ClearColours => 'Clear my colours';
+
+  @override
+  String get g62Light => 'light';
+
+  @override
+  String get g62Dark => 'dark';
+
+  @override
+  String get g62InBlock => 'in a 2 by 2 square of one colour';
+
+  @override
+  String get g63Objective =>
+      'A complete set of dominoes is laid out face up, but the lines between them are missing. Pair up neighbouring cells to find every domino.';
+
+  @override
+  String get g63Rule1 => 'Each domino covers two cells that share an edge.';
+
+  @override
+  String get g63Rule2 =>
+      'Every domino in the set appears exactly once, so no two pairs may read the same.';
+
+  @override
+  String get g63Rule3 => 'Every cell belongs to exactly one domino.';
+
+  @override
+  String get g63Rule4 =>
+      'Tap one cell then a neighbour to pair them; tap a paired cell twice to break it.';
+
+  @override
+  String get g63Tip1 =>
+      'Start with a pair of numbers that appears only once on the whole grid — that domino has only one possible home.';
+
+  @override
+  String get g63Tip2 =>
+      'The tally below shows which dominoes you still owe. A number that appears in few places is worth looking at.';
+
+  @override
+  String get g63Tip3 =>
+      'A cell in a corner has only two neighbours, so it is often settled early.';
+
+  @override
+  String get g63AllFound => 'Every domino is accounted for.';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return 'You have used $dominoes more than once.';
+  }
+
+  @override
+  String get g63TapNeighbour => 'Now tap a neighbouring cell.';
+
+  @override
+  String g63StillToFind(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dominoes still to find.',
+      one: '$count domino still to find.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g63ClearPairings => 'Clear my pairings';
+
+  @override
+  String g63Set(Object range) {
+    return 'The $range set';
+  }
+
+  @override
+  String get g63RevealDomino => 'Reveal a domino';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return 'Domino $low $high';
+  }
+
+  @override
+  String get g63ToFind => 'still to find';
+
+  @override
+  String get g63Found => 'found';
+
+  @override
+  String get g63Paired => 'paired';
+
+  @override
+  String get g63Unpaired => 'unpaired';
+
+  @override
+  String get g63Duplicate => 'duplicate domino';
+
+  @override
+  String get g64Objective =>
+      'Draw one closed loop through the circles. The loop runs between neighbouring cells, never crosses itself, and need not visit every cell.';
+
+  @override
+  String get g64Rule1 =>
+      'A white circle: the loop passes straight through, and must turn in at least one of the cells on either side.';
+
+  @override
+  String get g64Rule2 =>
+      'A black circle: the loop turns at the circle, and must run straight through both cells on either side.';
+
+  @override
+  String get g64Rule3 =>
+      'Tap between two neighbouring cells to draw or erase that segment.';
+
+  @override
+  String get g64Rule4 => 'Every circle must lie on the loop.';
+
+  @override
+  String get g64Tip1 =>
+      'A black circle on an edge of the grid has only one way to turn, so start there.';
+
+  @override
+  String get g64Tip2 =>
+      'Two white circles side by side must both run straight, so the loop goes straight along both and has to turn just beyond them.';
+
+  @override
+  String get g64Tip3 =>
+      'A black circle needs two cells of clear run on each side, so it can never sit next to the border in the direction it runs.';
+
+  @override
+  String get g64AllDone => 'One loop, and every circle obeyed.';
+
+  @override
+  String get g64TapBetween => 'Tap between two cells to draw a segment.';
+
+  @override
+  String g64Branches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cells have more than two segments.',
+      one: '$count cell has more than two segments.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loose ends — the loop must close.',
+      one: '$count loose end — the loop must close.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count circles are not satisfied.',
+      one: '$count circle is not satisfied.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segments drawn.',
+      one: '$count segment drawn.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g64EraseLoop => 'Erase my loop';
+
+  @override
+  String get g64Circles => 'Circles';
+
+  @override
+  String get g64RevealSegment => 'Reveal a segment';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return 'Segment between row $row1 column $col1 and row $row2 column $col2';
+  }
+
+  @override
+  String get g64Drawn => 'drawn';
+
+  @override
+  String get g65Objective =>
+      'Shade some cells so every numbered corner has exactly that many shaded cells touching it, and all the unshaded cells stay joined up.';
+
+  @override
+  String get g65Rule1 =>
+      'A number sits on a corner, not in a cell, and counts the cells around that corner — four inside the grid, two along an edge, one in a grid corner.';
+
+  @override
+  String get g65Rule2 =>
+      'The unshaded cells form the creek, and it must be one piece: cells joined edge to edge, never only at a corner.';
+
+  @override
+  String get g65Rule3 => 'Tap a cell to cycle it: blank, shaded, clear, blank.';
+
+  @override
+  String get g65Rule4 =>
+      'Marking a cell clear is a note to yourself, and the creek is judged on them.';
+
+  @override
+  String get g65Tip1 =>
+      'A 0 settles every cell around it at once, and a 4 does the same.';
+
+  @override
+  String get g65Tip2 =>
+      'A corner of the grid touches one cell, so its number is the answer for that cell outright.';
+
+  @override
+  String get g65Tip3 =>
+      'Watch for a shaded diagonal: two cells meeting only at a corner do not join the creek, so a diagonal cuts it in two.';
+
+  @override
+  String get g65AllDone => 'Every corner matches and the creek is whole.';
+
+  @override
+  String g65CornersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count corners cannot be satisfied now.',
+      one: '$count corner cannot be satisfied now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g65Split => 'The creek is in more than one piece.';
+
+  @override
+  String get g65AllDecided => 'Every cell is decided — check the corners.';
+
+  @override
+  String get g65ClearShading => 'Clear my shading';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return 'Corner $row, $col: $value';
+  }
+
+  @override
+  String get g65CannotSatisfy => 'cannot be satisfied';
+
+  @override
+  String get g65Clear => 'clear';
+
+  @override
+  String get g65BesideBroken => 'beside a corner that cannot be satisfied';
+
+  @override
+  String get commonTurn => 'Turn';
+
+  @override
+  String get commonFlip => 'Flip';
+
+  @override
+  String get commonPickPieceFirst => 'Pick a piece first.';
+
+  @override
+  String get commonPieceNoFit => 'That piece does not fit there.';
+
+  @override
+  String commonPiece(Object name) {
+    return 'Piece $name';
+  }
+
+  @override
+  String get commonInTray => 'in the tray';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return 'on the board at row $row column $col';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return 'turn $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return '$placed of $total pieces placed.';
+  }
+
+  @override
+  String get g66Objective =>
+      'Shade a rectangle around each number, as large as the number says, leaving the unshaded water in one piece.';
+
+  @override
+  String get g66Rule1 =>
+      'Every shaded block is a rectangle holding exactly one number, and its area equals that number.';
+
+  @override
+  String get g66Rule2 =>
+      'Two shaded rectangles never touch, not even at a corner.';
+
+  @override
+  String get g66Rule3 => 'The unshaded cells must all join up, edge to edge.';
+
+  @override
+  String get g66Rule4 => 'No 2×2 block may be entirely unshaded.';
+
+  @override
+  String get g66Rule5 => 'Tap a cell to cycle it: blank, water, shaded, blank.';
+
+  @override
+  String get g66Tip1 =>
+      'A 1 is its own rectangle, so every cell around it is water.';
+
+  @override
+  String get g66Tip2 =>
+      'The no-2×2 rule is the one that does the work: any 2×2 of water means a rectangle has to reach into it.';
+
+  @override
+  String get g66Tip3 =>
+      'A number near an edge has fewer shapes available — a 6 one cell from the side can only be 2×3.';
+
+  @override
+  String get g66AllDone => 'Every rectangle fits and the water is whole.';
+
+  @override
+  String g66WaterBlocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 2×2 blocks are all water.',
+      one: '$count 2×2 block is all water.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66NotRectangle => 'A shaded block is not a rectangle.';
+
+  @override
+  String get g66WrongNumber => 'A shaded block does not match its number.';
+
+  @override
+  String get g66CornerTouch => 'Two shaded blocks meet at a corner.';
+
+  @override
+  String get g66WaterSplit => 'The water is in more than one piece.';
+
+  @override
+  String get g66AllDecided => 'Every cell is decided — check the rectangles.';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cells left to decide.',
+      one: '$count cell left to decide.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66Water => 'water';
+
+  @override
+  String get g67Objective =>
+      'Place black triangles in the white cells so that every white area left over is a rectangle — upright, or tilted 45°.';
+
+  @override
+  String get g67Rule1 =>
+      'A triangle fills half a cell, cut corner to corner. At most one per cell.';
+
+  @override
+  String get g67Rule2 =>
+      'A number on a black wall counts the triangles in the cells directly beside it.';
+
+  @override
+  String get g67Rule3 =>
+      'Tap near a corner of a cell to put a triangle in that corner; tap the same corner again to remove it.';
+
+  @override
+  String get g67Rule4 =>
+      'Tap the middle of a cell to dot it, a note to yourself that no triangle goes there.';
+
+  @override
+  String get g67Tip1 => 'A 0 means every cell beside it stays fully white.';
+
+  @override
+  String get g67Tip2 =>
+      'Tilted rectangles are built from triangles all the way round their rim — four make the smallest diamond.';
+
+  @override
+  String get g67Tip3 =>
+      'A white corner can never be pointed: if an area would end in a 45° wedge, something is wrong nearby.';
+
+  @override
+  String get g67AllDone => 'Every white area is a rectangle.';
+
+  @override
+  String g67NumbersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count numbers cannot be met now.',
+      one: '$count number cannot be met now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67NotRectangle => 'A white area can no longer be a rectangle.';
+
+  @override
+  String get g67TapCorner => 'Tap a corner of a cell to place a triangle.';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count triangles placed.',
+      one: '$count triangle placed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67ClearTriangles => 'Clear my triangles';
+
+  @override
+  String get g67Triangles => 'Triangles';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return 'wall numbered $number';
+  }
+
+  @override
+  String get g67CannotMeet => 'cannot be met';
+
+  @override
+  String get commonSatisfied => 'satisfied';
+
+  @override
+  String get g67TriNE => 'triangle in the north-east corner';
+
+  @override
+  String get g67TriSE => 'triangle in the south-east corner';
+
+  @override
+  String get g67TriSW => 'triangle in the south-west corner';
+
+  @override
+  String get g67TriNW => 'triangle in the north-west corner';
+
+  @override
+  String get g67Dotted => 'dotted';
+
+  @override
+  String get g67BreaksRectangle => 'breaks a rectangle';
+
+  @override
+  String get g68Objective =>
+      'Fit pieces onto the board and clear lines for as long as you can.';
+
+  @override
+  String get g68Rule1 =>
+      'Drag a piece from the tray onto the board. Or tap a piece, then tap where its middle should go.';
+
+  @override
+  String get g68Rule2 =>
+      'A row or column with every square filled clears at once.';
+
+  @override
+  String get g68Rule3 =>
+      'Pieces cannot be turned. A new set of three arrives when all three are placed.';
+
+  @override
+  String get g68Rule4 => 'The game ends when none of the pieces left will fit.';
+
+  @override
+  String get g68Rule5 =>
+      'Each square placed scores 1. Lines score 10, and clearing several at once scores more: 30 for two, 60 for three.';
+
+  @override
+  String get g68Tip1 =>
+      'Keep room for the big 3×3 square and the straight five — they need the most space.';
+
+  @override
+  String get g68Tip2 =>
+      'Clearing a row and a column together counts as two lines.';
+
+  @override
+  String get g68NoRoom => 'No room left for any piece.';
+
+  @override
+  String get g68TapMiddle => 'Tap where the middle of the piece goes.';
+
+  @override
+  String get g68DragHint =>
+      'Drag a piece onto the board, or tap it and then a square.';
+
+  @override
+  String get g68Lines => 'Lines';
+
+  @override
+  String get g68NoRoomBanner => 'No room left';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Final score: $score · $count lines',
+      one: 'Final score: $score · $count line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g68Filled => 'filled';
+
+  @override
+  String g68PieceOf(Object number) {
+    return 'Piece $number of 3';
+  }
+
+  @override
+  String get g68Placed => 'placed';
+
+  @override
+  String g68Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares',
+      one: '$count square',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return '$width wide by $height tall';
+  }
+
+  @override
+  String get g68FitsNowhere => 'does not fit anywhere';
+
+  @override
+  String get g69Objective =>
+      'Fill the dark silhouette exactly with all seven pieces: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.';
+
+  @override
+  String get g69Rule1 =>
+      'Drag a piece from the tray onto the board, or tap it and then tap the board.';
+
+  @override
+  String get g69Rule2 =>
+      'Drag a piece on the board to move it. Tap it to select it.';
+
+  @override
+  String get g69Rule3 =>
+      'Turn the selected piece a quarter turn, flip it over, or send it back to the tray with the buttons below the board.';
+
+  @override
+  String get g69Rule4 =>
+      'Pieces may not overlap or stick out. Any arrangement that fills the shape counts.';
+
+  @override
+  String get g69Tip1 =>
+      'Place the two large triangles first — they settle most of the shape.';
+
+  @override
+  String get g69Tip2 => 'Only the parallelogram changes when flipped.';
+
+  @override
+  String get g69Tip3 =>
+      'The figure is drawn turned 45° from the usual picture, so the classic square stands on its corner.';
+
+  @override
+  String get g69Filled => 'The silhouette is filled.';
+
+  @override
+  String get g69Overlap => 'Two pieces overlap.';
+
+  @override
+  String get g69Spill => 'A piece sticks out of the shape.';
+
+  @override
+  String get g69DragHint => 'Drag a piece onto the silhouette.';
+
+  @override
+  String get g69BackToTray => 'Back to tray';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return 'Board, $name silhouette, $covered of 32 parts covered';
+  }
+
+  @override
+  String get g69PieceLarge => 'large triangle';
+
+  @override
+  String get g69PieceMedium => 'medium triangle';
+
+  @override
+  String get g69PieceSmall => 'small triangle';
+
+  @override
+  String get g69PieceSquare => 'square';
+
+  @override
+  String get g69PieceParallelogram => 'parallelogram';
+
+  @override
+  String get g69Square => 'Square';
+
+  @override
+  String get g69Rectangle => 'Rectangle';
+
+  @override
+  String get g69Triangle => 'Triangle';
+
+  @override
+  String get g69Parallelogram => 'Parallelogram';
+
+  @override
+  String get g69Trapezoid => 'Trapezoid';
+
+  @override
+  String get g69House => 'House';
+
+  @override
+  String get g69Arrow => 'Arrow';
+
+  @override
+  String get g69Hexagon => 'Hexagon';
+
+  @override
+  String get g69Sailboat => 'Sailboat';
+
+  @override
+  String get g69Tent => 'Tent';
+
+  @override
+  String get g69Steps => 'Steps';
+
+  @override
+  String get g69Bridge => 'Bridge';
+
+  @override
+  String get g69LetterT => 'Letter T';
+
+  @override
+  String get g69Boot => 'Boot';
+
+  @override
+  String get g69Rocket => 'Rocket';
+
+  @override
+  String get g69Hourglass => 'Hourglass';
+
+  @override
+  String get g69Lamp => 'Lamp';
+
+  @override
+  String get g69Chevron => 'Chevron';
+
+  @override
+  String get g69Signpost => 'Signpost';
+
+  @override
+  String get g69Turtle => 'Turtle';
+
+  @override
+  String get g70Objective =>
+      'Fit all twelve pentominoes into the rectangle, with no gaps and no overlaps.';
+
+  @override
+  String get g70Rule1 =>
+      'Pick a piece from the tray. Turn or flip it with the buttons, then drag it onto the board or tap where its middle should go.';
+
+  @override
+  String get g70Rule2 => 'Tap a piece on the board to pick it back up.';
+
+  @override
+  String get g70Rule3 =>
+      'Every board holds exactly 60 squares — twelve pieces of five.';
+
+  @override
+  String get g70Rule4 =>
+      'The clock starts with your first piece. Your best time is kept for each board.';
+
+  @override
+  String get g70Tip1 =>
+      'Fill the corners and edges first; the X and the U are awkward there.';
+
+  @override
+  String get g70Tip2 =>
+      'An enclosed gap that is not a multiple of five squares can never be filled — the hint will tell you when your pieces cannot be completed.';
+
+  @override
+  String get g70Tip3 => '3×20 has just two answers. 6×10 has 2,339.';
+
+  @override
+  String get g70NoAnswer =>
+      'These pieces cannot all stay — no answer keeps them.';
+
+  @override
+  String get g70HintTimeout => 'No hint found in time. Try again.';
+
+  @override
+  String get g70AllFit => 'All twelve pieces fit.';
+
+  @override
+  String get g70TurnHint =>
+      'Turn or flip it, then drag it on or tap where it goes.';
 }

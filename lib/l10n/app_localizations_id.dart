@@ -2716,7 +2716,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g24Hint => 'Ketuk kotak untuk mengarsirnya.';
 
   @override
-  String get g24ShadedState => 'terarsir';
+  String get commonShaded => 'terarsir';
 
   @override
   String get g24CircledState => 'dilingkari';
@@ -2852,7 +2852,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => 'kosong';
+  String get commonBlank => 'kosong';
 
   @override
   String get g26Line => 'garis';
@@ -2914,7 +2914,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g27Won => 'Semua kotak terang';
 
   @override
-  String get g27Wall => 'dinding';
+  String get commonWall => 'dinding';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3261,7 +3261,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get g32FillOne => 'Isi satu kotak';
 
   @override
-  String get g32Placed => 'Terpasang';
+  String get commonPlaced => 'Terpasang';
 
   @override
   String get g32Lines => 'Garis';
@@ -3803,10 +3803,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get g39MateIn2 => 'Mat dalam dua';
 
   @override
-  String get g39Previous => 'Teka-teki sebelumnya';
+  String get commonPuzzlePrevious => 'Teka-teki sebelumnya';
 
   @override
-  String get g39Next => 'Teka-teki berikutnya';
+  String get commonPuzzleNext => 'Teka-teki berikutnya';
 
   @override
   String g39Title1(Object piece) {
@@ -5412,7 +5412,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => 'Hapus tandaku';
+  String get commonClearMarks => 'Hapus tandaku';
 
   @override
   String get g52Stars => 'Bintang';
@@ -5864,4 +5864,811 @@ class AppLocalizationsId extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return 'wilayah $region berisi $size sel';
   }
+
+  @override
+  String get g61Objective =>
+      'Bagi seluruh kisi menjadi wilayah, satu di sekitar setiap titik, sehingga setiap wilayah tampak sama setelah diputar setengah putaran pada titiknya.';
+
+  @override
+  String get g61Rule1 =>
+      'Setiap sel termasuk dalam tepat satu wilayah, dan setiap wilayah memuat tepat satu titik.';
+
+  @override
+  String get g61Rule2 =>
+      'Wilayah harus tetap sama setelah diputar 180° pada titiknya sendiri.';
+
+  @override
+  String get g61Rule3 =>
+      'Wilayah harus tersambung — sel yang hanya bersentuhan di sudut tidak terhubung.';
+
+  @override
+  String get g61Rule4 =>
+      'Ketuk sel untuk memberikannya ke galaksi terdekat yang bisa menerimanya. Ketuk lagi untuk berganti ke galaksi lain, dan tekan lama untuk mengosongkannya.';
+
+  @override
+  String get g61Tip1 =>
+      'Setiap ketukan mengklaim sel dan pasangan cerminnya sekaligus, jadi kamu selalu menempatkan pasangan simetris.';
+
+  @override
+  String get g61Tip2 =>
+      'Mulailah dari sudut dan tepi. Sel di dekat tepi hanya bisa milik titik di dekat tepi yang sama, jadi sering hanya ada satu pilihan.';
+
+  @override
+  String get g61Tip3 =>
+      'Titik di tengah sel bisa memiliki sel itu saja; titik di sisi atau sudut selalu memiliki setidaknya dua atau empat sel.';
+
+  @override
+  String get g61AllWhole => 'Setiap galaksi utuh dan simetris.';
+
+  @override
+  String g61NotJoined(num count) {
+    return '$count galaksi tidak tersambung.';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    return '$count sel tidak punya pasangan cermin di galaksinya.';
+  }
+
+  @override
+  String get g61AllClaimed => 'Semua sel sudah diklaim — periksa bentuknya.';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    return '$count sel lagi perlu diklaim. Mengisi galaksi $galaxy.';
+  }
+
+  @override
+  String get g61ClearClaims => 'Hapus klaimku';
+
+  @override
+  String g61Detail(num count, Object size) {
+    return '$size×$size · $count galaksi';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return 'Galaksi $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return 'galaksi $number';
+  }
+
+  @override
+  String get g61Unclaimed => 'belum diklaim';
+
+  @override
+  String get g61Dot => 'titik';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return 'di luar jangkauan galaksi $number';
+  }
+
+  @override
+  String g61Options(num count) {
+    return '$count pilihan';
+  }
+
+  @override
+  String get g62Objective =>
+      'Warnai setiap sel terang atau gelap agar tiap warna membentuk satu wilayah yang tersambung, dan tidak ada persegi 2×2 yang satu warna semua.';
+
+  @override
+  String get g62Rule1 =>
+      'Tersambung berarti bersisian sisi ke sisi — bersentuhan di sudut tidak dihitung.';
+
+  @override
+  String get g62Rule2 =>
+      'Setiap sel akhirnya berwarna salah satunya; tidak ada yang dibiarkan kosong.';
+
+  @override
+  String get g62Rule3 =>
+      'Ketuk sel untuk berganti: kosong, terang, gelap, kosong.';
+
+  @override
+  String get g62Rule4 => 'Sel yang diberikan ditandai dan tidak bisa diubah.';
+
+  @override
+  String get g62Tip1 =>
+      'Cari sel yang jika diberi satu warna akan membentuk blok 2×2. Warna yang lain pun jadi wajib.';
+
+  @override
+  String get g62Tip2 =>
+      'Satu warna tidak boleh terkurung. Jika mewarnai sel akan membelah wilayah, sel itu harus berwarna lain.';
+
+  @override
+  String get g62Tip3 =>
+      'Sudut adalah awal yang baik: sudut dan dua tetangganya sering saling menentukan.';
+
+  @override
+  String get g62AllWhole => 'Kedua wilayah utuh, tanpa blok 2×2.';
+
+  @override
+  String g62Blocks(num count) {
+    return '$count persegi 2×2 berwarna sama semua.';
+  }
+
+  @override
+  String get g62LightSplit =>
+      'Wilayah terang terpecah menjadi beberapa bagian.';
+
+  @override
+  String get g62DarkSplit => 'Wilayah gelap terpecah menjadi beberapa bagian.';
+
+  @override
+  String get g62BothSplit => 'Kedua wilayah terpecah menjadi beberapa bagian.';
+
+  @override
+  String g62CellsLeft(num count) {
+    return '$count sel lagi perlu diwarnai.';
+  }
+
+  @override
+  String get g62ClearColours => 'Hapus warnaku';
+
+  @override
+  String get g62Light => 'terang';
+
+  @override
+  String get g62Dark => 'gelap';
+
+  @override
+  String get g62InBlock => 'di persegi 2×2 yang satu warna';
+
+  @override
+  String get g63Objective =>
+      'Satu set domino lengkap terbuka menghadap atas, tetapi garis di antaranya hilang. Pasangkan sel yang bertetangga untuk menemukan setiap domino.';
+
+  @override
+  String get g63Rule1 => 'Setiap domino menutupi dua sel yang berbagi sisi.';
+
+  @override
+  String get g63Rule2 =>
+      'Setiap domino dalam set muncul tepat sekali, jadi tidak boleh ada dua pasangan yang sama.';
+
+  @override
+  String get g63Rule3 => 'Setiap sel termasuk dalam tepat satu domino.';
+
+  @override
+  String get g63Rule4 =>
+      'Ketuk satu sel lalu tetangganya untuk memasangkannya; ketuk sel yang berpasangan dua kali untuk memisahkannya.';
+
+  @override
+  String get g63Tip1 =>
+      'Mulailah dengan pasangan angka yang hanya muncul sekali di seluruh kisi — domino itu hanya punya satu tempat.';
+
+  @override
+  String get g63Tip2 =>
+      'Daftar di bawah menunjukkan domino yang masih kurang. Angka yang muncul di sedikit tempat layak diperhatikan.';
+
+  @override
+  String get g63Tip3 =>
+      'Sel di sudut hanya punya dua tetangga, jadi sering terpecahkan lebih awal.';
+
+  @override
+  String get g63AllFound => 'Semua domino sudah ditemukan.';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return 'Kamu memakai $dominoes lebih dari sekali.';
+  }
+
+  @override
+  String get g63TapNeighbour => 'Sekarang ketuk sel di sebelahnya.';
+
+  @override
+  String g63StillToFind(num count) {
+    return '$count domino lagi perlu ditemukan.';
+  }
+
+  @override
+  String get g63ClearPairings => 'Hapus pasanganku';
+
+  @override
+  String g63Set(Object range) {
+    return 'Set $range';
+  }
+
+  @override
+  String get g63RevealDomino => 'Buka satu domino';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return 'Domino $low $high';
+  }
+
+  @override
+  String get g63ToFind => 'belum ditemukan';
+
+  @override
+  String get g63Found => 'ditemukan';
+
+  @override
+  String get g63Paired => 'berpasangan';
+
+  @override
+  String get g63Unpaired => 'belum berpasangan';
+
+  @override
+  String get g63Duplicate => 'domino ganda';
+
+  @override
+  String get g64Objective =>
+      'Gambarlah satu lingkaran tertutup yang melewati bulatan-bulatan. Lingkaran berjalan di antara sel bertetangga, tidak pernah memotong dirinya, dan tidak harus melewati setiap sel.';
+
+  @override
+  String get g64Rule1 =>
+      'Bulatan putih: lingkaran melewatinya lurus, dan harus berbelok di setidaknya satu sel di kedua sisinya.';
+
+  @override
+  String get g64Rule2 =>
+      'Bulatan hitam: lingkaran berbelok di bulatan, dan harus lurus melewati kedua sel di setiap sisinya.';
+
+  @override
+  String get g64Rule3 =>
+      'Ketuk di antara dua sel bertetangga untuk menggambar atau menghapus ruas itu.';
+
+  @override
+  String get g64Rule4 => 'Setiap bulatan harus berada di lingkaran.';
+
+  @override
+  String get g64Tip1 =>
+      'Bulatan hitam di tepi kisi hanya bisa berbelok satu arah, jadi mulailah dari situ.';
+
+  @override
+  String get g64Tip2 =>
+      'Dua bulatan putih bersebelahan sama-sama lurus, jadi lingkaran melewati keduanya lurus dan harus berbelok tepat sesudahnya.';
+
+  @override
+  String get g64Tip3 =>
+      'Bulatan hitam butuh dua sel lurus di setiap sisi, jadi tidak pernah menempel tepi pada arah jalurnya.';
+
+  @override
+  String get g64AllDone => 'Satu lingkaran, dan semua bulatan terpenuhi.';
+
+  @override
+  String get g64TapBetween => 'Ketuk di antara dua sel untuk menggambar ruas.';
+
+  @override
+  String g64Branches(num count) {
+    return '$count sel punya lebih dari dua ruas.';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    return '$count ujung lepas — lingkaran harus tertutup.';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    return '$count bulatan belum terpenuhi.';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    return '$count ruas digambar.';
+  }
+
+  @override
+  String get g64EraseLoop => 'Hapus lingkaranku';
+
+  @override
+  String get g64Circles => 'Bulatan';
+
+  @override
+  String get g64RevealSegment => 'Buka satu ruas';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return 'Ruas antara baris $row1 kolom $col1 dan baris $row2 kolom $col2';
+  }
+
+  @override
+  String get g64Drawn => 'digambar';
+
+  @override
+  String get g65Objective =>
+      'Arsir beberapa sel agar setiap sudut bernomor bersentuhan dengan tepat sebanyak itu sel terarsir, dan semua sel tak terarsir tetap tersambung.';
+
+  @override
+  String get g65Rule1 =>
+      'Angka terletak di sudut, bukan di dalam sel, dan menghitung sel di sekitar sudut itu — empat di dalam kisi, dua di tepi, satu di sudut kisi.';
+
+  @override
+  String get g65Rule2 =>
+      'Sel tak terarsir membentuk sungai kecil, dan harus satu bagian: sel tersambung sisi ke sisi, tidak hanya di sudut.';
+
+  @override
+  String get g65Rule3 =>
+      'Ketuk sel untuk berganti: kosong, terarsir, bebas, kosong.';
+
+  @override
+  String get g65Rule4 =>
+      'Menandai sel sebagai bebas adalah catatan untuk dirimu, dan sungai kecil dinilai berdasarkan sel itu.';
+
+  @override
+  String get g65Tip1 =>
+      'Angka 0 langsung menentukan semua sel di sekitarnya, begitu juga angka 4.';
+
+  @override
+  String get g65Tip2 =>
+      'Sudut kisi hanya menyentuh satu sel, jadi angkanya langsung menjadi jawaban sel itu.';
+
+  @override
+  String get g65Tip3 =>
+      'Waspadai diagonal terarsir: dua sel yang bertemu hanya di sudut tidak menyambung sungai, jadi diagonal membelahnya.';
+
+  @override
+  String get g65AllDone => 'Semua sudut cocok dan sungai kecil utuh.';
+
+  @override
+  String g65CornersBroken(num count) {
+    return '$count sudut tidak bisa dipenuhi lagi.';
+  }
+
+  @override
+  String get g65Split => 'Sungai kecil terpecah menjadi beberapa bagian.';
+
+  @override
+  String get g65AllDecided =>
+      'Semua sel sudah ditentukan — periksa sudut-sudutnya.';
+
+  @override
+  String get g65ClearShading => 'Hapus arsiranku';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return 'Sudut $row, $col: $value';
+  }
+
+  @override
+  String get g65CannotSatisfy => 'tidak bisa dipenuhi';
+
+  @override
+  String get g65Clear => 'bebas';
+
+  @override
+  String get g65BesideBroken => 'di samping sudut yang tidak bisa dipenuhi';
+
+  @override
+  String get commonTurn => 'Putar';
+
+  @override
+  String get commonFlip => 'Balik';
+
+  @override
+  String get commonPickPieceFirst => 'Pilih kepingan dulu.';
+
+  @override
+  String get commonPieceNoFit => 'Keping itu tidak muat di sana.';
+
+  @override
+  String commonPiece(Object name) {
+    return 'Keping $name';
+  }
+
+  @override
+  String get commonInTray => 'di baki';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return 'di papan, baris $row kolom $col';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return 'putaran $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return '$placed dari $total keping terpasang.';
+  }
+
+  @override
+  String get g66Objective =>
+      'Arsir persegi panjang di sekitar setiap angka, seluas yang disebut angka itu, dan biarkan air yang tak terarsir tetap satu bagian.';
+
+  @override
+  String get g66Rule1 =>
+      'Setiap blok terarsir adalah persegi panjang yang memuat tepat satu angka, dan luasnya sama dengan angka itu.';
+
+  @override
+  String get g66Rule2 =>
+      'Dua persegi panjang terarsir tidak pernah bersentuhan, bahkan di sudut.';
+
+  @override
+  String get g66Rule3 =>
+      'Semua sel tak terarsir harus tersambung, sisi ke sisi.';
+
+  @override
+  String get g66Rule4 =>
+      'Tidak boleh ada blok 2×2 yang seluruhnya tak terarsir.';
+
+  @override
+  String get g66Rule5 =>
+      'Ketuk sel untuk berganti: kosong, air, terarsir, kosong.';
+
+  @override
+  String get g66Tip1 =>
+      'Angka 1 adalah persegi panjang sendiri, jadi setiap sel di sekitarnya adalah air.';
+
+  @override
+  String get g66Tip2 =>
+      'Aturan 2×2 yang paling berperan: setiap 2×2 berisi air berarti ada persegi panjang yang harus menjangkaunya.';
+
+  @override
+  String get g66Tip3 =>
+      'Angka di dekat tepi punya lebih sedikit bentuk — angka 6 yang berjarak satu sel dari sisi hanya bisa 2×3.';
+
+  @override
+  String get g66AllDone => 'Semua persegi panjang pas dan airnya utuh.';
+
+  @override
+  String g66WaterBlocks(num count) {
+    return '$count blok 2×2 seluruhnya air.';
+  }
+
+  @override
+  String get g66NotRectangle => 'Ada blok terarsir yang bukan persegi panjang.';
+
+  @override
+  String get g66WrongNumber =>
+      'Ada blok terarsir yang tidak cocok dengan angkanya.';
+
+  @override
+  String get g66CornerTouch => 'Dua blok terarsir bertemu di sudut.';
+
+  @override
+  String get g66WaterSplit => 'Air terpecah menjadi beberapa bagian.';
+
+  @override
+  String get g66AllDecided =>
+      'Semua sel sudah ditentukan — periksa persegi panjangnya.';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    return '$count sel lagi perlu ditentukan.';
+  }
+
+  @override
+  String get g66Water => 'air';
+
+  @override
+  String get g67Objective =>
+      'Letakkan segitiga hitam di sel putih agar setiap area putih yang tersisa berbentuk persegi panjang — tegak atau miring 45°.';
+
+  @override
+  String get g67Rule1 =>
+      'Segitiga mengisi setengah sel, dipotong dari sudut ke sudut. Paling banyak satu per sel.';
+
+  @override
+  String get g67Rule2 =>
+      'Angka di dinding hitam menghitung segitiga di sel yang langsung bersebelahan.';
+
+  @override
+  String get g67Rule3 =>
+      'Ketuk di dekat sudut sel untuk menaruh segitiga di sudut itu; ketuk sudut yang sama lagi untuk menghapusnya.';
+
+  @override
+  String get g67Rule4 =>
+      'Ketuk bagian tengah sel untuk memberi titik, catatan bahwa tidak ada segitiga di sana.';
+
+  @override
+  String get g67Tip1 =>
+      'Angka 0 berarti setiap sel di sebelahnya tetap putih seluruhnya.';
+
+  @override
+  String get g67Tip2 =>
+      'Persegi panjang miring dibentuk oleh segitiga di sepanjang tepinya — empat segitiga membentuk belah ketupat terkecil.';
+
+  @override
+  String get g67Tip3 =>
+      'Sudut putih tidak pernah lancip: jika suatu area berakhir dengan baji 45°, ada yang salah di dekatnya.';
+
+  @override
+  String get g67AllDone => 'Setiap area putih berbentuk persegi panjang.';
+
+  @override
+  String g67NumbersBroken(num count) {
+    return '$count angka tidak bisa dipenuhi lagi.';
+  }
+
+  @override
+  String get g67NotRectangle =>
+      'Ada area putih yang tidak bisa lagi menjadi persegi panjang.';
+
+  @override
+  String get g67TapCorner => 'Ketuk sudut sel untuk menaruh segitiga.';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    return '$count segitiga terpasang.';
+  }
+
+  @override
+  String get g67ClearTriangles => 'Hapus segitigaku';
+
+  @override
+  String get g67Triangles => 'Segitiga';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return 'dinding bernomor $number';
+  }
+
+  @override
+  String get g67CannotMeet => 'tidak bisa dipenuhi';
+
+  @override
+  String get commonSatisfied => 'terpenuhi';
+
+  @override
+  String get g67TriNE => 'segitiga di sudut timur laut';
+
+  @override
+  String get g67TriSE => 'segitiga di sudut tenggara';
+
+  @override
+  String get g67TriSW => 'segitiga di sudut barat daya';
+
+  @override
+  String get g67TriNW => 'segitiga di sudut barat laut';
+
+  @override
+  String get g67Dotted => 'bertitik';
+
+  @override
+  String get g67BreaksRectangle => 'merusak persegi panjang';
+
+  @override
+  String get g68Objective =>
+      'Pasang keping di papan dan bersihkan garis selama mungkin.';
+
+  @override
+  String get g68Rule1 =>
+      'Seret keping dari baki ke papan. Atau ketuk keping, lalu ketuk tempat bagian tengahnya.';
+
+  @override
+  String get g68Rule2 =>
+      'Baris atau kolom yang semua kotaknya terisi langsung hilang.';
+
+  @override
+  String get g68Rule3 =>
+      'Keping tidak bisa diputar. Tiga keping baru datang setelah ketiganya dipasang.';
+
+  @override
+  String get g68Rule4 =>
+      'Permainan berakhir ketika tidak ada keping tersisa yang muat.';
+
+  @override
+  String get g68Rule5 =>
+      'Setiap kotak yang dipasang bernilai 1. Garis bernilai 10, dan membersihkan beberapa sekaligus bernilai lebih: 30 untuk dua, 60 untuk tiga.';
+
+  @override
+  String get g68Tip1 =>
+      'Sisakan ruang untuk persegi besar 3×3 dan batang lurus lima — keduanya butuh ruang paling banyak.';
+
+  @override
+  String get g68Tip2 =>
+      'Membersihkan satu baris dan satu kolom sekaligus dihitung dua garis.';
+
+  @override
+  String get g68NoRoom => 'Tidak ada ruang lagi untuk keping mana pun.';
+
+  @override
+  String get g68TapMiddle => 'Ketuk tempat bagian tengah keping.';
+
+  @override
+  String get g68DragHint =>
+      'Seret keping ke papan, atau ketuk keping lalu ketuk satu kotak.';
+
+  @override
+  String get g68Lines => 'Garis';
+
+  @override
+  String get g68NoRoomBanner => 'Tidak ada ruang';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    return 'Skor akhir: $score · $count garis';
+  }
+
+  @override
+  String get g68Filled => 'terisi';
+
+  @override
+  String g68PieceOf(Object number) {
+    return 'Keping $number dari 3';
+  }
+
+  @override
+  String get g68Placed => 'terpasang';
+
+  @override
+  String g68Squares(num count) {
+    return '$count kotak';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return 'lebar $width, tinggi $height';
+  }
+
+  @override
+  String get g68FitsNowhere => 'tidak muat di mana pun';
+
+  @override
+  String get g69Objective =>
+      'Isi siluet gelap dengan tepat memakai ketujuh keping: dua segitiga besar, satu segitiga sedang, dua segitiga kecil, satu persegi, dan satu jajar genjang.';
+
+  @override
+  String get g69Rule1 =>
+      'Seret keping dari baki ke papan, atau ketuk keping lalu ketuk papan.';
+
+  @override
+  String get g69Rule2 =>
+      'Seret keping di papan untuk memindahkannya. Ketuk untuk memilihnya.';
+
+  @override
+  String get g69Rule3 =>
+      'Dengan tombol di bawah papan, putar keping terpilih seperempat putaran, balikkan, atau kembalikan ke baki.';
+
+  @override
+  String get g69Rule4 =>
+      'Keping tidak boleh tumpang tindih atau menonjol keluar. Susunan apa pun yang mengisi bentuk itu dihitung.';
+
+  @override
+  String get g69Tip1 =>
+      'Pasang dua segitiga besar lebih dulu — keduanya menentukan sebagian besar bentuk.';
+
+  @override
+  String get g69Tip2 => 'Hanya jajar genjang yang berubah saat dibalik.';
+
+  @override
+  String get g69Tip3 =>
+      'Gambar diputar 45° dari gambar biasanya, jadi persegi klasik berdiri di sudutnya.';
+
+  @override
+  String get g69Filled => 'Siluetnya terisi.';
+
+  @override
+  String get g69Overlap => 'Dua keping tumpang tindih.';
+
+  @override
+  String get g69Spill => 'Ada keping yang menonjol keluar dari bentuk.';
+
+  @override
+  String get g69DragHint => 'Seret keping ke siluet.';
+
+  @override
+  String get g69BackToTray => 'Kembali ke baki';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return 'Papan, siluet $name, $covered dari 32 bagian tertutup';
+  }
+
+  @override
+  String get g69PieceLarge => 'segitiga besar';
+
+  @override
+  String get g69PieceMedium => 'segitiga sedang';
+
+  @override
+  String get g69PieceSmall => 'segitiga kecil';
+
+  @override
+  String get g69PieceSquare => 'persegi';
+
+  @override
+  String get g69PieceParallelogram => 'jajar genjang';
+
+  @override
+  String get g69Square => 'Persegi';
+
+  @override
+  String get g69Rectangle => 'Persegi panjang';
+
+  @override
+  String get g69Triangle => 'Segitiga';
+
+  @override
+  String get g69Parallelogram => 'Jajar genjang';
+
+  @override
+  String get g69Trapezoid => 'Trapesium';
+
+  @override
+  String get g69House => 'Rumah';
+
+  @override
+  String get g69Arrow => 'Panah';
+
+  @override
+  String get g69Hexagon => 'Segi enam';
+
+  @override
+  String get g69Sailboat => 'Perahu layar';
+
+  @override
+  String get g69Tent => 'Tenda';
+
+  @override
+  String get g69Steps => 'Anak tangga';
+
+  @override
+  String get g69Bridge => 'Jembatan';
+
+  @override
+  String get g69LetterT => 'Huruf T';
+
+  @override
+  String get g69Boot => 'Sepatu bot';
+
+  @override
+  String get g69Rocket => 'Roket';
+
+  @override
+  String get g69Hourglass => 'Jam pasir';
+
+  @override
+  String get g69Lamp => 'Lampu';
+
+  @override
+  String get g69Chevron => 'Chevron';
+
+  @override
+  String get g69Signpost => 'Papan penunjuk';
+
+  @override
+  String get g69Turtle => 'Kura-kura';
+
+  @override
+  String get g70Objective =>
+      'Masukkan kedua belas pentomino ke dalam persegi panjang, tanpa celah dan tanpa tumpang tindih.';
+
+  @override
+  String get g70Rule1 =>
+      'Pilih keping dari baki. Putar atau balikkan dengan tombol, lalu seret ke papan atau ketuk tempat bagian tengahnya.';
+
+  @override
+  String get g70Rule2 => 'Ketuk keping di papan untuk mengambilnya kembali.';
+
+  @override
+  String get g70Rule3 =>
+      'Setiap papan berisi tepat 60 kotak — dua belas keping berisi lima.';
+
+  @override
+  String get g70Rule4 =>
+      'Jam mulai berjalan dengan keping pertamamu. Waktu terbaikmu disimpan untuk setiap papan.';
+
+  @override
+  String get g70Tip1 =>
+      'Isi sudut dan tepi lebih dulu; X dan U sulit ditaruh di sana.';
+
+  @override
+  String get g70Tip2 =>
+      'Celah tertutup yang bukan kelipatan lima kotak tidak akan pernah terisi — petunjuk akan memberi tahu jika kepingmu tidak bisa diselesaikan.';
+
+  @override
+  String get g70Tip3 => '3×20 hanya punya dua jawaban. 6×10 punya 2.339.';
+
+  @override
+  String get g70NoAnswer =>
+      'Keping-keping ini tidak bisa tetap semua — tidak ada jawaban yang mempertahankannya.';
+
+  @override
+  String get g70HintTimeout =>
+      'Petunjuk tidak ditemukan tepat waktu. Coba lagi.';
+
+  @override
+  String get g70AllFit => 'Kedua belas keping muat.';
+
+  @override
+  String get g70TurnHint =>
+      'Putar atau balikkan, lalu seret atau ketuk tempatnya.';
 }

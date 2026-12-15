@@ -2677,7 +2677,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get g24Hint => 'खाना रंगने के लिए उस पर टैप करें।';
 
   @override
-  String get g24ShadedState => 'रंगा हुआ';
+  String get commonShaded => 'रंगा हुआ';
 
   @override
   String get g24CircledState => 'घेरा हुआ';
@@ -2811,7 +2811,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => 'खाली';
+  String get commonBlank => 'खाली';
 
   @override
   String get g26Line => 'रेखा';
@@ -2871,7 +2871,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get g27Won => 'हर खाना रोशन है';
 
   @override
-  String get g27Wall => 'दीवार';
+  String get commonWall => 'दीवार';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3217,7 +3217,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get g32FillOne => 'एक खाना भरें';
 
   @override
-  String get g32Placed => 'रखे गए';
+  String get commonPlaced => 'रखे गए';
 
   @override
   String get g32Lines => 'रेखाएँ';
@@ -3756,10 +3756,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get g39MateIn2 => 'दो चाल में मात';
 
   @override
-  String get g39Previous => 'पिछली पहेली';
+  String get commonPuzzlePrevious => 'पिछली पहेली';
 
   @override
-  String get g39Next => 'अगली पहेली';
+  String get commonPuzzleNext => 'अगली पहेली';
 
   @override
   String g39Title1(Object piece) {
@@ -5387,7 +5387,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => 'मेरे निशान मिटाएँ';
+  String get commonClearMarks => 'मेरे निशान मिटाएँ';
 
   @override
   String get g52Stars => 'तारे';
@@ -5888,4 +5888,914 @@ class AppLocalizationsHi extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return '$size खानों वाला क्षेत्र $region';
   }
+
+  @override
+  String get g61Objective =>
+      'पूरे ग्रिड को क्षेत्रों में बाँटें, हर बिंदु के चारों ओर एक, ताकि हर क्षेत्र अपने बिंदु के चारों ओर आधा घुमाने पर भी वैसा ही दिखे।';
+
+  @override
+  String get g61Rule1 =>
+      'हर खाना ठीक एक क्षेत्र का है, और हर क्षेत्र में ठीक एक बिंदु है।';
+
+  @override
+  String get g61Rule2 =>
+      'अपने बिंदु के चारों ओर 180° घुमाने पर क्षेत्र बदलना नहीं चाहिए।';
+
+  @override
+  String get g61Rule3 =>
+      'क्षेत्र जुड़ा हुआ होना चाहिए — सिर्फ़ कोने से छूते खाने जुड़े नहीं माने जाते।';
+
+  @override
+  String get g61Rule4 =>
+      'किसी खाने को सबसे पास की उस आकाशगंगा को देने के लिए टैप करें जो उसे ले सकती है। दूसरी आकाशगंगाओं के लिए फिर टैप करें, और साफ़ करने के लिए देर तक दबाएँ।';
+
+  @override
+  String get g61Tip1 =>
+      'हर टैप खाने और उसकी प्रतिबिंब वाले खाने को एक साथ लेता है, इसलिए आप हमेशा एक सममित जोड़ी रखते हैं।';
+
+  @override
+  String get g61Tip2 =>
+      'कोनों और किनारों से शुरू करें। किनारे के पास का खाना सिर्फ़ उसी किनारे के पास वाले बिंदु का हो सकता है, इसलिए अक्सर एक ही विकल्प होता है।';
+
+  @override
+  String get g61Tip3 =>
+      'खाने के बीच का बिंदु सिर्फ़ उसी खाने का मालिक हो सकता है; किनारे या कोने वाला बिंदु हमेशा कम से कम दो या चार खानों का मालिक होता है।';
+
+  @override
+  String get g61AllWhole => 'हर आकाशगंगा पूरी और सममित है।';
+
+  @override
+  String g61NotJoined(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आकाशगंगाएँ जुड़ी हुई नहीं हैं।',
+      one: '$count आकाशगंगा जुड़ी हुई नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खानों का अपनी आकाशगंगा में प्रतिबिंब नहीं है।',
+      one: '$count खाने का अपनी आकाशगंगा में प्रतिबिंब नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61AllClaimed => 'हर खाना ले लिया गया है — आकार जाँचें।';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने लेने बाकी। आकाशगंगा $galaxy भरी जा रही है।',
+      one: '$count खाना लेना बाकी। आकाशगंगा $galaxy भरी जा रही है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61ClearClaims => 'मेरे चुने खाने मिटाएँ';
+
+  @override
+  String g61Detail(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size · $count आकाशगंगाएँ',
+      one: '$size×$size · $count आकाशगंगा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return 'आकाशगंगा $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return 'आकाशगंगा $number';
+  }
+
+  @override
+  String get g61Unclaimed => 'खाली';
+
+  @override
+  String get g61Dot => 'बिंदु';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return 'आकाशगंगा $number की पहुँच से बाहर';
+  }
+
+  @override
+  String g61Options(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count विकल्प',
+      one: '$count विकल्प',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62Objective =>
+      'हर खाने को हल्का या गहरा रंगें ताकि हर रंग एक जुड़ा हुआ क्षेत्र बनाए, और कोई 2×2 वर्ग पूरा एक रंग का न हो।';
+
+  @override
+  String get g62Rule1 =>
+      'जुड़ा हुआ मतलब किनारे से किनारा मिला — कोने से छूना नहीं गिना जाता।';
+
+  @override
+  String get g62Rule2 =>
+      'हर खाना आख़िर में किसी एक रंग का होता है; कोई खाली नहीं रहता।';
+
+  @override
+  String get g62Rule3 => 'खाने पर टैप करके बदलें: खाली, हल्का, गहरा, खाली।';
+
+  @override
+  String get g62Rule4 => 'दिए हुए खाने चिह्नित हैं और बदले नहीं जा सकते।';
+
+  @override
+  String get g62Tip1 =>
+      'ऐसा खाना खोजें जहाँ एक रंग 2×2 ब्लॉक बना दे। तब दूसरा रंग तय हो जाता है।';
+
+  @override
+  String get g62Tip2 =>
+      'किसी रंग को घेरकर अलग नहीं किया जा सकता। अगर किसी खाने को रंगने से क्षेत्र दो हिस्सों में बँटे, तो उसे दूसरा रंग मिलेगा।';
+
+  @override
+  String get g62Tip3 =>
+      'कोने अच्छी शुरुआत हैं: कोना और उसके दो पड़ोसी अक्सर एक-दूसरे को तय कर देते हैं।';
+
+  @override
+  String get g62AllWhole => 'दोनों क्षेत्र पूरे हैं, कोई 2×2 ब्लॉक नहीं।';
+
+  @override
+  String g62Blocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 2×2 वर्ग पूरे एक रंग के हैं।',
+      one: '$count 2×2 वर्ग पूरा एक रंग का है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62LightSplit => 'हल्का क्षेत्र एक से ज़्यादा टुकड़ों में है।';
+
+  @override
+  String get g62DarkSplit => 'गहरा क्षेत्र एक से ज़्यादा टुकड़ों में है।';
+
+  @override
+  String get g62BothSplit => 'दोनों क्षेत्र एक से ज़्यादा टुकड़ों में हैं।';
+
+  @override
+  String g62CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने रंगने बाकी हैं।',
+      one: '$count खाना रंगना बाकी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62ClearColours => 'मेरे रंग मिटाएँ';
+
+  @override
+  String get g62Light => 'हल्का';
+
+  @override
+  String get g62Dark => 'गहरा';
+
+  @override
+  String get g62InBlock => 'एक रंग के 2×2 वर्ग में';
+
+  @override
+  String get g63Objective =>
+      'डोमिनो का पूरा सेट सीधा बिछा है, पर उनके बीच की रेखाएँ गायब हैं। हर डोमिनो खोजने के लिए पड़ोसी खानों की जोड़ियाँ बनाएँ।';
+
+  @override
+  String get g63Rule1 =>
+      'हर डोमिनो दो ऐसे खाने ढकता है जिनका एक किनारा साझा हो।';
+
+  @override
+  String get g63Rule2 =>
+      'सेट का हर डोमिनो ठीक एक बार आता है, इसलिए कोई दो जोड़ियाँ एक जैसी नहीं हो सकतीं।';
+
+  @override
+  String get g63Rule3 => 'हर खाना ठीक एक डोमिनो का है।';
+
+  @override
+  String get g63Rule4 =>
+      'जोड़ी बनाने के लिए एक खाने पर, फिर उसके पड़ोसी पर टैप करें; जोड़ी तोड़ने के लिए जुड़े खाने पर दो बार टैप करें।';
+
+  @override
+  String get g63Tip1 =>
+      'ऐसी संख्या-जोड़ी से शुरू करें जो पूरे ग्रिड में सिर्फ़ एक बार आती है — उस डोमिनो की एक ही जगह हो सकती है।';
+
+  @override
+  String get g63Tip2 =>
+      'नीचे की सूची बताती है कौन-से डोमिनो अभी बाकी हैं। जो संख्या कम जगहों पर आती है, उस पर ध्यान दें।';
+
+  @override
+  String get g63Tip3 =>
+      'कोने वाले खाने के सिर्फ़ दो पड़ोसी होते हैं, इसलिए वह अक्सर जल्दी तय हो जाता है।';
+
+  @override
+  String get g63AllFound => 'हर डोमिनो मिल गया।';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return 'आपने $dominoes एक से ज़्यादा बार इस्तेमाल किया है।';
+  }
+
+  @override
+  String get g63TapNeighbour => 'अब किसी पड़ोसी खाने पर टैप करें।';
+
+  @override
+  String g63StillToFind(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count डोमिनो खोजने बाकी हैं।',
+      one: '$count डोमिनो खोजना बाकी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g63ClearPairings => 'मेरी जोड़ियाँ मिटाएँ';
+
+  @override
+  String g63Set(Object range) {
+    return '$range सेट';
+  }
+
+  @override
+  String get g63RevealDomino => 'एक डोमिनो दिखाएँ';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return 'डोमिनो $low $high';
+  }
+
+  @override
+  String get g63ToFind => 'अभी खोजना है';
+
+  @override
+  String get g63Found => 'मिल गया';
+
+  @override
+  String get g63Paired => 'जुड़ा हुआ';
+
+  @override
+  String get g63Unpaired => 'अकेला';
+
+  @override
+  String get g63Duplicate => 'दोहराया डोमिनो';
+
+  @override
+  String get g64Objective =>
+      'गोलों से होकर एक बंद लूप बनाएँ। लूप पड़ोसी खानों के बीच चलता है, खुद को कभी नहीं काटता, और हर खाने से गुज़रना ज़रूरी नहीं।';
+
+  @override
+  String get g64Rule1 =>
+      'सफ़ेद गोला: लूप उससे सीधा गुज़रता है, और दोनों तरफ़ के खानों में से कम से कम एक में मुड़ता है।';
+
+  @override
+  String get g64Rule2 =>
+      'काला गोला: लूप गोले पर मुड़ता है, और दोनों तरफ़ के खानों से सीधा गुज़रता है।';
+
+  @override
+  String get g64Rule3 =>
+      'उस हिस्से को बनाने या मिटाने के लिए दो पड़ोसी खानों के बीच टैप करें।';
+
+  @override
+  String get g64Rule4 => 'हर गोला लूप पर होना चाहिए।';
+
+  @override
+  String get g64Tip1 =>
+      'ग्रिड के किनारे पर काला गोला सिर्फ़ एक ही तरह मुड़ सकता है, वहीं से शुरू करें।';
+
+  @override
+  String get g64Tip2 =>
+      'अगल-बगल के दो सफ़ेद गोले दोनों सीधे चलते हैं, इसलिए लूप दोनों से सीधा गुज़रकर ठीक उनके बाद मुड़ता है।';
+
+  @override
+  String get g64Tip3 =>
+      'काले गोले को हर तरफ़ दो खाली खाने चाहिए, इसलिए वह अपनी दिशा में कभी किनारे से सटा नहीं हो सकता।';
+
+  @override
+  String get g64AllDone => 'एक लूप, और हर गोले का नियम पूरा।';
+
+  @override
+  String get g64TapBetween => 'हिस्सा बनाने के लिए दो खानों के बीच टैप करें।';
+
+  @override
+  String g64Branches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खानों में दो से ज़्यादा हिस्से हैं।',
+      one: '$count खाने में दो से ज़्यादा हिस्से हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खुले सिरे — लूप बंद होना चाहिए।',
+      one: '$count खुला सिरा — लूप बंद होना चाहिए।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count गोलों के नियम पूरे नहीं।',
+      one: '$count गोले का नियम पूरा नहीं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count हिस्से बने।',
+      one: '$count हिस्सा बना।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g64EraseLoop => 'मेरा लूप मिटाएँ';
+
+  @override
+  String get g64Circles => 'गोले';
+
+  @override
+  String get g64RevealSegment => 'एक हिस्सा दिखाएँ';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return 'पंक्ति $row1 स्तंभ $col1 और पंक्ति $row2 स्तंभ $col2 के बीच का हिस्सा';
+  }
+
+  @override
+  String get g64Drawn => 'बना हुआ';
+
+  @override
+  String get g65Objective =>
+      'कुछ खाने छायांकित करें ताकि हर संख्या वाले कोने को ठीक उतने छायांकित खाने छुएँ, और सारे बिना छाया वाले खाने जुड़े रहें।';
+
+  @override
+  String get g65Rule1 =>
+      'संख्या कोने पर होती है, खाने में नहीं, और उस कोने के आसपास के खाने गिनती है — अंदर चार, किनारे पर दो, ग्रिड के कोने में एक।';
+
+  @override
+  String get g65Rule2 =>
+      'बिना छाया वाले खाने नाला बनाते हैं, और वह एक टुकड़े में होना चाहिए: खाने किनारे से किनारे जुड़े, सिर्फ़ कोने से कभी नहीं।';
+
+  @override
+  String get g65Rule3 => 'खाने पर टैप करके बदलें: खाली, छायांकित, साफ़, खाली।';
+
+  @override
+  String get g65Rule4 =>
+      'खाने को साफ़ चिह्नित करना आपके लिए एक नोट है, और नाले को उन्हीं से परखा जाता है।';
+
+  @override
+  String get g65Tip1 =>
+      '0 अपने आसपास के सारे खाने एक साथ तय कर देता है, और 4 भी।';
+
+  @override
+  String get g65Tip2 =>
+      'ग्रिड का कोना एक ही खाने को छूता है, इसलिए उसकी संख्या सीधे उस खाने का जवाब है।';
+
+  @override
+  String get g65Tip3 =>
+      'छायांकित तिरछी रेखा पर ध्यान दें: सिर्फ़ कोने से मिलने वाले दो खाने नाले को नहीं जोड़ते, इसलिए तिरछी रेखा उसे दो हिस्सों में काट देती है।';
+
+  @override
+  String get g65AllDone => 'हर कोना मेल खाता है और नाला पूरा है।';
+
+  @override
+  String g65CornersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कोने अब पूरे नहीं हो सकते।',
+      one: '$count कोना अब पूरा नहीं हो सकता।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g65Split => 'नाला एक से ज़्यादा टुकड़ों में है।';
+
+  @override
+  String get g65AllDecided => 'हर खाना तय है — कोने जाँचें।';
+
+  @override
+  String get g65ClearShading => 'मेरी छाया मिटाएँ';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return 'कोना $row, $col: $value';
+  }
+
+  @override
+  String get g65CannotSatisfy => 'पूरा नहीं हो सकता';
+
+  @override
+  String get g65Clear => 'साफ़';
+
+  @override
+  String get g65BesideBroken => 'ऐसे कोने के पास जो पूरा नहीं हो सकता';
+
+  @override
+  String get commonTurn => 'घुमाएँ';
+
+  @override
+  String get commonFlip => 'पलटें';
+
+  @override
+  String get commonPickPieceFirst => 'पहले एक टुकड़ा चुनें।';
+
+  @override
+  String get commonPieceNoFit => 'वह टुकड़ा वहाँ नहीं आता।';
+
+  @override
+  String commonPiece(Object name) {
+    return 'टुकड़ा $name';
+  }
+
+  @override
+  String get commonInTray => 'ट्रे में';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return 'बोर्ड पर पंक्ति $row स्तंभ $col में';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return 'घुमाव $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return '$total में से $placed टुकड़े रखे गए।';
+  }
+
+  @override
+  String get g66Objective =>
+      'हर संख्या के चारों ओर उतना बड़ा आयत छायांकित करें जितनी संख्या है, और बिना छाया वाला पानी एक टुकड़े में रहने दें।';
+
+  @override
+  String get g66Rule1 =>
+      'हर छायांकित खंड एक आयत है जिसमें ठीक एक संख्या है, और उसका क्षेत्रफल उसी संख्या के बराबर है।';
+
+  @override
+  String get g66Rule2 => 'दो छायांकित आयत कभी नहीं छूते, कोने से भी नहीं।';
+
+  @override
+  String get g66Rule3 =>
+      'सारे बिना छाया वाले खाने किनारे से किनारे जुड़े होने चाहिए।';
+
+  @override
+  String get g66Rule4 => 'कोई भी 2×2 खंड पूरा बिना छाया का नहीं हो सकता।';
+
+  @override
+  String get g66Rule5 => 'खाने पर टैप करके बदलें: खाली, पानी, छायांकित, खाली।';
+
+  @override
+  String get g66Tip1 => '1 अपना आयत खुद है, इसलिए उसके आसपास हर खाना पानी है।';
+
+  @override
+  String get g66Tip2 =>
+      'असली काम 2×2 वाला नियम करता है: पानी का कोई भी 2×2 बताता है कि किसी आयत को उसमें पहुँचना होगा।';
+
+  @override
+  String get g66Tip3 =>
+      'किनारे के पास की संख्या के लिए कम आकार बचते हैं — किनारे से एक खाने दूर का 6 सिर्फ़ 2×3 हो सकता है।';
+
+  @override
+  String get g66AllDone => 'हर आयत सही है और पानी पूरा है।';
+
+  @override
+  String g66WaterBlocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 2×2 खंड पूरे पानी हैं।',
+      one: '$count 2×2 खंड पूरा पानी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66NotRectangle => 'एक छायांकित खंड आयत नहीं है।';
+
+  @override
+  String get g66WrongNumber => 'एक छायांकित खंड अपनी संख्या से मेल नहीं खाता।';
+
+  @override
+  String get g66CornerTouch => 'दो छायांकित खंड एक कोने पर मिलते हैं।';
+
+  @override
+  String get g66WaterSplit => 'पानी एक से ज़्यादा टुकड़ों में है।';
+
+  @override
+  String get g66AllDecided => 'हर खाना तय है — आयत जाँचें।';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने तय करने बाकी हैं।',
+      one: '$count खाना तय करना बाकी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66Water => 'पानी';
+
+  @override
+  String get g67Objective =>
+      'सफ़ेद खानों में काले त्रिकोण रखें ताकि बचा हर सफ़ेद हिस्सा आयत हो — सीधा या 45° झुका हुआ।';
+
+  @override
+  String get g67Rule1 =>
+      'त्रिकोण आधा खाना भरता है, कोने से कोने तक कटा हुआ। हर खाने में ज़्यादा से ज़्यादा एक।';
+
+  @override
+  String get g67Rule2 =>
+      'काली दीवार पर लिखी संख्या ठीक बगल के खानों में त्रिकोण गिनती है।';
+
+  @override
+  String get g67Rule3 =>
+      'किसी खाने के कोने के पास टैप करके उस कोने में त्रिकोण रखें; हटाने के लिए उसी कोने पर फिर टैप करें।';
+
+  @override
+  String get g67Rule4 =>
+      'खाने के बीच टैप करके बिंदु लगाएँ — अपने लिए नोट कि वहाँ त्रिकोण नहीं आएगा।';
+
+  @override
+  String get g67Tip1 => '0 का मतलब है कि उसके बगल का हर खाना पूरा सफ़ेद रहेगा।';
+
+  @override
+  String get g67Tip2 =>
+      'झुके हुए आयत अपनी पूरी किनारी पर त्रिकोणों से बनते हैं — चार त्रिकोण सबसे छोटा हीरा बनाते हैं।';
+
+  @override
+  String get g67Tip3 =>
+      'सफ़ेद कोना कभी नुकीला नहीं हो सकता: अगर कोई हिस्सा 45° की नोक पर ख़त्म हो, तो आसपास कुछ गड़बड़ है।';
+
+  @override
+  String get g67AllDone => 'हर सफ़ेद हिस्सा आयत है।';
+
+  @override
+  String g67NumbersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संख्याएँ अब पूरी नहीं हो सकतीं।',
+      one: '$count संख्या अब पूरी नहीं हो सकती।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67NotRectangle => 'एक सफ़ेद हिस्सा अब आयत नहीं बन सकता।';
+
+  @override
+  String get g67TapCorner =>
+      'त्रिकोण रखने के लिए किसी खाने के कोने पर टैप करें।';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count त्रिकोण रखे गए।',
+      one: '$count त्रिकोण रखा गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67ClearTriangles => 'मेरे त्रिकोण मिटाएँ';
+
+  @override
+  String get g67Triangles => 'त्रिकोण';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return 'संख्या $number वाली दीवार';
+  }
+
+  @override
+  String get g67CannotMeet => 'पूरा नहीं हो सकता';
+
+  @override
+  String get commonSatisfied => 'पूरा';
+
+  @override
+  String get g67TriNE => 'उत्तर-पूर्वी कोने में त्रिकोण';
+
+  @override
+  String get g67TriSE => 'दक्षिण-पूर्वी कोने में त्रिकोण';
+
+  @override
+  String get g67TriSW => 'दक्षिण-पश्चिमी कोने में त्रिकोण';
+
+  @override
+  String get g67TriNW => 'उत्तर-पश्चिमी कोने में त्रिकोण';
+
+  @override
+  String get g67Dotted => 'बिंदु लगा';
+
+  @override
+  String get g67BreaksRectangle => 'आयत तोड़ता है';
+
+  @override
+  String get g68Objective =>
+      'बोर्ड पर टुकड़े बिठाएँ और जितनी देर हो सके लाइनें साफ़ करें।';
+
+  @override
+  String get g68Rule1 =>
+      'ट्रे से एक टुकड़ा बोर्ड पर खींचें। या टुकड़े पर टैप करें, फिर वहाँ टैप करें जहाँ उसका बीच आना चाहिए।';
+
+  @override
+  String get g68Rule2 =>
+      'जो पंक्ति या स्तंभ पूरा भर जाए, वह तुरंत साफ़ हो जाता है।';
+
+  @override
+  String get g68Rule3 =>
+      'टुकड़े घुमाए नहीं जा सकते। तीनों रख देने पर तीन नए आते हैं।';
+
+  @override
+  String get g68Rule4 => 'जब बचा कोई भी टुकड़ा फ़िट न हो, खेल ख़त्म।';
+
+  @override
+  String get g68Rule5 =>
+      'हर रखा गया खाना 1 अंक देता है। लाइन 10 देती है, और एक साथ कई साफ़ करने पर ज़्यादा: दो के 30, तीन के 60।';
+
+  @override
+  String get g68Tip1 =>
+      'बड़े 3×3 वर्ग और सीधे पाँच वाले टुकड़े के लिए जगह रखें — इन्हें सबसे ज़्यादा जगह चाहिए।';
+
+  @override
+  String get g68Tip2 =>
+      'एक पंक्ति और एक स्तंभ साथ में साफ़ करना दो लाइनें गिना जाता है।';
+
+  @override
+  String get g68NoRoom => 'किसी भी टुकड़े के लिए जगह नहीं बची।';
+
+  @override
+  String get g68TapMiddle => 'वहाँ टैप करें जहाँ टुकड़े का बीच आएगा।';
+
+  @override
+  String get g68DragHint =>
+      'टुकड़े को बोर्ड पर खींचें, या उस पर टैप करके फिर किसी खाने पर।';
+
+  @override
+  String get g68Lines => 'लाइनें';
+
+  @override
+  String get g68NoRoomBanner => 'जगह नहीं बची';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'अंतिम स्कोर: $score · $count लाइनें',
+      one: 'अंतिम स्कोर: $score · $count लाइन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g68Filled => 'भरा';
+
+  @override
+  String g68PieceOf(Object number) {
+    return '3 में से टुकड़ा $number';
+  }
+
+  @override
+  String get g68Placed => 'रखा गया';
+
+  @override
+  String g68Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने',
+      one: '$count खाना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return '$width चौड़ा, $height ऊँचा';
+  }
+
+  @override
+  String get g68FitsNowhere => 'कहीं फ़िट नहीं होता';
+
+  @override
+  String get g69Objective =>
+      'गहरी आकृति को सातों टुकड़ों से ठीक-ठीक भरें: दो बड़े त्रिकोण, एक मध्यम त्रिकोण, दो छोटे त्रिकोण, एक वर्ग और एक समांतर चतुर्भुज।';
+
+  @override
+  String get g69Rule1 =>
+      'ट्रे से टुकड़ा बोर्ड पर खींचें, या उस पर टैप करके फिर बोर्ड पर टैप करें।';
+
+  @override
+  String get g69Rule2 =>
+      'बोर्ड पर टुकड़े को खिसकाने के लिए खींचें। चुनने के लिए टैप करें।';
+
+  @override
+  String get g69Rule3 =>
+      'बोर्ड के नीचे के बटनों से चुने टुकड़े को चौथाई घुमाएँ, पलटें, या ट्रे में वापस भेजें।';
+
+  @override
+  String get g69Rule4 =>
+      'टुकड़े एक-दूसरे पर नहीं चढ़ सकते और बाहर नहीं निकल सकते। आकार भरने वाली कोई भी व्यवस्था मान्य है।';
+
+  @override
+  String get g69Tip1 =>
+      'पहले दोनों बड़े त्रिकोण रखें — वे आकार का ज़्यादातर हिस्सा तय कर देते हैं।';
+
+  @override
+  String get g69Tip2 => 'पलटने पर सिर्फ़ समांतर चतुर्भुज बदलता है।';
+
+  @override
+  String get g69Tip3 =>
+      'आकृति सामान्य तस्वीर से 45° घुमाकर बनी है, इसलिए क्लासिक वर्ग अपने कोने पर खड़ा है।';
+
+  @override
+  String get g69Filled => 'आकृति भर गई।';
+
+  @override
+  String get g69Overlap => 'दो टुकड़े एक-दूसरे पर चढ़े हैं।';
+
+  @override
+  String get g69Spill => 'एक टुकड़ा आकार से बाहर निकला है।';
+
+  @override
+  String get g69DragHint => 'किसी टुकड़े को आकृति पर खींचें।';
+
+  @override
+  String get g69BackToTray => 'ट्रे में वापस';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return 'बोर्ड, $name आकृति, 32 में से $covered हिस्से ढके';
+  }
+
+  @override
+  String get g69PieceLarge => 'बड़ा त्रिकोण';
+
+  @override
+  String get g69PieceMedium => 'मध्यम त्रिकोण';
+
+  @override
+  String get g69PieceSmall => 'छोटा त्रिकोण';
+
+  @override
+  String get g69PieceSquare => 'वर्ग';
+
+  @override
+  String get g69PieceParallelogram => 'समांतर चतुर्भुज';
+
+  @override
+  String get g69Square => 'वर्ग';
+
+  @override
+  String get g69Rectangle => 'आयत';
+
+  @override
+  String get g69Triangle => 'त्रिकोण';
+
+  @override
+  String get g69Parallelogram => 'समांतर चतुर्भुज';
+
+  @override
+  String get g69Trapezoid => 'समलंब';
+
+  @override
+  String get g69House => 'घर';
+
+  @override
+  String get g69Arrow => 'तीर';
+
+  @override
+  String get g69Hexagon => 'षट्भुज';
+
+  @override
+  String get g69Sailboat => 'पाल वाली नाव';
+
+  @override
+  String get g69Tent => 'तंबू';
+
+  @override
+  String get g69Steps => 'सीढ़ियाँ';
+
+  @override
+  String get g69Bridge => 'पुल';
+
+  @override
+  String get g69LetterT => 'अक्षर T';
+
+  @override
+  String get g69Boot => 'बूट';
+
+  @override
+  String get g69Rocket => 'रॉकेट';
+
+  @override
+  String get g69Hourglass => 'रेतघड़ी';
+
+  @override
+  String get g69Lamp => 'लैंप';
+
+  @override
+  String get g69Chevron => 'शेवरॉन';
+
+  @override
+  String get g69Signpost => 'दिशा-सूचक';
+
+  @override
+  String get g69Turtle => 'कछुआ';
+
+  @override
+  String get g70Objective =>
+      'बारहों पेंटोमिनो को आयत में बिठाएँ, बिना खाली जगह और बिना ओवरलैप के।';
+
+  @override
+  String get g70Rule1 =>
+      'ट्रे से एक टुकड़ा चुनें। बटनों से उसे घुमाएँ या पलटें, फिर बोर्ड पर खींचें या वहाँ टैप करें जहाँ उसका बीच आना चाहिए।';
+
+  @override
+  String get g70Rule2 =>
+      'बोर्ड पर रखे टुकड़े को वापस उठाने के लिए उस पर टैप करें।';
+
+  @override
+  String get g70Rule3 =>
+      'हर बोर्ड में ठीक 60 खाने हैं — पाँच-पाँच के बारह टुकड़े।';
+
+  @override
+  String get g70Rule4 =>
+      'घड़ी आपके पहले टुकड़े से चलती है। हर बोर्ड के लिए आपका सबसे अच्छा समय रखा जाता है।';
+
+  @override
+  String get g70Tip1 =>
+      'पहले कोने और किनारे भरें; X और U वहाँ मुश्किल से बैठते हैं।';
+
+  @override
+  String get g70Tip2 =>
+      'बंद खाली जगह जो पाँच खानों का गुणज न हो, कभी नहीं भर सकती — संकेत बता देगा जब आपके टुकड़ों से हल पूरा न हो सके।';
+
+  @override
+  String get g70Tip3 => '3×20 के सिर्फ़ दो हल हैं। 6×10 के 2,339 हैं।';
+
+  @override
+  String get g70NoAnswer =>
+      'ये सारे टुकड़े नहीं रह सकते — कोई हल इन्हें नहीं रखता।';
+
+  @override
+  String get g70HintTimeout => 'समय पर कोई संकेत नहीं मिला। फिर कोशिश करें।';
+
+  @override
+  String get g70AllFit => 'बारहों टुकड़े फ़िट हो गए।';
+
+  @override
+  String get g70TurnHint =>
+      'उसे घुमाएँ या पलटें, फिर खींचें या वहाँ टैप करें जहाँ वह जाएगा।';
 }

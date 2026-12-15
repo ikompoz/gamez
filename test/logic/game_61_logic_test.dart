@@ -131,10 +131,9 @@ void main() {
   group('generated puzzles', () {
     test('a board is dealt at every level', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            GalaxiesGame(difficulty: difficulty, random: Random(1));
+        final game = GalaxiesGame(difficulty: difficulty, random: Random(1));
 
-        expect(game.size, difficulty.size, reason: difficulty.label);
+        expect(game.size, difficulty.size, reason: difficulty.name);
         expect(game.galaxyCount, greaterThan(1));
         expect(game.isSolved, isFalse);
       }
@@ -143,11 +142,16 @@ void main() {
     test('the stored arrangement obeys every rule', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              GalaxiesGame(difficulty: difficulty, random: Random(seed));
+          final game = GalaxiesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -157,11 +161,16 @@ void main() {
       // and the win check refused every answer but its own.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 4; seed++) {
-          final game =
-              GalaxiesGame(difficulty: difficulty, random: Random(seed));
+          final game = GalaxiesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -176,8 +185,10 @@ void main() {
         var singles = 0;
 
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              GalaxiesGame(difficulty: difficulty, random: Random(seed));
+          final game = GalaxiesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
           final counts = <int, int>{};
           for (var r = 0; r < game.size; r++) {
@@ -190,20 +201,27 @@ void main() {
           singles += counts.values.where((size) => size == 1).length;
         }
 
-        expect(singles * 100 / regions, lessThan(35),
-            reason: '${difficulty.label}: $singles of $regions are one cell');
+        expect(
+          singles * 100 / regions,
+          lessThan(35),
+          reason: '${difficulty.name}: $singles of $regions are one cell',
+        );
       }
     });
 
     test('the galaxy count lands near the level target', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              GalaxiesGame(difficulty: difficulty, random: Random(seed));
+          final game = GalaxiesGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.galaxyCount,
-              closeTo(difficulty.targetGalaxies, difficulty.targetGalaxies / 2),
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.galaxyCount,
+            closeTo(difficulty.targetGalaxies, difficulty.targetGalaxies / 2),
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -214,8 +232,10 @@ void main() {
       // the middle of a cell.
       var offCentre = 0;
       for (var seed = 0; seed < 5; seed++) {
-        final game =
-            GalaxiesGame(difficulty: Difficulty.medium, random: Random(seed));
+        final game = GalaxiesGame(
+          difficulty: Difficulty.medium,
+          random: Random(seed),
+        );
         offCentre += game.dots.where((dot) => !dot.isCellCentred).length;
       }
 
@@ -228,8 +248,11 @@ void main() {
       for (var r = 0; r < game.size; r++) {
         for (var c = 0; c < game.size; c++) {
           if (game.isDotCell(r, c)) {
-            expect(game.claimAt(r, c), isNot(kUnclaimed),
-                reason: 'a dot cell belongs to its galaxy by definition');
+            expect(
+              game.claimAt(r, c),
+              isNot(kUnclaimed),
+              reason: 'a dot cell belongs to its galaxy by definition',
+            );
           } else {
             expect(game.claimAt(r, c), kUnclaimed, reason: '($r,$c)');
           }
@@ -245,8 +268,11 @@ void main() {
 
         // Three earlier constructions never finished a 9×9 at all. The
         // measured worst board is now 91ms.
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
 
@@ -255,10 +281,9 @@ void main() {
       // nearest dot, which cannot preserve symmetry. Nothing is left
       // over now: every board reports no incomplete partitions.
       for (final difficulty in Difficulty.values) {
-        final game =
-            GalaxiesGame(difficulty: difficulty, random: Random(4));
+        final game = GalaxiesGame(difficulty: difficulty, random: Random(4));
 
-        expect(game.buildsFailed, 0, reason: difficulty.label);
+        expect(game.buildsFailed, 0, reason: difficulty.name);
       }
     });
   });
@@ -347,8 +372,10 @@ void main() {
       // This is what makes a tap meaningful rather than a cycle through
       // a dozen colours: usually two or three galaxies can legally take
       // a given cell.
-      final game =
-          GalaxiesGame(difficulty: Difficulty.medium, random: Random(5));
+      final game = GalaxiesGame(
+        difficulty: Difficulty.medium,
+        random: Random(5),
+      );
 
       var offered = 0;
       var cells = 0;
@@ -364,8 +391,11 @@ void main() {
         }
       }
 
-      expect(offered / cells, lessThan(game.galaxyCount),
-          reason: 'candidates should narrow the choice, not list everything');
+      expect(
+        offered / cells,
+        lessThan(game.galaxyCount),
+        reason: 'candidates should narrow the choice, not list everything',
+      );
     });
 
     test('reset clears the claims but keeps the dot cells', () {
@@ -398,8 +428,11 @@ void main() {
       // Now take (0,3) for galaxy 1, which breaks galaxy 0's symmetry.
       expect(game.claim(0, 3, 1), isTrue);
 
-      expect(game.asymmetricCells, isNotEmpty,
-          reason: '(0,0) now has no mirror in its own galaxy');
+      expect(
+        game.asymmetricCells,
+        isNotEmpty,
+        reason: '(0,0) now has no mirror in its own galaxy',
+      );
     });
 
     test('a galaxy cut off from its dot is flagged', () {
@@ -416,8 +449,10 @@ void main() {
 
     test('a correct board has no mistakes', () {
       for (var seed = 0; seed < 4; seed++) {
-        final game =
-            GalaxiesGame(difficulty: Difficulty.easy, random: Random(seed));
+        final game = GalaxiesGame(
+          difficulty: Difficulty.easy,
+          random: Random(seed),
+        );
         game.fillFromSolution();
 
         expect(game.mistakes, isEmpty, reason: 'seed $seed');
@@ -428,20 +463,18 @@ void main() {
   group('winning', () {
     test('a fresh board is not already won', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            GalaxiesGame(difficulty: difficulty, random: Random(6));
+        final game = GalaxiesGame(difficulty: difficulty, random: Random(6));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
     test('the stored arrangement wins', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            GalaxiesGame(difficulty: difficulty, random: Random(7));
+        final game = GalaxiesGame(difficulty: difficulty, random: Random(7));
         game.fillFromSolution();
 
-        expect(game.isSolved, isTrue, reason: difficulty.label);
+        expect(game.isSolved, isTrue, reason: difficulty.name);
       }
     });
 
@@ -451,8 +484,11 @@ void main() {
       // apart. The shipped game refused a correct answer differing in 4
       // of 36 cells.
       final game = _ambiguous();
-      expect(game.countSolutions(limit: 5), 2,
-          reason: 'the fixture must be genuinely ambiguous');
+      expect(
+        game.countSolutions(limit: 5),
+        2,
+        reason: 'the fixture must be genuinely ambiguous',
+      );
 
       // The arrangement the generator did NOT store, found by search:
       // galaxy 1 wraps around the other two.
@@ -466,8 +502,11 @@ void main() {
       for (var r = 0; r < 4; r++) {
         for (var c = 0; c < 4; c++) {
           if (game.claimAt(r, c) == other[r][c]) continue;
-          expect(game.claim(r, c, other[r][c]), isTrue,
-              reason: 'claiming ($r,$c) for galaxy ${other[r][c]}');
+          expect(
+            game.claim(r, c, other[r][c]),
+            isTrue,
+            reason: 'claiming ($r,$c) for galaxy ${other[r][c]}',
+          );
         }
       }
 
@@ -477,17 +516,22 @@ void main() {
           if (other[r][c] != game.solutionAt(r, c)) differs++;
         }
       }
-      expect(differs, greaterThan(0),
-          reason: 'this must really differ from the stored grid');
+      expect(
+        differs,
+        greaterThan(0),
+        reason: 'this must really differ from the stored grid',
+      );
 
       expect(game.mistakes, isEmpty, reason: 'it breaks no rule');
-      expect(game.isSolved, isTrue,
-          reason: 'a valid arrangement wins however the stored grid reads');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'a valid arrangement wins however the stored grid reads',
+      );
     });
 
     test('an incomplete board is not a win', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(8));
+      final game = GalaxiesGame(difficulty: Difficulty.easy, random: Random(8));
       game.fillFromSolution();
       expect(game.isSolved, isTrue);
 
@@ -522,8 +566,11 @@ void main() {
       }
       expect(game.unclaimedCount, 0);
 
-      expect(game.isSolved, isFalse,
-          reason: 'galaxy 1 has no cells of its own');
+      expect(
+        game.isSolved,
+        isFalse,
+        reason: 'galaxy 1 has no cells of its own',
+      );
     });
 
     test('a galaxy left with no cells is not a win', () {
@@ -552,31 +599,40 @@ void main() {
     });
 
     test('an exhausted search is not reported as unique', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.hard, random: Random(9));
+      final game = GalaxiesGame(difficulty: Difficulty.hard, random: Random(9));
 
       game.countSolutions(limit: 2, maxSteps: 5);
 
       expect(game.lastSearchExhausted, isTrue);
-      expect(game.hasUniqueSolution, isTrue,
-          reason: 'with a full budget it is still a good puzzle');
+      expect(
+        game.hasUniqueSolution,
+        isTrue,
+        reason: 'with a full budget it is still a good puzzle',
+      );
     });
   });
 
   group('hints', () {
     test('a hint fills a cell from the stored arrangement', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(10));
+      final game = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(10),
+      );
 
       final cell = game.revealCell();
 
       expect(cell, isNotNull);
-      expect(game.claimAt(cell!.$1, cell.$2), game.solutionAt(cell.$1, cell.$2));
+      expect(
+        game.claimAt(cell!.$1, cell.$2),
+        game.solutionAt(cell.$1, cell.$2),
+      );
     });
 
     test('hints eventually solve the board', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(11));
+      final game = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(11),
+      );
 
       var guard = 0;
       while (game.revealCell() != null && guard++ < 200) {}
@@ -585,8 +641,10 @@ void main() {
     });
 
     test('a solved board has nothing to reveal', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(12));
+      final game = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(12),
+      );
       game.fillFromSolution();
 
       expect(game.revealCell(), isNull);
@@ -601,8 +659,10 @@ void main() {
     });
 
     test('changing level deals a board of the new size', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(13));
+      final game = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(13),
+      );
       expect(game.size, 5);
 
       game.setDifficulty(Difficulty.hard);
@@ -615,7 +675,6 @@ void main() {
 
     test('every level has a label and a size summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
         expect(difficulty.targetGalaxies, greaterThan(1));
       }
@@ -643,8 +702,10 @@ void main() {
     });
 
     test('a fresh deal resets the move count', () {
-      final game =
-          GalaxiesGame(difficulty: Difficulty.easy, random: Random(17));
+      final game = GalaxiesGame(
+        difficulty: Difficulty.easy,
+        random: Random(17),
+      );
       final open = [
         for (var r = 0; r < game.size; r++)
           for (var c = 0; c < game.size; c++)

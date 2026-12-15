@@ -143,7 +143,7 @@ class _GameScreenState extends State<GameScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: l.g52ClearMarks,
+          tooltip: l.commonClearMarks,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],

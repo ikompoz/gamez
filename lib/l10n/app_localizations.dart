@@ -4742,11 +4742,11 @@ abstract class AppLocalizations {
   /// **'Tap a square to shade it.'**
   String get g24Hint;
 
-  /// No description provided for @g24ShadedState.
+  /// No description provided for @commonShaded.
   ///
   /// In en, this message translates to:
   /// **'shaded'**
-  String get g24ShadedState;
+  String get commonShaded;
 
   /// No description provided for @g24CircledState.
   ///
@@ -4964,11 +4964,11 @@ abstract class AppLocalizations {
   /// **'Edge down from row {row}, column {col}, {state}'**
   String g26EdgeDown(Object row, Object col, Object state);
 
-  /// No description provided for @g26Blank.
+  /// No description provided for @commonBlank.
   ///
   /// In en, this message translates to:
   /// **'blank'**
-  String get g26Blank;
+  String get commonBlank;
 
   /// No description provided for @g26Line.
   ///
@@ -5060,11 +5060,11 @@ abstract class AppLocalizations {
   /// **'Every square is lit'**
   String get g27Won;
 
-  /// No description provided for @g27Wall.
+  /// No description provided for @commonWall.
   ///
   /// In en, this message translates to:
   /// **'wall'**
-  String get g27Wall;
+  String get commonWall;
 
   /// No description provided for @g27WallNeeding.
   ///
@@ -5606,11 +5606,11 @@ abstract class AppLocalizations {
   /// **'Fill one square'**
   String get g32FillOne;
 
-  /// No description provided for @g32Placed.
+  /// No description provided for @commonPlaced.
   ///
   /// In en, this message translates to:
   /// **'Placed'**
-  String get g32Placed;
+  String get commonPlaced;
 
   /// No description provided for @g32Lines.
   ///
@@ -6476,17 +6476,17 @@ abstract class AppLocalizations {
   /// **'Mate in two'**
   String get g39MateIn2;
 
-  /// No description provided for @g39Previous.
+  /// No description provided for @commonPuzzlePrevious.
   ///
   /// In en, this message translates to:
   /// **'Previous puzzle'**
-  String get g39Previous;
+  String get commonPuzzlePrevious;
 
-  /// No description provided for @g39Next.
+  /// No description provided for @commonPuzzleNext.
   ///
   /// In en, this message translates to:
   /// **'Next puzzle'**
-  String get g39Next;
+  String get commonPuzzleNext;
 
   /// No description provided for @g39Title1.
   ///
@@ -9026,11 +9026,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} star left to place.} other{{count} stars left to place.}}'**
   String g52StarsLeft(num count);
 
-  /// No description provided for @g52ClearMarks.
+  /// No description provided for @commonClearMarks.
   ///
   /// In en, this message translates to:
   /// **'Clear my marks'**
-  String get g52ClearMarks;
+  String get commonClearMarks;
 
   /// No description provided for @g52Stars.
   ///
@@ -9721,6 +9721,1314 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'region {region} of {size} cells'**
   String g60Region(Object region, Object size);
+
+  /// No description provided for @g61Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Divide the whole grid into regions, one around each dot, so every region looks the same after a half turn about its dot.'**
+  String get g61Objective;
+
+  /// No description provided for @g61Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell belongs to exactly one region, and every region holds exactly one dot.'**
+  String get g61Rule1;
+
+  /// No description provided for @g61Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A region must be unchanged by a 180° turn about its own dot.'**
+  String get g61Rule2;
+
+  /// No description provided for @g61Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A region has to be joined up — cells touching only at a corner are not connected.'**
+  String get g61Rule3;
+
+  /// No description provided for @g61Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to give it to the nearest galaxy that can take it. Tap again to cycle through the others, and long-press to clear it.'**
+  String get g61Rule4;
+
+  /// No description provided for @g61Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each tap claims the cell and its mirror at once, so you are always placing a symmetric pair.'**
+  String get g61Tip1;
+
+  /// No description provided for @g61Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at the corners and edges. A cell near the rim can only belong to a dot near the same rim, so there is often just one choice.'**
+  String get g61Tip2;
+
+  /// No description provided for @g61Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A dot in the middle of a cell can own that cell alone; a dot on an edge or corner always owns at least two or four.'**
+  String get g61Tip3;
+
+  /// No description provided for @g61AllWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Every galaxy is whole and symmetric.'**
+  String get g61AllWhole;
+
+  /// No description provided for @g61NotJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} galaxy is not joined up.} other{{count} galaxies are not joined up.}}'**
+  String g61NotJoined(num count);
+
+  /// No description provided for @g61NoMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell has no mirror in its galaxy.} other{{count} cells have no mirror in their galaxy.}}'**
+  String g61NoMirror(num count);
+
+  /// No description provided for @g61AllClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell is claimed — check the shapes.'**
+  String get g61AllClaimed;
+
+  /// No description provided for @g61LeftClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left to claim. Filling galaxy {galaxy}.} other{{count} cells left to claim. Filling galaxy {galaxy}.}}'**
+  String g61LeftClaim(num count, Object galaxy);
+
+  /// No description provided for @g61ClearClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my claims'**
+  String get g61ClearClaims;
+
+  /// No description provided for @g61Detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{size}×{size} · {count} galaxy} other{{size}×{size} · {count} galaxies}}'**
+  String g61Detail(num count, Object size);
+
+  /// No description provided for @g61Galaxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Galaxy {number}'**
+  String g61Galaxy(Object number);
+
+  /// No description provided for @g61GalaxyCell.
+  ///
+  /// In en, this message translates to:
+  /// **'galaxy {number}'**
+  String g61GalaxyCell(Object number);
+
+  /// No description provided for @g61Unclaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'unclaimed'**
+  String get g61Unclaimed;
+
+  /// No description provided for @g61Dot.
+  ///
+  /// In en, this message translates to:
+  /// **'dot'**
+  String get g61Dot;
+
+  /// No description provided for @g61OutOfReach.
+  ///
+  /// In en, this message translates to:
+  /// **'out of reach for galaxy {number}'**
+  String g61OutOfReach(Object number);
+
+  /// No description provided for @g61Options.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} option} other{{count} options}}'**
+  String g61Options(num count);
+
+  /// No description provided for @g62Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour every cell light or dark so that each colour forms one connected region, and no 2×2 square is all one colour.'**
+  String get g62Objective;
+
+  /// No description provided for @g62Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected means joined edge to edge — touching at a corner does not count.'**
+  String get g62Rule1;
+
+  /// No description provided for @g62Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell ends up one colour or the other; none is left blank.'**
+  String get g62Rule2;
+
+  /// No description provided for @g62Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle it: blank, light, dark, blank.'**
+  String get g62Rule3;
+
+  /// No description provided for @g62Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Given cells are marked and cannot be changed.'**
+  String get g62Rule4;
+
+  /// No description provided for @g62Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a cell where one colour would make a 2×2 block. The other colour is then forced.'**
+  String get g62Tip1;
+
+  /// No description provided for @g62Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A colour cannot be walled off. If colouring a cell would cut a region in two, it must be the other colour.'**
+  String get g62Tip2;
+
+  /// No description provided for @g62Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners are a good start: a corner and its two neighbours often settle each other.'**
+  String get g62Tip3;
+
+  /// No description provided for @g62AllWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Both regions are whole, with no 2×2 block.'**
+  String get g62AllWhole;
+
+  /// No description provided for @g62Blocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} 2×2 square is all one colour.} other{{count} 2×2 squares are all one colour.}}'**
+  String g62Blocks(num count);
+
+  /// No description provided for @g62LightSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'The light region is in more than one piece.'**
+  String get g62LightSplit;
+
+  /// No description provided for @g62DarkSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'The dark region is in more than one piece.'**
+  String get g62DarkSplit;
+
+  /// No description provided for @g62BothSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Both regions are in more than one piece.'**
+  String get g62BothSplit;
+
+  /// No description provided for @g62CellsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left to colour.} other{{count} cells left to colour.}}'**
+  String g62CellsLeft(num count);
+
+  /// No description provided for @g62ClearColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my colours'**
+  String get g62ClearColours;
+
+  /// No description provided for @g62Light.
+  ///
+  /// In en, this message translates to:
+  /// **'light'**
+  String get g62Light;
+
+  /// No description provided for @g62Dark.
+  ///
+  /// In en, this message translates to:
+  /// **'dark'**
+  String get g62Dark;
+
+  /// No description provided for @g62InBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'in a 2 by 2 square of one colour'**
+  String get g62InBlock;
+
+  /// No description provided for @g63Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'A complete set of dominoes is laid out face up, but the lines between them are missing. Pair up neighbouring cells to find every domino.'**
+  String get g63Objective;
+
+  /// No description provided for @g63Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each domino covers two cells that share an edge.'**
+  String get g63Rule1;
+
+  /// No description provided for @g63Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every domino in the set appears exactly once, so no two pairs may read the same.'**
+  String get g63Rule2;
+
+  /// No description provided for @g63Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell belongs to exactly one domino.'**
+  String get g63Rule3;
+
+  /// No description provided for @g63Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one cell then a neighbour to pair them; tap a paired cell twice to break it.'**
+  String get g63Rule4;
+
+  /// No description provided for @g63Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a pair of numbers that appears only once on the whole grid — that domino has only one possible home.'**
+  String get g63Tip1;
+
+  /// No description provided for @g63Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The tally below shows which dominoes you still owe. A number that appears in few places is worth looking at.'**
+  String get g63Tip2;
+
+  /// No description provided for @g63Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A cell in a corner has only two neighbours, so it is often settled early.'**
+  String get g63Tip3;
+
+  /// No description provided for @g63AllFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Every domino is accounted for.'**
+  String get g63AllFound;
+
+  /// No description provided for @g63UsedTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used {dominoes} more than once.'**
+  String g63UsedTwice(Object dominoes);
+
+  /// No description provided for @g63TapNeighbour.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap a neighbouring cell.'**
+  String get g63TapNeighbour;
+
+  /// No description provided for @g63StillToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} domino still to find.} other{{count} dominoes still to find.}}'**
+  String g63StillToFind(num count);
+
+  /// No description provided for @g63ClearPairings.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my pairings'**
+  String get g63ClearPairings;
+
+  /// No description provided for @g63Set.
+  ///
+  /// In en, this message translates to:
+  /// **'The {range} set'**
+  String g63Set(Object range);
+
+  /// No description provided for @g63RevealDomino.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal a domino'**
+  String get g63RevealDomino;
+
+  /// No description provided for @g63Domino.
+  ///
+  /// In en, this message translates to:
+  /// **'Domino {low} {high}'**
+  String g63Domino(Object low, Object high);
+
+  /// No description provided for @g63ToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'still to find'**
+  String get g63ToFind;
+
+  /// No description provided for @g63Found.
+  ///
+  /// In en, this message translates to:
+  /// **'found'**
+  String get g63Found;
+
+  /// No description provided for @g63Paired.
+  ///
+  /// In en, this message translates to:
+  /// **'paired'**
+  String get g63Paired;
+
+  /// No description provided for @g63Unpaired.
+  ///
+  /// In en, this message translates to:
+  /// **'unpaired'**
+  String get g63Unpaired;
+
+  /// No description provided for @g63Duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'duplicate domino'**
+  String get g63Duplicate;
+
+  /// No description provided for @g64Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw one closed loop through the circles. The loop runs between neighbouring cells, never crosses itself, and need not visit every cell.'**
+  String get g64Objective;
+
+  /// No description provided for @g64Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A white circle: the loop passes straight through, and must turn in at least one of the cells on either side.'**
+  String get g64Rule1;
+
+  /// No description provided for @g64Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A black circle: the loop turns at the circle, and must run straight through both cells on either side.'**
+  String get g64Rule2;
+
+  /// No description provided for @g64Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap between two neighbouring cells to draw or erase that segment.'**
+  String get g64Rule3;
+
+  /// No description provided for @g64Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Every circle must lie on the loop.'**
+  String get g64Rule4;
+
+  /// No description provided for @g64Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A black circle on an edge of the grid has only one way to turn, so start there.'**
+  String get g64Tip1;
+
+  /// No description provided for @g64Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Two white circles side by side must both run straight, so the loop goes straight along both and has to turn just beyond them.'**
+  String get g64Tip2;
+
+  /// No description provided for @g64Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A black circle needs two cells of clear run on each side, so it can never sit next to the border in the direction it runs.'**
+  String get g64Tip3;
+
+  /// No description provided for @g64AllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'One loop, and every circle obeyed.'**
+  String get g64AllDone;
+
+  /// No description provided for @g64TapBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap between two cells to draw a segment.'**
+  String get g64TapBetween;
+
+  /// No description provided for @g64Branches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell has more than two segments.} other{{count} cells have more than two segments.}}'**
+  String g64Branches(num count);
+
+  /// No description provided for @g64LooseEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} loose end — the loop must close.} other{{count} loose ends — the loop must close.}}'**
+  String g64LooseEnds(num count);
+
+  /// No description provided for @g64CirclesBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} circle is not satisfied.} other{{count} circles are not satisfied.}}'**
+  String g64CirclesBroken(num count);
+
+  /// No description provided for @g64SegmentsDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} segment drawn.} other{{count} segments drawn.}}'**
+  String g64SegmentsDrawn(num count);
+
+  /// No description provided for @g64EraseLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my loop'**
+  String get g64EraseLoop;
+
+  /// No description provided for @g64Circles.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles'**
+  String get g64Circles;
+
+  /// No description provided for @g64RevealSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal a segment'**
+  String get g64RevealSegment;
+
+  /// No description provided for @g64Segment.
+  ///
+  /// In en, this message translates to:
+  /// **'Segment between row {row1} column {col1} and row {row2} column {col2}'**
+  String g64Segment(Object row1, Object col1, Object row2, Object col2);
+
+  /// No description provided for @g64Drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'drawn'**
+  String get g64Drawn;
+
+  /// No description provided for @g65Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade some cells so every numbered corner has exactly that many shaded cells touching it, and all the unshaded cells stay joined up.'**
+  String get g65Objective;
+
+  /// No description provided for @g65Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A number sits on a corner, not in a cell, and counts the cells around that corner — four inside the grid, two along an edge, one in a grid corner.'**
+  String get g65Rule1;
+
+  /// No description provided for @g65Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'The unshaded cells form the creek, and it must be one piece: cells joined edge to edge, never only at a corner.'**
+  String get g65Rule2;
+
+  /// No description provided for @g65Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle it: blank, shaded, clear, blank.'**
+  String get g65Rule3;
+
+  /// No description provided for @g65Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Marking a cell clear is a note to yourself, and the creek is judged on them.'**
+  String get g65Rule4;
+
+  /// No description provided for @g65Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A 0 settles every cell around it at once, and a 4 does the same.'**
+  String get g65Tip1;
+
+  /// No description provided for @g65Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A corner of the grid touches one cell, so its number is the answer for that cell outright.'**
+  String get g65Tip2;
+
+  /// No description provided for @g65Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch for a shaded diagonal: two cells meeting only at a corner do not join the creek, so a diagonal cuts it in two.'**
+  String get g65Tip3;
+
+  /// No description provided for @g65AllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every corner matches and the creek is whole.'**
+  String get g65AllDone;
+
+  /// No description provided for @g65CornersBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} corner cannot be satisfied now.} other{{count} corners cannot be satisfied now.}}'**
+  String g65CornersBroken(num count);
+
+  /// No description provided for @g65Split.
+  ///
+  /// In en, this message translates to:
+  /// **'The creek is in more than one piece.'**
+  String get g65Split;
+
+  /// No description provided for @g65AllDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell is decided — check the corners.'**
+  String get g65AllDecided;
+
+  /// No description provided for @g65ClearShading.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my shading'**
+  String get g65ClearShading;
+
+  /// No description provided for @g65Corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner {row}, {col}: {value}'**
+  String g65Corner(Object row, Object col, Object value);
+
+  /// No description provided for @g65CannotSatisfy.
+  ///
+  /// In en, this message translates to:
+  /// **'cannot be satisfied'**
+  String get g65CannotSatisfy;
+
+  /// No description provided for @g65Clear.
+  ///
+  /// In en, this message translates to:
+  /// **'clear'**
+  String get g65Clear;
+
+  /// No description provided for @g65BesideBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'beside a corner that cannot be satisfied'**
+  String get g65BesideBroken;
+
+  /// No description provided for @commonTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get commonTurn;
+
+  /// No description provided for @commonFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get commonFlip;
+
+  /// No description provided for @commonPickPieceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a piece first.'**
+  String get commonPickPieceFirst;
+
+  /// No description provided for @commonPieceNoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'That piece does not fit there.'**
+  String get commonPieceNoFit;
+
+  /// No description provided for @commonPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece {name}'**
+  String commonPiece(Object name);
+
+  /// No description provided for @commonInTray.
+  ///
+  /// In en, this message translates to:
+  /// **'in the tray'**
+  String get commonInTray;
+
+  /// No description provided for @commonOnBoardAt.
+  ///
+  /// In en, this message translates to:
+  /// **'on the board at row {row} column {col}'**
+  String commonOnBoardAt(Object row, Object col);
+
+  /// No description provided for @commonTurnNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'turn {turn}'**
+  String commonTurnNumber(Object turn);
+
+  /// No description provided for @commonPiecesPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{placed} of {total} pieces placed.'**
+  String commonPiecesPlaced(Object placed, Object total);
+
+  /// No description provided for @g66Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade a rectangle around each number, as large as the number says, leaving the unshaded water in one piece.'**
+  String get g66Objective;
+
+  /// No description provided for @g66Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every shaded block is a rectangle holding exactly one number, and its area equals that number.'**
+  String get g66Rule1;
+
+  /// No description provided for @g66Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Two shaded rectangles never touch, not even at a corner.'**
+  String get g66Rule2;
+
+  /// No description provided for @g66Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The unshaded cells must all join up, edge to edge.'**
+  String get g66Rule3;
+
+  /// No description provided for @g66Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'No 2×2 block may be entirely unshaded.'**
+  String get g66Rule4;
+
+  /// No description provided for @g66Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to cycle it: blank, water, shaded, blank.'**
+  String get g66Rule5;
+
+  /// No description provided for @g66Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A 1 is its own rectangle, so every cell around it is water.'**
+  String get g66Tip1;
+
+  /// No description provided for @g66Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'The no-2×2 rule is the one that does the work: any 2×2 of water means a rectangle has to reach into it.'**
+  String get g66Tip2;
+
+  /// No description provided for @g66Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A number near an edge has fewer shapes available — a 6 one cell from the side can only be 2×3.'**
+  String get g66Tip3;
+
+  /// No description provided for @g66AllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rectangle fits and the water is whole.'**
+  String get g66AllDone;
+
+  /// No description provided for @g66WaterBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} 2×2 block is all water.} other{{count} 2×2 blocks are all water.}}'**
+  String g66WaterBlocks(num count);
+
+  /// No description provided for @g66NotRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'A shaded block is not a rectangle.'**
+  String get g66NotRectangle;
+
+  /// No description provided for @g66WrongNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'A shaded block does not match its number.'**
+  String get g66WrongNumber;
+
+  /// No description provided for @g66CornerTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Two shaded blocks meet at a corner.'**
+  String get g66CornerTouch;
+
+  /// No description provided for @g66WaterSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'The water is in more than one piece.'**
+  String get g66WaterSplit;
+
+  /// No description provided for @g66AllDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cell is decided — check the rectangles.'**
+  String get g66AllDecided;
+
+  /// No description provided for @commonCellsLeftToDecide.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} cell left to decide.} other{{count} cells left to decide.}}'**
+  String commonCellsLeftToDecide(num count);
+
+  /// No description provided for @g66Water.
+  ///
+  /// In en, this message translates to:
+  /// **'water'**
+  String get g66Water;
+
+  /// No description provided for @g67Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Place black triangles in the white cells so that every white area left over is a rectangle — upright, or tilted 45°.'**
+  String get g67Objective;
+
+  /// No description provided for @g67Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'A triangle fills half a cell, cut corner to corner. At most one per cell.'**
+  String get g67Rule1;
+
+  /// No description provided for @g67Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A number on a black wall counts the triangles in the cells directly beside it.'**
+  String get g67Rule2;
+
+  /// No description provided for @g67Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap near a corner of a cell to put a triangle in that corner; tap the same corner again to remove it.'**
+  String get g67Rule3;
+
+  /// No description provided for @g67Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the middle of a cell to dot it, a note to yourself that no triangle goes there.'**
+  String get g67Rule4;
+
+  /// No description provided for @g67Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A 0 means every cell beside it stays fully white.'**
+  String get g67Tip1;
+
+  /// No description provided for @g67Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilted rectangles are built from triangles all the way round their rim — four make the smallest diamond.'**
+  String get g67Tip2;
+
+  /// No description provided for @g67Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'A white corner can never be pointed: if an area would end in a 45° wedge, something is wrong nearby.'**
+  String get g67Tip3;
+
+  /// No description provided for @g67AllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every white area is a rectangle.'**
+  String get g67AllDone;
+
+  /// No description provided for @g67NumbersBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} number cannot be met now.} other{{count} numbers cannot be met now.}}'**
+  String g67NumbersBroken(num count);
+
+  /// No description provided for @g67NotRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'A white area can no longer be a rectangle.'**
+  String get g67NotRectangle;
+
+  /// No description provided for @g67TapCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a corner of a cell to place a triangle.'**
+  String get g67TapCorner;
+
+  /// No description provided for @g67TrianglesPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} triangle placed.} other{{count} triangles placed.}}'**
+  String g67TrianglesPlaced(num count);
+
+  /// No description provided for @g67ClearTriangles.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my triangles'**
+  String get g67ClearTriangles;
+
+  /// No description provided for @g67Triangles.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangles'**
+  String get g67Triangles;
+
+  /// No description provided for @g67WallNumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'wall numbered {number}'**
+  String g67WallNumbered(Object number);
+
+  /// No description provided for @g67CannotMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'cannot be met'**
+  String get g67CannotMeet;
+
+  /// No description provided for @commonSatisfied.
+  ///
+  /// In en, this message translates to:
+  /// **'satisfied'**
+  String get commonSatisfied;
+
+  /// No description provided for @g67TriNE.
+  ///
+  /// In en, this message translates to:
+  /// **'triangle in the north-east corner'**
+  String get g67TriNE;
+
+  /// No description provided for @g67TriSE.
+  ///
+  /// In en, this message translates to:
+  /// **'triangle in the south-east corner'**
+  String get g67TriSE;
+
+  /// No description provided for @g67TriSW.
+  ///
+  /// In en, this message translates to:
+  /// **'triangle in the south-west corner'**
+  String get g67TriSW;
+
+  /// No description provided for @g67TriNW.
+  ///
+  /// In en, this message translates to:
+  /// **'triangle in the north-west corner'**
+  String get g67TriNW;
+
+  /// No description provided for @g67Dotted.
+  ///
+  /// In en, this message translates to:
+  /// **'dotted'**
+  String get g67Dotted;
+
+  /// No description provided for @g67BreaksRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'breaks a rectangle'**
+  String get g67BreaksRectangle;
+
+  /// No description provided for @g68Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit pieces onto the board and clear lines for as long as you can.'**
+  String get g68Objective;
+
+  /// No description provided for @g68Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece from the tray onto the board. Or tap a piece, then tap where its middle should go.'**
+  String get g68Rule1;
+
+  /// No description provided for @g68Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A row or column with every square filled clears at once.'**
+  String get g68Rule2;
+
+  /// No description provided for @g68Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces cannot be turned. A new set of three arrives when all three are placed.'**
+  String get g68Rule3;
+
+  /// No description provided for @g68Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The game ends when none of the pieces left will fit.'**
+  String get g68Rule4;
+
+  /// No description provided for @g68Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'Each square placed scores 1. Lines score 10, and clearing several at once scores more: 30 for two, 60 for three.'**
+  String get g68Rule5;
+
+  /// No description provided for @g68Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep room for the big 3×3 square and the straight five — they need the most space.'**
+  String get g68Tip1;
+
+  /// No description provided for @g68Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing a row and a column together counts as two lines.'**
+  String get g68Tip2;
+
+  /// No description provided for @g68NoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'No room left for any piece.'**
+  String get g68NoRoom;
+
+  /// No description provided for @g68TapMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap where the middle of the piece goes.'**
+  String get g68TapMiddle;
+
+  /// No description provided for @g68DragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece onto the board, or tap it and then a square.'**
+  String get g68DragHint;
+
+  /// No description provided for @g68Lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get g68Lines;
+
+  /// No description provided for @g68NoRoomBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No room left'**
+  String get g68NoRoomBanner;
+
+  /// No description provided for @g68FinalScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Final score: {score} · {count} line} other{Final score: {score} · {count} lines}}'**
+  String g68FinalScore(num count, Object score);
+
+  /// No description provided for @g68Filled.
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get g68Filled;
+
+  /// No description provided for @g68PieceOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece {number} of 3'**
+  String g68PieceOf(Object number);
+
+  /// No description provided for @g68Placed.
+  ///
+  /// In en, this message translates to:
+  /// **'placed'**
+  String get g68Placed;
+
+  /// No description provided for @g68Squares.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} square} other{{count} squares}}'**
+  String g68Squares(num count);
+
+  /// No description provided for @g68Size.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} wide by {height} tall'**
+  String g68Size(Object width, Object height);
+
+  /// No description provided for @g68FitsNowhere.
+  ///
+  /// In en, this message translates to:
+  /// **'does not fit anywhere'**
+  String get g68FitsNowhere;
+
+  /// No description provided for @g69Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the dark silhouette exactly with all seven pieces: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.'**
+  String get g69Objective;
+
+  /// No description provided for @g69Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece from the tray onto the board, or tap it and then tap the board.'**
+  String get g69Rule1;
+
+  /// No description provided for @g69Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece on the board to move it. Tap it to select it.'**
+  String get g69Rule2;
+
+  /// No description provided for @g69Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the selected piece a quarter turn, flip it over, or send it back to the tray with the buttons below the board.'**
+  String get g69Rule3;
+
+  /// No description provided for @g69Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces may not overlap or stick out. Any arrangement that fills the shape counts.'**
+  String get g69Rule4;
+
+  /// No description provided for @g69Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the two large triangles first — they settle most of the shape.'**
+  String get g69Tip1;
+
+  /// No description provided for @g69Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the parallelogram changes when flipped.'**
+  String get g69Tip2;
+
+  /// No description provided for @g69Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'The figure is drawn turned 45° from the usual picture, so the classic square stands on its corner.'**
+  String get g69Tip3;
+
+  /// No description provided for @g69Filled.
+  ///
+  /// In en, this message translates to:
+  /// **'The silhouette is filled.'**
+  String get g69Filled;
+
+  /// No description provided for @g69Overlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pieces overlap.'**
+  String get g69Overlap;
+
+  /// No description provided for @g69Spill.
+  ///
+  /// In en, this message translates to:
+  /// **'A piece sticks out of the shape.'**
+  String get g69Spill;
+
+  /// No description provided for @g69DragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece onto the silhouette.'**
+  String get g69DragHint;
+
+  /// No description provided for @g69BackToTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to tray'**
+  String get g69BackToTray;
+
+  /// No description provided for @g69Board.
+  ///
+  /// In en, this message translates to:
+  /// **'Board, {name} silhouette, {covered} of 32 parts covered'**
+  String g69Board(Object name, Object covered);
+
+  /// No description provided for @g69PieceLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'large triangle'**
+  String get g69PieceLarge;
+
+  /// No description provided for @g69PieceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'medium triangle'**
+  String get g69PieceMedium;
+
+  /// No description provided for @g69PieceSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'small triangle'**
+  String get g69PieceSmall;
+
+  /// No description provided for @g69PieceSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'square'**
+  String get g69PieceSquare;
+
+  /// No description provided for @g69PieceParallelogram.
+  ///
+  /// In en, this message translates to:
+  /// **'parallelogram'**
+  String get g69PieceParallelogram;
+
+  /// No description provided for @g69Square.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get g69Square;
+
+  /// No description provided for @g69Rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get g69Rectangle;
+
+  /// No description provided for @g69Triangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle'**
+  String get g69Triangle;
+
+  /// No description provided for @g69Parallelogram.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallelogram'**
+  String get g69Parallelogram;
+
+  /// No description provided for @g69Trapezoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Trapezoid'**
+  String get g69Trapezoid;
+
+  /// No description provided for @g69House.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get g69House;
+
+  /// No description provided for @g69Arrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get g69Arrow;
+
+  /// No description provided for @g69Hexagon.
+  ///
+  /// In en, this message translates to:
+  /// **'Hexagon'**
+  String get g69Hexagon;
+
+  /// No description provided for @g69Sailboat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sailboat'**
+  String get g69Sailboat;
+
+  /// No description provided for @g69Tent.
+  ///
+  /// In en, this message translates to:
+  /// **'Tent'**
+  String get g69Tent;
+
+  /// No description provided for @g69Steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get g69Steps;
+
+  /// No description provided for @g69Bridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge'**
+  String get g69Bridge;
+
+  /// No description provided for @g69LetterT.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter T'**
+  String get g69LetterT;
+
+  /// No description provided for @g69Boot.
+  ///
+  /// In en, this message translates to:
+  /// **'Boot'**
+  String get g69Boot;
+
+  /// No description provided for @g69Rocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocket'**
+  String get g69Rocket;
+
+  /// No description provided for @g69Hourglass.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourglass'**
+  String get g69Hourglass;
+
+  /// No description provided for @g69Lamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamp'**
+  String get g69Lamp;
+
+  /// No description provided for @g69Chevron.
+  ///
+  /// In en, this message translates to:
+  /// **'Chevron'**
+  String get g69Chevron;
+
+  /// No description provided for @g69Signpost.
+  ///
+  /// In en, this message translates to:
+  /// **'Signpost'**
+  String get g69Signpost;
+
+  /// No description provided for @g69Turtle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turtle'**
+  String get g69Turtle;
+
+  /// No description provided for @g70Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit all twelve pentominoes into the rectangle, with no gaps and no overlaps.'**
+  String get g70Objective;
+
+  /// No description provided for @g70Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a piece from the tray. Turn or flip it with the buttons, then drag it onto the board or tap where its middle should go.'**
+  String get g70Rule1;
+
+  /// No description provided for @g70Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a piece on the board to pick it back up.'**
+  String get g70Rule2;
+
+  /// No description provided for @g70Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every board holds exactly 60 squares — twelve pieces of five.'**
+  String get g70Rule3;
+
+  /// No description provided for @g70Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The clock starts with your first piece. Your best time is kept for each board.'**
+  String get g70Rule4;
+
+  /// No description provided for @g70Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the corners and edges first; the X and the U are awkward there.'**
+  String get g70Tip1;
+
+  /// No description provided for @g70Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'An enclosed gap that is not a multiple of five squares can never be filled — the hint will tell you when your pieces cannot be completed.'**
+  String get g70Tip2;
+
+  /// No description provided for @g70Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'3×20 has just two answers. 6×10 has 2,339.'**
+  String get g70Tip3;
+
+  /// No description provided for @g70NoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'These pieces cannot all stay — no answer keeps them.'**
+  String get g70NoAnswer;
+
+  /// No description provided for @g70HintTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'No hint found in time. Try again.'**
+  String get g70HintTimeout;
+
+  /// No description provided for @g70AllFit.
+  ///
+  /// In en, this message translates to:
+  /// **'All twelve pieces fit.'**
+  String get g70AllFit;
+
+  /// No description provided for @g70TurnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn or flip it, then drag it on or tap where it goes.'**
+  String get g70TurnHint;
 }
 
 class _AppLocalizationsDelegate

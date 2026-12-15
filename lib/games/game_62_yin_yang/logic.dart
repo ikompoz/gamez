@@ -45,12 +45,6 @@ enum Difficulty {
 
   const Difficulty({required this.size, required this.clueFraction});
 
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
-
   String get summary => '$size×$size';
 }
 
@@ -462,7 +456,9 @@ class YinYangGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// How long generation may run before it gives up.

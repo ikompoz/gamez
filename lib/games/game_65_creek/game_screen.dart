@@ -22,28 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Shade some cells so every numbered corner has exactly that '
-      'many shaded cells touching it, and all the unshaded cells stay '
-      'joined up.',
-  rules: [
-    'A number sits on a corner, not in a cell, and counts the cells '
-        'around that corner — four inside the grid, two along an edge, '
-        'one in a grid corner.',
-    'The unshaded cells form the creek, and it must be one piece: cells '
-        'joined edge to edge, never only at a corner.',
-    'Tap a cell to cycle it: blank, shaded, clear, blank.',
-    'Marking a cell clear is a note to yourself, and the creek is '
-        'judged on them.',
-  ],
-  tips: [
-    'A 0 settles every cell around it at once, and a 4 does the same.',
-    'A corner of the grid touches one cell, so its number is the answer '
-        'for that cell outright.',
-    'Watch for a shaded diagonal: two cells meeting only at a corner do '
-        'not join the creek, so a diagonal cuts it in two.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g65Objective,
+  rules: [l.g65Rule1, l.g65Rule2, l.g65Rule3, l.g65Rule4],
+  tips: [l.g65Tip1, l.g65Tip2, l.g65Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -137,61 +119,61 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isSolved) {
-      return 'Every corner matches and the creek is whole.';
+      return l.g65AllDone;
     }
 
     if (_checkWork) {
       final broken = _game.brokenClues.length;
       if (broken > 0) {
-        return '$broken ${broken == 1 ? "corner cannot" : "corners cannot"} '
-            'be satisfied now.';
+        return l.g65CornersBroken(broken);
       }
 
       // Only once the grid is full: a half-marked creek is split by
       // definition, so saying so during play would be noise.
       if (_game.undecidedCount == 0 && !_game.creekIsConnected) {
-        return 'The creek is in more than one piece.';
+        return l.g65Split;
       }
     }
 
     final left = _game.undecidedCount;
-    if (left == 0) return 'Every cell is decided — check the corners.';
-    return '$left ${left == 1 ? "cell" : "cells"} left to decide.';
+    if (left == 0) return l.g65AllDecided;
+    return l.commonCellsLeftToDecide(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
 
     return GameScaffold(
-      title: 'Creek',
-      rules: _rules,
+      title: l.game65Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my shading',
+          tooltip: l.g65ClearShading,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.undecidedCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -200,13 +182,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -228,15 +210,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -257,7 +243,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -385,10 +377,11 @@ class _ClueDisc extends StatelessWidget {
     }
 
     return Semantics(
-      label:
-          'Corner ${row + 1}, ${col + 1}: $value'
-          '${broken ? ", cannot be satisfied" : ""}'
-          '${satisfied ? ", satisfied" : ""}',
+      label: joinStates(context.l10n, [
+        context.l10n.g65Corner(row + 1, col + 1, value),
+        if (broken) context.l10n.g65CannotSatisfy,
+        if (satisfied) context.l10n.commonSatisfied,
+      ]),
       excludeSemantics: true,
       child: IgnorePointer(
         child: AnimatedContainer(
@@ -453,15 +446,17 @@ class _Cell extends StatelessWidget {
       _ => surface.cell.withValues(alpha: 0.45),
     };
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${switch (state) {
-            kShaded => 'shaded',
-            kClear => 'clear',
-            _ => 'blank',
-          }}'
-          '${wrong ? ", beside a corner that cannot be satisfied" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        switch (state) {
+          kShaded => l.commonShaded,
+          kClear => l.g65Clear,
+          _ => l.commonBlank,
+        },
+        if (wrong) l.g65BesideBroken,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,

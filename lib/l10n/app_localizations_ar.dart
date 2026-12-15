@@ -2666,7 +2666,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get g24Hint => 'اضغط على مربع لتظليله.';
 
   @override
-  String get g24ShadedState => 'مظلل';
+  String get commonShaded => 'مظلل';
 
   @override
   String get g24CircledState => 'مُدوَّر';
@@ -2798,7 +2798,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => 'فارغ';
+  String get commonBlank => 'فارغ';
 
   @override
   String get g26Line => 'خط';
@@ -2861,7 +2861,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get g27Won => 'كل المربعات مضاءة';
 
   @override
-  String get g27Wall => 'جدار';
+  String get commonWall => 'جدار';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3213,7 +3213,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get g32FillOne => 'املأ مربعًا واحدًا';
 
   @override
-  String get g32Placed => 'الموضوعة';
+  String get commonPlaced => 'الموضوعة';
 
   @override
   String get g32Lines => 'الخطوط';
@@ -3751,10 +3751,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get g39MateIn2 => 'كش مات في نقلتين';
 
   @override
-  String get g39Previous => 'اللغز السابق';
+  String get commonPuzzlePrevious => 'اللغز السابق';
 
   @override
-  String get g39Next => 'اللغز التالي';
+  String get commonPuzzleNext => 'اللغز التالي';
 
   @override
   String g39Title1(Object piece) {
@@ -5417,7 +5417,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => 'امسح علاماتي';
+  String get commonClearMarks => 'امسح علاماتي';
 
   @override
   String get g52Stars => 'النجوم';
@@ -5946,4 +5946,975 @@ class AppLocalizationsAr extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return 'المنطقة $region من $size خلايا';
   }
+
+  @override
+  String get g61Objective =>
+      'قسّم الشبكة كلها إلى مناطق، واحدة حول كل نقطة، بحيث تبدو كل منطقة كما هي بعد نصف دورة حول نقطتها.';
+
+  @override
+  String get g61Rule1 =>
+      'تنتمي كل خلية إلى منطقة واحدة بالضبط، وتحوي كل منطقة نقطة واحدة بالضبط.';
+
+  @override
+  String get g61Rule2 => 'يجب ألا تتغير المنطقة عند تدويرها 180° حول نقطتها.';
+
+  @override
+  String get g61Rule3 =>
+      'يجب أن تكون المنطقة متصلة، فالخلايا التي تتلامس عند زاوية فقط غير متصلة.';
+
+  @override
+  String get g61Rule4 =>
+      'اضغط على خلية لتمنحها لأقرب مجرة يمكنها أخذها. اضغط مجددًا للتنقل بين المجرات الأخرى، واضغط مطولًا لمسحها.';
+
+  @override
+  String get g61Tip1 =>
+      'كل ضغطة تأخذ الخلية ونظيرتها معًا، فأنت تضع دائمًا زوجًا متناظرًا.';
+
+  @override
+  String get g61Tip2 =>
+      'ابدأ بالزوايا والحواف، فالخلية القريبة من الحافة لا تنتمي إلا إلى نقطة قريبة من الحافة نفسها، وغالبًا لا يوجد إلا خيار واحد.';
+
+  @override
+  String get g61Tip3 =>
+      'النقطة في وسط خلية قد تملك تلك الخلية وحدها، أما النقطة على ضلع أو زاوية فتملك دائمًا خليتين أو أربعًا على الأقل.';
+
+  @override
+  String get g61AllWhole => 'كل مجرة كاملة ومتناظرة.';
+
+  @override
+  String g61NotJoined(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مجرة غير متصلة.',
+      many: '$count مجرة غير متصلة.',
+      few: '$count مجرات غير متصلة.',
+      two: 'مجرتان غير متصلتين.',
+      one: 'مجرة واحدة غير متصلة.',
+      zero: 'كل المجرات متصلة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خلية بلا نظير في مجرتها.',
+      many: '$count خلية بلا نظير في مجرتها.',
+      few: '$count خلايا بلا نظير في مجرتها.',
+      two: 'خليتان بلا نظير في مجرتهما.',
+      one: 'خلية واحدة بلا نظير في مجرتها.',
+      zero: 'لكل الخلايا نظائر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61AllClaimed => 'كل الخلايا مأخوذة، فتحقق من الأشكال.';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية. تُملأ المجرة $galaxy.',
+      many: 'بقيت $count خلية. تُملأ المجرة $galaxy.',
+      few: 'بقيت $count خلايا. تُملأ المجرة $galaxy.',
+      two: 'بقيت خليتان. تُملأ المجرة $galaxy.',
+      one: 'بقيت خلية واحدة. تُملأ المجرة $galaxy.',
+      zero: 'لا خلايا متبقية. تُملأ المجرة $galaxy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61ClearClaims => 'امسح اختياراتي';
+
+  @override
+  String g61Detail(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size · $count مجرة',
+      many: '$size×$size · $count مجرة',
+      few: '$size×$size · $count مجرات',
+      two: '$size×$size · مجرتان',
+      one: '$size×$size · مجرة واحدة',
+      zero: '$size×$size · بلا مجرات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return 'المجرة $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return 'المجرة $number';
+  }
+
+  @override
+  String get g61Unclaimed => 'غير مأخوذة';
+
+  @override
+  String get g61Dot => 'نقطة';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return 'بعيدة عن متناول المجرة $number';
+  }
+
+  @override
+  String g61Options(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خيار',
+      many: '$count خيارًا',
+      few: '$count خيارات',
+      two: 'خياران',
+      one: 'خيار واحد',
+      zero: 'لا خيارات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62Objective =>
+      'لوّن كل خلية بالفاتح أو الداكن بحيث يكوّن كل لون منطقة واحدة متصلة، ولا يكون أي مربع 2×2 بلون واحد.';
+
+  @override
+  String get g62Rule1 =>
+      'المتصل يعني متلاصقًا ضلعًا بضلع، والتلامس عند الزاوية لا يُحسب.';
+
+  @override
+  String get g62Rule2 => 'ينتهي كل خلية بأحد اللونين، ولا تبقى أي خلية فارغة.';
+
+  @override
+  String get g62Rule3 => 'اضغط على خلية للتبديل: فارغة، فاتحة، داكنة، فارغة.';
+
+  @override
+  String get g62Rule4 => 'الخلايا المعطاة معلَّمة ولا يمكن تغييرها.';
+
+  @override
+  String get g62Tip1 =>
+      'ابحث عن خلية يصنع فيها أحد اللونين مربع 2×2، فيكون اللون الآخر إلزاميًا.';
+
+  @override
+  String get g62Tip2 =>
+      'لا يجوز عزل لون، فإن كان تلوين خلية سيقسم منطقة إلى قسمين فيجب أن تأخذ اللون الآخر.';
+
+  @override
+  String get g62Tip3 =>
+      'الزوايا بداية جيدة، فالزاوية وجارتاها كثيرًا ما تحسم إحداها الأخرى.';
+
+  @override
+  String get g62AllWhole => 'المنطقتان كاملتان، ولا مربع 2×2.';
+
+  @override
+  String g62Blocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مربع 2×2 بلون واحد.',
+      many: '$count مربعًا 2×2 بلون واحد.',
+      few: '$count مربعات 2×2 بلون واحد.',
+      two: 'مربعان 2×2 بلون واحد.',
+      one: 'مربع 2×2 واحد بلون واحد.',
+      zero: 'لا مربعات 2×2 بلون واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62LightSplit => 'المنطقة الفاتحة مقسومة إلى أكثر من قطعة.';
+
+  @override
+  String get g62DarkSplit => 'المنطقة الداكنة مقسومة إلى أكثر من قطعة.';
+
+  @override
+  String get g62BothSplit => 'المنطقتان مقسومتان إلى أكثر من قطعة.';
+
+  @override
+  String g62CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية للتلوين.',
+      many: 'بقيت $count خلية للتلوين.',
+      few: 'بقيت $count خلايا للتلوين.',
+      two: 'بقيت خليتان للتلوين.',
+      one: 'بقيت خلية واحدة للتلوين.',
+      zero: 'لا خلايا متبقية للتلوين.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62ClearColours => 'امسح ألواني';
+
+  @override
+  String get g62Light => 'فاتحة';
+
+  @override
+  String get g62Dark => 'داكنة';
+
+  @override
+  String get g62InBlock => 'في مربع 2×2 بلون واحد';
+
+  @override
+  String get g63Objective =>
+      'مجموعة كاملة من قطع الدومينو مكشوفة، لكن الخطوط بينها مفقودة. اجمع الخلايا المتجاورة أزواجًا لتجد كل قطعة.';
+
+  @override
+  String get g63Rule1 => 'تغطي كل قطعة خليتين تشتركان في ضلع.';
+
+  @override
+  String get g63Rule2 =>
+      'تظهر كل قطعة في المجموعة مرة واحدة بالضبط، فلا يجوز أن يتطابق زوجان.';
+
+  @override
+  String get g63Rule3 => 'تنتمي كل خلية إلى قطعة واحدة بالضبط.';
+
+  @override
+  String get g63Rule4 =>
+      'اضغط خلية ثم جارتها لتجمعهما، واضغط مرتين على خلية مقترنة لفكّ الزوج.';
+
+  @override
+  String get g63Tip1 =>
+      'ابدأ بزوج أرقام لا يظهر إلا مرة واحدة في الشبكة كلها، فلتلك القطعة مكان واحد ممكن فقط.';
+
+  @override
+  String get g63Tip2 =>
+      'تُظهر القائمة بالأسفل القطع التي ما زلت تحتاجها. ويستحق الرقم الذي يظهر في أماكن قليلة نظرة.';
+
+  @override
+  String get g63Tip3 => 'للخلية الركنية جاران فقط، لذا تُحسم غالبًا مبكرًا.';
+
+  @override
+  String get g63AllFound => 'وُجدت كل القطع.';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return 'استخدمت $dominoes أكثر من مرة.';
+  }
+
+  @override
+  String get g63TapNeighbour => 'اضغط الآن على خلية مجاورة.';
+
+  @override
+  String g63StillToFind(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count قطعة.',
+      many: 'بقيت $count قطعة.',
+      few: 'بقيت $count قطع.',
+      two: 'بقيت قطعتان.',
+      one: 'بقيت قطعة واحدة.',
+      zero: 'لم تبقَ قطع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g63ClearPairings => 'امسح أزواجي';
+
+  @override
+  String g63Set(Object range) {
+    return 'مجموعة $range';
+  }
+
+  @override
+  String get g63RevealDomino => 'اكشف قطعة';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return 'القطعة $low $high';
+  }
+
+  @override
+  String get g63ToFind => 'لم توجد بعد';
+
+  @override
+  String get g63Found => 'وُجدت';
+
+  @override
+  String get g63Paired => 'مقترنة';
+
+  @override
+  String get g63Unpaired => 'غير مقترنة';
+
+  @override
+  String get g63Duplicate => 'قطعة مكررة';
+
+  @override
+  String get g64Objective =>
+      'ارسم حلقة مغلقة واحدة تمر بالدوائر. تسير بين الخلايا المتجاورة، ولا تقطع نفسها أبدًا، ولا يلزم أن تمر بكل خلية.';
+
+  @override
+  String get g64Rule1 =>
+      'الدائرة البيضاء: تمر الحلقة عبرها مستقيمة، ويجب أن تنعطف في خلية واحدة على الأقل من الخليتين على جانبيها.';
+
+  @override
+  String get g64Rule2 =>
+      'الدائرة السوداء: تنعطف الحلقة عندها، ويجب أن تسير مستقيمة عبر الخليتين على كل جانب.';
+
+  @override
+  String get g64Rule3 => 'اضغط بين خليتين متجاورتين لرسم ذلك المقطع أو مسحه.';
+
+  @override
+  String get g64Rule4 => 'يجب أن تقع كل دائرة على الحلقة.';
+
+  @override
+  String get g64Tip1 =>
+      'للدائرة السوداء على حافة الشبكة طريقة واحدة للانعطاف، فابدأ منها.';
+
+  @override
+  String get g64Tip2 =>
+      'دائرتان بيضاوان متجاورتان تسيران مستقيمتين، فتمر الحلقة عبرهما مستقيمة وتنعطف بعدهما مباشرة.';
+
+  @override
+  String get g64Tip3 =>
+      'تحتاج الدائرة السوداء إلى خليتين خاليتين على كل جانب، فلا يمكن أن تكون ملاصقة للحافة في اتجاه سيرها.';
+
+  @override
+  String get g64AllDone => 'حلقة واحدة، وكل الدوائر محققة.';
+
+  @override
+  String get g64TapBetween => 'اضغط بين خليتين لرسم مقطع.';
+
+  @override
+  String g64Branches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خلية فيها أكثر من مقطعين.',
+      many: '$count خلية فيها أكثر من مقطعين.',
+      few: '$count خلايا فيها أكثر من مقطعين.',
+      two: 'خليتان فيهما أكثر من مقطعين.',
+      one: 'خلية واحدة فيها أكثر من مقطعين.',
+      zero: 'لا خلايا فيها أكثر من مقطعين.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طرف سائب، ويجب أن تُغلق الحلقة.',
+      many: '$count طرفًا سائبًا، ويجب أن تُغلق الحلقة.',
+      few: '$count أطراف سائبة، ويجب أن تُغلق الحلقة.',
+      two: 'طرفان سائبان، ويجب أن تُغلق الحلقة.',
+      one: 'طرف سائب واحد، ويجب أن تُغلق الحلقة.',
+      zero: 'لا أطراف سائبة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دائرة غير محققة.',
+      many: '$count دائرة غير محققة.',
+      few: '$count دوائر غير محققة.',
+      two: 'دائرتان غير محققتين.',
+      one: 'دائرة واحدة غير محققة.',
+      zero: 'كل الدوائر محققة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رُسم $count مقطع.',
+      many: 'رُسم $count مقطعًا.',
+      few: 'رُسمت $count مقاطع.',
+      two: 'رُسم مقطعان.',
+      one: 'رُسم مقطع واحد.',
+      zero: 'لم يُرسم أي مقطع.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g64EraseLoop => 'امسح حلقتي';
+
+  @override
+  String get g64Circles => 'الدوائر';
+
+  @override
+  String get g64RevealSegment => 'اكشف مقطعًا';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return 'مقطع بين الصف $row1 العمود $col1 والصف $row2 العمود $col2';
+  }
+
+  @override
+  String get g64Drawn => 'مرسوم';
+
+  @override
+  String get g65Objective =>
+      'ظلّل بعض الخلايا بحيث تلامس كل زاوية مرقّمة هذا العدد بالضبط من الخلايا المظللة، وتبقى كل الخلايا غير المظللة متصلة.';
+
+  @override
+  String get g65Rule1 =>
+      'يقع الرقم على زاوية لا داخل خلية، ويعدّ الخلايا حول تلك الزاوية: أربع داخل الشبكة، واثنتان على الحافة، وواحدة في ركن الشبكة.';
+
+  @override
+  String get g65Rule2 =>
+      'تشكّل الخلايا غير المظللة الجدول، ويجب أن يكون قطعة واحدة: خلايا متلاصقة ضلعًا بضلع، لا عند الزاوية فقط.';
+
+  @override
+  String get g65Rule3 => 'اضغط على خلية للتبديل: فارغة، مظللة، خالية، فارغة.';
+
+  @override
+  String get g65Rule4 =>
+      'تعليم الخلية بأنها خالية ملاحظة لنفسك، ويُحكم على الجدول بها.';
+
+  @override
+  String get g65Tip1 =>
+      'الرقم 0 يحسم كل الخلايا حوله دفعة واحدة، وكذلك الرقم 4.';
+
+  @override
+  String get g65Tip2 =>
+      'ركن الشبكة يلامس خلية واحدة، فرقمه هو جواب تلك الخلية مباشرة.';
+
+  @override
+  String get g65Tip3 =>
+      'انتبه للأقطار المظللة: خليتان تلتقيان عند زاوية فقط لا تصلان الجدول، فالقطر يقسمه إلى قسمين.';
+
+  @override
+  String get g65AllDone => 'كل الزوايا متطابقة والجدول متصل.';
+
+  @override
+  String g65CornersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زاوية لم يعد ممكنًا تحقيقها.',
+      many: '$count زاوية لم يعد ممكنًا تحقيقها.',
+      few: '$count زوايا لم يعد ممكنًا تحقيقها.',
+      two: 'زاويتان لم يعد ممكنًا تحقيقهما.',
+      one: 'زاوية واحدة لم يعد ممكنًا تحقيقها.',
+      zero: 'كل الزوايا ممكنة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g65Split => 'الجدول مقسوم إلى أكثر من قطعة.';
+
+  @override
+  String get g65AllDecided => 'كل الخلايا محسومة، فتحقق من الزوايا.';
+
+  @override
+  String get g65ClearShading => 'امسح تظليلي';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return 'الزاوية $row، $col: $value';
+  }
+
+  @override
+  String get g65CannotSatisfy => 'لا يمكن تحقيقها';
+
+  @override
+  String get g65Clear => 'خالية';
+
+  @override
+  String get g65BesideBroken => 'بجانب زاوية لا يمكن تحقيقها';
+
+  @override
+  String get commonTurn => 'تدوير';
+
+  @override
+  String get commonFlip => 'اقلب';
+
+  @override
+  String get commonPickPieceFirst => 'اختر قطعة أولًا.';
+
+  @override
+  String get commonPieceNoFit => 'هذه القطعة لا تتسع هناك.';
+
+  @override
+  String commonPiece(Object name) {
+    return 'القطعة $name';
+  }
+
+  @override
+  String get commonInTray => 'في الصينية';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return 'على اللوحة في الصف $row العمود $col';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return 'الدوران $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return 'وُضعت $placed من $total قطع.';
+  }
+
+  @override
+  String get g66Objective =>
+      'ظلّل مستطيلًا حول كل رقم بحجم ما يقوله الرقم، واترك الماء غير المظلل قطعة واحدة.';
+
+  @override
+  String get g66Rule1 =>
+      'كل كتلة مظللة مستطيل يحوي رقمًا واحدًا بالضبط، ومساحته تساوي ذلك الرقم.';
+
+  @override
+  String get g66Rule2 => 'لا يتلامس مستطيلان مظللان أبدًا، ولا حتى عند زاوية.';
+
+  @override
+  String get g66Rule3 => 'يجب أن تتصل كل الخلايا غير المظللة ضلعًا بضلع.';
+
+  @override
+  String get g66Rule4 => 'لا يجوز أن تكون أي كتلة 2×2 غير مظللة بالكامل.';
+
+  @override
+  String get g66Rule5 => 'اضغط على خلية للتبديل: فارغة، ماء، مظللة، فارغة.';
+
+  @override
+  String get g66Tip1 => 'الرقم 1 مستطيل بذاته، فكل خلية حوله ماء.';
+
+  @override
+  String get g66Tip2 =>
+      'قاعدة الـ 2×2 هي التي تقوم بالعمل: أي مربع 2×2 من الماء يعني أن مستطيلًا يجب أن يمتد إليه.';
+
+  @override
+  String get g66Tip3 =>
+      'للرقم القريب من الحافة أشكال أقل، فالرقم 6 على بعد خلية من الجانب لا يكون إلا 2×3.';
+
+  @override
+  String get g66AllDone => 'كل المستطيلات مناسبة والماء متصل.';
+
+  @override
+  String g66WaterBlocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كتلة 2×2 كلها ماء.',
+      many: '$count كتلة 2×2 كلها ماء.',
+      few: '$count كتل 2×2 كلها ماء.',
+      two: 'كتلتان 2×2 كلهما ماء.',
+      one: 'كتلة 2×2 واحدة كلها ماء.',
+      zero: 'لا كتل 2×2 من الماء فقط.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66NotRectangle => 'كتلة مظللة ليست مستطيلًا.';
+
+  @override
+  String get g66WrongNumber => 'كتلة مظللة لا تطابق رقمها.';
+
+  @override
+  String get g66CornerTouch => 'كتلتان مظللتان تلتقيان عند زاوية.';
+
+  @override
+  String get g66WaterSplit => 'الماء مقسوم إلى أكثر من قطعة.';
+
+  @override
+  String get g66AllDecided => 'كل الخلايا محسومة، فتحقق من المستطيلات.';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count خلية لحسمها.',
+      many: 'بقيت $count خلية لحسمها.',
+      few: 'بقيت $count خلايا لحسمها.',
+      two: 'بقيت خليتان لحسمهما.',
+      one: 'بقيت خلية واحدة لحسمها.',
+      zero: 'لم تبقَ خلايا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66Water => 'ماء';
+
+  @override
+  String get g67Objective =>
+      'ضع مثلثات سوداء في الخلايا البيضاء بحيث تكون كل منطقة بيضاء متبقية مستطيلًا، قائمًا أو مائلًا بزاوية 45°.';
+
+  @override
+  String get g67Rule1 =>
+      'يملأ المثلث نصف خلية مقطوعة من زاوية إلى زاوية، وواحد على الأكثر في كل خلية.';
+
+  @override
+  String get g67Rule2 =>
+      'يعدّ الرقم على الجدار الأسود المثلثات في الخلايا الملاصقة له مباشرة.';
+
+  @override
+  String get g67Rule3 =>
+      'اضغط قرب زاوية خلية لتضع مثلثًا في تلك الزاوية، واضغط الزاوية نفسها مجددًا لإزالته.';
+
+  @override
+  String get g67Rule4 =>
+      'اضغط وسط الخلية لتضع نقطة، وهي ملاحظة لنفسك بأنه لا مثلث هناك.';
+
+  @override
+  String get g67Tip1 => 'الرقم 0 يعني أن كل خلية بجانبه تبقى بيضاء تمامًا.';
+
+  @override
+  String get g67Tip2 =>
+      'تُبنى المستطيلات المائلة من مثلثات على طول حافتها، وأربعة منها تصنع أصغر معيّن.';
+
+  @override
+  String get g67Tip3 =>
+      'لا تكون الزاوية البيضاء حادة أبدًا، فإن انتهت منطقة بإسفين 45° فهناك خطأ قريب.';
+
+  @override
+  String get g67AllDone => 'كل منطقة بيضاء مستطيل.';
+
+  @override
+  String g67NumbersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رقم لم يعد ممكنًا تحقيقه.',
+      many: '$count رقمًا لم يعد ممكنًا تحقيقه.',
+      few: '$count أرقام لم يعد ممكنًا تحقيقها.',
+      two: 'رقمان لم يعد ممكنًا تحقيقهما.',
+      one: 'رقم واحد لم يعد ممكنًا تحقيقه.',
+      zero: 'كل الأرقام ممكنة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67NotRectangle => 'لم يعد ممكنًا أن تكون منطقة بيضاء مستطيلًا.';
+
+  @override
+  String get g67TapCorner => 'اضغط زاوية خلية لوضع مثلث.';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وُضع $count مثلث.',
+      many: 'وُضع $count مثلثًا.',
+      few: 'وُضعت $count مثلثات.',
+      two: 'وُضع مثلثان.',
+      one: 'وُضع مثلث واحد.',
+      zero: 'لم يوضع أي مثلث.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67ClearTriangles => 'امسح مثلثاتي';
+
+  @override
+  String get g67Triangles => 'المثلثات';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return 'جدار بالرقم $number';
+  }
+
+  @override
+  String get g67CannotMeet => 'لا يمكن تحقيقه';
+
+  @override
+  String get commonSatisfied => 'محقق';
+
+  @override
+  String get g67TriNE => 'مثلث في الزاوية الشمالية الشرقية';
+
+  @override
+  String get g67TriSE => 'مثلث في الزاوية الجنوبية الشرقية';
+
+  @override
+  String get g67TriSW => 'مثلث في الزاوية الجنوبية الغربية';
+
+  @override
+  String get g67TriNW => 'مثلث في الزاوية الشمالية الغربية';
+
+  @override
+  String get g67Dotted => 'عليها نقطة';
+
+  @override
+  String get g67BreaksRectangle => 'يكسر مستطيلًا';
+
+  @override
+  String get g68Objective => 'ضع القطع على اللوحة وأزل الخطوط أطول وقت ممكن.';
+
+  @override
+  String get g68Rule1 =>
+      'اسحب قطعة من الصينية إلى اللوحة، أو اضغط على قطعة ثم على مكان وسطها.';
+
+  @override
+  String get g68Rule2 => 'يُزال أي صف أو عمود ممتلئ بالكامل فورًا.';
+
+  @override
+  String get g68Rule3 =>
+      'لا يمكن تدوير القطع، وتصل ثلاث قطع جديدة عند وضع الثلاث كلها.';
+
+  @override
+  String get g68Rule4 => 'تنتهي اللعبة عندما لا تتسع أي من القطع المتبقية.';
+
+  @override
+  String get g68Rule5 =>
+      'كل مربع يوضع يمنح نقطة واحدة، والخط 10 نقاط، وإزالة عدة خطوط معًا تمنح أكثر: 30 لاثنين، و60 لثلاثة.';
+
+  @override
+  String get g68Tip1 =>
+      'احتفظ بمكان للمربع الكبير 3×3 والقطعة المستقيمة الخماسية، فهما تحتاجان أكبر مساحة.';
+
+  @override
+  String get g68Tip2 => 'إزالة صف وعمود معًا تُحسب خطين.';
+
+  @override
+  String get g68NoRoom => 'لم يعد هناك مكان لأي قطعة.';
+
+  @override
+  String get g68TapMiddle => 'اضغط حيث يذهب وسط القطعة.';
+
+  @override
+  String get g68DragHint => 'اسحب قطعة إلى اللوحة، أو اضغط عليها ثم على مربع.';
+
+  @override
+  String get g68Lines => 'الخطوط';
+
+  @override
+  String get g68NoRoomBanner => 'لا مكان';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'النتيجة النهائية: $score · $count خط',
+      many: 'النتيجة النهائية: $score · $count خطًا',
+      few: 'النتيجة النهائية: $score · $count خطوط',
+      two: 'النتيجة النهائية: $score · خطان',
+      one: 'النتيجة النهائية: $score · خط واحد',
+      zero: 'النتيجة النهائية: $score · بلا خطوط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g68Filled => 'ممتلئة';
+
+  @override
+  String g68PieceOf(Object number) {
+    return 'القطعة $number من 3';
+  }
+
+  @override
+  String get g68Placed => 'موضوعة';
+
+  @override
+  String g68Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مربع',
+      many: '$count مربعًا',
+      few: '$count مربعات',
+      two: 'مربعان',
+      one: 'مربع واحد',
+      zero: 'بلا مربعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return 'بعرض $width وارتفاع $height';
+  }
+
+  @override
+  String get g68FitsNowhere => 'لا تتسع في أي مكان';
+
+  @override
+  String get g69Objective =>
+      'املأ الظل الداكن تمامًا بالقطع السبع كلها: مثلثان كبيران، ومثلث متوسط، ومثلثان صغيران، ومربع، ومتوازي أضلاع.';
+
+  @override
+  String get g69Rule1 =>
+      'اسحب قطعة من الصينية إلى اللوحة، أو اضغط عليها ثم على اللوحة.';
+
+  @override
+  String get g69Rule2 => 'اسحب قطعة على اللوحة لتحريكها، واضغط عليها لتحديدها.';
+
+  @override
+  String get g69Rule3 =>
+      'بالأزرار أسفل اللوحة، دوّر القطعة المحددة ربع دورة، أو اقلبها، أو أعدها إلى الصينية.';
+
+  @override
+  String get g69Rule4 =>
+      'لا يجوز أن تتداخل القطع أو تبرز خارجه، وأي ترتيب يملأ الشكل مقبول.';
+
+  @override
+  String get g69Tip1 => 'ضع المثلثين الكبيرين أولًا، فهما يحسمان معظم الشكل.';
+
+  @override
+  String get g69Tip2 => 'متوازي الأضلاع هو الوحيد الذي يتغير عند قلبه.';
+
+  @override
+  String get g69Tip3 =>
+      'الشكل مرسوم مدارًا بزاوية 45° عن الصورة المعتادة، فيقف المربع التقليدي على زاويته.';
+
+  @override
+  String get g69Filled => 'امتلأ الظل.';
+
+  @override
+  String get g69Overlap => 'قطعتان متداخلتان.';
+
+  @override
+  String get g69Spill => 'قطعة بارزة خارج الشكل.';
+
+  @override
+  String get g69DragHint => 'اسحب قطعة إلى الظل.';
+
+  @override
+  String get g69BackToTray => 'أعدها إلى الصينية';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return 'اللوحة، ظل $name، $covered من 32 جزءًا مغطاة';
+  }
+
+  @override
+  String get g69PieceLarge => 'مثلث كبير';
+
+  @override
+  String get g69PieceMedium => 'مثلث متوسط';
+
+  @override
+  String get g69PieceSmall => 'مثلث صغير';
+
+  @override
+  String get g69PieceSquare => 'مربع';
+
+  @override
+  String get g69PieceParallelogram => 'متوازي أضلاع';
+
+  @override
+  String get g69Square => 'مربع';
+
+  @override
+  String get g69Rectangle => 'مستطيل';
+
+  @override
+  String get g69Triangle => 'مثلث';
+
+  @override
+  String get g69Parallelogram => 'متوازي أضلاع';
+
+  @override
+  String get g69Trapezoid => 'شبه منحرف';
+
+  @override
+  String get g69House => 'بيت';
+
+  @override
+  String get g69Arrow => 'سهم';
+
+  @override
+  String get g69Hexagon => 'سداسي';
+
+  @override
+  String get g69Sailboat => 'مركب شراعي';
+
+  @override
+  String get g69Tent => 'خيمة';
+
+  @override
+  String get g69Steps => 'درجات';
+
+  @override
+  String get g69Bridge => 'جسر';
+
+  @override
+  String get g69LetterT => 'الحرف T';
+
+  @override
+  String get g69Boot => 'حذاء طويل';
+
+  @override
+  String get g69Rocket => 'صاروخ';
+
+  @override
+  String get g69Hourglass => 'ساعة رملية';
+
+  @override
+  String get g69Lamp => 'مصباح';
+
+  @override
+  String get g69Chevron => 'شارة';
+
+  @override
+  String get g69Signpost => 'لافتة';
+
+  @override
+  String get g69Turtle => 'سلحفاة';
+
+  @override
+  String get g70Objective =>
+      'ضع قطع البنتومينو الاثنتي عشرة كلها في المستطيل، بلا فراغات ولا تداخل.';
+
+  @override
+  String get g70Rule1 =>
+      'اختر قطعة من الصينية، ودوّرها أو اقلبها بالأزرار، ثم اسحبها إلى اللوحة أو اضغط حيث يذهب وسطها.';
+
+  @override
+  String get g70Rule2 => 'اضغط على قطعة في اللوحة لالتقاطها مجددًا.';
+
+  @override
+  String get g70Rule3 =>
+      'تحوي كل لوحة 60 مربعًا بالضبط: اثنتا عشرة قطعة من خمسة.';
+
+  @override
+  String get g70Rule4 =>
+      'يبدأ المؤقت مع أول قطعة، ويُحفظ أفضل وقت لك لكل لوحة.';
+
+  @override
+  String get g70Tip1 =>
+      'املأ الزوايا والحواف أولًا، فالقطعتان X وU صعبتان هناك.';
+
+  @override
+  String get g70Tip2 =>
+      'لا يمكن ملء فراغ مغلق ليس مضاعفًا لخمسة مربعات أبدًا، وسيخبرك التلميح حين لا يمكن إكمال قطعك.';
+
+  @override
+  String get g70Tip3 => 'للوحة 3×20 حلّان فقط، وللوحة 6×10 ‏2339 حلًا.';
+
+  @override
+  String get g70NoAnswer => 'لا يمكن أن تبقى هذه القطع كلها، فلا حل يحتفظ بها.';
+
+  @override
+  String get g70HintTimeout =>
+      'لم يُعثر على تلميح في الوقت المحدد. حاول مجددًا.';
+
+  @override
+  String get g70AllFit => 'القطع الاثنتا عشرة كلها في مكانها.';
+
+  @override
+  String get g70TurnHint => 'دوّرها أو اقلبها، ثم اسحبها أو اضغط حيث تذهب.';
 }

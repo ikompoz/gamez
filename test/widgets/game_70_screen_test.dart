@@ -44,12 +44,12 @@ Finder _square(int row, int col) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
       (w.properties.label ?? '').startsWith(
-        'Row ${row + 1} column ${col + 1},',
+        'Row ${row + 1}, column ${col + 1},',
       ),
 );
 
 String _squareLabel(WidgetTester tester, int row, int col) =>
-    _labels(tester, 'Row ${row + 1} column ${col + 1},').single;
+    _labels(tester, 'Row ${row + 1}, column ${col + 1},').single;
 
 ScorePill _pill(WidgetTester tester, String label) => tester.widget<ScorePill>(
   find.byWidgetPredicate(
@@ -137,7 +137,7 @@ void main() {
       await _pumpGame(tester);
 
       expect(_labels(tester, 'Row ').length, 60);
-      expect(_labels(tester, 'Row 6 column 10,'), hasLength(1));
+      expect(_labels(tester, 'Row 6, column 10,'), hasLength(1));
       final pieces = _labels(tester, 'Piece ');
       expect(pieces.length, 12);
       expect(pieces.every((l) => l.contains('in the tray')), isTrue);
@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_labels(tester, 'Row ').length, 60);
-      expect(_labels(tester, 'Row 3 column 20,'), hasLength(1));
+      expect(_labels(tester, 'Row 3, column 20,'), hasLength(1));
     });
   });
 
@@ -194,7 +194,7 @@ void main() {
       await tester.pump();
 
       expect(_pieceLabel(tester, 'X'), contains('row 3 column 4'));
-      expect(_squareLabel(tester, 3, 4), contains('piece X'));
+      expect(_squareLabel(tester, 3, 4), contains('Piece X'));
       expect(_pill(tester, 'PLACED').value, '1');
     });
 

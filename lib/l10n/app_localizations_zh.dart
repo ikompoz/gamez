@@ -2537,7 +2537,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g24Hint => '点一个格子把它涂黑。';
 
   @override
-  String get g24ShadedState => '已涂黑';
+  String get commonShaded => '已涂黑';
 
   @override
   String get g24CircledState => '已画圈';
@@ -2661,7 +2661,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => '空';
+  String get commonBlank => '空';
 
   @override
   String get g26Line => '线';
@@ -2716,7 +2716,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g27Won => '所有格子都亮了';
 
   @override
-  String get g27Wall => '墙';
+  String get commonWall => '墙';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3041,7 +3041,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g32FillOne => '填一个格子';
 
   @override
-  String get g32Placed => '已放';
+  String get commonPlaced => '已放';
 
   @override
   String get g32Lines => '连线';
@@ -3543,10 +3543,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g39MateIn2 => '两步杀';
 
   @override
-  String get g39Previous => '上一题';
+  String get commonPuzzlePrevious => '上一题';
 
   @override
-  String get g39Next => '下一题';
+  String get commonPuzzleNext => '下一题';
 
   @override
   String g39Title1(Object piece) {
@@ -5049,7 +5049,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => '清除我的标记';
+  String get commonClearMarks => '清除我的标记';
 
   @override
   String get g52Stars => '星星';
@@ -5446,4 +5446,729 @@ class AppLocalizationsZh extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return '区域 $region，共 $size 格';
   }
+
+  @override
+  String get g61Objective => '把整个网格划分成若干区域，每个点周围一个，使每个区域绕其中心点旋转半圈后保持不变。';
+
+  @override
+  String get g61Rule1 => '每格恰好属于一个区域，每个区域恰好有一个点。';
+
+  @override
+  String get g61Rule2 => '区域绕自己的点旋转 180° 后必须不变。';
+
+  @override
+  String get g61Rule3 => '区域必须连成一片——只在角上相接的格子不算相连。';
+
+  @override
+  String get g61Rule4 => '点按格子，把它分给能接收它的最近星系；再点可切换到其他星系，长按则清空。';
+
+  @override
+  String get g61Tip1 => '每次点按会同时占下该格及其对称格，所以放下的总是一对对称的格子。';
+
+  @override
+  String get g61Tip2 => '从角和边开始。靠边的格子只能属于靠同一边的点，所以往往只有一种选择。';
+
+  @override
+  String get g61Tip3 => '格子中心的点可以只占这一格；边上或角上的点至少占两格或四格。';
+
+  @override
+  String get g61AllWhole => '每个星系都完整且对称。';
+
+  @override
+  String g61NotJoined(num count) {
+    return '有 $count 个星系没有连成一片。';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    return '有 $count 格在所属星系中没有对称格。';
+  }
+
+  @override
+  String get g61AllClaimed => '所有格子都已分配——检查一下形状。';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    return '还有 $count 格未分配。正在填充星系 $galaxy。';
+  }
+
+  @override
+  String get g61ClearClaims => '清除我的分配';
+
+  @override
+  String g61Detail(num count, Object size) {
+    return '$size×$size · $count 个星系';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return '星系 $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return '星系 $number';
+  }
+
+  @override
+  String get g61Unclaimed => '未分配';
+
+  @override
+  String get g61Dot => '有点';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return '星系 $number 无法到达';
+  }
+
+  @override
+  String g61Options(num count) {
+    return '$count 个选项';
+  }
+
+  @override
+  String get g62Objective => '把每格涂成浅色或深色，使每种颜色各连成一片，且没有 2×2 方块全是同一种颜色。';
+
+  @override
+  String get g62Rule1 => '相连指边与边相接——只在角上相碰不算。';
+
+  @override
+  String get g62Rule2 => '每格最后都要涂上其中一种颜色，不能留空。';
+
+  @override
+  String get g62Rule3 => '点按格子循环切换：空白、浅色、深色、空白。';
+
+  @override
+  String get g62Rule4 => '给定的格子有标记，不能更改。';
+
+  @override
+  String get g62Tip1 => '找一个涂某种颜色就会构成 2×2 方块的格子，那它就只能涂另一种颜色。';
+
+  @override
+  String get g62Tip2 => '一种颜色不能被隔断。如果涂某格会把区域切成两块，它就必须是另一种颜色。';
+
+  @override
+  String get g62Tip3 => '从角上开始很好：一个角和它的两个邻格常常能互相确定。';
+
+  @override
+  String get g62AllWhole => '两个区域都完整，没有 2×2 方块。';
+
+  @override
+  String g62Blocks(num count) {
+    return '有 $count 个 2×2 方块是同一种颜色。';
+  }
+
+  @override
+  String get g62LightSplit => '浅色区域被分成了不止一块。';
+
+  @override
+  String get g62DarkSplit => '深色区域被分成了不止一块。';
+
+  @override
+  String get g62BothSplit => '两个区域都被分成了不止一块。';
+
+  @override
+  String g62CellsLeft(num count) {
+    return '还有 $count 格要涂色。';
+  }
+
+  @override
+  String get g62ClearColours => '清除我的涂色';
+
+  @override
+  String get g62Light => '浅色';
+
+  @override
+  String get g62Dark => '深色';
+
+  @override
+  String get g62InBlock => '处在同色的 2×2 方块中';
+
+  @override
+  String get g63Objective => '一整套多米诺骨牌正面朝上摆着，但骨牌之间的分界线不见了。把相邻的格子两两配对，找出每张骨牌。';
+
+  @override
+  String get g63Rule1 => '每张骨牌覆盖两个共边的格子。';
+
+  @override
+  String get g63Rule2 => '每张骨牌只出现一次，所以任意两对的数字组合都不能相同。';
+
+  @override
+  String get g63Rule3 => '每格恰好属于一张骨牌。';
+
+  @override
+  String get g63Rule4 => '先点一格再点它的邻格即可配对；连点两次已配对的格子可拆开。';
+
+  @override
+  String get g63Tip1 => '先找在整个网格里只出现一次的数字组合——那张骨牌只有一个可能的位置。';
+
+  @override
+  String get g63Tip2 => '下方的清单显示还缺哪些骨牌。出现次数少的数字值得留意。';
+
+  @override
+  String get g63Tip3 => '角上的格子只有两个邻格，所以常常能早早确定。';
+
+  @override
+  String get g63AllFound => '所有骨牌都找到了。';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return '$dominoes 用了不止一次。';
+  }
+
+  @override
+  String get g63TapNeighbour => '现在点一个相邻的格子。';
+
+  @override
+  String g63StillToFind(num count) {
+    return '还有 $count 张骨牌待找。';
+  }
+
+  @override
+  String get g63ClearPairings => '清除我的配对';
+
+  @override
+  String g63Set(Object range) {
+    return '$range 套牌';
+  }
+
+  @override
+  String get g63RevealDomino => '揭示一张骨牌';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return '骨牌 $low $high';
+  }
+
+  @override
+  String get g63ToFind => '待找';
+
+  @override
+  String get g63Found => '已找到';
+
+  @override
+  String get g63Paired => '已配对';
+
+  @override
+  String get g63Unpaired => '未配对';
+
+  @override
+  String get g63Duplicate => '骨牌重复';
+
+  @override
+  String get g64Objective => '画一条经过所有圆圈的闭合回路。回路在相邻格子之间走，不能自交，也不必经过每一格。';
+
+  @override
+  String get g64Rule1 => '白圈：回路直行穿过，并且在它前后两格中至少一格要转弯。';
+
+  @override
+  String get g64Rule2 => '黑圈：回路在圆圈处转弯，并且转弯前后都要直行穿过相邻的格子。';
+
+  @override
+  String get g64Rule3 => '点按两个相邻格子之间可画上或擦掉那一段。';
+
+  @override
+  String get g64Rule4 => '每个圆圈都必须在回路上。';
+
+  @override
+  String get g64Tip1 => '位于边上的黑圈只有一种转法，从那里开始。';
+
+  @override
+  String get g64Tip2 => '两个相邻的白圈都要直行，所以回路会直穿两者，并在它们之外立刻转弯。';
+
+  @override
+  String get g64Tip3 => '黑圈每侧都需要直行两格，所以在它延伸的方向上不能紧贴边界。';
+
+  @override
+  String get g64AllDone => '一条回路，所有圆圈都满足了。';
+
+  @override
+  String get g64TapBetween => '点按两格之间来画一段。';
+
+  @override
+  String g64Branches(num count) {
+    return '有 $count 格连了两段以上。';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    return '有 $count 个断头——回路必须闭合。';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    return '有 $count 个圆圈不满足。';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    return '已画 $count 段。';
+  }
+
+  @override
+  String get g64EraseLoop => '擦除我的回路';
+
+  @override
+  String get g64Circles => '圆圈';
+
+  @override
+  String get g64RevealSegment => '揭示一段';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return '第 $row1 行第 $col1 列与第 $row2 行第 $col2 列之间的一段';
+  }
+
+  @override
+  String get g64Drawn => '已画';
+
+  @override
+  String get g65Objective => '把一些格子涂黑，使每个带数字的角恰好接触那么多涂黑的格子，并且所有未涂的格子连成一片。';
+
+  @override
+  String get g65Rule1 => '数字在格点上而不在格子里，统计该格点周围的格子——内部四格，边上两格，网格角上一格。';
+
+  @override
+  String get g65Rule2 => '未涂的格子组成小溪，必须连成一片：格子要边与边相接，不能只靠角相连。';
+
+  @override
+  String get g65Rule3 => '点按格子循环切换：空白、涂黑、标为空、空白。';
+
+  @override
+  String get g65Rule4 => '把格子标为空只是给自己的记号，小溪按这些格子来判断。';
+
+  @override
+  String get g65Tip1 => '0 能一下确定周围所有格子，4 也一样。';
+
+  @override
+  String get g65Tip2 => '网格的角只接触一格，所以它的数字直接就是那一格的答案。';
+
+  @override
+  String get g65Tip3 => '注意斜向的涂黑格：只在角上相接的两格无法连通小溪，斜线会把它切成两段。';
+
+  @override
+  String get g65AllDone => '所有角都对上了，小溪也连成一片。';
+
+  @override
+  String g65CornersBroken(num count) {
+    return '有 $count 个角已无法满足。';
+  }
+
+  @override
+  String get g65Split => '小溪被分成了不止一块。';
+
+  @override
+  String get g65AllDecided => '所有格子都已确定——检查一下各个角。';
+
+  @override
+  String get g65ClearShading => '清除我的涂色';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return '角 $row, $col：$value';
+  }
+
+  @override
+  String get g65CannotSatisfy => '无法满足';
+
+  @override
+  String get g65Clear => '标为空';
+
+  @override
+  String get g65BesideBroken => '紧挨着无法满足的角';
+
+  @override
+  String get commonTurn => '旋转';
+
+  @override
+  String get commonFlip => '翻转';
+
+  @override
+  String get commonPickPieceFirst => '请先选一个方块。';
+
+  @override
+  String get commonPieceNoFit => '那块放不进那里。';
+
+  @override
+  String commonPiece(Object name) {
+    return '方块 $name';
+  }
+
+  @override
+  String get commonInTray => '在托盘里';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return '在棋盘第 $row 行第 $col 列';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return '旋转 $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return '已放 $placed/$total 块。';
+  }
+
+  @override
+  String get g66Objective => '在每个数字周围涂出一个矩形，面积等于该数字，并让未涂的水域连成一片。';
+
+  @override
+  String get g66Rule1 => '每个涂黑的块都是只含一个数字的矩形，面积等于这个数字。';
+
+  @override
+  String get g66Rule2 => '两个涂黑的矩形互不接触，角上也不行。';
+
+  @override
+  String get g66Rule3 => '所有未涂的格子必须边与边相连。';
+
+  @override
+  String get g66Rule4 => '任何 2×2 方块都不能全部未涂。';
+
+  @override
+  String get g66Rule5 => '点按格子循环切换：空白、水、涂黑、空白。';
+
+  @override
+  String get g66Tip1 => '1 自己就是一个矩形，所以它周围的格子都是水。';
+
+  @override
+  String get g66Tip2 => '真正起作用的是 2×2 规则：只要出现 2×2 的水，就说明必须有一个矩形伸进来。';
+
+  @override
+  String get g66Tip3 => '靠边的数字可选形状更少——离边一格的 6 只能是 2×3。';
+
+  @override
+  String get g66AllDone => '所有矩形都对了，水域也连成一片。';
+
+  @override
+  String g66WaterBlocks(num count) {
+    return '有 $count 个 2×2 方块全是水。';
+  }
+
+  @override
+  String get g66NotRectangle => '有个涂黑的块不是矩形。';
+
+  @override
+  String get g66WrongNumber => '有个涂黑的块与它的数字不符。';
+
+  @override
+  String get g66CornerTouch => '两个涂黑的块在角上相接。';
+
+  @override
+  String get g66WaterSplit => '水域被分成了不止一块。';
+
+  @override
+  String get g66AllDecided => '所有格子都已确定——检查一下矩形。';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    return '还有 $count 格待定。';
+  }
+
+  @override
+  String get g66Water => '水';
+
+  @override
+  String get g67Objective => '在白格里放黑色三角形，使剩下的每块白色区域都是矩形——正放或倾斜 45° 均可。';
+
+  @override
+  String get g67Rule1 => '三角形占半格，沿对角线切开。每格最多一个。';
+
+  @override
+  String get g67Rule2 => '黑墙上的数字表示紧挨着它的格子里三角形的个数。';
+
+  @override
+  String get g67Rule3 => '点按格子的某个角附近，就在那个角放一个三角形；再点同一个角可移除。';
+
+  @override
+  String get g67Rule4 => '点按格子中央可标一个点，提醒自己这里不放三角形。';
+
+  @override
+  String get g67Tip1 => '0 表示它旁边的格子全部保持白色。';
+
+  @override
+  String get g67Tip2 => '倾斜的矩形四周全由三角形围成——四个三角形组成最小的菱形。';
+
+  @override
+  String get g67Tip3 => '白色的角不可能是尖的：如果某块区域以 45° 的尖角收尾，附近就有错误。';
+
+  @override
+  String get g67AllDone => '每块白色区域都是矩形。';
+
+  @override
+  String g67NumbersBroken(num count) {
+    return '有 $count 个数字已无法满足。';
+  }
+
+  @override
+  String get g67NotRectangle => '有一块白色区域已不可能是矩形。';
+
+  @override
+  String get g67TapCorner => '点按格子的角来放三角形。';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    return '已放 $count 个三角形。';
+  }
+
+  @override
+  String get g67ClearTriangles => '清除我的三角形';
+
+  @override
+  String get g67Triangles => '三角形';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return '数字 $number 的墙';
+  }
+
+  @override
+  String get g67CannotMeet => '无法满足';
+
+  @override
+  String get commonSatisfied => '已满足';
+
+  @override
+  String get g67TriNE => '东北角有三角形';
+
+  @override
+  String get g67TriSE => '东南角有三角形';
+
+  @override
+  String get g67TriSW => '西南角有三角形';
+
+  @override
+  String get g67TriNW => '西北角有三角形';
+
+  @override
+  String get g67Dotted => '已标点';
+
+  @override
+  String get g67BreaksRectangle => '破坏了矩形';
+
+  @override
+  String get g68Objective => '把方块放进棋盘，尽可能久地消除整行整列。';
+
+  @override
+  String get g68Rule1 => '把托盘里的方块拖到棋盘上；或者先点方块，再点它中心要放的位置。';
+
+  @override
+  String get g68Rule2 => '填满的行或列会立即消除。';
+
+  @override
+  String get g68Rule3 => '方块不能旋转。三块都放下后会来三块新的。';
+
+  @override
+  String get g68Rule4 => '剩下的方块都放不下时游戏结束。';
+
+  @override
+  String get g68Rule5 => '每放一格得 1 分。消除一条线得 10 分，一次消多条更多：两条 30 分，三条 60 分。';
+
+  @override
+  String get g68Tip1 => '给 3×3 大方块和五格长条留好位置——它们最占地方。';
+
+  @override
+  String get g68Tip2 => '同时消除一行和一列算两条线。';
+
+  @override
+  String get g68NoRoom => '已经没有地方放任何方块了。';
+
+  @override
+  String get g68TapMiddle => '点按方块中心要放的位置。';
+
+  @override
+  String get g68DragHint => '把方块拖到棋盘上，或先点方块再点一个格子。';
+
+  @override
+  String get g68Lines => '消除行数';
+
+  @override
+  String get g68NoRoomBanner => '没地方了';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    return '最终得分：$score · $count 条线';
+  }
+
+  @override
+  String get g68Filled => '已填';
+
+  @override
+  String g68PieceOf(Object number) {
+    return '第 $number 块（共 3 块）';
+  }
+
+  @override
+  String get g68Placed => '已放';
+
+  @override
+  String g68Squares(num count) {
+    return '$count 格';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return '宽 $width，高 $height';
+  }
+
+  @override
+  String get g68FitsNowhere => '哪里都放不下';
+
+  @override
+  String get g69Objective =>
+      '用全部七块拼板恰好填满深色剪影：两个大三角形、一个中三角形、两个小三角形、一个正方形和一个平行四边形。';
+
+  @override
+  String get g69Rule1 => '把托盘里的拼板拖到棋盘上，或先点拼板再点棋盘。';
+
+  @override
+  String get g69Rule2 => '在棋盘上拖动拼板可移动它，点按可选中它。';
+
+  @override
+  String get g69Rule3 => '用棋盘下方的按钮把选中的拼板转四分之一圈、翻面，或放回托盘。';
+
+  @override
+  String get g69Rule4 => '拼板不能重叠，也不能伸出去。只要填满图形，怎么摆都算。';
+
+  @override
+  String get g69Tip1 => '先放两个大三角形——它们决定了图形的大部分。';
+
+  @override
+  String get g69Tip2 => '只有平行四边形翻面后会变样。';
+
+  @override
+  String get g69Tip3 => '图形比常见画法转了 45°，所以经典的正方形是立在一个角上的。';
+
+  @override
+  String get g69Filled => '剪影填满了。';
+
+  @override
+  String get g69Overlap => '有两块拼板重叠了。';
+
+  @override
+  String get g69Spill => '有一块拼板伸出了图形。';
+
+  @override
+  String get g69DragHint => '把一块拼板拖到剪影上。';
+
+  @override
+  String get g69BackToTray => '放回托盘';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return '棋盘，$name剪影，已覆盖 $covered/32';
+  }
+
+  @override
+  String get g69PieceLarge => '大三角形';
+
+  @override
+  String get g69PieceMedium => '中三角形';
+
+  @override
+  String get g69PieceSmall => '小三角形';
+
+  @override
+  String get g69PieceSquare => '正方形';
+
+  @override
+  String get g69PieceParallelogram => '平行四边形';
+
+  @override
+  String get g69Square => '正方形';
+
+  @override
+  String get g69Rectangle => '长方形';
+
+  @override
+  String get g69Triangle => '三角形';
+
+  @override
+  String get g69Parallelogram => '平行四边形';
+
+  @override
+  String get g69Trapezoid => '梯形';
+
+  @override
+  String get g69House => '房子';
+
+  @override
+  String get g69Arrow => '箭头';
+
+  @override
+  String get g69Hexagon => '六边形';
+
+  @override
+  String get g69Sailboat => '帆船';
+
+  @override
+  String get g69Tent => '帐篷';
+
+  @override
+  String get g69Steps => '台阶';
+
+  @override
+  String get g69Bridge => '桥';
+
+  @override
+  String get g69LetterT => '字母 T';
+
+  @override
+  String get g69Boot => '靴子';
+
+  @override
+  String get g69Rocket => '火箭';
+
+  @override
+  String get g69Hourglass => '沙漏';
+
+  @override
+  String get g69Lamp => '台灯';
+
+  @override
+  String get g69Chevron => 'V 形';
+
+  @override
+  String get g69Signpost => '路标';
+
+  @override
+  String get g69Turtle => '乌龟';
+
+  @override
+  String get g70Objective => '把全部十二块五连块放进矩形，不留空隙也不重叠。';
+
+  @override
+  String get g70Rule1 => '从托盘选一块，用按钮旋转或翻转，然后拖到棋盘上，或点按它中心要放的位置。';
+
+  @override
+  String get g70Rule2 => '点按棋盘上的拼块可把它拿回来。';
+
+  @override
+  String get g70Rule3 => '每个棋盘正好 60 格——十二块，每块五格。';
+
+  @override
+  String get g70Rule4 => '放下第一块时开始计时。每个棋盘都会记录你的最佳时间。';
+
+  @override
+  String get g70Tip1 => '先填角和边；X 和 U 在那里很难放。';
+
+  @override
+  String get g70Tip2 => '封闭的空隙如果不是五格的倍数就永远填不满——当你摆的拼块无法完成时，提示会告诉你。';
+
+  @override
+  String get g70Tip3 => '3×20 只有两种解法，6×10 有 2339 种。';
+
+  @override
+  String get g70NoAnswer => '这些拼块不可能都留着——没有任何解法包含它们。';
+
+  @override
+  String get g70HintTimeout => '没能及时找到提示，请再试一次。';
+
+  @override
+  String get g70AllFit => '十二块全部放好了。';
+
+  @override
+  String get g70TurnHint => '旋转或翻转它，然后拖过去或点按要放的位置。';
 }

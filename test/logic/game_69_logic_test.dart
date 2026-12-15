@@ -45,9 +45,17 @@ Set<Quarter> _normalise(Set<Quarter> s) {
 
 /// [s] mirrored left to right within columns [lo]..[hi].
 Set<Quarter> _mirror(Set<Quarter> s, int lo, int hi) => {
-      for (final (r, c, k) in s)
-        (r, lo + hi - c, switch (k) { 1 => 3, 3 => 1, _ => k }),
-    };
+  for (final (r, c, k) in s)
+    (
+      r,
+      lo + hi - c,
+      switch (k) {
+        1 => 3,
+        3 => 1,
+        _ => k,
+      },
+    ),
+};
 
 bool _sameQuarters(Set<Quarter> a, Set<Quarter> b) =>
     a.length == b.length && a.containsAll(b);
@@ -78,8 +86,10 @@ void main() {
       expect(quarters(TanKind.small), 2);
       expect(quarters(TanKind.square), 4);
       expect(quarters(TanKind.parallelogram), 4);
-      expect(kTans.map((k) => quartersOf(k.corners).length).reduce((a, b) => a + b),
-          32);
+      expect(
+        kTans.map((k) => quartersOf(k.corners).length).reduce((a, b) => a + b),
+        32,
+      );
     });
 
     test('a polygon on the grid covers whole quarters exactly', () {
@@ -108,10 +118,9 @@ void main() {
 
       // For the parallelogram, no turn of the unflipped piece matches the
       // flipped one.
-      final turns = orientationsOf(TanKind.parallelogram)
-          .take(4)
-          .map((o) => _key(o.quarters))
-          .toSet();
+      final turns = orientationsOf(
+        TanKind.parallelogram,
+      ).take(4).map((o) => _key(o.quarters)).toSet();
       final flipped = _key(orientationsOf(TanKind.parallelogram)[4].quarters);
       expect(turns, isNot(contains(flipped)));
     });
@@ -120,19 +129,19 @@ void main() {
   group('the puzzles', () {
     test('there are 20, each with its own name', () {
       expect(kPuzzles.length, 20);
-      expect(kPuzzles.map((p) => p.name).toSet().length, 20);
+      expect(kPuzzles.map((p) => p.id).toSet().length, 20);
     });
 
     test('each has the area of the seven pieces', () {
       for (final puzzle in kPuzzles) {
-        expect(puzzle.quarters.length, 32, reason: puzzle.name);
+        expect(puzzle.quarters.length, 32, reason: puzzle.id);
       }
     });
 
     test('each is one connected shape', () {
       // The old silhouettes were in separate islands 165 times in 200.
       for (final puzzle in kPuzzles) {
-        expect(isConnected(puzzle.quarters), isTrue, reason: puzzle.name);
+        expect(isConnected(puzzle.quarters), isTrue, reason: puzzle.id);
       }
     });
 
@@ -140,9 +149,8 @@ void main() {
       final seen = <String, String>{};
       for (final puzzle in kPuzzles) {
         final key = _key(puzzle.quarters);
-        expect(seen[key], isNull,
-            reason: '${puzzle.name} repeats ${seen[key]}');
-        seen[key] = puzzle.name;
+        expect(seen[key], isNull, reason: '${puzzle.id} repeats ${seen[key]}');
+        seen[key] = puzzle.id;
       }
     });
 
@@ -151,10 +159,10 @@ void main() {
       for (var i = 0; i < kPuzzles.length; i++) {
         final game = TangramGame(index: i);
         final answer = game.solution;
-        expect(answer, isNotNull, reason: kPuzzles[i].name);
+        expect(answer, isNotNull, reason: kPuzzles[i].id);
 
         _apply(game, answer!);
-        expect(game.isSolved, isTrue, reason: kPuzzles[i].name);
+        expect(game.isSolved, isTrue, reason: kPuzzles[i].id);
       }
     });
 
@@ -170,7 +178,7 @@ void main() {
 
     test('the first puzzle is the classic square', () {
       // Drawn turned 45°, so it stands on a corner.
-      expect(kPuzzles.first.name, 'Square');
+      expect(kPuzzles.first.id, 'square');
       expect(kPuzzles.first.width, 4);
       expect(kPuzzles.first.height, 4);
     });
@@ -205,7 +213,10 @@ void main() {
           mirrored.map((q) => q.$1).reduce((a, b) => a < b ? a : b),
           mirrored.map((q) => q.$2).reduce((a, b) => a < b ? a : b),
         );
-        if (!_sameQuarters(second.quartersOfPiece(i), first.quartersOfPiece(i))) {
+        if (!_sameQuarters(
+          second.quartersOfPiece(i),
+          first.quartersOfPiece(i),
+        )) {
           moved++;
         }
       }
@@ -258,7 +269,11 @@ void main() {
     test('a piece off the board is refused', () {
       final game = TangramGame();
 
-      expect(game.place(0, 7, 0), isFalse, reason: 'a large triangle is 2 tall');
+      expect(
+        game.place(0, 7, 0),
+        isFalse,
+        reason: 'a large triangle is 2 tall',
+      );
       expect(game.place(0, -1, 0), isFalse);
       expect(game.isPlaced(0), isFalse);
       expect(game.moves, 0);
@@ -301,16 +316,18 @@ void main() {
       expect(_key(game.shapeOf(0).quarters), isNot(before));
     });
 
-    test('flipping twice comes back, and flipping a parallelogram mirrors it',
-        () {
-      final game = TangramGame();
-      final start = _key(game.shapeOf(6).quarters);
+    test(
+      'flipping twice comes back, and flipping a parallelogram mirrors it',
+      () {
+        final game = TangramGame();
+        final start = _key(game.shapeOf(6).quarters);
 
-      game.flip(6);
-      expect(_key(game.shapeOf(6).quarters), isNot(start));
-      game.flip(6);
-      expect(_key(game.shapeOf(6).quarters), start);
-    });
+        game.flip(6);
+        expect(_key(game.shapeOf(6).quarters), isNot(start));
+        game.flip(6);
+        expect(_key(game.shapeOf(6).quarters), start);
+      },
+    );
 
     test('flipping a turned piece mirrors the turned shape', () {
       // Checked for every piece at every turn: the parallelogram looks
@@ -326,9 +343,11 @@ void main() {
           final width = game.shapeOf(piece).width;
           game.flip(piece);
 
-          expect(_key(game.shapeOf(piece).quarters),
-              _key(_mirror(turned, 0, width - 1)),
-              reason: 'piece $piece after $turns turns');
+          expect(
+            _key(game.shapeOf(piece).quarters),
+            _key(_mirror(turned, 0, width - 1)),
+            reason: 'piece $piece after $turns turns',
+          );
         }
       }
     });
@@ -360,7 +379,7 @@ void main() {
       game.selectPuzzle(4);
 
       expect(game.index, 4);
-      expect(game.puzzle.name, kPuzzles[4].name);
+      expect(game.puzzle.id, kPuzzles[4].id);
       expect(game.placedCount, 0);
       game.selectPuzzle(99);
       expect(game.index, kPuzzles.length - 1);
@@ -383,7 +402,7 @@ void main() {
         for (var step = 0; step < 7; step++) {
           game.hint();
         }
-        expect(game.isSolved, isTrue, reason: kPuzzles[i].name);
+        expect(game.isSolved, isTrue, reason: kPuzzles[i].id);
         expect(game.hint(), isNull);
       }
     });
@@ -392,9 +411,9 @@ void main() {
       final game = TangramGame(index: 0);
       final answer = game.solution!;
       // Park the square on a cell where the first large triangle belongs.
-      final (r, c, _) = orientationsOf(TanKind.large)[answer[0].orientation]
-          .quarters
-          .first;
+      final (r, c, _) = orientationsOf(
+        TanKind.large,
+      )[answer[0].orientation].quarters.first;
       game.place(5, answer[0].top + r, answer[0].left + c);
 
       final piece = game.hint();

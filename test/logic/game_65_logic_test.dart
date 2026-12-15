@@ -29,10 +29,10 @@ import 'package:gamez/games/game_65_creek/logic.dart';
 /// The clear cells form an L either side of the diagonal — and they are
 /// **not** connected, so this is the fixture for a split creek.
 List<List<int>> _diagonal() => const [
-      [kShaded, kClear, kClear],
-      [kClear, kShaded, kClear],
-      [kClear, kClear, kShaded],
-    ];
+  [kShaded, kClear, kClear],
+  [kClear, kShaded, kClear],
+  [kClear, kClear, kShaded],
+];
 
 /// A 3×3 shading with one shaded corner; the clear cells stay joined.
 ///
@@ -42,10 +42,10 @@ List<List<int>> _diagonal() => const [
 /// . . .
 /// ```
 List<List<int>> _oneCorner() => const [
-      [kShaded, kClear, kClear],
-      [kClear, kClear, kClear],
-      [kClear, kClear, kClear],
-    ];
+  [kShaded, kClear, kClear],
+  [kClear, kClear, kClear],
+  [kClear, kClear, kClear],
+];
 
 void main() {
   group('corners', () {
@@ -59,8 +59,12 @@ void main() {
     test('an inner corner touches four cells', () {
       final game = CreekGame.fromSolution(_oneCorner());
 
-      expect(game.cellsAroundCorner(1, 1).toSet(),
-          {(0, 0), (0, 1), (1, 0), (1, 1)});
+      expect(game.cellsAroundCorner(1, 1).toSet(), {
+        (0, 0),
+        (0, 1),
+        (1, 0),
+        (1, 1),
+      });
     });
 
     test('a corner on an edge touches two cells', () {
@@ -114,8 +118,11 @@ void main() {
       game.setState(0, 1, kClear);
       game.setState(2, 1, kClear);
 
-      expect(game.creekIsConnected, isFalse,
-          reason: 'they are not joined by decided clear cells');
+      expect(
+        game.creekIsConnected,
+        isFalse,
+        reason: 'they are not joined by decided clear cells',
+      );
     });
   });
 
@@ -124,7 +131,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = CreekGame(difficulty: difficulty, random: Random(1));
 
-        expect(game.size, difficulty.size, reason: difficulty.label);
+        expect(game.size, difficulty.size, reason: difficulty.name);
         expect(game.clueCount, greaterThan(0));
         expect(game.isSolved, isFalse);
       }
@@ -135,8 +142,7 @@ void main() {
       // so every clue read 0 and the answer was "shade nothing".
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              CreekGame(difficulty: difficulty, random: Random(seed));
+          final game = CreekGame(difficulty: difficulty, random: Random(seed));
 
           var shaded = 0;
           for (var r = 0; r < game.size; r++) {
@@ -145,8 +151,11 @@ void main() {
             }
           }
 
-          expect(shaded, greaterThan(game.size),
-              reason: '${difficulty.label} seed $seed shaded only $shaded');
+          expect(
+            shaded,
+            greaterThan(game.size),
+            reason: '${difficulty.name} seed $seed shaded only $shaded',
+          );
         }
       }
     });
@@ -163,20 +172,24 @@ void main() {
           }
         }
 
-        expect(shaded / cells,
-            closeTo(difficulty.shadeFraction, 0.12),
-            reason: difficulty.label);
+        expect(
+          shaded / cells,
+          closeTo(difficulty.shadeFraction, 0.12),
+          reason: difficulty.name,
+        );
       }
     });
 
     test('the generator keeps the creek connected', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              CreekGame(difficulty: difficulty, random: Random(seed));
+          final game = CreekGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -186,11 +199,13 @@ void main() {
       // solvable, with a median of 64 answers.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 3; seed++) {
-          final game =
-              CreekGame(difficulty: difficulty, random: Random(seed));
+          final game = CreekGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -199,12 +214,14 @@ void main() {
     test('the generator solution wins', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 3; seed++) {
-          final game =
-              CreekGame(difficulty: difficulty, random: Random(seed));
+          final game = CreekGame(difficulty: difficulty, random: Random(seed));
           game.fillFromSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -216,20 +233,30 @@ void main() {
         final game = CreekGame(difficulty: difficulty, random: Random(3));
         final corners = game.cornerSize * game.cornerSize;
 
-        expect(game.clueCount, lessThan(corners), reason: difficulty.label);
-        expect(game.cluesRestored, greaterThan(0),
-            reason: 'some clues are load-bearing and get put back');
+        expect(game.clueCount, lessThan(corners), reason: difficulty.name);
+        expect(
+          game.cluesRestored,
+          greaterThan(0),
+          reason: 'some clues are load-bearing and get put back',
+        );
       }
     });
 
     test('boards differ between seeds', () {
       final seen = <String>{};
       for (var seed = 0; seed < 8; seed++) {
-        final game = CreekGame(difficulty: Difficulty.easy, random: Random(seed));
-        seen.add([
-          for (var r = 0; r < game.size; r++)
-            [for (var c = 0; c < game.size; c++) game.solutionAt(r, c)].join(),
-        ].join('/'));
+        final game = CreekGame(
+          difficulty: Difficulty.easy,
+          random: Random(seed),
+        );
+        seen.add(
+          [
+            for (var r = 0; r < game.size; r++)
+              [
+                for (var c = 0; c < game.size; c++) game.solutionAt(r, c),
+              ].join(),
+          ].join('/'),
+        );
       }
 
       expect(seen.length, greaterThan(5));
@@ -257,8 +284,11 @@ void main() {
         CreekGame(difficulty: difficulty, random: Random(5));
         clock.stop();
 
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
   });
@@ -376,8 +406,11 @@ void main() {
 
       game.setState(0, 0, kShaded);
 
-      expect(game.satisfiedClues, contains((0, 0)),
-          reason: 'its one cell is shaded and its clue is 1');
+      expect(
+        game.satisfiedClues,
+        contains((0, 0)),
+        reason: 'its one cell is shaded and its clue is 1',
+      );
     });
 
     test('a corner with work left is not yet satisfied', () {
@@ -385,8 +418,11 @@ void main() {
 
       game.setState(0, 0, kShaded);
 
-      expect(game.satisfiedClues, isNot(contains((1, 1))),
-          reason: 'three of its four cells are still undecided');
+      expect(
+        game.satisfiedClues,
+        isNot(contains((1, 1))),
+        reason: 'three of its four cells are still undecided',
+      );
     });
 
     test('the finished board has no broken clues', () {
@@ -403,7 +439,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = CreekGame(difficulty: difficulty, random: Random(8));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
@@ -469,8 +505,11 @@ void main() {
       }
 
       expect(differs, greaterThan(0), reason: 'really a different shading');
-      expect(game.isSolved, isTrue,
-          reason: 'any legal shading wins, not only the stored one');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'any legal shading wins, not only the stored one',
+      );
     });
   });
 
@@ -529,8 +568,10 @@ void main() {
       final cell = game.revealCell();
 
       expect(cell, isNotNull);
-      expect(game.stateAt(cell!.$1, cell.$2),
-          game.solutionAt(cell.$1, cell.$2));
+      expect(
+        game.stateAt(cell!.$1, cell.$2),
+        game.solutionAt(cell.$1, cell.$2),
+      );
     });
 
     test('hints eventually solve the board', () {
@@ -585,7 +626,6 @@ void main() {
 
     test('every level has a label and a summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
         expect(difficulty.shadeFraction, inExclusiveRange(0, 1));
       }

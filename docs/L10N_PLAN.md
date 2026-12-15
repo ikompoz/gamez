@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L7 done (game 21 moved to L12). Next: L8 (games 61–70).
+**Status:** L0–L8 done (game 21 moved to L12). Next: L9 (games 71–80).
 
 ## Decisions (user, 2026-12-15)
 
@@ -29,7 +29,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L5 | games 31–40 | done |
 | L6 | games 41–50 | done |
 | L7 | games 51–60 | done |
-| L8 | games 61–70 | |
+| L8 | games 61–70 | done |
 | L9 | games 71–80 | |
 | L10 | games 81–90 | |
 | L11 | games 91–100 (UI; Stroop / Odd One Out content in L12) | |
@@ -114,3 +114,16 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   `commonPickCellFirst`, `commonRepeated`, `commonNumberButton`,
   `commonNumberCell`. The ARB parity test now also reads arguments inside
   plural branches (`{size}` in `one{{size}×{size}…}`), which it had missed.
+- 2026-12-15 L8: games 61–70, 218 keys. New `joinStates(l, parts)` in
+  `l10n.dart` builds a screen-reader label from its parts with the
+  language's list comma, so a cell reads `commonCellAt` + states without
+  English glue. Tangram's puzzles and pieces keep ids in the logic
+  (`TangramPuzzle.id`, `TanKind`); the screen names them. Block Puzzle and
+  Pentomino keep their notices as functions of the strings, not English
+  text. Masyu's unused `Clue.label` went. Promoted to `common*`:
+  `commonPlaced`, `commonShaded`, `commonBlank`, `commonWall`,
+  `commonPuzzlePrevious`, `commonPuzzleNext`, `commonClearMarks`,
+  `commonSatisfied`, `commonCellsLeftToDecide`; new `commonTurn`,
+  `commonFlip`, `commonPickPieceFirst`, `commonPieceNoFit`, `commonPiece`,
+  `commonInTray`, `commonOnBoardAt`, `commonTurnNumber`,
+  `commonPiecesPlaced`.

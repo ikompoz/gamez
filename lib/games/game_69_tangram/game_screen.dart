@@ -20,27 +20,46 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fill the dark silhouette exactly with all seven pieces: two '
-      'large triangles, a medium triangle, two small triangles, a square '
-      'and a parallelogram.',
-  rules: [
-    'Drag a piece from the tray onto the board, or tap it and then tap '
-        'the board.',
-    'Drag a piece on the board to move it. Tap it to select it.',
-    'Turn the selected piece a quarter turn, flip it over, or send it back '
-        'to the tray with the buttons below the board.',
-    'Pieces may not overlap or stick out. Any arrangement that fills the '
-        'shape counts.',
-  ],
-  tips: [
-    'Place the two large triangles first — they settle most of the shape.',
-    'Only the parallelogram changes when flipped.',
-    'The figure is drawn turned 45° from the usual picture, so the classic '
-        'square stands on its corner.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g69Objective,
+  rules: [l.g69Rule1, l.g69Rule2, l.g69Rule3, l.g69Rule4],
+  tips: [l.g69Tip1, l.g69Tip2, l.g69Tip3],
 );
+
+/// A silhouette's name, from its id.
+String puzzleName(AppLocalizations l, TangramPuzzle puzzle) =>
+    switch (puzzle.id) {
+      'square' => l.g69Square,
+      'rectangle' => l.g69Rectangle,
+      'triangle' => l.g69Triangle,
+      'parallelogram' => l.g69Parallelogram,
+      'trapezoid' => l.g69Trapezoid,
+      'house' => l.g69House,
+      'arrow' => l.g69Arrow,
+      'hexagon' => l.g69Hexagon,
+      'sailboat' => l.g69Sailboat,
+      'tent' => l.g69Tent,
+      'steps' => l.g69Steps,
+      'bridge' => l.g69Bridge,
+      'letterT' => l.g69LetterT,
+      'boot' => l.g69Boot,
+      'rocket' => l.g69Rocket,
+      'hourglass' => l.g69Hourglass,
+      'lamp' => l.g69Lamp,
+      'chevron' => l.g69Chevron,
+      'signpost' => l.g69Signpost,
+      'turtle' => l.g69Turtle,
+      _ => throw ArgumentError.value(puzzle.id, 'puzzle'),
+    };
+
+/// A piece's name, for screen readers.
+String tanName(AppLocalizations l, TanKind kind) => switch (kind) {
+  TanKind.large => l.g69PieceLarge,
+  TanKind.medium => l.g69PieceMedium,
+  TanKind.small => l.g69PieceSmall,
+  TanKind.square => l.g69PieceSquare,
+  TanKind.parallelogram => l.g69PieceParallelogram,
+};
 
 /// Colours for the pieces, in [kTans] order.
 const _pieceColors = [
@@ -308,41 +327,42 @@ class _GameScreenState extends State<GameScreen> {
 
   // ── Building ───────────────────────────────────────────────────────────
 
-  String get _status {
-    if (_game.isSolved) return 'The silhouette is filled.';
-    if (_game.overlaps.isNotEmpty) return 'Two pieces overlap.';
-    if (_game.spill.isNotEmpty) return 'A piece sticks out of the shape.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g69Filled;
+    if (_game.overlaps.isNotEmpty) return l.g69Overlap;
+    if (_game.spill.isNotEmpty) return l.g69Spill;
     final placed = _game.placedCount;
-    if (placed == 0) return 'Drag a piece onto the silhouette.';
-    return '$placed of 7 pieces placed.';
+    if (placed == 0) return l.g69DragHint;
+    return l.commonPiecesPlaced(placed, 7);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final index = _game.index;
     final best = _bests[index];
     final solvedCount = _bests.length;
     final selected = _selected;
 
     return GameScaffold(
-      title: 'Tangram',
-      rules: _rules,
+      title: l.game69Name,
+      rules: _rules(l),
       onRestart: _reset,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Moves',
+            label: l.commonMoves,
             value: _game.moves,
             highlighted: true,
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : '$best',
             icon: Icons.emoji_events,
           ),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$solvedCount/${_game.puzzles.length}',
           ),
         ],
@@ -350,17 +370,17 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : _game.puzzle.name,
+                  ? l.commonNotRecordedHint
+                  : puzzleName(l, _game.puzzle),
               isNewRecord: !_usedHint && best == _game.moves,
               onPlayAgain: index + 1 < _game.puzzles.length
                   ? () => _selectPuzzle(index + 1)
                   : _reset,
               playAgainLabel: index + 1 < _game.puzzles.length
-                  ? 'Next Puzzle'
-                  : 'Play Again',
+                  ? l.commonNextPuzzle
+                  : l.commonPlayAgain,
             )
           : null,
       // The drop zone is the whole play area, not just the board: a piece
@@ -384,7 +404,7 @@ class _GameScreenState extends State<GameScreen> {
             _PuzzlePicker(
               index: index,
               count: _game.puzzles.length,
-              name: _game.puzzle.name,
+              name: puzzleName(l, _game.puzzle),
               solved: best != null,
               onChanged: _selectPuzzle,
             ),
@@ -400,9 +420,10 @@ class _GameScreenState extends State<GameScreen> {
                     _cell = side / TangramGame.boardSize;
                     return Center(
                       child: Semantics(
-                        label:
-                            'Board, ${_game.puzzle.name} silhouette, '
-                            '${32 - _game.uncovered} of 32 parts covered',
+                        label: l.g69Board(
+                          puzzleName(l, _game.puzzle),
+                          32 - _game.uncovered,
+                        ),
                         child: GestureDetector(
                           key: _boardKey,
                           behavior: HitTestBehavior.opaque,
@@ -464,9 +485,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Wrap(
@@ -474,17 +496,17 @@ class _GameScreenState extends State<GameScreen> {
             spacing: Insets.xs,
             children: [
               IconButton.outlined(
-                tooltip: 'Turn',
+                tooltip: l.commonTurn,
                 onPressed: selected == null ? null : _rotate,
                 icon: const Icon(Icons.rotate_right),
               ),
               IconButton.outlined(
-                tooltip: 'Flip',
+                tooltip: l.commonFlip,
                 onPressed: selected == null ? null : _flip,
                 icon: const Icon(Icons.flip),
               ),
               IconButton.outlined(
-                tooltip: 'Back to tray',
+                tooltip: l.g69BackToTray,
                 onPressed: selected == null || !_game.isPlaced(selected)
                     ? null
                     : _returnToTray,
@@ -493,7 +515,10 @@ class _GameScreenState extends State<GameScreen> {
               OutlinedButton.icon(
                 onPressed: _game.isSolved ? null : _hint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: const Text('Hint'),
+                label: Text(
+                  l.commonHint,
+                  textDirection: context.languageDirection,
+                ),
               ),
             ],
           ),
@@ -525,7 +550,7 @@ class _PuzzlePicker extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          tooltip: 'Previous puzzle',
+          tooltip: context.l10n.commonPuzzlePrevious,
           onPressed: index > 0 ? () => onChanged(index - 1) : null,
           icon: const Icon(Icons.chevron_left),
         ),
@@ -534,6 +559,7 @@ class _PuzzlePicker extends StatelessWidget {
             '${index + 1}. $name',
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium,
+            textDirection: context.languageDirection,
           ),
         ),
         if (solved) ...[
@@ -541,7 +567,7 @@ class _PuzzlePicker extends StatelessWidget {
           Icon(Icons.check_circle, size: 18, color: scheme.primary),
         ],
         IconButton(
-          tooltip: 'Next puzzle',
+          tooltip: context.l10n.commonPuzzleNext,
           onPressed: index + 1 < count ? () => onChanged(index + 1) : null,
           icon: const Icon(Icons.chevron_right),
         ),
@@ -768,15 +794,18 @@ class _Tray extends StatelessWidget {
     );
 
     final position = game.positionOf(piece);
-    final where = position == null
-        ? 'in the tray'
-        : 'on the board at row ${position.$1 + 1} column ${position.$2 + 1}';
-
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Piece ${piece + 1}, ${kTans[piece].name.toLowerCase()}, '
-          '$where, turn ${game.orientationOf(piece)}'
-          '${isSelected ? ", selected" : ""}',
+      label: joinStates(l, [
+        l.commonPiece(piece + 1),
+        tanName(l, kTans[piece]),
+        if (position == null)
+          l.commonInTray
+        else
+          l.commonOnBoardAt(position.$1 + 1, position.$2 + 1),
+        l.commonTurnNumber(game.orientationOf(piece)),
+        if (isSelected) l.commonSelected,
+      ]),
       button: true,
       selected: isSelected,
       excludeSemantics: true,

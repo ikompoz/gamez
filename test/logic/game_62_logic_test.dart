@@ -35,13 +35,13 @@ List<List<int>> _checkerboard(int n) =>
 /// 1 0 0 0 0 0
 /// ```
 List<List<int>> _comb(int n) => List.generate(
-      n,
-      (r) => List.generate(n, (c) {
-        if (c == 0) return kBlack;
-        if (c == n - 1) return kWhite;
-        return r.isEven ? kBlack : kWhite;
-      }),
-    );
+  n,
+  (r) => List.generate(n, (c) {
+    if (c == 0) return kBlack;
+    if (c == n - 1) return kWhite;
+    return r.isEven ? kBlack : kWhite;
+  }),
+);
 
 void main() {
   group('the rules', () {
@@ -102,8 +102,11 @@ void main() {
       game.fillFromSolution();
 
       expect(game.splitColours, {kWhite, kBlack});
-      expect(game.mistakes, isEmpty,
-          reason: 'a checkerboard has no 2×2 block of one colour');
+      expect(
+        game.mistakes,
+        isEmpty,
+        reason: 'a checkerboard has no 2×2 block of one colour',
+      );
     });
   });
 
@@ -112,7 +115,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = YinYangGame(difficulty: difficulty, random: Random(1));
 
-        expect(game.size, difficulty.size, reason: difficulty.label);
+        expect(game.size, difficulty.size, reason: difficulty.name);
         expect(game.isSolved, isFalse);
       }
     });
@@ -126,11 +129,16 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final seeds = difficulty == Difficulty.hard ? 1 : 5;
         for (var seed = 0; seed < seeds; seed++) {
-          final game =
-              YinYangGame(difficulty: difficulty, random: Random(seed));
+          final game = YinYangGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -141,11 +149,16 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final seeds = difficulty == Difficulty.hard ? 1 : 3;
         for (var seed = 0; seed < seeds; seed++) {
-          final game =
-              YinYangGame(difficulty: difficulty, random: Random(seed));
+          final game = YinYangGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -157,12 +170,17 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final seeds = difficulty == Difficulty.hard ? 1 : 4;
         for (var seed = 0; seed < seeds; seed++) {
-          final game =
-              YinYangGame(difficulty: difficulty, random: Random(seed));
+          final game = YinYangGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           game.fillFromSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -172,8 +190,8 @@ void main() {
         final game = YinYangGame(difficulty: difficulty, random: Random(2));
         final cells = difficulty.size * difficulty.size;
 
-        expect(game.clueCount, greaterThan(0), reason: difficulty.label);
-        expect(game.clueCount, lessThan(cells), reason: difficulty.label);
+        expect(game.clueCount, greaterThan(0), reason: difficulty.name);
+        expect(game.clueCount, lessThan(cells), reason: difficulty.name);
         expect(game.emptyCount, cells - game.clueCount);
       }
     });
@@ -186,8 +204,11 @@ void main() {
           if (!game.isGiven(r, c)) continue;
 
           expect(game.colourAt(r, c), game.solutionAt(r, c));
-          expect(game.setColour(r, c, kWhite), isFalse,
-              reason: 'clues are locked');
+          expect(
+            game.setColour(r, c, kWhite),
+            isFalse,
+            reason: 'clues are locked',
+          );
           expect(game.cycle(r, c), isFalse);
         }
       }
@@ -198,16 +219,25 @@ void main() {
       // 20, so the comb is varied in orientation, colour and parity.
       final seen = <String>{};
       for (var seed = 0; seed < 12; seed++) {
-        final game =
-            YinYangGame(difficulty: Difficulty.easy, random: Random(seed));
-        seen.add([
-          for (var r = 0; r < game.size; r++)
-            [for (var c = 0; c < game.size; c++) game.solutionAt(r, c)].join(),
-        ].join('/'));
+        final game = YinYangGame(
+          difficulty: Difficulty.easy,
+          random: Random(seed),
+        );
+        seen.add(
+          [
+            for (var r = 0; r < game.size; r++)
+              [
+                for (var c = 0; c < game.size; c++) game.solutionAt(r, c),
+              ].join(),
+          ].join('/'),
+        );
       }
 
-      expect(seen.length, greaterThan(6),
-          reason: 'only ${seen.length} distinct boards in 12 seeds');
+      expect(
+        seen.length,
+        greaterThan(6),
+        reason: 'only ${seen.length} distinct boards in 12 seeds',
+      );
     });
 
     test('the same seed gives the same board', () {
@@ -229,7 +259,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = YinYangGame(difficulty: difficulty, random: Random(5));
 
-        expect(game.buildMs, lessThan(500), reason: difficulty.label);
+        expect(game.buildMs, lessThan(500), reason: difficulty.name);
       }
     });
 
@@ -239,8 +269,11 @@ void main() {
         YinYangGame(difficulty: difficulty, random: Random(6));
         clock.stop();
 
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
   });
@@ -323,7 +356,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = YinYangGame(difficulty: difficulty, random: Random(7));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
@@ -374,9 +407,7 @@ void main() {
       final game = YinYangGame.fromSolution(comb);
 
       // Its mirror image is a different, equally valid grid.
-      final mirrored = [
-        for (final row in comb) row.reversed.toList(),
-      ];
+      final mirrored = [for (final row in comb) row.reversed.toList()];
       expect(YinYangGame.fromSolution(mirrored).solutionIsValid, isTrue);
 
       for (var r = 0; r < 6; r++) {
@@ -392,8 +423,11 @@ void main() {
         }
       }
       expect(differs, greaterThan(0), reason: 'it really is a different grid');
-      expect(game.isSolved, isTrue,
-          reason: 'any legal grid wins, not just the stored one');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'any legal grid wins, not just the stored one',
+      );
     });
   });
 
@@ -417,8 +451,7 @@ void main() {
       // Clues taken from a checkerboard, which is exactly what the old
       // generator shipped: a board with no legal completion.
       final given = List.generate(6, (_) => List.filled(6, true));
-      final game =
-          YinYangGame.fromSolution(_checkerboard(6), given: given);
+      final game = YinYangGame.fromSolution(_checkerboard(6), given: given);
 
       expect(game.countSolutions(limit: 3), 0);
     });
@@ -439,10 +472,7 @@ void main() {
       final game = YinYangGame.fromSolution(_comb(10));
 
       final clock = Stopwatch()..start();
-      game.countSolutions(
-        limit: 2,
-        within: const Duration(milliseconds: 20),
-      );
+      game.countSolutions(limit: 2, within: const Duration(milliseconds: 20));
       clock.stop();
 
       expect(clock.elapsedMilliseconds, lessThan(400));
@@ -456,8 +486,10 @@ void main() {
       final cell = game.revealCell();
 
       expect(cell, isNotNull);
-      expect(game.colourAt(cell!.$1, cell.$2),
-          game.solutionAt(cell.$1, cell.$2));
+      expect(
+        game.colourAt(cell!.$1, cell.$2),
+        game.solutionAt(cell.$1, cell.$2),
+      );
     });
 
     test('a hint corrects a wrong colour', () {
@@ -511,7 +543,6 @@ void main() {
 
     test('every level has a label and a size summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
         expect(difficulty.clueFraction, inExclusiveRange(0, 1));
       }
@@ -537,10 +568,7 @@ void main() {
     });
 
     test('a fixture honours its clue mask', () {
-      final given = List.generate(
-        6,
-        (r) => List.generate(6, (c) => r == 0),
-      );
+      final given = List.generate(6, (r) => List.generate(6, (c) => r == 0));
       final game = YinYangGame.fromSolution(_comb(6), given: given);
 
       expect(game.clueCount, 6);

@@ -24,17 +24,17 @@ import 'package:gamez/games/game_64_masyu/logic.dart';
 
 /// The 2×2 loop in the top-left corner: the smallest loop there is.
 Set<Edge> _squareLoop() => {
-      const Edge(0, 0, horizontal: true),
-      const Edge(1, 0, horizontal: true),
-      const Edge(0, 0, horizontal: false),
-      const Edge(0, 1, horizontal: false),
-    };
+  const Edge(0, 0, horizontal: true),
+  const Edge(1, 0, horizontal: true),
+  const Edge(0, 0, horizontal: false),
+  const Edge(0, 1, horizontal: false),
+};
 
 /// A 4×4 board holding that square loop and no clues.
 MasyuGame _blank4() => MasyuGame.fromClues(
-      List.generate(4, (_) => List.filled(4, Clue.none)),
-      _squareLoop(),
-    );
+  List.generate(4, (_) => List.filled(4, Clue.none)),
+  _squareLoop(),
+);
 
 /// The boustrophedon sweep the old generator used, as edges.
 ///
@@ -75,12 +75,18 @@ void main() {
     });
 
     test('edges with the same position are equal', () {
-      expect(const Edge(1, 2, horizontal: true),
-          const Edge(1, 2, horizontal: true));
-      expect(const Edge(1, 2, horizontal: true).hashCode,
-          const Edge(1, 2, horizontal: true).hashCode);
-      expect(const Edge(1, 2, horizontal: true),
-          isNot(const Edge(1, 2, horizontal: false)));
+      expect(
+        const Edge(1, 2, horizontal: true),
+        const Edge(1, 2, horizontal: true),
+      );
+      expect(
+        const Edge(1, 2, horizontal: true).hashCode,
+        const Edge(1, 2, horizontal: true).hashCode,
+      );
+      expect(
+        const Edge(1, 2, horizontal: true),
+        isNot(const Edge(1, 2, horizontal: false)),
+      );
     });
 
     test('prints its direction and position', () {
@@ -136,8 +142,11 @@ void main() {
       // every legal Masyu solution.
       final game = _blank4();
 
-      expect(game.formsSingleLoop(_squareLoop()), isTrue,
-          reason: '4 cells of 16, and still a loop');
+      expect(
+        game.formsSingleLoop(_squareLoop()),
+        isTrue,
+        reason: '4 cells of 16, and still a loop',
+      );
     });
 
     test("the old generator's sweep is not a loop", () {
@@ -192,16 +201,22 @@ void main() {
         for (var r = 0; r < 2; r++) Edge(r, 4, horizontal: false),
       };
       final game = MasyuGame.fromClues(clues, loop);
-      expect(game.formsSingleLoop(loop), isTrue,
-          reason: 'the fixture must really be a loop');
+      expect(
+        game.formsSingleLoop(loop),
+        isTrue,
+        reason: 'the fixture must really be a loop',
+      );
       game.fillFromSolution();
 
       // (0,2) runs straight, and so do (0,1) and (0,3).
       expect(game.isStraightAt(0, 2), isTrue);
       expect(game.isStraightAt(0, 1), isTrue);
       expect(game.isStraightAt(0, 3), isTrue);
-      expect(game.brokenClues, contains((0, 2)),
-          reason: 'straight through, but no turn on either side');
+      expect(
+        game.brokenClues,
+        contains((0, 2)),
+        reason: 'straight through, but no turn on either side',
+      );
     });
 
     test('a white circle with a turn beside it is satisfied', () {
@@ -235,8 +250,11 @@ void main() {
       game.fillFromSolution();
 
       expect(game.isStraightAt(0, 2), isTrue);
-      expect(game.brokenClues, contains((0, 2)),
-          reason: 'the loop runs straight through a black circle');
+      expect(
+        game.brokenClues,
+        contains((0, 2)),
+        reason: 'the loop runs straight through a black circle',
+      );
     });
 
     test('a black circle needs straight runs on both sides', () {
@@ -249,8 +267,11 @@ void main() {
       game.fillFromSolution();
 
       expect(game.isStraightAt(0, 0), isFalse, reason: 'it does turn');
-      expect(game.brokenClues, contains((0, 0)),
-          reason: 'but both neighbours turn as well');
+      expect(
+        game.brokenClues,
+        contains((0, 0)),
+        reason: 'but both neighbours turn as well',
+      );
     });
 
     test('a circle the loop misses breaks its rule', () {
@@ -262,12 +283,6 @@ void main() {
       expect(game.brokenClues, contains((3, 3)));
       expect(game.isSolved, isFalse);
     });
-
-    test('every clue kind has a label', () {
-      for (final clue in Clue.values) {
-        expect(clue.label, isNotEmpty);
-      }
-    });
   });
 
   group('generated puzzles', () {
@@ -275,7 +290,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = MasyuGame(difficulty: difficulty, random: Random(1));
 
-        expect(game.size, difficulty.size, reason: difficulty.label);
+        expect(game.size, difficulty.size, reason: difficulty.name);
         expect(game.clueCount, greaterThan(0));
         expect(game.isSolved, isFalse);
       }
@@ -286,11 +301,13 @@ void main() {
       // reference answer failed its own win check on every board.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              MasyuGame(difficulty: difficulty, random: Random(seed));
+          final game = MasyuGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.formsSingleLoop(game.solution), isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.formsSingleLoop(game.solution),
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -299,12 +316,14 @@ void main() {
       // Measured at 0 of 200 before.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              MasyuGame(difficulty: difficulty, random: Random(seed));
+          final game = MasyuGame(difficulty: difficulty, random: Random(seed));
           game.fillFromSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -312,11 +331,13 @@ void main() {
     test('every published clue is satisfied by the loop', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 6; seed++) {
-          final game =
-              MasyuGame(difficulty: difficulty, random: Random(seed));
+          final game = MasyuGame(difficulty: difficulty, random: Random(seed));
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -326,8 +347,7 @@ void main() {
       // wrote produced nothing else: one shape across 20 seeds.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              MasyuGame(difficulty: difficulty, random: Random(seed));
+          final game = MasyuGame(difficulty: difficulty, random: Random(seed));
           game.fillFromSolution();
 
           var turns = 0;
@@ -337,8 +357,11 @@ void main() {
             }
           }
 
-          expect(turns, greaterThan(4),
-              reason: '${difficulty.label} seed $seed has $turns turns');
+          expect(
+            turns,
+            greaterThan(4),
+            reason: '${difficulty.name} seed $seed has $turns turns',
+          );
         }
       }
     });
@@ -346,8 +369,10 @@ void main() {
     test('boards differ between seeds', () {
       final shapes = <String>{};
       for (var seed = 0; seed < 10; seed++) {
-        final game =
-            MasyuGame(difficulty: Difficulty.easy, random: Random(seed));
+        final game = MasyuGame(
+          difficulty: Difficulty.easy,
+          random: Random(seed),
+        );
         shapes.add((game.solution.map((e) => '$e').toList()..sort()).join(','));
       }
 
@@ -378,8 +403,11 @@ void main() {
           onLoop.addAll([a, b]);
         }
 
-        expect(game.clueCount, lessThan(onLoop.length),
-            reason: difficulty.label);
+        expect(
+          game.clueCount,
+          lessThan(onLoop.length),
+          reason: difficulty.name,
+        );
       }
     });
 
@@ -387,8 +415,10 @@ void main() {
       var white = 0;
       var black = 0;
       for (var seed = 0; seed < 12; seed++) {
-        final game =
-            MasyuGame(difficulty: Difficulty.medium, random: Random(seed));
+        final game = MasyuGame(
+          difficulty: Difficulty.medium,
+          random: Random(seed),
+        );
         for (var r = 0; r < game.size; r++) {
           for (var c = 0; c < game.size; c++) {
             if (game.clueAt(r, c) == Clue.white) white++;
@@ -398,8 +428,11 @@ void main() {
       }
 
       expect(white, greaterThan(0));
-      expect(black, greaterThan(0),
-          reason: 'black is scarcer — its rule is stricter — but not absent');
+      expect(
+        black,
+        greaterThan(0),
+        reason: 'black is scarcer — its rule is stricter — but not absent',
+      );
     });
 
     test('generation stays within its budget', () {
@@ -408,8 +441,11 @@ void main() {
         MasyuGame(difficulty: difficulty, random: Random(4));
         clock.stop();
 
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
 
@@ -420,7 +456,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = MasyuGame(difficulty: difficulty, random: Random(5));
 
-        expect(game.loopsRejected, 0, reason: difficulty.label);
+        expect(game.loopsRejected, 0, reason: difficulty.name);
       }
     });
   });
@@ -508,7 +544,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = MasyuGame(difficulty: difficulty, random: Random(7));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
@@ -547,16 +583,22 @@ void main() {
         const Edge(2, 1, horizontal: false),
         const Edge(2, 3, horizontal: false),
       };
-      expect(game.formsSingleLoop(other), isTrue,
-          reason: 'the fixture must really be a loop');
+      expect(
+        game.formsSingleLoop(other),
+        isTrue,
+        reason: 'the fixture must really be a loop',
+      );
 
       for (final edge in other) {
         game.toggleEdge(edge);
       }
 
       expect(game.drawn, isNot(equals(game.solution)));
-      expect(game.isSolved, isTrue,
-          reason: 'any legal loop wins, not only the stored one');
+      expect(
+        game.isSolved,
+        isTrue,
+        reason: 'any legal loop wins, not only the stored one',
+      );
     });
   });
 
@@ -624,7 +666,6 @@ void main() {
 
     test('every level has a label and a size summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
       }
     });
@@ -633,13 +674,10 @@ void main() {
   group('the fixture constructor', () {
     test('a ragged clue grid is rejected', () {
       expect(
-        () => MasyuGame.fromClues(
-          const [
-            [Clue.none, Clue.none],
-            [Clue.none, Clue.none, Clue.none],
-          ],
-          const {},
-        ),
+        () => MasyuGame.fromClues(const [
+          [Clue.none, Clue.none],
+          [Clue.none, Clue.none, Clue.none],
+        ], const {}),
         throwsArgumentError,
       );
     });

@@ -22,27 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'A complete set of dominoes is laid out face up, but the '
-      'lines between them are missing. Pair up neighbouring cells to '
-      'find every domino.',
-  rules: [
-    'Each domino covers two cells that share an edge.',
-    'Every domino in the set appears exactly once, so no two pairs may '
-        'read the same.',
-    'Every cell belongs to exactly one domino.',
-    'Tap one cell then a neighbour to pair them; tap a paired cell twice '
-        'to break it.',
-  ],
-  tips: [
-    'Start with a pair of numbers that appears only once on the whole '
-        'grid — that domino has only one possible home.',
-    'The tally below shows which dominoes you still owe. A number that '
-        'appears in few places is worth looking at.',
-    'A cell in a corner has only two neighbours, so it is often settled '
-        'early.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g63Objective,
+  rules: [l.g63Rule1, l.g63Rule2, l.g63Rule3, l.g63Rule4],
+  tips: [l.g63Tip1, l.g63Tip2, l.g63Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -178,55 +161,56 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every domino is accounted for.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g63AllFound;
 
     if (_checkWork) {
       final duplicates = _game.duplicateDominoes;
       if (duplicates.isNotEmpty) {
-        final names = duplicates.take(2).map((d) => '$d').join(' and ');
-        return 'You have used $names more than once.';
+        final names = duplicates.take(2).map((d) => '$d').join(', ');
+        return l.g63UsedTwice(names);
       }
     }
 
-    if (_selected != null) return 'Now tap a neighbouring cell.';
+    if (_selected != null) return l.g63TapNeighbour;
 
     final left = _game.remainingDominoes.length;
-    return '$left ${left == 1 ? "domino" : "dominoes"} still to find.';
+    return l.g63StillToFind(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
     final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
 
     return GameScaffold(
-      title: 'Dominosa',
-      rules: _rules,
+      title: l.game63Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my pairings',
+          tooltip: l.g63ClearPairings,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.remainingDominoes.length}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -235,13 +219,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : 'The ${_game.difficulty.summary} set',
+                  ? l.commonNotRecordedHint
+                  : l.g63Set(_game.difficulty.summary),
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -264,9 +248,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.sm),
           _SetTally(game: _game),
@@ -274,7 +259,10 @@ class _GameScreenState extends State<GameScreen> {
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a domino'),
+            label: Text(
+              l.g63RevealDomino,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -295,7 +283,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -327,9 +321,13 @@ class _SetTally extends StatelessWidget {
         children: [
           for (final domino in game.fullSet)
             Semantics(
-              label:
-                  'Domino ${domino.low} ${domino.high}'
-                  '${remaining.contains(domino) ? ", still to find" : ", found"}',
+              label: joinStates(context.l10n, [
+                context.l10n.g63Domino(domino.low, domino.high),
+                if (remaining.contains(domino))
+                  context.l10n.g63ToFind
+                else
+                  context.l10n.g63Found,
+              ]),
               excludeSemantics: true,
               child: Padding(
                 padding: const EdgeInsets.only(right: Insets.xs),
@@ -358,6 +356,7 @@ class _SetTally extends StatelessWidget {
                           ? null
                           : TextDecoration.lineThrough,
                     ),
+                    textDirection: context.languageDirection,
                   ),
                 ),
               ),
@@ -492,13 +491,15 @@ class _Cell extends StatelessWidget {
       );
     }
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, number '
-          '${game.pipAt(row, col)}'
-          '${paired ? ", paired" : ", unpaired"}'
-          '${selected ? ", selected" : ""}'
-          '${wrong ? ", duplicate domino" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        l.commonNumberCell(game.pipAt(row, col)),
+        if (paired) l.g63Paired else l.g63Unpaired,
+        if (selected) l.commonSelected,
+        if (wrong) l.g63Duplicate,
+      ]),
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -529,6 +530,7 @@ class _Cell extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: wrong ? GameColors.danger : scheme.onSurface,
                   ),
+                  textDirection: context.languageDirection,
                 ),
               ),
             ),

@@ -80,7 +80,7 @@ class Dot {
   int get hashCode => Object.hash(halfRow, halfCol);
 
   @override
-  String toString() => 'Dot($halfRow/2, $halfCol/2)';
+  String toString() => 'Dot($halfRow/2, $halfCol/2)'; // l10n-ignore
 }
 
 /// How large a puzzle to generate.
@@ -104,12 +104,6 @@ enum Difficulty {
   final int targetGalaxies;
 
   const Difficulty({required this.size, required this.targetGalaxies});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 
   String get summary => '$size×$size';
 }
@@ -552,7 +546,9 @@ class GalaxiesGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// How long generation may run before it gives up.

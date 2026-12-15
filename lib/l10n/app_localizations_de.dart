@@ -2771,7 +2771,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get g24Hint => 'Tippe auf ein Feld, um es zu schattieren.';
 
   @override
-  String get g24ShadedState => 'schattiert';
+  String get commonShaded => 'schattiert';
 
   @override
   String get g24CircledState => 'eingekreist';
@@ -2907,7 +2907,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get g26Blank => 'leer';
+  String get commonBlank => 'leer';
 
   @override
   String get g26Line => 'Linie';
@@ -2969,7 +2969,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get g27Won => 'Jedes Feld ist hell';
 
   @override
-  String get g27Wall => 'Wand';
+  String get commonWall => 'Wand';
 
   @override
   String g27WallNeeding(Object count) {
@@ -3327,7 +3327,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get g32FillOne => 'Ein Feld ausfüllen';
 
   @override
-  String get g32Placed => 'Gesetzt';
+  String get commonPlaced => 'Gesetzt';
 
   @override
   String get g32Lines => 'Linien';
@@ -3885,10 +3885,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get g39MateIn2 => 'Matt in zwei Zügen';
 
   @override
-  String get g39Previous => 'Vorheriges Rätsel';
+  String get commonPuzzlePrevious => 'Vorheriges Rätsel';
 
   @override
-  String get g39Next => 'Nächstes Rätsel';
+  String get commonPuzzleNext => 'Nächstes Rätsel';
 
   @override
   String g39Title1(Object piece) {
@@ -5543,7 +5543,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get g52ClearMarks => 'Meine Markierungen löschen';
+  String get commonClearMarks => 'Meine Markierungen löschen';
 
   @override
   String get g52Stars => 'Sterne';
@@ -6051,4 +6051,930 @@ class AppLocalizationsDe extends AppLocalizations {
   String g60Region(Object region, Object size) {
     return 'Region $region mit $size Feldern';
   }
+
+  @override
+  String get g61Objective =>
+      'Teile das ganze Gitter in Regionen, eine um jeden Punkt, sodass jede Region nach einer halben Drehung um ihren Punkt gleich aussieht.';
+
+  @override
+  String get g61Rule1 =>
+      'Jedes Feld gehört zu genau einer Region, und jede Region enthält genau einen Punkt.';
+
+  @override
+  String get g61Rule2 =>
+      'Eine Region muss bei einer Drehung um 180° um ihren Punkt unverändert bleiben.';
+
+  @override
+  String get g61Rule3 =>
+      'Eine Region muss zusammenhängen – Felder, die sich nur an einer Ecke berühren, sind nicht verbunden.';
+
+  @override
+  String get g61Rule4 =>
+      'Tippe auf ein Feld, um es der nächsten passenden Galaxie zu geben. Tippe erneut, um die anderen durchzugehen, und halte gedrückt, um es zu leeren.';
+
+  @override
+  String get g61Tip1 =>
+      'Jeder Tipp beansprucht das Feld und sein Spiegelbild zugleich, du setzt also immer ein symmetrisches Paar.';
+
+  @override
+  String get g61Tip2 =>
+      'Beginne an Ecken und Rändern. Ein Feld am Rand kann nur zu einem Punkt nahe demselben Rand gehören, oft gibt es nur eine Wahl.';
+
+  @override
+  String get g61Tip3 =>
+      'Ein Punkt in der Feldmitte kann nur dieses Feld besitzen; einer auf einer Kante oder Ecke besitzt immer mindestens zwei oder vier.';
+
+  @override
+  String get g61AllWhole => 'Jede Galaxie ist vollständig und symmetrisch.';
+
+  @override
+  String g61NotJoined(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Galaxien hängen nicht zusammen.',
+      one: '$count Galaxie hängt nicht zusammen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61NoMirror(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder haben kein Spiegelbild in ihrer Galaxie.',
+      one: '$count Feld hat kein Spiegelbild in seiner Galaxie.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61AllClaimed => 'Alle Felder sind vergeben – prüfe die Formen.';
+
+  @override
+  String g61LeftClaim(num count, Object galaxy) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Felder zu vergeben. Fülle Galaxie $galaxy.',
+      one: 'Noch $count Feld zu vergeben. Fülle Galaxie $galaxy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g61ClearClaims => 'Meine Zuordnungen löschen';
+
+  @override
+  String g61Detail(num count, Object size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$size×$size · $count Galaxien',
+      one: '$size×$size · $count Galaxie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g61Galaxy(Object number) {
+    return 'Galaxie $number';
+  }
+
+  @override
+  String g61GalaxyCell(Object number) {
+    return 'Galaxie $number';
+  }
+
+  @override
+  String get g61Unclaimed => 'frei';
+
+  @override
+  String get g61Dot => 'Punkt';
+
+  @override
+  String g61OutOfReach(Object number) {
+    return 'für Galaxie $number unerreichbar';
+  }
+
+  @override
+  String g61Options(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Möglichkeiten',
+      one: '$count Möglichkeit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62Objective =>
+      'Färbe jedes Feld hell oder dunkel, sodass jede Farbe eine zusammenhängende Region bildet und kein 2×2-Quadrat einfarbig ist.';
+
+  @override
+  String get g62Rule1 =>
+      'Zusammenhängend heißt Kante an Kante – eine Berührung an der Ecke zählt nicht.';
+
+  @override
+  String get g62Rule2 =>
+      'Jedes Feld bekommt die eine oder andere Farbe; keines bleibt leer.';
+
+  @override
+  String get g62Rule3 =>
+      'Tippe auf ein Feld zum Durchschalten: leer, hell, dunkel, leer.';
+
+  @override
+  String get g62Rule4 => 'Vorgegebene Felder sind markiert und unveränderlich.';
+
+  @override
+  String get g62Tip1 =>
+      'Such ein Feld, bei dem eine Farbe einen 2×2-Block ergäbe. Dann ist die andere Farbe erzwungen.';
+
+  @override
+  String get g62Tip2 =>
+      'Eine Farbe darf nicht abgeschnitten werden. Würde ein Feld eine Region teilen, muss es die andere Farbe haben.';
+
+  @override
+  String get g62Tip3 =>
+      'Ecken sind ein guter Anfang: Eine Ecke und ihre zwei Nachbarn klären sich oft gegenseitig.';
+
+  @override
+  String get g62AllWhole =>
+      'Beide Regionen sind zusammenhängend, ohne 2×2-Block.';
+
+  @override
+  String g62Blocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 2×2-Quadrate sind einfarbig.',
+      one: '$count 2×2-Quadrat ist einfarbig.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62LightSplit =>
+      'Die helle Region ist in mehrere Teile zerfallen.';
+
+  @override
+  String get g62DarkSplit =>
+      'Die dunkle Region ist in mehrere Teile zerfallen.';
+
+  @override
+  String get g62BothSplit => 'Beide Regionen sind in mehrere Teile zerfallen.';
+
+  @override
+  String g62CellsLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Felder zu färben.',
+      one: 'Noch $count Feld zu färben.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g62ClearColours => 'Meine Farben löschen';
+
+  @override
+  String get g62Light => 'hell';
+
+  @override
+  String get g62Dark => 'dunkel';
+
+  @override
+  String get g62InBlock => 'in einem einfarbigen 2×2-Quadrat';
+
+  @override
+  String get g63Objective =>
+      'Ein vollständiges Dominospiel liegt offen aus, aber die Linien zwischen den Steinen fehlen. Paare benachbarte Felder, um jeden Stein zu finden.';
+
+  @override
+  String get g63Rule1 =>
+      'Jeder Stein bedeckt zwei Felder mit gemeinsamer Kante.';
+
+  @override
+  String get g63Rule2 =>
+      'Jeder Stein des Spiels kommt genau einmal vor, also dürfen keine zwei Paare gleich lauten.';
+
+  @override
+  String get g63Rule3 => 'Jedes Feld gehört zu genau einem Stein.';
+
+  @override
+  String get g63Rule4 =>
+      'Tippe ein Feld und dann einen Nachbarn an, um sie zu paaren; tippe ein gepaartes Feld zweimal, um das Paar zu lösen.';
+
+  @override
+  String get g63Tip1 =>
+      'Beginne mit einem Zahlenpaar, das im ganzen Gitter nur einmal vorkommt – dieser Stein hat nur einen möglichen Platz.';
+
+  @override
+  String get g63Tip2 =>
+      'Die Liste unten zeigt, welche Steine noch fehlen. Eine Zahl, die selten vorkommt, ist einen Blick wert.';
+
+  @override
+  String get g63Tip3 =>
+      'Ein Eckfeld hat nur zwei Nachbarn und ist daher oft früh geklärt.';
+
+  @override
+  String get g63AllFound => 'Alle Steine sind gefunden.';
+
+  @override
+  String g63UsedTwice(Object dominoes) {
+    return 'Du hast $dominoes mehr als einmal verwendet.';
+  }
+
+  @override
+  String get g63TapNeighbour => 'Tippe jetzt ein Nachbarfeld an.';
+
+  @override
+  String g63StillToFind(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Steine zu finden.',
+      one: 'Noch $count Stein zu finden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g63ClearPairings => 'Meine Paare löschen';
+
+  @override
+  String g63Set(Object range) {
+    return 'Das Spiel $range';
+  }
+
+  @override
+  String get g63RevealDomino => 'Einen Stein aufdecken';
+
+  @override
+  String g63Domino(Object low, Object high) {
+    return 'Stein $low $high';
+  }
+
+  @override
+  String get g63ToFind => 'noch zu finden';
+
+  @override
+  String get g63Found => 'gefunden';
+
+  @override
+  String get g63Paired => 'gepaart';
+
+  @override
+  String get g63Unpaired => 'ungepaart';
+
+  @override
+  String get g63Duplicate => 'doppelter Stein';
+
+  @override
+  String get g64Objective =>
+      'Zeichne eine geschlossene Schleife durch die Kreise. Sie verläuft zwischen Nachbarfeldern, kreuzt sich nie und muss nicht jedes Feld besuchen.';
+
+  @override
+  String get g64Rule1 =>
+      'Weißer Kreis: Die Schleife läuft gerade hindurch und muss in mindestens einem der Felder davor oder danach abbiegen.';
+
+  @override
+  String get g64Rule2 =>
+      'Schwarzer Kreis: Die Schleife biegt am Kreis ab und muss durch beide anschließenden Felder gerade laufen.';
+
+  @override
+  String get g64Rule3 =>
+      'Tippe zwischen zwei Nachbarfelder, um dieses Stück zu zeichnen oder zu löschen.';
+
+  @override
+  String get g64Rule4 => 'Jeder Kreis muss auf der Schleife liegen.';
+
+  @override
+  String get g64Tip1 =>
+      'Ein schwarzer Kreis am Rand kann nur in eine Richtung abbiegen, also fang dort an.';
+
+  @override
+  String get g64Tip2 =>
+      'Zwei weiße Kreise nebeneinander laufen beide gerade, die Schleife geht also gerade hindurch und muss direkt danach abbiegen.';
+
+  @override
+  String get g64Tip3 =>
+      'Ein schwarzer Kreis braucht auf jeder Seite zwei freie Felder, er liegt also nie direkt am Rand in Laufrichtung.';
+
+  @override
+  String get g64AllDone => 'Eine Schleife, und alle Kreise sind erfüllt.';
+
+  @override
+  String get g64TapBetween =>
+      'Tippe zwischen zwei Felder, um ein Stück zu zeichnen.';
+
+  @override
+  String g64Branches(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder haben mehr als zwei Stücke.',
+      one: '$count Feld hat mehr als zwei Stücke.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64LooseEnds(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offene Enden – die Schleife muss sich schließen.',
+      one: '$count offenes Ende – die Schleife muss sich schließen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64CirclesBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kreise sind nicht erfüllt.',
+      one: '$count Kreis ist nicht erfüllt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g64SegmentsDrawn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Stücke gezeichnet.',
+      one: '$count Stück gezeichnet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g64EraseLoop => 'Meine Schleife löschen';
+
+  @override
+  String get g64Circles => 'Kreise';
+
+  @override
+  String get g64RevealSegment => 'Ein Stück aufdecken';
+
+  @override
+  String g64Segment(Object row1, Object col1, Object row2, Object col2) {
+    return 'Stück zwischen Zeile $row1 Spalte $col1 und Zeile $row2 Spalte $col2';
+  }
+
+  @override
+  String get g64Drawn => 'gezeichnet';
+
+  @override
+  String get g65Objective =>
+      'Schattiere Felder so, dass jede nummerierte Ecke genau so viele schattierte Felder berührt, und alle unschattierten Felder zusammenhängen.';
+
+  @override
+  String get g65Rule1 =>
+      'Eine Zahl steht auf einer Ecke, nicht in einem Feld, und zählt die Felder um diese Ecke – vier im Inneren, zwei am Rand, eines in einer Gitterecke.';
+
+  @override
+  String get g65Rule2 =>
+      'Die unschattierten Felder bilden den Bach, und er muss zusammenhängen: Kante an Kante, nie nur über eine Ecke.';
+
+  @override
+  String get g65Rule3 =>
+      'Tippe auf ein Feld zum Durchschalten: leer, schattiert, frei, leer.';
+
+  @override
+  String get g65Rule4 =>
+      'Ein Feld als frei zu markieren ist eine Notiz für dich, und der Bach wird danach bewertet.';
+
+  @override
+  String get g65Tip1 =>
+      'Eine 0 klärt alle Felder ringsum auf einmal, eine 4 ebenso.';
+
+  @override
+  String get g65Tip2 =>
+      'Eine Gitterecke berührt nur ein Feld, ihre Zahl ist also direkt die Antwort für dieses Feld.';
+
+  @override
+  String get g65Tip3 =>
+      'Achte auf schattierte Diagonalen: Zwei Felder, die sich nur an der Ecke berühren, verbinden den Bach nicht – eine Diagonale teilt ihn.';
+
+  @override
+  String get g65AllDone => 'Alle Ecken stimmen, und der Bach hängt zusammen.';
+
+  @override
+  String g65CornersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ecken sind nicht mehr erfüllbar.',
+      one: '$count Ecke ist nicht mehr erfüllbar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g65Split => 'Der Bach ist in mehrere Teile zerfallen.';
+
+  @override
+  String get g65AllDecided => 'Alle Felder sind entschieden – prüfe die Ecken.';
+
+  @override
+  String get g65ClearShading => 'Meine Schattierung löschen';
+
+  @override
+  String g65Corner(Object row, Object col, Object value) {
+    return 'Ecke $row, $col: $value';
+  }
+
+  @override
+  String get g65CannotSatisfy => 'nicht erfüllbar';
+
+  @override
+  String get g65Clear => 'frei';
+
+  @override
+  String get g65BesideBroken => 'neben einer nicht erfüllbaren Ecke';
+
+  @override
+  String get commonTurn => 'Drehen';
+
+  @override
+  String get commonFlip => 'Spiegeln';
+
+  @override
+  String get commonPickPieceFirst => 'Wähle zuerst ein Teil.';
+
+  @override
+  String get commonPieceNoFit => 'Das Teil passt dort nicht hin.';
+
+  @override
+  String commonPiece(Object name) {
+    return 'Teil $name';
+  }
+
+  @override
+  String get commonInTray => 'in der Ablage';
+
+  @override
+  String commonOnBoardAt(Object row, Object col) {
+    return 'auf dem Brett in Zeile $row Spalte $col';
+  }
+
+  @override
+  String commonTurnNumber(Object turn) {
+    return 'Drehung $turn';
+  }
+
+  @override
+  String commonPiecesPlaced(Object placed, Object total) {
+    return '$placed von $total Teilen gelegt.';
+  }
+
+  @override
+  String get g66Objective =>
+      'Schattiere um jede Zahl ein Rechteck, so groß wie die Zahl, und lass das unschattierte Wasser zusammenhängend.';
+
+  @override
+  String get g66Rule1 =>
+      'Jeder schattierte Block ist ein Rechteck mit genau einer Zahl, und seine Fläche ist gleich dieser Zahl.';
+
+  @override
+  String get g66Rule2 =>
+      'Zwei schattierte Rechtecke berühren sich nie, nicht einmal an einer Ecke.';
+
+  @override
+  String get g66Rule3 =>
+      'Alle unschattierten Felder müssen zusammenhängen, Kante an Kante.';
+
+  @override
+  String get g66Rule4 => 'Kein 2×2-Block darf ganz unschattiert sein.';
+
+  @override
+  String get g66Rule5 =>
+      'Tippe auf ein Feld zum Durchschalten: leer, Wasser, schattiert, leer.';
+
+  @override
+  String get g66Tip1 =>
+      'Eine 1 ist ihr eigenes Rechteck, also ist jedes Feld ringsum Wasser.';
+
+  @override
+  String get g66Tip2 =>
+      'Die 2×2-Regel leistet die meiste Arbeit: Jedes 2×2 aus Wasser heißt, dass ein Rechteck hineinreichen muss.';
+
+  @override
+  String get g66Tip3 =>
+      'Eine Zahl nahe am Rand hat weniger mögliche Formen – eine 6 ein Feld vom Rand kann nur 2×3 sein.';
+
+  @override
+  String get g66AllDone =>
+      'Alle Rechtecke passen, und das Wasser hängt zusammen.';
+
+  @override
+  String g66WaterBlocks(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 2×2-Blöcke sind ganz Wasser.',
+      one: '$count 2×2-Block ist ganz Wasser.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66NotRectangle => 'Ein schattierter Block ist kein Rechteck.';
+
+  @override
+  String get g66WrongNumber =>
+      'Ein schattierter Block passt nicht zu seiner Zahl.';
+
+  @override
+  String get g66CornerTouch =>
+      'Zwei schattierte Blöcke berühren sich an einer Ecke.';
+
+  @override
+  String get g66WaterSplit => 'Das Wasser ist in mehrere Teile zerfallen.';
+
+  @override
+  String get g66AllDecided =>
+      'Alle Felder sind entschieden – prüfe die Rechtecke.';
+
+  @override
+  String commonCellsLeftToDecide(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Felder zu entscheiden.',
+      one: 'Noch $count Feld zu entscheiden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g66Water => 'Wasser';
+
+  @override
+  String get g67Objective =>
+      'Setze schwarze Dreiecke in die weißen Felder, sodass jede übrige weiße Fläche ein Rechteck ist – aufrecht oder um 45° gedreht.';
+
+  @override
+  String get g67Rule1 =>
+      'Ein Dreieck füllt ein halbes Feld, von Ecke zu Ecke geteilt. Höchstens eines pro Feld.';
+
+  @override
+  String get g67Rule2 =>
+      'Eine Zahl auf einer schwarzen Wand zählt die Dreiecke in den direkt angrenzenden Feldern.';
+
+  @override
+  String get g67Rule3 =>
+      'Tippe nahe einer Feldecke, um dort ein Dreieck zu setzen; tippe dieselbe Ecke erneut, um es zu entfernen.';
+
+  @override
+  String get g67Rule4 =>
+      'Tippe in die Feldmitte, um einen Punkt zu setzen – eine Notiz, dass dort kein Dreieck hinkommt.';
+
+  @override
+  String get g67Tip1 =>
+      'Eine 0 heißt, dass alle Felder daneben ganz weiß bleiben.';
+
+  @override
+  String get g67Tip2 =>
+      'Gedrehte Rechtecke sind rundum von Dreiecken eingefasst – vier ergeben die kleinste Raute.';
+
+  @override
+  String get g67Tip3 =>
+      'Eine weiße Ecke ist nie spitz: Liefe eine Fläche in einem 45°-Keil aus, stimmt in der Nähe etwas nicht.';
+
+  @override
+  String get g67AllDone => 'Jede weiße Fläche ist ein Rechteck.';
+
+  @override
+  String g67NumbersBroken(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zahlen sind nicht mehr erfüllbar.',
+      one: '$count Zahl ist nicht mehr erfüllbar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67NotRectangle =>
+      'Eine weiße Fläche kann kein Rechteck mehr werden.';
+
+  @override
+  String get g67TapCorner =>
+      'Tippe eine Feldecke an, um ein Dreieck zu setzen.';
+
+  @override
+  String g67TrianglesPlaced(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dreiecke gesetzt.',
+      one: '$count Dreieck gesetzt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g67ClearTriangles => 'Meine Dreiecke löschen';
+
+  @override
+  String get g67Triangles => 'Dreiecke';
+
+  @override
+  String g67WallNumbered(Object number) {
+    return 'Wand mit der Zahl $number';
+  }
+
+  @override
+  String get g67CannotMeet => 'nicht erfüllbar';
+
+  @override
+  String get commonSatisfied => 'erfüllt';
+
+  @override
+  String get g67TriNE => 'Dreieck in der Nordostecke';
+
+  @override
+  String get g67TriSE => 'Dreieck in der Südostecke';
+
+  @override
+  String get g67TriSW => 'Dreieck in der Südwestecke';
+
+  @override
+  String get g67TriNW => 'Dreieck in der Nordwestecke';
+
+  @override
+  String get g67Dotted => 'mit Punkt';
+
+  @override
+  String get g67BreaksRectangle => 'verletzt ein Rechteck';
+
+  @override
+  String get g68Objective =>
+      'Lege Teile aufs Brett und räume Linien ab, so lange du kannst.';
+
+  @override
+  String get g68Rule1 =>
+      'Ziehe ein Teil aus der Ablage aufs Brett. Oder tippe ein Teil an und dann dorthin, wo seine Mitte hin soll.';
+
+  @override
+  String get g68Rule2 => 'Eine volle Zeile oder Spalte wird sofort abgeräumt.';
+
+  @override
+  String get g68Rule3 =>
+      'Teile lassen sich nicht drehen. Sind alle drei gelegt, kommen drei neue.';
+
+  @override
+  String get g68Rule4 =>
+      'Das Spiel endet, wenn keines der übrigen Teile mehr passt.';
+
+  @override
+  String get g68Rule5 =>
+      'Jedes gelegte Feld zählt 1. Linien zählen 10, mehrere auf einmal mehr: 30 für zwei, 60 für drei.';
+
+  @override
+  String get g68Tip1 =>
+      'Lass Platz für das große 3×3-Quadrat und die gerade Fünf – sie brauchen am meisten Raum.';
+
+  @override
+  String get g68Tip2 =>
+      'Eine Zeile und eine Spalte zugleich zählen als zwei Linien.';
+
+  @override
+  String get g68NoRoom => 'Für kein Teil ist mehr Platz.';
+
+  @override
+  String get g68TapMiddle => 'Tippe dorthin, wo die Mitte des Teils hin soll.';
+
+  @override
+  String get g68DragHint =>
+      'Ziehe ein Teil aufs Brett oder tippe es und dann ein Feld an.';
+
+  @override
+  String get g68Lines => 'Linien';
+
+  @override
+  String get g68NoRoomBanner => 'Kein Platz mehr';
+
+  @override
+  String g68FinalScore(num count, Object score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Endstand: $score · $count Linien',
+      one: 'Endstand: $score · $count Linie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g68Filled => 'belegt';
+
+  @override
+  String g68PieceOf(Object number) {
+    return 'Teil $number von 3';
+  }
+
+  @override
+  String get g68Placed => 'gelegt';
+
+  @override
+  String g68Squares(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder',
+      one: '$count Feld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g68Size(Object width, Object height) {
+    return '$width breit, $height hoch';
+  }
+
+  @override
+  String get g68FitsNowhere => 'passt nirgends';
+
+  @override
+  String get g69Objective =>
+      'Fülle die dunkle Silhouette genau mit allen sieben Teilen: zwei großen Dreiecken, einem mittleren, zwei kleinen, einem Quadrat und einem Parallelogramm.';
+
+  @override
+  String get g69Rule1 =>
+      'Ziehe ein Teil aus der Ablage aufs Brett, oder tippe es an und dann das Brett.';
+
+  @override
+  String get g69Rule2 =>
+      'Ziehe ein Teil auf dem Brett, um es zu verschieben. Tippe es an, um es auszuwählen.';
+
+  @override
+  String get g69Rule3 =>
+      'Mit den Knöpfen unter dem Brett drehst du das gewählte Teil um eine Vierteldrehung, spiegelst es oder legst es zurück in die Ablage.';
+
+  @override
+  String get g69Rule4 =>
+      'Teile dürfen sich nicht überlappen oder herausragen. Jede Anordnung, die die Form füllt, zählt.';
+
+  @override
+  String get g69Tip1 =>
+      'Lege zuerst die zwei großen Dreiecke – sie bestimmen den Großteil der Form.';
+
+  @override
+  String get g69Tip2 => 'Nur das Parallelogramm ändert sich beim Spiegeln.';
+
+  @override
+  String get g69Tip3 =>
+      'Die Figur ist gegenüber dem üblichen Bild um 45° gedreht, das klassische Quadrat steht also auf der Spitze.';
+
+  @override
+  String get g69Filled => 'Die Silhouette ist gefüllt.';
+
+  @override
+  String get g69Overlap => 'Zwei Teile überlappen sich.';
+
+  @override
+  String get g69Spill => 'Ein Teil ragt aus der Form heraus.';
+
+  @override
+  String get g69DragHint => 'Ziehe ein Teil auf die Silhouette.';
+
+  @override
+  String get g69BackToTray => 'Zurück in die Ablage';
+
+  @override
+  String g69Board(Object name, Object covered) {
+    return 'Brett, Silhouette $name, $covered von 32 Teilen bedeckt';
+  }
+
+  @override
+  String get g69PieceLarge => 'großes Dreieck';
+
+  @override
+  String get g69PieceMedium => 'mittleres Dreieck';
+
+  @override
+  String get g69PieceSmall => 'kleines Dreieck';
+
+  @override
+  String get g69PieceSquare => 'Quadrat';
+
+  @override
+  String get g69PieceParallelogram => 'Parallelogramm';
+
+  @override
+  String get g69Square => 'Quadrat';
+
+  @override
+  String get g69Rectangle => 'Rechteck';
+
+  @override
+  String get g69Triangle => 'Dreieck';
+
+  @override
+  String get g69Parallelogram => 'Parallelogramm';
+
+  @override
+  String get g69Trapezoid => 'Trapez';
+
+  @override
+  String get g69House => 'Haus';
+
+  @override
+  String get g69Arrow => 'Pfeil';
+
+  @override
+  String get g69Hexagon => 'Sechseck';
+
+  @override
+  String get g69Sailboat => 'Segelboot';
+
+  @override
+  String get g69Tent => 'Zelt';
+
+  @override
+  String get g69Steps => 'Stufen';
+
+  @override
+  String get g69Bridge => 'Brücke';
+
+  @override
+  String get g69LetterT => 'Buchstabe T';
+
+  @override
+  String get g69Boot => 'Stiefel';
+
+  @override
+  String get g69Rocket => 'Rakete';
+
+  @override
+  String get g69Hourglass => 'Sanduhr';
+
+  @override
+  String get g69Lamp => 'Lampe';
+
+  @override
+  String get g69Chevron => 'Winkel';
+
+  @override
+  String get g69Signpost => 'Wegweiser';
+
+  @override
+  String get g69Turtle => 'Schildkröte';
+
+  @override
+  String get g70Objective =>
+      'Lege alle zwölf Pentominos in das Rechteck, ohne Lücken und ohne Überlappung.';
+
+  @override
+  String get g70Rule1 =>
+      'Wähle ein Teil aus der Ablage. Drehe oder spiegle es mit den Knöpfen, dann ziehe es aufs Brett oder tippe dorthin, wo seine Mitte hin soll.';
+
+  @override
+  String get g70Rule2 =>
+      'Tippe ein Teil auf dem Brett an, um es wieder aufzunehmen.';
+
+  @override
+  String get g70Rule3 =>
+      'Jedes Brett hat genau 60 Felder – zwölf Teile zu je fünf.';
+
+  @override
+  String get g70Rule4 =>
+      'Die Uhr startet mit deinem ersten Teil. Deine Bestzeit wird für jedes Brett gespeichert.';
+
+  @override
+  String get g70Tip1 =>
+      'Fülle zuerst Ecken und Ränder; das X und das U passen dort schlecht.';
+
+  @override
+  String get g70Tip2 =>
+      'Eine eingeschlossene Lücke, deren Größe kein Vielfaches von fünf ist, lässt sich nie füllen – der Hinweis sagt dir, wenn deine Teile keine Lösung mehr zulassen.';
+
+  @override
+  String get g70Tip3 => '3×20 hat nur zwei Lösungen. 6×10 hat 2339.';
+
+  @override
+  String get g70NoAnswer =>
+      'Diese Teile können nicht alle bleiben – keine Lösung behält sie.';
+
+  @override
+  String get g70HintTimeout =>
+      'Kein Hinweis rechtzeitig gefunden. Versuch es noch einmal.';
+
+  @override
+  String get g70AllFit => 'Alle zwölf Teile passen.';
+
+  @override
+  String get g70TurnHint =>
+      'Drehe oder spiegle es, dann ziehe es hinein oder tippe dorthin, wo es hin soll.';
 }

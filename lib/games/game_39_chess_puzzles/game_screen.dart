@@ -235,13 +235,13 @@ class _GameScreenState extends State<GameScreen> {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                tooltip: l.g39Previous,
+                tooltip: l.commonPuzzlePrevious,
                 onPressed: _previous,
               ),
               const SizedBox(width: Insets.lg),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                tooltip: l.g39Next,
+                tooltip: l.commonPuzzleNext,
                 onPressed: _next,
               ),
             ],

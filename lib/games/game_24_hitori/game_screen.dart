@@ -313,7 +313,7 @@ class _Square extends StatelessWidget {
       l.commonCellAt(row + 1, col + 1),
       [
         '${game.valueAt(cell)}',
-        if (mark == CellMark.shaded) l.g24ShadedState,
+        if (mark == CellMark.shaded) l.commonShaded,
         if (mark == CellMark.circled) l.g24CircledState,
         if (isConflict) l.commonConflict,
       ].join(', '),

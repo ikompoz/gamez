@@ -20,25 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Fit all twelve pentominoes into the rectangle, with no gaps '
-      'and no overlaps.',
-  rules: [
-    'Pick a piece from the tray. Turn or flip it with the buttons, then '
-        'drag it onto the board or tap where its middle should go.',
-    'Tap a piece on the board to pick it back up.',
-    'Every board holds exactly 60 squares — twelve pieces of five.',
-    'The clock starts with your first piece. Your best time is kept for '
-        'each board.',
-  ],
-  tips: [
-    'Fill the corners and edges first; the X and the U are awkward there.',
-    'An enclosed gap that is not a multiple of five squares can never be '
-        'filled — the hint will tell you when your pieces cannot be '
-        'completed.',
-    '3×20 has just two answers. 6×10 has 2,339.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g70Objective,
+  rules: [l.g70Rule1, l.g70Rule2, l.g70Rule3, l.g70Rule4],
+  tips: [l.g70Tip1, l.g70Tip2, l.g70Tip3],
 );
 
 /// Colours for the pieces, in [kPentominoes] order.
@@ -70,7 +55,7 @@ class _GameScreenState extends State<GameScreen> {
   bool _usedHint = false;
   int? _selected;
   (int, int, int)? _hover;
-  String? _notice;
+  String Function(AppLocalizations l)? _notice;
 
   Timer? _timer;
 
@@ -166,7 +151,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       _hover = null;
       if (!_game.place(piece, top, left)) {
-        _notice = 'That piece does not fit there.';
+        _notice = (l) => l.commonPieceNoFit;
         GameFeel.tap();
         return;
       }
@@ -187,7 +172,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     final piece = _selected;
     if (piece == null) {
-      setState(() => _notice = 'Pick a piece first.');
+      setState(() => _notice = (l) => l.commonPickPieceFirst);
       return;
     }
     final (top, left) = _game.originFor(piece, row, col);
@@ -217,9 +202,9 @@ class _GameScreenState extends State<GameScreen> {
           GameFeel.success();
           _afterMove();
         case HintResult.deadEnd:
-          _notice = 'These pieces cannot all stay — no answer keeps them.';
+          _notice = (l) => l.g70NoAnswer;
         case HintResult.unknown:
-          _notice = 'No hint found in time. Try again.';
+          _notice = (l) => l.g70HintTimeout;
         case HintResult.solved:
           break;
       }
@@ -244,35 +229,36 @@ class _GameScreenState extends State<GameScreen> {
         at.$2 + shape.width > 0;
   }
 
-  String get _status {
-    if (_game.isSolved) return 'All twelve pieces fit.';
-    if (_notice != null) return _notice!;
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g70AllFit;
+    if (_notice case final notice?) return notice(l);
     if (_selected != null) {
-      return 'Turn or flip it, then drag it on or tap where it goes.';
+      return l.g70TurnHint;
     }
-    return '${_game.placedCount} of 12 pieces placed.';
+    return l.commonPiecesPlaced(_game.placedCount, 12);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final best = _bests[_game.board];
     final selected = _selected;
 
     return GameScaffold(
-      title: 'Pentomino Fit',
-      rules: _rules,
+      title: l.game70Name,
+      rules: _rules(l),
       onRestart: _reset,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Time',
+            label: l.commonTime,
             value: _clock(_game.seconds),
             highlighted: true,
           ),
-          ScorePill.number(label: 'Placed', value: _game.placedCount),
+          ScorePill.number(label: l.commonPlaced, value: _game.placedCount),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: best == null ? '—' : _clock(best),
             icon: Icons.emoji_events,
           ),
@@ -281,13 +267,11 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_clock(_game.seconds)}',
-              detail: _usedHint
-                  ? 'Not recorded — you used a hint'
-                  : _game.board.label,
+              message: l.commonSolvedInTime(_clock(_game.seconds)),
+              detail: _usedHint ? l.commonNotRecordedHint : _game.board.label,
               isNewRecord: !_usedHint && best == _game.seconds,
               onPlayAgain: _reset,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       // The drop zone is the whole play area, not just the board: a piece
@@ -318,7 +302,13 @@ class _GameScreenState extends State<GameScreen> {
               child: SegmentedButton<Board>(
                 segments: [
                   for (final board in Board.values)
-                    ButtonSegment(value: board, label: Text(board.label)),
+                    ButtonSegment(
+                      value: board,
+                      label: Text(
+                        board.label,
+                        textDirection: context.languageDirection,
+                      ),
+                    ),
                 ],
                 selected: {_game.board},
                 onSelectionChanged: (values) => _setBoard(values.first),
@@ -369,9 +359,10 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           Wrap(
@@ -379,19 +370,22 @@ class _GameScreenState extends State<GameScreen> {
             spacing: Insets.xs,
             children: [
               IconButton.outlined(
-                tooltip: 'Turn',
+                tooltip: l.commonTurn,
                 onPressed: selected == null ? null : _rotate,
                 icon: const Icon(Icons.rotate_right),
               ),
               IconButton.outlined(
-                tooltip: 'Flip',
+                tooltip: l.commonFlip,
                 onPressed: selected == null ? null : _flip,
                 icon: const Icon(Icons.flip),
               ),
               OutlinedButton.icon(
                 onPressed: _game.isSolved ? null : _hint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: const Text('Hint'),
+                label: Text(
+                  l.commonHint,
+                  textDirection: context.languageDirection,
+                ),
               ),
             ],
           ),
@@ -482,10 +476,15 @@ class _Square extends StatelessWidget {
             right: same(row, col + 1) ? BorderSide.none : edge,
           );
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${piece == null ? "empty" : "piece ${kPentominoes[piece]}"}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (piece == null)
+          l.commonEmpty
+        else
+          l.commonPiece(kPentominoes[piece]),
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -580,12 +579,17 @@ class _Tray extends StatelessWidget {
     );
 
     final position = game.positionOf(piece);
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Piece $letter, '
-          '${position == null ? "in the tray" : "on the board at row ${position.$1 + 1} column ${position.$2 + 1}"}'
-          ', turn ${game.orientationOf(piece)}'
-          '${isSelected ? ", selected" : ""}',
+      label: joinStates(l, [
+        l.commonPiece(letter),
+        if (position == null)
+          l.commonInTray
+        else
+          l.commonOnBoardAt(position.$1 + 1, position.$2 + 1),
+        l.commonTurnNumber(game.orientationOf(piece)),
+        if (isSelected) l.commonSelected,
+      ]),
       button: true,
       selected: isSelected,
       excludeSemantics: true,

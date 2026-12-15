@@ -40,13 +40,13 @@ Finder _cellAt(int row, int col) => find.byWidgetPredicate(
   (w) =>
       w is Semantics &&
       (w.properties.label ?? '').startsWith(
-        'Row ${row + 1} column ${col + 1},',
+        'Row ${row + 1}, column ${col + 1},',
       ),
 );
 
 String _labelAt(WidgetTester tester, int row, int col) => _cellLabels(
   tester,
-).firstWhere((l) => l.startsWith('Row ${row + 1} column ${col + 1},'));
+).firstWhere((l) => l.startsWith('Row ${row + 1}, column ${col + 1},'));
 
 /// Taps a cell until it shows the colour wanted.
 ///

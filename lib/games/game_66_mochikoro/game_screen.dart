@@ -22,25 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Shade a rectangle around each number, as large as the '
-      'number says, leaving the unshaded water in one piece.',
-  rules: [
-    'Every shaded block is a rectangle holding exactly one number, and '
-        'its area equals that number.',
-    'Two shaded rectangles never touch, not even at a corner.',
-    'The unshaded cells must all join up, edge to edge.',
-    'No 2×2 block may be entirely unshaded.',
-    'Tap a cell to cycle it: blank, water, shaded, blank.',
-  ],
-  tips: [
-    'A 1 is its own rectangle, so every cell around it is water.',
-    'The no-2×2 rule is the one that does the work: any 2×2 of water '
-        'means a rectangle has to reach into it.',
-    'A number near an edge has fewer shapes available — a 6 one cell '
-        'from the side can only be 2×3.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g66Objective,
+  rules: [l.g66Rule1, l.g66Rule2, l.g66Rule3, l.g66Rule4, l.g66Rule5],
+  tips: [l.g66Tip1, l.g66Tip2, l.g66Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -138,16 +123,15 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isSolved) {
-      return 'Every rectangle fits and the water is whole.';
+      return l.g66AllDone;
     }
 
     if (_checkWork) {
       final squares = _game.seaSquares.length;
       if (squares > 0) {
-        return '$squares 2×2 ${squares == 1 ? "block is" : "blocks are"} '
-            'all water.';
+        return l.g66WaterBlocks(squares);
       }
 
       // Island shape and size are only worth reporting once the board is
@@ -155,57 +139,58 @@ class _GameScreenState extends State<GameScreen> {
       if (_game.undecidedCount == 0) {
         final faults = _game.islandFaults;
         if (faults['notRectangle']!.isNotEmpty) {
-          return 'A shaded block is not a rectangle.';
+          return l.g66NotRectangle;
         }
         if (faults['wrongNumber']!.isNotEmpty) {
-          return 'A shaded block does not match its number.';
+          return l.g66WrongNumber;
         }
         if (faults['cornerTouch']!.isNotEmpty) {
-          return 'Two shaded blocks meet at a corner.';
+          return l.g66CornerTouch;
         }
         if (!_game.seaIsConnected) {
-          return 'The water is in more than one piece.';
+          return l.g66WaterSplit;
         }
       }
     }
 
     final left = _game.undecidedCount;
-    if (left == 0) return 'Every cell is decided — check the rectangles.';
-    return '$left ${left == 1 ? "cell" : "cells"} left to decide.';
+    if (left == 0) return l.g66AllDecided;
+    return l.commonCellsLeftToDecide(left);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
     final mistakes = showMistakes ? _game.mistakes : const <(int, int)>{};
 
     return GameScaffold(
-      title: 'Mochikoro',
-      rules: _rules,
+      title: l.game66Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my marks',
+          tooltip: l.commonClearMarks,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Left',
+            label: l.commonLeft,
             value: '${_game.undecidedCount}',
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -214,13 +199,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -238,15 +223,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -267,7 +256,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -377,16 +372,18 @@ class _Cell extends StatelessWidget {
       background = surface.cell.withValues(alpha: 0.45);
     }
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, '
-          '${switch (state) {
-            kIsland => 'shaded',
-            kSea => 'water',
-            _ => 'blank',
-          }}'
-          '${isClue ? ", numbered $clue" : ""}'
-          '${wrong ? ", breaks a rule" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        switch (state) {
+          kIsland => l.commonShaded,
+          kSea => l.g66Water,
+          _ => l.commonBlank,
+        },
+        if (isClue) l.commonNumberCell(clue),
+        if (wrong) l.commonBreaksRule,
+      ]),
       button: !isClue,
       excludeSemantics: true,
       onTap: onTap,

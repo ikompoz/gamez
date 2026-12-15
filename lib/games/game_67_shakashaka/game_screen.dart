@@ -22,27 +22,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Place black triangles in the white cells so that every white '
-      'area left over is a rectangle — upright, or tilted 45°.',
-  rules: [
-    'A triangle fills half a cell, cut corner to corner. At most one per '
-        'cell.',
-    'A number on a black wall counts the triangles in the cells directly '
-        'beside it.',
-    'Tap near a corner of a cell to put a triangle in that corner; tap '
-        'the same corner again to remove it.',
-    'Tap the middle of a cell to dot it, a note to yourself that no '
-        'triangle goes there.',
-  ],
-  tips: [
-    'A 0 means every cell beside it stays fully white.',
-    'Tilted rectangles are built from triangles all the way round their '
-        'rim — four make the smallest diamond.',
-    'A white corner can never be pointed: if an area would end in a 45° '
-        'wedge, something is wrong nearby.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g67Objective,
+  rules: [l.g67Rule1, l.g67Rule2, l.g67Rule3, l.g67Rule4],
+  tips: [l.g67Tip1, l.g67Tip2, l.g67Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -145,56 +128,56 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isSolved) return 'Every white area is a rectangle.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g67AllDone;
 
     if (_checkWork) {
       final broken = _game.brokenClues.length;
       if (broken > 0) {
-        return '$broken ${broken == 1 ? "number cannot" : "numbers cannot"} '
-            'be met now.';
+        return l.g67NumbersBroken(broken);
       }
       if (_game.badPoints.isNotEmpty) {
-        return 'A white area can no longer be a rectangle.';
+        return l.g67NotRectangle;
       }
     }
 
     final placed = _game.triangleCount;
-    if (placed == 0) return 'Tap a corner of a cell to place a triangle.';
-    return '$placed ${placed == 1 ? "triangle" : "triangles"} placed.';
+    if (placed == 0) return l.g67TapCorner;
+    return l.g67TrianglesPlaced(placed);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final showMistakes = _checkWork && !_game.isSolved;
 
     return GameScaffold(
-      title: 'Shakashaka',
-      rules: _rules,
+      title: l.game67Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: _game.moves > 0 && !_game.isSolved,
       actions: [
         IconButton(
           icon: Icon(_checkWork ? Icons.visibility : Icons.visibility_off),
-          tooltip: _checkWork ? 'Hide mistakes' : 'Show mistakes',
+          tooltip: _checkWork ? l.commonHideMistakes : l.commonShowMistakes,
           onPressed: () => setState(() => _checkWork = !_checkWork),
         ),
         IconButton(
           icon: const Icon(Icons.restart_alt),
-          tooltip: 'Clear my triangles',
+          tooltip: l.g67ClearTriangles,
           onPressed: _game.moves > 0 ? _reset : null,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Triangles',
+            label: l.g67Triangles,
             value: _game.triangleCount,
             highlighted: true,
           ),
-          ScorePill.number(label: 'Moves', value: _game.moves),
+          ScorePill.number(label: l.commonMoves, value: _game.moves),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: _best < 0 ? '—' : '$_best',
             icon: Icons.emoji_events,
           ),
@@ -203,13 +186,13 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Solved in ${_game.moves} moves',
+              message: l.commonSolvedInMoves(_game.moves),
               detail: _usedHint
-                  ? 'Not recorded — you used a hint'
+                  ? l.commonNotRecordedHint
                   : _game.difficulty.summary,
               isNewRecord: !_usedHint && _best == _game.moves,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Puzzle',
+              playAgainLabel: l.commonNewPuzzle,
             )
           : null,
       body: Column(
@@ -232,15 +215,19 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
+            textDirection: context.languageDirection,
           ),
           const SizedBox(height: Insets.xs),
           OutlinedButton.icon(
             onPressed: _game.isSolved ? null : _hint,
             icon: const Icon(Icons.lightbulb_outline, size: 18),
-            label: const Text('Reveal a cell'),
+            label: Text(
+              l.commonRevealCell,
+              textDirection: context.languageDirection,
+            ),
           ),
         ],
       ),
@@ -261,7 +248,13 @@ class _DifficultyPicker extends StatelessWidget {
       child: SegmentedButton<Difficulty>(
         segments: [
           for (final difficulty in Difficulty.values)
-            ButtonSegment(value: difficulty, label: Text(difficulty.summary)),
+            ButtonSegment(
+              value: difficulty,
+              label: Text(
+                difficulty.summary,
+                textDirection: context.languageDirection,
+              ),
+            ),
         ],
         selected: {selected},
         onSelectionChanged: (values) => onChanged(values.first),
@@ -365,12 +358,14 @@ class _Wall extends StatelessWidget {
         ? scheme.primary
         : Colors.white;
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, wall'
-          '${clue == kNoClue ? "" : " numbered $clue"}'
-          '${broken ? ", cannot be met" : ""}'
-          '${satisfied && clue != kNoClue ? ", satisfied" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        if (clue == kNoClue) l.commonWall else l.g67WallNumbered(clue),
+        if (broken) l.g67CannotMeet,
+        if (satisfied && clue != kNoClue) l.commonSatisfied,
+      ]),
       excludeSemantics: true,
       child: Container(
         margin: const EdgeInsets.all(0.5),
@@ -418,13 +413,13 @@ class _Cell extends StatelessWidget {
     required this.onCycle,
   });
 
-  static String describe(int state) => switch (state) {
-    kTriNE => 'triangle in the north-east corner',
-    kTriSE => 'triangle in the south-east corner',
-    kTriSW => 'triangle in the south-west corner',
-    kTriNW => 'triangle in the north-west corner',
-    kDot => 'dotted',
-    _ => 'empty',
+  static String describe(AppLocalizations l, int state) => switch (state) {
+    kTriNE => l.g67TriNE,
+    kTriSE => l.g67TriSE,
+    kTriSW => l.g67TriSW,
+    kTriNW => l.g67TriNW,
+    kDot => l.g67Dotted,
+    _ => l.commonEmpty,
   };
 
   /// The state a tap at [local] in a cell of [size] asks for.
@@ -441,10 +436,13 @@ class _Cell extends StatelessWidget {
     final surface = GameSurface.of(context);
     final scheme = Theme.of(context).colorScheme;
 
+    final l = context.l10n;
     return Semantics(
-      label:
-          'Row ${row + 1} column ${col + 1}, ${describe(state)}'
-          '${wrong ? ", breaks a rectangle" : ""}',
+      label: joinStates(l, [
+        l.commonCellAt(row + 1, col + 1),
+        describe(l, state),
+        if (wrong) l.g67BreaksRectangle,
+      ]),
       button: true,
       excludeSemantics: true,
       onTap: onCycle,

@@ -295,7 +295,7 @@ class _EdgeSemantics extends StatelessWidget {
 
   String _describe(AppLocalizations l, Edge edge) {
     final state = switch (game.markAt(edge)) {
-      EdgeMark.none => l.g26Blank,
+      EdgeMark.none => l.commonBlank,
       EdgeMark.line => l.g26Line,
       EdgeMark.cross => l.commonCrossed,
     };

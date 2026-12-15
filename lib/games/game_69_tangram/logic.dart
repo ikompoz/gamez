@@ -40,21 +40,16 @@ typedef Quarter = (int, int, int);
 
 /// The seven pieces, as polygons in their starting orientation.
 enum TanKind {
-  large(name: 'Large triangle', corners: [(0, 0), (2, 0), (0, 2)]),
-  medium(name: 'Medium triangle', corners: [(0, 0), (2, 0), (1, 1)]),
-  small(name: 'Small triangle', corners: [(0, 0), (1, 0), (0, 1)]),
-  square(name: 'Square', corners: [(0, 0), (1, 0), (1, 1), (0, 1)]),
-  parallelogram(
-    name: 'Parallelogram',
-    corners: [(0, 0), (1, 0), (2, 1), (1, 1)],
-  );
-
-  final String name;
+  large(corners: [(0, 0), (2, 0), (0, 2)]),
+  medium(corners: [(0, 0), (2, 0), (1, 1)]),
+  small(corners: [(0, 0), (1, 0), (0, 1)]),
+  square(corners: [(0, 0), (1, 0), (1, 1), (0, 1)]),
+  parallelogram(corners: [(0, 0), (1, 0), (2, 1), (1, 1)]);
 
   /// Corners as (x, y), x to the right and y down.
   final List<(int, int)> corners;
 
-  const TanKind({required this.name, required this.corners});
+  const TanKind({required this.corners});
 }
 
 /// The classic set, in tray order.
@@ -177,10 +172,11 @@ final Map<TanKind, List<Orientation>> _orientations = {
 /// A silhouette to fill: the union of one or more polygons with grid
 /// corners, as (x, y).
 class TangramPuzzle {
-  final String name;
+  /// A stable id; the screen names the puzzle from it.
+  final String id;
   final List<List<(int, int)>> parts;
 
-  const TangramPuzzle(this.name, this.parts);
+  const TangramPuzzle(this.id, this.parts);
 
   Set<Quarter> get quarters => {for (final p in parts) ...quartersOf(p)};
 
@@ -611,69 +607,69 @@ class TangramGame {
 /// differs from every other, and can be filled by the seven pieces —
 /// found by the exact-cover solver, not assumed.
 const List<TangramPuzzle> kPuzzles = [
-  TangramPuzzle('Square', [
+  TangramPuzzle('square', [
     [(2, 0), (4, 2), (2, 4), (0, 2)],
   ]),
-  TangramPuzzle('Rectangle', [
+  TangramPuzzle('rectangle', [
     [(0, 0), (4, 0), (4, 2), (0, 2)],
   ]),
-  TangramPuzzle('Triangle', [
+  TangramPuzzle('triangle', [
     [(0, 0), (4, 0), (0, 4)],
   ]),
-  TangramPuzzle('Parallelogram', [
+  TangramPuzzle('parallelogram', [
     [(0, 0), (4, 0), (6, 2), (2, 2)],
   ]),
-  TangramPuzzle('Trapezoid', [
+  TangramPuzzle('trapezoid', [
     [(2, 0), (4, 0), (6, 2), (0, 2)],
   ]),
-  TangramPuzzle('House', [
+  TangramPuzzle('house', [
     [(0, 2), (2, 0), (4, 2)],
     [(1, 2), (3, 2), (3, 4), (1, 4)],
   ]),
-  TangramPuzzle('Arrow', [
+  TangramPuzzle('arrow', [
     [(2, 1), (4, 1), (4, 3), (2, 3)],
     [(4, 0), (4, 4), (6, 2)],
   ]),
-  TangramPuzzle('Hexagon', [
+  TangramPuzzle('hexagon', [
     [(1, 0), (4, 0), (5, 1), (4, 2), (1, 2), (0, 1)],
   ]),
-  TangramPuzzle('Sailboat', [
+  TangramPuzzle('sailboat', [
     [(0, 3), (2, 1), (4, 3), (5, 3), (4, 4), (1, 4)],
   ]),
-  TangramPuzzle('Tent', [
+  TangramPuzzle('tent', [
     [(0, 3), (3, 0), (6, 3), (4, 3), (3, 2), (2, 3)],
   ]),
-  TangramPuzzle('Steps', [
+  TangramPuzzle('steps', [
     [(0, 0), (1, 0), (1, 1), (3, 1), (3, 2), (4, 2), (4, 3), (0, 3)],
   ]),
-  TangramPuzzle('Bridge', [
+  TangramPuzzle('bridge', [
     [(0, 0), (5, 0), (5, 2), (4, 2), (3, 1), (2, 1), (1, 2), (0, 2)],
   ]),
-  TangramPuzzle('Letter T', [
+  TangramPuzzle('letterT', [
     [(0, 0), (4, 0), (4, 1), (3, 1), (3, 3), (1, 3), (1, 1), (0, 1)],
   ]),
-  TangramPuzzle('Boot', [
+  TangramPuzzle('boot', [
     [(0, 0), (2, 0), (2, 1), (3, 1), (3, 3), (0, 3)],
   ]),
-  TangramPuzzle('Rocket', [
+  TangramPuzzle('rocket', [
     [(1, 1), (2, 0), (3, 1), (3, 3), (4, 4), (0, 4), (1, 3)],
   ]),
-  TangramPuzzle('Hourglass', [
+  TangramPuzzle('hourglass', [
     [(0, 0), (4, 0), (3, 1), (3, 2), (4, 3), (0, 3), (1, 2), (1, 1)],
   ]),
-  TangramPuzzle('Lamp', [
+  TangramPuzzle('lamp', [
     [
       (1, 0), (3, 0), (4, 1), (3, 1), (3, 2), //
       (4, 3), (0, 3), (1, 2), (1, 1), (0, 1),
     ],
   ]),
-  TangramPuzzle('Chevron', [
+  TangramPuzzle('chevron', [
     [(0, 0), (2, 0), (4, 2), (2, 4), (0, 4), (2, 2)],
   ]),
-  TangramPuzzle('Signpost', [
+  TangramPuzzle('signpost', [
     [(0, 0), (2, 0), (3, 1), (3, 2), (2, 3), (0, 3)],
   ]),
-  TangramPuzzle('Turtle', [
+  TangramPuzzle('turtle', [
     [(1, 0), (3, 0), (4, 1), (4, 2), (0, 2), (0, 1)],
     [(4, 1), (5, 1), (5, 2), (4, 2)],
   ]),

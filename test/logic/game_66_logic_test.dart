@@ -29,9 +29,9 @@ import 'package:gamez/games/game_66_mochikoro/logic.dart';
 
 /// A 5×5 board with two 1×1 islands a clear cell apart.
 MochikoroGame _twoSingles() => MochikoroGame.fromIslands(5, const [
-      Island(top: 0, left: 0, height: 1, width: 1),
-      Island(top: 2, left: 2, height: 1, width: 1),
-    ]);
+  Island(top: 0, left: 0, height: 1, width: 1),
+  Island(top: 2, left: 2, height: 1, width: 1),
+]);
 
 void main() {
   group('an island', () {
@@ -94,8 +94,11 @@ void main() {
       final game = _twoSingles();
 
       expect(game.isClue(0, 0), isTrue);
-      expect(game.stateAt(0, 0), kIsland,
-          reason: 'a numbered cell belongs to its island by definition');
+      expect(
+        game.stateAt(0, 0),
+        kIsland,
+        reason: 'a numbered cell belongs to its island by definition',
+      );
       expect(game.stateAt(2, 2), kIsland);
     });
 
@@ -125,7 +128,7 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = MochikoroGame(difficulty: difficulty, random: Random(1));
 
-        expect(game.size, difficulty.size, reason: difficulty.label);
+        expect(game.size, difficulty.size, reason: difficulty.name);
         expect(game.clueCount, greaterThan(1));
         expect(game.isSolved, isFalse);
       }
@@ -136,12 +139,17 @@ void main() {
       // could be completed, because a clue cell stayed undecided.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           game.fillFromSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -152,11 +160,16 @@ void main() {
       // rectangles.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -166,8 +179,10 @@ void main() {
       // 200 of 200 boards had islands fused into one region.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           game.fillFromSolution();
 
           // Every shaded group must hold exactly one clue — which is
@@ -177,9 +192,13 @@ void main() {
               for (final (r, c) in group)
                 if (game.isClue(r, c)) game.clueAt(r, c),
             ];
-            expect(numbers.length, 1,
-                reason: '${difficulty.label} seed $seed: a group of '
-                    '${group.length} cells holds ${numbers.length} numbers');
+            expect(
+              numbers.length,
+              1,
+              reason:
+                  '${difficulty.name} seed $seed: a group of '
+                  '${group.length} cells holds ${numbers.length} numbers',
+            );
           }
         }
       }
@@ -188,14 +207,22 @@ void main() {
     test('the unshaded cells are connected and have no 2x2 block', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           game.fillFromSolution();
 
-          expect(game.seaIsConnected, isTrue,
-              reason: '${difficulty.label} seed $seed');
-          expect(game.seaSquares, isEmpty,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.seaIsConnected,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
+          expect(
+            game.seaSquares,
+            isEmpty,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -203,11 +230,16 @@ void main() {
     test('every board has exactly one solution', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 4; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -220,8 +252,10 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final areas = <int>[];
         for (var seed = 0; seed < 20; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           for (var r = 0; r < game.size; r++) {
             for (var c = 0; c < game.size; c++) {
               if (game.isClue(r, c)) areas.add(game.clueAt(r, c));
@@ -230,22 +264,29 @@ void main() {
         }
 
         final ones = areas.where((area) => area == 1).length;
-        expect(ones / areas.length, lessThan(0.3),
-            reason: '${difficulty.label}: $ones of ${areas.length} are 1×1');
+        expect(
+          ones / areas.length,
+          lessThan(0.3),
+          reason: '${difficulty.name}: $ones of ${areas.length} are 1×1',
+        );
       }
     });
 
     test('no island exceeds its level\'s size limit', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 10; seed++) {
-          final game =
-              MochikoroGame(difficulty: difficulty, random: Random(seed));
+          final game = MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           for (var r = 0; r < game.size; r++) {
             for (var c = 0; c < game.size; c++) {
               if (!game.isClue(r, c)) continue;
-              expect(game.clueAt(r, c),
-                  lessThanOrEqualTo(difficulty.maxIslandArea),
-                  reason: '${difficulty.label} seed $seed');
+              expect(
+                game.clueAt(r, c),
+                lessThanOrEqualTo(difficulty.maxIslandArea),
+                reason: '${difficulty.name} seed $seed',
+              );
             }
           }
         }
@@ -259,19 +300,23 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final counts = {
           for (var seed = 0; seed < 12; seed++)
-            MochikoroGame(difficulty: difficulty, random: Random(seed))
-                .clueCount,
+            MochikoroGame(
+              difficulty: difficulty,
+              random: Random(seed),
+            ).clueCount,
         };
 
-        expect(counts.length, greaterThan(1), reason: difficulty.label);
+        expect(counts.length, greaterThan(1), reason: difficulty.name);
       }
     });
 
     test('a number is not always at the centre of its island', () {
       var offCentre = 0;
       for (var seed = 0; seed < 10; seed++) {
-        final game =
-            MochikoroGame(difficulty: Difficulty.medium, random: Random(seed));
+        final game = MochikoroGame(
+          difficulty: Difficulty.medium,
+          random: Random(seed),
+        );
         game.fillFromSolution();
         for (final group in game.islandGroups) {
           if (group.length < 3) continue;
@@ -281,7 +326,9 @@ void main() {
             (rows.reduce(min) + rows.reduce(max) + 1) ~/ 2,
             (cols.reduce(min) + cols.reduce(max) + 1) ~/ 2,
           );
-          final clue = group.firstWhere((cell) => game.isClue(cell.$1, cell.$2));
+          final clue = group.firstWhere(
+            (cell) => game.isClue(cell.$1, cell.$2),
+          );
           if (clue != centre) offCentre++;
         }
       }
@@ -292,12 +339,18 @@ void main() {
     test('boards differ between seeds', () {
       final seen = <String>{};
       for (var seed = 0; seed < 12; seed++) {
-        final game =
-            MochikoroGame(difficulty: Difficulty.medium, random: Random(seed));
-        seen.add([
-          for (var r = 0; r < game.size; r++)
-            [for (var c = 0; c < game.size; c++) game.solutionAt(r, c)].join(),
-        ].join('/'));
+        final game = MochikoroGame(
+          difficulty: Difficulty.medium,
+          random: Random(seed),
+        );
+        seen.add(
+          [
+            for (var r = 0; r < game.size; r++)
+              [
+                for (var c = 0; c < game.size; c++) game.solutionAt(r, c),
+              ].join(),
+          ].join('/'),
+        );
       }
 
       expect(seen.length, greaterThan(4));
@@ -323,9 +376,10 @@ void main() {
       var rejected = 0;
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 20; seed++) {
-          rejected +=
-              MochikoroGame(difficulty: difficulty, random: Random(seed))
-                  .layoutsRejected;
+          rejected += MochikoroGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          ).layoutsRejected;
         }
       }
 
@@ -338,8 +392,11 @@ void main() {
         MochikoroGame(difficulty: difficulty, random: Random(4));
         clock.stop();
 
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
   });
@@ -445,17 +502,22 @@ void main() {
       expect(faults['wrongNumber']!, isNotEmpty);
     });
 
-    test('island faults are not reported while the board is unfinished',
-        () {
+    test('island faults are not reported while the board is unfinished', () {
       // A half-marked island is the wrong shape and size by definition,
       // so flagging it during play would be constant noise.
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(5));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(5),
+      );
 
       expect(game.mistakes, isEmpty);
     });
 
     test('the finished board has no mistakes', () {
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(6));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(6),
+      );
       game.fillFromSolution();
 
       expect(game.mistakes, isEmpty);
@@ -467,12 +529,15 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final game = MochikoroGame(difficulty: difficulty, random: Random(7));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
     test('one cell short is not a win', () {
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(8));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(8),
+      );
       game.fillFromSolution();
       expect(game.isSolved, isTrue);
 
@@ -563,8 +628,11 @@ void main() {
       game.setState(1, 0, kSea);
       game.setState(0, 1, kIsland);
 
-      expect(game.solutionAt(0, 1), kSea,
-          reason: 'the second layout really differs from the stored one');
+      expect(
+        game.solutionAt(0, 1),
+        kSea,
+        reason: 'the second layout really differs from the stored one',
+      );
       expect(game.isSolved, isTrue);
     });
   });
@@ -602,7 +670,10 @@ void main() {
     });
 
     test('an exhausted search is not reported as unique', () {
-      final game = MochikoroGame(difficulty: Difficulty.hard, random: Random(9));
+      final game = MochikoroGame(
+        difficulty: Difficulty.hard,
+        random: Random(9),
+      );
 
       game.countSolutions(limit: 2, maxSteps: 1);
 
@@ -610,7 +681,10 @@ void main() {
     });
 
     test('a time budget stops a long search', () {
-      final game = MochikoroGame(difficulty: Difficulty.hard, random: Random(10));
+      final game = MochikoroGame(
+        difficulty: Difficulty.hard,
+        random: Random(10),
+      );
 
       final clock = Stopwatch()..start();
       game.countSolutions(
@@ -626,19 +700,30 @@ void main() {
 
   group('hints', () {
     test('a hint fills a cell with its answer', () {
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(11));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(11),
+      );
 
       final cell = game.revealCell();
 
       expect(cell, isNotNull);
-      expect(game.stateAt(cell!.$1, cell.$2),
-          game.solutionAt(cell.$1, cell.$2));
-      expect(game.isClue(cell.$1, cell.$2), isFalse,
-          reason: 'a clue cell needs no revealing');
+      expect(
+        game.stateAt(cell!.$1, cell.$2),
+        game.solutionAt(cell.$1, cell.$2),
+      );
+      expect(
+        game.isClue(cell.$1, cell.$2),
+        isFalse,
+        reason: 'a clue cell needs no revealing',
+      );
     });
 
     test('hints eventually solve the board', () {
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(12));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(12),
+      );
 
       var guard = 0;
       while (game.revealCell() != null && guard++ < 200) {}
@@ -647,7 +732,10 @@ void main() {
     });
 
     test('a solved board has nothing to reveal', () {
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(13));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(13),
+      );
       game.fillFromSolution();
 
       expect(game.revealCell(), isNull);
@@ -662,7 +750,10 @@ void main() {
     });
 
     test('changing level deals a board of the new size', () {
-      final game = MochikoroGame(difficulty: Difficulty.easy, random: Random(14));
+      final game = MochikoroGame(
+        difficulty: Difficulty.easy,
+        random: Random(14),
+      );
       expect(game.size, 6);
 
       game.setDifficulty(Difficulty.hard);
@@ -675,7 +766,6 @@ void main() {
 
     test('every level has a label and a summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '${difficulty.size}×${difficulty.size}');
       }
     });

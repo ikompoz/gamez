@@ -158,7 +158,7 @@ class _GameScreenState extends State<GameScreen> {
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: l.g32Placed,
+            label: l.commonPlaced,
             value: '${_game.placedCount}/${_game.cellCount}',
             highlighted: true,
           ),

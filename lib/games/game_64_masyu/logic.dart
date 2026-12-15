@@ -40,13 +40,7 @@ enum Clue {
   white,
 
   /// The loop must turn here, and go straight through both sides.
-  black;
-
-  String get label => switch (this) {
-    Clue.none => 'empty',
-    Clue.white => 'white circle',
-    Clue.black => 'black circle',
-  };
+  black,
 }
 
 /// A horizontal or vertical segment between two neighbouring cells.
@@ -87,12 +81,6 @@ enum Difficulty {
   final int size;
 
   const Difficulty({required this.size});
-
-  String get label => switch (this) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 
   String get summary => '$size×$size';
 }
@@ -448,7 +436,9 @@ class MasyuGame {
       return;
     }
 
-    throw StateError('could not generate a ${_difficulty.label} puzzle');
+    throw StateError(
+      'could not generate a ${_difficulty.name} puzzle', // l10n-ignore
+    );
   }
 
   /// How long generation may run before it gives up.

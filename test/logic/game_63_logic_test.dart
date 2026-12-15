@@ -27,15 +27,15 @@ import 'package:gamez/games/game_63_dominosa/logic.dart';
 /// Laid out so the tiling is [0|0] across the top left, [1|0] down the
 /// right, and [1|1] across the bottom left.
 DominosaGame _tiny() => DominosaGame.fromGrid(
-      const [
-        [0, 0, 1],
-        [1, 1, 0],
-      ],
-      const [
-        [0, 0, 1],
-        [2, 2, 1],
-      ],
-    );
+  const [
+    [0, 0, 1],
+    [1, 1, 0],
+  ],
+  const [
+    [0, 0, 1],
+    [2, 2, 1],
+  ],
+);
 
 void main() {
   group('a domino', () {
@@ -61,11 +61,14 @@ void main() {
       // A 0..n set has (n+1)(n+2)/2 dominoes covering twice that many
       // cells, so the grid must be (n+1) by (n+2).
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.rows * difficulty.cols,
-            difficulty.dominoCount * 2,
-            reason: '${difficulty.label}: '
-                '${difficulty.rows}×${difficulty.cols} vs '
-                '${difficulty.dominoCount} dominoes');
+        expect(
+          difficulty.rows * difficulty.cols,
+          difficulty.dominoCount * 2,
+          reason:
+              '${difficulty.name}: '
+              '${difficulty.rows}×${difficulty.cols} vs '
+              '${difficulty.dominoCount} dominoes',
+        );
       }
     });
 
@@ -77,7 +80,6 @@ void main() {
 
     test('every level has a label and a summary', () {
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
         expect(difficulty.summary, '0–${difficulty.maxPip}');
       }
     });
@@ -86,11 +88,10 @@ void main() {
   group('generated puzzles', () {
     test('a board is dealt at every level', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            DominosaGame(difficulty: difficulty, random: Random(1));
+        final game = DominosaGame(difficulty: difficulty, random: Random(1));
 
-        expect(game.rows, difficulty.rows, reason: difficulty.label);
-        expect(game.cols, difficulty.cols, reason: difficulty.label);
+        expect(game.rows, difficulty.rows, reason: difficulty.name);
+        expect(game.cols, difficulty.cols, reason: difficulty.name);
         expect(game.isSolved, isFalse);
       }
     });
@@ -100,11 +101,16 @@ void main() {
       // median 13 solutions and as many as 70.
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              DominosaGame(difficulty: difficulty, random: Random(seed));
+          final game = DominosaGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.countSolutions(limit: 3), 1,
-              reason: '${difficulty.label} seed $seed is ambiguous');
+          expect(
+            game.countSolutions(limit: 3),
+            1,
+            reason: '${difficulty.name} seed $seed is ambiguous',
+          );
           expect(game.lastSearchExhausted, isFalse);
         }
       }
@@ -113,19 +119,23 @@ void main() {
     test('the stored tiling is a legal answer', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 5; seed++) {
-          final game =
-              DominosaGame(difficulty: difficulty, random: Random(seed));
+          final game = DominosaGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
 
-          expect(game.solutionIsValid, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.solutionIsValid,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
 
     test('the grid holds every number of the set', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            DominosaGame(difficulty: difficulty, random: Random(2));
+        final game = DominosaGame(difficulty: difficulty, random: Random(2));
 
         // Each number k appears on n+1 dominoes of a 0..n set, so it
         // occurs n+1 times in the grid — twice for its own double.
@@ -139,20 +149,25 @@ void main() {
         }
 
         for (var pip = 0; pip <= difficulty.maxPip; pip++) {
-          expect(counts[pip], difficulty.maxPip + 2,
-              reason: '${difficulty.label}: number $pip');
+          expect(
+            counts[pip],
+            difficulty.maxPip + 2,
+            reason: '${difficulty.name}: number $pip',
+          );
         }
       }
     });
 
     test('the full set is listed once each', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            DominosaGame(difficulty: difficulty, random: Random(3));
+        final game = DominosaGame(difficulty: difficulty, random: Random(3));
 
         expect(game.fullSet.length, difficulty.dominoCount);
-        expect(game.fullSet.toSet().length, difficulty.dominoCount,
-            reason: 'no duplicates');
+        expect(
+          game.fullSet.toSet().length,
+          difficulty.dominoCount,
+          reason: 'no duplicates',
+        );
       }
     });
 
@@ -167,12 +182,17 @@ void main() {
     test('filling in the stored tiling wins', () {
       for (final difficulty in Difficulty.values) {
         for (var seed = 0; seed < 4; seed++) {
-          final game =
-              DominosaGame(difficulty: difficulty, random: Random(seed));
+          final game = DominosaGame(
+            difficulty: difficulty,
+            random: Random(seed),
+          );
           game.fillFromSolution();
 
-          expect(game.isSolved, isTrue,
-              reason: '${difficulty.label} seed $seed');
+          expect(
+            game.isSolved,
+            isTrue,
+            reason: '${difficulty.name} seed $seed',
+          );
         }
       }
     });
@@ -180,12 +200,16 @@ void main() {
     test('boards differ between seeds', () {
       final seen = <String>{};
       for (var seed = 0; seed < 10; seed++) {
-        final game =
-            DominosaGame(difficulty: Difficulty.medium, random: Random(seed));
-        seen.add([
-          for (var r = 0; r < game.rows; r++)
-            [for (var c = 0; c < game.cols; c++) game.pipAt(r, c)].join(),
-        ].join('/'));
+        final game = DominosaGame(
+          difficulty: Difficulty.medium,
+          random: Random(seed),
+        );
+        seen.add(
+          [
+            for (var r = 0; r < game.rows; r++)
+              [for (var c = 0; c < game.cols; c++) game.pipAt(r, c)].join(),
+          ].join('/'),
+        );
       }
 
       expect(seen.length, greaterThan(6));
@@ -207,12 +231,18 @@ void main() {
       // Worth recording, because it is why the old generator shipped
       // ambiguous boards: a random tiling is almost never uniquely
       // recoverable, so the check has to reject many.
-      final game =
-          DominosaGame(difficulty: Difficulty.medium, random: Random(6));
+      final game = DominosaGame(
+        difficulty: Difficulty.medium,
+        random: Random(6),
+      );
 
-      expect(game.boardsRejected, greaterThan(0),
-          reason: 'if the first tiling were usually unique, the old '
-              'generator would not have been broken');
+      expect(
+        game.boardsRejected,
+        greaterThan(0),
+        reason:
+            'if the first tiling were usually unique, the old '
+            'generator would not have been broken',
+      );
     });
 
     test('generation stays within its budget', () {
@@ -221,8 +251,11 @@ void main() {
         DominosaGame(difficulty: difficulty, random: Random(7));
         clock.stop();
 
-        expect(clock.elapsedMilliseconds, lessThan(6000),
-            reason: difficulty.label);
+        expect(
+          clock.elapsedMilliseconds,
+          lessThan(6000),
+          reason: difficulty.name,
+        );
       }
     });
   });
@@ -271,8 +304,7 @@ void main() {
       expect(game.pair(0, 1, 0, 2), isTrue);
 
       expect(game.pairAt(0, 1), game.pairAt(0, 2));
-      expect(game.pairAt(0, 0), kUnpaired,
-          reason: 'its old partner is freed');
+      expect(game.pairAt(0, 0), kUnpaired, reason: 'its old partner is freed');
     });
 
     test('unpairing frees both cells', () {
@@ -330,16 +362,20 @@ void main() {
     test('every domino starts out remaining', () {
       // Against a generated board, so the set is the level's own rather
       // than whatever a hand-made fixture happens to contain.
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(20));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(20),
+      );
 
       expect(game.remainingDominoes.length, Difficulty.easy.dominoCount);
       expect(game.remainingDominoes.toSet(), game.fullSet.toSet());
     });
 
     test('placing a domino removes it from the remainder', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(21));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(21),
+      );
       final before = game.remainingDominoes.length;
 
       // Pair the first domino of the stored tiling, so it is certainly
@@ -389,8 +425,10 @@ void main() {
 
     test('a correct board has no mistakes', () {
       for (var seed = 0; seed < 4; seed++) {
-        final game =
-            DominosaGame(difficulty: Difficulty.easy, random: Random(seed));
+        final game = DominosaGame(
+          difficulty: Difficulty.easy,
+          random: Random(seed),
+        );
         game.fillFromSolution();
 
         expect(game.mistakes, isEmpty, reason: 'seed $seed');
@@ -401,10 +439,9 @@ void main() {
   group('winning', () {
     test('an empty board is not a win', () {
       for (final difficulty in Difficulty.values) {
-        final game =
-            DominosaGame(difficulty: difficulty, random: Random(8));
+        final game = DominosaGame(difficulty: difficulty, random: Random(8));
 
-        expect(game.isSolved, isFalse, reason: difficulty.label);
+        expect(game.isSolved, isFalse, reason: difficulty.name);
       }
     });
 
@@ -431,8 +468,7 @@ void main() {
     });
 
     test('one domino short is not a win', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(9));
+      final game = DominosaGame(difficulty: Difficulty.easy, random: Random(9));
       game.fillFromSolution();
       expect(game.isSolved, isTrue);
 
@@ -510,8 +546,10 @@ void main() {
     });
 
     test('an exhausted search is not reported as unique', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.hard, random: Random(10));
+      final game = DominosaGame(
+        difficulty: Difficulty.hard,
+        random: Random(10),
+      );
 
       game.countSolutions(limit: 2, maxSteps: 3);
 
@@ -521,21 +559,24 @@ void main() {
 
   group('hints', () {
     test('a hint places a domino from the stored tiling', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(11));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(11),
+      );
 
       final placed = game.revealDomino();
 
       expect(placed, isNotNull);
       final (a, b) = placed!;
       expect(game.pairAt(a.$1, a.$2), game.pairAt(b.$1, b.$2));
-      expect(game.solutionPairAt(a.$1, a.$2),
-          game.solutionPairAt(b.$1, b.$2));
+      expect(game.solutionPairAt(a.$1, a.$2), game.solutionPairAt(b.$1, b.$2));
     });
 
     test('hints eventually solve the board', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(12));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(12),
+      );
 
       var guard = 0;
       while (game.revealDomino() != null && guard++ < 100) {}
@@ -544,16 +585,20 @@ void main() {
     });
 
     test('a solved board has nothing to reveal', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(13));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(13),
+      );
       game.fillFromSolution();
 
       expect(game.revealDomino(), isNull);
     });
 
     test('a hint corrects a wrong pairing', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(14));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(14),
+      );
 
       // Pair two cells that the stored tiling keeps apart.
       (int, int)? a;
@@ -580,8 +625,10 @@ void main() {
 
   group('changing level', () {
     test('a new level deals a board of the new shape', () {
-      final game =
-          DominosaGame(difficulty: Difficulty.easy, random: Random(15));
+      final game = DominosaGame(
+        difficulty: Difficulty.easy,
+        random: Random(15),
+      );
       expect(game.rows, 4);
 
       game.setDifficulty(Difficulty.hard);
