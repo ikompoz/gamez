@@ -5,6 +5,7 @@ import '../../../app/looks/look_theme.dart';
 import '../../feel/celebration.dart';
 import '../../feel/game_feel.dart';
 import '../../feel/motion_widgets.dart';
+import '../../../l10n/l10n.dart';
 import '../tokens.dart';
 import 'how_to_play.dart';
 import 'win_banner.dart';
@@ -66,16 +67,16 @@ class GameScaffold extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Start a new game?'),
-        content: const Text('Your current progress will be lost.'),
+        title: Text(ctx.l10n.gameRestartTitle),
+        content: Text(ctx.l10n.gameRestartBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('New Game'),
+            child: Text(ctx.l10n.commonNewGame),
           ),
         ],
       ),
@@ -125,7 +126,7 @@ class GameScaffold extends StatelessWidget {
             LookIconButton(
               icon: Icons.help_outline,
               size: 40,
-              tooltip: 'How to play',
+              tooltip: context.l10n.gameHowToPlay,
               onTap: () =>
                   HowToPlaySheet.show(context, title: title, rules: rules!),
             ),
@@ -133,7 +134,7 @@ class GameScaffold extends StatelessWidget {
             LookIconButton(
               icon: Icons.refresh,
               size: 40,
-              tooltip: 'New game',
+              tooltip: context.l10n.gameNewGameTooltip,
               onTap: () => _handleRestart(context),
             ),
           const SizedBox(width: 6),
@@ -149,9 +150,18 @@ class GameScaffold extends StatelessWidget {
                   ?statusBar,
                   // The board takes the remaining height; status and footer stay
                   // visible, which is what keeps content from being clipped. It
-                  // shakes when the game reports a mistake.
+                  // shakes when the game reports a mistake. A board is a map,
+                  // not a line of text: it is laid out left to right in every
+                  // language, so a right-to-left one does not mirror it
+                  // against its swipes, coordinates and rules.
                   Expanded(
-                    child: Shake(listenable: GameFeel.errors, child: body),
+                    child: Shake(
+                      listenable: GameFeel.errors,
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: body,
+                      ),
+                    ),
                   ),
                   ?banner,
                   if (footer != null)

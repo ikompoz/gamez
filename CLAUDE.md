@@ -9,7 +9,21 @@ Each agent implementing a game should read its entry here to understand scope an
 - Export a single `GameScreen` widget (StatefulWidget) that takes no required arguments
 - The widget handles its own state, new-game logic, win/lose detection, and a restart button
 - Graphics are drawn with Flutter Canvas / widgets by default. Image assets (e.g. game icons, illustrations) may be used whenever they are needed or provided; keep them under `assets/` and register the folder in `pubspec.yaml`
-- Register the game in `lib/core/game_registry.dart` (see that file for the GameMeta model)
+- Register the game in `lib/core/game_registry.dart` (see that file for the GameMeta model), and add its `gameXXName` / `gameXXDescription` keys in all 11 locales (see Localization below)
+- Every string the player reads is localized in all 11 languages — see **Localization** below
+
+### Localization — 11 languages, always up to date
+- **Supported UI locales (all required):** `en`, `es`, `de`, `fr`, `it`, `pt`, `ru`, `ar`, `hi`, `id`, `zh` — the same set as Coursor. `lib/l10n/app_en.arb` is the source of truth; `app_<code>.arb` holds each translation. The app follows the device language unless the player picks one in Settings → Language.
+- **No English in UI code.** Every player-visible string — titles, objective/rules/tips, banners, score labels, buttons, tooltips, dialogs, snackbars, semantics labels, and any sentence a game builds — comes from `context.l10n` (`lib/l10n/l10n.dart`). `logic.dart` returns data or enums, never sentences; the screen turns them into words. Build `GameRules` from `l10n` at build time, not as a top-level `const`.
+- **Every change keeps all 11 locales up to date, in the same commit.** Adding or changing a string means adding or changing it in all 11 ARB files: write the key's 11 texts to a JSON file and run `dart run tool/l10n_add.dart that.json` (it refuses a key missing any locale; `--replace` changes existing English, which means re-translating it everywhere). Then run `flutter gen-l10n`. Never add a key to `app_en.arb` alone, and never paste English into another locale as a stand-in. Removing a string removes its key from all 11 files.
+- `@`-metadata (placeholders, descriptions) goes in `app_en.arb` only. Numbers are placeholders, not concatenation; counts use ICU plurals (`{count, plural, one{…} few{…} many{…} other{…}}` — Russian and Arabic need their extra forms).
+- **Keys:** `common*` shared words (Score, Best, Undo…), `game*` / `howToPlay*` the shared game shell, `gameXXName` / `gameXXDescription` / `category*` registry text (`lib/l10n/game_texts.dart`), `gXX*` one game's own strings (e.g. `g01Objective`). Reuse a `common*` key before adding a game-specific one.
+- **Right to left (Arabic):** `GameScaffold` lays the board out left to right in every language; elsewhere use `EdgeInsetsDirectional` / `AlignmentDirectional`.
+- **Word puzzles:** native word content for `es`, `de`, `fr`, `it`, `pt`, `ru`, `id`; `ar`, `hi`, `zh` play the letter games (Wordle, Hangman, Word Search, Crossword, Cipher) with English words in a translated UI. Stroop and Odd One Out are native in all 11.
+- "Gamez" and font names stay as they are. Debug-only screens, tests and `integration_test/marketing/` may use plain English.
+- **Guards** (`flutter test test/l10n`): `arb_consistency_test.dart` (key and placeholder parity, metadata placement, the same 11 languages on iOS and Android), `hardcoded_strings_test.dart` (no English literal outside the games still on `kNotYetLocalized`; that list only shrinks; mark a literal that is not copy with `// l10n-ignore`), `locales_test.dart` (Home and Settings fit a phone in every language; RTL).
+- **Adding a language:** a new `app_<code>.arb` with every key, `kLocaleNativeNames`, `CFBundleLocalizations` in `ios/Runner/Info.plist`, `android/app/src/main/res/xml/locales_config.xml`, `_requiredLocales` in the ARB test, and a bundled font in `comic_look.dart` if the script is new.
+- Progress of moving the games onto the ARB files: `docs/L10N_PLAN.md`.
 
 ### Persistence — best score / best time
 - Every game that has a score, move count, time, streak, or any measurable performance metric **must** persist the player's all-time best and display it alongside the current value so the player can try to beat it.

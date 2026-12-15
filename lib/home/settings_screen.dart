@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
+import '../app/locale_controller.dart';
 import '../app/look_page.dart';
 import '../app/looks/app_look.dart';
 import '../app/looks/kit/look_kit.dart';
@@ -10,14 +11,23 @@ import '../app/theme/theme_notifier.dart';
 import '../core/feedback/feedback.dart';
 import '../core/feel/game_feel.dart';
 import '../core/feel/motion_widgets.dart';
+import '../l10n/l10n.dart';
 import 'feedback_screen.dart';
 
-String _paletteName(String id) => switch (id) {
-  'pow' => 'Pow',
-  'jungle' => 'Jungle',
-  'popart' => 'Pop art',
+String _paletteName(AppLocalizations l, String id) => switch (id) {
+  'pow' => l.paletteNamePow,
+  'jungle' => l.paletteNameJungle,
+  'popart' => l.paletteNamePopArt,
   _ => id,
 };
+
+/// What each kind of message is for, under its title.
+String _feedbackSubtitle(AppLocalizations l, FeedbackKind kind) =>
+    switch (kind) {
+      FeedbackKind.problem => l.feedbackProblemSubtitle,
+      FeedbackKind.idea => l.feedbackIdeaSubtitle,
+      FeedbackKind.other => l.feedbackOtherSubtitle,
+    };
 
 /// Settings, in Thinkletz's layout: look and feel, sound and vibration,
 /// support and info.
@@ -35,7 +45,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final look = context.look;
+    final l = context.l10n;
     final theme = context.watch<ThemeNotifier>();
+    final locale = context.watch<LocaleController>();
 
     Widget section(String title, List<Widget> children) => Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -108,19 +120,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     return LookPage(
-      title: 'Settings',
+      title: l.settingsTitle,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          section('Look & feel', [
-            label('Colors'),
+          section(l.settingsSectionLook, [
+            label(l.settingsColors),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final palette in theme.spec.palettes)
                   LookChip(
-                    label: _paletteName(palette.id),
+                    label: _paletteName(l, palette.id),
                     selected: theme.palette.id == palette.id,
                     leading: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -149,15 +161,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            label('Theme'),
+            label(l.settingsTheme),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final (mode, name, icon) in const [
-                  (ThemeMode.light, 'Light', Icons.light_mode_rounded),
-                  (ThemeMode.dark, 'Dark', Icons.dark_mode_rounded),
-                  (ThemeMode.system, 'System', Icons.brightness_auto_rounded),
+                for (final (mode, name, icon) in [
+                  (
+                    ThemeMode.light,
+                    l.settingsThemeLight,
+                    Icons.light_mode_rounded,
+                  ),
+                  (
+                    ThemeMode.dark,
+                    l.settingsThemeDark,
+                    Icons.dark_mode_rounded,
+                  ),
+                  (
+                    ThemeMode.system,
+                    l.settingsThemeSystem,
+                    Icons.brightness_auto_rounded,
+                  ),
                 ])
                   LookChip(
                     label: name,
@@ -171,15 +195,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            label('Text size'),
+            label(l.settingsTextSize),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final (size, name) in const [
-                  (LookTextSize.standard, 'Standard'),
-                  (LookTextSize.large, 'Large'),
-                  (LookTextSize.larger, 'Larger'),
+                for (final (size, name) in [
+                  (LookTextSize.standard, l.settingsTextSizeStandard),
+                  (LookTextSize.large, l.settingsTextSizeLarge),
+                  (LookTextSize.larger, l.settingsTextSizeLarger),
                 ])
                   LookChip(
                     label: name,
@@ -191,11 +215,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
               ],
             ),
+            const SizedBox(height: 4),
+            row(
+              Icons.translate_rounded,
+              l.settingsLanguage,
+              subtitle: locale.code.isEmpty
+                  ? l.settingsLanguageDevice
+                  : kLocaleNativeNames[locale.code] ?? locale.code,
+              onTap: () => _pickLanguage(context),
+            ),
           ]),
-          section('Sound & vibration', [
+          section(l.settingsSectionSound, [
             toggle(
-              'Sounds',
-              'Comic sound effects on moves, wins and mistakes.',
+              l.settingsSounds,
+              l.settingsSoundsSubtitle,
               Icons.volume_up_rounded,
               _sound,
               (on) {
@@ -205,8 +238,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             toggle(
-              'Vibration',
-              'A light buzz on moves, wins and mistakes.',
+              l.settingsVibration,
+              l.settingsVibrationSubtitle,
               Icons.vibration_rounded,
               _haptics,
               (on) {
@@ -217,36 +250,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             row(
               Icons.animation_rounded,
-              'Motion',
+              l.settingsMotion,
               subtitle: reduceMotion(context)
-                  ? 'Animations are off, following your device\'s '
-                        'reduce-motion setting.'
-                  : 'Games animate. Turn on reduce motion in your device '
-                        'settings to switch animations off.',
+                  ? l.settingsMotionOff
+                  : l.settingsMotionOn,
             ),
           ]),
-          section('Support & info', [
-            for (final (kind, icon, subtitle) in const [
-              (
-                FeedbackKind.problem,
-                Icons.bug_report_outlined,
-                'Something broken, wrong or confusing',
-              ),
-              (
-                FeedbackKind.idea,
-                Icons.lightbulb_outline_rounded,
-                'An idea that would make Gamez more fun',
-              ),
-              (
-                FeedbackKind.other,
-                Icons.chat_bubble_outline_rounded,
-                'Anything else you\'d like us to know',
-              ),
+          section(l.settingsSectionSupport, [
+            for (final (kind, icon) in const [
+              (FeedbackKind.problem, Icons.bug_report_outlined),
+              (FeedbackKind.idea, Icons.lightbulb_outline_rounded),
+              (FeedbackKind.other, Icons.chat_bubble_outline_rounded),
             ])
               row(
                 icon,
-                kind.title,
-                subtitle: subtitle,
+                feedbackTitle(l, kind),
+                subtitle: _feedbackSubtitle(l, kind),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => FeedbackScreen(kind: kind),
@@ -255,14 +274,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             row(
               Icons.info_outline_rounded,
-              'About',
+              l.settingsAbout,
               onTap: () => _about(context),
             ),
             row(
               Icons.description_outlined,
-              'Licenses',
-              onTap: () =>
-                  showLicensePage(context: context, applicationName: 'Gamez'),
+              l.settingsLicenses,
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l.appTitle,
+              ),
             ),
           ]),
         ],
@@ -281,11 +302,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // The dialog still opens without a version.
     }
     if (!context.mounted) return;
+    final l = context.l10n;
     showAboutDialog(
       context: context,
-      applicationName: 'Gamez',
+      applicationName: l.appTitle,
       applicationVersion: version,
-      children: const [Text('100 logic games, drawn as a comic book.')],
+      children: [Text(l.settingsAboutBlurb)],
+    );
+  }
+
+  /// The language sheet: the device's language, then every one the app has,
+  /// each in its own language.
+  Future<void> _pickLanguage(BuildContext context) {
+    GameFeel.tick();
+    final controller = context.read<LocaleController>();
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final look = context.look;
+        final options = <(String, String)>[
+          ('', context.l10n.settingsLanguageDevice),
+          for (final e in kLocaleNativeNames.entries) (e.key, e.value),
+        ];
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 60, 12, 12),
+            child: LookSurface(
+              role: LookSurfaceRole.sheet,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final (code, name) in options)
+                    Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        title: Text(name, style: look.text.body(17)),
+                        trailing: controller.code == code
+                            ? LookMark(correct: true, size: 22)
+                            : null,
+                        onTap: () {
+                          GameFeel.tick();
+                          controller.set(code);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

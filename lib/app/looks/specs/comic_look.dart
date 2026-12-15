@@ -353,8 +353,13 @@ final LookSpec comicLook = LookSpec(
     bodyHeight: 1.25,
     // Bangers covers the Latin letters of every language of the app,
     // Polish, Turkish and Vietnamese included, and no other script.
-    // Gamez is in English only: no other script needs a stand-in face.
-    displayFallback: {},
+    // Cyrillic, Arabic, Devanagari and Chinese get the bundled faces below.
+    displayFallback: {
+      'ru': 'Nunito',
+      'ar': 'Noto Sans Arabic',
+      'hi': 'Baloo 2',
+      'zh': 'Noto Sans SC',
+    },
     // Bangers is narrow and dark: the face that stands in for it takes its
     // heaviest (Nunito 900, Baloo 2 800, Noto Sans Arabic 700), as the kit's
     // lettering does, not the 400 its one weight would move to. The other
@@ -362,8 +367,13 @@ final LookSpec comicLook = LookSpec(
     displayFallbackWeight: FontWeight.w900,
     // Comic Neue has every Polish letter, but not the Turkish ğ and İ and
     // few of the Vietnamese ones.
-    // Gamez is in English only: no other script needs a stand-in face.
-    bodyFallback: {},
+    // Nor any Cyrillic: Russian is set in Nunito.
+    bodyFallback: {
+      'ru': 'Nunito',
+      'ar': 'Noto Sans Arabic',
+      'hi': 'Mukta',
+      'zh': 'Noto Sans SC',
+    },
   ),
   shape: const LookShape(
     surface: LookSurfaceStyle.ink,

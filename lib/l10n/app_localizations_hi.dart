@@ -1,0 +1,958 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class AppLocalizationsHi extends AppLocalizations {
+  AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get appTitle => 'Gamez';
+
+  @override
+  String get homeTagline => '100 लॉजिक गेम। कोई एक चुनो और अपना रिकॉर्ड तोड़ो!';
+
+  @override
+  String get homeSearchHint => 'गेम खोजें…';
+
+  @override
+  String get homeNoResults => 'कोई गेम नहीं मिला।';
+
+  @override
+  String get homeCategoryAll => 'सभी';
+
+  @override
+  String get settingsTitle => 'सेटिंग्स';
+
+  @override
+  String get settingsSectionLook => 'रूप-रंग';
+
+  @override
+  String get settingsColors => 'रंग';
+
+  @override
+  String get paletteNamePow => 'धमाका';
+
+  @override
+  String get paletteNameJungle => 'जंगल';
+
+  @override
+  String get paletteNamePopArt => 'पॉप आर्ट';
+
+  @override
+  String get settingsTheme => 'थीम';
+
+  @override
+  String get settingsThemeLight => 'लाइट';
+
+  @override
+  String get settingsThemeDark => 'डार्क';
+
+  @override
+  String get settingsThemeSystem => 'सिस्टम';
+
+  @override
+  String get settingsTextSize => 'टेक्स्ट का आकार';
+
+  @override
+  String get settingsTextSizeStandard => 'सामान्य';
+
+  @override
+  String get settingsTextSizeLarge => 'बड़ा';
+
+  @override
+  String get settingsTextSizeLarger => 'और बड़ा';
+
+  @override
+  String get settingsLanguage => 'भाषा';
+
+  @override
+  String get settingsLanguageDevice => 'डिवाइस की भाषा';
+
+  @override
+  String get settingsSectionSound => 'आवाज़ और वाइब्रेशन';
+
+  @override
+  String get settingsSounds => 'आवाज़ें';
+
+  @override
+  String get settingsSoundsSubtitle =>
+      'चाल, जीत और गलती पर कॉमिक साउंड इफ़ेक्ट।';
+
+  @override
+  String get settingsVibration => 'वाइब्रेशन';
+
+  @override
+  String get settingsVibrationSubtitle =>
+      'चाल, जीत और गलती पर हल्का वाइब्रेशन।';
+
+  @override
+  String get settingsMotion => 'एनिमेशन';
+
+  @override
+  String get settingsMotionOff =>
+      'आपके डिवाइस की \'मोशन कम करें\' सेटिंग के कारण एनिमेशन बंद हैं।';
+
+  @override
+  String get settingsMotionOn =>
+      'गेम में एनिमेशन हैं। उन्हें बंद करने के लिए डिवाइस सेटिंग में \'मोशन कम करें\' चालू करें।';
+
+  @override
+  String get settingsSectionSupport => 'सहायता और जानकारी';
+
+  @override
+  String get settingsAbout => 'ऐप के बारे में';
+
+  @override
+  String get settingsLicenses => 'लाइसेंस';
+
+  @override
+  String get settingsAboutBlurb => '100 लॉजिक गेम, कॉमिक बुक की तरह बने।';
+
+  @override
+  String get feedbackProblemTitle => 'समस्या बताएँ';
+
+  @override
+  String get feedbackIdeaTitle => 'सुविधा सुझाएँ';
+
+  @override
+  String get feedbackOtherTitle => 'प्रतिक्रिया भेजें';
+
+  @override
+  String get feedbackProblemSubtitle => 'कुछ टूटा, गलत या उलझन भरा';
+
+  @override
+  String get feedbackIdeaSubtitle => 'कोई आइडिया जिससे Gamez और मज़ेदार बने';
+
+  @override
+  String get feedbackOtherSubtitle => 'और कुछ भी जो आप हमें बताना चाहें';
+
+  @override
+  String get feedbackProblemChip => 'समस्या';
+
+  @override
+  String get feedbackIdeaChip => 'आइडिया';
+
+  @override
+  String get feedbackOtherChip => 'प्रतिक्रिया';
+
+  @override
+  String get feedbackCouldNotOpen =>
+      'वेबसाइट नहीं खुल सकी। अपना संदेश कॉपी करें और ikompoz.com/contact पर पेस्ट करें।';
+
+  @override
+  String get feedbackCopiedPasteIt =>
+      'कॉपी हो गया। इसे ikompoz.com/contact पर पेस्ट करें।';
+
+  @override
+  String get feedbackCopyMessage => 'मेरा संदेश कॉपी करें';
+
+  @override
+  String get feedbackContinue => 'ikompoz.com पर जारी रखें';
+
+  @override
+  String get feedbackProblemIntro =>
+      'बताइए क्या गड़बड़ हुई। हम हर रिपोर्ट पढ़ते हैं, और साफ़ विवरण से सुधार जल्दी होता है।';
+
+  @override
+  String get feedbackIdeaIntro =>
+      'Gamez को आपके लिए बेहतर क्या बनाएगा? हम हर आइडिया पढ़ते हैं, चाहे नया गेम हो, नया लेवल या छोटा बदलाव।';
+
+  @override
+  String get feedbackOtherIntro =>
+      'कुछ जो पसंद है, कुछ जो नहीं, कुछ जो आप अलग चाहते हैं। हम हर संदेश पढ़ते हैं।';
+
+  @override
+  String get feedbackProblemHint =>
+      'आप कौन-सा गेम खेल रहे थे, क्या हुआ, और आप क्या होने की उम्मीद कर रहे थे?';
+
+  @override
+  String get feedbackIdeaHint =>
+      'आप क्या खेलना या करना चाहेंगे जो आज नहीं कर पाते?';
+
+  @override
+  String get feedbackOtherHint => 'आपका संदेश';
+
+  @override
+  String feedbackMinLength(int count) {
+    return 'कम से कम $count अक्षर लिखें।';
+  }
+
+  @override
+  String get feedbackPrivacyNote =>
+      'आपका संदेश हमारी वेबसाइट पर खुलेगा, जहाँ आप अपना नाम और ईमेल जोड़ेंगे ताकि हम जवाब दे सकें। कृपया संदेश में निजी जानकारी न लिखें।';
+
+  @override
+  String get feedbackIncludeDetails => 'तकनीकी जानकारी शामिल करें';
+
+  @override
+  String get feedbackIncludeDetailsSubtitle =>
+      'इससे हमें कारण जल्दी मिलता है। इसमें कुछ भी आपकी पहचान नहीं बताता।';
+
+  @override
+  String get feedbackHideDetails => 'जानकारी छिपाएँ';
+
+  @override
+  String get feedbackSeeDetails => 'देखें क्या भेजा जाता है';
+
+  @override
+  String get feedbackProblemThanks =>
+      'आपकी रिपोर्ट हमारी वेबसाइट पर भर दी गई है। वहाँ अपना नाम और ईमेल जोड़ें और भेजें दबाएँ। हम हर रिपोर्ट पढ़ते हैं और जितनी जल्दी हो सके सुधारते हैं।';
+
+  @override
+  String get feedbackIdeaThanks =>
+      'आपका आइडिया हमारी वेबसाइट पर भर दिया गया है। वहाँ अपना नाम और ईमेल जोड़ें और भेजें दबाएँ। हर सुझाव पढ़ा जाता है और आगे की योजना में ध्यान में रखा जाता है।';
+
+  @override
+  String get feedbackOtherThanks =>
+      'आपका संदेश हमारी वेबसाइट पर भर दिया गया है। वहाँ अपना नाम और ईमेल जोड़ें और भेजें दबाएँ — हम हर संदेश पढ़ते हैं।';
+
+  @override
+  String get feedbackAlmostThere => 'बस थोड़ा और';
+
+  @override
+  String get feedbackYourReference => 'आपका संदर्भ नंबर';
+
+  @override
+  String get feedbackReferenceNote =>
+      'यह विषय में है। इस संदेश के बारे में लिखें तो इसका उल्लेख करें।';
+
+  @override
+  String get commonCopy => 'कॉपी करें';
+
+  @override
+  String get commonCopied => 'कॉपी हो गया';
+
+  @override
+  String get commonDone => 'हो गया';
+
+  @override
+  String get commonCancel => 'रद्द करें';
+
+  @override
+  String get commonNewGame => 'नया गेम';
+
+  @override
+  String get gameRestartTitle => 'नया गेम शुरू करें?';
+
+  @override
+  String get gameRestartBody => 'आपकी मौजूदा प्रगति खो जाएगी।';
+
+  @override
+  String get gameHowToPlay => 'कैसे खेलें';
+
+  @override
+  String get gameNewGameTooltip => 'नया गेम';
+
+  @override
+  String get gameNewPersonalBest => 'नया निजी रिकॉर्ड!';
+
+  @override
+  String get howToPlayObjective => 'लक्ष्य';
+
+  @override
+  String get howToPlayTips => 'सुझाव';
+
+  @override
+  String get game01Name => '2048';
+
+  @override
+  String get game02Name => 'सुडोकू';
+
+  @override
+  String get game03Name => 'माइनस्वीपर';
+
+  @override
+  String get game04Name => 'साँप';
+
+  @override
+  String get game05Name => 'टेट्रिस';
+
+  @override
+  String get game06Name => '15 पहेली';
+
+  @override
+  String get game07Name => 'चार की कतार';
+
+  @override
+  String get game08Name => 'नोनोग्राम';
+
+  @override
+  String get game09Name => 'Wordle';
+
+  @override
+  String get game10Name => 'बत्ती बुझाओ';
+
+  @override
+  String get game11Name => 'मास्टरमाइंड';
+
+  @override
+  String get game12Name => 'रंग बाढ़';
+
+  @override
+  String get game13Name => 'रंग धाराएँ';
+
+  @override
+  String get game14Name => 'सोकोबान';
+
+  @override
+  String get game15Name => 'पाइप';
+
+  @override
+  String get game16Name => 'साइमन कहता है';
+
+  @override
+  String get game17Name => 'जोड़ी याद करो';
+
+  @override
+  String get game18Name => 'युद्धपोत';
+
+  @override
+  String get game19Name => 'हैंगमैन';
+
+  @override
+  String get game20Name => 'शब्द खोज';
+
+  @override
+  String get game21Name => 'मिनी क्रॉसवर्ड';
+
+  @override
+  String get game22Name => '8 पहेली';
+
+  @override
+  String get game23Name => 'काकुरो';
+
+  @override
+  String get game24Name => 'हितोरी';
+
+  @override
+  String get game25Name => 'नुरिकाबे';
+
+  @override
+  String get game26Name => 'स्लिदरलिंक';
+
+  @override
+  String get game27Name => 'अकारी';
+
+  @override
+  String get game28Name => 'तंबू';
+
+  @override
+  String get game29Name => 'नोनोग्राम स्लाइस';
+
+  @override
+  String get game30Name => 'केनकेन';
+
+  @override
+  String get game31Name => 'अक्षर गणित';
+
+  @override
+  String get game32Name => 'जादुई वर्ग';
+
+  @override
+  String get game33Name => 'लॉजिक गेट';
+
+  @override
+  String get game34Name => 'निम';
+
+  @override
+  String get game35Name => 'बिंदु और डिब्बे';
+
+  @override
+  String get game36Name => 'टिक-टैक-टो';
+
+  @override
+  String get game37Name => 'गोमोकू';
+
+  @override
+  String get game38Name => 'रिवर्सी';
+
+  @override
+  String get game39Name => 'शतरंज पहेलियाँ';
+
+  @override
+  String get game40Name => 'चेकर्स';
+
+  @override
+  String get game41Name => 'माहजोंग सॉलिटेयर';
+
+  @override
+  String get game42Name => 'क्लोंडाइक सॉलिटेयर';
+
+  @override
+  String get game43Name => 'फ्रीसेल';
+
+  @override
+  String get game44Name => 'स्पाइडर सॉलिटेयर';
+
+  @override
+  String get game45Name => 'मनकला';
+
+  @override
+  String get game46Name => 'हनोई की मीनारें';
+
+  @override
+  String get game47Name => 'भूलभुलैया';
+
+  @override
+  String get game48Name => 'सबसे छोटा रास्ता';
+
+  @override
+  String get game49Name => 'पुल';
+
+  @override
+  String get game50Name => 'बाइनरी पहेली';
+
+  @override
+  String get game51Name => 'आइंस्टीन की पहेली';
+
+  @override
+  String get game52Name => 'तारा युद्ध';
+
+  @override
+  String get game53Name => 'थर्मामीटर';
+
+  @override
+  String get game54Name => 'बिनैरो';
+
+  @override
+  String get game55Name => 'गगनचुंबी इमारतें';
+
+  @override
+  String get game56Name => 'फ़ुतोशिकी';
+
+  @override
+  String get game57Name => 'हिदातो';
+
+  @override
+  String get game58Name => 'नंब्रिक्स';
+
+  @override
+  String get game59Name => 'कैल्कुडोकू';
+
+  @override
+  String get game60Name => 'सुगुरु';
+
+  @override
+  String get game61Name => 'आकाशगंगाएँ';
+
+  @override
+  String get game62Name => 'यिन-यांग';
+
+  @override
+  String get game63Name => 'डोमिनोसा';
+
+  @override
+  String get game64Name => 'मास्यू';
+
+  @override
+  String get game65Name => 'धारा';
+
+  @override
+  String get game66Name => 'मोचिकोरो';
+
+  @override
+  String get game67Name => 'शाकाशाका';
+
+  @override
+  String get game68Name => 'ब्लॉक पहेली';
+
+  @override
+  String get game69Name => 'टैनग्राम';
+
+  @override
+  String get game70Name => 'पेंटोमिनो';
+
+  @override
+  String get game71Name => 'रंग छँटाई';
+
+  @override
+  String get game72Name => 'पानी छँटाई';
+
+  @override
+  String get game73Name => 'गेंद छँटाई';
+
+  @override
+  String get game74Name => 'पेग सॉलिटेयर';
+
+  @override
+  String get game75Name => 'हाय-क्यू';
+
+  @override
+  String get game76Name => 'भीड़ का समय';
+
+  @override
+  String get game77Name => 'मुझे निकालो';
+
+  @override
+  String get game78Name => 'पार्किंग जाम';
+
+  @override
+  String get game79Name => 'लॉजिक जिगसॉ';
+
+  @override
+  String get game80Name => 'दर्पण भूलभुलैया';
+
+  @override
+  String get game81Name => 'लेज़र बॉक्स';
+
+  @override
+  String get game82Name => 'संख्या क्रॉस';
+
+  @override
+  String get game83Name => 'जिगसॉ सुडोकू';
+
+  @override
+  String get game84Name => 'तीर सुडोकू';
+
+  @override
+  String get game85Name => 'किलर सुडोकू';
+
+  @override
+  String get game86Name => 'N रानियाँ';
+
+  @override
+  String get game87Name => 'घोड़े की यात्रा';
+
+  @override
+  String get game88Name => 'नक्शा रंगना';
+
+  @override
+  String get game89Name => 'ऑयलर पथ';
+
+  @override
+  String get game90Name => 'तिकड़ी';
+
+  @override
+  String get game91Name => '24 का खेल';
+
+  @override
+  String get game92Name => 'लक्ष्य संख्या';
+
+  @override
+  String get game93Name => 'अनुक्रम पहचानो';
+
+  @override
+  String get game94Name => 'अलग कौन?';
+
+  @override
+  String get game95Name => 'पैटर्न लॉक';
+
+  @override
+  String get game96Name => 'मानसिक घुमाव';
+
+  @override
+  String get game97Name => 'स्ट्रूप चुनौती';
+
+  @override
+  String get game98Name => 'प्रतिक्रिया समय';
+
+  @override
+  String get game99Name => 'सिफ़र डिकोडर';
+
+  @override
+  String get game100Name => 'फिसलती भूलभुलैया';
+
+  @override
+  String get categoryArcade => 'आर्केड';
+
+  @override
+  String get categoryCard => 'ताश';
+
+  @override
+  String get categoryChess => 'शतरंज';
+
+  @override
+  String get categoryCognitive => 'संज्ञानात्मक';
+
+  @override
+  String get categoryDeduction => 'तर्क-निष्कर्ष';
+
+  @override
+  String get categoryFitting => 'फ़िटिंग';
+
+  @override
+  String get categoryGraph => 'ग्राफ़';
+
+  @override
+  String get categoryJumping => 'कूद';
+
+  @override
+  String get categoryLogic => 'तर्क';
+
+  @override
+  String get categoryMatching => 'मिलान';
+
+  @override
+  String get categoryMath => 'गणित';
+
+  @override
+  String get categoryMemory => 'याददाश्त';
+
+  @override
+  String get categoryNavigation => 'नेविगेशन';
+
+  @override
+  String get categoryNumber => 'संख्या';
+
+  @override
+  String get categoryOptics => 'प्रकाशिकी';
+
+  @override
+  String get categoryPath => 'रास्ते';
+
+  @override
+  String get categoryPattern => 'पैटर्न';
+
+  @override
+  String get categoryPuzzle => 'पहेली';
+
+  @override
+  String get categoryRotation => 'घुमाव';
+
+  @override
+  String get categorySliding => 'खिसकाना';
+
+  @override
+  String get categorySorting => 'छँटाई';
+
+  @override
+  String get categorySpatial => 'स्थानिक';
+
+  @override
+  String get categoryStrategy => 'रणनीति';
+
+  @override
+  String get categoryToggle => 'टॉगल';
+
+  @override
+  String get categoryTwoPlayer => 'दो खिलाड़ी';
+
+  @override
+  String get categoryWord => 'शब्द';
+
+  @override
+  String get game01Description => 'टाइलें जोड़कर 2048 तक पहुँचो।';
+
+  @override
+  String get game02Description =>
+      '1–9 के अंक भरो, पंक्ति, कॉलम या बॉक्स में बिना दोहराए।';
+
+  @override
+  String get game03Description => 'खाने खोलो और माइनों पर झंडा लगाओ।';
+
+  @override
+  String get game04Description => 'खाओ, लंबे बनो, खुद से बचो।';
+
+  @override
+  String get game05Description => 'गिरते टुकड़े जमाओ और लाइनें साफ़ करो।';
+
+  @override
+  String get game06Description => '1–15 की टाइलें खिसकाकर क्रम में लगाओ।';
+
+  @override
+  String get game07Description => 'गोटियाँ गिराओ और 4 की कतार बनाओ।';
+
+  @override
+  String get game08Description => 'पंक्ति और कॉलम के संकेतों से खाने भरो।';
+
+  @override
+  String get game09Description => '6 कोशिशों में 5 अक्षरों का शब्द पहचानो।';
+
+  @override
+  String get game10Description => 'बत्तियाँ बदलो और सबको बुझा दो।';
+
+  @override
+  String get game11Description => '4 रंगों का गुप्त कोड पहचानो।';
+
+  @override
+  String get game12Description => 'रंग चुनकर पूरा ग्रिड जीत लो।';
+
+  @override
+  String get game13Description => 'एक रंग के बिंदु जोड़ो और सारे खाने भरो।';
+
+  @override
+  String get game14Description => 'बक्सों को लक्ष्य वाले खानों पर धकेलो।';
+
+  @override
+  String get game15Description => 'पाइप घुमाकर स्रोत को निकास से जोड़ो।';
+
+  @override
+  String get game16Description => 'बढ़ता हुआ रंगों का क्रम दोहराओ।';
+
+  @override
+  String get game17Description => 'पत्ते पलटो और जोड़ियाँ ढूँढो।';
+
+  @override
+  String get game18Description => 'दुश्मन का बेड़ा डुबो दो।';
+
+  @override
+  String get game19Description =>
+      'फाँसी का चित्र पूरा होने से पहले शब्द पहचानो।';
+
+  @override
+  String get game20Description => 'अक्षरों के ग्रिड में छिपे शब्द ढूँढो।';
+
+  @override
+  String get game21Description => '5×5 का क्रॉसवर्ड हल करो।';
+
+  @override
+  String get game22Description => '8 टाइलें खिसकाकर क्रम में लगाओ।';
+
+  @override
+  String get game23Description =>
+      'अंक भरो ताकि हर पंक्ति का योग संकेत के बराबर हो।';
+
+  @override
+  String get game24Description => 'खाने रंगकर दोहराए गए अंक हटाओ।';
+
+  @override
+  String get game25Description => 'ग्रिड को द्वीपों और समुद्र में बाँटो।';
+
+  @override
+  String get game26Description => 'संख्या-संकेतों के अनुसार एक बंद लूप बनाओ।';
+
+  @override
+  String get game27Description => 'बल्ब लगाकर हर सफ़ेद खाना रोशन करो।';
+
+  @override
+  String get game28Description => 'पेड़ों के पास तंबू लगाओ, आपस में छुए बिना।';
+
+  @override
+  String get game29Description => '3 पट्टी पहेलियों से आकृति फिर बनाओ।';
+
+  @override
+  String get game30Description => 'हर पिंजरे का गणित सही रखते हुए ग्रिड भरो।';
+
+  @override
+  String get game31Description => 'पता लगाओ कि हर अक्षर कौन-सा अंक है।';
+
+  @override
+  String get game32Description => 'अंक ऐसे लगाओ कि हर रेखा का योग बराबर हो।';
+
+  @override
+  String get game33Description => 'AND/OR/NOT गेट से बिट संकेतों को ट्रेस करो।';
+
+  @override
+  String get game34Description => 'चतुराई से चीज़ें हटाओ और जीतो।';
+
+  @override
+  String get game35Description => 'डिब्बे पूरे करो और अंक पाओ।';
+
+  @override
+  String get game36Description => 'तीन एक कतार में लगाओ।';
+
+  @override
+  String get game37Description => '15×15 बोर्ड पर पहले 5 की कतार बनाओ।';
+
+  @override
+  String get game38Description => 'विरोधी की गोटियाँ पलटो और बोर्ड पर छा जाओ।';
+
+  @override
+  String get game39Description => '1 और 2 चाल में मात वाली पहेलियाँ हल करो।';
+
+  @override
+  String get game40Description => 'विरोधी के सारे मोहरे पकड़ो।';
+
+  @override
+  String get game41Description => 'एक जैसी खुली टाइलों के जोड़े हटाओ।';
+
+  @override
+  String get game42Description => 'इक्के से बादशाह तक चार रंगों की नींव बनाओ।';
+
+  @override
+  String get game43Description => 'चार खाली खानों की मदद से सारे पत्ते हटाओ।';
+
+  @override
+  String get game44Description => 'एक रंग के पूरे क्रम बनाओ और हटाओ।';
+
+  @override
+  String get game45Description => 'बीज बोकर अपना भंडार भरो।';
+
+  @override
+  String get game46Description => 'डिस्कों का ढेर दूसरी खूँटी पर ले जाओ।';
+
+  @override
+  String get game47Description => 'अपने-आप बनी भूलभुलैया पार करो।';
+
+  @override
+  String get game48Description =>
+      'देखो BFS/A* सबसे छोटा रास्ता कैसे ढूँढते हैं।';
+
+  @override
+  String get game49Description => 'द्वीपों को सही संख्या में पुलों से जोड़ो।';
+
+  @override
+  String get game50Description =>
+      '0 और 1 भरो, बराबर संख्या में और बिना दोहराव।';
+
+  @override
+  String get game51Description => 'संकेतों से पता लगाओ कि मछली किसकी है।';
+
+  @override
+  String get game52Description => 'हर पंक्ति, कॉलम और क्षेत्र में 2 तारे रखो।';
+
+  @override
+  String get game53Description =>
+      'पंक्ति और कॉलम की गिनती के अनुसार थर्मामीटर भरो।';
+
+  @override
+  String get game54Description => 'संतुलन नियमों वाली 6×6 बाइनरी पहेली।';
+
+  @override
+  String get game55Description =>
+      'ऊँचाइयाँ भरो ताकि किनारे से दिखने वाले संकेत मिलें।';
+
+  @override
+  String get game56Description => 'असमानता के निशान मानते हुए अंक भरो।';
+
+  @override
+  String get game57Description => 'लगातार अंक पास-पास रखो, तिरछे भी।';
+
+  @override
+  String get game58Description => 'लगातार अंक ऊपर-नीचे या दाएँ-बाएँ पास रखो।';
+
+  @override
+  String get game59Description => 'पिंजरों का गणित, बिना अंक दोहराए।';
+
+  @override
+  String get game60Description =>
+      'क्षेत्रों में 1–N भरो, एक जैसे अंक पास न हों।';
+
+  @override
+  String get game61Description =>
+      'बिंदुओं के चारों ओर घूर्णन-सममित क्षेत्र बनाओ।';
+
+  @override
+  String get game62Description =>
+      'खानों को काला या सफ़ेद रंगो; हर रंग जुड़ा रहे।';
+
+  @override
+  String get game63Description => 'अंकों के ग्रिड में छिपी डोमिनो जमावट ढूँढो।';
+
+  @override
+  String get game64Description => 'सफ़ेद और काले घेरों के नियम मानकर लूप बनाओ।';
+
+  @override
+  String get game65Description =>
+      'खाने रंगो ताकि पानी बहे; कोनों के संकेत तय करते हैं।';
+
+  @override
+  String get game66Description =>
+      'आयताकार द्वीप बनाओ, हर एक में उसका आकार बताने वाला अंक।';
+
+  @override
+  String get game67Description => 'त्रिकोण रखो जिनसे सफ़ेद आयत बनें।';
+
+  @override
+  String get game68Description => 'ब्लॉक खींचकर 10×10 ग्रिड पर लाइनें भरो।';
+
+  @override
+  String get game69Description => '7 टुकड़े जमाकर आकृति भरो।';
+
+  @override
+  String get game70Description => 'सभी 12 पेंटोमिनो एक आयत में भरो।';
+
+  @override
+  String get game71Description => 'तरल डालकर हर नली को एक रंग की बनाओ।';
+
+  @override
+  String get game72Description => 'रंगीन पानी की 4 परतों वाली नलियाँ छाँटो।';
+
+  @override
+  String get game73Description => 'गेंदें हटाकर हर नली को एक रंग की बनाओ।';
+
+  @override
+  String get game74Description => 'गोटियाँ कुदाओ ताकि बीच में सिर्फ़ एक बचे।';
+
+  @override
+  String get game75Description => 'हीरे के आकार वाले बोर्ड पर पेग सॉलिटेयर।';
+
+  @override
+  String get game76Description =>
+      'गाड़ियाँ खिसकाकर लाल गाड़ी को जाम से निकालो।';
+
+  @override
+  String get game77Description =>
+      'ब्लॉक खिसकाकर निकास वाले टुकड़े का रास्ता खोलो।';
+
+  @override
+  String get game78Description => 'पार्किंग से गाड़ियाँ बाहर निकालो।';
+
+  @override
+  String get game79Description => 'टुकड़े घुमाओ ताकि हर साझा किनारा मेल खाए।';
+
+  @override
+  String get game80Description => 'दर्पण लगाकर लेज़र को लक्ष्यों तक पहुँचाओ।';
+
+  @override
+  String get game81Description =>
+      'लेज़र के घुसने और निकलने से छिपे दर्पण पहचानो।';
+
+  @override
+  String get game82Description =>
+      'अंक हटाओ ताकि पंक्ति और कॉलम बिना दोहराव के लक्ष्य योग दें।';
+
+  @override
+  String get game83Description => 'अनियमित आकार वाले क्षेत्रों का सुडोकू।';
+
+  @override
+  String get game84Description =>
+      'सुडोकू जिसमें तीर के अंकों का योग उसके घेरे के बराबर हो।';
+
+  @override
+  String get game85Description => 'पिंजरों के योग वाली सुडोकू।';
+
+  @override
+  String get game86Description =>
+      'N रानियाँ ऐसे रखो कि कोई किसी पर हमला न करे।';
+
+  @override
+  String get game87Description => 'घोड़े से हर खाने पर ठीक एक बार जाओ।';
+
+  @override
+  String get game88Description =>
+      'नक्शे को 4 रंगों से रंगो, पड़ोसी एक रंग के न हों।';
+
+  @override
+  String get game89Description => 'कलम उठाए बिना हर रेखा पर ठीक एक बार चलो।';
+
+  @override
+  String get game90Description =>
+      '3 कार्ड ढूँढो जिनकी हर विशेषता या तो सब में एक जैसी हो या सब में अलग।';
+
+  @override
+  String get game91Description => '4 संख्याओं और गणित से 24 बनाओ।';
+
+  @override
+  String get game92Description =>
+      '6 संख्याओं को जोड़-तोड़कर 3 अंकों का लक्ष्य पाओ।';
+
+  @override
+  String get game93Description => 'संख्याओं के क्रम का अगला पद बताओ।';
+
+  @override
+  String get game94Description =>
+      'उस चीज़ पर टैप करो जो बाकी से मेल नहीं खाती।';
+
+  @override
+  String get game95Description =>
+      'बिंदुओं के ग्रिड का पैटर्न याद करो और दोहराओ।';
+
+  @override
+  String get game96Description => 'सही ढंग से घुमाई गई आकृति पहचानो।';
+
+  @override
+  String get game97Description => 'शब्द को छोड़ो, अक्षरों के रंग पर टैप करो।';
+
+  @override
+  String get game98Description => 'चमक पर जितनी जल्दी हो सके टैप करो।';
+
+  @override
+  String get game99Description => 'प्रतिस्थापन कूट में लिखे वाक्य खोलो।';
+
+  @override
+  String get game100Description => 'स्वाइप करके गेंद को भूलभुलैया से निकालो।';
+}

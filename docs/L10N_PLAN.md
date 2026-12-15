@@ -1,0 +1,57 @@
+# Localization plan — 11 languages
+
+Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
+ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
+(Localization); this file tracks moving the existing 100 games onto them.
+
+**Status:** L0 and L1 done. Next: L2 (games 01–10).
+
+## Decisions (user, 2026-12-15)
+
+- Same 11 locales as Coursor; device language by default, a Language picker
+  in Settings (as Coursor and Thinkletz have).
+- Word puzzles: native where feasible. Stroop and Odd One Out native in all
+  11. Wordle, Hangman, Word Search, Mini Crossword and Cipher Decoder get word
+  content in es, de, fr, it, pt, ru, id; ar, hi, zh play them with English
+  words in a translated UI.
+- Further updates must keep all locales up to date (CLAUDE.md rule +
+  `test/l10n/` guards).
+
+## Phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| L0 | gen-l10n, 11 ARB files, `context.l10n` (English fallback for bare test apps), `LocaleController` + Settings → Language, script fonts (Nunito for ru, Noto Sans Arabic, Baloo 2 / Mukta, Noto Sans SC) incl. Material text, boards kept LTR in RTL, iOS `CFBundleLocalizations`, Android `localeConfig`, `tool/l10n_add.dart`, guards in `test/l10n/` | done |
+| L1 | Home, game card, Settings, Feedback, game shell (restart dialog, how-to-play, win banner), 100 game names + descriptions, 26 categories | done |
+| L2 | games 01–10 | |
+| L3 | games 11–20 (UI; word content in L12) | |
+| L4 | games 21–30 | |
+| L5 | games 31–40 | |
+| L6 | games 41–50 | |
+| L7 | games 51–60 | |
+| L8 | games 61–70 | |
+| L9 | games 71–80 | |
+| L10 | games 81–90 | |
+| L11 | games 91–100 (UI; Stroop / Odd One Out content in L12) | |
+| L12 | word content: Wordle, Hangman, Word Search, Crossword, Cipher (7 languages), Stroop + Odd One Out (11) | |
+| L13 | final pass: `kNotYetLocalized` empty and deleted, screenshots of a few games in ar / de / hi / zh, check_batch | |
+
+## Per game
+
+1. Find its English: `flutter test test/l10n/hardcoded_strings_test.dart`
+   after removing the folder from `kNotYetLocalized` lists every literal.
+2. Move each string to keys (`gXX*`, reusing `common*`), with all 11
+   translations, through `dart run tool/l10n_add.dart`; `flutter gen-l10n`.
+3. `const _rules = GameRules(...)` becomes `GameRules _rules(AppLocalizations l)`
+   used as `rules: _rules(context.l10n)`; `logic.dart` sentences become
+   enums/data turned into words in the screen.
+4. Widget tests find by English text: they keep working (tests pump a bare
+   `MaterialApp`, which reads English).
+5. `tool/check_game.sh XX`; at batch end `tool/check_batch.sh` and
+   `flutter test test/l10n`; commit `L10n LN: games A–B in 11 languages`.
+
+## Log
+
+- 2026-12-15 L0 + L1: 302 keys × 11 locales. Full suite green (5786 + new
+  l10n tests). `integration_test/perf_test.dart` imports the deleted
+  `core/app_theme.dart` (since Comic Chaos A4) — pre-existing, untouched.

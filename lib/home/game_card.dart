@@ -1,9 +1,12 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 
 import '../app/looks/kit/default_kit.dart';
 import '../app/looks/look_theme.dart';
 import '../core/feel/game_feel.dart';
 import '../core/game_registry.dart';
+import '../l10n/game_texts.dart';
+import '../l10n/l10n.dart';
 
 /// A game on Home: its comic icon fills the card, its name sits in a caption
 /// strip under it. The card is a box of the look (in Comic Chaos an ink
@@ -27,6 +30,7 @@ class GameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = context.look;
     final colors = look.colors;
+    final name = game.localName(context.l10n);
     final kit = look.kit as DefaultKit;
     final style = kit.boxStyle(
       look,
@@ -40,7 +44,7 @@ class GameCard extends StatelessWidget {
     return LookPressRegion(
       onTap: () => _open(context),
       button: true,
-      semanticLabel: game.name,
+      semanticLabel: name,
       pressedScale: look.motion.pressScale,
       duration: look.motion.fast,
       curve: look.motion.enter,
@@ -84,9 +88,11 @@ class GameCard extends StatelessWidget {
                     horizontal: 8,
                     vertical: 6,
                   ),
-                  child: Text(
-                    game.name,
+                  // A long name in some languages shrinks before it is cut.
+                  child: AutoSizeText(
+                    name,
                     maxLines: 1,
+                    minFontSize: 11,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: look.text.display(

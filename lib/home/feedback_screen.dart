@@ -7,7 +7,9 @@
 //   * the technical details listed before they are sent, with real values;
 //   * a reference afterwards, to quote in a follow-up.
 // Gamez has no server, so the message is finished on the iKompoz contact
-// page, opened with the subject and message filled in.
+// page, opened with the subject and message filled in. The screen is in the
+// player's language; the subject and technical details stay English, for
+// whoever reads them.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -16,12 +18,29 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/design/design.dart';
 import '../core/feedback/feedback.dart';
+import '../l10n/l10n.dart';
 
 /// Opens [uri] outside the app; returns whether it could.
 typedef UriOpener = Future<bool> Function(Uri uri);
 
 Future<bool> _openInBrowser(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
+
+/// A kind's title in the player's language.
+String feedbackTitle(AppLocalizations l, FeedbackKind kind) => switch (kind) {
+  FeedbackKind.problem => l.feedbackProblemTitle,
+  FeedbackKind.idea => l.feedbackIdeaTitle,
+  FeedbackKind.other => l.feedbackOtherTitle,
+};
+
+String _feedbackChip(AppLocalizations l, FeedbackKind kind) => switch (kind) {
+  FeedbackKind.problem => l.feedbackProblemChip,
+  FeedbackKind.idea => l.feedbackIdeaChip,
+  FeedbackKind.other => l.feedbackOtherChip,
+};
+
+/// What the bottom bar says after a send could not open the page.
+enum _Notice { couldNotOpen, copied }
 
 class FeedbackScreen extends StatefulWidget {
   final FeedbackKind kind;
@@ -59,7 +78,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   FeedbackDetails? _details;
 
   bool _opening = false;
-  String? _error;
+  _Notice? _notice;
 
   /// Set once the contact page has opened.
   String? _reference;
@@ -70,7 +89,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   @override
   void initState() {
     super.initState();
-    _message.addListener(() => setState(() => _error = null));
+    _message.addListener(() => setState(() => _notice = null));
   }
 
   @override
@@ -101,7 +120,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _opening = true;
-      _error = null;
+      _notice = null;
     });
     final details = _includeDetails
         ? (_details ?? await _gatherDetails())
@@ -126,9 +145,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       } else {
         // Every word stays in the field.
         _pending = message;
-        _error =
-            'Couldn\'t open the website. Copy your message and paste '
-            'it at ikompoz.com/contact instead.';
+        _notice = _Notice.couldNotOpen;
       }
     });
   }
@@ -138,7 +155,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     if (m == null) return;
     await Clipboard.setData(ClipboardData(text: '${m.subject}\n\n${m.body}'));
     if (mounted) {
-      setState(() => _error = 'Copied. Paste it at ikompoz.com/contact.');
+      setState(() => _notice = _Notice.copied);
     }
   }
 
@@ -146,7 +163,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   Widget build(BuildContext context) {
     final reference = _reference;
     return Scaffold(
-      appBar: AppBar(title: Text(_kind.title)),
+      appBar: AppBar(title: Text(feedbackTitle(context.l10n, _kind))),
       body: SafeArea(
         top: false,
         child: reference == null
@@ -167,7 +184,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
   Widget _bottomBar(BuildContext context) {
     final theme = Theme.of(context);
-    final error = _error;
+    final l = context.l10n;
+    final notice = _notice;
+    final failed = _pending != null && notice == _Notice.couldNotOpen;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Insets.lg,
@@ -179,22 +198,23 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (error != null) ...[
+          if (notice != null) ...[
             Text(
-              error,
+              switch (notice) {
+                _Notice.couldNotOpen => l.feedbackCouldNotOpen,
+                _Notice.copied => l.feedbackCopiedPasteIt,
+              },
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: _pending != null && !error.startsWith('Copied')
-                    ? GameColors.danger
-                    : null,
+                color: failed ? GameColors.danger : null,
               ),
             ),
-            if (_pending != null && !error.startsWith('Copied'))
+            if (failed)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: _copyPending,
                   icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('Copy my message'),
+                  label: Text(l.feedbackCopyMessage),
                 ),
               ),
             const SizedBox(height: Insets.xs),
@@ -207,7 +227,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.open_in_new),
-            label: const Text('Continue on ikompoz.com'),
+            label: Text(l.feedbackContinue),
           ),
         ],
       ),
@@ -219,25 +239,17 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     final soft = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final l = context.l10n;
     final length = _message.text.trim().length;
     final intro = switch (_kind) {
-      FeedbackKind.problem =>
-        'Tell us what went wrong. We read every report, and a clear '
-            'description gets it fixed faster.',
-      FeedbackKind.idea =>
-        'What would make Gamez better for you? We read every idea, whether '
-            'it\'s a new game, a new level or a small change.',
-      FeedbackKind.other =>
-        'Something you like, something you don\'t, something you wish were '
-            'different. We read every message.',
+      FeedbackKind.problem => l.feedbackProblemIntro,
+      FeedbackKind.idea => l.feedbackIdeaIntro,
+      FeedbackKind.other => l.feedbackOtherIntro,
     };
     final hint = switch (_kind) {
-      FeedbackKind.problem =>
-        'Which game were you playing, what happened, and what did you '
-            'expect to happen?',
-      FeedbackKind.idea =>
-        'What would you like to play or do that you can\'t today?',
-      FeedbackKind.other => 'Your message',
+      FeedbackKind.problem => l.feedbackProblemHint,
+      FeedbackKind.idea => l.feedbackIdeaHint,
+      FeedbackKind.other => l.feedbackOtherHint,
     };
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -259,7 +271,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             ])
               ChoiceChip(
                 avatar: Icon(icon, size: 18),
-                label: Text(kind.chip),
+                label: Text(_feedbackChip(l, kind)),
                 selected: _kind == kind,
                 onSelected: _opening
                     ? null
@@ -298,15 +310,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         ),
         if (length > 0 && length < feedbackMessageMin) ...[
           const SizedBox(height: Insets.xs),
-          Text('Write at least $feedbackMessageMin characters.', style: soft),
+          Text(l.feedbackMinLength(feedbackMessageMin), style: soft),
         ],
         const SizedBox(height: Insets.sm),
-        Text(
-          'Your message opens on our website, where you add your name and '
-          'email so we can reply. Please don\'t put personal details in the '
-          'message itself.',
-          style: soft,
-        ),
+        Text(l.feedbackPrivacyNote, style: soft),
         const SizedBox(height: Insets.lg),
         Card(
           margin: EdgeInsets.zero,
@@ -314,11 +321,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SwitchListTile(
-                title: const Text('Include technical details'),
-                subtitle: const Text(
-                  'Helps us find the cause faster. Nothing in them '
-                  'identifies you.',
-                ),
+                title: Text(l.feedbackIncludeDetails),
+                subtitle: Text(l.feedbackIncludeDetailsSubtitle),
                 value: _includeDetails,
                 onChanged: _opening
                     ? null
@@ -338,7 +342,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       onPressed: () =>
                           setState(() => _showDetails = !_showDetails),
                       child: Text(
-                        _showDetails ? 'Hide details' : 'See what\'s sent',
+                        _showDetails
+                            ? l.feedbackHideDetails
+                            : l.feedbackSeeDetails,
                       ),
                     ),
                   ),
@@ -407,18 +413,11 @@ class _ThanksState extends State<_Thanks> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final body = switch (widget.kind) {
-      FeedbackKind.problem =>
-        'Your report is filled in on our website. Add your name and email '
-            'there and press Send. We read every one, and fix what we can as '
-            'fast as we can.',
-      FeedbackKind.idea =>
-        'Your idea is filled in on our website. Add your name and email '
-            'there and press Send. Every suggestion is read and weighed when '
-            'we plan what to build next.',
-      FeedbackKind.other =>
-        'Your message is filled in on our website. Add your name and email '
-            'there and press Send — we read every one.',
+      FeedbackKind.problem => l.feedbackProblemThanks,
+      FeedbackKind.idea => l.feedbackIdeaThanks,
+      FeedbackKind.other => l.feedbackOtherThanks,
     };
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -435,7 +434,7 @@ class _ThanksState extends State<_Thanks> {
         ),
         const SizedBox(height: Insets.lg),
         Text(
-          'Almost there',
+          l.feedbackAlmostThere,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall,
         ),
@@ -452,7 +451,10 @@ class _ThanksState extends State<_Thanks> {
             padding: const EdgeInsets.all(Insets.lg),
             child: Column(
               children: [
-                Text('Your reference', style: theme.textTheme.labelLarge),
+                Text(
+                  l.feedbackYourReference,
+                  style: theme.textTheme.labelLarge,
+                ),
                 const SizedBox(height: Insets.xs),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -468,7 +470,7 @@ class _ThanksState extends State<_Thanks> {
                       ),
                     ),
                     IconButton(
-                      tooltip: _copied ? 'Copied' : 'Copy',
+                      tooltip: _copied ? l.commonCopied : l.commonCopy,
                       icon: Icon(
                         _copied ? Icons.check_rounded : Icons.copy_rounded,
                       ),
@@ -477,8 +479,7 @@ class _ThanksState extends State<_Thanks> {
                   ],
                 ),
                 Text(
-                  'It\'s in the subject. Quote it if you write to us about '
-                  'this message.',
+                  l.feedbackReferenceNote,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),
@@ -487,7 +488,7 @@ class _ThanksState extends State<_Thanks> {
           ),
         ),
         const SizedBox(height: Insets.xl),
-        FilledButton(onPressed: widget.onDone, child: const Text('Done')),
+        FilledButton(onPressed: widget.onDone, child: Text(l.commonDone)),
       ],
     );
   }

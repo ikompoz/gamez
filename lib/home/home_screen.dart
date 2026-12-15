@@ -5,6 +5,8 @@ import '../app/looks/kit/look_kit.dart';
 import '../app/looks/look_theme.dart';
 import '../core/feel/game_feel.dart';
 import '../core/game_registry.dart';
+import '../l10n/game_texts.dart';
+import '../l10n/l10n.dart';
 import 'game_card.dart';
 import 'settings_screen.dart';
 
@@ -17,23 +19,34 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _query = '';
-  String _selectedCategory = 'All';
 
-  List<String> get _categories {
-    final cats = kGames.map((g) => g.category).toSet().toList()..sort();
-    return ['All', ...cats];
+  /// A registry category (English, its id), or null for all games.
+  String? _selectedCategory;
+
+  /// Categories in the order of their names in the player's language.
+  List<String> _categories(AppLocalizations l) {
+    final cats = kGames.map((g) => g.category).toSet().toList()
+      ..sort((a, b) => categoryLabel(l, a).compareTo(categoryLabel(l, b)));
+    return cats;
   }
 
-  List<GameMeta> get _filtered {
+  /// Matches the player's language and English alike: a name learnt in
+  /// either finds the game.
+  List<GameMeta> _filtered(AppLocalizations l) {
     final q = _query.toLowerCase();
     return kGames.where((g) {
       final matchesQuery =
           q.isEmpty ||
-          g.name.toLowerCase().contains(q) ||
-          g.category.toLowerCase().contains(q) ||
-          g.description.toLowerCase().contains(q);
+          [
+            g.localName(l),
+            g.localCategory(l),
+            g.localDescription(l),
+            g.name,
+            g.category,
+            g.description,
+          ].any((text) => text.toLowerCase().contains(q));
       final matchesCat =
-          _selectedCategory == 'All' || g.category == _selectedCategory;
+          _selectedCategory == null || g.category == _selectedCategory;
       return matchesQuery && matchesCat;
     }).toList();
   }
@@ -41,7 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final look = context.look;
-    final filtered = _filtered;
+    final l = context.l10n;
+    final filtered = _filtered(l);
     final scaler = MediaQuery.textScalerOf(context);
 
     return Scaffold(
@@ -57,16 +71,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: LookHeading(
-                            'Gamez',
+                            l.appTitle,
                             level: LookHeadingLevel.hero,
                             fontSize: 40,
                           ),
                         ),
                         LookIconButton(
                           icon: Icons.settings_rounded,
-                          tooltip: 'Settings',
+                          tooltip: l.settingsTitle,
                           onTap: () {
                             GameFeel.tick();
                             Navigator.of(context).push(
@@ -86,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: ComicBubble(
                             child: Text(
-                              '100 logic games. Pick one and beat your best!',
+                              l.homeTagline,
                               style: look.text.body(15),
                             ),
                           ),
@@ -95,9 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 14),
                     TextField(
-                      decoration: const InputDecoration(
-                        hintText: 'Search games…',
-                        prefixIcon: Icon(Icons.search_rounded),
+                      decoration: InputDecoration(
+                        hintText: l.homeSearchHint,
+                        prefixIcon: const Icon(Icons.search_rounded),
                       ),
                       style: look.text.body(16),
                       onChanged: (v) => setState(() => _query = v),
@@ -108,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SliverToBoxAdapter(
                 child: _CategoryChips(
-                  categories: _categories,
+                  categories: _categories(l),
                   selected: _selectedCategory,
                   onSelected: (c) {
                     GameFeel.tick();
@@ -124,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const LookMascot(mood: LookMascotMood.sad, size: 80),
                       const SizedBox(height: 8),
-                      Text('No games found.', style: look.text.body(16)),
+                      Text(l.homeNoResults, style: look.text.body(16)),
                     ],
                   ),
                 )
@@ -165,8 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _CategoryChips extends StatelessWidget {
   final List<String> categories;
-  final String selected;
-  final ValueChanged<String> onSelected;
+
+  /// Null for all games.
+  final String? selected;
+  final ValueChanged<String?> onSelected;
 
   const _CategoryChips({
     required this.categories,
@@ -176,14 +192,15 @@ class _CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
       child: Row(
         children: [
-          for (final cat in categories) ...[
+          for (final String? cat in [null, ...categories]) ...[
             LookChip(
-              label: cat,
+              label: cat == null ? l.homeCategoryAll : categoryLabel(l, cat),
               selected: cat == selected,
               onTap: () => onSelected(cat),
             ),

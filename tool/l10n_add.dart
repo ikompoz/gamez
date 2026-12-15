@@ -1,0 +1,88 @@
+// Adds or updates strings in all 11 ARB files at once, so no locale falls
+// behind.
+//
+// Usage: dart run tool/l10n_add.dart path/to/strings.json [--replace]
+//
+// The input maps each key to its text in every locale, plus optional
+// metadata for the template under "@":
+//
+//   {
+//     "g01Objective": {
+//       "en": "Merge tiles to make {target}.",
+//       "es": "…", "de": "…", "fr": "…", "it": "…", "pt": "…",
+//       "ru": "…", "ar": "…", "hi": "…", "id": "…", "zh": "…",
+//       "@": {"placeholders": {"target": {"type": "int"}}}
+//     }
+//   }
+//
+// Every key needs all 11 locales or nothing is written. A new key is
+// appended; an existing key with a different English text is refused
+// unless --replace is given (changing the English means re-translating).
+// Metadata goes into app_en.arb only. Run `flutter gen-l10n` afterwards.
+import 'dart:convert';
+import 'dart:io';
+
+const locales = [
+  'en', 'es', 'de', 'fr', 'it', 'pt', 'ru', 'ar', 'hi', 'id', 'zh', //
+];
+
+void main(List<String> args) {
+  final paths = args.where((a) => !a.startsWith('--')).toList();
+  final replace = args.contains('--replace');
+  if (paths.length != 1) {
+    stderr.writeln(
+      'usage: dart run tool/l10n_add.dart strings.json [--replace]',
+    );
+    exit(2);
+  }
+  final input =
+      jsonDecode(File(paths.single).readAsStringSync()) as Map<String, dynamic>;
+
+  final arbs = {
+    for (final l in locales)
+      l:
+          jsonDecode(File('lib/l10n/app_$l.arb').readAsStringSync())
+              as Map<String, dynamic>,
+  };
+
+  final problems = <String>[];
+  for (final MapEntry(:key, :value) in input.entries) {
+    if (!RegExp(r'^[a-z][A-Za-z0-9]*$').hasMatch(key)) {
+      problems.add('$key: keys are lowerCamelCase');
+      continue;
+    }
+    final texts = value as Map<String, dynamic>;
+    final missing = locales.where((l) => texts[l] is! String).toList();
+    if (missing.isNotEmpty) {
+      problems.add('$key: missing ${missing.join(', ')}');
+    }
+    final old = arbs['en']![key];
+    if (old != null && old != texts['en'] && !replace) {
+      problems.add(
+        '$key: English differs from app_en.arb ("$old"); '
+        'pass --replace to change it',
+      );
+    }
+  }
+  if (problems.isNotEmpty) {
+    stderr.writeln(problems.join('\n'));
+    exit(1);
+  }
+
+  for (final MapEntry(:key, :value) in input.entries) {
+    final texts = value as Map<String, dynamic>;
+    for (final l in locales) {
+      arbs[l]![key] = texts[l];
+    }
+    final meta = texts['@'];
+    if (meta != null) arbs['en']!['@$key'] = meta;
+  }
+
+  const encoder = JsonEncoder.withIndent('  ');
+  for (final l in locales) {
+    File(
+      'lib/l10n/app_$l.arb',
+    ).writeAsStringSync('${encoder.convert(arbs[l])}\n');
+  }
+  stdout.writeln('${input.length} key(s) written to ${locales.length} locales');
+}

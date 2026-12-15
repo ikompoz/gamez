@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import 'app/locale_controller.dart';
+import 'app/looks/look_material_theme.dart';
 import 'app/looks/look_text_scale.dart';
 import 'app/theme/theme_notifier.dart';
 import 'core/design/comic_theme.dart';
 import 'core/feel/game_feel.dart';
 import 'home/home_screen.dart';
+import 'l10n/l10n.dart';
 import 'services/preferences.dart';
 
 /// Font families and their licence files under assets/google_fonts/.
@@ -16,6 +19,10 @@ const Map<String, String> _fontLicences = {
   'Bangers': 'OFL_bangers.txt',
   'Comic Neue': 'OFL_comicneue.txt',
   'Nunito': 'OFL_nunito.txt',
+  'Noto Sans Arabic': 'OFL_notosansarabic.txt',
+  'Noto Sans SC': 'OFL_notosanssc.txt',
+  'Baloo 2': 'OFL_baloo2.txt',
+  'Mukta': 'OFL_mukta.txt',
 };
 
 Future<void> main() async {
@@ -47,21 +54,63 @@ class GamezApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = preferences;
-    return ChangeNotifierProvider(
-      create: (_) =>
-          prefs == null ? ThemeNotifier.memory() : ThemeNotifier(prefs),
-      child: Consumer<ThemeNotifier>(
-        builder: (context, theme, _) => MaterialApp(
-          title: 'Gamez',
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) =>
+              prefs == null ? ThemeNotifier.memory() : ThemeNotifier(prefs),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => prefs == null
+              ? LocaleController.memory()
+              : LocaleController(prefs),
+        ),
+      ],
+      child: Consumer2<ThemeNotifier, LocaleController>(
+        builder: (context, theme, locale, _) => MaterialApp(
+          onGenerateTitle: (context) => context.l10n.appTitle,
           debugShowCheckedModeBanner: false,
           theme: comicGameTheme(theme.lightTheme),
           darkTheme: comicGameTheme(theme.darkTheme),
           themeMode: theme.themeMode,
-          builder: (context, child) =>
-              LookTextScale(size: theme.textSize, child: child!),
+          // The player's language, else the device's first one the app has.
+          locale: locale.locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => LookTextScale(
+            size: theme.textSize,
+            child: _ScriptTheme(theme: theme, child: child!),
+          ),
           home: home ?? const HomeScreen(),
         ),
       ),
+    );
+  }
+}
+
+/// Re-themes Material text in the language's own face where the look's
+/// faces lack its script (Cyrillic, Arabic, Devanagari, Chinese); elsewhere
+/// the app's theme stands as it is.
+class _ScriptTheme extends StatelessWidget {
+  const _ScriptTheme({required this.theme, required this.child});
+
+  final ThemeNotifier theme;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final code = Localizations.localeOf(context).languageCode;
+    final type = theme.spec.type;
+    if (!type.displayFallback.containsKey(code) &&
+        !type.bodyFallback.containsKey(code)) {
+      return child;
+    }
+    final brightness = Theme.of(context).brightness;
+    return Theme(
+      data: comicGameTheme(
+        lookMaterialTheme(theme.lookData(brightness, languageCode: code)),
+      ),
+      child: child,
     );
   }
 }

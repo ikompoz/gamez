@@ -5,6 +5,7 @@ import '../../../app/looks/kit/look_kit.dart';
 import '../../../app/looks/look_theme.dart';
 import '../../feel/game_feel.dart';
 import '../tokens.dart';
+import '../../../l10n/l10n.dart';
 
 /// How a finished round ended.
 enum GameOutcome {
@@ -37,8 +38,9 @@ class WinBanner extends StatefulWidget {
   /// Primary action. When null, no button is shown.
   final VoidCallback? onPlayAgain;
 
-  /// Label for the primary action.
-  final String playAgainLabel;
+  /// Label for the primary action; "New Game" in the player's language when
+  /// null.
+  final String? playAgainLabel;
 
   const WinBanner({
     super.key,
@@ -47,7 +49,7 @@ class WinBanner extends StatefulWidget {
     this.detail,
     this.isNewRecord = false,
     this.onPlayAgain,
-    this.playAgainLabel = 'New Game',
+    this.playAgainLabel,
   });
 
   @override
@@ -183,7 +185,7 @@ class _WinBannerState extends State<WinBanner> {
                             vertical: 2,
                           ),
                           child: Text(
-                            'New personal best!',
+                            context.l10n.gameNewPersonalBest,
                             style: look.text.label(
                               12,
                               color: colors.onAccent,
@@ -203,7 +205,8 @@ class _WinBannerState extends State<WinBanner> {
                     if (onPlayAgain != null) ...[
                       const SizedBox(height: Insets.sm + 2),
                       LookButton(
-                        label: widget.playAgainLabel,
+                        label:
+                            widget.playAgainLabel ?? context.l10n.commonNewGame,
                         icon: Icons.refresh,
                         size: LookButtonSize.small,
                         onTap: () {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/looks/kit/look_kit.dart';
 import '../../../app/looks/look_theme.dart';
 import '../tokens.dart';
+import '../../../l10n/l10n.dart';
 
 /// Rules content for a game, shown in the how-to-play sheet.
 ///
@@ -89,13 +90,13 @@ class HowToPlaySheet extends StatelessWidget {
                   ),
                   const SizedBox(height: Insets.md),
                   _Section(
-                    heading: 'Objective',
+                    heading: context.l10n.howToPlayObjective,
                     child: Text(rules.objective, style: look.text.body(16)),
                   ),
                   if (rules.rules.isNotEmpty) ...[
                     const SizedBox(height: Insets.lg),
                     _Section(
-                      heading: 'How to play',
+                      heading: context.l10n.gameHowToPlay,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -108,7 +109,7 @@ class HowToPlaySheet extends StatelessWidget {
                   if (rules.tips.isNotEmpty) ...[
                     const SizedBox(height: Insets.lg),
                     _Section(
-                      heading: 'Tips',
+                      heading: context.l10n.howToPlayTips,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

@@ -32,4 +32,10 @@ class Preferences {
 
   String get textSize => _string('look.textSize');
   set textSize(String value) => _prefs.setString('look.textSize', value);
+
+  // Language
+
+  /// UI language code; empty to follow the device.
+  String get language => _string('app.language');
+  set language(String value) => _prefs.setString('app.language', value);
 }
