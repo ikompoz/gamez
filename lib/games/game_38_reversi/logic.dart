@@ -28,15 +28,13 @@ enum Difficulty {
   ///
   /// This is the classic beginner mistake and is deliberately kept as the
   /// easy setting: flipping greedily early leaves the board unstable.
-  easy(label: 'Easy', searchDepth: 1, positional: false),
+  easy(searchDepth: 1, positional: false),
 
   /// Judges squares by position rather than by immediate gain.
-  medium(label: 'Medium', searchDepth: 1, positional: true),
+  medium(searchDepth: 1, positional: true),
 
   /// Searches ahead and weighs mobility as well as position.
-  hard(label: 'Hard', searchDepth: 4, positional: true);
-
-  final String label;
+  hard(searchDepth: 4, positional: true);
 
   /// Plies searched. 1 means "look only at the move itself".
   final int searchDepth;
@@ -44,11 +42,7 @@ enum Difficulty {
   /// Whether square values and mobility are used instead of raw count.
   final bool positional;
 
-  const Difficulty({
-    required this.label,
-    required this.searchDepth,
-    required this.positional,
-  });
+  const Difficulty({required this.searchDepth, required this.positional});
 }
 
 /// A square on the board.
@@ -66,7 +60,7 @@ class Move {
   int get hashCode => Object.hash(row, col);
 
   @override
-  String toString() => 'Move($row, $col)';
+  String toString() => 'Move($row, $col)'; // l10n-ignore
 }
 
 /// A game of Reversi against the computer.

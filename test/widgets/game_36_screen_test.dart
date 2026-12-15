@@ -185,7 +185,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.grid_view));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(Variant.gomoku.label).last);
+    await tester.tap(find.text('Gomoku 5×5').last);
     await tester.pumpAndSettle();
 
     // A 5x5 board has a row 5.

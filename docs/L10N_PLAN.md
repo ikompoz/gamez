@@ -4,7 +4,7 @@ Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 (Localization); this file tracks moving the existing 100 games onto them.
 
-**Status:** L0–L4 done (game 21 moved to L12). Next: L5 (games 31–40).
+**Status:** L0–L5 done (game 21 moved to L12). Next: L6 (games 41–50).
 
 ## Decisions (user, 2026-12-15)
 
@@ -26,7 +26,7 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
 | L2 | games 01–10 | done |
 | L3 | games 11–20 (UI; word content in L12) | done |
 | L4 | games 22–30 (21, Mini Crossword, moves to L12: its clues, puzzles and keyboard are word content) | done |
-| L5 | games 31–40 | |
+| L5 | games 31–40 | done |
 | L6 | games 41–50 | |
 | L7 | games 51–60 | |
 | L8 | games 61–70 | |
@@ -78,3 +78,11 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   `commonNewBoard`, `commonFilled` …). The KenKen screen takes a nullable
   title and rules so Calcudoku (59) keeps its own until L7. Mini Crossword
   stays on `kNotYetLocalized` until L12.
+- 2026-12-15 L5: games 31–40, 227 keys (`commonCpu`, `commonComputerWins`,
+  `commonComputerThinking`, `commonDraw`, `commonYourTurnBlack`,
+  `commonSelected`, `commonCanMoveHere`, `commonWinningLine`, `commonPuzzle`).
+  Difficulty, variant and Nim-rule enums lose their English labels. Logic
+  Gates keeps formulas and gate names as notation; its hints are an enum
+  and the half adder, majority and random circuits are named per language.
+  Chess puzzles drop their stored title and hint: the screen words both from
+  the key move's piece and square (checked against all 20 stored titles).

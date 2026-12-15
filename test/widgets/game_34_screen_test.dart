@@ -176,7 +176,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.rule));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(NimRule.misere.label).last);
+    await tester.tap(find.text('Last one loses').last);
     await tester.pumpAndSettle();
 
     expect(

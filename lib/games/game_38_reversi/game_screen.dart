@@ -27,23 +27,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Finish with more discs on the board than the computer.',
-  rules: [
-    'You are black (●) and always move first.',
-    'A move must trap a line of the computer’s discs between the disc '
-        'you place and one of your own.',
-    'Every trapped disc flips to your colour, in all directions at once.',
-    'With no legal move you pass, and the other side plays again.',
-    'The game ends when neither side can move.',
-  ],
-  tips: [
-    'Corners can never be flipped back — they are the strongest squares '
-        'on the board.',
-    'Avoid the squares next to an empty corner; they usually hand it over.',
-    'Holding a big lead early is a trap. Fewer discs mid-game often means '
-        'more choices later.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g38Objective,
+  rules: [l.g38Rule1, l.g38Rule2, l.g38Rule3, l.g38Rule4, l.g38Rule5],
+  tips: [l.g38Tip1, l.g38Tip2, l.g38Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -177,53 +164,57 @@ class _GameScreenState extends State<GameScreen> {
     // A draw leaves the streak alone — it is neither won nor lost.
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isOver) {
-      if (_game.isDraw) return 'A draw — ${_game.blackCount} each.';
+      if (_game.isDraw) return l.g38DrawEach(_game.blackCount);
       return _game.winner == Disc.black
-          ? 'You win ${_game.blackCount}–${_game.whiteCount}.'
-          : 'The computer wins ${_game.whiteCount}–${_game.blackCount}.';
+          ? l.g38YouWin(_game.blackCount, _game.whiteCount)
+          : l.g38ComputerWins(_game.whiteCount, _game.blackCount);
     }
-    if (_thinking) return 'The computer is thinking…';
+    if (_thinking) return l.commonComputerThinking;
     if (_game.lastTurnPassed) {
-      return 'The computer had no move — your turn again.';
+      return l.g38Passed;
     }
-    return 'Your turn — you are black.';
+    return l.commonYourTurnBlack;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final legal = _game.turn == Disc.black && !_game.isOver && !_thinking
         ? _game.legalMoves.toSet()
         : <Move>{};
 
     return GameScaffold(
-      title: 'Reversi',
-      rules: _rules,
+      title: l.game38Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: !_game.isOver && _game.emptyCount < 60,
       actions: [
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.difficulty,
           onSelected: _setDifficulty,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(levelName(l, difficulty)),
+              ),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'You ●',
+            label: '${l.commonYou} ●',
             value: '${_game.blackCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'CPU ○', value: '${_game.whiteCount}'),
+          ScorePill(label: '${l.commonCpu} ○', value: '${_game.whiteCount}'),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -235,13 +226,13 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameOutcome.won
                   : GameOutcome.lost,
               message: _game.isDraw
-                  ? 'The board split evenly'
+                  ? l.g38DrawBanner
                   : _game.winner == Disc.black
-                  ? 'You finished with more discs'
-                  : 'The computer finished with more discs',
+                  ? l.g38Won
+                  : l.g38Lost,
               isNewRecord: _game.winner == Disc.black && _streak == _bestStreak,
               onPlayAgain: _newGame,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       body: GameBoard(
@@ -249,7 +240,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Board(game: _game, legal: legal, onTap: _onCellTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
@@ -323,7 +314,7 @@ class _Square extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: _describe(),
+      label: _describe(context.l10n),
       button: isLegal,
       excludeSemantics: true,
       onTap: () => onTap(row, col),
@@ -381,13 +372,16 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe() {
+  String _describe(AppLocalizations l) {
     final content = switch (disc) {
-      Disc.black => 'black',
-      Disc.white => 'white',
-      null => isLegal ? 'empty, playable' : 'empty',
+      Disc.black => l.g38BlackDisc,
+      Disc.white => l.g38WhiteDisc,
+      null =>
+        isLegal
+            ? l.commonCellState(l.commonEmpty, l.g38Playable)
+            : l.commonEmpty,
     };
 
-    return 'Row ${row + 1}, column ${col + 1}, $content';
+    return l.commonCellState(l.commonCellAt(row + 1, col + 1), content);
   }
 }

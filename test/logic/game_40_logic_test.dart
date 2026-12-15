@@ -56,8 +56,11 @@ void main() {
 
       expect(game.pieceAt(const Square(0, 1))?.side, Side.black);
       expect(game.pieceAt(const Square(2, 1))?.side, Side.black);
-      expect(game.pieceAt(const Square(3, 0)), isNull,
-          reason: 'the middle two rows start empty');
+      expect(
+        game.pieceAt(const Square(3, 0)),
+        isNull,
+        reason: 'the middle two rows start empty',
+      );
       expect(game.pieceAt(const Square(4, 1)), isNull);
       expect(game.pieceAt(const Square(5, 0))?.side, Side.red);
       expect(game.pieceAt(const Square(7, 0))?.side, Side.red);
@@ -73,8 +76,10 @@ void main() {
     test('the board cannot be modified through the getter', () {
       final game = CheckersGame();
 
-      expect(() => game.board[0] = const Piece(Side.red),
-          throwsUnsupportedError);
+      expect(
+        () => game.board[0] = const Piece(Side.red),
+        throwsUnsupportedError,
+      );
     });
   });
 
@@ -91,31 +96,35 @@ void main() {
         '........',
       ]);
 
-      final destinations =
-          game.movesFrom(const Square(4, 3)).map((m) => m.to).toSet();
+      final destinations = game
+          .movesFrom(const Square(4, 3))
+          .map((m) => m.to)
+          .toSet();
 
       expect(destinations, {const Square(3, 2), const Square(3, 4)});
-      expect(destinations.every((s) => s.row < 4), isTrue,
-          reason: 'red moves up the board');
+      expect(
+        destinations.every((s) => s.row < 4),
+        isTrue,
+        reason: 'red moves up the board',
+      );
     });
 
     test('a black man moves the other way', () {
-      final game = CheckersGame.fromRows(
-        const [
-          '........',
-          '........',
-          '........',
-          '........',
-          '...b....',
-          '........',
-          '........',
-          '........',
-        ],
-        turn: Side.black,
-      );
+      final game = CheckersGame.fromRows(const [
+        '........',
+        '........',
+        '........',
+        '........',
+        '...b....',
+        '........',
+        '........',
+        '........',
+      ], turn: Side.black);
 
-      final destinations =
-          game.movesFrom(const Square(4, 3)).map((m) => m.to).toSet();
+      final destinations = game
+          .movesFrom(const Square(4, 3))
+          .map((m) => m.to)
+          .toSet();
 
       expect(destinations, {const Square(5, 2), const Square(5, 4)});
     });
@@ -132,8 +141,10 @@ void main() {
         '........',
       ]);
 
-      final destinations =
-          game.movesFrom(const Square(4, 3)).map((m) => m.to).toSet();
+      final destinations = game
+          .movesFrom(const Square(4, 3))
+          .map((m) => m.to)
+          .toSet();
 
       expect(destinations, hasLength(4));
       expect(destinations, contains(const Square(5, 2)));
@@ -152,8 +163,11 @@ void main() {
         '........',
       ]);
 
-      expect(game.movesFrom(const Square(4, 3)), isEmpty,
-          reason: 'both forward squares hold friendly pieces');
+      expect(
+        game.movesFrom(const Square(4, 3)),
+        isEmpty,
+        reason: 'both forward squares hold friendly pieces',
+      );
     });
 
     test('an illegal move is refused and changes nothing', () {
@@ -242,8 +256,11 @@ void main() {
         '........',
       ]);
 
-      expect(game.movesFrom(const Square(5, 6)), isEmpty,
-          reason: 'this piece may not move while another must capture');
+      expect(
+        game.movesFrom(const Square(5, 6)),
+        isEmpty,
+        reason: 'this piece may not move while another must capture',
+      );
       expect(game.movesFrom(const Square(5, 2)), hasLength(1));
     });
 
@@ -259,8 +276,11 @@ void main() {
         '........',
       ]);
 
-      expect(game.legalMoves.any((m) => m.isCapture), isFalse,
-          reason: 'a plain man only captures forwards');
+      expect(
+        game.legalMoves.any((m) => m.isCapture),
+        isFalse,
+        reason: 'a plain man only captures forwards',
+      );
     });
 
     test('a king may jump backwards', () {
@@ -321,10 +341,7 @@ void main() {
       );
 
       expect(game.chainingFrom, isNotNull);
-      expect(
-        game.legalMoves.every((m) => m.from == game.chainingFrom),
-        isTrue,
-      );
+      expect(game.legalMoves.every((m) => m.from == game.chainingFrom), isTrue);
       expect(game.movesFrom(const Square(5, 6)), isEmpty);
     });
 
@@ -387,19 +404,16 @@ void main() {
     });
 
     test('black is crowned on the opposite rank', () {
-      final game = CheckersGame.fromRows(
-        const [
-          '........',
-          '........',
-          '........',
-          '........',
-          '........',
-          '........',
-          '.b......',
-          '........',
-        ],
-        turn: Side.black,
-      );
+      final game = CheckersGame.fromRows(const [
+        '........',
+        '........',
+        '........',
+        '........',
+        '........',
+        '........',
+        '.b......',
+        '........',
+      ], turn: Side.black);
 
       game.play(game.legalMoves.first);
 
@@ -466,19 +480,16 @@ void main() {
 
     test('a side with no legal move has lost', () {
       // Being blocked is a loss in draughts, not a draw.
-      final game = CheckersGame.fromRows(
-        const [
-          'b.......',
-          '.r......',
-          '..r.....',
-          '........',
-          '........',
-          '........',
-          '........',
-          '........',
-        ],
-        turn: Side.black,
-      );
+      final game = CheckersGame.fromRows(const [
+        'b.......',
+        '.r......',
+        '..r.....',
+        '........',
+        '........',
+        '........',
+        '........',
+        '........',
+      ], turn: Side.black);
 
       expect(game.blackCount, 1);
       expect(game.legalMovesFor(Side.black), isEmpty);
@@ -511,8 +522,7 @@ void main() {
         final enemy = [
           for (var r = 0; r < CheckersGame.size; r++)
             for (var c = 0; c < CheckersGame.size; c++)
-              if (game.pieceAt(Square(r, c))?.side == mover.other)
-                Square(r, c),
+              if (game.pieceAt(Square(r, c))?.side == mover.other) Square(r, c),
         ].first;
 
         final moves = game.legalMoves;
@@ -529,10 +539,7 @@ void main() {
       expect(game.isOver, isTrue, reason: 'the game must terminate');
       expect(game.isDraw, isTrue);
       expect(game.winner, isNull);
-      expect(
-        game.idleTurns,
-        greaterThanOrEqualTo(CheckersGame.idleTurnLimit),
-      );
+      expect(game.idleTurns, greaterThanOrEqualTo(CheckersGame.idleTurnLimit));
     });
 
     test('a capture resets the idle count', () {
@@ -583,19 +590,16 @@ void main() {
 
     test('plays a multi-jump out to the end', () {
       // Black moves down the board, so the pieces it jumps sit below it.
-      final game = CheckersGame.fromRows(
-        const [
-          '........',
-          '..b.....',
-          '...r....',
-          '........',
-          '...r....',
-          '........',
-          '........',
-          '........',
-        ],
-        turn: Side.black,
-      );
+      final game = CheckersGame.fromRows(const [
+        '........',
+        '..b.....',
+        '...r....',
+        '........',
+        '...r....',
+        '........',
+        '........',
+        '........',
+      ], turn: Side.black);
 
       final hops = game.playComputerTurn();
 
@@ -612,8 +616,11 @@ void main() {
         while (!game.isOver && guard++ < 300) {
           if (game.turn == Side.black) {
             final move = game.bestMove()!;
-            expect(game.isLegal(move), isTrue,
-                reason: '${difficulty.label} returned $move');
+            expect(
+              game.isLegal(move),
+              isTrue,
+              reason: '${difficulty.name} returned $move',
+            );
             game.play(move);
             continue;
           }
@@ -679,12 +686,14 @@ void main() {
     test('all three levels are offered and ordered', () {
       expect(Difficulty.values, hasLength(3));
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
+        expect(difficulty.name, isNotEmpty);
       }
 
       expect(Difficulty.easy.searchDepth, 0, reason: 'easy plays at random');
-      expect(Difficulty.hard.searchDepth,
-          greaterThan(Difficulty.medium.searchDepth));
+      expect(
+        Difficulty.hard.searchDepth,
+        greaterThan(Difficulty.medium.searchDepth),
+      );
     });
 
     test('hard beats easy', () {
@@ -806,10 +815,7 @@ void main() {
       expect(const Square(2, 3), isNot(const Square(3, 2)));
 
       expect(const Piece(Side.red), const Piece(Side.red));
-      expect(
-        const Piece(Side.red),
-        isNot(const Piece(Side.red, isKing: true)),
-      );
+      expect(const Piece(Side.red), isNot(const Piece(Side.red, isKing: true)));
 
       expect(
         const Move(Square(1, 1), Square(2, 2)),

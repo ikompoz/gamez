@@ -17,20 +17,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Work out which digit each letter stands for so the sum comes '
-      'out.',
-  rules: [
-    'Tap a letter, then tap a digit to assign it.',
-    'Every letter takes a different digit.',
-    'No word may begin with zero.',
-    'The puzzle is done when the addition is correct.',
-  ],
-  tips: [
-    'The leading letter of a longer answer is almost always 1.',
-    'Work the rightmost column first — it has no carry coming in.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g31Objective,
+  rules: [l.g31Rule1, l.g31Rule2, l.g31Rule3, l.g31Rule4],
+  tips: [l.g31Tip1, l.g31Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -126,17 +116,18 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
 
     return GameScaffold(
-      title: 'Alphametics',
-      rules: _rules,
+      title: l.game31Name,
+      rules: _rules(l),
       onRestart: _restart,
       confirmRestart: _game.assignedCount > 0 && !_game.isSolved,
       actions: [
         PopupMenuButton<int>(
           icon: const Icon(Icons.list),
-          tooltip: 'Choose puzzle',
+          tooltip: l.g31ChoosePuzzle,
           initialValue: _index,
           onSelected: _openPuzzle,
           itemBuilder: (_) => [
@@ -149,23 +140,23 @@ class _GameScreenState extends State<GameScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Reveal one letter',
+          tooltip: l.g31RevealLetter,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Letters',
+            label: l.g31Letters,
             value: '${_game.assignedCount}/${_game.letterCount}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Puzzle',
+            label: l.commonPuzzle,
             value: '${_index + 1}/${kAlphametics.length}',
           ),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -174,9 +165,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: '${_game.puzzle.display} — solved',
+              message: l.g31Solved(_game.puzzle.display),
               onPlayAgain: _nextPuzzle,
-              playAgainLabel: 'Next Puzzle',
+              playAgainLabel: l.commonNextPuzzle,
             )
           : null,
       body: SingleChildScrollView(
@@ -207,9 +198,10 @@ class _Sum extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = [...game.puzzle.addends, game.puzzle.sum];
+    final l = context.l10n;
 
     return Semantics(
-      label: 'Puzzle: ${game.puzzle.display}',
+      label: l.g31PuzzleLabel(game.puzzle.display),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -333,18 +325,16 @@ class _Total extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = game.addendTotal;
     final target = game.valueOf(game.puzzle.sum);
+    final l = context.l10n;
 
     if (total == null || target == null) {
-      return Text(
-        'Assign every letter to check the sum.',
-        style: theme.textTheme.bodySmall,
-      );
+      return Text(l.g31AssignAll, style: theme.textTheme.bodySmall);
     }
 
     final matches = total == target;
 
     return Text(
-      matches ? '$total — correct' : '$total, but the answer reads $target',
+      matches ? l.g31Correct(total) : l.g31Wrong(total, target),
       style: theme.textTheme.bodyMedium?.copyWith(
         color: matches ? GameColors.success : GameColors.danger,
         fontWeight: FontWeight.w600,
@@ -368,6 +358,7 @@ class _LetterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -376,9 +367,10 @@ class _LetterRow extends StatelessWidget {
       children: [
         for (final letter in game.letters)
           Semantics(
-            label:
-                'Letter $letter, '
-                '${game.digitFor(letter)?.toString() ?? 'unassigned'}',
+            label: l.commonCellState(
+              l.g31Letter(letter),
+              game.digitFor(letter)?.toString() ?? l.g31Unassigned,
+            ),
             button: true,
             selected: selected == letter,
             excludeSemantics: true,
@@ -457,7 +449,7 @@ class _DigitPad extends StatelessWidget {
               width: width,
               taken: false,
               onTap: onErase,
-              semanticLabel: 'Erase',
+              semanticLabel: context.l10n.commonErase,
             ),
           ],
         );
@@ -487,7 +479,14 @@ class _PadKey extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Semantics(
-      label: semanticLabel ?? 'Digit $label${taken ? ', in use' : ''}',
+      label:
+          semanticLabel ??
+          (taken
+              ? context.l10n.commonCellState(
+                  context.l10n.commonDigit(label),
+                  context.l10n.g31InUse,
+                )
+              : context.l10n.commonDigit(label)),
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,

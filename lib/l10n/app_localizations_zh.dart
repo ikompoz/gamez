@@ -2919,4 +2919,772 @@ class AppLocalizationsZh extends AppLocalizations {
   String g30CageAnchor(Object label) {
     return '笼子 $label';
   }
+
+  @override
+  String get commonCpu => '电脑';
+
+  @override
+  String get commonComputerWins => '电脑获胜。';
+
+  @override
+  String get commonComputerThinking => '电脑正在思考…';
+
+  @override
+  String get commonDraw => '平局。';
+
+  @override
+  String get commonYourTurnBlack => '轮到你了——你执黑。';
+
+  @override
+  String get commonWinningLine => '获胜连线';
+
+  @override
+  String get commonSelected => '已选中';
+
+  @override
+  String get commonCanMoveHere => '可以走到这里';
+
+  @override
+  String get commonPuzzle => '谜题';
+
+  @override
+  String get g31Objective => '找出每个字母代表的数字，让加法成立。';
+
+  @override
+  String get g31Rule1 => '点一个字母，再点一个数字来分配。';
+
+  @override
+  String get g31Rule2 => '每个字母对应不同的数字。';
+
+  @override
+  String get g31Rule3 => '任何单词都不能以 0 开头。';
+
+  @override
+  String get g31Rule4 => '加法成立时谜题即完成。';
+
+  @override
+  String get g31Tip1 => '结果比加数长时，它的首字母几乎总是 1。';
+
+  @override
+  String get g31Tip2 => '先算最右边一列——它没有进位。';
+
+  @override
+  String get g31ChoosePuzzle => '选择谜题';
+
+  @override
+  String get g31RevealLetter => '揭示一个字母';
+
+  @override
+  String get g31Letters => '字母';
+
+  @override
+  String g31Solved(Object puzzle) {
+    return '$puzzle——已解开';
+  }
+
+  @override
+  String g31PuzzleLabel(Object puzzle) {
+    return '谜题：$puzzle';
+  }
+
+  @override
+  String get g31AssignAll => '给所有字母分配数字后才能检查加法。';
+
+  @override
+  String g31Correct(Object total) {
+    return '$total——正确';
+  }
+
+  @override
+  String g31Wrong(Object total, Object target) {
+    return '$total，但结果是 $target';
+  }
+
+  @override
+  String g31Letter(Object letter) {
+    return '字母 $letter';
+  }
+
+  @override
+  String get g31Unassigned => '未分配';
+
+  @override
+  String get g31InUse => '已使用';
+
+  @override
+  String get g32Objective => '排列数字，使每行、每列和两条对角线的和都相等。';
+
+  @override
+  String get g32Rule1 => '点一个格子，再点一个数字放进去。';
+
+  @override
+  String get g32Rule2 => '每个数字恰好用一次。';
+
+  @override
+  String get g32Rule3 => '深色格子是给定的，不能移动。';
+
+  @override
+  String get g32Rule4 => '已在棋盘上的数字再次放置时会移过去。';
+
+  @override
+  String get g32Tip1 => '3×3 幻方的中心格总是中间数 5。';
+
+  @override
+  String get g32Tip2 => '已填满但和不对的线会显示为红色。';
+
+  @override
+  String g32LevelOption(Object rows, Object cols, Object total) {
+    return '$rows×$cols · 和为 $total';
+  }
+
+  @override
+  String get g32FillOne => '填一个格子';
+
+  @override
+  String get g32Placed => '已放';
+
+  @override
+  String get g32Lines => '连线';
+
+  @override
+  String g32Won(Object total) {
+    return '每条线的和都是 $total';
+  }
+
+  @override
+  String g32MustSum(Object total) {
+    return '每条线的和必须是 $total。';
+  }
+
+  @override
+  String get g32Given => '给定';
+
+  @override
+  String get g32LineWrong => '连线错误';
+
+  @override
+  String g32Number(Object number) {
+    return '数字 $number';
+  }
+
+  @override
+  String get g32PlacedState => '已放置';
+
+  @override
+  String get g33Objective => '根据给出的输入，算出电路的输出。';
+
+  @override
+  String get g33Rule1 => '每轮给出输入位，沿着逻辑门逐个推算。';
+
+  @override
+  String get g33Rule2 => '然后预测输出：点 0 或 1。';
+
+  @override
+  String get g33Rule3 => '作答后，导线会亮起，显示实际结果。';
+
+  @override
+  String g33Rule4(Object count) {
+    return '连续答对会累积连胜。$count 个手工电路之后是“随机电路”：每轮都换新的。';
+  }
+
+  @override
+  String get g33Tip1 => '从上往下算，边算边记下每根导线的值。';
+
+  @override
+  String get g33Tip2 => 'NAND 和 NOR 就是把 AND 和 OR 的结果取反。';
+
+  @override
+  String get g33ChooseCircuit => '选择电路';
+
+  @override
+  String get g33RandomOption => '随机电路（每轮更换）';
+
+  @override
+  String get g33RandomCircuit => '随机电路';
+
+  @override
+  String g33HalfAdder(Object formula) {
+    return '半加器进位：$formula';
+  }
+
+  @override
+  String get g33Majority => '多数表决：两个及以上输入为 1';
+
+  @override
+  String g33Correct(Object value) {
+    return '正确——输出是 $value';
+  }
+
+  @override
+  String g33WrongOutput(Object value, Object guess) {
+    return '输出是 $value，不是 $guess';
+  }
+
+  @override
+  String get g33NextCircuit => '下一个电路';
+
+  @override
+  String g33Depth(num count, Object depth) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '深度 $depth · $count 个门',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g33Another => '换一个电路';
+
+  @override
+  String get g33NewInputs => '新输入，同一电路';
+
+  @override
+  String g33Input(Object name, Object value) {
+    return '输入 $name，$value';
+  }
+
+  @override
+  String g33Step(Object wire, Object gate, Object inputs) {
+    return '$wire：$inputs 的 $gate';
+  }
+
+  @override
+  String g33TwoInputs(Object a, Object b) {
+    return '$a 和 $b';
+  }
+
+  @override
+  String get g33Question => '电路输出什么？';
+
+  @override
+  String g33Answer(Object value) {
+    return '答案 $value';
+  }
+
+  @override
+  String get g33HintAnd => '只有两个输入都为 1 时输出才是 1。';
+
+  @override
+  String get g33HintOr => '至少一个输入为 1 时输出为 1。';
+
+  @override
+  String get g33HintNot => '输出是 A 取反。B 没有接入。';
+
+  @override
+  String get g33HintXor => '两个输入不同时输出为 1。';
+
+  @override
+  String get g33HintNand => '只有两个输入都为 1 时输出才是 0。';
+
+  @override
+  String get g33HintAndOr => '先对前两个做 AND，再与 C 做 OR。';
+
+  @override
+  String get g33HintAndBOrC => '先对后两个做 OR，再与 A 做 AND。';
+
+  @override
+  String get g33HintNotXor => '先把 A 取反，再与 B 做 XOR。';
+
+  @override
+  String get g33HintXorNotC => 'A 和 B 必须不同，且 C 必须为 0。';
+
+  @override
+  String get g33HintNor => '只有两个输入都为 0 时 NOR 才是 1。';
+
+  @override
+  String get g33HintHalfAdder => 'A 必须为 1，且 B、C 中恰好一个为 1。';
+
+  @override
+  String get g33HintMajority => '三个输入中至少两个为 1 时输出为 1。';
+
+  @override
+  String get g33HintRandom => '一次算一个门，记下每根导线。';
+
+  @override
+  String get g34Objective => '从堆里取物。拿走最后一个的结果由你选择的规则决定。';
+
+  @override
+  String get g34Rule1 => '轮到你时，从同一堆中取任意个。';
+
+  @override
+  String get g34Rule2 => '至少要取一个。';
+
+  @override
+  String get g34Rule3 => '电脑的尼姆下法完美——绝不错过获胜机会。';
+
+  @override
+  String get g34Rule4 => '可在菜单中切换“最后一个赢”和“最后一个输”。';
+
+  @override
+  String get g34Tip1 => '当所有堆数异或结果为 0 时，这个局面对你不利。';
+
+  @override
+  String get g34Tip2 => '与其贪多，不如把平衡局面留给电脑。';
+
+  @override
+  String g34TakeFrom(Object pile) {
+    return '从第 $pile 堆取。';
+  }
+
+  @override
+  String g34ComputerTook(Object count, Object pile) {
+    return '电脑从第 $pile 堆取了 $count 个。';
+  }
+
+  @override
+  String get g34TapPile => '点一堆从中取物。';
+
+  @override
+  String get g34ScoringRule => '胜负规则';
+
+  @override
+  String get g34Left => '剩余';
+
+  @override
+  String get g34WonBanner => '你击败了完美对手';
+
+  @override
+  String get g34LostNormal => '电脑拿走了最后一个';
+
+  @override
+  String get g34LostMisere => '最后一个落到了你手里';
+
+  @override
+  String g34Pile(num count, Object pile) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $pile 堆，$count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g34Take(Object count) {
+    return '取 $count 个';
+  }
+
+  @override
+  String get g34RuleNormal => '最后一个赢';
+
+  @override
+  String get g34RuleNormalDesc => '拿走最后一个即获胜。';
+
+  @override
+  String get g34RuleMisere => '最后一个输';
+
+  @override
+  String get g34RuleMisereDesc => '被迫拿走最后一个的人输。';
+
+  @override
+  String get g35Objective => '比电脑围住更多的格子。';
+
+  @override
+  String get g35Rule1 => '点两点之间，画出离手指最近的边。';
+
+  @override
+  String get g35Rule2 => '画上格子的第四条边就占领它——并且再走一次。';
+
+  @override
+  String get g35Rule3 => '所有边都画完时游戏结束。';
+
+  @override
+  String get g35Rule4 => '格子多者获胜。';
+
+  @override
+  String get g35Tip1 => '别画格子的第三条边：那等于把它送出去。';
+
+  @override
+  String get g35Tip2 => '后期先打开最短的链，送出的格子最少。';
+
+  @override
+  String get g35YourTurn => '轮到你了——点两点之间。';
+
+  @override
+  String g35Level(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '平局，各 $count 格',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g35EdgeAcross(Object row, Object col) {
+    return '从第 $row 行第 $col 列起的横边';
+  }
+
+  @override
+  String g35EdgeDown(Object row, Object col) {
+    return '从第 $row 行第 $col 列起的竖边';
+  }
+
+  @override
+  String get g35Drawn => '已画';
+
+  @override
+  String get g35Open => '未画';
+
+  @override
+  String get g36Objective => '抢在电脑之前把你的棋子连成一线。';
+
+  @override
+  String get g36Rule1 => '你执 X，总是先手。';
+
+  @override
+  String get g36Rule2 => '点空格放下你的棋子。';
+
+  @override
+  String get g36Rule3 => '经典模式需连成三子；五子棋模式需在 5×5 棋盘上连成四子。';
+
+  @override
+  String get g36Rule4 => '连线可以是横、竖或斜。';
+
+  @override
+  String get g36Tip1 => '3×3 模式下电脑完美无缺——你最多只能逼平。';
+
+  @override
+  String get g36Tip2 => '3×3 模式下，先占中心是最强开局。';
+
+  @override
+  String get g36YourTurn => '轮到你了——你执 X。';
+
+  @override
+  String get g36Variant => '模式';
+
+  @override
+  String get g36WinDrawLoss => '胜/平/负';
+
+  @override
+  String get g36DrawBanner => '谁都没能连成一线';
+
+  @override
+  String get g36Won => '你先连成了';
+
+  @override
+  String get g36Lost => '电脑先连成了';
+
+  @override
+  String get g36Gomoku => '五子棋 5×5';
+
+  @override
+  String get g37Objective => '抢在电脑之前把五颗棋子连成一线。';
+
+  @override
+  String get g37Rule1 => '你执黑（●），总是先手。';
+
+  @override
+  String get g37Rule2 => '点交叉点落子。';
+
+  @override
+  String get g37Rule3 => '五子连线可以是横、竖或斜。';
+
+  @override
+  String get g37Rule4 => '棋子不会被吃掉或移走。';
+
+  @override
+  String get g37Tip1 => '活三（两端都空的三子）若不理会，就会变成挡不住的四。';
+
+  @override
+  String get g37Tip2 => '注意每条线的两端；两头都被堵死的连子永远成不了五。';
+
+  @override
+  String get g37Tip3 => '撤销会同时收回你的一步和电脑的应手。';
+
+  @override
+  String get g37Full => '棋盘已满——平局。';
+
+  @override
+  String get g37WinLoss => '胜/负';
+
+  @override
+  String get g37DrawBanner => '双方都没能连成五子';
+
+  @override
+  String get g37Won => '五子连珠';
+
+  @override
+  String get g37Lost => '电脑先连成了五子';
+
+  @override
+  String get g37BlackStone => '黑子';
+
+  @override
+  String get g37WhiteStone => '白子';
+
+  @override
+  String get g38Objective => '终局时棋盘上你的棋子要比电脑多。';
+
+  @override
+  String get g38Rule1 => '你执黑（●），总是先手。';
+
+  @override
+  String get g38Rule2 => '每步都必须把电脑的一排棋子夹在你新下的棋子和你已有的棋子之间。';
+
+  @override
+  String get g38Rule3 => '被夹住的棋子会同时在各个方向翻成你的颜色。';
+
+  @override
+  String get g38Rule4 => '没有合法着法时你须停一手，由对方再下。';
+
+  @override
+  String get g38Rule5 => '双方都无棋可下时游戏结束。';
+
+  @override
+  String get g38Tip1 => '角上的棋子永远不会被翻转——它们是棋盘上最强的位置。';
+
+  @override
+  String get g38Tip2 => '别下在空角旁边的格子，那通常会把角送给对方。';
+
+  @override
+  String get g38Tip3 => '早期大幅领先是陷阱。中盘棋子少，往往意味着后面选择更多。';
+
+  @override
+  String g38DrawEach(Object count) {
+    return '平局——各 $count 子。';
+  }
+
+  @override
+  String g38YouWin(Object you, Object cpu) {
+    return '你以 $you–$cpu 获胜。';
+  }
+
+  @override
+  String g38ComputerWins(Object cpu, Object you) {
+    return '电脑以 $cpu–$you 获胜。';
+  }
+
+  @override
+  String get g38Passed => '电脑无棋可下——又轮到你了。';
+
+  @override
+  String get g38DrawBanner => '棋盘平分秋色';
+
+  @override
+  String get g38Won => '你的棋子更多';
+
+  @override
+  String get g38Lost => '电脑的棋子更多';
+
+  @override
+  String get g38BlackDisc => '黑子';
+
+  @override
+  String get g38WhiteDisc => '白子';
+
+  @override
+  String get g38Playable => '可落子';
+
+  @override
+  String get g39Objective => '找出强制将死的着法。白方总是先走。';
+
+  @override
+  String get g39Rule1 => '点你的一枚棋子，再点它要去的格子。';
+
+  @override
+  String get g39Rule2 => '它能合法到达的格子会被标出。';
+
+  @override
+  String get g39Rule3 => '一步杀只需一步；两步杀则要在黑方应对后再走一步。';
+
+  @override
+  String get g39Rule4 => '任何真正将死的着法都算对，不只是预存的答案。';
+
+  @override
+  String get g39Tip1 => '先找将军的着法，再看哪一步王无法应对。';
+
+  @override
+  String get g39Tip2 => '没有逃跑格的王常常是被自己的棋子堵死的。';
+
+  @override
+  String get g39Tip3 => '如果想看答案，“显示答案”会演示解法。';
+
+  @override
+  String get g39Solved => '将死——下得好。';
+
+  @override
+  String get g39FinishIt => '现在完成将杀。';
+
+  @override
+  String g39Replied(Object move) {
+    return '黑方应了 $move。现在完成将杀。';
+  }
+
+  @override
+  String get g39Wrong => '不是这步——再试一次。';
+
+  @override
+  String get g39Puzzles => '谜题';
+
+  @override
+  String g39AllOption(Object count) {
+    return '全部谜题（$count）';
+  }
+
+  @override
+  String g39MateIn1Option(Object count) {
+    return '一步杀（$count）';
+  }
+
+  @override
+  String g39MateIn2Option(Object count) {
+    return '两步杀——更难（$count）';
+  }
+
+  @override
+  String get g39Reveal => '显示答案';
+
+  @override
+  String get g39MateIn1 => '一步杀';
+
+  @override
+  String get g39MateIn2 => '两步杀';
+
+  @override
+  String get g39Previous => '上一题';
+
+  @override
+  String get g39Next => '下一题';
+
+  @override
+  String g39Title1(Object piece) {
+    return '一步杀——$piece';
+  }
+
+  @override
+  String g39Title2(Object piece) {
+    return '两步杀——$piece';
+  }
+
+  @override
+  String g39Hint1(Object piece, Object square) {
+    return '关键棋子：$square 上的$piece。它有一步可立即结束对局。';
+  }
+
+  @override
+  String g39Hint2(Object piece, Object square) {
+    return '关键棋子：$square 上的$piece。从它开始——黑方怎么应都会被将死。';
+  }
+
+  @override
+  String get g39King => '王';
+
+  @override
+  String get g39Queen => '后';
+
+  @override
+  String get g39Rook => '车';
+
+  @override
+  String get g39Bishop => '象';
+
+  @override
+  String get g39Knight => '马';
+
+  @override
+  String get g39Pawn => '兵';
+
+  @override
+  String get g39WhiteKing => '白王';
+
+  @override
+  String get g39WhiteQueen => '白后';
+
+  @override
+  String get g39WhiteRook => '白车';
+
+  @override
+  String get g39WhiteBishop => '白象';
+
+  @override
+  String get g39WhiteKnight => '白马';
+
+  @override
+  String get g39WhitePawn => '白兵';
+
+  @override
+  String get g39BlackKing => '黑王';
+
+  @override
+  String get g39BlackQueen => '黑后';
+
+  @override
+  String get g39BlackRook => '黑车';
+
+  @override
+  String get g39BlackBishop => '黑象';
+
+  @override
+  String get g39BlackKnight => '黑马';
+
+  @override
+  String get g39BlackPawn => '黑兵';
+
+  @override
+  String get g40Objective => '吃光电脑的所有棋子，或让它无子可走。';
+
+  @override
+  String get g40Rule1 => '你执红棋先走，向棋盘上方前进。';
+
+  @override
+  String get g40Rule2 => '棋子沿斜线走一格，落在深色格上。';
+
+  @override
+  String get g40Rule3 => '跳过相邻的对方棋子即可吃掉它。';
+
+  @override
+  String get g40Rule4 => '吃子是强制的——能跳就必须跳。';
+
+  @override
+  String get g40Rule5 => '能连跳就必须在同一回合继续跳。';
+
+  @override
+  String get g40Rule6 => '走到对方底线的棋子升为王，王可前后移动。';
+
+  @override
+  String get g40Tip1 => '由于必须吃子，送出一子能把电脑引到它不想去的地方。';
+
+  @override
+  String get g40Tip2 => '守住你的底线，电脑就无法升王。';
+
+  @override
+  String get g40Tip3 => '连续 80 回合无吃子、无普通棋子移动，判为平局。';
+
+  @override
+  String get g40DrawStatus => '平局——很久没有进展。';
+
+  @override
+  String get g40KeepJumping => '继续跳——必须的。';
+
+  @override
+  String get g40MustCapture => '你必须吃子。';
+
+  @override
+  String get g40YourTurn => '轮到你了——你执红。';
+
+  @override
+  String get g40DrawBanner => '双方都无法取得进展';
+
+  @override
+  String get g40Won => '你清空了棋盘';
+
+  @override
+  String get g40Lost => '电脑清空了棋盘';
+
+  @override
+  String get g40RedPiece => '红子';
+
+  @override
+  String get g40RedKing => '红王';
+
+  @override
+  String get g40BlackPiece => '黑子';
+
+  @override
+  String get g40BlackKing => '黑王';
+
+  @override
+  String get g40Movable => '可移动';
 }

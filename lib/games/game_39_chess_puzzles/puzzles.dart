@@ -13,12 +13,10 @@
 library;
 
 /// A single mating puzzle. White is always to move.
+///
+/// The screen titles a puzzle and hints at it from [keyPiece] and
+/// [keySquare], in the player's language.
 class ChessPuzzle {
-  final String title;
-
-  /// A nudge towards the idea, without naming the move.
-  final String hint;
-
   /// The key move in algebraic form, e.g. `e1e8`.
   ///
   /// Used for the reveal button and checked by the tests; the game judges
@@ -32,19 +30,29 @@ class ChessPuzzle {
   final List<String> board;
 
   const ChessPuzzle({
-    required this.title,
-    required this.hint,
     required this.solution,
     required this.movesToMate,
     required this.board,
   });
+
+  /// The square the key move starts from, e.g. `c4`.
+  String get keySquare => solution.substring(0, 2);
+
+  /// The piece that makes the key move, as a lowercase letter: `k`, `q`,
+  /// `r`, `b`, `n` or `p`.
+  String get keyPiece {
+    final col = keySquare.codeUnitAt(0) - 'a'.codeUnitAt(0);
+    final row = 8 - int.parse(keySquare[1]);
+    return board[row][col].toLowerCase();
+  }
+
+  /// Tells puzzles apart in test output.
+  String get id => 'mate in $movesToMate, $solution'; // l10n-ignore
 }
 
 /// Twenty verified puzzles: fourteen mate-in-1 and six mate-in-2.
 const List<ChessPuzzle> kChessPuzzles = [
   ChessPuzzle(
-    title: 'Mate in 1 — Rook',
-    hint: 'The rook on c4 has a move that ends it immediately.',
     solution: 'c4h4',
     movesToMate: 1,
     board: [
@@ -59,8 +67,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on d7 has a move that ends it immediately.',
     solution: 'd7b7',
     movesToMate: 1,
     board: [
@@ -75,8 +81,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on d7 has a move that ends it immediately.',
     solution: 'd7g7',
     movesToMate: 1,
     board: [
@@ -91,8 +95,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on a2 has a move that ends it immediately.',
     solution: 'a2h2',
     movesToMate: 1,
     board: [
@@ -107,8 +109,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on h1 has a move that ends it immediately.',
     solution: 'h1b1',
     movesToMate: 1,
     board: [
@@ -123,8 +123,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on e3 has a move that ends it immediately.',
     solution: 'e3e8',
     movesToMate: 1,
     board: [
@@ -139,8 +137,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on c5 has a move that ends it immediately.',
     solution: 'c5e7',
     movesToMate: 1,
     board: [
@@ -155,8 +151,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Rook',
-    hint: 'The rook on h4 has a move that ends it immediately.',
     solution: 'h4a4',
     movesToMate: 1,
     board: [
@@ -171,8 +165,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Rook',
-    hint: 'The rook on a1 has a move that ends it immediately.',
     solution: 'a1h1',
     movesToMate: 1,
     board: [
@@ -187,8 +179,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Rook',
-    hint: 'The rook on e7 has a move that ends it immediately.',
     solution: 'e7e8',
     movesToMate: 1,
     board: [
@@ -203,8 +193,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on h6 has a move that ends it immediately.',
     solution: 'h6a6',
     movesToMate: 1,
     board: [
@@ -219,8 +207,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Rook',
-    hint: 'The rook on a1 has a move that ends it immediately.',
     solution: 'a1a8',
     movesToMate: 1,
     board: [
@@ -235,8 +221,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Queen',
-    hint: 'The queen on f3 has a move that ends it immediately.',
     solution: 'f3h5',
     movesToMate: 1,
     board: [
@@ -251,8 +235,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 1 — Rook',
-    hint: 'The rook on c4 has a move that ends it immediately.',
     solution: 'c4a4',
     movesToMate: 1,
     board: [
@@ -267,8 +249,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 2 — Rook',
-    hint: 'Start with the rook on b2. Every black reply runs into mate.',
     solution: 'b2b7',
     movesToMate: 2,
     board: [
@@ -283,8 +263,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 2 — Rook',
-    hint: 'Start with the rook on e1. Every black reply runs into mate.',
     solution: 'e1c1',
     movesToMate: 2,
     board: [
@@ -299,8 +277,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 2 — Rook',
-    hint: 'Start with the rook on b1. Every black reply runs into mate.',
     solution: 'b1b6',
     movesToMate: 2,
     board: [
@@ -315,8 +291,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 2 — King',
-    hint: 'Start with the king on a4. Every black reply runs into mate.',
     solution: 'a4b3',
     movesToMate: 2,
     board: [
@@ -331,8 +305,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 2 — Rook',
-    hint: 'Start with the rook on f1. Every black reply runs into mate.',
     solution: 'f1b1',
     movesToMate: 2,
     board: [
@@ -347,8 +319,6 @@ const List<ChessPuzzle> kChessPuzzles = [
     ],
   ),
   ChessPuzzle(
-    title: 'Mate in 2 — Rook',
-    hint: 'Start with the rook on b7. Every black reply runs into mate.',
     solution: 'b7b2',
     movesToMate: 2,
     board: [

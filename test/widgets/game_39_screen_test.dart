@@ -8,6 +8,8 @@ import 'package:gamez/games/game_39_chess_puzzles/logic.dart';
 import 'package:gamez/games/game_39_chess_puzzles/puzzles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _en = lookupAppLocalizations(const Locale('en'));
+
 Future<void> _pumpGame(WidgetTester tester, {int puzzle = 0}) async {
   await tester.pumpWidget(MaterialApp(home: GameScreen(initialPuzzle: puzzle)));
   await tester.pump();
@@ -68,8 +70,14 @@ void main() {
   testWidgets('shows the puzzle title and hint', (tester) async {
     await _pumpGame(tester);
 
-    expect(find.text(kChessPuzzles.first.title), findsOneWidget);
-    expect(find.text(kChessPuzzles.first.hint), findsOneWidget);
+    expect(
+      find.text(chessPuzzleTitle(_en, kChessPuzzles.first)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(chessPuzzleHint(_en, kChessPuzzles.first)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('renders all 64 squares with the pieces in place', (
@@ -167,7 +175,7 @@ void main() {
     await tester.pump();
 
     expect(_pillValue(tester, 'PUZZLE'), '2/20');
-    expect(find.text(kChessPuzzles[1].title), findsOneWidget);
+    expect(find.text(chessPuzzleTitle(_en, kChessPuzzles[1])), findsOneWidget);
   });
 
   testWidgets('the previous arrow wraps to the last puzzle', (tester) async {

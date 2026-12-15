@@ -27,21 +27,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Get five of your stones in a row before the computer does.',
-  rules: [
-    'You are black (●) and always move first.',
-    'Tap an intersection to place a stone.',
-    'A line of five may run across, down or diagonally.',
-    'Stones are never captured or removed.',
-  ],
-  tips: [
-    'An open three — three stones with space at both ends — becomes an '
-        'unstoppable four if it is ignored.',
-    'Watch both ends of every line you build; a run walled off on both '
-        'sides can never reach five.',
-    'Undo takes back your move and the computer’s reply together.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g37Objective,
+  rules: [l.g37Rule1, l.g37Rule2, l.g37Rule3, l.g37Rule4],
+  tips: [l.g37Tip1, l.g37Tip2, l.g37Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -166,47 +155,55 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
-    if (_game.isDraw) return 'The board is full — a draw.';
-    if (_game.winner == Stone.black) return 'You win!';
-    if (_game.winner == Stone.white) return 'The computer wins.';
-    if (_thinking) return 'The computer is thinking…';
-    return 'Your turn — you are black.';
+  String _status(AppLocalizations l) {
+    if (_game.isDraw) return l.g37Full;
+    if (_game.winner == Stone.black) return l.commonYouWin;
+    if (_game.winner == Stone.white) return l.commonComputerWins;
+    if (_thinking) return l.commonComputerThinking;
+    return l.commonYourTurnBlack;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Gomoku',
-      rules: _rules,
+      title: l.game37Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: !_game.isOver && _game.stonesPlaced > 0,
       actions: [
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: l.commonUndo,
           onPressed: _game.stonesPlaced > 0 && !_thinking ? _undo : null,
         ),
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.difficulty,
           onSelected: _setDifficulty,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(levelName(l, difficulty)),
+              ),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
+          ScorePill.number(
+            label: l.commonStreak,
+            value: _streak,
+            highlighted: true,
+          ),
           ScorePill(
-            label: 'W/L',
+            label: l.g37WinLoss,
             value: '${_game.playerWins}/${_game.computerWins}',
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -218,14 +215,14 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameOutcome.won
                   : GameOutcome.lost,
               message: _game.isDraw
-                  ? 'Neither side could make five'
+                  ? l.g37DrawBanner
                   : _game.winner == Stone.black
-                  ? 'Five in a row'
-                  : 'The computer got five first',
+                  ? l.g37Won
+                  : l.g37Lost,
               isNewRecord:
                   _game.winner == Stone.black && _streak == _bestStreak,
               onPlayAgain: _newGame,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       // A warm comic board, the same by day and night.
@@ -235,7 +232,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Board(game: _game, onTap: _onCellTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
@@ -310,7 +307,7 @@ class _Board extends StatelessWidget {
                       width: step,
                       height: step,
                       child: Semantics(
-                        label: _describe(row, col),
+                        label: _describe(context.l10n, row, col),
                         button: game.stoneAt(row, col) == null && !game.isOver,
                         excludeSemantics: true,
                         onTap: () => onTap(row, col),
@@ -325,18 +322,21 @@ class _Board extends StatelessWidget {
     );
   }
 
-  String _describe(int row, int col) {
+  String _describe(AppLocalizations l, int row, int col) {
     final stone = game.stoneAt(row, col);
     final content = switch (stone) {
-      Stone.black => 'black',
-      Stone.white => 'white',
-      null => 'empty',
+      Stone.black => l.g37BlackStone,
+      Stone.white => l.g37WhiteStone,
+      null => l.commonEmpty,
     };
 
     final winning = game.winningLine.contains(Move(row, col));
 
-    return 'Row ${row + 1}, column ${col + 1}, $content'
-        '${winning ? ', winning line' : ''}';
+    return [
+      l.commonCellAt(row + 1, col + 1),
+      content,
+      if (winning) l.commonWinningLine,
+    ].join(', ');
   }
 }
 

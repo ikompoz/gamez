@@ -8,14 +8,18 @@ library;
 
 import 'dart:math';
 
+/// The wire that carries a circuit's answer. Wire and gate names are
+/// notation, the same in every language.
+const kOutputWire = 'OUT'; // l10n-ignore
+
 /// The kinds of gate a circuit can use.
 enum GateType {
-  and(label: 'AND', arity: 2),
-  or(label: 'OR', arity: 2),
-  not(label: 'NOT', arity: 1),
-  xor(label: 'XOR', arity: 2),
-  nand(label: 'NAND', arity: 2),
-  nor(label: 'NOR', arity: 2);
+  and(label: 'AND', arity: 2), // l10n-ignore
+  or(label: 'OR', arity: 2), // l10n-ignore
+  not(label: 'NOT', arity: 1), // l10n-ignore
+  xor(label: 'XOR', arity: 2), // l10n-ignore
+  nand(label: 'NAND', arity: 2), // l10n-ignore
+  nor(label: 'NOR', arity: 2); // l10n-ignore
 
   /// How the gate is written on screen.
   final String label;
@@ -62,9 +66,34 @@ class GateStep {
   });
 }
 
+/// A circuit that the screen calls by a name rather than its formula.
+enum CircuitName { halfAdder, majority, random }
+
+/// The nudge a circuit gives on request; the screen words it.
+enum CircuitHint {
+  and,
+  or,
+  not,
+  xor,
+  nand,
+  andThenOr,
+  orThenAnd,
+  notThenXor,
+  xorAndNotC,
+  nor,
+  halfAdder,
+  majority,
+  random,
+}
+
 /// A circuit puzzle: given the inputs, work out the output bit.
 class Circuit {
+  /// The circuit as a formula, e.g. `(A AND B) OR C`. Gate names are
+  /// notation and read the same in every language.
   final String title;
+
+  /// Set when the screen heads the circuit with a name of its own.
+  final CircuitName? name;
 
   /// How many input switches the circuit has.
   final int inputCount;
@@ -72,13 +101,14 @@ class Circuit {
   final List<GateStep> steps;
 
   /// A nudge shown on request.
-  final String hint;
+  final CircuitHint hint;
 
   const Circuit({
     required this.title,
     required this.inputCount,
     required this.steps,
     required this.hint,
+    this.name,
   });
 
   /// Names of the input switches: A, B, C…
@@ -295,106 +325,116 @@ class LogicGatesGame {
 /// eight, of which six were a single gate.
 const List<Circuit> kCircuits = [
   Circuit(
-    title: 'A AND B',
+    title: 'A AND B', // l10n-ignore
     inputCount: 2,
-    steps: [GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: 'OUT')],
-    hint: 'Output is 1 only when both inputs are 1.',
+    steps: [
+      GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: kOutputWire),
+    ],
+    hint: CircuitHint.and,
   ),
   Circuit(
-    title: 'A OR B',
+    title: 'A OR B', // l10n-ignore
     inputCount: 2,
-    steps: [GateStep(gate: GateType.or, inputA: 0, inputB: 1, name: 'OUT')],
-    hint: 'Output is 1 when at least one input is 1.',
+    steps: [
+      GateStep(gate: GateType.or, inputA: 0, inputB: 1, name: kOutputWire),
+    ],
+    hint: CircuitHint.or,
   ),
   Circuit(
-    title: 'NOT A',
+    title: 'NOT A', // l10n-ignore
     inputCount: 2,
-    steps: [GateStep(gate: GateType.not, inputA: 0, name: 'OUT')],
-    hint: 'Output is the inverse of A. B is not connected.',
+    steps: [GateStep(gate: GateType.not, inputA: 0, name: kOutputWire)],
+    hint: CircuitHint.not,
   ),
   Circuit(
-    title: 'A XOR B',
+    title: 'A XOR B', // l10n-ignore
     inputCount: 2,
-    steps: [GateStep(gate: GateType.xor, inputA: 0, inputB: 1, name: 'OUT')],
-    hint: 'Output is 1 when the inputs differ.',
+    steps: [
+      GateStep(gate: GateType.xor, inputA: 0, inputB: 1, name: kOutputWire),
+    ],
+    hint: CircuitHint.xor,
   ),
   Circuit(
-    title: 'A NAND B',
+    title: 'A NAND B', // l10n-ignore
     inputCount: 2,
-    steps: [GateStep(gate: GateType.nand, inputA: 0, inputB: 1, name: 'OUT')],
-    hint: 'Output is 0 only when both inputs are 1.',
+    steps: [
+      GateStep(gate: GateType.nand, inputA: 0, inputB: 1, name: kOutputWire),
+    ],
+    hint: CircuitHint.nand,
   ),
   Circuit(
-    title: '(A AND B) OR C',
+    title: '(A AND B) OR C', // l10n-ignore
     inputCount: 3,
     steps: [
       GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: 'W1'),
-      GateStep(gate: GateType.or, inputA: 3, inputB: 2, name: 'OUT'),
+      GateStep(gate: GateType.or, inputA: 3, inputB: 2, name: kOutputWire),
     ],
-    hint: 'AND the first two, then OR that with C.',
+    hint: CircuitHint.andThenOr,
   ),
   Circuit(
-    title: 'A AND (B OR C)',
+    title: 'A AND (B OR C)', // l10n-ignore
     inputCount: 3,
     steps: [
       GateStep(gate: GateType.or, inputA: 1, inputB: 2, name: 'W1'),
-      GateStep(gate: GateType.and, inputA: 0, inputB: 3, name: 'OUT'),
+      GateStep(gate: GateType.and, inputA: 0, inputB: 3, name: kOutputWire),
     ],
-    hint: 'OR the last two, then AND that with A.',
+    hint: CircuitHint.orThenAnd,
   ),
   Circuit(
-    title: '(NOT A) XOR B',
+    title: '(NOT A) XOR B', // l10n-ignore
     inputCount: 2,
     steps: [
       GateStep(gate: GateType.not, inputA: 0, name: 'W1'),
-      GateStep(gate: GateType.xor, inputA: 2, inputB: 1, name: 'OUT'),
+      GateStep(gate: GateType.xor, inputA: 2, inputB: 1, name: kOutputWire),
     ],
-    hint: 'Invert A first, then XOR the result with B.',
+    hint: CircuitHint.notThenXor,
   ),
   // The four levels the spec asks for that were missing. The first three
   // are depth 2 like the ones above but wire three gates rather than two;
   // Majority is the only depth-3 circuit in the set.
   Circuit(
-    title: '(A XOR B) AND (NOT C)',
+    title: '(A XOR B) AND (NOT C)', // l10n-ignore
     inputCount: 3,
     steps: [
       GateStep(gate: GateType.xor, inputA: 0, inputB: 1, name: 'W1'),
       GateStep(gate: GateType.not, inputA: 2, name: 'W2'),
-      GateStep(gate: GateType.and, inputA: 3, inputB: 4, name: 'OUT'),
+      GateStep(gate: GateType.and, inputA: 3, inputB: 4, name: kOutputWire),
     ],
-    hint: 'A and B must differ, and C must be 0.',
+    hint: CircuitHint.xorAndNotC,
   ),
   Circuit(
-    title: '(A NAND B) NOR (B AND C)',
+    title: '(A NAND B) NOR (B AND C)', // l10n-ignore
     inputCount: 3,
     steps: [
       GateStep(gate: GateType.nand, inputA: 0, inputB: 1, name: 'W1'),
       GateStep(gate: GateType.and, inputA: 1, inputB: 2, name: 'W2'),
-      GateStep(gate: GateType.nor, inputA: 3, inputB: 4, name: 'OUT'),
+      GateStep(gate: GateType.nor, inputA: 3, inputB: 4, name: kOutputWire),
     ],
-    hint: 'NOR is 1 only when both of its inputs are 0.',
+    hint: CircuitHint.nor,
   ),
   Circuit(
-    title: 'Half adder carry: (A AND B) XOR (A AND C)',
+    title: '(A AND B) XOR (A AND C)', // l10n-ignore
+    name: CircuitName.halfAdder,
     inputCount: 3,
     steps: [
       GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: 'W1'),
       GateStep(gate: GateType.and, inputA: 0, inputB: 2, name: 'W2'),
-      GateStep(gate: GateType.xor, inputA: 3, inputB: 4, name: 'OUT'),
+      GateStep(gate: GateType.xor, inputA: 3, inputB: 4, name: kOutputWire),
     ],
-    hint: 'A must be 1, and exactly one of B or C.',
+    hint: CircuitHint.halfAdder,
   ),
   Circuit(
-    title: 'Majority: two or more inputs are 1',
+    title: '(A AND B) OR (B AND C) OR (A AND C)', // l10n-ignore
+    name: CircuitName.majority,
     inputCount: 3,
     steps: [
       GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: 'W1'),
       GateStep(gate: GateType.and, inputA: 1, inputB: 2, name: 'W2'),
       GateStep(gate: GateType.and, inputA: 0, inputB: 2, name: 'W3'),
       GateStep(gate: GateType.or, inputA: 3, inputB: 4, name: 'W4'),
-      GateStep(gate: GateType.or, inputA: 6, inputB: 5, name: 'OUT'),
+      GateStep(gate: GateType.or, inputA: 6, inputB: 5, name: kOutputWire),
     ],
-    hint: 'Output is 1 when at least two of the three inputs are 1.',
+    hint: CircuitHint.majority,
   ),
 ];
 
@@ -430,16 +470,17 @@ Circuit makeCircuit(
           gate: gate,
           inputA: a,
           inputB: gate.arity == 2 ? b : -1,
-          name: g == gates - 1 ? 'OUT' : String.fromCharCode(0x50 + g),
+          name: g == gates - 1 ? kOutputWire : String.fromCharCode(0x50 + g),
         ),
       );
     }
     if (steps.length != gates) continue;
     final circuit = Circuit(
-      title: 'Random circuit',
+      title: 'random', // l10n-ignore
+      name: CircuitName.random,
       inputCount: inputs,
       steps: steps,
-      hint: 'Work one gate at a time, writing each wire down.',
+      hint: CircuitHint.random,
     );
     if (circuit.depth >= minDepth &&
         !circuit.isConstant &&

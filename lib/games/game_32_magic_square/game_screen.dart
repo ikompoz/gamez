@@ -19,20 +19,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Arrange the numbers so every row, column and both diagonals '
-      'add up to the same total.',
-  rules: [
-    'Tap a square, then tap a number to place it.',
-    'Each number is used exactly once.',
-    'Dark squares were dealt for you and cannot be moved.',
-    'A number already on the board moves when you place it again.',
-  ],
-  tips: [
-    'The middle square of a 3×3 is always the middle number, 5.',
-    'A line that is already full and wrong will show in red.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g32Objective,
+  rules: [l.g32Rule1, l.g32Rule2, l.g32Rule3, l.g32Rule4],
+  tips: [l.g32Tip1, l.g32Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -135,16 +125,17 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Magic Square',
-      rules: _rules,
+      title: l.game32Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart:
           _game.placedCount > _game.givens.length && !_game.isSolved,
       actions: [
         PopupMenuButton<MagicLevel>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Board size',
+          tooltip: l.commonBoardSize,
           initialValue: _level,
           onSelected: _newGame,
           itemBuilder: (_) => [
@@ -152,31 +143,30 @@ class _GameScreenState extends State<GameScreen> {
               PopupMenuItem(
                 value: level,
                 child: Text(
-                  '${level.label} · sums to '
-                  '${level.magicConstant}',
+                  l.g32LevelOption(level.size, level.size, level.magicConstant),
                 ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Fill one square',
+          tooltip: l.g32FillOne,
           onPressed: _game.isSolved ? null : _onHint,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Placed',
+            label: l.g32Placed,
             value: '${_game.placedCount}/${_game.cellCount}',
             highlighted: true,
           ),
           ScorePill(
-            label: 'Lines',
+            label: l.g32Lines,
             value: '${_game.satisfiedLines}/${_game.lineCount}',
           ),
           ScorePill(
-            label: 'Solved',
+            label: l.commonSolved,
             value: '$_solvedCount',
             icon: Icons.emoji_events,
           ),
@@ -185,9 +175,9 @@ class _GameScreenState extends State<GameScreen> {
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
-              message: 'Every line sums to ${_game.magicConstant}',
+              message: l.g32Won(_game.magicConstant),
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Board',
+              playAgainLabel: l.commonNewBoard,
             )
           : null,
       body: Column(
@@ -200,7 +190,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           const SizedBox(height: Insets.sm),
           Text(
-            'Every line must sum to ${_game.magicConstant}.',
+            l.g32MustSum(_game.magicConstant),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -295,7 +285,12 @@ class _Square extends StatelessWidget {
         (row + col == game.size - 1 && game.isLineBroken(game.antiDiagonal));
 
     return Semantics(
-      label: _describe(value: value, given: given, broken: broken),
+      label: _describe(
+        context.l10n,
+        value: value,
+        given: given,
+        broken: broken,
+      ),
       button: !given,
       excludeSemantics: true,
       child: GestureDetector(
@@ -347,16 +342,18 @@ class _Square extends StatelessWidget {
     );
   }
 
-  String _describe({
+  String _describe(
+    AppLocalizations l, {
     required int? value,
     required bool given,
     required bool broken,
   }) {
-    final position = 'Row ${row + 1}, column ${col + 1}';
-    final content = value?.toString() ?? 'empty';
-
-    return '$position, $content'
-        '${given ? ', given' : ''}${broken ? ', line wrong' : ''}';
+    return [
+      l.commonCellAt(row + 1, col + 1),
+      value?.toString() ?? l.commonEmpty,
+      if (given) l.g32Given,
+      if (broken) l.g32LineWrong,
+    ].join(', ');
   }
 }
 
@@ -395,7 +392,7 @@ class _NumberPad extends StatelessWidget {
           label: '⌫',
           used: false,
           onTap: onErase,
-          semanticLabel: 'Erase',
+          semanticLabel: context.l10n.commonErase,
           theme: theme,
         ),
       ],
@@ -422,7 +419,14 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: semanticLabel ?? 'Number $label${used ? ', placed' : ''}',
+      label:
+          semanticLabel ??
+          (used
+              ? context.l10n.commonCellState(
+                  context.l10n.g32Number(label),
+                  context.l10n.g32PlacedState,
+                )
+              : context.l10n.g32Number(label)),
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,

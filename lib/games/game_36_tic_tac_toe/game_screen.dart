@@ -20,18 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Get your marks in a line before the computer does.',
-  rules: [
-    'You are X and always move first.',
-    'Tap an empty square to place your mark.',
-    'Classic needs three in a row; Gomoku needs four on a 5×5 board.',
-    'A line may run across, down or diagonally.',
-  ],
-  tips: [
-    'The 3×3 computer plays perfectly — the best you can force is a draw.',
-    'On 3×3, taking the centre first is the strongest opening.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g36Objective,
+  rules: [l.g36Rule1, l.g36Rule2, l.g36Rule3, l.g36Rule4],
+  tips: [l.g36Tip1, l.g36Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -144,45 +136,53 @@ class _GameScreenState extends State<GameScreen> {
     // A draw leaves the streak alone — it is neither won nor lost.
   }
 
-  String get _status {
-    if (_game.isDraw) return 'A draw.';
-    if (_game.winner == Mark.x) return 'You win!';
-    if (_game.winner == Mark.o) return 'The computer wins.';
-    if (_thinking) return 'The computer is thinking…';
-    return 'Your turn — you are X.';
+  String _status(AppLocalizations l) {
+    if (_game.isDraw) return l.commonDraw;
+    if (_game.winner == Mark.x) return l.commonYouWin;
+    if (_game.winner == Mark.o) return l.commonComputerWins;
+    if (_thinking) return l.commonComputerThinking;
+    return l.g36YourTurn;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: _variant.label,
-      rules: _rules,
+      title: variantName(l, _variant),
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart:
           !_game.isOver && _game.availableCells.length < _game.cellCount,
       actions: [
         PopupMenuButton<Variant>(
           icon: const Icon(Icons.grid_view),
-          tooltip: 'Variant',
+          tooltip: l.g36Variant,
           initialValue: _variant,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final variant in Variant.values)
-              PopupMenuItem(value: variant, child: Text(variant.label)),
+              PopupMenuItem(
+                value: variant,
+                child: Text(variantName(l, variant)),
+              ),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
+          ScorePill.number(
+            label: l.commonStreak,
+            value: _streak,
+            highlighted: true,
+          ),
           ScorePill(
-            label: 'W/D/L',
+            label: l.g36WinDrawLoss,
             value:
                 '${_game.playerWins}/${_game.draws}/'
                 '${_game.computerWins}',
           ),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -194,13 +194,13 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameOutcome.won
                   : GameOutcome.lost,
               message: _game.isDraw
-                  ? 'Nobody could force a line'
+                  ? l.g36DrawBanner
                   : _game.winner == Mark.x
-                  ? 'You got there first'
-                  : 'The computer got there first',
+                  ? l.g36Won
+                  : l.g36Lost,
               isNewRecord: _game.winner == Mark.x && _streak == _bestStreak,
               onPlayAgain: _newGame,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       body: GameBoard(
@@ -208,7 +208,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Grid(game: _game, onTap: _onCellTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
@@ -279,7 +279,7 @@ class _Cell extends StatelessWidget {
     final mark = game.markAt(index);
 
     return Semantics(
-      label: _describe(mark),
+      label: _describe(context.l10n, mark),
       button: mark == null && !game.isOver,
       excludeSemantics: true,
       child: GestureDetector(
@@ -323,10 +323,17 @@ class _Cell extends StatelessWidget {
     );
   }
 
-  String _describe(Mark? mark) {
-    final position = 'Row ${row + 1}, column ${col + 1}';
-    final content = mark?.symbol ?? 'empty';
-
-    return '$position, $content${isWinning ? ', winning line' : ''}';
+  String _describe(AppLocalizations l, Mark? mark) {
+    return [
+      l.commonCellAt(row + 1, col + 1),
+      mark?.symbol ?? l.commonEmpty,
+      if (isWinning) l.commonWinningLine,
+    ].join(', ');
   }
 }
+
+/// [variant]'s name in [l]'s language.
+String variantName(AppLocalizations l, Variant variant) => switch (variant) {
+  Variant.classic => l.game36Name,
+  Variant.gomoku => l.g36Gomoku,
+};

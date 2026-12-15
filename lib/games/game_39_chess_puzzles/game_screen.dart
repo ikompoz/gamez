@@ -18,23 +18,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Find the move that forces checkmate. White always moves '
-      'first.',
-  rules: [
-    'Tap one of your pieces, then tap where it should go.',
-    'The squares it can legally reach are marked.',
-    'A mate-in-1 needs a single move; a mate-in-2 needs a second after '
-        'Black replies.',
-    'Any move that actually mates is accepted, not just one stored answer.',
-  ],
-  tips: [
-    'Look for checks first, then ask which of them the king cannot answer.',
-    'A king with no escape squares is often mated by a piece its own '
-        'pieces are blocking in.',
-    'Reveal plays the solution out if you would rather see it.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g39Objective,
+  rules: [l.g39Rule1, l.g39Rule2, l.g39Rule3, l.g39Rule4],
+  tips: [l.g39Tip1, l.g39Tip2, l.g39Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -115,78 +102,85 @@ class _GameScreenState extends State<GameScreen> {
 
   void _restart() => setState(_game.reset);
 
-  String get _status {
-    if (_game.isSolved) return 'Checkmate — well played.';
+  String _status(AppLocalizations l) {
+    if (_game.isSolved) return l.g39Solved;
     if (_game.awaitingFinish) {
       final reply = _game.reply;
-      return reply == null
-          ? 'Now finish it.'
-          : 'Black replied ${reply.notation}. Now finish it.';
+      return reply == null ? l.g39FinishIt : l.g39Replied(reply.notation);
     }
-    if (_game.lastMoveWrong) return 'Not that one — try again.';
-    return _game.puzzle.hint;
+    if (_game.lastMoveWrong) return l.g39Wrong;
+    return chessPuzzleHint(l, _game.puzzle);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final selected = _game.selected;
     final destinations = selected == null
         ? const <Square>[]
         : _game.destinationsFrom(selected);
 
     return GameScaffold(
-      title: 'Chess Puzzles',
-      rules: _rules,
+      title: l.game39Name,
+      rules: _rules(l),
       onRestart: _restart,
       actions: [
         PopupMenuButton<int>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Puzzles',
+          tooltip: l.g39Puzzles,
           initialValue: _mateIn,
           onSelected: _filter,
           itemBuilder: (_) => [
             for (final (v, label) in [
-              (0, 'All puzzles'),
-              (1, 'Mate in one'),
-              (2, 'Mate in two — harder'),
+              (0, l.g39AllOption),
+              (1, l.g39MateIn1Option),
+              (2, l.g39MateIn2Option),
             ])
               PopupMenuItem(
                 value: v,
                 child: Text(
-                  '$label (${kChessPuzzles.where((p) => v == 0 || p.movesToMate == v).length})',
+                  label(
+                    kChessPuzzles
+                        .where((p) => v == 0 || p.movesToMate == v)
+                        .length,
+                  ),
                 ),
               ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Reveal the solution',
+          tooltip: l.g39Reveal,
           onPressed: _game.isSolved ? null : _reveal,
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'Puzzle',
+            label: l.commonPuzzle,
             value: '${_game.index + 1}/${_game.puzzleCount}',
           ),
           ScorePill.number(
-            label: 'Solved',
+            label: l.commonSolved,
             value: _game.solvedCount,
             highlighted: true,
           ),
-          ScorePill(label: 'Best', value: '$_best', icon: Icons.emoji_events),
+          ScorePill(
+            label: l.commonBest,
+            value: '$_best',
+            icon: Icons.emoji_events,
+          ),
         ],
       ),
       banner: _game.isSolved
           ? WinBanner(
               outcome: GameOutcome.won,
               message: _game.puzzle.movesToMate == 1
-                  ? 'Mate in one'
-                  : 'Mate in two',
+                  ? l.g39MateIn1
+                  : l.g39MateIn2,
               isNewRecord: _game.solvedCount == _best && _best > 0,
               onPlayAgain: _next,
-              playAgainLabel: 'Next Puzzle',
+              playAgainLabel: l.commonNextPuzzle,
             )
           : null,
       body: SingleChildScrollView(
@@ -195,7 +189,7 @@ class _GameScreenState extends State<GameScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.md),
               child: Text(
-                _game.puzzle.title,
+                chessPuzzleTitle(l, _game.puzzle),
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -223,7 +217,7 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: _game.lastMoveWrong
@@ -238,13 +232,13 @@ class _GameScreenState extends State<GameScreen> {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                tooltip: 'Previous puzzle',
+                tooltip: l.g39Previous,
                 onPressed: _previous,
               ),
               const SizedBox(width: Insets.lg),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                tooltip: 'Next puzzle',
+                tooltip: l.g39Next,
                 onPressed: _next,
               ),
             ],
@@ -338,21 +332,12 @@ class _SquareTile extends StatelessWidget {
     'p': '♟',
   };
 
-  static const _names = {
-    'k': 'king',
-    'q': 'queen',
-    'r': 'rook',
-    'b': 'bishop',
-    'n': 'knight',
-    'p': 'pawn',
-  };
-
   @override
   Widget build(BuildContext context) {
     final isLight = (square.row + square.col).isEven;
 
     return Semantics(
-      label: _describe(),
+      label: _describe(context.l10n),
       button: isDestination || piece != '.',
       selected: isSelected,
       excludeSemantics: true,
@@ -439,19 +424,54 @@ class _SquareTile extends StatelessWidget {
     );
   }
 
-  String _describe() {
-    final buffer = StringBuffer(square.name);
-
-    if (piece == '.') {
-      buffer.write(', empty');
-    } else {
-      final side = piece == piece.toUpperCase() ? 'white' : 'black';
-      buffer.write(', $side ${_names[piece.toLowerCase()] ?? 'piece'}');
-    }
-
-    if (isSelected) buffer.write(', selected');
-    if (isDestination) buffer.write(', can move here');
-
-    return buffer.toString();
+  String _describe(AppLocalizations l) {
+    return [
+      square.name,
+      if (piece == '.') l.commonEmpty else _pieceName(l, piece),
+      if (isSelected) l.commonSelected,
+      if (isDestination) l.commonCanMoveHere,
+    ].join(', ');
   }
+}
+
+/// A board letter (uppercase white, lowercase black) as a coloured piece
+/// in [l]'s language.
+String _pieceName(AppLocalizations l, String piece) => switch (piece) {
+  'K' => l.g39WhiteKing,
+  'Q' => l.g39WhiteQueen,
+  'R' => l.g39WhiteRook,
+  'B' => l.g39WhiteBishop,
+  'N' => l.g39WhiteKnight,
+  'P' => l.g39WhitePawn,
+  'k' => l.g39BlackKing,
+  'q' => l.g39BlackQueen,
+  'r' => l.g39BlackRook,
+  'b' => l.g39BlackBishop,
+  'n' => l.g39BlackKnight,
+  _ => l.g39BlackPawn,
+};
+
+/// The name of the piece that makes [puzzle]'s key move.
+String _keyPieceName(AppLocalizations l, ChessPuzzle puzzle) =>
+    switch (puzzle.keyPiece) {
+      'k' => l.g39King,
+      'q' => l.g39Queen,
+      'r' => l.g39Rook,
+      'b' => l.g39Bishop,
+      'n' => l.g39Knight,
+      _ => l.g39Pawn,
+    };
+
+/// [puzzle]'s heading in [l]'s language, e.g. "Mate in 1 — Rook".
+String chessPuzzleTitle(AppLocalizations l, ChessPuzzle puzzle) {
+  final piece = _keyPieceName(l, puzzle);
+  return puzzle.movesToMate == 1 ? l.g39Title1(piece) : l.g39Title2(piece);
+}
+
+/// A nudge towards [puzzle]'s idea that names the piece but not the move.
+String chessPuzzleHint(AppLocalizations l, ChessPuzzle puzzle) {
+  final piece = _keyPieceName(l, puzzle);
+  return puzzle.movesToMate == 1
+      ? l.g39Hint1(piece, puzzle.keySquare)
+      : l.g39Hint2(piece, puzzle.keySquare);
 }

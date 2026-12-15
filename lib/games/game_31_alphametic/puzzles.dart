@@ -22,7 +22,7 @@ class Alphametic {
   const Alphametic({required this.addends, required this.sum});
 
   /// The puzzle as it reads on screen.
-  String get display => '${addends.join(' + ')} = $sum';
+  String get display => '${addends.join(' + ')} = $sum'; // l10n-ignore
 
   /// Every distinct letter, sorted so the display order is stable.
   List<String> get letters {

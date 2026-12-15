@@ -3175,4 +3175,839 @@ class AppLocalizationsIt extends AppLocalizations {
   String g30CageAnchor(Object label) {
     return 'gabbia $label';
   }
+
+  @override
+  String get commonCpu => 'CPU';
+
+  @override
+  String get commonComputerWins => 'Vince il computer.';
+
+  @override
+  String get commonComputerThinking => 'Il computer sta pensando…';
+
+  @override
+  String get commonDraw => 'Pareggio.';
+
+  @override
+  String get commonYourTurnBlack => 'Tocca a te: giochi con il nero.';
+
+  @override
+  String get commonWinningLine => 'linea vincente';
+
+  @override
+  String get commonSelected => 'selezionata';
+
+  @override
+  String get commonCanMoveHere => 'puoi muovere qui';
+
+  @override
+  String get commonPuzzle => 'Puzzle';
+
+  @override
+  String get g31Objective =>
+      'Scopri quale cifra rappresenta ogni lettera perché la somma torni.';
+
+  @override
+  String get g31Rule1 => 'Tocca una lettera, poi una cifra per assegnargliela.';
+
+  @override
+  String get g31Rule2 => 'Ogni lettera ha una cifra diversa.';
+
+  @override
+  String get g31Rule3 => 'Nessuna parola può iniziare con zero.';
+
+  @override
+  String get g31Rule4 => 'Il puzzle è risolto quando la somma è corretta.';
+
+  @override
+  String get g31Tip1 =>
+      'La prima lettera di un risultato più lungo è quasi sempre 1.';
+
+  @override
+  String get g31Tip2 => 'Parti dalla colonna più a destra: non riceve riporti.';
+
+  @override
+  String get g31ChoosePuzzle => 'Scegli il puzzle';
+
+  @override
+  String get g31RevealLetter => 'Rivela una lettera';
+
+  @override
+  String get g31Letters => 'Lettere';
+
+  @override
+  String g31Solved(Object puzzle) {
+    return '$puzzle: risolto';
+  }
+
+  @override
+  String g31PuzzleLabel(Object puzzle) {
+    return 'Puzzle: $puzzle';
+  }
+
+  @override
+  String get g31AssignAll =>
+      'Assegna tutte le lettere per controllare la somma.';
+
+  @override
+  String g31Correct(Object total) {
+    return '$total: corretto';
+  }
+
+  @override
+  String g31Wrong(Object total, Object target) {
+    return '$total, ma il risultato dice $target';
+  }
+
+  @override
+  String g31Letter(Object letter) {
+    return 'Lettera $letter';
+  }
+
+  @override
+  String get g31Unassigned => 'non assegnata';
+
+  @override
+  String get g31InUse => 'in uso';
+
+  @override
+  String get g32Objective =>
+      'Disponi i numeri in modo che ogni riga, colonna e le due diagonali diano la stessa somma.';
+
+  @override
+  String get g32Rule1 => 'Tocca una casella, poi un numero per inserirlo.';
+
+  @override
+  String get g32Rule2 => 'Ogni numero si usa esattamente una volta.';
+
+  @override
+  String get g32Rule3 =>
+      'Le caselle scure sono date e non si possono spostare.';
+
+  @override
+  String get g32Rule4 =>
+      'Un numero già sulla griglia si sposta se lo inserisci di nuovo.';
+
+  @override
+  String get g32Tip1 =>
+      'In un 3×3 la casella centrale è sempre il numero di mezzo, il 5.';
+
+  @override
+  String get g32Tip2 =>
+      'Una linea piena con la somma sbagliata appare in rosso.';
+
+  @override
+  String g32LevelOption(Object rows, Object cols, Object total) {
+    return '$rows×$cols · somma $total';
+  }
+
+  @override
+  String get g32FillOne => 'Riempi una casella';
+
+  @override
+  String get g32Placed => 'Inseriti';
+
+  @override
+  String get g32Lines => 'Linee';
+
+  @override
+  String g32Won(Object total) {
+    return 'Ogni linea fa $total';
+  }
+
+  @override
+  String g32MustSum(Object total) {
+    return 'Ogni linea deve fare $total.';
+  }
+
+  @override
+  String get g32Given => 'data';
+
+  @override
+  String get g32LineWrong => 'linea sbagliata';
+
+  @override
+  String g32Number(Object number) {
+    return 'Numero $number';
+  }
+
+  @override
+  String get g32PlacedState => 'inserito';
+
+  @override
+  String get g33Objective =>
+      'Scopri cosa restituisce il circuito con gli ingressi che ti toccano.';
+
+  @override
+  String get g33Rule1 =>
+      'Ogni round assegna i bit d\'ingresso. Seguili attraverso le porte.';
+
+  @override
+  String get g33Rule2 => 'Poi prevedi l\'uscita: tocca 0 o 1.';
+
+  @override
+  String get g33Rule3 =>
+      'Dopo la risposta, i fili si illuminano e mostrano cosa è successo davvero.';
+
+  @override
+  String g33Rule4(Object count) {
+    return 'Le risposte giuste di fila creano una serie. Dopo i $count circuiti fatti a mano arriva Circuito casuale: uno nuovo a ogni round.';
+  }
+
+  @override
+  String get g33Tip1 =>
+      'Procedi dall\'alto in basso, annotando ogni filo strada facendo.';
+
+  @override
+  String get g33Tip2 => 'NAND e NOR sono AND e OR con il risultato invertito.';
+
+  @override
+  String get g33ChooseCircuit => 'Scegli il circuito';
+
+  @override
+  String get g33RandomOption => 'Circuito casuale (nuovo a ogni round)';
+
+  @override
+  String get g33RandomCircuit => 'Circuito casuale';
+
+  @override
+  String g33HalfAdder(Object formula) {
+    return 'Riporto del semisommatore: $formula';
+  }
+
+  @override
+  String get g33Majority => 'Maggioranza: due o più ingressi valgono 1';
+
+  @override
+  String g33Correct(Object value) {
+    return 'Esatto: l\'uscita è $value';
+  }
+
+  @override
+  String g33WrongOutput(Object value, Object guess) {
+    return 'L\'uscita è $value, non $guess';
+  }
+
+  @override
+  String get g33NextCircuit => 'Circuito successivo';
+
+  @override
+  String g33Depth(num count, Object depth) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profondità $depth · $count porte',
+      one: 'Profondità $depth · $count porta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g33Another => 'Un altro circuito';
+
+  @override
+  String get g33NewInputs => 'Nuovi ingressi, stesso circuito';
+
+  @override
+  String g33Input(Object name, Object value) {
+    return 'Ingresso $name, $value';
+  }
+
+  @override
+  String g33Step(Object wire, Object gate, Object inputs) {
+    return '$wire: $gate di $inputs';
+  }
+
+  @override
+  String g33TwoInputs(Object a, Object b) {
+    return '$a e $b';
+  }
+
+  @override
+  String get g33Question => 'Cosa restituisce il circuito?';
+
+  @override
+  String g33Answer(Object value) {
+    return 'Risposta $value';
+  }
+
+  @override
+  String get g33HintAnd =>
+      'L\'uscita è 1 solo se entrambi gli ingressi sono 1.';
+
+  @override
+  String get g33HintOr => 'L\'uscita è 1 se almeno un ingresso è 1.';
+
+  @override
+  String get g33HintNot => 'L\'uscita è l\'inverso di A. B non è collegato.';
+
+  @override
+  String get g33HintXor => 'L\'uscita è 1 quando gli ingressi sono diversi.';
+
+  @override
+  String get g33HintNand =>
+      'L\'uscita è 0 solo se entrambi gli ingressi sono 1.';
+
+  @override
+  String get g33HintAndOr =>
+      'Fai AND dei primi due, poi OR del risultato con C.';
+
+  @override
+  String get g33HintAndBOrC =>
+      'Fai OR degli ultimi due, poi AND del risultato con A.';
+
+  @override
+  String get g33HintNotXor => 'Inverti prima A, poi XOR del risultato con B.';
+
+  @override
+  String get g33HintXorNotC => 'A e B devono essere diversi e C deve essere 0.';
+
+  @override
+  String get g33HintNor =>
+      'NOR vale 1 solo se entrambi i suoi ingressi sono 0.';
+
+  @override
+  String get g33HintHalfAdder => 'A deve essere 1, e solo uno tra B e C.';
+
+  @override
+  String get g33HintMajority =>
+      'L\'uscita è 1 se almeno due dei tre ingressi sono 1.';
+
+  @override
+  String get g33HintRandom =>
+      'Procedi una porta alla volta, annotando ogni filo.';
+
+  @override
+  String get g34Objective =>
+      'Togli oggetti dai mucchi. Cosa conti prendere l\'ultimo lo decide la regola scelta.';
+
+  @override
+  String get g34Rule1 =>
+      'Al tuo turno togli quanti oggetti vuoi da un solo mucchio.';
+
+  @override
+  String get g34Rule2 => 'Devi toglierne almeno uno.';
+
+  @override
+  String get g34Rule3 =>
+      'Il computer gioca un Nim perfetto: non si lascia mai sfuggire una vittoria.';
+
+  @override
+  String get g34Rule4 =>
+      'Passa da «l\'ultimo vince» a «l\'ultimo perde» dal menu.';
+
+  @override
+  String get g34Tip1 =>
+      'Una posizione è persa per te quando lo XOR di tutti i mucchi è zero.';
+
+  @override
+  String get g34Tip2 =>
+      'Cerca di lasciare al computer una posizione bilanciata invece di prendere avidamente.';
+
+  @override
+  String g34TakeFrom(Object pile) {
+    return 'Togli dal mucchio $pile.';
+  }
+
+  @override
+  String g34ComputerTook(Object count, Object pile) {
+    return 'Il computer ha tolto $count dal mucchio $pile.';
+  }
+
+  @override
+  String get g34TapPile => 'Tocca un mucchio per toglierne.';
+
+  @override
+  String get g34ScoringRule => 'Regola di vittoria';
+
+  @override
+  String get g34Left => 'Rimasti';
+
+  @override
+  String get g34WonBanner => 'Hai battuto un giocatore perfetto';
+
+  @override
+  String get g34LostNormal => 'Il computer ha preso l\'ultimo oggetto';
+
+  @override
+  String get g34LostMisere => 'Ti è rimasto l\'ultimo oggetto';
+
+  @override
+  String g34Pile(num count, Object pile) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mucchio $pile, $count oggetti',
+      one: 'Mucchio $pile, $count oggetto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g34Take(Object count) {
+    return 'Togli $count';
+  }
+
+  @override
+  String get g34RuleNormal => 'L\'ultimo vince';
+
+  @override
+  String get g34RuleNormalDesc => 'Prendi l\'ultimo oggetto per vincere.';
+
+  @override
+  String get g34RuleMisere => 'L\'ultimo perde';
+
+  @override
+  String get g34RuleMisereDesc =>
+      'Perde chi è costretto a prendere l\'ultimo oggetto.';
+
+  @override
+  String get g35Objective => 'Chiudi più quadrati del computer.';
+
+  @override
+  String get g35Rule1 =>
+      'Tocca tra due punti per tracciare il lato più vicino al dito.';
+
+  @override
+  String get g35Rule2 =>
+      'Chiudere il quarto lato di un quadrato te lo assegna, e rigiochi.';
+
+  @override
+  String get g35Rule3 =>
+      'La partita finisce quando tutti i lati sono tracciati.';
+
+  @override
+  String get g35Rule4 => 'Vince chi ha più quadrati.';
+
+  @override
+  String get g35Tip1 =>
+      'Evita di tracciare il terzo lato di un quadrato: lo regali.';
+
+  @override
+  String get g35Tip2 =>
+      'Verso la fine, aprire la catena più corta regala meno quadrati.';
+
+  @override
+  String get g35YourTurn => 'Tocca a te: tocca tra due punti.';
+
+  @override
+  String g35Level(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pari con $count quadrati a testa',
+      one: 'Pari con $count quadrato a testa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g35EdgeAcross(Object row, Object col) {
+    return 'Lato orizzontale da riga $row, colonna $col';
+  }
+
+  @override
+  String g35EdgeDown(Object row, Object col) {
+    return 'Lato verticale da riga $row, colonna $col';
+  }
+
+  @override
+  String get g35Drawn => 'tracciato';
+
+  @override
+  String get g35Open => 'libero';
+
+  @override
+  String get g36Objective => 'Metti in fila i tuoi segni prima del computer.';
+
+  @override
+  String get g36Rule1 => 'Sei X e muovi sempre per primo.';
+
+  @override
+  String get g36Rule2 => 'Tocca una casella vuota per mettere il tuo segno.';
+
+  @override
+  String get g36Rule3 =>
+      'Il classico richiede tre in fila; il Gomoku quattro su una griglia 5×5.';
+
+  @override
+  String get g36Rule4 =>
+      'La fila può essere orizzontale, verticale o diagonale.';
+
+  @override
+  String get g36Tip1 =>
+      'Sul 3×3 il computer gioca alla perfezione: al massimo puoi pareggiare.';
+
+  @override
+  String get g36Tip2 =>
+      'Sul 3×3, prendere subito il centro è l\'apertura più forte.';
+
+  @override
+  String get g36YourTurn => 'Tocca a te: sei X.';
+
+  @override
+  String get g36Variant => 'Variante';
+
+  @override
+  String get g36WinDrawLoss => 'V/P/S';
+
+  @override
+  String get g36DrawBanner => 'Nessuno è riuscito a fare una fila';
+
+  @override
+  String get g36Won => 'Ci sei arrivato per primo';
+
+  @override
+  String get g36Lost => 'Il computer ci è arrivato per primo';
+
+  @override
+  String get g36Gomoku => 'Gomoku 5×5';
+
+  @override
+  String get g37Objective =>
+      'Metti in fila cinque delle tue pietre prima del computer.';
+
+  @override
+  String get g37Rule1 => 'Giochi con il nero (●) e muovi sempre per primo.';
+
+  @override
+  String get g37Rule2 => 'Tocca un\'intersezione per mettere una pietra.';
+
+  @override
+  String get g37Rule3 =>
+      'La fila di cinque può essere orizzontale, verticale o diagonale.';
+
+  @override
+  String get g37Rule4 => 'Le pietre non vengono mai catturate né rimosse.';
+
+  @override
+  String get g37Tip1 =>
+      'Un tre aperto, tre pietre con spazio a entrambe le estremità, diventa un quattro inarrestabile se lo ignori.';
+
+  @override
+  String get g37Tip2 =>
+      'Tieni d\'occhio entrambe le estremità di ogni fila: una fila chiusa da entrambi i lati non arriverà mai a cinque.';
+
+  @override
+  String get g37Tip3 =>
+      'Annulla ritira insieme la tua mossa e la risposta del computer.';
+
+  @override
+  String get g37Full => 'La griglia è piena: pareggio.';
+
+  @override
+  String get g37WinLoss => 'V/S';
+
+  @override
+  String get g37DrawBanner => 'Nessuno è riuscito a fare cinque';
+
+  @override
+  String get g37Won => 'Cinque in fila';
+
+  @override
+  String get g37Lost => 'Il computer ha fatto cinque per primo';
+
+  @override
+  String get g37BlackStone => 'pietra nera';
+
+  @override
+  String get g37WhiteStone => 'pietra bianca';
+
+  @override
+  String get g38Objective =>
+      'Finisci con più pedine sulla griglia del computer.';
+
+  @override
+  String get g38Rule1 => 'Giochi con il nero (●) e muovi sempre per primo.';
+
+  @override
+  String get g38Rule2 =>
+      'Una mossa deve intrappolare una fila di pedine del computer tra quella che metti e una tua.';
+
+  @override
+  String get g38Rule3 =>
+      'Ogni pedina intrappolata passa al tuo colore, in tutte le direzioni insieme.';
+
+  @override
+  String get g38Rule4 =>
+      'Se non hai mosse valide passi, e l\'avversario rigioca.';
+
+  @override
+  String get g38Rule5 =>
+      'La partita finisce quando nessuno dei due può muovere.';
+
+  @override
+  String get g38Tip1 =>
+      'Gli angoli non si possono mai ribaltare: sono le caselle più forti della griglia.';
+
+  @override
+  String get g38Tip2 =>
+      'Evita le caselle accanto a un angolo vuoto: di solito lo regalano.';
+
+  @override
+  String get g38Tip3 =>
+      'Avere un grande vantaggio presto è una trappola. Meno pedine a metà partita spesso significa più scelte dopo.';
+
+  @override
+  String g38DrawEach(Object count) {
+    return 'Pareggio: $count a testa.';
+  }
+
+  @override
+  String g38YouWin(Object you, Object cpu) {
+    return 'Vinci $you–$cpu.';
+  }
+
+  @override
+  String g38ComputerWins(Object cpu, Object you) {
+    return 'Vince il computer $cpu–$you.';
+  }
+
+  @override
+  String get g38Passed => 'Il computer non aveva mosse: tocca di nuovo a te.';
+
+  @override
+  String get g38DrawBanner => 'La griglia è divisa a metà';
+
+  @override
+  String get g38Won => 'Hai finito con più pedine';
+
+  @override
+  String get g38Lost => 'Il computer ha finito con più pedine';
+
+  @override
+  String get g38BlackDisc => 'pedina nera';
+
+  @override
+  String get g38WhiteDisc => 'pedina bianca';
+
+  @override
+  String get g38Playable => 'giocabile';
+
+  @override
+  String get g39Objective =>
+      'Trova la mossa che forza lo scacco matto. Il bianco muove sempre per primo.';
+
+  @override
+  String get g39Rule1 =>
+      'Tocca uno dei tuoi pezzi, poi la casella in cui deve andare.';
+
+  @override
+  String get g39Rule2 =>
+      'Le caselle che può raggiungere regolarmente sono segnate.';
+
+  @override
+  String get g39Rule3 =>
+      'Un matto in 1 richiede una sola mossa; un matto in 2 una seconda dopo la risposta del nero.';
+
+  @override
+  String get g39Rule4 =>
+      'Vale qualsiasi mossa che dia davvero matto, non solo una risposta memorizzata.';
+
+  @override
+  String get g39Tip1 =>
+      'Cerca prima gli scacchi, poi chiediti a quale il re non può rispondere.';
+
+  @override
+  String get g39Tip2 =>
+      'Un re senza case di fuga viene spesso mattato perché i suoi stessi pezzi lo chiudono.';
+
+  @override
+  String get g39Tip3 => 'Rivela mostra la soluzione se preferisci vederla.';
+
+  @override
+  String get g39Solved => 'Scacco matto: ben giocato.';
+
+  @override
+  String get g39FinishIt => 'Ora chiudi la partita.';
+
+  @override
+  String g39Replied(Object move) {
+    return 'Il nero ha risposto $move. Ora chiudi la partita.';
+  }
+
+  @override
+  String get g39Wrong => 'Non è quella: riprova.';
+
+  @override
+  String get g39Puzzles => 'Puzzle';
+
+  @override
+  String g39AllOption(Object count) {
+    return 'Tutti i puzzle ($count)';
+  }
+
+  @override
+  String g39MateIn1Option(Object count) {
+    return 'Matto in una ($count)';
+  }
+
+  @override
+  String g39MateIn2Option(Object count) {
+    return 'Matto in due, più difficile ($count)';
+  }
+
+  @override
+  String get g39Reveal => 'Rivela la soluzione';
+
+  @override
+  String get g39MateIn1 => 'Matto in una';
+
+  @override
+  String get g39MateIn2 => 'Matto in due';
+
+  @override
+  String get g39Previous => 'Puzzle precedente';
+
+  @override
+  String get g39Next => 'Puzzle successivo';
+
+  @override
+  String g39Title1(Object piece) {
+    return 'Matto in 1 · $piece';
+  }
+
+  @override
+  String g39Title2(Object piece) {
+    return 'Matto in 2 · $piece';
+  }
+
+  @override
+  String g39Hint1(Object piece, Object square) {
+    return 'Pezzo chiave: $piece in $square. Una delle sue mosse chiude subito.';
+  }
+
+  @override
+  String g39Hint2(Object piece, Object square) {
+    return 'Pezzo chiave: $piece in $square. Inizia con questo: ogni risposta del nero finisce in matto.';
+  }
+
+  @override
+  String get g39King => 'Re';
+
+  @override
+  String get g39Queen => 'Donna';
+
+  @override
+  String get g39Rook => 'Torre';
+
+  @override
+  String get g39Bishop => 'Alfiere';
+
+  @override
+  String get g39Knight => 'Cavallo';
+
+  @override
+  String get g39Pawn => 'Pedone';
+
+  @override
+  String get g39WhiteKing => 're bianco';
+
+  @override
+  String get g39WhiteQueen => 'donna bianca';
+
+  @override
+  String get g39WhiteRook => 'torre bianca';
+
+  @override
+  String get g39WhiteBishop => 'alfiere bianco';
+
+  @override
+  String get g39WhiteKnight => 'cavallo bianco';
+
+  @override
+  String get g39WhitePawn => 'pedone bianco';
+
+  @override
+  String get g39BlackKing => 're nero';
+
+  @override
+  String get g39BlackQueen => 'donna nera';
+
+  @override
+  String get g39BlackRook => 'torre nera';
+
+  @override
+  String get g39BlackBishop => 'alfiere nero';
+
+  @override
+  String get g39BlackKnight => 'cavallo nero';
+
+  @override
+  String get g39BlackPawn => 'pedone nero';
+
+  @override
+  String get g40Objective =>
+      'Cattura tutti i pezzi del computer o lascialo senza mosse.';
+
+  @override
+  String get g40Rule1 =>
+      'Giochi con il rosso e muovi per primo, verso l\'alto.';
+
+  @override
+  String get g40Rule2 =>
+      'I pezzi si muovono di una casella in diagonale su una casella scura.';
+
+  @override
+  String get g40Rule3 => 'Salta un pezzo avversario adiacente per catturarlo.';
+
+  @override
+  String get g40Rule4 =>
+      'La presa è obbligatoria: se c\'è un salto devi farlo.';
+
+  @override
+  String get g40Rule5 =>
+      'Un salto che può continuare deve continuare, nello stesso turno.';
+
+  @override
+  String get g40Rule6 =>
+      'Raggiungere l\'ultima riga trasforma il pezzo in dama, che si muove in entrambe le direzioni.';
+
+  @override
+  String get g40Tip1 =>
+      'Poiché la presa è obbligatoria, offrire un pezzo può trascinare il computer dove non voleva andare.';
+
+  @override
+  String get g40Tip2 =>
+      'Tenere la tua ultima riga impedisce al computer di fare dama.';
+
+  @override
+  String get g40Tip3 =>
+      'Senza prese né mosse di pedina per 80 turni la partita è patta.';
+
+  @override
+  String get g40DrawStatus => 'Pareggio: nessun progresso da un po\'.';
+
+  @override
+  String get g40KeepJumping => 'Continua a saltare: è obbligatorio.';
+
+  @override
+  String get g40MustCapture => 'Devi catturare.';
+
+  @override
+  String get g40YourTurn => 'Tocca a te: giochi con il rosso.';
+
+  @override
+  String get g40DrawBanner => 'Nessuno dei due è riuscito ad avanzare';
+
+  @override
+  String get g40Won => 'Hai ripulito la griglia';
+
+  @override
+  String get g40Lost => 'Il computer ha ripulito la griglia';
+
+  @override
+  String get g40RedPiece => 'pezzo rosso';
+
+  @override
+  String get g40RedKing => 'dama rossa';
+
+  @override
+  String get g40BlackPiece => 'pezzo nero';
+
+  @override
+  String get g40BlackKing => 'dama nera';
+
+  @override
+  String get g40Movable => 'muovibile';
 }

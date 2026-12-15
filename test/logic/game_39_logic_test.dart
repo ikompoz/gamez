@@ -68,10 +68,16 @@ void main() {
       expect(destinations, contains('d3'));
       expect(destinations, contains('a4'));
       expect(destinations, contains('h4'), reason: 'captures the black pawn');
-      expect(destinations, isNot(contains('d5')),
-          reason: 'blocked by its own pawn');
-      expect(destinations, isNot(contains('d6')),
-          reason: 'cannot pass through');
+      expect(
+        destinations,
+        isNot(contains('d5')),
+        reason: 'blocked by its own pawn',
+      );
+      expect(
+        destinations,
+        isNot(contains('d6')),
+        reason: 'cannot pass through',
+      );
     });
 
     test('a bishop moves only on diagonals', () {
@@ -130,8 +136,7 @@ void main() {
       expect(queenCount, rookCount + bishopCount);
     });
 
-    test('a pawn steps forward, doubles from the start, takes diagonally',
-        () {
+    test('a pawn steps forward, doubles from the start, takes diagonally', () {
       final board = _position(const [
         '........',
         '........',
@@ -257,8 +262,11 @@ void main() {
       ]);
 
       expect(board.isInCheck(Side.black), isTrue);
-      expect(board.isCheckmate(Side.black), isFalse,
-          reason: 'the rook can interpose');
+      expect(
+        board.isCheckmate(Side.black),
+        isFalse,
+        reason: 'the rook can interpose',
+      );
     });
 
     test('stalemate is not checkmate', () {
@@ -298,8 +306,11 @@ void main() {
 
       // The black rook is pinned to its king, so it may only move along
       // the e-file.
-      expect(rookMoves.every((name) => name.startsWith('e')), isTrue,
-          reason: 'moved off the pin: $rookMoves');
+      expect(
+        rookMoves.every((name) => name.startsWith('e')),
+        isTrue,
+        reason: 'moved off the pin: $rookMoves',
+      );
     });
 
     test('a board without a king is not in check', () {
@@ -314,14 +325,15 @@ void main() {
       // The shipped game had five, four of them unsolvable.
       expect(kChessPuzzles, hasLength(20));
 
-      final mateInOne =
-          kChessPuzzles.where((p) => p.movesToMate == 1).length;
-      final mateInTwo =
-          kChessPuzzles.where((p) => p.movesToMate == 2).length;
+      final mateInOne = kChessPuzzles.where((p) => p.movesToMate == 1).length;
+      final mateInTwo = kChessPuzzles.where((p) => p.movesToMate == 2).length;
 
       expect(mateInOne, greaterThan(0));
-      expect(mateInTwo, greaterThan(0),
-          reason: 'the spec asks for mate-in-1 AND mate-in-2');
+      expect(
+        mateInTwo,
+        greaterThan(0),
+        reason: 'the spec asks for mate-in-1 AND mate-in-2',
+      );
       expect(mateInOne + mateInTwo, kChessPuzzles.length);
     });
 
@@ -329,13 +341,23 @@ void main() {
       for (final puzzle in kChessPuzzles) {
         final board = ChessBoard(puzzle.board);
 
-        expect(board.kingSquare(Side.white), isNotNull,
-            reason: '${puzzle.title}: no white king');
-        expect(board.kingSquare(Side.black), isNotNull,
-            reason: '${puzzle.title}: no black king');
-        expect(board.isInCheck(Side.black), isFalse,
-            reason: '${puzzle.title}: black is already in check, so it '
-                'cannot be white to move');
+        expect(
+          board.kingSquare(Side.white),
+          isNotNull,
+          reason: '${puzzle.id}: no white king',
+        );
+        expect(
+          board.kingSquare(Side.black),
+          isNotNull,
+          reason: '${puzzle.id}: no black king',
+        );
+        expect(
+          board.isInCheck(Side.black),
+          isFalse,
+          reason:
+              '${puzzle.id}: black is already in check, so it '
+              'cannot be white to move',
+        );
       }
     });
 
@@ -347,10 +369,16 @@ void main() {
         final board = ChessBoard(puzzle.board);
         final move = ChessMove.parse(puzzle.solution);
 
-        expect(move, isNotNull,
-            reason: '${puzzle.title}: unparseable ${puzzle.solution}');
-        expect(board.isLegal(move!, Side.white), isTrue,
-            reason: '${puzzle.title}: ${puzzle.solution} is not legal');
+        expect(
+          move,
+          isNotNull,
+          reason: '${puzzle.id}: unparseable ${puzzle.solution}',
+        );
+        expect(
+          board.isLegal(move!, Side.white),
+          isTrue,
+          reason: '${puzzle.id}: ${puzzle.solution} is not legal',
+        );
       }
     });
 
@@ -362,11 +390,18 @@ void main() {
         final board = ChessBoard(puzzle.board);
         final mating = board.matingMoves();
 
-        expect(mating, hasLength(1),
-            reason: '${puzzle.title}: ${mating.length} mating moves '
-                '${mating.map((m) => m.notation).toList()}');
-        expect(mating.single.notation, puzzle.solution,
-            reason: '${puzzle.title}: stored solution disagrees');
+        expect(
+          mating,
+          hasLength(1),
+          reason:
+              '${puzzle.id}: ${mating.length} mating moves '
+              '${mating.map((m) => m.notation).toList()}',
+        );
+        expect(
+          mating.single.notation,
+          puzzle.solution,
+          reason: '${puzzle.id}: stored solution disagrees',
+        );
       }
     });
 
@@ -374,36 +409,48 @@ void main() {
       for (final puzzle in kChessPuzzles.where((p) => p.movesToMate == 2)) {
         final board = ChessBoard(puzzle.board);
 
-        expect(board.matingMoves(), isEmpty,
-            reason: '${puzzle.title}: mates in 1, so it is mislabelled');
+        expect(
+          board.matingMoves(),
+          isEmpty,
+          reason: '${puzzle.id}: mates in 1, so it is mislabelled',
+        );
 
         final forcing = [
           for (final move in board.legalMoves(Side.white))
             if (board.forcesMateInTwo(move)) move,
         ];
 
-        expect(forcing, hasLength(1),
-            reason: '${puzzle.title}: ${forcing.length} forcing moves');
-        expect(forcing.single.notation, puzzle.solution,
-            reason: '${puzzle.title}: stored key move disagrees');
+        expect(
+          forcing,
+          hasLength(1),
+          reason: '${puzzle.id}: ${forcing.length} forcing moves',
+        );
+        expect(
+          forcing.single.notation,
+          puzzle.solution,
+          reason: '${puzzle.id}: stored key move disagrees',
+        );
       }
     });
 
-    test('every puzzle has a title, a hint and a well-formed board', () {
+    test('every puzzle has a well-formed board', () {
       for (final puzzle in kChessPuzzles) {
-        expect(puzzle.title, isNotEmpty);
-        expect(puzzle.hint, isNotEmpty);
         expect(puzzle.board, hasLength(8));
         for (final row in puzzle.board) {
-          expect(row, hasLength(8), reason: '${puzzle.title}: bad row "$row"');
+          expect(row, hasLength(8), reason: '${puzzle.id}: bad row "$row"');
         }
       }
     });
 
-    test('the hint does not give the move away', () {
+    test('the key move starts from a white piece', () {
+      // The title and hint name this piece, so it must be the mover.
       for (final puzzle in kChessPuzzles) {
-        expect(puzzle.hint.contains(puzzle.solution), isFalse,
-            reason: '${puzzle.title}: the hint spells out the answer');
+        final col = puzzle.keySquare.codeUnitAt(0) - 'a'.codeUnitAt(0);
+        final row = 8 - int.parse(puzzle.keySquare[1]);
+        final piece = puzzle.board[row][col];
+        expect(piece, isNot('.'), reason: puzzle.id);
+        expect(piece, piece.toUpperCase(), reason: puzzle.id);
+        expect('kqrbnp', contains(puzzle.keyPiece), reason: puzzle.id);
       }
     });
   });
@@ -470,21 +517,21 @@ void main() {
       final game = ChessPuzzleGame(
         puzzles: [
           ChessPuzzle(
-            title: real.title,
-            hint: real.hint,
             // A legal move for white in this position, but not the mate.
-            solution: ChessBoard(real.board)
-                .legalMoves(Side.white)
-                .firstWhere((m) => m != truth)
-                .notation,
+            solution: ChessBoard(
+              real.board,
+            ).legalMoves(Side.white).firstWhere((m) => m != truth).notation,
             movesToMate: 1,
             board: real.board,
           ),
         ],
       );
 
-      expect(game.submit(truth), MoveResult.correct,
-          reason: 'the real mate is accepted despite the stored string');
+      expect(
+        game.submit(truth),
+        MoveResult.correct,
+        reason: 'the real mate is accepted despite the stored string',
+      );
       expect(game.isSolved, isTrue);
       expect(game.board.isCheckmate(Side.black), isTrue);
     });
@@ -590,8 +637,10 @@ void main() {
 
       expect(destinations, contains(key.to));
       for (final square in destinations) {
-        expect(game.board.isLegal(ChessMove(key.from, square), Side.white),
-            isTrue);
+        expect(
+          game.board.isLegal(ChessMove(key.from, square), Side.white),
+          isTrue,
+        );
       }
     });
   });
@@ -665,9 +714,12 @@ void main() {
 
         game.revealSolution();
 
-        expect(game.isSolved, isTrue, reason: game.puzzle.title);
-        expect(game.board.isCheckmate(Side.black), isTrue,
-            reason: '${game.puzzle.title} did not end in mate');
+        expect(game.isSolved, isTrue, reason: game.puzzle.id);
+        expect(
+          game.board.isCheckmate(Side.black),
+          isTrue,
+          reason: '${game.puzzle.id} did not end in mate',
+        );
       }
     });
 
@@ -675,8 +727,11 @@ void main() {
       final game = ChessPuzzleGame();
       game.revealSolution();
 
-      expect(game.solvedCount, 0,
-          reason: 'being shown the answer is not solving it');
+      expect(
+        game.solvedCount,
+        0,
+        reason: 'being shown the answer is not solving it',
+      );
     });
   });
 }

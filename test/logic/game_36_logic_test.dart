@@ -7,11 +7,9 @@ import 'package:gamez/games/game_36_tic_tac_toe/logic.dart';
 
 /// Renders a board back to rows, so a position can be passed around.
 List<String> _rowsOf(List<Mark?> board, int size) => [
-      for (var r = 0; r < size; r++)
-        [
-          for (var c = 0; c < size; c++) board[r * size + c]?.symbol ?? '.',
-        ].join(),
-    ];
+  for (var r = 0; r < size; r++)
+    [for (var c = 0; c < size; c++) board[r * size + c]?.symbol ?? '.'].join(),
+];
 
 /// Plays out every line the human could take against the computer.
 ///
@@ -158,8 +156,7 @@ void main() {
       // Measured: 0 human wins, 183 draws, 386 computer wins.
       final (humanWins, draws, computerWins) = _exploreAllLines();
 
-      expect(humanWins, 0,
-          reason: 'a perfect Tic-Tac-Toe player never loses');
+      expect(humanWins, 0, reason: 'a perfect Tic-Tac-Toe player never loses');
       expect(draws, greaterThan(0));
       expect(computerWins, greaterThan(0));
     });
@@ -167,29 +164,20 @@ void main() {
     test('it takes an immediate win', () {
       // Depth-aware scoring: without it the computer may dawdle and let a
       // won game slip.
-      final game = TicTacToeGame.fromRows(
-        ['OO.', 'XX.', '...'],
-        turn: Mark.o,
-      );
+      final game = TicTacToeGame.fromRows(['OO.', 'XX.', '...'], turn: Mark.o);
 
       expect(game.bestMove(), 2);
     });
 
     test('it prefers its own win over blocking', () {
       // Both sides are one move from winning; taking the win is right.
-      final game = TicTacToeGame.fromRows(
-        ['XX.', 'OO.', '...'],
-        turn: Mark.o,
-      );
+      final game = TicTacToeGame.fromRows(['XX.', 'OO.', '...'], turn: Mark.o);
 
       expect(game.bestMove(), 5);
     });
 
     test('it blocks when it has no win of its own', () {
-      final game = TicTacToeGame.fromRows(
-        ['XX.', 'O..', '...'],
-        turn: Mark.o,
-      );
+      final game = TicTacToeGame.fromRows(['XX.', 'O..', '...'], turn: Mark.o);
 
       expect(game.bestMove(), 2);
     });
@@ -224,29 +212,38 @@ void main() {
     });
 
     test('three in a row does not win', () {
-      final game = TicTacToeGame.fromRows(
-        const ['XXX..', '.....', '.....', '.....', '.....'],
-        variant: Variant.gomoku,
-      );
+      final game = TicTacToeGame.fromRows(const [
+        'XXX..',
+        '.....',
+        '.....',
+        '.....',
+        '.....',
+      ], variant: Variant.gomoku);
 
       expect(game.winner, isNull);
     });
 
     test('four in a row wins', () {
-      final game = TicTacToeGame.fromRows(
-        const ['XXXX.', '.....', '.....', '.....', '.....'],
-        variant: Variant.gomoku,
-      );
+      final game = TicTacToeGame.fromRows(const [
+        'XXXX.',
+        '.....',
+        '.....',
+        '.....',
+        '.....',
+      ], variant: Variant.gomoku);
 
       expect(game.winner, Mark.x);
       expect(game.winningLine, [0, 1, 2, 3]);
     });
 
     test('a diagonal of four wins', () {
-      final game = TicTacToeGame.fromRows(
-        const ['X....', '.X...', '..X..', '...X.', '.....'],
-        variant: Variant.gomoku,
-      );
+      final game = TicTacToeGame.fromRows(const [
+        'X....',
+        '.X...',
+        '..X..',
+        '...X.',
+        '.....',
+      ], variant: Variant.gomoku);
 
       expect(game.winner, Mark.x);
     });
@@ -311,10 +308,7 @@ void main() {
     });
 
     test('a computer win is tallied', () {
-      final game = TicTacToeGame.fromRows(
-        ['OO.', 'XX.', 'X..'],
-        turn: Mark.o,
-      );
+      final game = TicTacToeGame.fromRows(['OO.', 'XX.', 'X..'], turn: Mark.o);
 
       game.play(2);
 
@@ -323,10 +317,7 @@ void main() {
     });
 
     test('a draw is tallied', () {
-      final game = TicTacToeGame.fromRows(
-        ['XOX', 'XOO', 'OX.'],
-        turn: Mark.x,
-      );
+      final game = TicTacToeGame.fromRows(['XOX', 'XOO', 'OX.'], turn: Mark.x);
 
       game.play(8);
 
@@ -361,7 +352,7 @@ void main() {
     test('both are offered', () {
       expect(Variant.values, hasLength(2));
       for (final variant in Variant.values) {
-        expect(variant.label, isNotEmpty);
+        expect(variant.name, isNotEmpty);
         expect(variant.cellCount, variant.size * variant.size);
       }
     });

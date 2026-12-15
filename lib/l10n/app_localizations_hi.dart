@@ -3088,4 +3088,824 @@ class AppLocalizationsHi extends AppLocalizations {
   String g30CageAnchor(Object label) {
     return 'पिंजरा $label';
   }
+
+  @override
+  String get commonCpu => 'कंप्यूटर';
+
+  @override
+  String get commonComputerWins => 'कंप्यूटर जीत गया।';
+
+  @override
+  String get commonComputerThinking => 'कंप्यूटर सोच रहा है…';
+
+  @override
+  String get commonDraw => 'बराबरी।';
+
+  @override
+  String get commonYourTurnBlack => 'आपकी बारी — आप काले हैं।';
+
+  @override
+  String get commonWinningLine => 'जीत की पंक्ति';
+
+  @override
+  String get commonSelected => 'चुना गया';
+
+  @override
+  String get commonCanMoveHere => 'यहाँ चल सकते हैं';
+
+  @override
+  String get commonPuzzle => 'पहेली';
+
+  @override
+  String get g31Objective =>
+      'पता लगाइए कि हर अक्षर किस अंक का है ताकि जोड़ सही बैठे।';
+
+  @override
+  String get g31Rule1 =>
+      'किसी अक्षर पर टैप करें, फिर उसे देने के लिए किसी अंक पर।';
+
+  @override
+  String get g31Rule2 => 'हर अक्षर का अंक अलग होता है।';
+
+  @override
+  String get g31Rule3 => 'कोई भी शब्द शून्य से शुरू नहीं हो सकता।';
+
+  @override
+  String get g31Rule4 => 'जोड़ सही होते ही पहेली हल हो जाती है।';
+
+  @override
+  String get g31Tip1 => 'लंबे उत्तर का पहला अक्षर लगभग हमेशा 1 होता है।';
+
+  @override
+  String get g31Tip2 =>
+      'सबसे दाएँ कॉलम से शुरू करें — उसमें कोई हासिल नहीं आता।';
+
+  @override
+  String get g31ChoosePuzzle => 'पहेली चुनें';
+
+  @override
+  String get g31RevealLetter => 'एक अक्षर दिखाएँ';
+
+  @override
+  String get g31Letters => 'अक्षर';
+
+  @override
+  String g31Solved(Object puzzle) {
+    return '$puzzle — हल हो गया';
+  }
+
+  @override
+  String g31PuzzleLabel(Object puzzle) {
+    return 'पहेली: $puzzle';
+  }
+
+  @override
+  String get g31AssignAll => 'जोड़ जाँचने के लिए हर अक्षर को अंक दें।';
+
+  @override
+  String g31Correct(Object total) {
+    return '$total — सही';
+  }
+
+  @override
+  String g31Wrong(Object total, Object target) {
+    return '$total, पर उत्तर में $target है';
+  }
+
+  @override
+  String g31Letter(Object letter) {
+    return 'अक्षर $letter';
+  }
+
+  @override
+  String get g31Unassigned => 'अभी तय नहीं';
+
+  @override
+  String get g31InUse => 'उपयोग में';
+
+  @override
+  String get g32Objective =>
+      'संख्याएँ ऐसे रखें कि हर पंक्ति, हर कॉलम और दोनों विकर्णों का योग बराबर हो।';
+
+  @override
+  String get g32Rule1 =>
+      'किसी खाने पर टैप करें, फिर रखने के लिए किसी संख्या पर।';
+
+  @override
+  String get g32Rule2 => 'हर संख्या ठीक एक बार इस्तेमाल होती है।';
+
+  @override
+  String get g32Rule3 => 'गहरे खाने पहले से दिए गए हैं और हिलाए नहीं जा सकते।';
+
+  @override
+  String get g32Rule4 =>
+      'बोर्ड पर पहले से रखी संख्या दोबारा रखने पर वहाँ से हट जाती है।';
+
+  @override
+  String get g32Tip1 =>
+      '3×3 में बीच वाला खाना हमेशा बीच की संख्या, 5, होता है।';
+
+  @override
+  String get g32Tip2 => 'भरी हुई लेकिन गलत पंक्ति लाल दिखेगी।';
+
+  @override
+  String g32LevelOption(Object rows, Object cols, Object total) {
+    return '$rows×$cols · योग $total';
+  }
+
+  @override
+  String get g32FillOne => 'एक खाना भरें';
+
+  @override
+  String get g32Placed => 'रखे गए';
+
+  @override
+  String get g32Lines => 'रेखाएँ';
+
+  @override
+  String g32Won(Object total) {
+    return 'हर रेखा का योग $total है';
+  }
+
+  @override
+  String g32MustSum(Object total) {
+    return 'हर रेखा का योग $total होना चाहिए।';
+  }
+
+  @override
+  String get g32Given => 'दिया हुआ';
+
+  @override
+  String get g32LineWrong => 'रेखा गलत';
+
+  @override
+  String g32Number(Object number) {
+    return 'संख्या $number';
+  }
+
+  @override
+  String get g32PlacedState => 'रखा गया';
+
+  @override
+  String get g33Objective =>
+      'दिए गए इनपुट पर सर्किट क्या आउटपुट देगा, पता लगाइए।';
+
+  @override
+  String get g33Rule1 =>
+      'हर राउंड में इनपुट बिट दिए जाते हैं। उन्हें गेटों से होकर ले जाइए।';
+
+  @override
+  String get g33Rule2 => 'फिर आउटपुट का अनुमान लगाइए: 0 या 1 पर टैप करें।';
+
+  @override
+  String get g33Rule3 =>
+      'जवाब देते ही तार जल उठते हैं और दिखाते हैं कि असल में क्या हुआ।';
+
+  @override
+  String g33Rule4(Object count) {
+    return 'लगातार सही जवाबों से सिलसिला बनता है। $count हाथ से बने सर्किटों के बाद आता है रैंडम सर्किट: हर राउंड नया।';
+  }
+
+  @override
+  String get g33Tip1 => 'ऊपर से नीचे चलें और हर तार का मान लिखते जाएँ।';
+
+  @override
+  String get g33Tip2 => 'NAND और NOR बस AND और OR हैं, जवाब उलटा करके।';
+
+  @override
+  String get g33ChooseCircuit => 'सर्किट चुनें';
+
+  @override
+  String get g33RandomOption => 'रैंडम सर्किट (हर राउंड नया)';
+
+  @override
+  String get g33RandomCircuit => 'रैंडम सर्किट';
+
+  @override
+  String g33HalfAdder(Object formula) {
+    return 'हाफ़ ऐडर कैरी: $formula';
+  }
+
+  @override
+  String get g33Majority => 'बहुमत: दो या अधिक इनपुट 1 हैं';
+
+  @override
+  String g33Correct(Object value) {
+    return 'सही — आउटपुट $value है';
+  }
+
+  @override
+  String g33WrongOutput(Object value, Object guess) {
+    return 'आउटपुट $value है, $guess नहीं';
+  }
+
+  @override
+  String get g33NextCircuit => 'अगला सर्किट';
+
+  @override
+  String g33Depth(num count, Object depth) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'गहराई $depth · $count गेट',
+      one: 'गहराई $depth · $count गेट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g33Another => 'दूसरा सर्किट';
+
+  @override
+  String get g33NewInputs => 'नए इनपुट, वही सर्किट';
+
+  @override
+  String g33Input(Object name, Object value) {
+    return 'इनपुट $name, $value';
+  }
+
+  @override
+  String g33Step(Object wire, Object gate, Object inputs) {
+    return '$wire: $inputs का $gate';
+  }
+
+  @override
+  String g33TwoInputs(Object a, Object b) {
+    return '$a और $b';
+  }
+
+  @override
+  String get g33Question => 'सर्किट का आउटपुट क्या है?';
+
+  @override
+  String g33Answer(Object value) {
+    return 'जवाब $value';
+  }
+
+  @override
+  String get g33HintAnd => 'आउटपुट तभी 1 है जब दोनों इनपुट 1 हों।';
+
+  @override
+  String get g33HintOr => 'कम से कम एक इनपुट 1 हो तो आउटपुट 1 है।';
+
+  @override
+  String get g33HintNot => 'आउटपुट A का उलटा है। B जुड़ा नहीं है।';
+
+  @override
+  String get g33HintXor => 'इनपुट अलग हों तो आउटपुट 1 है।';
+
+  @override
+  String get g33HintNand => 'आउटपुट तभी 0 है जब दोनों इनपुट 1 हों।';
+
+  @override
+  String get g33HintAndOr => 'पहले दोनों का AND लें, फिर उसका C के साथ OR।';
+
+  @override
+  String get g33HintAndBOrC =>
+      'पहले आख़िरी दोनों का OR लें, फिर उसका A के साथ AND।';
+
+  @override
+  String get g33HintNotXor => 'पहले A को उलटें, फिर नतीजे का B के साथ XOR।';
+
+  @override
+  String get g33HintXorNotC => 'A और B अलग होने चाहिए, और C को 0 होना चाहिए।';
+
+  @override
+  String get g33HintNor => 'NOR तभी 1 होता है जब उसके दोनों इनपुट 0 हों।';
+
+  @override
+  String get g33HintHalfAdder =>
+      'A को 1 होना चाहिए, और B या C में से ठीक एक को।';
+
+  @override
+  String get g33HintMajority =>
+      'तीन में से कम से कम दो इनपुट 1 हों तो आउटपुट 1 है।';
+
+  @override
+  String get g33HintRandom => 'एक-एक गेट करके चलें और हर तार लिखते जाएँ।';
+
+  @override
+  String get g34Objective =>
+      'ढेरों से चीज़ें उठाइए। आख़िरी चीज़ उठाने वाले का क्या होगा, यह आपका चुना नियम तय करता है।';
+
+  @override
+  String get g34Rule1 => 'अपनी बारी में किसी एक ढेर से कितनी भी चीज़ें उठाइए।';
+
+  @override
+  String get g34Rule2 => 'कम से कम एक उठाना ज़रूरी है।';
+
+  @override
+  String get g34Rule3 =>
+      'कंप्यूटर निम एकदम सही खेलता है — कोई जीत नहीं छोड़ता।';
+
+  @override
+  String get g34Rule4 =>
+      'मेन्यू से “आख़िरी वाला जीतता है” और “आख़िरी वाला हारता है” के बीच बदलें।';
+
+  @override
+  String get g34Tip1 =>
+      'जब सारे ढेरों का XOR शून्य हो, तो स्थिति आपके लिए हारी हुई है।';
+
+  @override
+  String get g34Tip2 =>
+      'लालच में ज़्यादा उठाने के बजाय कंप्यूटर को संतुलित स्थिति देने की कोशिश करें।';
+
+  @override
+  String g34TakeFrom(Object pile) {
+    return 'ढेर $pile से उठाइए।';
+  }
+
+  @override
+  String g34ComputerTook(Object count, Object pile) {
+    return 'कंप्यूटर ने ढेर $pile से $count उठाए।';
+  }
+
+  @override
+  String get g34TapPile => 'उठाने के लिए किसी ढेर पर टैप करें।';
+
+  @override
+  String get g34ScoringRule => 'जीत का नियम';
+
+  @override
+  String get g34Left => 'बचे';
+
+  @override
+  String get g34WonBanner => 'आपने एक परफ़ेक्ट खिलाड़ी को हराया';
+
+  @override
+  String get g34LostNormal => 'आख़िरी चीज़ कंप्यूटर ने उठाई';
+
+  @override
+  String get g34LostMisere => 'आख़िरी चीज़ आपके हिस्से आई';
+
+  @override
+  String g34Pile(num count, Object pile) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ढेर $pile, $count चीज़ें',
+      one: 'ढेर $pile, $count चीज़',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g34Take(Object count) {
+    return '$count उठाएँ';
+  }
+
+  @override
+  String get g34RuleNormal => 'आख़िरी वाला जीतता है';
+
+  @override
+  String get g34RuleNormalDesc => 'जीतने के लिए आख़िरी चीज़ उठाइए।';
+
+  @override
+  String get g34RuleMisere => 'आख़िरी वाला हारता है';
+
+  @override
+  String get g34RuleMisereDesc => 'जिसे आख़िरी चीज़ उठानी पड़े, वह हारता है।';
+
+  @override
+  String get g35Objective => 'कंप्यूटर से ज़्यादा डिब्बे बंद कीजिए।';
+
+  @override
+  String get g35Rule1 =>
+      'उँगली के सबसे पास वाली रेखा खींचने के लिए दो बिंदुओं के बीच टैप करें।';
+
+  @override
+  String get g35Rule2 =>
+      'डिब्बे की चौथी भुजा बंद करने पर वह आपका हो जाता है — और आप फिर चलते हैं।';
+
+  @override
+  String get g35Rule3 => 'सारी रेखाएँ खिंचते ही खेल ख़त्म होता है।';
+
+  @override
+  String get g35Rule4 => 'सबसे ज़्यादा डिब्बों वाला जीतता है।';
+
+  @override
+  String get g35Tip1 =>
+      'किसी डिब्बे की तीसरी भुजा न खींचें: इससे वह डिब्बा दूसरे को मिल जाता है।';
+
+  @override
+  String get g35Tip2 =>
+      'आख़िर में सबसे छोटी कड़ी खोलने से सबसे कम डिब्बे जाते हैं।';
+
+  @override
+  String get g35YourTurn => 'आपकी बारी — दो बिंदुओं के बीच टैप करें।';
+
+  @override
+  String g35Level(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'बराबरी — दोनों के $count डिब्बे',
+      one: 'बराबरी — दोनों के $count डिब्बा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g35EdgeAcross(Object row, Object col) {
+    return 'पंक्ति $row, कॉलम $col से आड़ी रेखा';
+  }
+
+  @override
+  String g35EdgeDown(Object row, Object col) {
+    return 'पंक्ति $row, कॉलम $col से खड़ी रेखा';
+  }
+
+  @override
+  String get g35Drawn => 'खिंची हुई';
+
+  @override
+  String get g35Open => 'खाली';
+
+  @override
+  String get g36Objective => 'कंप्यूटर से पहले अपने निशान एक पंक्ति में लगाइए।';
+
+  @override
+  String get g36Rule1 => 'आप X हैं और हमेशा पहले चलते हैं।';
+
+  @override
+  String get g36Rule2 => 'अपना निशान लगाने के लिए किसी खाली खाने पर टैप करें।';
+
+  @override
+  String get g36Rule3 =>
+      'क्लासिक में तीन एक पंक्ति में चाहिए; गोमोकू में 5×5 बोर्ड पर चार।';
+
+  @override
+  String get g36Rule4 => 'पंक्ति आड़ी, खड़ी या तिरछी हो सकती है।';
+
+  @override
+  String get g36Tip1 =>
+      '3×3 पर कंप्यूटर एकदम सही खेलता है — आप ज़्यादा से ज़्यादा बराबरी ला सकते हैं।';
+
+  @override
+  String get g36Tip2 => '3×3 पर पहले बीच वाला खाना लेना सबसे मज़बूत शुरुआत है।';
+
+  @override
+  String get g36YourTurn => 'आपकी बारी — आप X हैं।';
+
+  @override
+  String get g36Variant => 'प्रकार';
+
+  @override
+  String get g36WinDrawLoss => 'जी/ब/हा';
+
+  @override
+  String get g36DrawBanner => 'कोई भी पंक्ति पूरी नहीं कर सका';
+
+  @override
+  String get g36Won => 'आप पहले पहुँचे';
+
+  @override
+  String get g36Lost => 'कंप्यूटर पहले पहुँचा';
+
+  @override
+  String get g36Gomoku => 'गोमोकू 5×5';
+
+  @override
+  String get g37Objective =>
+      'कंप्यूटर से पहले अपने पाँच पत्थर एक पंक्ति में लगाइए।';
+
+  @override
+  String get g37Rule1 => 'आप काले (●) हैं और हमेशा पहले चलते हैं।';
+
+  @override
+  String get g37Rule2 => 'पत्थर रखने के लिए किसी चौराहे पर टैप करें।';
+
+  @override
+  String get g37Rule3 => 'पाँच की पंक्ति आड़ी, खड़ी या तिरछी हो सकती है।';
+
+  @override
+  String get g37Rule4 => 'पत्थर कभी पकड़े या हटाए नहीं जाते।';
+
+  @override
+  String get g37Tip1 =>
+      'खुली तिकड़ी — दोनों सिरों पर जगह वाले तीन पत्थर — अनदेखी करने पर न रुकने वाली चौकड़ी बन जाती है।';
+
+  @override
+  String get g37Tip2 =>
+      'हर पंक्ति के दोनों सिरों पर नज़र रखें; दोनों ओर से बंद पंक्ति कभी पाँच तक नहीं पहुँचती।';
+
+  @override
+  String get g37Tip3 =>
+      'पूर्ववत करने से आपकी चाल और कंप्यूटर का जवाब दोनों वापस होते हैं।';
+
+  @override
+  String get g37Full => 'बोर्ड भर गया — बराबरी।';
+
+  @override
+  String get g37WinLoss => 'जी/हा';
+
+  @override
+  String get g37DrawBanner => 'कोई भी पाँच नहीं बना सका';
+
+  @override
+  String get g37Won => 'पाँच एक पंक्ति में';
+
+  @override
+  String get g37Lost => 'कंप्यूटर ने पहले पाँच बनाए';
+
+  @override
+  String get g37BlackStone => 'काला पत्थर';
+
+  @override
+  String get g37WhiteStone => 'सफ़ेद पत्थर';
+
+  @override
+  String get g38Objective =>
+      'खेल के अंत में बोर्ड पर कंप्यूटर से ज़्यादा गोटियाँ रखिए।';
+
+  @override
+  String get g38Rule1 => 'आप काले (●) हैं और हमेशा पहले चलते हैं।';
+
+  @override
+  String get g38Rule2 =>
+      'हर चाल में कंप्यूटर की गोटियों की एक पंक्ति आपकी रखी गोटी और आपकी किसी दूसरी गोटी के बीच फँसनी चाहिए।';
+
+  @override
+  String get g38Rule3 =>
+      'फँसी हुई हर गोटी एक साथ सभी दिशाओं में आपके रंग की हो जाती है।';
+
+  @override
+  String get g38Rule4 =>
+      'कोई वैध चाल न हो तो आप पास करते हैं और दूसरा पक्ष फिर चलता है।';
+
+  @override
+  String get g38Rule5 => 'जब किसी के पास चाल न बचे, खेल ख़त्म हो जाता है।';
+
+  @override
+  String get g38Tip1 =>
+      'कोनों की गोटियाँ कभी पलटी नहीं जा सकतीं — ये बोर्ड के सबसे मज़बूत खाने हैं।';
+
+  @override
+  String get g38Tip2 =>
+      'खाली कोने के पास वाले खानों से बचें; वे अक्सर कोना दूसरे को दे देते हैं।';
+
+  @override
+  String get g38Tip3 =>
+      'शुरू में बड़ी बढ़त एक जाल है। बीच के खेल में कम गोटियाँ अक्सर बाद में ज़्यादा विकल्प देती हैं।';
+
+  @override
+  String g38DrawEach(Object count) {
+    return 'बराबरी — दोनों के $count।';
+  }
+
+  @override
+  String g38YouWin(Object you, Object cpu) {
+    return 'आप $you–$cpu से जीते।';
+  }
+
+  @override
+  String g38ComputerWins(Object cpu, Object you) {
+    return 'कंप्यूटर $cpu–$you से जीता।';
+  }
+
+  @override
+  String get g38Passed => 'कंप्यूटर के पास कोई चाल नहीं थी — फिर आपकी बारी।';
+
+  @override
+  String get g38DrawBanner => 'बोर्ड बराबर बँट गया';
+
+  @override
+  String get g38Won => 'आपकी गोटियाँ ज़्यादा रहीं';
+
+  @override
+  String get g38Lost => 'कंप्यूटर की गोटियाँ ज़्यादा रहीं';
+
+  @override
+  String get g38BlackDisc => 'काली गोटी';
+
+  @override
+  String get g38WhiteDisc => 'सफ़ेद गोटी';
+
+  @override
+  String get g38Playable => 'चल सकते हैं';
+
+  @override
+  String get g39Objective =>
+      'वह चाल खोजिए जो शह-मात को मजबूर करे। सफ़ेद हमेशा पहले चलता है।';
+
+  @override
+  String get g39Rule1 =>
+      'अपना कोई मोहरा टैप करें, फिर वह खाना जहाँ उसे जाना है।';
+
+  @override
+  String get g39Rule2 => 'जिन खानों तक वह नियम से जा सकता है, वे चिह्नित हैं।';
+
+  @override
+  String get g39Rule3 =>
+      'एक चाल में मात के लिए एक चाल चाहिए; दो चाल में मात के लिए काले के जवाब के बाद दूसरी।';
+
+  @override
+  String get g39Rule4 =>
+      'असल में मात देने वाली कोई भी चाल मानी जाती है, सिर्फ़ एक तय जवाब नहीं।';
+
+  @override
+  String get g39Tip1 =>
+      'पहले शह देखें, फिर सोचें कि राजा किसका जवाब नहीं दे सकता।';
+
+  @override
+  String get g39Tip2 =>
+      'बिना भागने के खानों वाले राजा को अक्सर इसलिए मात मिलती है क्योंकि उसके अपने मोहरे उसे घेरे होते हैं।';
+
+  @override
+  String get g39Tip3 => 'देखना चाहें तो ‘हल दिखाएँ’ हल चलकर दिखा देता है।';
+
+  @override
+  String get g39Solved => 'शह-मात — बढ़िया खेला।';
+
+  @override
+  String get g39FinishIt => 'अब इसे ख़त्म कीजिए।';
+
+  @override
+  String g39Replied(Object move) {
+    return 'काले ने $move चला। अब इसे ख़त्म कीजिए।';
+  }
+
+  @override
+  String get g39Wrong => 'यह नहीं — फिर कोशिश करें।';
+
+  @override
+  String get g39Puzzles => 'पहेलियाँ';
+
+  @override
+  String g39AllOption(Object count) {
+    return 'सभी पहेलियाँ ($count)';
+  }
+
+  @override
+  String g39MateIn1Option(Object count) {
+    return 'एक चाल में मात ($count)';
+  }
+
+  @override
+  String g39MateIn2Option(Object count) {
+    return 'दो चाल में मात — ज़्यादा कठिन ($count)';
+  }
+
+  @override
+  String get g39Reveal => 'हल दिखाएँ';
+
+  @override
+  String get g39MateIn1 => 'एक चाल में मात';
+
+  @override
+  String get g39MateIn2 => 'दो चाल में मात';
+
+  @override
+  String get g39Previous => 'पिछली पहेली';
+
+  @override
+  String get g39Next => 'अगली पहेली';
+
+  @override
+  String g39Title1(Object piece) {
+    return '1 चाल में मात — $piece';
+  }
+
+  @override
+  String g39Title2(Object piece) {
+    return '2 चाल में मात — $piece';
+  }
+
+  @override
+  String g39Hint1(Object piece, Object square) {
+    return 'मुख्य मोहरा: $square पर $piece। उसकी एक चाल तुरंत खेल ख़त्म कर देती है।';
+  }
+
+  @override
+  String g39Hint2(Object piece, Object square) {
+    return 'मुख्य मोहरा: $square पर $piece। उसी से शुरू करें — काले का हर जवाब मात में बदलता है।';
+  }
+
+  @override
+  String get g39King => 'राजा';
+
+  @override
+  String get g39Queen => 'वज़ीर';
+
+  @override
+  String get g39Rook => 'हाथी';
+
+  @override
+  String get g39Bishop => 'ऊँट';
+
+  @override
+  String get g39Knight => 'घोड़ा';
+
+  @override
+  String get g39Pawn => 'प्यादा';
+
+  @override
+  String get g39WhiteKing => 'सफ़ेद राजा';
+
+  @override
+  String get g39WhiteQueen => 'सफ़ेद वज़ीर';
+
+  @override
+  String get g39WhiteRook => 'सफ़ेद हाथी';
+
+  @override
+  String get g39WhiteBishop => 'सफ़ेद ऊँट';
+
+  @override
+  String get g39WhiteKnight => 'सफ़ेद घोड़ा';
+
+  @override
+  String get g39WhitePawn => 'सफ़ेद प्यादा';
+
+  @override
+  String get g39BlackKing => 'काला राजा';
+
+  @override
+  String get g39BlackQueen => 'काला वज़ीर';
+
+  @override
+  String get g39BlackRook => 'काला हाथी';
+
+  @override
+  String get g39BlackBishop => 'काला ऊँट';
+
+  @override
+  String get g39BlackKnight => 'काला घोड़ा';
+
+  @override
+  String get g39BlackPawn => 'काला प्यादा';
+
+  @override
+  String get g40Objective =>
+      'कंप्यूटर की सारी गोटियाँ ले लीजिए या उसे बिना चाल के छोड़ दीजिए।';
+
+  @override
+  String get g40Rule1 =>
+      'आप लाल हैं, पहले चलते हैं और बोर्ड पर ऊपर की ओर बढ़ते हैं।';
+
+  @override
+  String get g40Rule2 => 'गोटियाँ एक खाना तिरछे किसी गहरे खाने पर चलती हैं।';
+
+  @override
+  String get g40Rule3 => 'बगल की दुश्मन गोटी को लाँघकर उसे पकड़िए।';
+
+  @override
+  String get g40Rule4 =>
+      'पकड़ना ज़रूरी है — अगर लाँघ सकते हैं तो लाँघना ही होगा।';
+
+  @override
+  String get g40Rule5 =>
+      'जो लाँघ आगे जारी रह सकती है, उसे उसी बारी में जारी रखना होगा।';
+
+  @override
+  String get g40Rule6 =>
+      'आख़िरी पंक्ति तक पहुँचने पर गोटी राजा बनती है, और राजा दोनों ओर चलता है।';
+
+  @override
+  String get g40Tip1 =>
+      'क्योंकि पकड़ना ज़रूरी है, एक गोटी देकर आप कंप्यूटर को वहाँ खींच सकते हैं जहाँ वह नहीं जाना चाहता था।';
+
+  @override
+  String get g40Tip2 =>
+      'अपनी पिछली पंक्ति थामे रखने से कंप्यूटर राजा नहीं बना पाता।';
+
+  @override
+  String get g40Tip3 =>
+      '80 बारियों तक न कोई पकड़ हो, न साधारण गोटी चले, तो खेल बराबरी पर ख़त्म होता है।';
+
+  @override
+  String get g40DrawStatus => 'बराबरी — काफ़ी देर से कोई प्रगति नहीं।';
+
+  @override
+  String get g40KeepJumping => 'लाँघते रहिए — ज़रूरी है।';
+
+  @override
+  String get g40MustCapture => 'आपको पकड़ना होगा।';
+
+  @override
+  String get g40YourTurn => 'आपकी बारी — आप लाल हैं।';
+
+  @override
+  String get g40DrawBanner => 'कोई भी पक्ष आगे नहीं बढ़ सका';
+
+  @override
+  String get g40Won => 'आपने बोर्ड साफ़ कर दिया';
+
+  @override
+  String get g40Lost => 'कंप्यूटर ने बोर्ड साफ़ कर दिया';
+
+  @override
+  String get g40RedPiece => 'लाल गोटी';
+
+  @override
+  String get g40RedKing => 'लाल राजा';
+
+  @override
+  String get g40BlackPiece => 'काली गोटी';
+
+  @override
+  String get g40BlackKing => 'काला राजा';
+
+  @override
+  String get g40Movable => 'चल सकती है';
 }

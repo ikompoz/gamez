@@ -27,24 +27,17 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Take every one of the computer’s pieces, or leave it with '
-      'no move.',
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g40Objective,
   rules: [
-    'You are red and move first, up the board.',
-    'Pieces move one square diagonally onto a dark square.',
-    'Jump an adjacent enemy piece to capture it.',
-    'Capturing is compulsory — if a jump exists you must take it.',
-    'A jump that can continue must continue, in the same turn.',
-    'Reaching the far row crowns a piece, and a king moves both ways.',
+    l.g40Rule1,
+    l.g40Rule2,
+    l.g40Rule3,
+    l.g40Rule4,
+    l.g40Rule5,
+    l.g40Rule6,
   ],
-  tips: [
-    'Because captures are forced, offering a piece can drag the computer '
-        'somewhere it did not want to go.',
-    'Holding your back row stops the computer crowning.',
-    'With no capture or man move for 80 turns the game is a draw.',
-  ],
+  tips: [l.g40Tip1, l.g40Tip2, l.g40Tip3],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -214,21 +207,22 @@ class _GameScreenState extends State<GameScreen> {
     // A draw leaves the streak alone.
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isOver) {
-      if (_game.isDraw) return 'A draw — no progress for a while.';
-      return _game.winner == Side.red ? 'You win!' : 'The computer wins.';
+      if (_game.isDraw) return l.g40DrawStatus;
+      return _game.winner == Side.red ? l.commonYouWin : l.commonComputerWins;
     }
-    if (_thinking) return 'The computer is thinking…';
-    if (_game.chainingFrom != null) return 'Keep jumping — you must.';
+    if (_thinking) return l.commonComputerThinking;
+    if (_game.chainingFrom != null) return l.g40KeepJumping;
     if (_game.legalMoves.every((move) => move.isCapture)) {
-      return 'You must capture.';
+      return l.g40MustCapture;
     }
-    return 'Your turn — you are red.';
+    return l.g40YourTurn;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final selected = _selected;
     final destinations = selected == null
         ? const <Square>{}
@@ -241,32 +235,35 @@ class _GameScreenState extends State<GameScreen> {
         : const <Square>{};
 
     return GameScaffold(
-      title: 'Checkers',
-      rules: _rules,
+      title: l.game40Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: !_game.isOver && _game.redCount + _game.blackCount < 24,
       actions: [
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _game.difficulty,
           onSelected: _setDifficulty,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(levelName(l, difficulty)),
+              ),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill(
-            label: 'You',
+            label: l.commonYou,
             value: '${_game.redCount}',
             highlighted: true,
           ),
-          ScorePill(label: 'CPU', value: '${_game.blackCount}'),
+          ScorePill(label: l.commonCpu, value: '${_game.blackCount}'),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -278,13 +275,13 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameOutcome.won
                   : GameOutcome.lost,
               message: _game.isDraw
-                  ? 'Neither side could make progress'
+                  ? l.g40DrawBanner
                   : _game.winner == Side.red
-                  ? 'You cleared the board'
-                  : 'The computer cleared the board',
+                  ? l.g40Won
+                  : l.g40Lost,
               isNewRecord: _game.winner == Side.red && _streak == _bestStreak,
               onPlayAgain: _newGame,
-              playAgainLabel: 'Play Again',
+              playAgainLabel: l.commonPlayAgain,
             )
           : null,
       body: GameBoard(
@@ -298,7 +295,7 @@ class _GameScreenState extends State<GameScreen> {
         ),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
@@ -389,7 +386,7 @@ class _SquareTile extends StatelessWidget {
     }
 
     return Semantics(
-      label: _describe(),
+      label: _describe(context.l10n),
       button: isMovable || isDestination,
       selected: isSelected,
       excludeSemantics: true,
@@ -421,27 +418,23 @@ class _SquareTile extends StatelessWidget {
     );
   }
 
-  String _describe() {
-    final buffer = StringBuffer(
-      'Row ${square.row + 1}, '
-      'column ${square.col + 1}',
-    );
-
+  String _describe(AppLocalizations l) {
     final current = piece;
-    if (current == null) {
-      buffer.write(', empty');
-    } else {
-      buffer.write(
-        ', ${current.side == Side.red ? 'red' : 'black'} '
-        '${current.isKing ? 'king' : 'piece'}',
-      );
-    }
+    final content = switch ((current?.side, current?.isKing)) {
+      (null, _) => l.commonEmpty,
+      (Side.red, true) => l.g40RedKing,
+      (Side.red, _) => l.g40RedPiece,
+      (_, true) => l.g40BlackKing,
+      _ => l.g40BlackPiece,
+    };
 
-    if (isSelected) buffer.write(', selected');
-    if (isDestination) buffer.write(', can move here');
-    if (isMovable && !isSelected) buffer.write(', movable');
-
-    return buffer.toString();
+    return [
+      l.commonCellAt(square.row + 1, square.col + 1),
+      content,
+      if (isSelected) l.commonSelected,
+      if (isDestination) l.commonCanMoveHere,
+      if (isMovable && !isSelected) l.g40Movable,
+    ].join(', ');
   }
 }
 

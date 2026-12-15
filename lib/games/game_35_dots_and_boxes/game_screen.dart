@@ -20,18 +20,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Close more boxes than the computer.',
-  rules: [
-    'Tap between two dots to draw the edge nearest your finger.',
-    'Closing the fourth side of a box claims it — and you go again.',
-    'The game ends when every edge is drawn.',
-    'Most boxes wins.',
-  ],
-  tips: [
-    'Avoid drawing the third side of a box: it hands the box over.',
-    'Late on, opening the shortest chain gives away the fewest boxes.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g35Objective,
+  rules: [l.g35Rule1, l.g35Rule2, l.g35Rule3, l.g35Rule4],
+  tips: [l.g35Tip1, l.g35Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -153,45 +145,51 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isOver) {
-      if (_game.isDraw) return 'A draw.';
-      return _game.winner == Player.human ? 'You win!' : 'The computer wins.';
+      if (_game.isDraw) return l.commonDraw;
+      return _game.winner == Player.human
+          ? l.commonYouWin
+          : l.commonComputerWins;
     }
-    if (_thinking) return 'The computer is thinking…';
-    return 'Your turn — tap between two dots.';
+    if (_thinking) return l.commonComputerThinking;
+    return l.g35YourTurn;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return GameScaffold(
-      title: 'Dots & Boxes',
-      rules: _rules,
+      title: l.game35Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart:
           !_game.isOver && _game.availableEdges.length < _game.allEdges.length,
       actions: [
         PopupMenuButton<Difficulty>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Difficulty',
+          tooltip: l.commonDifficulty,
           initialValue: _difficulty,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final difficulty in Difficulty.values)
-              PopupMenuItem(value: difficulty, child: Text(difficulty.label)),
+              PopupMenuItem(
+                value: difficulty,
+                child: Text(levelName(l, difficulty)),
+              ),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'You',
+            label: l.commonYou,
             value: _game.humanScore,
             highlighted: true,
           ),
-          ScorePill.number(label: 'CPU', value: _game.computerScore),
+          ScorePill.number(label: l.commonCpu, value: _game.computerScore),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -203,13 +201,13 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameOutcome.won
                   : GameOutcome.lost,
               message: _game.isDraw
-                  ? 'Level at ${_game.humanScore} boxes each'
+                  ? l.g35Level(_game.humanScore)
                   : '${_game.humanScore}–${_game.computerScore}',
               isNewRecord:
                   _game.winner == Player.human &&
                   _game.humanWins == _bestStreak,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Game',
+              playAgainLabel: l.commonNewGame,
             )
           : null,
       body: GameBoard(
@@ -217,7 +215,7 @@ class _GameScreenState extends State<GameScreen> {
         child: _Board(game: _game, onEdgeTap: _onEdgeTap),
       ),
       footer: Text(
-        _status,
+        _status(l),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
@@ -324,7 +322,7 @@ class _EdgeSemantics extends StatelessWidget {
       children: [
         for (final edge in game.allEdges)
           Semantics(
-            label: _describe(edge),
+            label: _describe(context.l10n, edge),
             button: true,
             excludeSemantics: true,
             onTap: () => onEdgeTap(edge),
@@ -334,12 +332,15 @@ class _EdgeSemantics extends StatelessWidget {
     );
   }
 
-  String _describe(Edge edge) {
-    final orientation = edge.kind == EdgeKind.horizontal ? 'across' : 'down';
+  String _describe(AppLocalizations l, Edge edge) {
+    final where = edge.kind == EdgeKind.horizontal
+        ? l.g35EdgeAcross(edge.row + 1, edge.col + 1)
+        : l.g35EdgeDown(edge.row + 1, edge.col + 1);
 
-    return 'Edge $orientation from row ${edge.row + 1}, '
-        'column ${edge.col + 1}, '
-        '${game.isDrawn(edge) ? 'drawn' : 'open'}';
+    return l.commonCellState(
+      where,
+      game.isDrawn(edge) ? l.g35Drawn : l.g35Open,
+    );
   }
 }
 

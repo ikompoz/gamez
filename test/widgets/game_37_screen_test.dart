@@ -229,7 +229,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(Difficulty.hard.label).last);
+    await tester.tap(find.text('Hard').last);
     await tester.pumpAndSettle();
 
     expect(_cellLabel(tester, 7, 7), endsWith('empty'));

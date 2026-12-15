@@ -85,8 +85,11 @@ void main() {
 
               final game = NimGame.fromPiles([a, b, c], rule: rule);
 
-              expect(game.isWinningPosition, _winsBySearch([a, b, c], rule),
-                  reason: '$rule at [$a,$b,$c]');
+              expect(
+                game.isWinningPosition,
+                _winsBySearch([a, b, c], rule),
+                reason: '$rule at [$a,$b,$c]',
+              );
             }
           }
         }
@@ -136,8 +139,11 @@ void main() {
         ]) {
           if (!_winsBySearch(piles, rule)) continue;
 
-          expect(_playOut(piles, rule, NimPlayer.computer), NimPlayer.computer,
-              reason: '$rule from $piles');
+          expect(
+            _playOut(piles, rule, NimPlayer.computer),
+            NimPlayer.computer,
+            reason: '$rule from $piles',
+          );
         }
       }
     });
@@ -151,8 +157,11 @@ void main() {
         ]) {
           if (_winsBySearch(piles, rule)) continue;
 
-          expect(_playOut(piles, rule, NimPlayer.computer), NimPlayer.human,
-              reason: '$rule from $piles');
+          expect(
+            _playOut(piles, rule, NimPlayer.computer),
+            NimPlayer.human,
+            reason: '$rule from $piles',
+          );
         }
       }
     });
@@ -354,8 +363,7 @@ void main() {
       game.newGame();
 
       expect(game.isOver, isFalse);
-      expect(game.humanWins, 1,
-          reason: 'the streak is the reason to play on');
+      expect(game.humanWins, 1, reason: 'the streak is the reason to play on');
     });
 
     test('resetScore clears the streak', () {
@@ -372,10 +380,6 @@ void main() {
     test('both scoring rules are offered', () {
       // The spec asks for the last-object rule to be selectable.
       expect(NimRule.values, hasLength(2));
-      for (final rule in NimRule.values) {
-        expect(rule.label, isNotEmpty);
-        expect(rule.description, isNotEmpty);
-      }
     });
   });
 }

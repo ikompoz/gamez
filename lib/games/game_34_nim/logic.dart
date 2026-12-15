@@ -10,18 +10,10 @@ enum NimPlayer { human, computer }
 /// How the last object is scored.
 enum NimRule {
   /// Take the last object to win. The standard game.
-  normal(label: 'Last one wins', description: 'Take the final object to win.'),
+  normal,
 
   /// Take the last object and you lose. Also called misère Nim.
-  misere(
-    label: 'Last one loses',
-    description: 'Whoever is forced to take the final object loses.',
-  );
-
-  final String label;
-  final String description;
-
-  const NimRule({required this.label, required this.description});
+  misere,
 }
 
 /// One move: take [count] objects from pile [pile].
@@ -39,7 +31,7 @@ class NimMove {
   int get hashCode => Object.hash(pile, count);
 
   @override
-  String toString() => 'take $count from pile ${pile + 1}';
+  String toString() => 'take $count from pile ${pile + 1}'; // l10n-ignore
 }
 
 /// A game of Nim against the computer.

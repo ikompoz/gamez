@@ -3089,4 +3089,814 @@ class AppLocalizationsAr extends AppLocalizations {
   String g30CageAnchor(Object label) {
     return 'قفص $label';
   }
+
+  @override
+  String get commonCpu => 'الحاسوب';
+
+  @override
+  String get commonComputerWins => 'فاز الحاسوب.';
+
+  @override
+  String get commonComputerThinking => 'الحاسوب يفكر…';
+
+  @override
+  String get commonDraw => 'تعادل.';
+
+  @override
+  String get commonYourTurnBlack => 'دورك — أنت تلعب بالأسود.';
+
+  @override
+  String get commonWinningLine => 'خط الفوز';
+
+  @override
+  String get commonSelected => 'محدد';
+
+  @override
+  String get commonCanMoveHere => 'يمكن التحرك هنا';
+
+  @override
+  String get commonPuzzle => 'اللغز';
+
+  @override
+  String get g31Objective => 'اكتشف الرقم الذي يمثله كل حرف لكي يصح الجمع.';
+
+  @override
+  String get g31Rule1 => 'اضغط على حرف ثم على رقم لتعيينه له.';
+
+  @override
+  String get g31Rule2 => 'لكل حرف رقم مختلف.';
+
+  @override
+  String get g31Rule3 => 'لا يجوز أن تبدأ أي كلمة بصفر.';
+
+  @override
+  String get g31Rule4 => 'ينتهي اللغز عندما يصبح الجمع صحيحًا.';
+
+  @override
+  String get g31Tip1 => 'الحرف الأول في ناتج أطول يساوي 1 في الغالب.';
+
+  @override
+  String get g31Tip2 => 'ابدأ بالعمود الأيمن — لا يأتيه أي حمل.';
+
+  @override
+  String get g31ChoosePuzzle => 'اختر لغزًا';
+
+  @override
+  String get g31RevealLetter => 'اكشف حرفًا واحدًا';
+
+  @override
+  String get g31Letters => 'الحروف';
+
+  @override
+  String g31Solved(Object puzzle) {
+    return '$puzzle — تم الحل';
+  }
+
+  @override
+  String g31PuzzleLabel(Object puzzle) {
+    return 'اللغز: $puzzle';
+  }
+
+  @override
+  String get g31AssignAll => 'عيّن كل الحروف للتحقق من الجمع.';
+
+  @override
+  String g31Correct(Object total) {
+    return '$total — صحيح';
+  }
+
+  @override
+  String g31Wrong(Object total, Object target) {
+    return '$total، لكن الناتج يقرأ $target';
+  }
+
+  @override
+  String g31Letter(Object letter) {
+    return 'الحرف $letter';
+  }
+
+  @override
+  String get g31Unassigned => 'غير معيّن';
+
+  @override
+  String get g31InUse => 'مستخدم';
+
+  @override
+  String get g32Objective =>
+      'رتّب الأعداد بحيث يكون مجموع كل صف وكل عمود والقطرين متساويًا.';
+
+  @override
+  String get g32Rule1 => 'اضغط على مربع ثم على عدد لوضعه.';
+
+  @override
+  String get g32Rule2 => 'يُستخدم كل عدد مرة واحدة فقط.';
+
+  @override
+  String get g32Rule3 => 'المربعات الداكنة معطاة لك ولا يمكن تحريكها.';
+
+  @override
+  String get g32Rule4 => 'العدد الموجود على اللوحة ينتقل إذا وضعته مرة أخرى.';
+
+  @override
+  String get g32Tip1 =>
+      'في مربع 3×3 يكون المربع الأوسط دائمًا العدد الأوسط، 5.';
+
+  @override
+  String get g32Tip2 => 'الخط المكتمل والخاطئ يظهر باللون الأحمر.';
+
+  @override
+  String g32LevelOption(Object rows, Object cols, Object total) {
+    return '$rows×$cols · المجموع $total';
+  }
+
+  @override
+  String get g32FillOne => 'املأ مربعًا واحدًا';
+
+  @override
+  String get g32Placed => 'الموضوعة';
+
+  @override
+  String get g32Lines => 'الخطوط';
+
+  @override
+  String g32Won(Object total) {
+    return 'مجموع كل خط $total';
+  }
+
+  @override
+  String g32MustSum(Object total) {
+    return 'يجب أن يكون مجموع كل خط $total.';
+  }
+
+  @override
+  String get g32Given => 'معطى';
+
+  @override
+  String get g32LineWrong => 'خط خاطئ';
+
+  @override
+  String g32Number(Object number) {
+    return 'العدد $number';
+  }
+
+  @override
+  String get g32PlacedState => 'موضوع';
+
+  @override
+  String get g33Objective =>
+      'اكتشف ما تخرجه الدائرة من أجل المدخلات المعطاة لك.';
+
+  @override
+  String get g33Rule1 => 'كل جولة تعطيك بتات الإدخال. تتبّعها عبر البوابات.';
+
+  @override
+  String get g33Rule2 => 'ثم توقّع المخرج: اضغط 0 أو 1.';
+
+  @override
+  String get g33Rule3 => 'بعد إجابتك تضيء الأسلاك وتُظهر ما حدث فعلًا.';
+
+  @override
+  String g33Rule4(Object count) {
+    return 'الإجابات الصحيحة المتتالية تبني سلسلة. بعد الدوائر الـ $count المصممة يدويًا تأتي «دائرة عشوائية»: دائرة جديدة كل جولة.';
+  }
+
+  @override
+  String get g33Tip1 =>
+      'اعمل من الأعلى إلى الأسفل، ودوّن قيمة كل سلك أثناء ذلك.';
+
+  @override
+  String get g33Tip2 => 'NAND وNOR هما AND وOR مع قلب النتيجة.';
+
+  @override
+  String get g33ChooseCircuit => 'اختر دائرة';
+
+  @override
+  String get g33RandomOption => 'دائرة عشوائية (جديدة كل جولة)';
+
+  @override
+  String get g33RandomCircuit => 'دائرة عشوائية';
+
+  @override
+  String g33HalfAdder(Object formula) {
+    return 'حمل نصف الجامع: $formula';
+  }
+
+  @override
+  String get g33Majority => 'الأغلبية: مدخلان أو أكثر يساويان 1';
+
+  @override
+  String g33Correct(Object value) {
+    return 'صحيح — المخرج $value';
+  }
+
+  @override
+  String g33WrongOutput(Object value, Object guess) {
+    return 'المخرج $value وليس $guess';
+  }
+
+  @override
+  String get g33NextCircuit => 'الدائرة التالية';
+
+  @override
+  String g33Depth(num count, Object depth) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العمق $depth · $count بوابة',
+      many: 'العمق $depth · $count بوابة',
+      few: 'العمق $depth · $count بوابات',
+      two: 'العمق $depth · بوابتان',
+      one: 'العمق $depth · بوابة واحدة',
+      zero: 'العمق $depth · بلا بوابات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g33Another => 'دائرة أخرى';
+
+  @override
+  String get g33NewInputs => 'مدخلات جديدة، الدائرة نفسها';
+
+  @override
+  String g33Input(Object name, Object value) {
+    return 'المدخل $name، $value';
+  }
+
+  @override
+  String g33Step(Object wire, Object gate, Object inputs) {
+    return '$wire: $gate لـ $inputs';
+  }
+
+  @override
+  String g33TwoInputs(Object a, Object b) {
+    return '$a و$b';
+  }
+
+  @override
+  String get g33Question => 'ما مخرج الدائرة؟';
+
+  @override
+  String g33Answer(Object value) {
+    return 'الإجابة $value';
+  }
+
+  @override
+  String get g33HintAnd => 'المخرج 1 فقط عندما يكون المدخلان 1.';
+
+  @override
+  String get g33HintOr => 'المخرج 1 عندما يكون مدخل واحد على الأقل 1.';
+
+  @override
+  String get g33HintNot => 'المخرج هو عكس A. المدخل B غير موصول.';
+
+  @override
+  String get g33HintXor => 'المخرج 1 عندما يختلف المدخلان.';
+
+  @override
+  String get g33HintNand => 'المخرج 0 فقط عندما يكون المدخلان 1.';
+
+  @override
+  String get g33HintAndOr => 'طبّق AND على الأوليين، ثم OR بين الناتج وC.';
+
+  @override
+  String get g33HintAndBOrC => 'طبّق OR على الأخيرين، ثم AND بين الناتج وA.';
+
+  @override
+  String get g33HintNotXor => 'اعكس A أولًا، ثم طبّق XOR بين الناتج وB.';
+
+  @override
+  String get g33HintXorNotC => 'يجب أن يختلف A وB، وأن يكون C صفرًا.';
+
+  @override
+  String get g33HintNor => 'NOR يساوي 1 فقط عندما يكون مدخلاه 0.';
+
+  @override
+  String get g33HintHalfAdder =>
+      'يجب أن يكون A مساويًا 1، ومعه واحد فقط من B أو C.';
+
+  @override
+  String get g33HintMajority =>
+      'المخرج 1 عندما يكون مدخلان على الأقل من الثلاثة 1.';
+
+  @override
+  String get g33HintRandom => 'اعمل على بوابة واحدة في كل مرة، ودوّن كل سلك.';
+
+  @override
+  String get g34Objective =>
+      'خذ أشياء من الكومات. القاعدة التي تختارها تحدد مصير من يأخذ آخر شيء.';
+
+  @override
+  String get g34Rule1 => 'في دورك، خذ أي عدد من الأشياء من كومة واحدة.';
+
+  @override
+  String get g34Rule2 => 'يجب أن تأخذ شيئًا واحدًا على الأقل.';
+
+  @override
+  String get g34Rule3 => 'يلعب الحاسوب نيم بإتقان — لا يفوّت أي فوز.';
+
+  @override
+  String get g34Rule4 => 'بدّل بين «الأخير يفوز» و«الأخير يخسر» من القائمة.';
+
+  @override
+  String get g34Tip1 => 'الوضع خاسر لك عندما يكون XOR جميع الكومات صفرًا.';
+
+  @override
+  String get g34Tip2 => 'حاول أن تترك للحاسوب وضعًا متوازنًا بدل الأخذ بطمع.';
+
+  @override
+  String g34TakeFrom(Object pile) {
+    return 'خذ من الكومة $pile.';
+  }
+
+  @override
+  String g34ComputerTook(Object count, Object pile) {
+    return 'أخذ الحاسوب $count من الكومة $pile.';
+  }
+
+  @override
+  String get g34TapPile => 'اضغط على كومة لتأخذ منها.';
+
+  @override
+  String get g34ScoringRule => 'قاعدة الفوز';
+
+  @override
+  String get g34Left => 'المتبقي';
+
+  @override
+  String get g34WonBanner => 'هزمت لاعبًا مثاليًا';
+
+  @override
+  String get g34LostNormal => 'أخذ الحاسوب آخر شيء';
+
+  @override
+  String get g34LostMisere => 'بقي لك آخر شيء';
+
+  @override
+  String g34Pile(num count, Object pile) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الكومة $pile، $count شيء',
+      many: 'الكومة $pile، $count شيئًا',
+      few: 'الكومة $pile، $count أشياء',
+      two: 'الكومة $pile، شيئان',
+      one: 'الكومة $pile، شيء واحد',
+      zero: 'الكومة $pile، لا أشياء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g34Take(Object count) {
+    return 'خذ $count';
+  }
+
+  @override
+  String get g34RuleNormal => 'الأخير يفوز';
+
+  @override
+  String get g34RuleNormalDesc => 'خذ آخر شيء لتفوز.';
+
+  @override
+  String get g34RuleMisere => 'الأخير يخسر';
+
+  @override
+  String get g34RuleMisereDesc => 'يخسر من يُجبر على أخذ آخر شيء.';
+
+  @override
+  String get g35Objective => 'أغلق مربعات أكثر من الحاسوب.';
+
+  @override
+  String get g35Rule1 => 'اضغط بين نقطتين لرسم الضلع الأقرب إلى إصبعك.';
+
+  @override
+  String get g35Rule2 => 'إغلاق الضلع الرابع لمربع يجعله لك — وتلعب مرة أخرى.';
+
+  @override
+  String get g35Rule3 => 'تنتهي اللعبة عند رسم كل الأضلاع.';
+
+  @override
+  String get g35Rule4 => 'يفوز صاحب أكبر عدد من المربعات.';
+
+  @override
+  String get g35Tip1 => 'تجنّب رسم الضلع الثالث لمربع: فهذا يسلّمه للخصم.';
+
+  @override
+  String get g35Tip2 =>
+      'في آخر اللعبة، فتح أقصر سلسلة يمنح أقل عدد من المربعات.';
+
+  @override
+  String get g35YourTurn => 'دورك — اضغط بين نقطتين.';
+
+  @override
+  String g35Level(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعادل بـ $count مربع لكلٍّ',
+      many: 'تعادل بـ $count مربعًا لكلٍّ',
+      few: 'تعادل بـ $count مربعات لكلٍّ',
+      two: 'تعادل بمربعين لكلٍّ',
+      one: 'تعادل بمربع واحد لكلٍّ',
+      zero: 'تعادل بلا مربعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g35EdgeAcross(Object row, Object col) {
+    return 'ضلع أفقي من الصف $row، العمود $col';
+  }
+
+  @override
+  String g35EdgeDown(Object row, Object col) {
+    return 'ضلع عمودي من الصف $row، العمود $col';
+  }
+
+  @override
+  String get g35Drawn => 'مرسوم';
+
+  @override
+  String get g35Open => 'مفتوح';
+
+  @override
+  String get g36Objective => 'ضع علاماتك في خط واحد قبل الحاسوب.';
+
+  @override
+  String get g36Rule1 => 'أنت X وتبدأ دائمًا.';
+
+  @override
+  String get g36Rule2 => 'اضغط على مربع فارغ لوضع علامتك.';
+
+  @override
+  String get g36Rule3 =>
+      'الكلاسيكية تحتاج ثلاثة في خط، وغوموكو تحتاج أربعة على لوحة 5×5.';
+
+  @override
+  String get g36Rule4 => 'يمكن أن يكون الخط أفقيًا أو عموديًا أو قطريًا.';
+
+  @override
+  String get g36Tip1 =>
+      'في 3×3 يلعب الحاسوب بإتقان — أفضل ما يمكنك هو التعادل.';
+
+  @override
+  String get g36Tip2 => 'في 3×3، أخذ المركز أولًا هو أقوى افتتاح.';
+
+  @override
+  String get g36YourTurn => 'دورك — أنت X.';
+
+  @override
+  String get g36Variant => 'النوع';
+
+  @override
+  String get g36WinDrawLoss => 'ف/ت/خ';
+
+  @override
+  String get g36DrawBanner => 'لم يتمكن أحد من إكمال خط';
+
+  @override
+  String get g36Won => 'وصلت أنت أولًا';
+
+  @override
+  String get g36Lost => 'وصل الحاسوب أولًا';
+
+  @override
+  String get g36Gomoku => 'غوموكو 5×5';
+
+  @override
+  String get g37Objective => 'ضع خمسة من أحجارك في خط قبل الحاسوب.';
+
+  @override
+  String get g37Rule1 => 'أنت تلعب بالأسود (●) وتبدأ دائمًا.';
+
+  @override
+  String get g37Rule2 => 'اضغط على تقاطع لوضع حجر.';
+
+  @override
+  String get g37Rule3 => 'يمكن أن يكون خط الخمسة أفقيًا أو عموديًا أو قطريًا.';
+
+  @override
+  String get g37Rule4 => 'لا تُأسر الأحجار ولا تُزال أبدًا.';
+
+  @override
+  String get g37Tip1 =>
+      'الثلاثة المفتوحة — ثلاثة أحجار بطرفين فارغين — تصبح أربعة لا تُوقف إن تُركت.';
+
+  @override
+  String get g37Tip2 =>
+      'راقب طرفي كل خط تبنيه؛ فالخط المسدود من الجهتين لن يصل إلى خمسة.';
+
+  @override
+  String get g37Tip3 => 'التراجع يلغي حركتك ورد الحاسوب معًا.';
+
+  @override
+  String get g37Full => 'اللوحة ممتلئة — تعادل.';
+
+  @override
+  String get g37WinLoss => 'ف/خ';
+
+  @override
+  String get g37DrawBanner => 'لم يتمكن أي طرف من صنع خمسة';
+
+  @override
+  String get g37Won => 'خمسة في خط';
+
+  @override
+  String get g37Lost => 'صنع الحاسوب خمسة أولًا';
+
+  @override
+  String get g37BlackStone => 'حجر أسود';
+
+  @override
+  String get g37WhiteStone => 'حجر أبيض';
+
+  @override
+  String get g38Objective => 'أنهِ اللعبة بأقراص أكثر من الحاسوب على اللوحة.';
+
+  @override
+  String get g38Rule1 => 'أنت تلعب بالأسود (●) وتبدأ دائمًا.';
+
+  @override
+  String get g38Rule2 =>
+      'يجب أن تحاصر الحركة خطًا من أقراص الحاسوب بين القرص الذي تضعه وأحد أقراصك.';
+
+  @override
+  String get g38Rule3 =>
+      'كل قرص محاصر يقلب إلى لونك، في كل الاتجاهات دفعة واحدة.';
+
+  @override
+  String get g38Rule4 =>
+      'إن لم تكن لديك حركة مسموحة تمرّر الدور ويلعب الطرف الآخر مجددًا.';
+
+  @override
+  String get g38Rule5 => 'تنتهي اللعبة عندما لا يستطيع أي طرف التحرك.';
+
+  @override
+  String get g38Tip1 => 'لا يمكن قلب الزوايا أبدًا — إنها أقوى مربعات اللوحة.';
+
+  @override
+  String get g38Tip2 =>
+      'تجنّب المربعات المجاورة لزاوية فارغة؛ فهي عادة تسلّمها للخصم.';
+
+  @override
+  String get g38Tip3 =>
+      'التقدم الكبير مبكرًا فخ. أقراص أقل في منتصف اللعبة تعني غالبًا خيارات أكثر لاحقًا.';
+
+  @override
+  String g38DrawEach(Object count) {
+    return 'تعادل — $count لكلٍّ.';
+  }
+
+  @override
+  String g38YouWin(Object you, Object cpu) {
+    return 'فزت $you–$cpu.';
+  }
+
+  @override
+  String g38ComputerWins(Object cpu, Object you) {
+    return 'فاز الحاسوب $cpu–$you.';
+  }
+
+  @override
+  String get g38Passed => 'لم تكن لدى الحاسوب حركة — دورك مجددًا.';
+
+  @override
+  String get g38DrawBanner => 'انقسمت اللوحة بالتساوي';
+
+  @override
+  String get g38Won => 'أنهيت بأقراص أكثر';
+
+  @override
+  String get g38Lost => 'أنهى الحاسوب بأقراص أكثر';
+
+  @override
+  String get g38BlackDisc => 'قرص أسود';
+
+  @override
+  String get g38WhiteDisc => 'قرص أبيض';
+
+  @override
+  String get g38Playable => 'متاح للعب';
+
+  @override
+  String get g39Objective =>
+      'اعثر على الحركة التي تفرض كش مات. الأبيض يبدأ دائمًا.';
+
+  @override
+  String get g39Rule1 =>
+      'اضغط على إحدى قطعك ثم على المربع الذي يجب أن تذهب إليه.';
+
+  @override
+  String get g39Rule2 => 'المربعات التي يمكنها بلوغها قانونيًا مُعلَّمة.';
+
+  @override
+  String get g39Rule3 =>
+      'كش مات في نقلة يحتاج حركة واحدة؛ وفي نقلتين يحتاج حركة ثانية بعد رد الأسود.';
+
+  @override
+  String get g39Rule4 =>
+      'تُقبل أي حركة تحقق كش مات فعلًا، لا إجابة مخزنة واحدة فقط.';
+
+  @override
+  String get g39Tip1 =>
+      'ابحث عن الكشّات أولًا، ثم اسأل أيها لا يستطيع الملك الرد عليه.';
+
+  @override
+  String get g39Tip2 =>
+      'الملك بلا مربعات هروب غالبًا ما يُكش مات لأن قطعه نفسها تحاصره.';
+
+  @override
+  String get g39Tip3 => 'زر الكشف يعرض الحل إن فضّلت رؤيته.';
+
+  @override
+  String get g39Solved => 'كش مات — أحسنت اللعب.';
+
+  @override
+  String get g39FinishIt => 'والآن أنهِها.';
+
+  @override
+  String g39Replied(Object move) {
+    return 'ردّ الأسود بـ $move. والآن أنهِها.';
+  }
+
+  @override
+  String get g39Wrong => 'ليست هذه — حاول مجددًا.';
+
+  @override
+  String get g39Puzzles => 'الألغاز';
+
+  @override
+  String g39AllOption(Object count) {
+    return 'كل الألغاز ($count)';
+  }
+
+  @override
+  String g39MateIn1Option(Object count) {
+    return 'كش مات في نقلة ($count)';
+  }
+
+  @override
+  String g39MateIn2Option(Object count) {
+    return 'كش مات في نقلتين — أصعب ($count)';
+  }
+
+  @override
+  String get g39Reveal => 'اكشف الحل';
+
+  @override
+  String get g39MateIn1 => 'كش مات في نقلة';
+
+  @override
+  String get g39MateIn2 => 'كش مات في نقلتين';
+
+  @override
+  String get g39Previous => 'اللغز السابق';
+
+  @override
+  String get g39Next => 'اللغز التالي';
+
+  @override
+  String g39Title1(Object piece) {
+    return 'كش مات في نقلة — $piece';
+  }
+
+  @override
+  String g39Title2(Object piece) {
+    return 'كش مات في نقلتين — $piece';
+  }
+
+  @override
+  String g39Hint1(Object piece, Object square) {
+    return 'القطعة المفتاح: $piece في $square. إحدى حركاتها تنهي اللعبة فورًا.';
+  }
+
+  @override
+  String g39Hint2(Object piece, Object square) {
+    return 'القطعة المفتاح: $piece في $square. ابدأ بها — كل رد للأسود ينتهي بكش مات.';
+  }
+
+  @override
+  String get g39King => 'الملك';
+
+  @override
+  String get g39Queen => 'الوزير';
+
+  @override
+  String get g39Rook => 'الرخ';
+
+  @override
+  String get g39Bishop => 'الفيل';
+
+  @override
+  String get g39Knight => 'الحصان';
+
+  @override
+  String get g39Pawn => 'البيدق';
+
+  @override
+  String get g39WhiteKing => 'ملك أبيض';
+
+  @override
+  String get g39WhiteQueen => 'وزير أبيض';
+
+  @override
+  String get g39WhiteRook => 'رخ أبيض';
+
+  @override
+  String get g39WhiteBishop => 'فيل أبيض';
+
+  @override
+  String get g39WhiteKnight => 'حصان أبيض';
+
+  @override
+  String get g39WhitePawn => 'بيدق أبيض';
+
+  @override
+  String get g39BlackKing => 'ملك أسود';
+
+  @override
+  String get g39BlackQueen => 'وزير أسود';
+
+  @override
+  String get g39BlackRook => 'رخ أسود';
+
+  @override
+  String get g39BlackBishop => 'فيل أسود';
+
+  @override
+  String get g39BlackKnight => 'حصان أسود';
+
+  @override
+  String get g39BlackPawn => 'بيدق أسود';
+
+  @override
+  String get g40Objective => 'خذ كل قطع الحاسوب أو اتركه بلا حركة.';
+
+  @override
+  String get g40Rule1 => 'أنت تلعب بالأحمر وتبدأ، صعودًا في اللوحة.';
+
+  @override
+  String get g40Rule2 => 'تتحرك القطع مربعًا واحدًا قطريًا إلى مربع داكن.';
+
+  @override
+  String get g40Rule3 => 'اقفز فوق قطعة معادية مجاورة لأسرها.';
+
+  @override
+  String get g40Rule4 => 'الأسر إلزامي — إن وُجدت قفزة فعليك القيام بها.';
+
+  @override
+  String get g40Rule5 =>
+      'القفزة التي يمكن أن تستمر يجب أن تستمر في الدور نفسه.';
+
+  @override
+  String get g40Rule6 =>
+      'بلوغ الصف الأخير يتوّج القطعة ملكًا، والملك يتحرك في الاتجاهين.';
+
+  @override
+  String get g40Tip1 =>
+      'لأن الأسر إلزامي، فتقديم قطعة قد يجرّ الحاسوب إلى حيث لا يريد.';
+
+  @override
+  String get g40Tip2 => 'الحفاظ على صفك الخلفي يمنع الحاسوب من التتويج.';
+
+  @override
+  String get g40Tip3 =>
+      'إذا مرت 80 دورًا بلا أسر أو حركة قطعة عادية فاللعبة تعادل.';
+
+  @override
+  String get g40DrawStatus => 'تعادل — لا تقدّم منذ مدة.';
+
+  @override
+  String get g40KeepJumping => 'واصل القفز — هذا إلزامي.';
+
+  @override
+  String get g40MustCapture => 'يجب أن تأسر.';
+
+  @override
+  String get g40YourTurn => 'دورك — أنت تلعب بالأحمر.';
+
+  @override
+  String get g40DrawBanner => 'لم يتمكن أي طرف من التقدم';
+
+  @override
+  String get g40Won => 'أخليت اللوحة';
+
+  @override
+  String get g40Lost => 'أخلى الحاسوب اللوحة';
+
+  @override
+  String get g40RedPiece => 'قطعة حمراء';
+
+  @override
+  String get g40RedKing => 'ملك أحمر';
+
+  @override
+  String get g40BlackPiece => 'قطعة سوداء';
+
+  @override
+  String get g40BlackKing => 'ملك أسود';
+
+  @override
+  String get g40Movable => 'قابلة للتحريك';
 }

@@ -3174,4 +3174,842 @@ class AppLocalizationsRu extends AppLocalizations {
   String g30CageAnchor(Object label) {
     return 'группа $label';
   }
+
+  @override
+  String get commonCpu => 'Комп.';
+
+  @override
+  String get commonComputerWins => 'Компьютер победил.';
+
+  @override
+  String get commonComputerThinking => 'Компьютер думает…';
+
+  @override
+  String get commonDraw => 'Ничья.';
+
+  @override
+  String get commonYourTurnBlack => 'Ваш ход — вы играете чёрными.';
+
+  @override
+  String get commonWinningLine => 'выигрышная линия';
+
+  @override
+  String get commonSelected => 'выбрано';
+
+  @override
+  String get commonCanMoveHere => 'можно пойти сюда';
+
+  @override
+  String get commonPuzzle => 'Задача';
+
+  @override
+  String get g31Objective =>
+      'Определите, какую цифру обозначает каждая буква, чтобы сумма сошлась.';
+
+  @override
+  String get g31Rule1 =>
+      'Нажмите на букву, затем на цифру, чтобы назначить её.';
+
+  @override
+  String get g31Rule2 => 'У каждой буквы своя цифра.';
+
+  @override
+  String get g31Rule3 => 'Ни одно слово не может начинаться с нуля.';
+
+  @override
+  String get g31Rule4 => 'Задача решена, когда сложение верно.';
+
+  @override
+  String get g31Tip1 =>
+      'Первая буква более длинного ответа почти всегда равна 1.';
+
+  @override
+  String get g31Tip2 =>
+      'Начните с правого столбца — в него не приходит перенос.';
+
+  @override
+  String get g31ChoosePuzzle => 'Выбрать задачу';
+
+  @override
+  String get g31RevealLetter => 'Открыть одну букву';
+
+  @override
+  String get g31Letters => 'Буквы';
+
+  @override
+  String g31Solved(Object puzzle) {
+    return '$puzzle — решено';
+  }
+
+  @override
+  String g31PuzzleLabel(Object puzzle) {
+    return 'Задача: $puzzle';
+  }
+
+  @override
+  String get g31AssignAll =>
+      'Назначьте цифры всем буквам, чтобы проверить сумму.';
+
+  @override
+  String g31Correct(Object total) {
+    return '$total — верно';
+  }
+
+  @override
+  String g31Wrong(Object total, Object target) {
+    return '$total, а в ответе $target';
+  }
+
+  @override
+  String g31Letter(Object letter) {
+    return 'Буква $letter';
+  }
+
+  @override
+  String get g31Unassigned => 'не назначена';
+
+  @override
+  String get g31InUse => 'занята';
+
+  @override
+  String get g32Objective =>
+      'Расставьте числа так, чтобы суммы во всех строках, столбцах и обеих диагоналях были равны.';
+
+  @override
+  String get g32Rule1 =>
+      'Нажмите на клетку, затем на число, чтобы поставить его.';
+
+  @override
+  String get g32Rule2 => 'Каждое число используется ровно один раз.';
+
+  @override
+  String get g32Rule3 => 'Тёмные клетки заданы заранее и не меняются.';
+
+  @override
+  String get g32Rule4 =>
+      'Число, уже стоящее на поле, переместится, если поставить его снова.';
+
+  @override
+  String get g32Tip1 => 'В квадрате 3×3 в центре всегда среднее число — 5.';
+
+  @override
+  String get g32Tip2 =>
+      'Заполненная линия с неверной суммой подсвечивается красным.';
+
+  @override
+  String g32LevelOption(Object rows, Object cols, Object total) {
+    return '$rows×$cols · сумма $total';
+  }
+
+  @override
+  String get g32FillOne => 'Заполнить одну клетку';
+
+  @override
+  String get g32Placed => 'Поставлено';
+
+  @override
+  String get g32Lines => 'Линии';
+
+  @override
+  String g32Won(Object total) {
+    return 'Каждая линия даёт $total';
+  }
+
+  @override
+  String g32MustSum(Object total) {
+    return 'Сумма каждой линии должна быть $total.';
+  }
+
+  @override
+  String get g32Given => 'задано';
+
+  @override
+  String get g32LineWrong => 'линия неверна';
+
+  @override
+  String g32Number(Object number) {
+    return 'Число $number';
+  }
+
+  @override
+  String get g32PlacedState => 'поставлено';
+
+  @override
+  String get g33Objective =>
+      'Определите, что выдаст схема при заданных входах.';
+
+  @override
+  String get g33Rule1 =>
+      'Каждый раунд задаёт входные биты. Проведите их через вентили.';
+
+  @override
+  String get g33Rule2 => 'Затем предскажите выход: нажмите 0 или 1.';
+
+  @override
+  String get g33Rule3 =>
+      'После ответа провода подсвечиваются и показывают, что было на самом деле.';
+
+  @override
+  String g33Rule4(Object count) {
+    return 'Верные ответы подряд складываются в серию. После $count готовых схем идёт «Случайная схема» — каждый раунд новая.';
+  }
+
+  @override
+  String get g33Tip1 =>
+      'Идите сверху вниз, записывая значение каждого провода.';
+
+  @override
+  String get g33Tip2 => 'NAND и NOR — это AND и OR с инвертированным ответом.';
+
+  @override
+  String get g33ChooseCircuit => 'Выбрать схему';
+
+  @override
+  String get g33RandomOption => 'Случайная схема (новая каждый раунд)';
+
+  @override
+  String get g33RandomCircuit => 'Случайная схема';
+
+  @override
+  String g33HalfAdder(Object formula) {
+    return 'Перенос полусумматора: $formula';
+  }
+
+  @override
+  String get g33Majority => 'Большинство: два или больше входов равны 1';
+
+  @override
+  String g33Correct(Object value) {
+    return 'Верно — на выходе $value';
+  }
+
+  @override
+  String g33WrongOutput(Object value, Object guess) {
+    return 'На выходе $value, а не $guess';
+  }
+
+  @override
+  String get g33NextCircuit => 'Следующая схема';
+
+  @override
+  String g33Depth(num count, Object depth) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Глубина $depth · $count вентиля',
+      many: 'Глубина $depth · $count вентилей',
+      few: 'Глубина $depth · $count вентиля',
+      one: 'Глубина $depth · $count вентиль',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g33Another => 'Другая схема';
+
+  @override
+  String get g33NewInputs => 'Новые входы, та же схема';
+
+  @override
+  String g33Input(Object name, Object value) {
+    return 'Вход $name, $value';
+  }
+
+  @override
+  String g33Step(Object wire, Object gate, Object inputs) {
+    return '$wire: $gate от $inputs';
+  }
+
+  @override
+  String g33TwoInputs(Object a, Object b) {
+    return '$a и $b';
+  }
+
+  @override
+  String get g33Question => 'Что выдаст схема?';
+
+  @override
+  String g33Answer(Object value) {
+    return 'Ответ $value';
+  }
+
+  @override
+  String get g33HintAnd => 'Выход равен 1, только если оба входа равны 1.';
+
+  @override
+  String get g33HintOr => 'Выход равен 1, если хотя бы один вход равен 1.';
+
+  @override
+  String get g33HintNot => 'Выход — инверсия A. B не подключён.';
+
+  @override
+  String get g33HintXor => 'Выход равен 1, когда входы различаются.';
+
+  @override
+  String get g33HintNand => 'Выход равен 0, только если оба входа равны 1.';
+
+  @override
+  String get g33HintAndOr =>
+      'Сначала AND первых двух, затем OR результата с C.';
+
+  @override
+  String get g33HintAndBOrC =>
+      'Сначала OR последних двух, затем AND результата с A.';
+
+  @override
+  String get g33HintNotXor =>
+      'Сначала инвертируйте A, затем XOR результата с B.';
+
+  @override
+  String get g33HintXorNotC => 'A и B должны различаться, а C должен быть 0.';
+
+  @override
+  String get g33HintNor => 'NOR равен 1, только если оба его входа равны 0.';
+
+  @override
+  String get g33HintHalfAdder => 'A должен быть 1, и ровно один из B и C.';
+
+  @override
+  String get g33HintMajority =>
+      'Выход равен 1, если хотя бы два из трёх входов равны 1.';
+
+  @override
+  String get g33HintRandom =>
+      'Решайте по одному вентилю, записывая каждый провод.';
+
+  @override
+  String get g34Objective =>
+      'Забирайте предметы из кучек. Что значит взять последний, решает выбранное правило.';
+
+  @override
+  String get g34Rule1 =>
+      'В свой ход заберите сколько угодно предметов из одной кучки.';
+
+  @override
+  String get g34Rule2 => 'Взять нужно хотя бы один.';
+
+  @override
+  String get g34Rule3 =>
+      'Компьютер играет в ним идеально — он не упускает победу.';
+
+  @override
+  String get g34Rule4 =>
+      'Переключайте «последний выигрывает» и «последний проигрывает» в меню.';
+
+  @override
+  String get g34Tip1 =>
+      'Позиция для вас проиграна, если XOR всех кучек равен нулю.';
+
+  @override
+  String get g34Tip2 =>
+      'Старайтесь оставлять компьютеру сбалансированную позицию, а не брать жадно.';
+
+  @override
+  String g34TakeFrom(Object pile) {
+    return 'Берите из кучки $pile.';
+  }
+
+  @override
+  String g34ComputerTook(Object count, Object pile) {
+    return 'Компьютер взял $count из кучки $pile.';
+  }
+
+  @override
+  String get g34TapPile => 'Нажмите на кучку, чтобы брать из неё.';
+
+  @override
+  String get g34ScoringRule => 'Правило победы';
+
+  @override
+  String get g34Left => 'Осталось';
+
+  @override
+  String get g34WonBanner => 'Вы обыграли идеального игрока';
+
+  @override
+  String get g34LostNormal => 'Компьютер забрал последний предмет';
+
+  @override
+  String get g34LostMisere => 'Вам достался последний предмет';
+
+  @override
+  String g34Pile(num count, Object pile) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Кучка $pile, $count предмета',
+      many: 'Кучка $pile, $count предметов',
+      few: 'Кучка $pile, $count предмета',
+      one: 'Кучка $pile, $count предмет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g34Take(Object count) {
+    return 'Взять $count';
+  }
+
+  @override
+  String get g34RuleNormal => 'Последний выигрывает';
+
+  @override
+  String get g34RuleNormalDesc => 'Заберите последний предмет, чтобы победить.';
+
+  @override
+  String get g34RuleMisere => 'Последний проигрывает';
+
+  @override
+  String get g34RuleMisereDesc =>
+      'Проигрывает тот, кому придётся взять последний предмет.';
+
+  @override
+  String get g35Objective => 'Замкните больше квадратов, чем компьютер.';
+
+  @override
+  String get g35Rule1 =>
+      'Нажмите между двумя точками, чтобы провести ближайшую к пальцу линию.';
+
+  @override
+  String get g35Rule2 =>
+      'Замкнув четвёртую сторону квадрата, вы забираете его — и ходите снова.';
+
+  @override
+  String get g35Rule3 => 'Игра заканчивается, когда проведены все линии.';
+
+  @override
+  String get g35Rule4 => 'Побеждает тот, у кого больше квадратов.';
+
+  @override
+  String get g35Tip1 =>
+      'Не проводите третью сторону квадрата: так вы его отдаёте.';
+
+  @override
+  String get g35Tip2 =>
+      'В конце открывайте самую короткую цепочку — так отдадите меньше всего.';
+
+  @override
+  String get g35YourTurn => 'Ваш ход — нажмите между двумя точками.';
+
+  @override
+  String g35Level(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Поровну: по $count квадрата',
+      many: 'Поровну: по $count квадратов',
+      few: 'Поровну: по $count квадрата',
+      one: 'Поровну: по $count квадрату',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g35EdgeAcross(Object row, Object col) {
+    return 'Горизонтальная линия от строки $row, столбца $col';
+  }
+
+  @override
+  String g35EdgeDown(Object row, Object col) {
+    return 'Вертикальная линия от строки $row, столбца $col';
+  }
+
+  @override
+  String get g35Drawn => 'проведена';
+
+  @override
+  String get g35Open => 'свободна';
+
+  @override
+  String get g36Objective => 'Выстройте свои знаки в линию раньше компьютера.';
+
+  @override
+  String get g36Rule1 => 'Вы играете крестиками и всегда ходите первым.';
+
+  @override
+  String get g36Rule2 => 'Нажмите на пустую клетку, чтобы поставить свой знак.';
+
+  @override
+  String get g36Rule3 =>
+      'В классике нужно три в ряд, в гомоку — четыре на поле 5×5.';
+
+  @override
+  String get g36Rule4 =>
+      'Линия может идти по горизонтали, вертикали или диагонали.';
+
+  @override
+  String get g36Tip1 =>
+      'На поле 3×3 компьютер играет идеально — лучшее, чего можно добиться, это ничья.';
+
+  @override
+  String get g36Tip2 => 'На поле 3×3 сильнейший первый ход — в центр.';
+
+  @override
+  String get g36YourTurn => 'Ваш ход — вы играете крестиками.';
+
+  @override
+  String get g36Variant => 'Вариант';
+
+  @override
+  String get g36WinDrawLoss => 'П/Н/П';
+
+  @override
+  String get g36DrawBanner => 'Никто не смог собрать линию';
+
+  @override
+  String get g36Won => 'Вы успели первым';
+
+  @override
+  String get g36Lost => 'Компьютер успел первым';
+
+  @override
+  String get g36Gomoku => 'Гомоку 5×5';
+
+  @override
+  String get g37Objective =>
+      'Выстройте пять своих камней в ряд раньше компьютера.';
+
+  @override
+  String get g37Rule1 => 'Вы играете чёрными (●) и всегда ходите первым.';
+
+  @override
+  String get g37Rule2 => 'Нажмите на пересечение, чтобы поставить камень.';
+
+  @override
+  String get g37Rule3 =>
+      'Пятёрка может идти по горизонтали, вертикали или диагонали.';
+
+  @override
+  String get g37Rule4 => 'Камни никогда не снимаются с доски.';
+
+  @override
+  String get g37Tip1 =>
+      'Открытая тройка — три камня со свободными концами — превращается в неостановимую четвёрку, если её не закрыть.';
+
+  @override
+  String get g37Tip2 =>
+      'Следите за обоими концами каждой линии: зажатая с двух сторон до пяти не дорастёт.';
+
+  @override
+  String get g37Tip3 =>
+      'Отмена возвращает ваш ход вместе с ответом компьютера.';
+
+  @override
+  String get g37Full => 'Доска заполнена — ничья.';
+
+  @override
+  String get g37WinLoss => 'П/П';
+
+  @override
+  String get g37DrawBanner => 'Никто не собрал пятёрку';
+
+  @override
+  String get g37Won => 'Пять в ряд';
+
+  @override
+  String get g37Lost => 'Компьютер первым собрал пятёрку';
+
+  @override
+  String get g37BlackStone => 'чёрный камень';
+
+  @override
+  String get g37WhiteStone => 'белый камень';
+
+  @override
+  String get g38Objective =>
+      'Закончите партию с бо́льшим числом фишек на доске, чем у компьютера.';
+
+  @override
+  String get g38Rule1 => 'Вы играете чёрными (●) и всегда ходите первым.';
+
+  @override
+  String get g38Rule2 =>
+      'Ход должен зажать линию фишек компьютера между поставленной фишкой и одной из ваших.';
+
+  @override
+  String get g38Rule3 =>
+      'Все зажатые фишки переворачиваются в ваш цвет — сразу во всех направлениях.';
+
+  @override
+  String get g38Rule4 =>
+      'Если хода нет, вы пропускаете, и соперник ходит снова.';
+
+  @override
+  String get g38Rule5 => 'Игра заканчивается, когда ходов нет ни у кого.';
+
+  @override
+  String get g38Tip1 =>
+      'Угловые фишки перевернуть нельзя — это самые сильные клетки доски.';
+
+  @override
+  String get g38Tip2 =>
+      'Избегайте клеток рядом с пустым углом: обычно они его отдают.';
+
+  @override
+  String get g38Tip3 =>
+      'Большой ранний перевес — ловушка. Меньше фишек в середине партии часто даёт больше выбора потом.';
+
+  @override
+  String g38DrawEach(Object count) {
+    return 'Ничья — по $count.';
+  }
+
+  @override
+  String g38YouWin(Object you, Object cpu) {
+    return 'Вы победили со счётом $you:$cpu.';
+  }
+
+  @override
+  String g38ComputerWins(Object cpu, Object you) {
+    return 'Компьютер победил со счётом $cpu:$you.';
+  }
+
+  @override
+  String get g38Passed => 'У компьютера не было хода — снова ваш ход.';
+
+  @override
+  String get g38DrawBanner => 'Доска поделена поровну';
+
+  @override
+  String get g38Won => 'У вас больше фишек';
+
+  @override
+  String get g38Lost => 'У компьютера больше фишек';
+
+  @override
+  String get g38BlackDisc => 'чёрная фишка';
+
+  @override
+  String get g38WhiteDisc => 'белая фишка';
+
+  @override
+  String get g38Playable => 'можно ходить';
+
+  @override
+  String get g39Objective =>
+      'Найдите ход, который вынуждает мат. Белые всегда ходят первыми.';
+
+  @override
+  String get g39Rule1 =>
+      'Нажмите на свою фигуру, затем на клетку, куда она должна пойти.';
+
+  @override
+  String get g39Rule2 =>
+      'Клетки, куда фигура может пойти по правилам, отмечены.';
+
+  @override
+  String get g39Rule3 =>
+      'Мат в 1 ход — один ход; мат в 2 хода — ещё один после ответа чёрных.';
+
+  @override
+  String get g39Rule4 =>
+      'Засчитывается любой ход, который действительно ставит мат, а не только записанный ответ.';
+
+  @override
+  String get g39Tip1 =>
+      'Сначала ищите шахи, потом — от какого из них королю не уйти.';
+
+  @override
+  String get g39Tip2 =>
+      'Королю без свободных полей часто ставят мат, потому что его запирают свои же фигуры.';
+
+  @override
+  String get g39Tip3 =>
+      'Кнопка «Показать решение» разыграет ответ, если хотите его увидеть.';
+
+  @override
+  String get g39Solved => 'Мат — отлично сыграно.';
+
+  @override
+  String get g39FinishIt => 'Теперь добейте.';
+
+  @override
+  String g39Replied(Object move) {
+    return 'Чёрные ответили $move. Теперь добейте.';
+  }
+
+  @override
+  String get g39Wrong => 'Не тот ход — попробуйте ещё.';
+
+  @override
+  String get g39Puzzles => 'Задачи';
+
+  @override
+  String g39AllOption(Object count) {
+    return 'Все задачи ($count)';
+  }
+
+  @override
+  String g39MateIn1Option(Object count) {
+    return 'Мат в 1 ход ($count)';
+  }
+
+  @override
+  String g39MateIn2Option(Object count) {
+    return 'Мат в 2 хода — сложнее ($count)';
+  }
+
+  @override
+  String get g39Reveal => 'Показать решение';
+
+  @override
+  String get g39MateIn1 => 'Мат в 1 ход';
+
+  @override
+  String get g39MateIn2 => 'Мат в 2 хода';
+
+  @override
+  String get g39Previous => 'Предыдущая задача';
+
+  @override
+  String get g39Next => 'Следующая задача';
+
+  @override
+  String g39Title1(Object piece) {
+    return 'Мат в 1 ход — $piece';
+  }
+
+  @override
+  String g39Title2(Object piece) {
+    return 'Мат в 2 хода — $piece';
+  }
+
+  @override
+  String g39Hint1(Object piece, Object square) {
+    return 'Ключевая фигура — $piece на $square. Один из её ходов сразу всё решает.';
+  }
+
+  @override
+  String g39Hint2(Object piece, Object square) {
+    return 'Ключевая фигура — $piece на $square. Начните с неё — любой ответ чёрных ведёт к мату.';
+  }
+
+  @override
+  String get g39King => 'Король';
+
+  @override
+  String get g39Queen => 'Ферзь';
+
+  @override
+  String get g39Rook => 'Ладья';
+
+  @override
+  String get g39Bishop => 'Слон';
+
+  @override
+  String get g39Knight => 'Конь';
+
+  @override
+  String get g39Pawn => 'Пешка';
+
+  @override
+  String get g39WhiteKing => 'белый король';
+
+  @override
+  String get g39WhiteQueen => 'белый ферзь';
+
+  @override
+  String get g39WhiteRook => 'белая ладья';
+
+  @override
+  String get g39WhiteBishop => 'белый слон';
+
+  @override
+  String get g39WhiteKnight => 'белый конь';
+
+  @override
+  String get g39WhitePawn => 'белая пешка';
+
+  @override
+  String get g39BlackKing => 'чёрный король';
+
+  @override
+  String get g39BlackQueen => 'чёрный ферзь';
+
+  @override
+  String get g39BlackRook => 'чёрная ладья';
+
+  @override
+  String get g39BlackBishop => 'чёрный слон';
+
+  @override
+  String get g39BlackKnight => 'чёрный конь';
+
+  @override
+  String get g39BlackPawn => 'чёрная пешка';
+
+  @override
+  String get g40Objective =>
+      'Заберите все шашки компьютера или оставьте его без ходов.';
+
+  @override
+  String get g40Rule1 =>
+      'Вы играете красными, ходите первым и двигаетесь вверх по доске.';
+
+  @override
+  String get g40Rule2 =>
+      'Шашки ходят на одну клетку по диагонали по тёмным полям.';
+
+  @override
+  String get g40Rule3 =>
+      'Перепрыгните соседнюю шашку соперника, чтобы её взять.';
+
+  @override
+  String get g40Rule4 => 'Бить обязательно — если можно взять, нужно брать.';
+
+  @override
+  String get g40Rule5 =>
+      'Если взятие можно продолжить, его нужно продолжить в тот же ход.';
+
+  @override
+  String get g40Rule6 =>
+      'Дойдя до последнего ряда, шашка становится дамкой, а дамка ходит в обе стороны.';
+
+  @override
+  String get g40Tip1 =>
+      'Раз бить обязательно, жертва шашки может затянуть компьютер туда, куда он не хотел.';
+
+  @override
+  String get g40Tip2 =>
+      'Удерживая свой последний ряд, вы не даёте компьютеру получить дамку.';
+
+  @override
+  String get g40Tip3 =>
+      'Если 80 ходов не было взятий и ходов простых шашек, объявляется ничья.';
+
+  @override
+  String get g40DrawStatus => 'Ничья — давно нет продвижения.';
+
+  @override
+  String get g40KeepJumping => 'Бейте дальше — это обязательно.';
+
+  @override
+  String get g40MustCapture => 'Нужно бить.';
+
+  @override
+  String get g40YourTurn => 'Ваш ход — вы играете красными.';
+
+  @override
+  String get g40DrawBanner => 'Ни одна сторона не смогла продвинуться';
+
+  @override
+  String get g40Won => 'Вы очистили доску';
+
+  @override
+  String get g40Lost => 'Компьютер очистил доску';
+
+  @override
+  String get g40RedPiece => 'красная шашка';
+
+  @override
+  String get g40RedKing => 'красная дамка';
+
+  @override
+  String get g40BlackPiece => 'чёрная шашка';
+
+  @override
+  String get g40BlackKing => 'чёрная дамка';
+
+  @override
+  String get g40Movable => 'может ходить';
 }

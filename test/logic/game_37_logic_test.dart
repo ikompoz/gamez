@@ -241,49 +241,53 @@ void main() {
       // fromRows builds a position with no move history. An earlier
       // version keyed the opening rule off history rather than the board
       // and handed back the centre even when a stone already sat there.
-      final game = GomokuGame.fromRows(
-        const ['', '', '', '', '', '', '', '.......B'],
-        turn: Stone.white,
-      );
+      final game = GomokuGame.fromRows(const [
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '.......B',
+      ], turn: Stone.white);
 
       final move = game.bestMove()!;
       expect(game.stoneAt(move.row, move.col), isNull);
     });
 
     test('takes an immediate win', () {
-      final game = GomokuGame.fromRows(
-        const ['.....', 'WWWW.'],
-        turn: Stone.white,
-      );
+      final game = GomokuGame.fromRows(const [
+        '.....',
+        'WWWW.',
+      ], turn: Stone.white);
 
       expect(game.bestMove(), const Move(1, 4));
     });
 
     test('blocks an immediate loss', () {
-      final game = GomokuGame.fromRows(
-        const ['.....', '.BBBB'],
-        turn: Stone.white,
-      );
+      final game = GomokuGame.fromRows(const [
+        '.....',
+        '.BBBB',
+      ], turn: Stone.white);
 
       expect(game.bestMove(), const Move(1, 0));
     });
 
     test('prefers its own win over blocking', () {
       // Both sides are one stone from five; taking the win is right.
-      final game = GomokuGame.fromRows(
-        const ['WWWW.', '.....', '.BBBB'],
-        turn: Stone.white,
-      );
+      final game = GomokuGame.fromRows(const [
+        'WWWW.',
+        '.....',
+        '.BBBB',
+      ], turn: Stone.white);
 
       expect(game.bestMove(), const Move(0, 4));
     });
 
     test('fills the gap in a split four', () {
       // WW.WW — the gap is the winning square.
-      final game = GomokuGame.fromRows(
-        const ['WW.WW'],
-        turn: Stone.white,
-      );
+      final game = GomokuGame.fromRows(const ['WW.WW'], turn: Stone.white);
 
       expect(game.bestMove(), const Move(0, 2));
     });
@@ -403,14 +407,18 @@ void main() {
     test('all three levels are offered and ordered', () {
       expect(Difficulty.values, hasLength(3));
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
+        expect(difficulty.name, isNotEmpty);
       }
 
       // Slack decreases as the level rises.
-      expect(Difficulty.easy.slackChance,
-          greaterThan(Difficulty.medium.slackChance));
-      expect(Difficulty.medium.slackChance,
-          greaterThan(Difficulty.hard.slackChance));
+      expect(
+        Difficulty.easy.slackChance,
+        greaterThan(Difficulty.medium.slackChance),
+      );
+      expect(
+        Difficulty.medium.slackChance,
+        greaterThan(Difficulty.hard.slackChance),
+      );
       expect(Difficulty.hard.looksAhead, isTrue);
     });
 
@@ -418,28 +426,27 @@ void main() {
       // Measured over 60 games with colours alternated: 52-8.
       final (strong, weak, _) = _playMatch(Difficulty.hard, Difficulty.easy);
 
-      expect(strong, greaterThan(weak * 2),
-          reason: 'hard=$strong easy=$weak');
+      expect(strong, greaterThan(weak * 2), reason: 'hard=$strong easy=$weak');
     });
 
     test('medium beats easy', () {
       // Measured over 60 games with colours alternated: 49-10-1.
-      final (strong, weak, _) =
-          _playMatch(Difficulty.medium, Difficulty.easy);
+      final (strong, weak, _) = _playMatch(Difficulty.medium, Difficulty.easy);
 
-      expect(strong, greaterThan(weak * 2),
-          reason: 'medium=$strong easy=$weak');
+      expect(
+        strong,
+        greaterThan(weak * 2),
+        reason: 'medium=$strong easy=$weak',
+      );
     });
 
     test('hard beats medium', () {
       // Measured over 60 games with colours alternated: 31-22-7. The gap
       // is narrow because the two share every rule and differ only in how
       // often medium takes a merely-decent move.
-      final (strong, weak, _) =
-          _playMatch(Difficulty.hard, Difficulty.medium);
+      final (strong, weak, _) = _playMatch(Difficulty.hard, Difficulty.medium);
 
-      expect(strong, greaterThan(weak),
-          reason: 'hard=$strong medium=$weak');
+      expect(strong, greaterThan(weak), reason: 'hard=$strong medium=$weak');
     });
 
     test('every level still takes a win and blocks a loss', () {
@@ -450,16 +457,22 @@ void main() {
           difficulty: difficulty,
           turn: Stone.white,
         );
-        expect(winning.bestMove(), const Move(1, 4),
-            reason: '${difficulty.label} must take the win');
+        expect(
+          winning.bestMove(),
+          const Move(1, 4),
+          reason: '${difficulty.name} must take the win',
+        );
 
         final blocking = GomokuGame.fromRows(
           const ['.....', '.BBBB'],
           difficulty: difficulty,
           turn: Stone.white,
         );
-        expect(blocking.bestMove(), const Move(1, 0),
-            reason: '${difficulty.label} must block the loss');
+        expect(
+          blocking.bestMove(),
+          const Move(1, 0),
+          reason: '${difficulty.name} must block the loss',
+        );
       }
     });
   });
@@ -474,10 +487,7 @@ void main() {
     });
 
     test('a computer win is tallied', () {
-      final game = GomokuGame.fromRows(
-        const ['WWWW.'],
-        turn: Stone.white,
-      );
+      final game = GomokuGame.fromRows(const ['WWWW.'], turn: Stone.white);
       game.play(const Move(0, 4));
 
       expect(game.winner, Stone.white);

@@ -23,19 +23,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective: 'Work out what the circuit outputs for the inputs you are dealt.',
-  rules: [
-    'Each round deals the input bits. Trace them through the gates.',
-    'Then predict the output: tap 0 or 1.',
-    'Once you answer, the wires light up and show what really happened.',
-    'Right answers in a row build a streak. After the 13 hand-made '
-        'circuits comes Random circuit: a new one every round.',
-  ],
-  tips: [
-    'Work top to bottom, writing down each wire as you go.',
-    'NAND and NOR are just AND and OR with the answer flipped.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g33Objective,
+  rules: [l.g33Rule1, l.g33Rule2, l.g33Rule3, l.g33Rule4(kCircuits.length)],
+  tips: [l.g33Tip1, l.g33Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -144,18 +135,19 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
     final circuit = _game.circuit;
 
     return GameScaffold(
-      title: 'Logic Gates',
-      rules: _rules,
+      title: l.game33Name,
+      rules: _rules(l),
       onRestart: _restart,
       confirmRestart: _streak > 0,
       actions: [
         PopupMenuButton<int>(
           icon: const Icon(Icons.list),
-          tooltip: 'Choose circuit',
+          tooltip: l.g33ChooseCircuit,
           initialValue: _index,
           onSelected: _openCircuit,
           // Twelve circuits with long titles overflow a short screen: the
@@ -166,17 +158,17 @@ class _GameScreenState extends State<GameScreen> {
             for (var i = 0; i < kCircuits.length; i++)
               PopupMenuItem(
                 value: i,
-                child: Text('${i + 1}. ${kCircuits[i].title}'),
+                child: Text('${i + 1}. ${circuitTitle(l, kCircuits[i])}'),
               ),
             PopupMenuItem(
               value: kCircuits.length,
-              child: const Text('Random circuit (new every round)'),
+              child: Text(l.g33RandomOption),
             ),
           ],
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline),
-          tooltip: 'Show a hint',
+          tooltip: l.commonShowHint,
           onPressed: _hintVisible
               ? null
               : () => setState(() => _hintVisible = true),
@@ -184,10 +176,14 @@ class _GameScreenState extends State<GameScreen> {
       ],
       statusBar: ScoreBar(
         pills: [
-          ScorePill.number(label: 'Streak', value: _streak, highlighted: true),
-          ScorePill(label: 'Score', value: '$_right/$_asked'),
+          ScorePill.number(
+            label: l.commonStreak,
+            value: _streak,
+            highlighted: true,
+          ),
+          ScorePill(label: l.commonScore, value: '$_right/$_asked'),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -197,20 +193,21 @@ class _GameScreenState extends State<GameScreen> {
           ? WinBanner(
               outcome: _game.wasCorrect ? GameOutcome.won : GameOutcome.lost,
               message: _game.wasCorrect
-                  ? 'Correct — the output is '
-                        '${_game.expectedOutput ? 1 : 0}'
-                  : 'The output is ${_game.expectedOutput ? 1 : 0}, '
-                        'not ${_game.guess! ? 1 : 0}',
+                  ? l.g33Correct(_game.expectedOutput ? 1 : 0)
+                  : l.g33WrongOutput(
+                      _game.expectedOutput ? 1 : 0,
+                      _game.guess! ? 1 : 0,
+                    ),
               isNewRecord: _game.wasCorrect && _streak == _bestStreak,
               onPlayAgain: _isRandomLevel ? _nextRound : _nextCircuit,
-              playAgainLabel: 'Next Circuit',
+              playAgainLabel: l.g33NextCircuit,
             )
           : null,
       body: SingleChildScrollView(
         child: Column(
           children: [
             Text(
-              circuit.title,
+              circuitTitle(l, circuit),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -218,14 +215,13 @@ class _GameScreenState extends State<GameScreen> {
             ),
             const SizedBox(height: Insets.xs),
             Text(
-              'Depth ${circuit.depth} · ${circuit.steps.length} '
-              '${circuit.steps.length == 1 ? 'gate' : 'gates'}',
+              l.g33Depth(circuit.steps.length, circuit.depth),
               style: theme.textTheme.bodySmall,
             ),
             if (_hintVisible) ...[
               const SizedBox(height: Insets.sm),
               Text(
-                circuit.hint,
+                circuitHint(l, circuit.hint),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.primary,
@@ -243,9 +239,7 @@ class _GameScreenState extends State<GameScreen> {
           ? TextButton.icon(
               onPressed: _nextRound,
               icon: const Icon(Icons.refresh),
-              label: Text(
-                _isRandomLevel ? 'Another circuit' : 'New inputs, same circuit',
-              ),
+              label: Text(_isRandomLevel ? l.g33Another : l.g33NewInputs),
             )
           : _AnswerButtons(onAnswer: _onAnswer),
     );
@@ -271,7 +265,7 @@ class _Switches extends StatelessWidget {
         for (var i = 0; i < names.length; i++)
           // Dealt, not set: the bits are part of the question.
           Semantics(
-            label: 'Input ${names[i]}, ${game.inputs[i] ? 1 : 0}',
+            label: context.l10n.g33Input(names[i], game.inputs[i] ? 1 : 0),
             excludeSemantics: true,
             child: Pop(
               trigger: game.inputs[i],
@@ -371,7 +365,7 @@ class _GateRow extends StatelessWidget {
     final showValue = game.isRevealed;
 
     return Semantics(
-      label: _describe(step, value, showValue),
+      label: _describe(context.l10n, step, value, showValue),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -432,13 +426,20 @@ class _GateRow extends StatelessWidget {
     return circuit.steps[index - circuit.inputCount].name;
   }
 
-  String _describe(GateStep step, bool value, bool showValue) {
+  String _describe(
+    AppLocalizations l,
+    GateStep step,
+    bool value,
+    bool showValue,
+  ) {
     final inputs = step.inputB >= 0
-        ? '${_signalName(step.inputA)} and ${_signalName(step.inputB)}'
+        ? l.g33TwoInputs(_signalName(step.inputA), _signalName(step.inputB))
         : _signalName(step.inputA);
+    final described = l.g33Step(step.name, step.gate.label, inputs);
 
-    return '${step.name}: ${step.gate.label} of $inputs'
-        '${showValue ? ', ${value ? 1 : 0}' : ''}';
+    return showValue
+        ? l.commonCellState(described, '${value ? 1 : 0}')
+        : described;
   }
 }
 
@@ -491,7 +492,7 @@ class _AnswerButtons extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'What does the circuit output?',
+          context.l10n.g33Question,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: Insets.sm),
@@ -502,7 +503,7 @@ class _AnswerButtons extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
                 child: Semantics(
-                  label: 'Answer ${value ? 1 : 0}',
+                  label: context.l10n.g33Answer(value ? 1 : 0),
                   button: true,
                   excludeSemantics: true,
                   child: FilledButton(
@@ -526,3 +527,29 @@ class _AnswerButtons extends StatelessWidget {
     );
   }
 }
+
+/// [circuit]'s heading in [l]'s language: its formula, or its name.
+String circuitTitle(AppLocalizations l, Circuit circuit) =>
+    switch (circuit.name) {
+      null => circuit.title,
+      CircuitName.halfAdder => l.g33HalfAdder(circuit.title),
+      CircuitName.majority => l.g33Majority,
+      CircuitName.random => l.g33RandomCircuit,
+    };
+
+/// [hint] in [l]'s language.
+String circuitHint(AppLocalizations l, CircuitHint hint) => switch (hint) {
+  CircuitHint.and => l.g33HintAnd,
+  CircuitHint.or => l.g33HintOr,
+  CircuitHint.not => l.g33HintNot,
+  CircuitHint.xor => l.g33HintXor,
+  CircuitHint.nand => l.g33HintNand,
+  CircuitHint.andThenOr => l.g33HintAndOr,
+  CircuitHint.orThenAnd => l.g33HintAndBOrC,
+  CircuitHint.notThenXor => l.g33HintNotXor,
+  CircuitHint.xorAndNotC => l.g33HintXorNotC,
+  CircuitHint.nor => l.g33HintNor,
+  CircuitHint.halfAdder => l.g33HintHalfAdder,
+  CircuitHint.majority => l.g33HintMajority,
+  CircuitHint.random => l.g33HintRandom,
+};

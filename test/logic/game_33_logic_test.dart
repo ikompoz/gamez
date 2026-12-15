@@ -20,9 +20,8 @@ final Map<String, bool Function(List<bool>)> _expected = {
   '(NOT A) XOR B': (i) => (!i[0]) != i[1],
   '(A XOR B) AND (NOT C)': (i) => (i[0] != i[1]) && !i[2],
   '(A NAND B) NOR (B AND C)': (i) => !(!(i[0] && i[1]) || (i[1] && i[2])),
-  'Half adder carry: (A AND B) XOR (A AND C)': (i) =>
-      (i[0] && i[1]) != (i[0] && i[2]),
-  'Majority: two or more inputs are 1': (i) =>
+  '(A AND B) XOR (A AND C)': (i) => (i[0] && i[1]) != (i[0] && i[2]),
+  '(A AND B) OR (B AND C) OR (A AND C)': (i) =>
       [i[0], i[1], i[2]].where((v) => v).length >= 2,
 };
 
@@ -185,10 +184,10 @@ void main() {
       expect(titles, hasLength(kCircuits.length));
     });
 
-    test('every circuit has a hint', () {
-      for (final circuit in kCircuits) {
-        expect(circuit.hint, isNotEmpty, reason: circuit.title);
-      }
+    test('every circuit has a hint of its own', () {
+      final hints = kCircuits.map((c) => c.hint).toSet();
+      expect(hints, hasLength(kCircuits.length));
+      expect(hints, isNot(contains(CircuitHint.random)));
     });
 
     test('inputs are named A onward', () {
@@ -462,7 +461,7 @@ void main() {
         steps: [
           GateStep(gate: GateType.and, inputA: 0, inputB: 1, name: 'OUT'),
         ],
-        hint: '',
+        hint: CircuitHint.random,
       );
       expect(c.everyInputMatters, isFalse);
       // Only NOT A has a decoy, on purpose: its hint says B is not

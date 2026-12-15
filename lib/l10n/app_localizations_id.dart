@@ -3133,4 +3133,826 @@ class AppLocalizationsId extends AppLocalizations {
   String g30CageAnchor(Object label) {
     return 'kandang $label';
   }
+
+  @override
+  String get commonCpu => 'CPU';
+
+  @override
+  String get commonComputerWins => 'Komputer menang.';
+
+  @override
+  String get commonComputerThinking => 'Komputer sedang berpikir…';
+
+  @override
+  String get commonDraw => 'Seri.';
+
+  @override
+  String get commonYourTurnBlack => 'Giliranmu — kamu hitam.';
+
+  @override
+  String get commonWinningLine => 'garis kemenangan';
+
+  @override
+  String get commonSelected => 'dipilih';
+
+  @override
+  String get commonCanMoveHere => 'bisa bergerak ke sini';
+
+  @override
+  String get commonPuzzle => 'Teka-teki';
+
+  @override
+  String get g31Objective =>
+      'Cari tahu angka yang diwakili tiap huruf agar penjumlahannya benar.';
+
+  @override
+  String get g31Rule1 => 'Ketuk huruf, lalu ketuk angka untuk memasangkannya.';
+
+  @override
+  String get g31Rule2 => 'Setiap huruf mendapat angka yang berbeda.';
+
+  @override
+  String get g31Rule3 => 'Tidak ada kata yang boleh diawali nol.';
+
+  @override
+  String get g31Rule4 => 'Teka-teki selesai saat penjumlahannya benar.';
+
+  @override
+  String get g31Tip1 =>
+      'Huruf pertama dari hasil yang lebih panjang hampir selalu 1.';
+
+  @override
+  String get g31Tip2 =>
+      'Mulailah dari kolom paling kanan — tidak ada simpanan yang masuk ke sana.';
+
+  @override
+  String get g31ChoosePuzzle => 'Pilih teka-teki';
+
+  @override
+  String get g31RevealLetter => 'Buka satu huruf';
+
+  @override
+  String get g31Letters => 'Huruf';
+
+  @override
+  String g31Solved(Object puzzle) {
+    return '$puzzle — terpecahkan';
+  }
+
+  @override
+  String g31PuzzleLabel(Object puzzle) {
+    return 'Teka-teki: $puzzle';
+  }
+
+  @override
+  String get g31AssignAll =>
+      'Pasangkan semua huruf untuk memeriksa penjumlahan.';
+
+  @override
+  String g31Correct(Object total) {
+    return '$total — benar';
+  }
+
+  @override
+  String g31Wrong(Object total, Object target) {
+    return '$total, tetapi hasilnya terbaca $target';
+  }
+
+  @override
+  String g31Letter(Object letter) {
+    return 'Huruf $letter';
+  }
+
+  @override
+  String get g31Unassigned => 'belum dipasangkan';
+
+  @override
+  String get g31InUse => 'terpakai';
+
+  @override
+  String get g32Objective =>
+      'Susun angka agar setiap baris, kolom, dan kedua diagonal berjumlah sama.';
+
+  @override
+  String get g32Rule1 => 'Ketuk kotak, lalu ketuk angka untuk menaruhnya.';
+
+  @override
+  String get g32Rule2 => 'Setiap angka dipakai tepat satu kali.';
+
+  @override
+  String get g32Rule3 => 'Kotak gelap sudah diberikan dan tidak bisa dipindah.';
+
+  @override
+  String get g32Rule4 =>
+      'Angka yang sudah ada di papan akan pindah jika kamu menaruhnya lagi.';
+
+  @override
+  String get g32Tip1 => 'Pada 3×3, kotak tengah selalu angka tengah, yaitu 5.';
+
+  @override
+  String get g32Tip2 => 'Garis yang sudah penuh dan salah akan tampil merah.';
+
+  @override
+  String g32LevelOption(Object rows, Object cols, Object total) {
+    return '$rows×$cols · jumlah $total';
+  }
+
+  @override
+  String get g32FillOne => 'Isi satu kotak';
+
+  @override
+  String get g32Placed => 'Terpasang';
+
+  @override
+  String get g32Lines => 'Garis';
+
+  @override
+  String g32Won(Object total) {
+    return 'Setiap garis berjumlah $total';
+  }
+
+  @override
+  String g32MustSum(Object total) {
+    return 'Setiap garis harus berjumlah $total.';
+  }
+
+  @override
+  String get g32Given => 'diberikan';
+
+  @override
+  String get g32LineWrong => 'garis salah';
+
+  @override
+  String g32Number(Object number) {
+    return 'Angka $number';
+  }
+
+  @override
+  String get g32PlacedState => 'terpasang';
+
+  @override
+  String get g33Objective =>
+      'Tentukan keluaran rangkaian untuk masukan yang diberikan.';
+
+  @override
+  String get g33Rule1 =>
+      'Setiap ronde memberi bit masukan. Telusuri lewat gerbang-gerbangnya.';
+
+  @override
+  String get g33Rule2 => 'Lalu tebak keluarannya: ketuk 0 atau 1.';
+
+  @override
+  String get g33Rule3 =>
+      'Setelah kamu menjawab, kabel menyala dan menunjukkan apa yang sebenarnya terjadi.';
+
+  @override
+  String g33Rule4(Object count) {
+    return 'Jawaban benar berturut-turut membangun runtutan. Setelah $count rangkaian buatan tangan, ada Rangkaian acak: baru setiap ronde.';
+  }
+
+  @override
+  String get g33Tip1 =>
+      'Kerjakan dari atas ke bawah sambil mencatat setiap kabel.';
+
+  @override
+  String get g33Tip2 =>
+      'NAND dan NOR hanyalah AND dan OR dengan hasil dibalik.';
+
+  @override
+  String get g33ChooseCircuit => 'Pilih rangkaian';
+
+  @override
+  String get g33RandomOption => 'Rangkaian acak (baru setiap ronde)';
+
+  @override
+  String get g33RandomCircuit => 'Rangkaian acak';
+
+  @override
+  String g33HalfAdder(Object formula) {
+    return 'Bawaan half adder: $formula';
+  }
+
+  @override
+  String get g33Majority => 'Mayoritas: dua masukan atau lebih bernilai 1';
+
+  @override
+  String g33Correct(Object value) {
+    return 'Benar — keluarannya $value';
+  }
+
+  @override
+  String g33WrongOutput(Object value, Object guess) {
+    return 'Keluarannya $value, bukan $guess';
+  }
+
+  @override
+  String get g33NextCircuit => 'Rangkaian Berikutnya';
+
+  @override
+  String g33Depth(num count, Object depth) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kedalaman $depth · $count gerbang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get g33Another => 'Rangkaian lain';
+
+  @override
+  String get g33NewInputs => 'Masukan baru, rangkaian sama';
+
+  @override
+  String g33Input(Object name, Object value) {
+    return 'Masukan $name, $value';
+  }
+
+  @override
+  String g33Step(Object wire, Object gate, Object inputs) {
+    return '$wire: $gate dari $inputs';
+  }
+
+  @override
+  String g33TwoInputs(Object a, Object b) {
+    return '$a dan $b';
+  }
+
+  @override
+  String get g33Question => 'Apa keluaran rangkaiannya?';
+
+  @override
+  String g33Answer(Object value) {
+    return 'Jawaban $value';
+  }
+
+  @override
+  String get g33HintAnd => 'Keluaran 1 hanya jika kedua masukan 1.';
+
+  @override
+  String get g33HintOr => 'Keluaran 1 jika setidaknya satu masukan 1.';
+
+  @override
+  String get g33HintNot => 'Keluaran adalah kebalikan A. B tidak terhubung.';
+
+  @override
+  String get g33HintXor => 'Keluaran 1 jika masukannya berbeda.';
+
+  @override
+  String get g33HintNand => 'Keluaran 0 hanya jika kedua masukan 1.';
+
+  @override
+  String get g33HintAndOr =>
+      'AND-kan dua yang pertama, lalu OR-kan hasilnya dengan C.';
+
+  @override
+  String get g33HintAndBOrC =>
+      'OR-kan dua yang terakhir, lalu AND-kan hasilnya dengan A.';
+
+  @override
+  String get g33HintNotXor => 'Balik A dulu, lalu XOR-kan hasilnya dengan B.';
+
+  @override
+  String get g33HintXorNotC => 'A dan B harus berbeda, dan C harus 0.';
+
+  @override
+  String get g33HintNor => 'NOR bernilai 1 hanya jika kedua masukannya 0.';
+
+  @override
+  String get g33HintHalfAdder => 'A harus 1, dan tepat satu dari B atau C.';
+
+  @override
+  String get g33HintMajority =>
+      'Keluaran 1 jika setidaknya dua dari tiga masukan bernilai 1.';
+
+  @override
+  String get g33HintRandom =>
+      'Kerjakan satu gerbang demi satu dan catat tiap kabel.';
+
+  @override
+  String get g34Objective =>
+      'Ambil benda dari tumpukan. Aturan yang kamu pilih menentukan nasib pengambil benda terakhir.';
+
+  @override
+  String get g34Rule1 =>
+      'Pada giliranmu, ambil berapa pun benda dari satu tumpukan.';
+
+  @override
+  String get g34Rule2 => 'Kamu harus mengambil minimal satu.';
+
+  @override
+  String get g34Rule3 =>
+      'Komputer bermain Nim dengan sempurna — tak pernah melewatkan kemenangan.';
+
+  @override
+  String get g34Rule4 =>
+      'Ganti antara “terakhir menang” dan “terakhir kalah” dari menu.';
+
+  @override
+  String get g34Tip1 =>
+      'Posisi kalah bagimu jika XOR semua tumpukan bernilai nol.';
+
+  @override
+  String get g34Tip2 =>
+      'Usahakan menyerahkan posisi seimbang ke komputer, bukan mengambil dengan rakus.';
+
+  @override
+  String g34TakeFrom(Object pile) {
+    return 'Ambil dari tumpukan $pile.';
+  }
+
+  @override
+  String g34ComputerTook(Object count, Object pile) {
+    return 'Komputer mengambil $count dari tumpukan $pile.';
+  }
+
+  @override
+  String get g34TapPile => 'Ketuk tumpukan untuk mengambil darinya.';
+
+  @override
+  String get g34ScoringRule => 'Aturan menang';
+
+  @override
+  String get g34Left => 'Sisa';
+
+  @override
+  String get g34WonBanner => 'Kamu mengalahkan pemain sempurna';
+
+  @override
+  String get g34LostNormal => 'Komputer mengambil benda terakhir';
+
+  @override
+  String get g34LostMisere => 'Kamu kebagian benda terakhir';
+
+  @override
+  String g34Pile(num count, Object pile) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tumpukan $pile, $count benda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g34Take(Object count) {
+    return 'Ambil $count';
+  }
+
+  @override
+  String get g34RuleNormal => 'Terakhir menang';
+
+  @override
+  String get g34RuleNormalDesc => 'Ambil benda terakhir untuk menang.';
+
+  @override
+  String get g34RuleMisere => 'Terakhir kalah';
+
+  @override
+  String get g34RuleMisereDesc =>
+      'Siapa yang terpaksa mengambil benda terakhir, dia kalah.';
+
+  @override
+  String get g35Objective => 'Tutup lebih banyak kotak daripada komputer.';
+
+  @override
+  String get g35Rule1 =>
+      'Ketuk di antara dua titik untuk menarik sisi yang paling dekat dengan jarimu.';
+
+  @override
+  String get g35Rule2 =>
+      'Menutup sisi keempat sebuah kotak membuatnya milikmu — dan kamu jalan lagi.';
+
+  @override
+  String get g35Rule3 => 'Permainan berakhir saat semua sisi sudah ditarik.';
+
+  @override
+  String get g35Rule4 => 'Kotak terbanyak menang.';
+
+  @override
+  String get g35Tip1 =>
+      'Hindari menarik sisi ketiga kotak: itu menyerahkan kotaknya.';
+
+  @override
+  String get g35Tip2 =>
+      'Menjelang akhir, membuka rantai terpendek memberi kotak paling sedikit.';
+
+  @override
+  String get g35YourTurn => 'Giliranmu — ketuk di antara dua titik.';
+
+  @override
+  String g35Level(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seri, masing-masing $count kotak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String g35EdgeAcross(Object row, Object col) {
+    return 'Sisi mendatar dari baris $row, kolom $col';
+  }
+
+  @override
+  String g35EdgeDown(Object row, Object col) {
+    return 'Sisi menurun dari baris $row, kolom $col';
+  }
+
+  @override
+  String get g35Drawn => 'sudah ditarik';
+
+  @override
+  String get g35Open => 'terbuka';
+
+  @override
+  String get g36Objective => 'Buat tandamu segaris sebelum komputer.';
+
+  @override
+  String get g36Rule1 => 'Kamu X dan selalu jalan duluan.';
+
+  @override
+  String get g36Rule2 => 'Ketuk kotak kosong untuk menaruh tandamu.';
+
+  @override
+  String get g36Rule3 =>
+      'Klasik butuh tiga segaris; Gomoku butuh empat di papan 5×5.';
+
+  @override
+  String get g36Rule4 => 'Garis boleh mendatar, menurun, atau diagonal.';
+
+  @override
+  String get g36Tip1 =>
+      'Di 3×3 komputer bermain sempurna — paling banter kamu bisa seri.';
+
+  @override
+  String get g36Tip2 =>
+      'Di 3×3, mengambil tengah lebih dulu adalah pembukaan terkuat.';
+
+  @override
+  String get g36YourTurn => 'Giliranmu — kamu X.';
+
+  @override
+  String get g36Variant => 'Varian';
+
+  @override
+  String get g36WinDrawLoss => 'M/S/K';
+
+  @override
+  String get g36DrawBanner => 'Tak ada yang bisa membuat garis';
+
+  @override
+  String get g36Won => 'Kamu lebih dulu';
+
+  @override
+  String get g36Lost => 'Komputer lebih dulu';
+
+  @override
+  String get g36Gomoku => 'Gomoku 5×5';
+
+  @override
+  String get g37Objective => 'Buat lima batumu segaris sebelum komputer.';
+
+  @override
+  String get g37Rule1 => 'Kamu hitam (●) dan selalu jalan duluan.';
+
+  @override
+  String get g37Rule2 => 'Ketuk perpotongan untuk menaruh batu.';
+
+  @override
+  String get g37Rule3 => 'Garis lima boleh mendatar, menurun, atau diagonal.';
+
+  @override
+  String get g37Rule4 => 'Batu tidak pernah ditangkap atau diangkat.';
+
+  @override
+  String get g37Tip1 =>
+      'Tiga terbuka — tiga batu dengan ruang di kedua ujung — jadi empat yang tak terbendung jika dibiarkan.';
+
+  @override
+  String get g37Tip2 =>
+      'Perhatikan kedua ujung setiap garis; deret yang tertutup di kedua sisi tak akan mencapai lima.';
+
+  @override
+  String get g37Tip3 =>
+      'Urungkan membatalkan langkahmu sekaligus balasan komputer.';
+
+  @override
+  String get g37Full => 'Papan penuh — seri.';
+
+  @override
+  String get g37WinLoss => 'M/K';
+
+  @override
+  String get g37DrawBanner => 'Tak ada yang bisa membuat lima';
+
+  @override
+  String get g37Won => 'Lima segaris';
+
+  @override
+  String get g37Lost => 'Komputer lebih dulu membuat lima';
+
+  @override
+  String get g37BlackStone => 'batu hitam';
+
+  @override
+  String get g37WhiteStone => 'batu putih';
+
+  @override
+  String get g38Objective =>
+      'Akhiri dengan lebih banyak keping di papan daripada komputer.';
+
+  @override
+  String get g38Rule1 => 'Kamu hitam (●) dan selalu jalan duluan.';
+
+  @override
+  String get g38Rule2 =>
+      'Setiap langkah harus menjepit sederet keping komputer di antara keping yang kamu taruh dan kepingmu yang lain.';
+
+  @override
+  String get g38Rule3 =>
+      'Setiap keping yang terjepit berubah ke warnamu, di semua arah sekaligus.';
+
+  @override
+  String get g38Rule4 =>
+      'Jika tak ada langkah sah, kamu lewat dan lawan jalan lagi.';
+
+  @override
+  String get g38Rule5 =>
+      'Permainan berakhir saat kedua pihak tak bisa melangkah.';
+
+  @override
+  String get g38Tip1 =>
+      'Sudut tak pernah bisa dibalik — itulah kotak terkuat di papan.';
+
+  @override
+  String get g38Tip2 =>
+      'Hindari kotak di sebelah sudut kosong; biasanya itu menyerahkan sudutnya.';
+
+  @override
+  String get g38Tip3 =>
+      'Unggul jauh di awal itu jebakan. Keping lebih sedikit di tengah permainan sering berarti lebih banyak pilihan nanti.';
+
+  @override
+  String g38DrawEach(Object count) {
+    return 'Seri — masing-masing $count.';
+  }
+
+  @override
+  String g38YouWin(Object you, Object cpu) {
+    return 'Kamu menang $you–$cpu.';
+  }
+
+  @override
+  String g38ComputerWins(Object cpu, Object you) {
+    return 'Komputer menang $cpu–$you.';
+  }
+
+  @override
+  String get g38Passed => 'Komputer tak punya langkah — giliranmu lagi.';
+
+  @override
+  String get g38DrawBanner => 'Papan terbagi rata';
+
+  @override
+  String get g38Won => 'Kepingmu lebih banyak';
+
+  @override
+  String get g38Lost => 'Keping komputer lebih banyak';
+
+  @override
+  String get g38BlackDisc => 'keping hitam';
+
+  @override
+  String get g38WhiteDisc => 'keping putih';
+
+  @override
+  String get g38Playable => 'bisa dimainkan';
+
+  @override
+  String get g39Objective =>
+      'Temukan langkah yang memaksa skakmat. Putih selalu jalan duluan.';
+
+  @override
+  String get g39Rule1 => 'Ketuk salah satu bidakmu, lalu ketuk tujuannya.';
+
+  @override
+  String get g39Rule2 => 'Kotak yang bisa dicapai secara sah akan ditandai.';
+
+  @override
+  String get g39Rule3 =>
+      'Mat dalam 1 cukup satu langkah; mat dalam 2 butuh langkah kedua setelah Hitam membalas.';
+
+  @override
+  String get g39Rule4 =>
+      'Langkah apa pun yang benar-benar mematikan diterima, bukan hanya satu jawaban tersimpan.';
+
+  @override
+  String get g39Tip1 =>
+      'Cari skak dulu, lalu tanyakan mana yang tak bisa dijawab raja.';
+
+  @override
+  String get g39Tip2 =>
+      'Raja tanpa kotak pelarian sering kena mat karena terkurung bidaknya sendiri.';
+
+  @override
+  String get g39Tip3 =>
+      'Tampilkan solusi akan memainkan jawabannya jika kamu ingin melihatnya.';
+
+  @override
+  String get g39Solved => 'Skakmat — permainan bagus.';
+
+  @override
+  String get g39FinishIt => 'Sekarang tuntaskan.';
+
+  @override
+  String g39Replied(Object move) {
+    return 'Hitam membalas $move. Sekarang tuntaskan.';
+  }
+
+  @override
+  String get g39Wrong => 'Bukan itu — coba lagi.';
+
+  @override
+  String get g39Puzzles => 'Teka-teki';
+
+  @override
+  String g39AllOption(Object count) {
+    return 'Semua teka-teki ($count)';
+  }
+
+  @override
+  String g39MateIn1Option(Object count) {
+    return 'Mat dalam satu ($count)';
+  }
+
+  @override
+  String g39MateIn2Option(Object count) {
+    return 'Mat dalam dua — lebih sulit ($count)';
+  }
+
+  @override
+  String get g39Reveal => 'Tampilkan solusi';
+
+  @override
+  String get g39MateIn1 => 'Mat dalam satu';
+
+  @override
+  String get g39MateIn2 => 'Mat dalam dua';
+
+  @override
+  String get g39Previous => 'Teka-teki sebelumnya';
+
+  @override
+  String get g39Next => 'Teka-teki berikutnya';
+
+  @override
+  String g39Title1(Object piece) {
+    return 'Mat dalam 1 — $piece';
+  }
+
+  @override
+  String g39Title2(Object piece) {
+    return 'Mat dalam 2 — $piece';
+  }
+
+  @override
+  String g39Hint1(Object piece, Object square) {
+    return 'Bidak kunci: $piece di $square. Salah satu langkahnya langsung menuntaskan.';
+  }
+
+  @override
+  String g39Hint2(Object piece, Object square) {
+    return 'Bidak kunci: $piece di $square. Mulailah dengannya — setiap balasan hitam berujung mat.';
+  }
+
+  @override
+  String get g39King => 'Raja';
+
+  @override
+  String get g39Queen => 'Ratu';
+
+  @override
+  String get g39Rook => 'Benteng';
+
+  @override
+  String get g39Bishop => 'Gajah';
+
+  @override
+  String get g39Knight => 'Kuda';
+
+  @override
+  String get g39Pawn => 'Pion';
+
+  @override
+  String get g39WhiteKing => 'raja putih';
+
+  @override
+  String get g39WhiteQueen => 'ratu putih';
+
+  @override
+  String get g39WhiteRook => 'benteng putih';
+
+  @override
+  String get g39WhiteBishop => 'gajah putih';
+
+  @override
+  String get g39WhiteKnight => 'kuda putih';
+
+  @override
+  String get g39WhitePawn => 'pion putih';
+
+  @override
+  String get g39BlackKing => 'raja hitam';
+
+  @override
+  String get g39BlackQueen => 'ratu hitam';
+
+  @override
+  String get g39BlackRook => 'benteng hitam';
+
+  @override
+  String get g39BlackBishop => 'gajah hitam';
+
+  @override
+  String get g39BlackKnight => 'kuda hitam';
+
+  @override
+  String get g39BlackPawn => 'pion hitam';
+
+  @override
+  String get g40Objective =>
+      'Makan semua bidak komputer, atau buat ia tak bisa melangkah.';
+
+  @override
+  String get g40Rule1 => 'Kamu merah dan jalan duluan, ke arah atas papan.';
+
+  @override
+  String get g40Rule2 => 'Bidak bergerak satu kotak diagonal ke kotak gelap.';
+
+  @override
+  String get g40Rule3 =>
+      'Lompati bidak lawan yang bersebelahan untuk memakannya.';
+
+  @override
+  String get g40Rule4 =>
+      'Memakan itu wajib — jika ada lompatan, kamu harus melakukannya.';
+
+  @override
+  String get g40Rule5 =>
+      'Lompatan yang bisa berlanjut harus berlanjut, di giliran yang sama.';
+
+  @override
+  String get g40Rule6 =>
+      'Mencapai baris terjauh menjadikan bidak raja, dan raja bisa bergerak dua arah.';
+
+  @override
+  String get g40Tip1 =>
+      'Karena memakan itu wajib, menyerahkan satu bidak bisa menyeret komputer ke tempat yang tak diinginkannya.';
+
+  @override
+  String get g40Tip2 =>
+      'Menjaga baris belakangmu mencegah komputer mendapat raja.';
+
+  @override
+  String get g40Tip3 =>
+      'Tanpa makan atau langkah bidak biasa selama 80 giliran, permainan seri.';
+
+  @override
+  String get g40DrawStatus => 'Seri — sudah lama tak ada kemajuan.';
+
+  @override
+  String get g40KeepJumping => 'Terus lompat — wajib.';
+
+  @override
+  String get g40MustCapture => 'Kamu harus memakan.';
+
+  @override
+  String get g40YourTurn => 'Giliranmu — kamu merah.';
+
+  @override
+  String get g40DrawBanner => 'Tak ada pihak yang bisa maju';
+
+  @override
+  String get g40Won => 'Kamu membersihkan papan';
+
+  @override
+  String get g40Lost => 'Komputer membersihkan papan';
+
+  @override
+  String get g40RedPiece => 'bidak merah';
+
+  @override
+  String get g40RedKing => 'raja merah';
+
+  @override
+  String get g40BlackPiece => 'bidak hitam';
+
+  @override
+  String get g40BlackKing => 'raja hitam';
+
+  @override
+  String get g40Movable => 'bisa digerakkan';
 }

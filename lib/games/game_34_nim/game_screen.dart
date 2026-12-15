@@ -21,20 +21,10 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-const _rules = GameRules(
-  objective:
-      'Take objects from the piles. Who takes the last one is set '
-      'by the rule you choose.',
-  rules: [
-    'On your turn, take any number of objects from a single pile.',
-    'You must take at least one.',
-    'The computer plays perfect Nim — it never misses a win.',
-    'Switch between "last one wins" and "last one loses" from the menu.',
-  ],
-  tips: [
-    'A position is lost for you when every pile XORed together is zero.',
-    'Try to hand the computer a balanced position rather than take greedily.',
-  ],
+GameRules _rules(AppLocalizations l) => GameRules(
+  objective: l.g34Objective,
+  rules: [l.g34Rule1, l.g34Rule2, l.g34Rule3, l.g34Rule4],
+  tips: [l.g34Tip1, l.g34Tip2],
 );
 
 class _GameScreenState extends State<GameScreen> {
@@ -152,56 +142,57 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   /// What the status line says right now.
-  String get _status {
+  String _status(AppLocalizations l) {
     if (_game.isOver) {
       return _game.winner == NimPlayer.human
-          ? 'You win!'
-          : 'The computer wins.';
+          ? l.commonYouWin
+          : l.commonComputerWins;
     }
-    if (_thinking) return 'The computer is thinking…';
+    if (_thinking) return l.commonComputerThinking;
 
     final move = _game.lastComputerMove;
     if (_selectedPile != null) {
-      return 'Take from pile ${_selectedPile! + 1}.';
+      return l.g34TakeFrom(_selectedPile! + 1);
     }
     if (move != null) {
-      return 'The computer took ${move.count} from pile ${move.pile + 1}.';
+      return l.g34ComputerTook(move.count, move.pile + 1);
     }
-    return 'Tap a pile to take from it.';
+    return l.g34TapPile;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
     final selected = _selectedPile;
 
     return GameScaffold(
-      title: 'Nim',
-      rules: _rules,
+      title: l.game34Name,
+      rules: _rules(l),
       onRestart: _newGame,
       confirmRestart: !_game.isOver && _game.total < 15,
       actions: [
         PopupMenuButton<NimRule>(
           icon: const Icon(Icons.rule),
-          tooltip: 'Scoring rule',
+          tooltip: l.g34ScoringRule,
           initialValue: _rule,
           onSelected: _newGame,
           itemBuilder: (_) => [
             for (final rule in NimRule.values)
-              PopupMenuItem(value: rule, child: Text(rule.label)),
+              PopupMenuItem(value: rule, child: Text(nimRuleName(l, rule))),
           ],
         ),
       ],
       statusBar: ScoreBar(
         pills: [
           ScorePill.number(
-            label: 'Streak',
+            label: l.commonStreak,
             value: _game.humanWins,
             highlighted: true,
           ),
-          ScorePill(label: 'Left', value: '${_game.total}'),
+          ScorePill(label: l.g34Left, value: '${_game.total}'),
           ScorePill(
-            label: 'Best',
+            label: l.commonBest,
             value: '$_bestStreak',
             icon: Icons.emoji_events,
           ),
@@ -213,22 +204,24 @@ class _GameScreenState extends State<GameScreen> {
                   ? GameOutcome.won
                   : GameOutcome.lost,
               message: _game.winner == NimPlayer.human
-                  ? 'You beat a perfect player'
+                  ? l.g34WonBanner
                   : _rule == NimRule.normal
-                  ? 'The computer took the last object'
-                  : 'You were left with the last object',
+                  ? l.g34LostNormal
+                  : l.g34LostMisere,
               isNewRecord:
                   _game.winner == NimPlayer.human &&
                   _game.humanWins == _bestStreak,
               onPlayAgain: _newGame,
-              playAgainLabel: 'New Game',
+              playAgainLabel: l.commonNewGame,
             )
           : null,
       body: SingleChildScrollView(
         child: Column(
           children: [
             Text(
-              _rule.description,
+              _rule == NimRule.normal
+                  ? l.g34RuleNormalDesc
+                  : l.g34RuleMisereDesc,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall,
             ),
@@ -248,7 +241,7 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _status,
+            _status(l),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
           ),
@@ -280,14 +273,14 @@ class _Pile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     return Semantics(
-      label:
-          'Pile ${index + 1}, $count '
-          '${count == 1 ? 'object' : 'objects'}'
-          '${isSelected ? ', selected' : ''}',
+      label: isSelected
+          ? l.commonCellState(l.g34Pile(count, index + 1), l.commonSelected)
+          : l.g34Pile(count, index + 1),
       button: true,
       enabled: enabled && count > 0,
       excludeSemantics: true,
@@ -318,7 +311,7 @@ class _Pile extends StatelessWidget {
               ),
               Expanded(
                 child: count == 0
-                    ? Text('empty', style: theme.textTheme.bodySmall)
+                    ? Text(l.commonEmpty, style: theme.textTheme.bodySmall)
                     : Wrap(
                         spacing: 6,
                         runSpacing: 6,
@@ -374,7 +367,7 @@ class _TakeButtons extends StatelessWidget {
       children: [
         for (var count = 1; count <= max; count++)
           Semantics(
-            label: 'Take $count',
+            label: context.l10n.g34Take(count),
             button: true,
             excludeSemantics: true,
             child: SizedBox(
@@ -397,3 +390,9 @@ class _TakeButtons extends StatelessWidget {
     );
   }
 }
+
+/// [rule]'s name in [l]'s language.
+String nimRuleName(AppLocalizations l, NimRule rule) => switch (rule) {
+  NimRule.normal => l.g34RuleNormal,
+  NimRule.misere => l.g34RuleMisere,
+};

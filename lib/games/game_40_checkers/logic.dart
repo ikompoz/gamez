@@ -35,26 +35,24 @@ class Piece {
   int get hashCode => Object.hash(side, isKing);
 
   @override
-  String toString() => '${side.name}${isKing ? ' king' : ''}';
+  String toString() => '${side.name}${isKing ? ' king' : ''}'; // l10n-ignore
 }
 
 /// How hard the computer plays.
 enum Difficulty {
   /// Picks at random among the legal moves.
-  easy(label: 'Easy', searchDepth: 0),
+  easy(searchDepth: 0),
 
   /// Judges the position one reply ahead.
-  medium(label: 'Medium', searchDepth: 2),
+  medium(searchDepth: 2),
 
   /// Searches deeper before committing.
-  hard(label: 'Hard', searchDepth: 4);
-
-  final String label;
+  hard(searchDepth: 4);
 
   /// Plies searched. 0 means "play at random".
   final int searchDepth;
 
-  const Difficulty({required this.label, required this.searchDepth});
+  const Difficulty({required this.searchDepth});
 }
 
 /// A square on the board.
@@ -103,7 +101,7 @@ class Move {
   int get hashCode => Object.hash(from, to, captured);
 
   @override
-  String toString() => '$from->$to${captured != null ? ' x$captured' : ''}';
+  String toString() => '$from->$to${captured != null ? ' x$captured' : ''}'; // l10n-ignore
 }
 
 /// A game of checkers against the computer.

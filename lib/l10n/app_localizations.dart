@@ -5389,6 +5389,1368 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'cage {label}'**
   String g30CageAnchor(Object label);
+
+  /// No description provided for @commonCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU'**
+  String get commonCpu;
+
+  /// No description provided for @commonComputerWins.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer wins.'**
+  String get commonComputerWins;
+
+  /// No description provided for @commonComputerThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer is thinking…'**
+  String get commonComputerThinking;
+
+  /// No description provided for @commonDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'A draw.'**
+  String get commonDraw;
+
+  /// No description provided for @commonYourTurnBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — you are black.'**
+  String get commonYourTurnBlack;
+
+  /// No description provided for @commonWinningLine.
+  ///
+  /// In en, this message translates to:
+  /// **'winning line'**
+  String get commonWinningLine;
+
+  /// No description provided for @commonSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get commonSelected;
+
+  /// No description provided for @commonCanMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'can move here'**
+  String get commonCanMoveHere;
+
+  /// No description provided for @commonPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle'**
+  String get commonPuzzle;
+
+  /// No description provided for @g31Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out which digit each letter stands for so the sum comes out.'**
+  String get g31Objective;
+
+  /// No description provided for @g31Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a letter, then tap a digit to assign it.'**
+  String get g31Rule1;
+
+  /// No description provided for @g31Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every letter takes a different digit.'**
+  String get g31Rule2;
+
+  /// No description provided for @g31Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'No word may begin with zero.'**
+  String get g31Rule3;
+
+  /// No description provided for @g31Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'The puzzle is done when the addition is correct.'**
+  String get g31Rule4;
+
+  /// No description provided for @g31Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'The leading letter of a longer answer is almost always 1.'**
+  String get g31Tip1;
+
+  /// No description provided for @g31Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Work the rightmost column first — it has no carry coming in.'**
+  String get g31Tip2;
+
+  /// No description provided for @g31ChoosePuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose puzzle'**
+  String get g31ChoosePuzzle;
+
+  /// No description provided for @g31RevealLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal one letter'**
+  String get g31RevealLetter;
+
+  /// No description provided for @g31Letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get g31Letters;
+
+  /// No description provided for @g31Solved.
+  ///
+  /// In en, this message translates to:
+  /// **'{puzzle} — solved'**
+  String g31Solved(Object puzzle);
+
+  /// No description provided for @g31PuzzleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle: {puzzle}'**
+  String g31PuzzleLabel(Object puzzle);
+
+  /// No description provided for @g31AssignAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign every letter to check the sum.'**
+  String get g31AssignAll;
+
+  /// No description provided for @g31Correct.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} — correct'**
+  String g31Correct(Object total);
+
+  /// No description provided for @g31Wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{total}, but the answer reads {target}'**
+  String g31Wrong(Object total, Object target);
+
+  /// No description provided for @g31Letter.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter {letter}'**
+  String g31Letter(Object letter);
+
+  /// No description provided for @g31Unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'unassigned'**
+  String get g31Unassigned;
+
+  /// No description provided for @g31InUse.
+  ///
+  /// In en, this message translates to:
+  /// **'in use'**
+  String get g31InUse;
+
+  /// No description provided for @g32Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange the numbers so every row, column and both diagonals add up to the same total.'**
+  String get g32Objective;
+
+  /// No description provided for @g32Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a square, then tap a number to place it.'**
+  String get g32Rule1;
+
+  /// No description provided for @g32Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each number is used exactly once.'**
+  String get g32Rule2;
+
+  /// No description provided for @g32Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark squares were dealt for you and cannot be moved.'**
+  String get g32Rule3;
+
+  /// No description provided for @g32Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A number already on the board moves when you place it again.'**
+  String get g32Rule4;
+
+  /// No description provided for @g32Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'The middle square of a 3×3 is always the middle number, 5.'**
+  String get g32Tip1;
+
+  /// No description provided for @g32Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A line that is already full and wrong will show in red.'**
+  String get g32Tip2;
+
+  /// No description provided for @g32LevelOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{rows}×{cols} · sums to {total}'**
+  String g32LevelOption(Object rows, Object cols, Object total);
+
+  /// No description provided for @g32FillOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill one square'**
+  String get g32FillOne;
+
+  /// No description provided for @g32Placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get g32Placed;
+
+  /// No description provided for @g32Lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get g32Lines;
+
+  /// No description provided for @g32Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Every line sums to {total}'**
+  String g32Won(Object total);
+
+  /// No description provided for @g32MustSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Every line must sum to {total}.'**
+  String g32MustSum(Object total);
+
+  /// No description provided for @g32Given.
+  ///
+  /// In en, this message translates to:
+  /// **'given'**
+  String get g32Given;
+
+  /// No description provided for @g32LineWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'line wrong'**
+  String get g32LineWrong;
+
+  /// No description provided for @g32Number.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {number}'**
+  String g32Number(Object number);
+
+  /// No description provided for @g32PlacedState.
+  ///
+  /// In en, this message translates to:
+  /// **'placed'**
+  String get g32PlacedState;
+
+  /// No description provided for @g33Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out what the circuit outputs for the inputs you are dealt.'**
+  String get g33Objective;
+
+  /// No description provided for @g33Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each round deals the input bits. Trace them through the gates.'**
+  String get g33Rule1;
+
+  /// No description provided for @g33Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Then predict the output: tap 0 or 1.'**
+  String get g33Rule2;
+
+  /// No description provided for @g33Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you answer, the wires light up and show what really happened.'**
+  String get g33Rule3;
+
+  /// No description provided for @g33Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Right answers in a row build a streak. After the {count} hand-made circuits comes Random circuit: a new one every round.'**
+  String g33Rule4(Object count);
+
+  /// No description provided for @g33Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Work top to bottom, writing down each wire as you go.'**
+  String get g33Tip1;
+
+  /// No description provided for @g33Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'NAND and NOR are just AND and OR with the answer flipped.'**
+  String get g33Tip2;
+
+  /// No description provided for @g33ChooseCircuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose circuit'**
+  String get g33ChooseCircuit;
+
+  /// No description provided for @g33RandomOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Random circuit (new every round)'**
+  String get g33RandomOption;
+
+  /// No description provided for @g33RandomCircuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Random circuit'**
+  String get g33RandomCircuit;
+
+  /// No description provided for @g33HalfAdder.
+  ///
+  /// In en, this message translates to:
+  /// **'Half adder carry: {formula}'**
+  String g33HalfAdder(Object formula);
+
+  /// No description provided for @g33Majority.
+  ///
+  /// In en, this message translates to:
+  /// **'Majority: two or more inputs are 1'**
+  String get g33Majority;
+
+  /// No description provided for @g33Correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct — the output is {value}'**
+  String g33Correct(Object value);
+
+  /// No description provided for @g33WrongOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'The output is {value}, not {guess}'**
+  String g33WrongOutput(Object value, Object guess);
+
+  /// No description provided for @g33NextCircuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Circuit'**
+  String get g33NextCircuit;
+
+  /// No description provided for @g33Depth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Depth {depth} · {count} gate} other{Depth {depth} · {count} gates}}'**
+  String g33Depth(num count, Object depth);
+
+  /// No description provided for @g33Another.
+  ///
+  /// In en, this message translates to:
+  /// **'Another circuit'**
+  String get g33Another;
+
+  /// No description provided for @g33NewInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'New inputs, same circuit'**
+  String get g33NewInputs;
+
+  /// No description provided for @g33Input.
+  ///
+  /// In en, this message translates to:
+  /// **'Input {name}, {value}'**
+  String g33Input(Object name, Object value);
+
+  /// No description provided for @g33Step.
+  ///
+  /// In en, this message translates to:
+  /// **'{wire}: {gate} of {inputs}'**
+  String g33Step(Object wire, Object gate, Object inputs);
+
+  /// No description provided for @g33TwoInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b}'**
+  String g33TwoInputs(Object a, Object b);
+
+  /// No description provided for @g33Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What does the circuit output?'**
+  String get g33Question;
+
+  /// No description provided for @g33Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {value}'**
+  String g33Answer(Object value);
+
+  /// No description provided for @g33HintAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Output is 1 only when both inputs are 1.'**
+  String get g33HintAnd;
+
+  /// No description provided for @g33HintOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Output is 1 when at least one input is 1.'**
+  String get g33HintOr;
+
+  /// No description provided for @g33HintNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Output is the inverse of A. B is not connected.'**
+  String get g33HintNot;
+
+  /// No description provided for @g33HintXor.
+  ///
+  /// In en, this message translates to:
+  /// **'Output is 1 when the inputs differ.'**
+  String get g33HintXor;
+
+  /// No description provided for @g33HintNand.
+  ///
+  /// In en, this message translates to:
+  /// **'Output is 0 only when both inputs are 1.'**
+  String get g33HintNand;
+
+  /// No description provided for @g33HintAndOr.
+  ///
+  /// In en, this message translates to:
+  /// **'AND the first two, then OR that with C.'**
+  String get g33HintAndOr;
+
+  /// No description provided for @g33HintAndBOrC.
+  ///
+  /// In en, this message translates to:
+  /// **'OR the last two, then AND that with A.'**
+  String get g33HintAndBOrC;
+
+  /// No description provided for @g33HintNotXor.
+  ///
+  /// In en, this message translates to:
+  /// **'Invert A first, then XOR the result with B.'**
+  String get g33HintNotXor;
+
+  /// No description provided for @g33HintXorNotC.
+  ///
+  /// In en, this message translates to:
+  /// **'A and B must differ, and C must be 0.'**
+  String get g33HintXorNotC;
+
+  /// No description provided for @g33HintNor.
+  ///
+  /// In en, this message translates to:
+  /// **'NOR is 1 only when both of its inputs are 0.'**
+  String get g33HintNor;
+
+  /// No description provided for @g33HintHalfAdder.
+  ///
+  /// In en, this message translates to:
+  /// **'A must be 1, and exactly one of B or C.'**
+  String get g33HintHalfAdder;
+
+  /// No description provided for @g33HintMajority.
+  ///
+  /// In en, this message translates to:
+  /// **'Output is 1 when at least two of the three inputs are 1.'**
+  String get g33HintMajority;
+
+  /// No description provided for @g33HintRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Work one gate at a time, writing each wire down.'**
+  String get g33HintRandom;
+
+  /// No description provided for @g34Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Take objects from the piles. Who takes the last one is set by the rule you choose.'**
+  String get g34Objective;
+
+  /// No description provided for @g34Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'On your turn, take any number of objects from a single pile.'**
+  String get g34Rule1;
+
+  /// No description provided for @g34Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'You must take at least one.'**
+  String get g34Rule2;
+
+  /// No description provided for @g34Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer plays perfect Nim — it never misses a win.'**
+  String get g34Rule3;
+
+  /// No description provided for @g34Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between “last one wins” and “last one loses” from the menu.'**
+  String get g34Rule4;
+
+  /// No description provided for @g34Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'A position is lost for you when every pile XORed together is zero.'**
+  String get g34Tip1;
+
+  /// No description provided for @g34Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Try to hand the computer a balanced position rather than take greedily.'**
+  String get g34Tip2;
+
+  /// No description provided for @g34TakeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Take from pile {pile}.'**
+  String g34TakeFrom(Object pile);
+
+  /// No description provided for @g34ComputerTook.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer took {count} from pile {pile}.'**
+  String g34ComputerTook(Object count, Object pile);
+
+  /// No description provided for @g34TapPile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a pile to take from it.'**
+  String get g34TapPile;
+
+  /// No description provided for @g34ScoringRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring rule'**
+  String get g34ScoringRule;
+
+  /// No description provided for @g34Left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get g34Left;
+
+  /// No description provided for @g34WonBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You beat a perfect player'**
+  String get g34WonBanner;
+
+  /// No description provided for @g34LostNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer took the last object'**
+  String get g34LostNormal;
+
+  /// No description provided for @g34LostMisere.
+  ///
+  /// In en, this message translates to:
+  /// **'You were left with the last object'**
+  String get g34LostMisere;
+
+  /// No description provided for @g34Pile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Pile {pile}, {count} object} other{Pile {pile}, {count} objects}}'**
+  String g34Pile(num count, Object pile);
+
+  /// No description provided for @g34Take.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {count}'**
+  String g34Take(Object count);
+
+  /// No description provided for @g34RuleNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Last one wins'**
+  String get g34RuleNormal;
+
+  /// No description provided for @g34RuleNormalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the final object to win.'**
+  String get g34RuleNormalDesc;
+
+  /// No description provided for @g34RuleMisere.
+  ///
+  /// In en, this message translates to:
+  /// **'Last one loses'**
+  String get g34RuleMisere;
+
+  /// No description provided for @g34RuleMisereDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever is forced to take the final object loses.'**
+  String get g34RuleMisereDesc;
+
+  /// No description provided for @g35Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Close more boxes than the computer.'**
+  String get g35Objective;
+
+  /// No description provided for @g35Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap between two dots to draw the edge nearest your finger.'**
+  String get g35Rule1;
+
+  /// No description provided for @g35Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the fourth side of a box claims it — and you go again.'**
+  String get g35Rule2;
+
+  /// No description provided for @g35Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The game ends when every edge is drawn.'**
+  String get g35Rule3;
+
+  /// No description provided for @g35Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Most boxes wins.'**
+  String get g35Rule4;
+
+  /// No description provided for @g35Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid drawing the third side of a box: it hands the box over.'**
+  String get g35Tip1;
+
+  /// No description provided for @g35Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Late on, opening the shortest chain gives away the fewest boxes.'**
+  String get g35Tip2;
+
+  /// No description provided for @g35YourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — tap between two dots.'**
+  String get g35YourTurn;
+
+  /// No description provided for @g35Level.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Level at {count} box each} other{Level at {count} boxes each}}'**
+  String g35Level(num count);
+
+  /// No description provided for @g35EdgeAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge across from row {row}, column {col}'**
+  String g35EdgeAcross(Object row, Object col);
+
+  /// No description provided for @g35EdgeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge down from row {row}, column {col}'**
+  String g35EdgeDown(Object row, Object col);
+
+  /// No description provided for @g35Drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'drawn'**
+  String get g35Drawn;
+
+  /// No description provided for @g35Open.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get g35Open;
+
+  /// No description provided for @g36Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Get your marks in a line before the computer does.'**
+  String get g36Objective;
+
+  /// No description provided for @g36Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'You are X and always move first.'**
+  String get g36Rule1;
+
+  /// No description provided for @g36Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an empty square to place your mark.'**
+  String get g36Rule2;
+
+  /// No description provided for @g36Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic needs three in a row; Gomoku needs four on a 5×5 board.'**
+  String get g36Rule3;
+
+  /// No description provided for @g36Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'A line may run across, down or diagonally.'**
+  String get g36Rule4;
+
+  /// No description provided for @g36Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'The 3×3 computer plays perfectly — the best you can force is a draw.'**
+  String get g36Tip1;
+
+  /// No description provided for @g36Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'On 3×3, taking the centre first is the strongest opening.'**
+  String get g36Tip2;
+
+  /// No description provided for @g36YourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — you are X.'**
+  String get g36YourTurn;
+
+  /// No description provided for @g36Variant.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant'**
+  String get g36Variant;
+
+  /// No description provided for @g36WinDrawLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'W/D/L'**
+  String get g36WinDrawLoss;
+
+  /// No description provided for @g36DrawBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody could force a line'**
+  String get g36DrawBanner;
+
+  /// No description provided for @g36Won.
+  ///
+  /// In en, this message translates to:
+  /// **'You got there first'**
+  String get g36Won;
+
+  /// No description provided for @g36Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer got there first'**
+  String get g36Lost;
+
+  /// No description provided for @g36Gomoku.
+  ///
+  /// In en, this message translates to:
+  /// **'Gomoku 5×5'**
+  String get g36Gomoku;
+
+  /// No description provided for @g37Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Get five of your stones in a row before the computer does.'**
+  String get g37Objective;
+
+  /// No description provided for @g37Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'You are black (●) and always move first.'**
+  String get g37Rule1;
+
+  /// No description provided for @g37Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an intersection to place a stone.'**
+  String get g37Rule2;
+
+  /// No description provided for @g37Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A line of five may run across, down or diagonally.'**
+  String get g37Rule3;
+
+  /// No description provided for @g37Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones are never captured or removed.'**
+  String get g37Rule4;
+
+  /// No description provided for @g37Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'An open three — three stones with space at both ends — becomes an unstoppable four if it is ignored.'**
+  String get g37Tip1;
+
+  /// No description provided for @g37Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch both ends of every line you build; a run walled off on both sides can never reach five.'**
+  String get g37Tip2;
+
+  /// No description provided for @g37Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo takes back your move and the computer’s reply together.'**
+  String get g37Tip3;
+
+  /// No description provided for @g37Full.
+  ///
+  /// In en, this message translates to:
+  /// **'The board is full — a draw.'**
+  String get g37Full;
+
+  /// No description provided for @g37WinLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'W/L'**
+  String get g37WinLoss;
+
+  /// No description provided for @g37DrawBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither side could make five'**
+  String get g37DrawBanner;
+
+  /// No description provided for @g37Won.
+  ///
+  /// In en, this message translates to:
+  /// **'Five in a row'**
+  String get g37Won;
+
+  /// No description provided for @g37Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer got five first'**
+  String get g37Lost;
+
+  /// No description provided for @g37BlackStone.
+  ///
+  /// In en, this message translates to:
+  /// **'black stone'**
+  String get g37BlackStone;
+
+  /// No description provided for @g37WhiteStone.
+  ///
+  /// In en, this message translates to:
+  /// **'white stone'**
+  String get g37WhiteStone;
+
+  /// No description provided for @g38Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with more discs on the board than the computer.'**
+  String get g38Objective;
+
+  /// No description provided for @g38Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'You are black (●) and always move first.'**
+  String get g38Rule1;
+
+  /// No description provided for @g38Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A move must trap a line of the computer’s discs between the disc you place and one of your own.'**
+  String get g38Rule2;
+
+  /// No description provided for @g38Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every trapped disc flips to your colour, in all directions at once.'**
+  String get g38Rule3;
+
+  /// No description provided for @g38Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'With no legal move you pass, and the other side plays again.'**
+  String get g38Rule4;
+
+  /// No description provided for @g38Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'The game ends when neither side can move.'**
+  String get g38Rule5;
+
+  /// No description provided for @g38Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners can never be flipped back — they are the strongest squares on the board.'**
+  String get g38Tip1;
+
+  /// No description provided for @g38Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid the squares next to an empty corner; they usually hand it over.'**
+  String get g38Tip2;
+
+  /// No description provided for @g38Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding a big lead early is a trap. Fewer discs mid-game often means more choices later.'**
+  String get g38Tip3;
+
+  /// No description provided for @g38DrawEach.
+  ///
+  /// In en, this message translates to:
+  /// **'A draw — {count} each.'**
+  String g38DrawEach(Object count);
+
+  /// No description provided for @g38YouWin.
+  ///
+  /// In en, this message translates to:
+  /// **'You win {you}–{cpu}.'**
+  String g38YouWin(Object you, Object cpu);
+
+  /// No description provided for @g38ComputerWins.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer wins {cpu}–{you}.'**
+  String g38ComputerWins(Object cpu, Object you);
+
+  /// No description provided for @g38Passed.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer had no move — your turn again.'**
+  String get g38Passed;
+
+  /// No description provided for @g38DrawBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'The board split evenly'**
+  String get g38DrawBanner;
+
+  /// No description provided for @g38Won.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished with more discs'**
+  String get g38Won;
+
+  /// No description provided for @g38Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer finished with more discs'**
+  String get g38Lost;
+
+  /// No description provided for @g38BlackDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'black disc'**
+  String get g38BlackDisc;
+
+  /// No description provided for @g38WhiteDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'white disc'**
+  String get g38WhiteDisc;
+
+  /// No description provided for @g38Playable.
+  ///
+  /// In en, this message translates to:
+  /// **'playable'**
+  String get g38Playable;
+
+  /// No description provided for @g39Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the move that forces checkmate. White always moves first.'**
+  String get g39Objective;
+
+  /// No description provided for @g39Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one of your pieces, then tap where it should go.'**
+  String get g39Rule1;
+
+  /// No description provided for @g39Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'The squares it can legally reach are marked.'**
+  String get g39Rule2;
+
+  /// No description provided for @g39Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'A mate-in-1 needs a single move; a mate-in-2 needs a second after Black replies.'**
+  String get g39Rule3;
+
+  /// No description provided for @g39Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Any move that actually mates is accepted, not just one stored answer.'**
+  String get g39Rule4;
+
+  /// No description provided for @g39Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for checks first, then ask which of them the king cannot answer.'**
+  String get g39Tip1;
+
+  /// No description provided for @g39Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'A king with no escape squares is often mated by a piece its own pieces are blocking in.'**
+  String get g39Tip2;
+
+  /// No description provided for @g39Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal plays the solution out if you would rather see it.'**
+  String get g39Tip3;
+
+  /// No description provided for @g39Solved.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkmate — well played.'**
+  String get g39Solved;
+
+  /// No description provided for @g39FinishIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Now finish it.'**
+  String get g39FinishIt;
+
+  /// No description provided for @g39Replied.
+  ///
+  /// In en, this message translates to:
+  /// **'Black replied {move}. Now finish it.'**
+  String g39Replied(Object move);
+
+  /// No description provided for @g39Wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not that one — try again.'**
+  String get g39Wrong;
+
+  /// No description provided for @g39Puzzles.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzles'**
+  String get g39Puzzles;
+
+  /// No description provided for @g39AllOption.
+  ///
+  /// In en, this message translates to:
+  /// **'All puzzles ({count})'**
+  String g39AllOption(Object count);
+
+  /// No description provided for @g39MateIn1Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Mate in one ({count})'**
+  String g39MateIn1Option(Object count);
+
+  /// No description provided for @g39MateIn2Option.
+  ///
+  /// In en, this message translates to:
+  /// **'Mate in two — harder ({count})'**
+  String g39MateIn2Option(Object count);
+
+  /// No description provided for @g39Reveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal the solution'**
+  String get g39Reveal;
+
+  /// No description provided for @g39MateIn1.
+  ///
+  /// In en, this message translates to:
+  /// **'Mate in one'**
+  String get g39MateIn1;
+
+  /// No description provided for @g39MateIn2.
+  ///
+  /// In en, this message translates to:
+  /// **'Mate in two'**
+  String get g39MateIn2;
+
+  /// No description provided for @g39Previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous puzzle'**
+  String get g39Previous;
+
+  /// No description provided for @g39Next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle'**
+  String get g39Next;
+
+  /// No description provided for @g39Title1.
+  ///
+  /// In en, this message translates to:
+  /// **'Mate in 1 — {piece}'**
+  String g39Title1(Object piece);
+
+  /// No description provided for @g39Title2.
+  ///
+  /// In en, this message translates to:
+  /// **'Mate in 2 — {piece}'**
+  String g39Title2(Object piece);
+
+  /// No description provided for @g39Hint1.
+  ///
+  /// In en, this message translates to:
+  /// **'Key piece: {piece} on {square}. One of its moves ends it immediately.'**
+  String g39Hint1(Object piece, Object square);
+
+  /// No description provided for @g39Hint2.
+  ///
+  /// In en, this message translates to:
+  /// **'Key piece: {piece} on {square}. Start with it — every black reply runs into mate.'**
+  String g39Hint2(Object piece, Object square);
+
+  /// No description provided for @g39King.
+  ///
+  /// In en, this message translates to:
+  /// **'King'**
+  String get g39King;
+
+  /// No description provided for @g39Queen.
+  ///
+  /// In en, this message translates to:
+  /// **'Queen'**
+  String get g39Queen;
+
+  /// No description provided for @g39Rook.
+  ///
+  /// In en, this message translates to:
+  /// **'Rook'**
+  String get g39Rook;
+
+  /// No description provided for @g39Bishop.
+  ///
+  /// In en, this message translates to:
+  /// **'Bishop'**
+  String get g39Bishop;
+
+  /// No description provided for @g39Knight.
+  ///
+  /// In en, this message translates to:
+  /// **'Knight'**
+  String get g39Knight;
+
+  /// No description provided for @g39Pawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Pawn'**
+  String get g39Pawn;
+
+  /// No description provided for @g39WhiteKing.
+  ///
+  /// In en, this message translates to:
+  /// **'white king'**
+  String get g39WhiteKing;
+
+  /// No description provided for @g39WhiteQueen.
+  ///
+  /// In en, this message translates to:
+  /// **'white queen'**
+  String get g39WhiteQueen;
+
+  /// No description provided for @g39WhiteRook.
+  ///
+  /// In en, this message translates to:
+  /// **'white rook'**
+  String get g39WhiteRook;
+
+  /// No description provided for @g39WhiteBishop.
+  ///
+  /// In en, this message translates to:
+  /// **'white bishop'**
+  String get g39WhiteBishop;
+
+  /// No description provided for @g39WhiteKnight.
+  ///
+  /// In en, this message translates to:
+  /// **'white knight'**
+  String get g39WhiteKnight;
+
+  /// No description provided for @g39WhitePawn.
+  ///
+  /// In en, this message translates to:
+  /// **'white pawn'**
+  String get g39WhitePawn;
+
+  /// No description provided for @g39BlackKing.
+  ///
+  /// In en, this message translates to:
+  /// **'black king'**
+  String get g39BlackKing;
+
+  /// No description provided for @g39BlackQueen.
+  ///
+  /// In en, this message translates to:
+  /// **'black queen'**
+  String get g39BlackQueen;
+
+  /// No description provided for @g39BlackRook.
+  ///
+  /// In en, this message translates to:
+  /// **'black rook'**
+  String get g39BlackRook;
+
+  /// No description provided for @g39BlackBishop.
+  ///
+  /// In en, this message translates to:
+  /// **'black bishop'**
+  String get g39BlackBishop;
+
+  /// No description provided for @g39BlackKnight.
+  ///
+  /// In en, this message translates to:
+  /// **'black knight'**
+  String get g39BlackKnight;
+
+  /// No description provided for @g39BlackPawn.
+  ///
+  /// In en, this message translates to:
+  /// **'black pawn'**
+  String get g39BlackPawn;
+
+  /// No description provided for @g40Objective.
+  ///
+  /// In en, this message translates to:
+  /// **'Take every one of the computer’s pieces, or leave it with no move.'**
+  String get g40Objective;
+
+  /// No description provided for @g40Rule1.
+  ///
+  /// In en, this message translates to:
+  /// **'You are red and move first, up the board.'**
+  String get g40Rule1;
+
+  /// No description provided for @g40Rule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces move one square diagonally onto a dark square.'**
+  String get g40Rule2;
+
+  /// No description provided for @g40Rule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump an adjacent enemy piece to capture it.'**
+  String get g40Rule3;
+
+  /// No description provided for @g40Rule4.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing is compulsory — if a jump exists you must take it.'**
+  String get g40Rule4;
+
+  /// No description provided for @g40Rule5.
+  ///
+  /// In en, this message translates to:
+  /// **'A jump that can continue must continue, in the same turn.'**
+  String get g40Rule5;
+
+  /// No description provided for @g40Rule6.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaching the far row crowns a piece, and a king moves both ways.'**
+  String get g40Rule6;
+
+  /// No description provided for @g40Tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Because captures are forced, offering a piece can drag the computer somewhere it did not want to go.'**
+  String get g40Tip1;
+
+  /// No description provided for @g40Tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding your back row stops the computer crowning.'**
+  String get g40Tip2;
+
+  /// No description provided for @g40Tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'With no capture or man move for 80 turns the game is a draw.'**
+  String get g40Tip3;
+
+  /// No description provided for @g40DrawStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'A draw — no progress for a while.'**
+  String get g40DrawStatus;
+
+  /// No description provided for @g40KeepJumping.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep jumping — you must.'**
+  String get g40KeepJumping;
+
+  /// No description provided for @g40MustCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'You must capture.'**
+  String get g40MustCapture;
+
+  /// No description provided for @g40YourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn — you are red.'**
+  String get g40YourTurn;
+
+  /// No description provided for @g40DrawBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither side could make progress'**
+  String get g40DrawBanner;
+
+  /// No description provided for @g40Won.
+  ///
+  /// In en, this message translates to:
+  /// **'You cleared the board'**
+  String get g40Won;
+
+  /// No description provided for @g40Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer cleared the board'**
+  String get g40Lost;
+
+  /// No description provided for @g40RedPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'red piece'**
+  String get g40RedPiece;
+
+  /// No description provided for @g40RedKing.
+  ///
+  /// In en, this message translates to:
+  /// **'red king'**
+  String get g40RedKing;
+
+  /// No description provided for @g40BlackPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'black piece'**
+  String get g40BlackPiece;
+
+  /// No description provided for @g40BlackKing.
+  ///
+  /// In en, this message translates to:
+  /// **'black king'**
+  String get g40BlackKing;
+
+  /// No description provided for @g40Movable.
+  ///
+  /// In en, this message translates to:
+  /// **'movable'**
+  String get g40Movable;
 }
 
 class _AppLocalizationsDelegate

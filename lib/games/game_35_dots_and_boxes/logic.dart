@@ -36,7 +36,7 @@ class Edge {
   int get hashCode => Object.hash(kind, row, col);
 
   @override
-  String toString() => '${kind == EdgeKind.horizontal ? 'h' : 'v'}($row,$col)';
+  String toString() => '${kind == EdgeKind.horizontal ? 'h' : 'v'}($row,$col)'; // l10n-ignore
 }
 
 /// Who owns a box, or who is to move.
@@ -50,18 +50,14 @@ enum Player {
 /// How hard the computer plays.
 enum Difficulty {
   /// Takes free boxes, otherwise plays at random.
-  easy(label: 'Easy'),
+  easy,
 
   /// Takes free boxes and avoids handing one over when it can.
-  medium(label: 'Medium'),
+  medium,
 
   /// Also opens the smallest chain when forced, which is the heart of
   /// real Dots & Boxes strategy.
-  hard(label: 'Hard');
-
-  final String label;
-
-  const Difficulty({required this.label});
+  hard,
 }
 
 /// A game of Dots & Boxes.

@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamez/games/game_35_dots_and_boxes/logic.dart';
 
 /// Every edge currently drawn on [game].
-Set<Edge> _drawnOf(DotsAndBoxesGame game) =>
-    {for (final e in game.allEdges) if (game.isDrawn(e)) e};
+Set<Edge> _drawnOf(DotsAndBoxesGame game) => {
+  for (final e in game.allEdges)
+    if (game.isDrawn(e)) e,
+};
 
 /// Plays [a] in the human seat against [b] in the computer seat.
 ///
@@ -75,17 +77,19 @@ void main() {
     test('an inner edge touches two boxes', () {
       final game = DotsAndBoxesGame(size: 4, random: Random(1));
 
-      expect(game.boxesTouching(const Edge(EdgeKind.horizontal, 1, 1)),
-          [(0, 1), (1, 1)]);
+      expect(game.boxesTouching(const Edge(EdgeKind.horizontal, 1, 1)), [
+        (0, 1),
+        (1, 1),
+      ]);
     });
 
     test('a border edge touches one box', () {
       final game = DotsAndBoxesGame(size: 4, random: Random(1));
 
-      expect(game.boxesTouching(const Edge(EdgeKind.horizontal, 0, 0)),
-          [(0, 0)]);
-      expect(game.boxesTouching(const Edge(EdgeKind.vertical, 0, 4)),
-          [(0, 3)]);
+      expect(game.boxesTouching(const Edge(EdgeKind.horizontal, 0, 0)), [
+        (0, 0),
+      ]);
+      expect(game.boxesTouching(const Edge(EdgeKind.vertical, 0, 4)), [(0, 3)]);
     });
 
     test('off-lattice edges are rejected', () {
@@ -154,10 +158,7 @@ void main() {
     test('sidesOf counts the drawn sides of a box', () {
       final game = DotsAndBoxesGame.fromEdges(
         size: 2,
-        drawn: {
-          Edge(EdgeKind.horizontal, 0, 0),
-          Edge(EdgeKind.vertical, 0, 0),
-        },
+        drawn: {Edge(EdgeKind.horizontal, 0, 0), Edge(EdgeKind.vertical, 0, 0)},
       );
 
       expect(game.sidesOf(0, 0), 2);
@@ -286,10 +287,7 @@ void main() {
       // available, so a competent AI takes one of those.
       final game = DotsAndBoxesGame.fromEdges(
         size: 3,
-        drawn: {
-          Edge(EdgeKind.horizontal, 0, 0),
-          Edge(EdgeKind.vertical, 0, 0),
-        },
+        drawn: {Edge(EdgeKind.horizontal, 0, 0), Edge(EdgeKind.vertical, 0, 0)},
         difficulty: Difficulty.medium,
         turn: Player.computer,
         random: Random(1),
@@ -335,7 +333,7 @@ void main() {
     test('every difficulty is offered', () {
       expect(Difficulty.values, hasLength(3));
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
+        expect(difficulty.name, isNotEmpty);
       }
     });
   });

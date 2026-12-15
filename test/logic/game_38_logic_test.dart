@@ -79,15 +79,12 @@ void main() {
     test('offers black exactly four moves', () {
       final game = ReversiGame();
 
-      expect(
-        game.legalMoves.toSet(),
-        {
-          const Move(2, 3),
-          const Move(3, 2),
-          const Move(4, 5),
-          const Move(5, 4),
-        },
-      );
+      expect(game.legalMoves.toSet(), {
+        const Move(2, 3),
+        const Move(3, 2),
+        const Move(4, 5),
+        const Move(5, 4),
+      });
     });
 
     test('the board cannot be modified through the getter', () {
@@ -117,16 +114,13 @@ void main() {
 
     test('a line flips in every direction at once', () {
       // Black at (2,2) closes both the row and the diagonal.
-      final game = ReversiGame.fromRows(
-        const [
-          '........',
-          '........',
-          '..?WB...',
-          '...W....',
-          '....B...',
-        ],
-        turn: Disc.black,
-      );
+      final game = ReversiGame.fromRows(const [
+        '........',
+        '........',
+        '..?WB...',
+        '...W....',
+        '....B...',
+      ], turn: Disc.black);
 
       final flips = game.flipsFor(const Move(2, 2), Disc.black).toSet();
 
@@ -150,19 +144,13 @@ void main() {
     test('a line running off the edge does not flip', () {
       // Playing at (0,0): the white discs to the right run to the board
       // edge with no black disc closing them, so nothing flips.
-      final game = ReversiGame.fromRows(
-        const ['.WWWWWWW'],
-        turn: Disc.black,
-      );
+      final game = ReversiGame.fromRows(const ['.WWWWWWW'], turn: Disc.black);
 
       expect(game.flipsFor(const Move(0, 0), Disc.black), isEmpty);
     });
 
     test('a line broken by a gap does not flip', () {
-      final game = ReversiGame.fromRows(
-        const ['B W B...'],
-        turn: Disc.black,
-      );
+      final game = ReversiGame.fromRows(const ['B W B...'], turn: Disc.black);
 
       expect(game.flipsFor(const Move(0, 1), Disc.black), isEmpty);
     });
@@ -197,10 +185,10 @@ void main() {
       // After black plays, white has no legal move anywhere but black
       // still does — so black must move again. The game must neither
       // stall nor end.
-      final game = ReversiGame.fromRows(
-        const ['BW......', 'WW......'],
-        turn: Disc.black,
-      );
+      final game = ReversiGame.fromRows(const [
+        'BW......',
+        'WW......',
+      ], turn: Disc.black);
 
       game.play(const Move(0, 2));
 
@@ -212,15 +200,17 @@ void main() {
     });
 
     test('the game is over only when neither side can move', () {
-      final running = ReversiGame.fromRows(
-        const ['BW......'],
-        turn: Disc.black,
-      );
+      final running = ReversiGame.fromRows(const [
+        'BW......',
+      ], turn: Disc.black);
 
       expect(running.legalMovesFor(Disc.white), isEmpty);
       expect(running.legalMovesFor(Disc.black), isNotEmpty);
-      expect(running.isOver, isFalse,
-          reason: 'one side still has a move, so play continues');
+      expect(
+        running.isOver,
+        isFalse,
+        reason: 'one side still has a move, so play continues',
+      );
 
       final finished = ReversiGame.fromRows(const ['BB......']);
 
@@ -245,8 +235,11 @@ void main() {
         }
       }
 
-      expect(passes, greaterThan(0),
-          reason: 'a pass is a normal part of Reversi');
+      expect(
+        passes,
+        greaterThan(0),
+        reason: 'a pass is a normal part of Reversi',
+      );
     });
 
     test('moves are refused once the game is over', () {
@@ -308,10 +301,7 @@ void main() {
     });
 
     test('returns no move once the game is over', () {
-      final game = ReversiGame.fromRows(
-        const ['BB......'],
-        turn: Disc.white,
-      );
+      final game = ReversiGame.fromRows(const ['BB......'], turn: Disc.white);
 
       expect(game.bestMove(), isNull);
       expect(game.playComputerMove(), isNull);
@@ -326,8 +316,11 @@ void main() {
         while (!game.isOver && guard++ < 200) {
           if (game.turn == Disc.white) {
             final move = game.bestMove()!;
-            expect(game.isLegal(move, Disc.white), isTrue,
-                reason: '${difficulty.label} returned $move');
+            expect(
+              game.isLegal(move, Disc.white),
+              isTrue,
+              reason: '${difficulty.name} returned $move',
+            );
             game.play(move);
             continue;
           }
@@ -344,19 +337,16 @@ void main() {
       // walks straight past it — that difference is the point of the
       // levels.
       final game = ReversiGame.fromRows(
-        const [
-          '.BBW....',
-          '..BW....',
-          '..BW....',
-          '...BW...',
-          '...WB...',
-        ],
+        const ['.BBW....', '..BW....', '..BW....', '...BW...', '...WB...'],
         difficulty: Difficulty.hard,
         turn: Disc.white,
       );
 
-      expect(game.isLegal(const Move(0, 0), Disc.white), isTrue,
-          reason: 'the fixture has to actually offer the corner');
+      expect(
+        game.isLegal(const Move(0, 0), Disc.white),
+        isTrue,
+        reason: 'the fixture has to actually offer the corner',
+      );
 
       expect(game.bestMove(), const Move(0, 0));
     });
@@ -370,13 +360,7 @@ void main() {
       // This is the difference between the levels, stated as behaviour
       // rather than as a single move: asserting easy avoids the corner
       // would be wrong, since a tie legitimately lands there sometimes.
-      const rows = [
-        '.BBW....',
-        '..BW....',
-        '..BW....',
-        '...BW...',
-        '...WB...',
-      ];
+      const rows = ['.BBW....', '..BW....', '..BW....', '...BW...', '...WB...'];
 
       var easyTookCorner = 0;
       var hardTookCorner = 0;
@@ -400,8 +384,11 @@ void main() {
       }
 
       expect(hardTookCorner, 40, reason: 'hard always takes the corner');
-      expect(easyTookCorner, lessThan(40),
-          reason: 'easy sees no special value in it');
+      expect(
+        easyTookCorner,
+        lessThan(40),
+        reason: 'easy sees no special value in it',
+      );
     });
   });
 
@@ -409,14 +396,19 @@ void main() {
     test('all three levels are offered and ordered', () {
       expect(Difficulty.values, hasLength(3));
       for (final difficulty in Difficulty.values) {
-        expect(difficulty.label, isNotEmpty);
+        expect(difficulty.name, isNotEmpty);
         expect(difficulty.searchDepth, greaterThan(0));
       }
 
-      expect(Difficulty.easy.positional, isFalse,
-          reason: 'easy grabs discs, the classic beginner error');
-      expect(Difficulty.hard.searchDepth,
-          greaterThan(Difficulty.medium.searchDepth));
+      expect(
+        Difficulty.easy.positional,
+        isFalse,
+        reason: 'easy grabs discs, the classic beginner error',
+      );
+      expect(
+        Difficulty.hard.searchDepth,
+        greaterThan(Difficulty.medium.searchDepth),
+      );
     });
 
     test('hard never loses to random play', () {
@@ -431,8 +423,11 @@ void main() {
       for (final difficulty in Difficulty.values) {
         final (wins, losses, _) = _vsRandom(difficulty);
 
-        expect(wins, greaterThan(losses),
-            reason: '${difficulty.label} won $wins lost $losses');
+        expect(
+          wins,
+          greaterThan(losses),
+          reason: '${difficulty.name} won $wins lost $losses',
+        );
       }
     });
 
@@ -454,17 +449,13 @@ void main() {
       // Measured over 20 games with colours alternated: 18-1-1.
       final (strong, weak, _) = _match(Difficulty.hard, Difficulty.easy);
 
-      expect(strong, greaterThan(weak * 2),
-          reason: 'hard=$strong easy=$weak');
+      expect(strong, greaterThan(weak * 2), reason: 'hard=$strong easy=$weak');
     });
   });
 
   group('scoring', () {
     test('a finished game is tallied', () {
-      final game = ReversiGame.fromRows(
-        const ['.BW.....'],
-        turn: Disc.black,
-      );
+      final game = ReversiGame.fromRows(const ['.BW.....'], turn: Disc.black);
 
       game.play(const Move(0, 3));
       while (!game.isOver) {
@@ -507,8 +498,11 @@ void main() {
       expect(values[0][0], greaterThan(100));
       expect(values[1][1], lessThan(0), reason: 'X-square next to a corner');
       expect(values[0][1], lessThan(0), reason: 'C-square next to a corner');
-      expect(values[0][0], equals(values[7][7]),
-          reason: 'the table is symmetric');
+      expect(
+        values[0][0],
+        equals(values[7][7]),
+        reason: 'the table is symmetric',
+      );
     });
   });
 

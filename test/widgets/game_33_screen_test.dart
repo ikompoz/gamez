@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// The round the screen opens on: A AND B, with inputs dealt from the
 /// same seed.
+final _en = lookupAppLocalizations(const Locale('en'));
+
 LogicGatesGame get _reference =>
     LogicGatesGame(circuit: kCircuits[0], random: Random(1))..deal();
 
@@ -120,12 +122,15 @@ void main() {
     // The old screen printed it permanently, which gave the answer away.
     await _pumpGame(tester);
 
-    expect(find.text(_reference.circuit.hint), findsNothing);
+    expect(find.text(circuitHint(_en, _reference.circuit.hint)), findsNothing);
 
     await tester.tap(find.byIcon(Icons.lightbulb_outline));
     await tester.pump();
 
-    expect(find.text(_reference.circuit.hint), findsOneWidget);
+    expect(
+      find.text(circuitHint(_en, _reference.circuit.hint)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('wire values are hidden until the answer is in', (tester) async {
@@ -248,13 +253,15 @@ void main() {
 
     // The menu is capped in height and scrolls, so the last circuit has to
     // be brought into view first.
-    final lastItem = find.textContaining(kCircuits.last.title).last;
+    final lastItem = find
+        .textContaining(circuitTitle(_en, kCircuits.last))
+        .last;
     await tester.ensureVisible(lastItem);
     await tester.pumpAndSettle();
     await tester.tap(lastItem);
     await tester.pumpAndSettle();
 
-    expect(find.text(kCircuits.last.title), findsWidgets);
+    expect(find.text(circuitTitle(_en, kCircuits.last)), findsWidgets);
     expect(find.textContaining('Depth 3'), findsOneWidget);
   });
 
@@ -288,7 +295,9 @@ void main() {
     await tester.tap(find.byIcon(Icons.list));
     await tester.pumpAndSettle();
 
-    final lastItem = find.textContaining(kCircuits.last.title).last;
+    final lastItem = find
+        .textContaining(circuitTitle(_en, kCircuits.last))
+        .last;
     await tester.ensureVisible(lastItem);
     await tester.pumpAndSettle();
     await tester.tap(lastItem);

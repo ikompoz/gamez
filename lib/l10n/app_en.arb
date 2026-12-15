@@ -1086,5 +1086,324 @@
       "target": {},
       "count": {}
     }
+  },
+  "commonCpu": "CPU",
+  "commonComputerWins": "The computer wins.",
+  "commonComputerThinking": "The computer is thinking…",
+  "commonDraw": "A draw.",
+  "commonYourTurnBlack": "Your turn — you are black.",
+  "commonWinningLine": "winning line",
+  "commonSelected": "selected",
+  "commonCanMoveHere": "can move here",
+  "commonPuzzle": "Puzzle",
+  "g31Objective": "Work out which digit each letter stands for so the sum comes out.",
+  "g31Rule1": "Tap a letter, then tap a digit to assign it.",
+  "g31Rule2": "Every letter takes a different digit.",
+  "g31Rule3": "No word may begin with zero.",
+  "g31Rule4": "The puzzle is done when the addition is correct.",
+  "g31Tip1": "The leading letter of a longer answer is almost always 1.",
+  "g31Tip2": "Work the rightmost column first — it has no carry coming in.",
+  "g31ChoosePuzzle": "Choose puzzle",
+  "g31RevealLetter": "Reveal one letter",
+  "g31Letters": "Letters",
+  "g31Solved": "{puzzle} — solved",
+  "g31PuzzleLabel": "Puzzle: {puzzle}",
+  "g31AssignAll": "Assign every letter to check the sum.",
+  "g31Correct": "{total} — correct",
+  "g31Wrong": "{total}, but the answer reads {target}",
+  "g31Letter": "Letter {letter}",
+  "g31Unassigned": "unassigned",
+  "g31InUse": "in use",
+  "g32Objective": "Arrange the numbers so every row, column and both diagonals add up to the same total.",
+  "g32Rule1": "Tap a square, then tap a number to place it.",
+  "g32Rule2": "Each number is used exactly once.",
+  "g32Rule3": "Dark squares were dealt for you and cannot be moved.",
+  "g32Rule4": "A number already on the board moves when you place it again.",
+  "g32Tip1": "The middle square of a 3×3 is always the middle number, 5.",
+  "g32Tip2": "A line that is already full and wrong will show in red.",
+  "g32LevelOption": "{rows}×{cols} · sums to {total}",
+  "g32FillOne": "Fill one square",
+  "g32Placed": "Placed",
+  "g32Lines": "Lines",
+  "g32Won": "Every line sums to {total}",
+  "g32MustSum": "Every line must sum to {total}.",
+  "g32Given": "given",
+  "g32LineWrong": "line wrong",
+  "g32Number": "Number {number}",
+  "g32PlacedState": "placed",
+  "g33Objective": "Work out what the circuit outputs for the inputs you are dealt.",
+  "g33Rule1": "Each round deals the input bits. Trace them through the gates.",
+  "g33Rule2": "Then predict the output: tap 0 or 1.",
+  "g33Rule3": "Once you answer, the wires light up and show what really happened.",
+  "g33Rule4": "Right answers in a row build a streak. After the {count} hand-made circuits comes Random circuit: a new one every round.",
+  "g33Tip1": "Work top to bottom, writing down each wire as you go.",
+  "g33Tip2": "NAND and NOR are just AND and OR with the answer flipped.",
+  "g33ChooseCircuit": "Choose circuit",
+  "g33RandomOption": "Random circuit (new every round)",
+  "g33RandomCircuit": "Random circuit",
+  "g33HalfAdder": "Half adder carry: {formula}",
+  "g33Majority": "Majority: two or more inputs are 1",
+  "g33Correct": "Correct — the output is {value}",
+  "g33WrongOutput": "The output is {value}, not {guess}",
+  "g33NextCircuit": "Next Circuit",
+  "g33Depth": "{count, plural, one{Depth {depth} · {count} gate} other{Depth {depth} · {count} gates}}",
+  "g33Another": "Another circuit",
+  "g33NewInputs": "New inputs, same circuit",
+  "g33Input": "Input {name}, {value}",
+  "g33Step": "{wire}: {gate} of {inputs}",
+  "g33TwoInputs": "{a} and {b}",
+  "g33Question": "What does the circuit output?",
+  "g33Answer": "Answer {value}",
+  "g33HintAnd": "Output is 1 only when both inputs are 1.",
+  "g33HintOr": "Output is 1 when at least one input is 1.",
+  "g33HintNot": "Output is the inverse of A. B is not connected.",
+  "g33HintXor": "Output is 1 when the inputs differ.",
+  "g33HintNand": "Output is 0 only when both inputs are 1.",
+  "g33HintAndOr": "AND the first two, then OR that with C.",
+  "g33HintAndBOrC": "OR the last two, then AND that with A.",
+  "g33HintNotXor": "Invert A first, then XOR the result with B.",
+  "g33HintXorNotC": "A and B must differ, and C must be 0.",
+  "g33HintNor": "NOR is 1 only when both of its inputs are 0.",
+  "g33HintHalfAdder": "A must be 1, and exactly one of B or C.",
+  "g33HintMajority": "Output is 1 when at least two of the three inputs are 1.",
+  "g33HintRandom": "Work one gate at a time, writing each wire down.",
+  "g34Objective": "Take objects from the piles. Who takes the last one is set by the rule you choose.",
+  "g34Rule1": "On your turn, take any number of objects from a single pile.",
+  "g34Rule2": "You must take at least one.",
+  "g34Rule3": "The computer plays perfect Nim — it never misses a win.",
+  "g34Rule4": "Switch between “last one wins” and “last one loses” from the menu.",
+  "g34Tip1": "A position is lost for you when every pile XORed together is zero.",
+  "g34Tip2": "Try to hand the computer a balanced position rather than take greedily.",
+  "g34TakeFrom": "Take from pile {pile}.",
+  "g34ComputerTook": "The computer took {count} from pile {pile}.",
+  "g34TapPile": "Tap a pile to take from it.",
+  "g34ScoringRule": "Scoring rule",
+  "g34Left": "Left",
+  "g34WonBanner": "You beat a perfect player",
+  "g34LostNormal": "The computer took the last object",
+  "g34LostMisere": "You were left with the last object",
+  "g34Pile": "{count, plural, one{Pile {pile}, {count} object} other{Pile {pile}, {count} objects}}",
+  "g34Take": "Take {count}",
+  "g34RuleNormal": "Last one wins",
+  "g34RuleNormalDesc": "Take the final object to win.",
+  "g34RuleMisere": "Last one loses",
+  "g34RuleMisereDesc": "Whoever is forced to take the final object loses.",
+  "g35Objective": "Close more boxes than the computer.",
+  "g35Rule1": "Tap between two dots to draw the edge nearest your finger.",
+  "g35Rule2": "Closing the fourth side of a box claims it — and you go again.",
+  "g35Rule3": "The game ends when every edge is drawn.",
+  "g35Rule4": "Most boxes wins.",
+  "g35Tip1": "Avoid drawing the third side of a box: it hands the box over.",
+  "g35Tip2": "Late on, opening the shortest chain gives away the fewest boxes.",
+  "g35YourTurn": "Your turn — tap between two dots.",
+  "g35Level": "{count, plural, one{Level at {count} box each} other{Level at {count} boxes each}}",
+  "g35EdgeAcross": "Edge across from row {row}, column {col}",
+  "g35EdgeDown": "Edge down from row {row}, column {col}",
+  "g35Drawn": "drawn",
+  "g35Open": "open",
+  "g36Objective": "Get your marks in a line before the computer does.",
+  "g36Rule1": "You are X and always move first.",
+  "g36Rule2": "Tap an empty square to place your mark.",
+  "g36Rule3": "Classic needs three in a row; Gomoku needs four on a 5×5 board.",
+  "g36Rule4": "A line may run across, down or diagonally.",
+  "g36Tip1": "The 3×3 computer plays perfectly — the best you can force is a draw.",
+  "g36Tip2": "On 3×3, taking the centre first is the strongest opening.",
+  "g36YourTurn": "Your turn — you are X.",
+  "g36Variant": "Variant",
+  "g36WinDrawLoss": "W/D/L",
+  "g36DrawBanner": "Nobody could force a line",
+  "g36Won": "You got there first",
+  "g36Lost": "The computer got there first",
+  "g36Gomoku": "Gomoku 5×5",
+  "g37Objective": "Get five of your stones in a row before the computer does.",
+  "g37Rule1": "You are black (●) and always move first.",
+  "g37Rule2": "Tap an intersection to place a stone.",
+  "g37Rule3": "A line of five may run across, down or diagonally.",
+  "g37Rule4": "Stones are never captured or removed.",
+  "g37Tip1": "An open three — three stones with space at both ends — becomes an unstoppable four if it is ignored.",
+  "g37Tip2": "Watch both ends of every line you build; a run walled off on both sides can never reach five.",
+  "g37Tip3": "Undo takes back your move and the computer’s reply together.",
+  "g37Full": "The board is full — a draw.",
+  "g37WinLoss": "W/L",
+  "g37DrawBanner": "Neither side could make five",
+  "g37Won": "Five in a row",
+  "g37Lost": "The computer got five first",
+  "g37BlackStone": "black stone",
+  "g37WhiteStone": "white stone",
+  "g38Objective": "Finish with more discs on the board than the computer.",
+  "g38Rule1": "You are black (●) and always move first.",
+  "g38Rule2": "A move must trap a line of the computer’s discs between the disc you place and one of your own.",
+  "g38Rule3": "Every trapped disc flips to your colour, in all directions at once.",
+  "g38Rule4": "With no legal move you pass, and the other side plays again.",
+  "g38Rule5": "The game ends when neither side can move.",
+  "g38Tip1": "Corners can never be flipped back — they are the strongest squares on the board.",
+  "g38Tip2": "Avoid the squares next to an empty corner; they usually hand it over.",
+  "g38Tip3": "Holding a big lead early is a trap. Fewer discs mid-game often means more choices later.",
+  "g38DrawEach": "A draw — {count} each.",
+  "g38YouWin": "You win {you}–{cpu}.",
+  "g38ComputerWins": "The computer wins {cpu}–{you}.",
+  "g38Passed": "The computer had no move — your turn again.",
+  "g38DrawBanner": "The board split evenly",
+  "g38Won": "You finished with more discs",
+  "g38Lost": "The computer finished with more discs",
+  "g38BlackDisc": "black disc",
+  "g38WhiteDisc": "white disc",
+  "g38Playable": "playable",
+  "g39Objective": "Find the move that forces checkmate. White always moves first.",
+  "g39Rule1": "Tap one of your pieces, then tap where it should go.",
+  "g39Rule2": "The squares it can legally reach are marked.",
+  "g39Rule3": "A mate-in-1 needs a single move; a mate-in-2 needs a second after Black replies.",
+  "g39Rule4": "Any move that actually mates is accepted, not just one stored answer.",
+  "g39Tip1": "Look for checks first, then ask which of them the king cannot answer.",
+  "g39Tip2": "A king with no escape squares is often mated by a piece its own pieces are blocking in.",
+  "g39Tip3": "Reveal plays the solution out if you would rather see it.",
+  "g39Solved": "Checkmate — well played.",
+  "g39FinishIt": "Now finish it.",
+  "g39Replied": "Black replied {move}. Now finish it.",
+  "g39Wrong": "Not that one — try again.",
+  "g39Puzzles": "Puzzles",
+  "g39AllOption": "All puzzles ({count})",
+  "g39MateIn1Option": "Mate in one ({count})",
+  "g39MateIn2Option": "Mate in two — harder ({count})",
+  "g39Reveal": "Reveal the solution",
+  "g39MateIn1": "Mate in one",
+  "g39MateIn2": "Mate in two",
+  "g39Previous": "Previous puzzle",
+  "g39Next": "Next puzzle",
+  "g39Title1": "Mate in 1 — {piece}",
+  "g39Title2": "Mate in 2 — {piece}",
+  "g39Hint1": "Key piece: {piece} on {square}. One of its moves ends it immediately.",
+  "g39Hint2": "Key piece: {piece} on {square}. Start with it — every black reply runs into mate.",
+  "g39King": "King",
+  "g39Queen": "Queen",
+  "g39Rook": "Rook",
+  "g39Bishop": "Bishop",
+  "g39Knight": "Knight",
+  "g39Pawn": "Pawn",
+  "g39WhiteKing": "white king",
+  "g39WhiteQueen": "white queen",
+  "g39WhiteRook": "white rook",
+  "g39WhiteBishop": "white bishop",
+  "g39WhiteKnight": "white knight",
+  "g39WhitePawn": "white pawn",
+  "g39BlackKing": "black king",
+  "g39BlackQueen": "black queen",
+  "g39BlackRook": "black rook",
+  "g39BlackBishop": "black bishop",
+  "g39BlackKnight": "black knight",
+  "g39BlackPawn": "black pawn",
+  "g40Objective": "Take every one of the computer’s pieces, or leave it with no move.",
+  "g40Rule1": "You are red and move first, up the board.",
+  "g40Rule2": "Pieces move one square diagonally onto a dark square.",
+  "g40Rule3": "Jump an adjacent enemy piece to capture it.",
+  "g40Rule4": "Capturing is compulsory — if a jump exists you must take it.",
+  "g40Rule5": "A jump that can continue must continue, in the same turn.",
+  "g40Rule6": "Reaching the far row crowns a piece, and a king moves both ways.",
+  "g40Tip1": "Because captures are forced, offering a piece can drag the computer somewhere it did not want to go.",
+  "g40Tip2": "Holding your back row stops the computer crowning.",
+  "g40Tip3": "With no capture or man move for 80 turns the game is a draw.",
+  "g40DrawStatus": "A draw — no progress for a while.",
+  "g40KeepJumping": "Keep jumping — you must.",
+  "g40MustCapture": "You must capture.",
+  "g40YourTurn": "Your turn — you are red.",
+  "g40DrawBanner": "Neither side could make progress",
+  "g40Won": "You cleared the board",
+  "g40Lost": "The computer cleared the board",
+  "g40RedPiece": "red piece",
+  "g40RedKing": "red king",
+  "g40BlackPiece": "black piece",
+  "g40BlackKing": "black king",
+  "g40Movable": "movable",
+  "@g31Wrong": {
+    "placeholders": {
+      "total": {},
+      "target": {}
+    }
+  },
+  "@g32LevelOption": {
+    "placeholders": {
+      "rows": {},
+      "cols": {},
+      "total": {}
+    }
+  },
+  "@g33WrongOutput": {
+    "placeholders": {
+      "value": {},
+      "guess": {}
+    }
+  },
+  "@g33Depth": {
+    "placeholders": {
+      "count": {},
+      "depth": {}
+    }
+  },
+  "@g33Input": {
+    "placeholders": {
+      "name": {},
+      "value": {}
+    }
+  },
+  "@g33Step": {
+    "placeholders": {
+      "wire": {},
+      "gate": {},
+      "inputs": {}
+    }
+  },
+  "@g33TwoInputs": {
+    "placeholders": {
+      "a": {},
+      "b": {}
+    }
+  },
+  "@g34ComputerTook": {
+    "placeholders": {
+      "count": {},
+      "pile": {}
+    }
+  },
+  "@g34Pile": {
+    "placeholders": {
+      "count": {},
+      "pile": {}
+    }
+  },
+  "@g35EdgeAcross": {
+    "placeholders": {
+      "row": {},
+      "col": {}
+    }
+  },
+  "@g35EdgeDown": {
+    "placeholders": {
+      "row": {},
+      "col": {}
+    }
+  },
+  "@g38YouWin": {
+    "placeholders": {
+      "you": {},
+      "cpu": {}
+    }
+  },
+  "@g38ComputerWins": {
+    "placeholders": {
+      "cpu": {},
+      "you": {}
+    }
+  },
+  "@g39Hint1": {
+    "placeholders": {
+      "piece": {},
+      "square": {}
+    }
+  },
+  "@g39Hint2": {
+    "placeholders": {
+      "piece": {},
+      "square": {}
+    }
   }
 }

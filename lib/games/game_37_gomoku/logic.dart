@@ -30,15 +30,13 @@ enum Stone {
 /// already dominate the vast majority of moves.
 enum Difficulty {
   /// Takes wins and blocks losses, but often drifts otherwise.
-  easy(label: 'Easy', slackChance: 0.5, blocksOpenThree: false),
+  easy(slackChance: 0.5, blocksOpenThree: false),
 
   /// Answers open threes, and mostly plays its best move.
-  medium(label: 'Medium', slackChance: 0.3, blocksOpenThree: true),
+  medium(slackChance: 0.3, blocksOpenThree: true),
 
   /// Always plays its best move and looks one reply ahead.
-  hard(label: 'Hard', slackChance: 0, blocksOpenThree: true);
-
-  final String label;
+  hard(slackChance: 0, blocksOpenThree: true);
 
   /// How often a non-critical move is chosen loosely instead of best.
   ///
@@ -52,11 +50,7 @@ enum Difficulty {
   /// Whether the level checks what it concedes before committing.
   bool get looksAhead => slackChance == 0;
 
-  const Difficulty({
-    required this.label,
-    required this.slackChance,
-    required this.blocksOpenThree,
-  });
+  const Difficulty({required this.slackChance, required this.blocksOpenThree});
 }
 
 /// A position on the board.
@@ -74,7 +68,7 @@ class Move {
   int get hashCode => Object.hash(row, col);
 
   @override
-  String toString() => 'Move($row, $col)';
+  String toString() => 'Move($row, $col)'; // l10n-ignore
 }
 
 /// A game of Gomoku against the computer.

@@ -17,10 +17,7 @@ import 'hardcoded_strings.dart';
 /// Game folders under lib/games/ whose strings are still English in code.
 const kNotYetLocalized = <String>{
   'game_21_crossword', // UI and word content together in L12
-  'game_31_alphametic', 'game_32_magic_square', 'game_33_logic_gates', //
-  'game_34_nim', 'game_35_dots_and_boxes', 'game_36_tic_tac_toe', //
-  'game_37_gomoku', 'game_38_reversi', 'game_39_chess_puzzles', //
-  'game_40_checkers', 'game_41_mahjong_solitaire', 'game_42_solitaire', //
+  'game_41_mahjong_solitaire', 'game_42_solitaire', //
   'game_43_freecell', 'game_44_spider_solitaire', 'game_45_mancala', //
   'game_46_towers_of_hanoi', 'game_47_maze', 'game_48_path_finder', //
   'game_49_bridges', 'game_50_binary_puzzle', 'game_51_einstein_riddle', //

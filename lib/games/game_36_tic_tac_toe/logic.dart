@@ -19,13 +19,11 @@ enum Mark {
 /// Which game is being played.
 enum Variant {
   /// Classic 3×3, three in a row.
-  classic(label: 'Tic-Tac-Toe', size: 3, inARow: 3),
+  classic(size: 3, inARow: 3),
 
   /// 5×5, four in a row — the Gomoku variant the spec asks for, sized so a
   /// game stays short enough to finish on a phone.
-  gomoku(label: 'Gomoku 5×5', size: 5, inARow: 4);
-
-  final String label;
+  gomoku(size: 5, inARow: 4);
 
   /// Board edge length.
   final int size;
@@ -33,11 +31,7 @@ enum Variant {
   /// How many marks in a line win.
   final int inARow;
 
-  const Variant({
-    required this.label,
-    required this.size,
-    required this.inARow,
-  });
+  const Variant({required this.size, required this.inARow});
 
   int get cellCount => size * size;
 }
