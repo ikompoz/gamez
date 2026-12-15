@@ -3,6 +3,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/core/words/native_words.dart';
 import 'package:gamez/games/game_20_word_search/logic.dart';
 import 'package:gamez/games/game_20_word_search/word_list.dart';
 
@@ -459,6 +460,37 @@ void main() {
         }
       }
       expect(ways.length, 8);
+    });
+  });
+
+  group('every language', () {
+    test('hides its own words and fills with its own letters', () {
+      for (final lang in kLanguageWords.keys) {
+        for (final level in WordSearchLevel.values) {
+          final game = WordSearchGame.forLevel(
+            level,
+            random: Random(lang.hashCode),
+            language: lang,
+          );
+          final words = wordSearchWords(lang);
+          final letters = wordSearchAlphabet(lang);
+          expect(game.words.length, level.words, reason: '$lang $level');
+          for (final w in game.words) {
+            expect(words, contains(w.word));
+            expect(w.cells.map((c) => game.grid[c.$1][c.$2]).join(), w.word);
+          }
+          for (final row in game.grid) {
+            for (final c in row) {
+              expect(letters, contains(c), reason: '$lang $c');
+            }
+          }
+        }
+      }
+    });
+
+    test('languages without their own words play in English', () {
+      expect(wordSearchWords('ar'), kWordSearchWords);
+      expect(wordSearchAlphabet('hi'), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     });
   });
 }

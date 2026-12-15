@@ -60,6 +60,27 @@ class _GameScreenState extends State<GameScreen> {
     _startClock();
   }
 
+  /// The language the puzzle's words are in.
+  String _language = 'en';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A new language before any word is found: hide words in it.
+    final language = context.languageCode;
+    if (language == _language) return;
+    _language = language;
+    if (_game.foundCount == 0) {
+      _game = WordSearchGame.forLevel(
+        _level,
+        random: widget.random,
+        language: language,
+      );
+      _dragStart = null;
+      _dragEnd = null;
+    }
+  }
+
   @override
   void dispose() {
     _ticker?.cancel();
@@ -106,7 +127,11 @@ class _GameScreenState extends State<GameScreen> {
         _bestSeconds = null;
         _loadBest();
       }
-      _game = WordSearchGame.forLevel(_level, random: widget.random);
+      _game = WordSearchGame.forLevel(
+        _level,
+        random: widget.random,
+        language: _language,
+      );
       _dragStart = null;
       _dragEnd = null;
     });

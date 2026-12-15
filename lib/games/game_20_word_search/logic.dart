@@ -4,6 +4,7 @@ library;
 
 import 'dart:math';
 
+import '../../core/words/native_words.dart';
 import 'word_list.dart';
 
 /// A cell on the grid.
@@ -24,7 +25,19 @@ const List<(int, int)> kDirections = [
   (-1, -1), // north-west
 ];
 
-const String _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const String _english = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/// The words a puzzle in [languageCode] hides, in capitals: its own where
+/// it has them, else English.
+List<String> wordSearchWords(String languageCode) {
+  final native = languageWords(languageCode);
+  if (native == null) return kWordSearchWords;
+  return [for (final w in native.all) w.toUpperCase()];
+}
+
+/// The letters that fill the rest of the grid in [languageCode].
+String wordSearchAlphabet(String languageCode) =>
+    languageWords(languageCode)?.alphabet.toUpperCase() ?? _english;
 
 /// How big the grid is, how many words hide in it, and which ways they
 /// may run.
@@ -81,6 +94,10 @@ class WordSearchGame {
   final List<(int, int)> directions;
   final Random _random;
 
+  /// The words that may be hidden, and the letters that fill the rest.
+  final List<String> _pool;
+  final String _alphabet;
+
   late List<List<String>> _grid;
   late List<PlacedWord> _words;
 
@@ -89,18 +106,25 @@ class WordSearchGame {
     int wordCount = defaultWordCount,
     this.directions = kDirections,
     Random? random,
-  }) : _random = random ?? Random() {
+    String language = 'en',
+  }) : _random = random ?? Random(),
+       _pool = wordSearchWords(language),
+       _alphabet = wordSearchAlphabet(language) {
     _generate(wordCount);
   }
 
   /// A puzzle laid out for [level].
-  factory WordSearchGame.forLevel(WordSearchLevel level, {Random? random}) =>
-      WordSearchGame(
-        size: level.size,
-        wordCount: level.words,
-        directions: level.directions,
-        random: random,
-      );
+  factory WordSearchGame.forLevel(
+    WordSearchLevel level, {
+    Random? random,
+    String language = 'en',
+  }) => WordSearchGame(
+    size: level.size,
+    wordCount: level.words,
+    directions: level.directions,
+    random: random,
+    language: language,
+  );
 
   /// Builds a puzzle from an explicit grid and placements, for tests.
   WordSearchGame.fromGrid({
@@ -109,6 +133,8 @@ class WordSearchGame {
     Random? random,
   }) : size = grid.length,
        directions = kDirections,
+       _pool = kWordSearchWords,
+       _alphabet = _english,
        _random = random ?? Random() {
     _grid = [for (final row in grid) List<String>.from(row)];
     _words = words;
@@ -221,7 +247,7 @@ class WordSearchGame {
     _words = [];
 
     final candidates = [
-      for (final word in kWordSearchWords)
+      for (final word in _pool)
         if (word.length <= size) word,
     ]..shuffle(_random);
 

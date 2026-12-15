@@ -42,6 +42,13 @@ class _GameScreenState extends State<GameScreen> {
     _loadBest();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The words of the player's language.
+    _game.setLanguage(context.languageCode);
+  }
+
   Future<void> _loadBest() async {
     final key = _bestScoreKey;
     final prefs = await SharedPreferences.getInstance();
@@ -242,7 +249,7 @@ class _WordDisplay extends StatelessWidget {
   }
 }
 
-/// The A–Z keyboard.
+/// The keyboard: every letter of the round's alphabet.
 class _Keyboard extends StatelessWidget {
   final HangmanGame game;
   final ValueChanged<String>? onGuess;
@@ -258,7 +265,7 @@ class _Keyboard extends StatelessWidget {
       spacing: Insets.xs,
       runSpacing: Insets.xs,
       children: [
-        for (final letter in kAlphabet.split(''))
+        for (final letter in game.alphabet.split(''))
           _Key(
             letter: letter,
             state: !game.wasGuessed(letter)

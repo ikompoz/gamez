@@ -3,6 +3,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/core/words/native_words.dart';
 import 'package:gamez/games/game_19_hangman/logic.dart';
 import 'package:gamez/games/game_19_hangman/word_list.dart';
 
@@ -449,6 +450,60 @@ void main() {
         g.newRound();
       }
       expect(lengths.length, greaterThan(4));
+    });
+  });
+
+  group('every language', () {
+    test('words use only their alphabet, 4 to 10 letters', () {
+      for (final MapEntry(key: lang, value: w) in kLanguageWords.entries) {
+        for (final word in w.all) {
+          expect(word.length, inInclusiveRange(4, 10), reason: '$lang $word');
+          for (final c in word.split('')) {
+            expect(w.alphabet, contains(c), reason: '$lang $word');
+          }
+        }
+        expect(w.all.toSet().length, w.all.length, reason: '$lang repeats');
+      }
+    });
+
+    test('every topic and every level has words to deal', () {
+      for (final MapEntry(key: lang, value: w) in kLanguageWords.entries) {
+        expect(w.topics.keys.toSet(), WordTopic.values.toSet(), reason: lang);
+        for (final level in HangmanLevel.values) {
+          expect(
+            w.all.where(level.fits).length,
+            greaterThan(15),
+            reason: '$lang ${level.name}',
+          );
+        }
+      }
+    });
+
+    test('a German round deals German words and takes umlauts', () {
+      final game = HangmanGame(random: Random(1), language: 'de');
+      expect(languageWords('de')!.all, contains(game.word));
+      expect(game.alphabet, contains('ä'));
+      final g = HangmanGame.withWord('käse', language: 'de');
+      expect(g.guess('ä'), GuessResult.hit);
+      expect(g.guess('ñ'), GuessResult.ignored);
+    });
+
+    test('a language change re-deals only a round not yet begun', () {
+      final game = HangmanGame(random: Random(2));
+      game.setLanguage('ru');
+      expect(languageWords('ru')!.all, contains(game.word));
+      game.guess('а');
+      final word = game.word;
+      game.setLanguage('fr');
+      expect(game.word, word);
+      game.newRound();
+      expect(languageWords('fr')!.all, contains(game.word));
+    });
+
+    test('languages without their own words play in English', () {
+      final game = HangmanGame(random: Random(3), language: 'zh');
+      expect(game.alphabet, kAlphabet);
+      expect(kHangmanCategories.expand((c) => c.words), contains(game.word));
     });
   });
 }

@@ -3,15 +3,19 @@
 /// Grouped by category so the player gets a themed hint, which is how the
 /// pen-and-paper game is normally played and keeps a hard word fair.
 ///
-/// Words are lowercase a–z only: the keyboard offers 26 letters, so a word
+/// English words are lowercase a–z only: the keyboard offers 26 letters, so a word
 /// containing anything else could never be completed. Lengths run 4–10 —
 /// shorter than four is over too quickly, longer than ten does not fit the
 /// display comfortably on a phone.
 library;
 
+import '../../core/words/native_words.dart';
+
+export '../../core/words/native_words.dart' show WordTopic, languageWords;
+
 /// What a group of words is about; the screen names it in the player's
 /// language.
-enum HangmanTopic { animals, food, places, science, sport, art, everyday }
+typedef HangmanTopic = WordTopic;
 
 /// A themed group of words.
 class WordCategory {
@@ -24,7 +28,18 @@ class WordCategory {
   String get name => topic.name;
 }
 
-/// Every category Hangman draws from.
+/// The categories for [languageCode]: its own words where it has them,
+/// else English.
+List<WordCategory> hangmanCategories(String languageCode) {
+  final native = languageWords(languageCode);
+  if (native == null) return kHangmanCategories;
+  return [
+    for (final e in native.topics.entries)
+      WordCategory(topic: e.key, words: e.value),
+  ];
+}
+
+/// Every English category Hangman draws from.
 const List<WordCategory> kHangmanCategories = [
   WordCategory(
     topic: HangmanTopic.animals,

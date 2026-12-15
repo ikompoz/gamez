@@ -6,7 +6,7 @@ import 'dart:math';
 
 import 'word_list.dart';
 
-/// Letters the player can guess.
+/// Letters the player can guess in English.
 const String kAlphabet = 'abcdefghijklmnopqrstuvwxyz';
 
 /// Wrong guesses allowed before the drawing is complete.
@@ -62,8 +62,33 @@ class HangmanGame {
   /// Which words are dealt; null deals from every word.
   HangmanLevel? level;
 
-  HangmanGame({Random? random, this.level}) : _random = random ?? Random() {
+  /// The language the words are in, and its letters and words.
+  String _language;
+  String _alphabet;
+  List<WordCategory> _categories;
+
+  HangmanGame({Random? random, this.level, String language = 'en'})
+    : _random = random ?? Random(),
+      _language = language,
+      _alphabet = languageWords(language)?.alphabet ?? kAlphabet,
+      _categories = hangmanCategories(language) {
     _deal();
+  }
+
+  /// The language the words are in.
+  String get language => _language;
+
+  /// Letters the player can guess, in keyboard order.
+  String get alphabet => _alphabet;
+
+  /// Switches to [code]'s words. A round not yet begun is dealt again in
+  /// it; one under way keeps its word, and the next round changes.
+  void setLanguage(String code) {
+    if (code == _language) return;
+    _language = code;
+    _alphabet = languageWords(code)?.alphabet ?? kAlphabet;
+    _categories = hangmanCategories(code);
+    if (_guessed.isEmpty && !_isOver) _deal();
   }
 
   /// Builds a round on a known word, for tests.
@@ -71,7 +96,11 @@ class HangmanGame {
     String word, {
     HangmanTopic category = HangmanTopic.everyday,
     Random? random,
-  }) : _random = random ?? Random() {
+    String language = 'en',
+  }) : _random = random ?? Random(),
+       _language = language,
+       _alphabet = languageWords(language)?.alphabet ?? kAlphabet,
+       _categories = hangmanCategories(language) {
     _word = word.toLowerCase();
     _category = category;
   }
@@ -126,9 +155,9 @@ class HangmanGame {
     if (_isOver) return GuessResult.ignored;
 
     final normalised = letter.toLowerCase();
-    // Anything outside a–z could never complete a word, so it is not a
-    // guess at all rather than a wasted life.
-    if (normalised.length != 1 || !kAlphabet.contains(normalised)) {
+    // A letter outside the alphabet could never complete a word, so it is
+    // not a guess at all rather than a wasted life.
+    if (normalised.length != 1 || !_alphabet.contains(normalised)) {
       return GuessResult.ignored;
     }
     if (_guessed.contains(normalised)) return GuessResult.ignored;
@@ -173,14 +202,13 @@ class HangmanGame {
   void _deal() {
     final lvl = level;
     if (lvl == null) {
-      final category =
-          kHangmanCategories[_random.nextInt(kHangmanCategories.length)];
+      final category = _categories[_random.nextInt(_categories.length)];
       _category = category.topic;
       _word = category.words[_random.nextInt(category.words.length)];
       return;
     }
     final pool = [
-      for (final c in kHangmanCategories)
+      for (final c in _categories)
         for (final w in c.words)
           if (lvl.fits(w)) (c.topic, w),
     ];
