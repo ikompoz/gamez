@@ -6,6 +6,7 @@
 #   tool/marketing/marketing.sh 02_2048          # one scene
 #   tool/marketing/marketing.sh --no-render      # capture only
 #   tool/marketing/marketing.sh --render-only    # re-render the last capture
+#   tool/marketing/marketing.sh --ipad           # 13" iPad screenshots instead
 #   tool/marketing/marketing.sh --list
 #
 # Frames land in build/marketing/frames/, finished assets in
@@ -14,14 +15,15 @@
 # (seconds), not a re-shoot (minutes).
 #
 # Needs: Xcode with an "iPhone 17 Pro Max" simulator (its 1320x2868 screen is
-# the App Store's 6.9" size), ffmpeg, and a python3 with Pillow.
+# the App Store's 6.9" size), ffmpeg, and a python3 with Pillow. --ipad films
+# on "iPad Pro 13-inch (M5)" (2064x2752, the 13" iPad size) into
+# build/marketing/ipad/ and renders screenshots only.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-DEVICE_NAME="${MARKETING_DEVICE:-iPhone 17 Pro Max}"
-FRAMES="$ROOT/build/marketing/frames"
+IPAD=0
 CAPTURE=1
 RENDER=1
 targets=()
@@ -34,6 +36,7 @@ while [[ $# -gt 0 ]]; do
       exit 0 ;;
     --no-render) RENDER=0; shift ;;
     --render-only) CAPTURE=0; shift ;;
+    --ipad) IPAD=1; shift ;;
     -*) echo "Unknown option: $1" >&2; exit 2 ;;
     *)
       path="integration_test/marketing/$1_test.dart"
@@ -41,6 +44,16 @@ while [[ $# -gt 0 ]]; do
       targets+=("$path"); shift ;;
   esac
 done
+
+if [[ "$IPAD" -eq 1 ]]; then
+  DEVICE_NAME="${MARKETING_DEVICE:-iPad Pro 13-inch (M5)}"
+  FRAMES="$ROOT/build/marketing/ipad/frames"
+  RENDER_ARGS=(--ipad)
+else
+  DEVICE_NAME="${MARKETING_DEVICE:-iPhone 17 Pro Max}"
+  FRAMES="$ROOT/build/marketing/frames"
+  RENDER_ARGS=()
+fi
 
 # A python3 that has Pillow: Homebrew installs several, and not all have it.
 PY=""
@@ -97,5 +110,5 @@ for devs in json.load(sys.stdin)["devices"].values():
 fi
 
 if [[ "$RENDER" -eq 1 ]]; then
-  "$PY" tool/marketing/render.py
+  "$PY" tool/marketing/render.py ${RENDER_ARGS[@]+"${RENDER_ARGS[@]}"}
 fi

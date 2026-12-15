@@ -10,6 +10,12 @@ Out: build/marketing/out/
        app_preview_sound.wav      its soundtrack alone, to listen to
        clips/<clip>.mp4           each scene on its card, 1080 wide, for ads/social
 
+With --ipad it reads build/marketing/ipad/frames/ (filmed on a 13-inch iPad)
+and writes only build/marketing/ipad/out/screenshots/: 2064x2752 cards, ready
+for appstore_tools/assets/<app>/ipad_pro_3gen_129/ (APP_IPAD_PRO_3GEN_129,
+the 13-inch iPad slot every iPad app must fill). No iPad preview or clips:
+Apple does not require an iPad App Preview.
+
 Copy and colours are in SCENES below, so a new headline is a re-render
 (seconds: tool/marketing/marketing.sh --render-only), not a re-shoot.
 
@@ -30,12 +36,15 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAMES = ROOT / "build/marketing/frames"
-OUT = ROOT / "build/marketing/out"
+IPAD = "--ipad" in sys.argv[1:]
+BASE = ROOT / ("build/marketing/ipad" if IPAD else "build/marketing")
+FRAMES = BASE / "frames"
+OUT = BASE / "out"
 FONT = ROOT / "assets/google_fonts/Bangers-Regular.ttf"
 
-# App Store 6.5" (APP_IPHONE_65), the slot appstore_tools uploads for Quizl.
-W, H = 1284, 2778
+# App Store 6.5" (APP_IPHONE_65), the slot appstore_tools uploads for Quizl,
+# or 13" iPad (APP_IPAD_PRO_3GEN_129).
+W, H = (2064, 2752) if IPAD else (1284, 2778)
 # App Preview for 6.9"/6.5" iPhones, portrait.
 PREVIEW_W, PREVIEW_H = 886, 1920
 
@@ -53,8 +62,9 @@ SCENES = [
 
 TOP = round(H * 0.185)  # headline band
 BOTTOM = round(H * 0.045)
-BEZEL = 22
-SHADOW = 22  # the hard comic shadow under the phone
+# Ink as thick on a 2064-wide iPad card as on the phone's 1284.
+BEZEL = round(22 * W / 1284)
+SHADOW = BEZEL  # the hard comic shadow under the device
 
 
 def run(*args):
@@ -152,11 +162,13 @@ def card(scene, src_w, src_h):
     img = ground(scene["ground"]).convert("RGBA")
     headline(img, scene["headline"])
     d = ImageDraw.Draw(img)
-    rad = round(w * 0.12)
+    rad = round(w * (0.045 if IPAD else 0.12))  # an iPad's corners are tighter
     outer = [x - BEZEL, y - BEZEL, x + w + BEZEL, y + h + BEZEL]
     d.rounded_rectangle([v + SHADOW for v in outer], radius=rad + BEZEL, fill=(*INK, 255))
     d.rounded_rectangle(outer, radius=rad + BEZEL, fill=(*INK, 255))
     d.rounded_rectangle([x, y, x + w, y + h], radius=rad, fill=(0, 0, 0, 0))
+    if IPAD:  # no island: an iPad's camera sits in its bezel
+        return img, rect
     # The camera island, so it reads as today's iPhone.
     iw, ih = round(w * 0.3), round(w * 0.085)
     d.rounded_rectangle([x + (w - iw) / 2, y + ih * 0.45, x + (w + iw) / 2, y + ih * 1.45],
@@ -351,7 +363,7 @@ def main():
     found = [f for f in found if f[2]]
     if not found:
         sys.exit(f"No frames in {FRAMES}: run tool/marketing/marketing.sh first.")
-    for sub in ("screenshots", "clips"):
+    for sub in ("screenshots",) if IPAD else ("screenshots", "clips"):
         shutil.rmtree(OUT / sub, ignore_errors=True)
         (OUT / sub).mkdir(parents=True)
 
@@ -363,7 +375,11 @@ def main():
             front, rect = card(scene, m["width"], m["height"])
             if m["still"].exists():
                 print(f"    {render_still(n, scene, m, front, rect).relative_to(ROOT)}")
+            if IPAD:
+                continue
             print(f"    {render_clip(clip, m, front, rect, tmp).relative_to(ROOT)}")
+        if IPAD:
+            return
         out, dur = render_preview([(c, m) for c, _, m in found], tmp)
         print(f"  {out.relative_to(ROOT)}: {dur:.1f}s")
         if not 15 <= dur <= 30:
