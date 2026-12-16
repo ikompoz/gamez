@@ -6,6 +6,7 @@ import '../../../app/looks/look_theme.dart';
 import '../../feel/game_feel.dart';
 import '../tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../services/analytics.dart';
 
 /// How a finished round ended.
 enum GameOutcome {
@@ -60,6 +61,10 @@ class _WinBannerState extends State<WinBanner> {
   @override
   void initState() {
     super.initState();
+    Analytics.instance.gameEnded(
+      widget.outcome.name,
+      newRecord: widget.isNewRecord,
+    );
     switch (widget.outcome) {
       case GameOutcome.won:
         GameFeel.win();

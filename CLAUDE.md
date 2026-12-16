@@ -36,14 +36,20 @@ Each agent implementing a game should read its entry here to understand scope an
 - Wrap the body in `SingleChildScrollView` (or combine vertical + horizontal scroll) whenever content might overflow on typical phone screen sizes.
 - For game boards that must not scroll during play (e.g. grids with tap/swipe gestures), keep the board in a fixed `Expanded`/`AspectRatio` region and place score/controls outside it so the overall `Column` fits without overflow.
 
+### Firebase
+- Project **`ikompoz-gamez`** (Firebase account ikompoz): Analytics, Crashlytics and Remote Config, set up in `lib/services/analytics.dart` as in Thinkletz. Config comes from the native files `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`; there is no `firebase_options.dart`. macOS and tests never start Firebase, and the games work without it.
+- Events: `game_open` (`game` = slug, from `GameCard`) and `game_end` (`game`, `outcome` won/lost/draw, `new_record`, from `WinBanner`). Log new events through `Analytics.instance.log`.
+- No advertising ID: `AndroidManifest.xml` removes the AD_ID and ad-services permissions that Analytics merges in, and turns off its ad ID collection.
+
 ### Builds and releases
-Scripts adapted from Thinkletz (no Firebase here, so nothing is uploaded to Crashlytics):
-- `scripts/pub-get.sh` instead of `flutter pub get`: it also keeps the generated Swift package at the app's iOS 15.0 (`scripts/patch_ios_deployment_target.sh` alone repairs it; `ios/fix_spm_ios_version.sh` runs the same).
+Scripts adapted from Thinkletz:
+- `scripts/pub-get.sh` instead of `flutter pub get`: it also raises the generated Swift package to iOS 15.0, which Firebase needs (`scripts/patch_ios_deployment_target.sh` alone repairs it; `ios/fix_spm_ios_version.sh` runs the same).
 - `scripts/clean_build.sh --all|--android|--ios|--macos|--dart [--xcode] [--dry-run]`: a clean build without `flutter clean`; keeps `build/marketing`, `build/symbols` and the Swift package checkouts.
-- `scripts/build_release.sh appbundle|apk|ios`: obfuscated release build. `appbundle` needs `android/key.properties` (upload key, git-ignored); without it Gradle stops, and `apk` signs with the debug key. `ios` is unsigned: Archive in Xcode.
-- `scripts/release_ios.sh [--check] [--no-upload]`: signed .ipa (bundle `com.ikompoz.ios.gamez`) uploaded to TestFlight; automatic signing with team FK2628GZBX, key `AuthKey_37BFMF5Z59.p8` in `~/private_keys`, issuer ID from `APP_STORE_CONNECT_ISSUER_ID` or `.keystore/apple/issuer_id`.
-- Signing keys live in `.keystore/` (git-ignored; see its README.md): the Android upload key goes in `.keystore/gamez/gamez-upload.jks`, alias `upload`, and `android/key.properties` points at it.
-- Dart symbols are kept per platform and version in `build/symbols/` for `flutter symbolize`.
+- `scripts/build_release.sh appbundle|apk|ios`: obfuscated release build; on Android uploads the Dart symbols to Crashlytics (firebase CLI, ikompoz account; the R8 mapping uploads from Gradle, the iOS dSYMs from the "Upload Crashlytics dSYMs" Xcode phase). `appbundle` needs `android/key.properties` (upload key, git-ignored); without it Gradle stops, and `apk` signs with the debug key. `ios` is unsigned: Archive in Xcode.
+- `scripts/release_ios.sh [--check] [--no-upload]`: signed .ipa (bundle `com.ikompoz.gamez`) uploaded to TestFlight; automatic signing with team FK2628GZBX, key `AuthKey_37BFMF5Z59.p8` in `~/private_keys`, issuer ID from `APP_STORE_CONNECT_ISSUER_ID` or `.keystore/apple/issuer_id`.
+- Package name and bundle ID are `com.ikompoz.gamez` on Android, iOS and macOS.
+- Signing keys live in `.keystore/` (git-ignored; see its README.md): the Android upload key is `.keystore/gamez/gamez-upload.jks`, alias `upload`, and `android/key.properties` points at it.
+- Dart symbols are kept per platform and version in `build/symbols/`.
 - The version is `version:` in `pubspec.yaml` (`1.2.0+5`: name + build number); raise the build number for every store upload.
 
 ---

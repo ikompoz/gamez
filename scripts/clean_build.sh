@@ -5,7 +5,7 @@
 #
 # `flutter clean` deletes all of build/ and .dart_tool/, which here also holds
 # things that are not caches: the marketing captures (build/marketing), the
-# release Dart symbols (build/symbols) and the Swift package checkouts (slow
+# Crashlytics Dart symbols (build/symbols) and the Swift package checkouts (slow
 # to fetch).
 # This removes compiled output only.
 #
@@ -63,7 +63,7 @@ remove() {
   removed=$((removed + 1))
 }
 
-# Everything directly inside $1 except SourcePackages (the Swift package
+# Everything directly inside $1 except SourcePackages (the Firebase SDK
 # checkouts: slow to fetch, and not what makes a build stale).
 remove_all_but_packages() {
   local dir="$1"

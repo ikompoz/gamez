@@ -7,6 +7,7 @@ import '../core/feel/game_feel.dart';
 import '../core/game_registry.dart';
 import '../l10n/game_texts.dart';
 import '../l10n/l10n.dart';
+import '../services/analytics.dart';
 
 /// A game on Home: its comic icon fills the card, its name sits in a caption
 /// strip under it. The card is a box of the look (in Comic Chaos an ink
@@ -21,6 +22,7 @@ class GameCard extends StatelessWidget {
 
   void _open(BuildContext context) {
     GameFeel.tap();
+    Analytics.instance.gameOpened(game.slug);
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => game.builder()));

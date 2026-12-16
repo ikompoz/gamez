@@ -5,10 +5,10 @@
 #
 # `flutter pub get` (and `flutter build ios`) can regenerate
 #   ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift
-# with .iOS("13.0"), the Flutter SDK's default, while ios/Runner.xcodeproj
-# targets iOS 15.0. Xcode-driven builds (Product > Archive) never regenerate
-# the file, so a plugin that needs 15.0 fails there with "requires minimum
-# platform version 15.0" until it is patched. Safe to run any number of times.
+# with .iOS("13.0"), the Flutter SDK's default. The Firebase packages need
+# 15.0, and Xcode-driven builds (Product > Archive) never regenerate the file,
+# so they fail with "requires minimum platform version 15.0" until it is
+# patched. Safe to run any number of times.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

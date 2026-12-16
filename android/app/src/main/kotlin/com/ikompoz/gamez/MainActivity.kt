@@ -1,4 +1,4 @@
-package com.ikompoz.android.gamez
+package com.ikompoz.gamez
 
 import io.flutter.embedding.android.FlutterActivity
 

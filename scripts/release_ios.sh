@@ -30,10 +30,11 @@ set -euo pipefail
 # certificate, exactly as for Product > Archive. Nothing installs a profile or
 # edits project.pbxproj.
 #
-# The dSYMs go to Apple with the upload (uploadSymbols below), so App Store
-# Connect crash reports are symbolicated. The Dart .symbols are kept per
-# version under build/symbols/ios for `flutter symbolize`; see
-# scripts/build_release.sh.
+# dSYMs, which also cover the Dart AOT frames, are uploaded to Crashlytics by
+# the "Upload Crashlytics dSYMs" run-script phase while `flutter build ipa`
+# archives, and to Apple with the upload (uploadSymbols below). The Dart
+# .symbols are kept per version under build/symbols/ios for
+# `flutter symbolize`; see scripts/build_release.sh.
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -58,7 +59,7 @@ for arg in "$@"; do
 done
 
 TEAM_ID="FK2628GZBX"
-BUNDLE_ID="com.ikompoz.ios.gamez"
+BUNDLE_ID="com.ikompoz.gamez"
 KEY_ID="${APP_STORE_CONNECT_KEY_ID:-37BFMF5Z59}"
 VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}')
 SYMBOLS_DIR="build/symbols/ios/$VERSION"
@@ -146,7 +147,7 @@ env -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_0 -u GIT_CONFIG_VALUE_0 \
 
 if ! ls "$SYMBOLS_DIR"/*.symbols >/dev/null 2>&1; then
   log "WARNING: no Dart .symbols in $SYMBOLS_DIR (AOT skipped as up to date?)."
-  log "         Re-run without --no-clean to keep them."
+  log "         Crashlytics still gets the dSYMs; re-run without --no-clean to keep them."
 fi
 
 # Resolve the file here: a quoted "build/ios/ipa/*.ipa" is not expanded by

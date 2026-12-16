@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +14,7 @@ import 'core/design/comic_theme.dart';
 import 'core/feel/game_feel.dart';
 import 'home/home_screen.dart';
 import 'l10n/l10n.dart';
+import 'services/analytics.dart';
 import 'services/preferences.dart';
 
 /// Font families and their licence files under assets/google_fonts/.
@@ -37,6 +40,8 @@ Future<void> main() async {
       yield LicenseEntryWithLineBreaks([entry.key], text);
     });
   }
+  // Firebase starts in the background: the games never wait for it.
+  unawaited(Analytics.instance.start());
   await GameFeel.load();
   final preferences = await Preferences.load();
   runApp(GamezApp(preferences: preferences));

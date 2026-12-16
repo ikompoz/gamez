@@ -49,3 +49,6 @@ test/gallery/shots/
 
 # Signing keys and their passwords: never committed. See .keystore/README.md.
 .keystore/
+
+# Scratch output of `firebase crashlytics:symbols:upload`.
+.crashlytics/

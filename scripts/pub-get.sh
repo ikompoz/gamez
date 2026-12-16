@@ -7,8 +7,8 @@
 #   ./scripts/pub-get.sh            # any `flutter pub get` options pass through
 #
 # A plain `pub get` can regenerate the Flutter plugin package at iOS 13.0,
-# below the app's 15.0. `flutter build` and `flutter run` raise it again
-# themselves, but an Xcode Archive does not. If a `pub get` slipped through
+# below the Firebase packages' 15.0. `flutter build` and `flutter run` raise
+# it again themselves, but an Xcode Archive does not. If a `pub get` slipped through
 # another way (an IDE action), recover with:
 #   ./scripts/patch_ios_deployment_target.sh
 set -euo pipefail

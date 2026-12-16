@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "507994058566",
+    "project_id": "ikompoz-gamez",
+    "storage_bucket": "ikompoz-gamez.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507994058566:android:e6f7abe8f78dc7ece0ff47",
+        "android_client_info": {
+          "package_name": "com.ikompoz.gamez"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATVBsPRmZwvhaRbcTeGpIoaL51yQg6O-o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
