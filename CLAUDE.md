@@ -36,6 +36,16 @@ Each agent implementing a game should read its entry here to understand scope an
 - Wrap the body in `SingleChildScrollView` (or combine vertical + horizontal scroll) whenever content might overflow on typical phone screen sizes.
 - For game boards that must not scroll during play (e.g. grids with tap/swipe gestures), keep the board in a fixed `Expanded`/`AspectRatio` region and place score/controls outside it so the overall `Column` fits without overflow.
 
+### Builds and releases
+Scripts adapted from Thinkletz (no Firebase here, so nothing is uploaded to Crashlytics):
+- `scripts/pub-get.sh` instead of `flutter pub get`: it also keeps the generated Swift package at the app's iOS 15.0 (`scripts/patch_ios_deployment_target.sh` alone repairs it; `ios/fix_spm_ios_version.sh` runs the same).
+- `scripts/clean_build.sh --all|--android|--ios|--macos|--dart [--xcode] [--dry-run]`: a clean build without `flutter clean`; keeps `build/marketing`, `build/symbols` and the Swift package checkouts.
+- `scripts/build_release.sh appbundle|apk|ios`: obfuscated release build. `appbundle` needs `android/key.properties` (upload key, git-ignored); without it Gradle stops, and `apk` signs with the debug key. `ios` is unsigned: Archive in Xcode.
+- `scripts/release_ios.sh [--check] [--no-upload]`: signed .ipa (bundle `com.ikompoz.ios.gamez`) uploaded to TestFlight; automatic signing with team FK2628GZBX, key `AuthKey_37BFMF5Z59.p8` in `~/private_keys`, issuer ID from `APP_STORE_CONNECT_ISSUER_ID` or `.keystore/apple/issuer_id`.
+- Signing keys live in `.keystore/` (git-ignored; see its README.md): the Android upload key goes in `.keystore/gamez/gamez-upload.jks`, alias `upload`, and `android/key.properties` points at it.
+- Dart symbols are kept per platform and version in `build/symbols/` for `flutter symbolize`.
+- The version is `version:` in `pubspec.yaml` (`1.2.0+5`: name + build number); raise the build number for every store upload.
+
 ---
 
 ## Games (priority order — most popular first)
