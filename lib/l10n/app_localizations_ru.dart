@@ -272,7 +272,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get game04Name => 'Змейка';
 
   @override
-  String get game05Name => 'Тетрис';
+  String get game05Name => 'Падающие блоки';
 
   @override
   String get game06Name => 'Пятнашки';
@@ -284,13 +284,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get game08Name => 'Японский кроссворд';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Угадай слово';
 
   @override
   String get game10Name => 'Погаси свет';
 
   @override
-  String get game11Name => 'Мастермайнд';
+  String get game11Name => 'Взломщик кода';
 
   @override
   String get game12Name => 'Заливка';
@@ -305,7 +305,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get game15Name => 'Трубы';
 
   @override
-  String get game16Name => 'Саймон говорит';
+  String get game16Name => 'Цветное эхо';
 
   @override
   String get game17Name => 'Найди пару';
@@ -347,7 +347,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get game29Name => 'Срезы нонограммы';
 
   @override
-  String get game30Name => 'КенКен';
+  String get game30Name => 'Арифметические клетки';
 
   @override
   String get game31Name => 'Числовые ребусы';
@@ -482,13 +482,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get game74Name => 'Солитер';
 
   @override
-  String get game75Name => 'Хай-Кью';
+  String get game75Name => 'Солитёр-ромб';
 
   @override
   String get game76Name => 'Час пик';
 
   @override
-  String get game77Name => 'Освободи меня';
+  String get game77Name => 'Побег блока';
 
   @override
   String get game78Name => 'Пробка на парковке';
@@ -5981,7 +5981,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Калькудоку — это KenKen со знаком операции впереди; головоломка та же.';
+      'Калькудоку — та же головоломка, что «Арифметические клетки», только знак операции стоит впереди.';
 
   @override
   String get g60Objective =>

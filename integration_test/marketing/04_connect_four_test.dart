@@ -10,7 +10,7 @@ void main() {
 
   testWidgets('marketing: connect four', (tester) async {
     final pointer = await launchApp(tester);
-    await openGame(tester, 'Connect Four');
+    await openGame(tester, 'Four in a Row');
 
     final rec = FrameRecorder(tester, clip: 'connect_four');
     final g = Gesture(tester, pointer, rec);

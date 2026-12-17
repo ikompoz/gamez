@@ -10,7 +10,7 @@ void main() {
 
   testWidgets('marketing: tetris', (tester) async {
     final pointer = await launchApp(tester);
-    await openGame(tester, 'Tetris');
+    await openGame(tester, 'Falling Blocks');
     await waitFor(tester, find.text('Start'));
     await tester.tap(find.text('Start'));
     await settle(tester, const Duration(milliseconds: 400));

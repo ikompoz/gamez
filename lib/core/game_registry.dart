@@ -170,7 +170,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 5,
     slug: 'tetris',
-    name: 'Tetris',
+    name: 'Falling Blocks',
     category: 'Arcade',
     description: 'Stack falling tetrominoes and clear lines.',
     icon: Icons.view_column,
@@ -190,7 +190,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 7,
     slug: 'connect_four',
-    name: 'Connect Four',
+    name: 'Four in a Row',
     category: 'Two-player',
     description: 'Drop discs to connect 4 in a row.',
     icon: Icons.circle,
@@ -210,7 +210,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 9,
     slug: 'wordle',
-    name: 'Wordle',
+    name: 'Word Guess',
     category: 'Word',
     description: 'Guess the 5-letter word in 6 tries.',
     icon: Icons.text_fields,
@@ -230,7 +230,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 11,
     slug: 'mastermind',
-    name: 'Mastermind',
+    name: 'Code Breaker',
     category: 'Deduction',
     description: 'Guess the secret 4-color code.',
     icon: Icons.lock,
@@ -250,7 +250,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 13,
     slug: 'flow_free',
-    name: 'Flow Free',
+    name: 'Color Flows',
     category: 'Path',
     description: 'Connect matching colored dots filling all cells.',
     icon: Icons.swap_calls,
@@ -280,7 +280,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 16,
     slug: 'simon_says',
-    name: 'Simon Says',
+    name: 'Color Echo',
     category: 'Memory',
     description: 'Repeat a growing color sequence.',
     icon: Icons.color_lens,
@@ -300,7 +300,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 18,
     slug: 'battleship',
-    name: 'Battleship',
+    name: 'Sea Battle',
     category: 'Deduction',
     description: 'Sink the enemy fleet.',
     icon: Icons.directions_boat,
@@ -410,7 +410,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 29,
     slug: 'picross_3d',
-    name: 'Picross Slice',
+    name: 'Nonogram Slices',
     category: 'Deduction',
     description: 'Reconstruct a shape from 3 strip puzzles.',
     icon: Icons.view_in_ar,
@@ -420,7 +420,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 30,
     slug: 'kenken',
-    name: 'KenKen',
+    name: 'Math Cages',
     category: 'Number',
     description: 'Fill the grid satisfying cage arithmetic.',
     icon: Icons.functions,
@@ -870,7 +870,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 75,
     slug: 'hi_q',
-    name: 'Hi-Q',
+    name: 'Diamond Pegs',
     category: 'Jumping',
     description: 'Diamond board peg solitaire variant.',
     icon: Icons.diamond,
@@ -880,7 +880,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 76,
     slug: 'rush_hour',
-    name: 'Rush Hour',
+    name: 'Traffic Jam',
     category: 'Sliding',
     description: 'Slide cars to free the red car from the traffic jam.',
     icon: Icons.directions_car,
@@ -890,7 +890,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 77,
     slug: 'unblock_me',
-    name: 'Unblock Me',
+    name: 'Block Escape',
     category: 'Sliding',
     description: 'Slide blocks to unblock the exit piece.',
     icon: Icons.open_with,
@@ -900,7 +900,7 @@ final List<GameMeta> kGames = [
   GameMeta(
     id: 78,
     slug: 'parking_jam',
-    name: 'Parking Jam',
+    name: 'Parking Chaos',
     category: 'Sliding',
     description: 'Slide cars out of a parking lot.',
     icon: Icons.local_parking,

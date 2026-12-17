@@ -56,26 +56,28 @@ Scripts adapted from Thinkletz:
 
 ## Games (priority order — most popular first)
 
+Names are the player-visible ones. Never show another company's trademark (Tetris, Wordle, Connect Four, Mastermind, Flow Free, Simon, Battleship, Picross, KenKen, Hi-Q, Rush Hour, Unblock Me, Parking Jam) in the app or in store media: Apple (5.2.1) and Google Play reject it.
+
 | # | Slug | Name | Category | Short description for implementer |
 |---|------|------|----------|-----------------------------------|
 | 01 | `twenty_forty_eight` | **2048** | Sliding | 4×4 grid; swipe to merge equal tiles; reach 2048. New tile (2 or 4) spawns after each swipe. Game over when no moves left. Show score and best score. |
 | 02 | `sudoku` | **Sudoku** | Number | 9×9 grid; fill digits 1–9 so each row, col, and 3×3 box is unique. Generate puzzles at 3 difficulty levels (easy/medium/hard) by removing cells from a solved board. Highlight conflicts. |
 | 03 | `minesweeper` | **Minesweeper** | Deduction | Classic grid (9×9 easy, 16×16 medium, 30×16 hard). Reveal cells, flag mines, first tap is always safe. Show mine count and timer. |
 | 04 | `snake` | **Snake** | Arcade | Classic snake on a grid; eat food to grow; avoid walls and self. Speed increases with length. Show score. |
-| 05 | `tetris` | **Tetris** | Arcade | 10×20 grid; falling tetrominoes; full rows clear; 7-piece bag shuffle; ghost piece; hold piece; levels speed up. |
+| 05 | `tetris` | **Falling Blocks** | Arcade | 10×20 grid; falling tetrominoes; full rows clear; 7-piece bag shuffle; ghost piece; hold piece; levels speed up. |
 | 06 | `fifteen_puzzle` | **15 Puzzle** | Sliding | 4×4 sliding tile puzzle (1–15 + blank). Tap adjacent tile to slide. Show move counter. Detect solved state. |
-| 07 | `connect_four` | **Connect Four** | Two-player | 7×6 grid; two players (or vs AI) drop discs; first to connect 4 horizontally, vertically, or diagonally wins. |
+| 07 | `connect_four` | **Four in a Row** | Two-player | 7×6 grid; two players (or vs AI) drop discs; first to connect 4 horizontally, vertically, or diagonally wins. |
 | 08 | `nonogram` | **Nonogram (Picross)** | Deduction | 10×10 grid; clues on rows/cols indicate runs of filled cells; tap to fill or mark empty. Validate solution. |
-| 09 | `wordle` | **Wordle** | Word | 6 attempts to guess a 5-letter word. Color feedback: green = correct position, yellow = wrong position, grey = not in word. Built-in word list of 2000+ words. |
+| 09 | `wordle` | **Word Guess** | Word | 6 attempts to guess a 5-letter word. Color feedback: green = correct position, yellow = wrong position, grey = not in word. Built-in word list of 2000+ words. |
 | 10 | `lights_out` | **Lights Out** | Toggle | 5×5 grid of lit buttons; tapping a cell toggles it and its 4 neighbors; goal is to turn all lights off. Generate solvable random states. |
-| 11 | `mastermind` | **Mastermind** | Deduction | Guess a secret 4-color code in 10 tries. After each guess show black pegs (right color+position) and white pegs (right color wrong position). |
+| 11 | `mastermind` | **Code Breaker** | Deduction | Guess a secret 4-color code in 10 tries. After each guess show black pegs (right color+position) and white pegs (right color wrong position). |
 | 12 | `flood_fill` | **Flood Fill** | Strategy | 14×14 grid of colored cells; top-left region grows each turn when you pick a color; capture the whole board in ≤25 moves. |
-| 13 | `flow_free` | **Flow Free** | Path | Grid (6×6 to 9×9) with colored dot pairs; draw paths to connect matching dots filling every cell. No overlapping. Levels of increasing size. |
+| 13 | `flow_free` | **Color Flows** | Path | Grid (6×6 to 9×9) with colored dot pairs; draw paths to connect matching dots filling every cell. No overlapping. Levels of increasing size. |
 | 14 | `sokoban` | **Sokoban** | Puzzle | Push boxes onto goal squares; can't pull; undo button; small curated level set (10+ levels). |
 | 15 | `pipes` | **Pipes** | Rotation | Grid of pipe segments; rotate tiles to connect all pipes from source to sink without leaks. |
-| 16 | `simon_says` | **Simon Says** | Memory | Flashing color sequence grows by 1 each round; repeat it correctly. 4 colored buttons. Increasing speed. |
+| 16 | `simon_says` | **Color Echo** | Memory | Flashing color sequence grows by 1 each round; repeat it correctly. 4 colored buttons. Increasing speed. |
 | 17 | `memory_match` | **Memory Match** | Memory | 4×4 (or 4×5) grid of face-down cards with symbols; flip two at a time; match all pairs. Show flip count and time. |
-| 18 | `battleship` | **Battleship** | Deduction | 10×10 grid; place 5 ships; vs AI; take turns guessing coordinates; show hit/miss/sunk feedback. |
+| 18 | `battleship` | **Sea Battle** | Deduction | 10×10 grid; place 5 ships; vs AI; take turns guessing coordinates; show hit/miss/sunk feedback. |
 | 19 | `hangman` | **Hangman** | Word | Guess a hidden word letter by letter; 6 wrong guesses allowed; draw hangman incrementally using Canvas. |
 | 20 | `word_search` | **Word Search** | Word | 12×12 letter grid; find hidden words (list of 10) in any direction. Tap-drag to highlight. |
 | 21 | `crossword` | **Mini Crossword** | Word | 5×5 crossword with across/down clues; tap cell to enter letter; auto-check solution. |
@@ -86,8 +88,8 @@ Scripts adapted from Thinkletz:
 | 26 | `slitherlink` | **Slitherlink** | Deduction | Draw a single closed loop on dot grid edges; numbers indicate how many sides of each cell are used. |
 | 27 | `akari` | **Akari (Light Up)** | Deduction | Place light bulbs in white cells to illuminate the entire grid; bulbs can't shine on each other; numbered cells constrain adjacent bulbs. |
 | 28 | `tents` | **Tents** | Deduction | Place tents adjacent to trees (one per tree) so no two tents touch; row/col counts must match. |
-| 29 | `picross_3d` | **Picross-style 3D Slice** | Deduction | Simplified: three 1D strip puzzles shown simultaneously (row/col/layer) to reconstruct a shape. |
-| 30 | `kenken` | **KenKen** | Number | 4×4 to 6×6 grid partitioned into cages with target value and operator (+−×÷); like Sudoku constraints within cages. |
+| 29 | `picross_3d` | **Nonogram Slices** | Deduction | Simplified: three 1D strip puzzles shown simultaneously (row/col/layer) to reconstruct a shape. |
+| 30 | `kenken` | **Math Cages** | Number | 4×4 to 6×6 grid partitioned into cages with target value and operator (+−×÷); like Sudoku constraints within cages. |
 | 31 | `alphametic` | **Alphametics** | Number | Solve classic letter-to-digit substitution puzzles (e.g. SEND+MORE=MONEY). Show 5 puzzles, player fills in a table. |
 | 32 | `magic_square` | **Magic Square** | Number | Arrange 1–9 (or 1–16) in a grid so all rows, columns, and diagonals sum equally. Drag-drop tiles. |
 | 33 | `circuit_breaker` | **Logic Gates** | Logic | Given input bits, trace AND/OR/NOT gate circuit to produce target output. 10 levels of increasing depth. |
@@ -132,10 +134,10 @@ Scripts adapted from Thinkletz:
 | 72 | `water_sort` | **Water Sort Puzzle** | Sorting | Variant of Color Sort with 4-segment tubes; 6–12 colors. Same mechanics, more levels. |
 | 73 | `ball_sort` | **Ball Sort** | Sorting | Tubes of 4 colored balls; move top ball to another tube; sort all tubes. Visual ball circles instead of liquid. |
 | 74 | `peg_solitaire` | **Peg Solitaire** | Jumping | English cross board (33 holes); jump pegs to remove them; end with 1 peg in center. |
-| 75 | `hi_q` | **Hi-Q Variant** | Jumping | Diamond-shaped board peg solitaire. Different start configuration from #74. |
-| 76 | `rush_hour` | **Rush Hour** | Sliding | 6×6 grid; slide blocking cars horizontally/vertically; get the red car out through the exit. 20 curated puzzles. |
-| 77 | `unblock_me` | **Unblock Me** | Sliding | Simpler 1D sliding blocks on a grid; move pieces to unblock the exit piece. 30 levels. |
-| 78 | `parking_jam` | **Parking Jam** | Sliding | Like Rush Hour but with a parking lot theme; cars exit from various edges. |
+| 75 | `hi_q` | **Diamond Pegs** | Jumping | Diamond-shaped board peg solitaire. Different start configuration from #74. |
+| 76 | `rush_hour` | **Traffic Jam** | Sliding | 6×6 grid; slide blocking cars horizontally/vertically; get the red car out through the exit. 20 curated puzzles. |
+| 77 | `unblock_me` | **Block Escape** | Sliding | Simpler 1D sliding blocks on a grid; move pieces to unblock the exit piece. 30 levels. |
+| 78 | `parking_jam` | **Parking Chaos** | Sliding | Like Rush Hour but with a parking lot theme; cars exit from various edges. |
 | 79 | `jigsaw_logic` | **Logic Jigsaw** | Spatial | 16 square pieces with edge patterns; rotate and place so all shared edges match. 4×4 grid. |
 | 80 | `mirror_maze` | **Mirror Maze** | Optics | Shoot a laser from an edge; place mirrors (╱╲) in grid cells to redirect beam to hit all targets. |
 | 81 | `laser_logic` | **Laser Box** | Optics | Black-box style: fire lasers from edges and deduce hidden mirror/object positions from exit angles. |

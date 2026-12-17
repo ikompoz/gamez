@@ -37,7 +37,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
-    expect(find.text('Mastermind'), findsWidgets);
+    expect(find.text('Code Breaker'), findsWidgets);
   });
 
   testWidgets('shows tries, level and best pills', (tester) async {

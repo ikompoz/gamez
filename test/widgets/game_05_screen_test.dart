@@ -34,7 +34,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
-    expect(find.text('Tetris'), findsWidgets);
+    expect(find.text('Falling Blocks'), findsWidgets);
 
     await _disposeGame(tester);
   });

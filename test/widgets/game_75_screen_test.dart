@@ -58,7 +58,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
-    expect(find.text('Hi-Q'), findsOneWidget);
+    expect(find.text('Diamond Pegs'), findsOneWidget);
   });
 
   testWidgets('plays on the 41-hole diamond, finishing in the centre', (

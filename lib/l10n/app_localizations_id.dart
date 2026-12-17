@@ -269,7 +269,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get game04Name => 'Ular';
 
   @override
-  String get game05Name => 'Tetris';
+  String get game05Name => 'Balok Jatuh';
 
   @override
   String get game06Name => 'Puzzle 15';
@@ -281,13 +281,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get game08Name => 'Nonogram';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Kata Rahasia';
 
   @override
   String get game10Name => 'Matikan Lampu';
 
   @override
-  String get game11Name => 'Mastermind';
+  String get game11Name => 'Pemecah Kode';
 
   @override
   String get game12Name => 'Banjir Warna';
@@ -302,7 +302,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get game15Name => 'Pipa';
 
   @override
-  String get game16Name => 'Simon Berkata';
+  String get game16Name => 'Gema Warna';
 
   @override
   String get game17Name => 'Cocokkan Kartu';
@@ -344,7 +344,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get game29Name => 'Irisan Nonogram';
 
   @override
-  String get game30Name => 'KenKen';
+  String get game30Name => 'Kandang Hitung';
 
   @override
   String get game31Name => 'Aritmetika Huruf';
@@ -479,13 +479,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get game74Name => 'Soliter Pasak';
 
   @override
-  String get game75Name => 'Hi-Q';
+  String get game75Name => 'Pasak Berlian';
 
   @override
   String get game76Name => 'Jam Sibuk';
 
   @override
-  String get game77Name => 'Bebaskan Aku';
+  String get game77Name => 'Lolos Balok';
 
   @override
   String get game78Name => 'Macet di Parkir';
@@ -5805,7 +5805,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Calcudoku adalah KenKen dengan operator ditulis lebih dulu; teka-tekinya sama.';
+      'Calcudoku adalah teka-teki yang sama dengan Kandang Hitung, dengan operator ditulis lebih dulu.';
 
   @override
   String get g60Objective =>

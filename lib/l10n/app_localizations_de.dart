@@ -271,7 +271,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get game04Name => 'Schlange';
 
   @override
-  String get game05Name => 'Tetris';
+  String get game05Name => 'Fallende Blöcke';
 
   @override
   String get game06Name => '15-Puzzle';
@@ -283,13 +283,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get game08Name => 'Nonogramm';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Worträtsel';
 
   @override
   String get game10Name => 'Lichter aus';
 
   @override
-  String get game11Name => 'Mastermind';
+  String get game11Name => 'Codeknacker';
 
   @override
   String get game12Name => 'Farbflut';
@@ -304,7 +304,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get game15Name => 'Rohre';
 
   @override
-  String get game16Name => 'Simon sagt';
+  String get game16Name => 'Farbecho';
 
   @override
   String get game17Name => 'Paare finden';
@@ -346,7 +346,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get game29Name => 'Nonogramm-Schnitte';
 
   @override
-  String get game30Name => 'KenKen';
+  String get game30Name => 'Rechenkäfige';
 
   @override
   String get game31Name => 'Buchstabenrechnen';
@@ -481,13 +481,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get game74Name => 'Steckhalma';
 
   @override
-  String get game75Name => 'Hi-Q';
+  String get game75Name => 'Rauten-Solitär';
 
   @override
   String get game76Name => 'Stoßzeit';
 
   @override
-  String get game77Name => 'Befrei mich';
+  String get game77Name => 'Blockflucht';
 
   @override
   String get game78Name => 'Parkplatz-Chaos';
@@ -5980,7 +5980,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Calcudoku ist KenKen mit vorangestelltem Operator; das Rätsel ist dasselbe.';
+      'Calcudoku ist dasselbe Rätsel wie Rechenkäfige, nur steht der Operator vorn.';
 
   @override
   String get g60Objective =>

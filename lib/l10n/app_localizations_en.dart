@@ -268,31 +268,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game04Name => 'Snake';
 
   @override
-  String get game05Name => 'Tetris';
+  String get game05Name => 'Falling Blocks';
 
   @override
   String get game06Name => '15 Puzzle';
 
   @override
-  String get game07Name => 'Connect Four';
+  String get game07Name => 'Four in a Row';
 
   @override
   String get game08Name => 'Nonogram';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Word Guess';
 
   @override
   String get game10Name => 'Lights Out';
 
   @override
-  String get game11Name => 'Mastermind';
+  String get game11Name => 'Code Breaker';
 
   @override
   String get game12Name => 'Flood Fill';
 
   @override
-  String get game13Name => 'Flow Free';
+  String get game13Name => 'Color Flows';
 
   @override
   String get game14Name => 'Sokoban';
@@ -301,13 +301,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game15Name => 'Pipes';
 
   @override
-  String get game16Name => 'Simon Says';
+  String get game16Name => 'Color Echo';
 
   @override
   String get game17Name => 'Memory Match';
 
   @override
-  String get game18Name => 'Battleship';
+  String get game18Name => 'Sea Battle';
 
   @override
   String get game19Name => 'Hangman';
@@ -340,10 +340,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game28Name => 'Tents';
 
   @override
-  String get game29Name => 'Picross Slice';
+  String get game29Name => 'Nonogram Slices';
 
   @override
-  String get game30Name => 'KenKen';
+  String get game30Name => 'Math Cages';
 
   @override
   String get game31Name => 'Alphametics';
@@ -478,16 +478,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game74Name => 'Peg Solitaire';
 
   @override
-  String get game75Name => 'Hi-Q';
+  String get game75Name => 'Diamond Pegs';
 
   @override
-  String get game76Name => 'Rush Hour';
+  String get game76Name => 'Traffic Jam';
 
   @override
-  String get game77Name => 'Unblock Me';
+  String get game77Name => 'Block Escape';
 
   @override
-  String get game78Name => 'Parking Jam';
+  String get game78Name => 'Parking Chaos';
 
   @override
   String get game79Name => 'Logic Jigsaw';
@@ -5854,7 +5854,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Calcudoku is KenKen with the operator written first; the puzzle is the same.';
+      'Calcudoku is the same puzzle as Math Cages, with the operator written first.';
 
   @override
   String get g60Objective =>

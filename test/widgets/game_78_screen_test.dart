@@ -45,7 +45,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
-    expect(find.text('Parking Jam'), findsOneWidget);
+    expect(find.text('Parking Chaos'), findsOneWidget);
   });
 
   testWidgets('each car says which way it faces', (tester) async {

@@ -272,7 +272,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get game04Name => 'Serpent';
 
   @override
-  String get game05Name => 'Tetris';
+  String get game05Name => 'Blocs qui tombent';
 
   @override
   String get game06Name => 'Taquin';
@@ -284,13 +284,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get game08Name => 'Nonogramme';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Mot mystère';
 
   @override
   String get game10Name => 'Lumières éteintes';
 
   @override
-  String get game11Name => 'Mastermind';
+  String get game11Name => 'Casse-code';
 
   @override
   String get game12Name => 'Inondation';
@@ -305,7 +305,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get game15Name => 'Tuyaux';
 
   @override
-  String get game16Name => 'Jacques a dit';
+  String get game16Name => 'Écho des couleurs';
 
   @override
   String get game17Name => 'Mémoire';
@@ -347,7 +347,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get game29Name => 'Tranches de nonogramme';
 
   @override
-  String get game30Name => 'KenKen';
+  String get game30Name => 'Cages de calcul';
 
   @override
   String get game31Name => 'Cryptarithmes';
@@ -482,13 +482,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get game74Name => 'Jeu du solitaire';
 
   @override
-  String get game75Name => 'Hi-Q';
+  String get game75Name => 'Solitaire en losange';
 
   @override
   String get game76Name => 'Heure de pointe';
 
   @override
-  String get game77Name => 'Débloque-moi';
+  String get game77Name => 'Bloc en fuite';
 
   @override
   String get game78Name => 'Embouteillage au parking';
@@ -5984,7 +5984,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Calcudoku, c\'est KenKen avec l\'opérateur écrit en premier ; le puzzle est le même.';
+      'Calcudoku est le même puzzle que Cages de calcul, avec l\'opérateur écrit en premier.';
 
   @override
   String get g60Objective =>

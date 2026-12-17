@@ -270,7 +270,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get game04Name => 'Serpiente';
 
   @override
-  String get game05Name => 'Tetris';
+  String get game05Name => 'Bloques que caen';
 
   @override
   String get game06Name => 'Puzle del 15';
@@ -282,13 +282,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get game08Name => 'Nonograma';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Adivina la palabra';
 
   @override
   String get game10Name => 'Apaga las luces';
 
   @override
-  String get game11Name => 'Mastermind';
+  String get game11Name => 'Descifra el código';
 
   @override
   String get game12Name => 'Inundación';
@@ -303,7 +303,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get game15Name => 'Tuberías';
 
   @override
-  String get game16Name => 'Simón dice';
+  String get game16Name => 'Eco de colores';
 
   @override
   String get game17Name => 'Parejas';
@@ -345,7 +345,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get game29Name => 'Cortes de nonograma';
 
   @override
-  String get game30Name => 'KenKen';
+  String get game30Name => 'Jaulas de cálculo';
 
   @override
   String get game31Name => 'Criptoaritmética';
@@ -480,13 +480,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get game74Name => 'Senku';
 
   @override
-  String get game75Name => 'Hi-Q';
+  String get game75Name => 'Clavijas en rombo';
 
   @override
   String get game76Name => 'Hora punta';
 
   @override
-  String get game77Name => 'Desbloquéame';
+  String get game77Name => 'Escape de bloques';
 
   @override
   String get game78Name => 'Atasco en el parking';
@@ -5929,7 +5929,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Calcudoku es KenKen con el operador escrito primero; el puzle es el mismo.';
+      'Calcudoku es el mismo puzle que Jaulas de cálculo, con el operador escrito primero.';
 
   @override
   String get g60Objective =>

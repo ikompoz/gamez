@@ -266,7 +266,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game04Name => 'الثعبان';
 
   @override
-  String get game05Name => 'تتريس';
+  String get game05Name => 'الكتل المتساقطة';
 
   @override
   String get game06Name => 'لغز الخمسة عشر';
@@ -278,13 +278,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game08Name => 'نونوغرام';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'خمّن الكلمة';
 
   @override
   String get game10Name => 'أطفئ الأنوار';
 
   @override
-  String get game11Name => 'العقل المدبر';
+  String get game11Name => 'كاسر الشيفرة';
 
   @override
   String get game12Name => 'الإغراق اللوني';
@@ -299,7 +299,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game15Name => 'الأنابيب';
 
   @override
-  String get game16Name => 'سايمون يقول';
+  String get game16Name => 'صدى الألوان';
 
   @override
   String get game17Name => 'لعبة الذاكرة';
@@ -341,7 +341,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game29Name => 'شرائح النونوغرام';
 
   @override
-  String get game30Name => 'كين كين';
+  String get game30Name => 'أقفاص الحساب';
 
   @override
   String get game31Name => 'الحساب الحرفي';
@@ -476,13 +476,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game74Name => 'سوليتير الأوتاد';
 
   @override
-  String get game75Name => 'هاي-كيو';
+  String get game75Name => 'أوتاد المعيّن';
 
   @override
   String get game76Name => 'ساعة الذروة';
 
   @override
-  String get game77Name => 'حرّرني';
+  String get game77Name => 'هروب القطعة';
 
   @override
   String get game78Name => 'زحمة الموقف';
@@ -5869,7 +5869,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'كالكودوكو هي KenKen مع كتابة العملية أولًا، واللغز نفسه.';
+      'كالكودوكو هو اللغز نفسه مثل «أقفاص الحساب»، مع كتابة العملية أولًا.';
 
   @override
   String get g60Objective =>

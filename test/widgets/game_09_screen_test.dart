@@ -41,7 +41,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
-    expect(find.text('Wordle'), findsWidgets);
+    expect(find.text('Word Guess'), findsWidgets);
   });
 
   testWidgets('shows streak, tries and best pills', (tester) async {

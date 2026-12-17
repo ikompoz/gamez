@@ -271,7 +271,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get game04Name => 'Cobrinha';
 
   @override
-  String get game05Name => 'Tetris';
+  String get game05Name => 'Blocos em queda';
 
   @override
   String get game06Name => 'Jogo do 15';
@@ -283,13 +283,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get game08Name => 'Nonograma';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'Adivinhe a palavra';
 
   @override
   String get game10Name => 'Apague as luzes';
 
   @override
-  String get game11Name => 'Mastermind';
+  String get game11Name => 'Quebra-código';
 
   @override
   String get game12Name => 'Inundação';
@@ -304,7 +304,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get game15Name => 'Canos';
 
   @override
-  String get game16Name => 'Simon diz';
+  String get game16Name => 'Eco de cores';
 
   @override
   String get game17Name => 'Jogo da memória';
@@ -346,7 +346,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get game29Name => 'Fatias de nonograma';
 
   @override
-  String get game30Name => 'KenKen';
+  String get game30Name => 'Gaiolas de cálculo';
 
   @override
   String get game31Name => 'Criptoaritmética';
@@ -481,13 +481,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get game74Name => 'Resta Um';
 
   @override
-  String get game75Name => 'Hi-Q';
+  String get game75Name => 'Resta um em losango';
 
   @override
   String get game76Name => 'Hora do rush';
 
   @override
-  String get game77Name => 'Desbloqueie';
+  String get game77Name => 'Fuga do bloco';
 
   @override
   String get game78Name => 'Estacionamento lotado';
@@ -5910,7 +5910,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'Calcudoku é KenKen com o operador escrito primeiro; o quebra-cabeça é o mesmo.';
+      'Calcudoku é o mesmo quebra-cabeça que Gaiolas de cálculo, com o operador escrito primeiro.';
 
   @override
   String get g60Objective =>

@@ -76,7 +76,7 @@ void main() {
       await _pumpGame(tester);
 
       expect(find.byType(GameScaffold), findsOneWidget);
-      expect(find.text('Rush Hour'), findsOneWidget);
+      expect(find.text('Traffic Jam'), findsOneWidget);
     });
 
     testWidgets('shows level 1, its par and every vehicle', (tester) async {

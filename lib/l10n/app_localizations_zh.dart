@@ -255,7 +255,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get game04Name => '贪吃蛇';
 
   @override
-  String get game05Name => '俄罗斯方块';
+  String get game05Name => '下落方块';
 
   @override
   String get game06Name => '数字华容道';
@@ -267,13 +267,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get game08Name => '数织';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => '猜词';
 
   @override
   String get game10Name => '关灯游戏';
 
   @override
-  String get game11Name => '珠玑妙算';
+  String get game11Name => '颜色密码';
 
   @override
   String get game12Name => '颜色泛滥';
@@ -288,7 +288,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get game15Name => '水管';
 
   @override
-  String get game16Name => '西蒙说';
+  String get game16Name => '颜色回声';
 
   @override
   String get game17Name => '记忆翻牌';
@@ -471,7 +471,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get game76Name => '高峰时刻';
 
   @override
-  String get game77Name => '解锁我';
+  String get game77Name => '方块逃脱';
 
   @override
   String get game78Name => '停车场堵车';
@@ -5395,7 +5395,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get g59Tip2 => '从笼子和几乎填满的行交叉处开始——笼子缩小数字范围，行排除其余可能。';
 
   @override
-  String get g59Tip3 => 'Calcudoku 就是先写运算符的 KenKen，谜题本身相同。';
+  String get g59Tip3 => 'Calcudoku 与“聪明格”是同一种谜题，只是运算符写在前面。';
 
   @override
   String get g60Objective => '在每个区域里填入 1 到区域大小的数字，相邻的两格不能是同一个数。';

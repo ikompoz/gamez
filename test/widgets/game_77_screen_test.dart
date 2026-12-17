@@ -34,7 +34,7 @@ void main() {
     await _pumpGame(tester);
 
     expect(find.byType(GameScaffold), findsOneWidget);
-    expect(find.text('Unblock Me'), findsOneWidget);
+    expect(find.text('Block Escape'), findsOneWidget);
   });
 
   testWidgets('offers thirty levels', (tester) async {

@@ -268,7 +268,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get game04Name => 'साँप';
 
   @override
-  String get game05Name => 'टेट्रिस';
+  String get game05Name => 'गिरते ब्लॉक';
 
   @override
   String get game06Name => '15 पहेली';
@@ -280,13 +280,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get game08Name => 'नोनोग्राम';
 
   @override
-  String get game09Name => 'Wordle';
+  String get game09Name => 'शब्द पहचानो';
 
   @override
   String get game10Name => 'बत्ती बुझाओ';
 
   @override
-  String get game11Name => 'मास्टरमाइंड';
+  String get game11Name => 'कोड तोड़ो';
 
   @override
   String get game12Name => 'रंग बाढ़';
@@ -301,7 +301,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get game15Name => 'पाइप';
 
   @override
-  String get game16Name => 'साइमन कहता है';
+  String get game16Name => 'रंगों की गूँज';
 
   @override
   String get game17Name => 'जोड़ी याद करो';
@@ -343,7 +343,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get game29Name => 'नोनोग्राम स्लाइस';
 
   @override
-  String get game30Name => 'केनकेन';
+  String get game30Name => 'गणित पिंजरे';
 
   @override
   String get game31Name => 'अक्षर गणित';
@@ -478,13 +478,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get game74Name => 'पेग सॉलिटेयर';
 
   @override
-  String get game75Name => 'हाय-क्यू';
+  String get game75Name => 'हीरा खूँटी';
 
   @override
   String get game76Name => 'भीड़ का समय';
 
   @override
-  String get game77Name => 'मुझे निकालो';
+  String get game77Name => 'ब्लॉक निकालो';
 
   @override
   String get game78Name => 'पार्किंग जाम';
@@ -5817,7 +5817,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get g59Tip3 =>
-      'कैल्कुडोकू वही KenKen है जिसमें संक्रिया पहले लिखी जाती है; पहेली वही है।';
+      'कैल्कुडोकू वही पहेली है जो “गणित पिंजरे” है, बस संक्रिया पहले लिखी जाती है।';
 
   @override
   String get g60Objective =>

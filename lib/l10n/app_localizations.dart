@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @game05Name.
   ///
   /// In en, this message translates to:
-  /// **'Tetris'**
+  /// **'Falling Blocks'**
   String get game05Name;
 
   /// No description provided for @game06Name.
@@ -611,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @game07Name.
   ///
   /// In en, this message translates to:
-  /// **'Connect Four'**
+  /// **'Four in a Row'**
   String get game07Name;
 
   /// No description provided for @game08Name.
@@ -623,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @game09Name.
   ///
   /// In en, this message translates to:
-  /// **'Wordle'**
+  /// **'Word Guess'**
   String get game09Name;
 
   /// No description provided for @game10Name.
@@ -635,7 +635,7 @@ abstract class AppLocalizations {
   /// No description provided for @game11Name.
   ///
   /// In en, this message translates to:
-  /// **'Mastermind'**
+  /// **'Code Breaker'**
   String get game11Name;
 
   /// No description provided for @game12Name.
@@ -647,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @game13Name.
   ///
   /// In en, this message translates to:
-  /// **'Flow Free'**
+  /// **'Color Flows'**
   String get game13Name;
 
   /// No description provided for @game14Name.
@@ -665,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @game16Name.
   ///
   /// In en, this message translates to:
-  /// **'Simon Says'**
+  /// **'Color Echo'**
   String get game16Name;
 
   /// No description provided for @game17Name.
@@ -677,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @game18Name.
   ///
   /// In en, this message translates to:
-  /// **'Battleship'**
+  /// **'Sea Battle'**
   String get game18Name;
 
   /// No description provided for @game19Name.
@@ -743,13 +743,13 @@ abstract class AppLocalizations {
   /// No description provided for @game29Name.
   ///
   /// In en, this message translates to:
-  /// **'Picross Slice'**
+  /// **'Nonogram Slices'**
   String get game29Name;
 
   /// No description provided for @game30Name.
   ///
   /// In en, this message translates to:
-  /// **'KenKen'**
+  /// **'Math Cages'**
   String get game30Name;
 
   /// No description provided for @game31Name.
@@ -1019,25 +1019,25 @@ abstract class AppLocalizations {
   /// No description provided for @game75Name.
   ///
   /// In en, this message translates to:
-  /// **'Hi-Q'**
+  /// **'Diamond Pegs'**
   String get game75Name;
 
   /// No description provided for @game76Name.
   ///
   /// In en, this message translates to:
-  /// **'Rush Hour'**
+  /// **'Traffic Jam'**
   String get game76Name;
 
   /// No description provided for @game77Name.
   ///
   /// In en, this message translates to:
-  /// **'Unblock Me'**
+  /// **'Block Escape'**
   String get game77Name;
 
   /// No description provided for @game78Name.
   ///
   /// In en, this message translates to:
-  /// **'Parking Jam'**
+  /// **'Parking Chaos'**
   String get game78Name;
 
   /// No description provided for @game79Name.
@@ -9635,7 +9635,7 @@ abstract class AppLocalizations {
   /// No description provided for @g59Tip3.
   ///
   /// In en, this message translates to:
-  /// **'Calcudoku is KenKen with the operator written first; the puzzle is the same.'**
+  /// **'Calcudoku is the same puzzle as Math Cages, with the operator written first.'**
   String get g59Tip3;
 
   /// No description provided for @g60Objective.
