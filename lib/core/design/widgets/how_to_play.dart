@@ -140,7 +140,7 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LookHeading(heading.toUpperCase(), level: LookHeadingLevel.section),
+        LookHeading(context.capitals(heading), level: LookHeadingLevel.section),
         const SizedBox(height: Insets.sm),
         child,
       ],

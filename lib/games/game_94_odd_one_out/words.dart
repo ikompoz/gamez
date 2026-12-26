@@ -6,6 +6,8 @@
 // words that could be read two ways are left out.
 library;
 
+import 'words_languages.dart';
+
 /// The groups a word round can be built on.
 enum WordGroup {
   fruits,
@@ -2413,4 +2415,5 @@ const Map<String, WordGroups> kOddWords = {
     ],
     WordGroup.weather: ['雨', '雪', '冰雹', '雾', '风', '雷', '霜', '毛毛雨', '雷雨', '闪电'],
   },
+  ...kOddWordsByLanguage,
 };

@@ -25,6 +25,10 @@ const _english = <String, String>{
       'the English crosswords: their clues are word content',
   'lib/games/game_21_crossword/puzzles_languages.dart':
       "each language's crosswords and clues: word content, not UI copy",
+  'lib/games/game_21_crossword/clues_languages.dart':
+      "each language's crossword clues: word content, not UI copy",
+  'lib/games/game_94_odd_one_out/words_languages.dart':
+      "each language's own words: word content, not UI copy",
   'lib/app/looks/look_type.dart': 'font family names',
   'lib/app/looks/specs/comic_look.dart': 'font family names',
 };
@@ -39,7 +43,7 @@ void main() {
       stray,
       isEmpty,
       reason:
-          'Put these in lib/l10n/app_en.arb and its 10 translations '
+          'Put these in lib/l10n/app_en.arb and its translations '
           '(dart run tool/l10n_add.dart), or mark a literal that is not copy '
           'with // l10n-ignore:\n${stray.take(40).join('\n')}'
           "${stray.length > 40 ? '\n…and ${stray.length - 40} more' : ''}",

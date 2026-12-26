@@ -29,6 +29,25 @@ const Map<String, String> _fontLicences = {
   'Noto Sans SC': 'OFL_notosanssc.txt',
   'Baloo 2': 'OFL_baloo2.txt',
   'Mukta': 'OFL_mukta.txt',
+  'Comic Relief': 'OFL_comicrelief.txt',
+  'Mali': 'OFL_mali.txt',
+  'Fredoka': 'OFL_fredoka.txt',
+  'Noto Sans Armenian': 'OFL_notosansarmenian.txt',
+  'Noto Sans Georgian': 'OFL_notosansgeorgian.txt',
+  'Zen Maru Gothic': 'OFL_zenmarugothic.txt',
+  'Jua': 'OFL_jua.txt',
+  'Baloo Da 2': 'OFL_balooda2.txt',
+  'Baloo Thambi 2': 'OFL_baloothambi2.txt',
+  'Baloo Tammudu 2': 'OFL_balootammudu2.txt',
+  'Baloo Bhai 2': 'OFL_baloobhai2.txt',
+  'Baloo Tamma 2': 'OFL_balootamma2.txt',
+  'Baloo Chettan 2': 'OFL_baloochettan2.txt',
+  'Baloo Paaji 2': 'OFL_baloopaaji2.txt',
+  'Noto Sans Sinhala': 'OFL_notosanssinhala.txt',
+  'Noto Sans Ethiopic': 'OFL_notosansethiopic.txt',
+  'Noto Sans Khmer': 'OFL_notosanskhmer.txt',
+  'Noto Sans Lao': 'OFL_notosanslao.txt',
+  'Noto Sans Myanmar': 'OFL_notosansmyanmar.txt',
 };
 
 Future<void> main() async {
@@ -85,7 +104,8 @@ class GamezApp extends StatelessWidget {
           themeMode: theme.themeMode,
           // The player's language, else the device's first one the app has.
           locale: locale.locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: kLocalizationsDelegates,
+          localeListResolutionCallback: resolveAppLocale,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => LookTextScale(
             size: theme.textSize,
@@ -99,7 +119,7 @@ class GamezApp extends StatelessWidget {
 }
 
 /// Re-themes Material text in the language's own face where the look's
-/// faces lack its script (Cyrillic, Arabic, Devanagari, Chinese); elsewhere
+/// faces lack its script (Cyrillic, Arabic, Thai, Chinese…); elsewhere
 /// the app's theme stands as it is.
 class _ScriptTheme extends StatelessWidget {
   const _ScriptTheme({required this.theme, required this.child});

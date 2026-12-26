@@ -1,4 +1,4 @@
-// Adds or updates strings in all 11 ARB files at once, so no locale falls
+// Adds or updates strings in every ARB file at once, so no locale falls
 // behind.
 //
 // Usage: dart run tool/l10n_add.dart path/to/strings.json [--replace]
@@ -10,12 +10,12 @@
 //     "g01Objective": {
 //       "en": "Merge tiles to make {target}.",
 //       "es": "…", "de": "…", "fr": "…", "it": "…", "pt": "…",
-//       "ru": "…", "ar": "…", "hi": "…", "id": "…", "zh": "…",
+//       "ru": "…", "ar": "…", "hi": "…", "id": "…", "zh": "…", and every other app_<code>.arb,
 //       "@": {"placeholders": {"target": {"type": "int"}}}
 //     }
 //   }
 //
-// Every key needs all 11 locales or nothing is written. A new key is
+// Every key needs every locale or nothing is written. A new key is
 // appended; an existing key with a different English text is refused
 // unless --replace is given (changing the English means re-translating).
 // Metadata goes into app_en.arb only. Run `flutter gen-l10n` afterwards.
@@ -27,8 +27,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-const locales = [
-  'en', 'es', 'de', 'fr', 'it', 'pt', 'ru', 'ar', 'hi', 'id', 'zh', //
+/// Every `app_<code>.arb`, English first.
+final List<String> locales = [
+  'en',
+  ...[
+    for (final f in Directory('lib/l10n').listSync())
+      ?RegExp(r'app_(\w+)\.arb$').firstMatch(f.path)?.group(1),
+  ].where((l) => l != 'en').toList()..sort(),
 ];
 
 void main(List<String> args) {

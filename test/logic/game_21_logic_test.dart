@@ -1,6 +1,7 @@
 // Tests for Mini Crossword — exercises the REAL implementation from
 // package:gamez. See docs/PRODUCTION_PLAN.md §2.1.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamez/games/game_21_crossword/clues_languages.dart';
 import 'package:gamez/games/game_21_crossword/logic.dart';
 
 /// Types the whole solution into the grid.
@@ -594,6 +595,43 @@ void main() {
         }
       }
       expect(crosswordPuzzles('xx'), same(kCrosswordPuzzles));
+    });
+
+    test('every other language has its own clue for every English answer', () {
+      for (final lang in kCrosswordClues.keys) {
+        final set = crosswordPuzzles(lang);
+        expect(set, hasLength(kCrosswordPuzzles.length), reason: lang);
+        expect(kCrosswordClues[lang], hasLength(set.length), reason: lang);
+        for (final (i, puzzle) in set.indexed) {
+          final english = kCrosswordPuzzles[i];
+          expect(puzzle.grid, english.grid, reason: lang);
+          final clues = [...puzzle.across, ...puzzle.down];
+          expect(
+            kCrosswordClues[lang]![i],
+            hasLength(clues.length + 1),
+            reason: '$lang ${english.name}',
+          );
+          expect(
+            [for (final c in clues) c.answer],
+            [
+              for (final c in [...english.across, ...english.down]) c.answer,
+            ],
+            reason: lang,
+          );
+          for (final clue in clues) {
+            expect(
+              clue.text.trim(),
+              isNotEmpty,
+              reason: '$lang ${clue.answer}',
+            );
+            expect(
+              clue.text.toUpperCase().split(RegExp(r'[^A-Z]+')),
+              isNot(contains(clue.answer)),
+              reason: '$lang gives ${clue.answer} away',
+            );
+          }
+        }
+      }
     });
   });
 }

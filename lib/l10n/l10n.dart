@@ -4,7 +4,10 @@
 // Unauthorized copying, distribution, modification, or use of this software,
 // in whole or in part, is strictly prohibited without prior written permission
 // from the copyright holder.
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
+import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_localizations.dart';
 
@@ -24,7 +27,113 @@ const Map<String, String> kLocaleNativeNames = {
   'hi': 'हिन्दी',
   'id': 'Bahasa Indonesia',
   'zh': '中文',
+  // The rest by their English names.
+  'af': 'Afrikaans',
+  'sq': 'Shqip',
+  'am': 'አማርኛ',
+  'hy': 'Հայերեն',
+  'bn': 'বাংলা',
+  'eu': 'Euskara',
+  'be': 'Беларуская',
+  'bg': 'Български',
+  'my': 'မြန်မာ',
+  'ca': 'Català',
+  'hr': 'Hrvatski',
+  'cs': 'Čeština',
+  'da': 'Dansk',
+  'nl': 'Nederlands',
+  'et': 'Eesti',
+  'fil': 'Filipino',
+  'fi': 'Suomi',
+  'gl': 'Galego',
+  'ka': 'ქართული',
+  'el': 'Ελληνικά',
+  'gu': 'ગુજરાતી',
+  'he': 'עברית',
+  'hu': 'Magyar',
+  'is': 'Íslenska',
+  'ja': '日本語',
+  'kn': 'ಕನ್ನಡ',
+  'kk': 'Қазақша',
+  'km': 'ខ្មែរ',
+  'ko': '한국어',
+  'ky': 'Кыргызча',
+  'lo': 'ລາວ',
+  'lv': 'Latviešu',
+  'lt': 'Lietuvių',
+  'mk': 'Македонски',
+  'ms': 'Bahasa Melayu',
+  'ml': 'മലയാളം',
+  'mr': 'मराठी',
+  'mn': 'Монгол',
+  'ne': 'नेपाली',
+  'no': 'Norsk',
+  'fa': 'فارسی',
+  'pl': 'Polski',
+  'pa': 'ਪੰਜਾਬੀ',
+  'ro': 'Română',
+  'rm': 'Rumantsch',
+  'sr': 'Српски',
+  'si': 'සිංහල',
+  'sk': 'Slovenčina',
+  'sl': 'Slovenščina',
+  'sw': 'Kiswahili',
+  'sv': 'Svenska',
+  'ta': 'தமிழ்',
+  'te': 'తెలుగు',
+  'th': 'ไทย',
+  'tr': 'Türkçe',
+  'uk': 'Українська',
+  'ur': 'اردو',
+  'vi': 'Tiếng Việt',
 };
+
+/// The languages that read right to left.
+const Set<String> kRightToLeftLanguages = {'ar', 'fa', 'he', 'ur'};
+
+/// The app's language for a device that lists [preferred], best first.
+///
+/// Phones call Norwegian `nb` (Bokmål) or `nn` (Nynorsk); the app's file is
+/// `no`. Everything else is Flutter's own matching.
+Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) =>
+    basicLocaleListResolution([
+      for (final l in preferred ?? const <Locale>[])
+        l.languageCode == 'nb' || l.languageCode == 'nn'
+            ? const Locale('no')
+            : l,
+    ], supported);
+
+/// The app's strings and Flutter's own (Back, Copy, Paste…).
+///
+/// Flutter has none in Romansh: there they come in German, which every
+/// Romansh speaker reads.
+const List<LocalizationsDelegate<dynamic>> kLocalizationsDelegates = [
+  ...AppLocalizations.localizationsDelegates,
+  _GermanWhereMissing<MaterialLocalizations>(
+    GlobalMaterialLocalizations.delegate,
+  ),
+  _GermanWhereMissing<CupertinoLocalizations>(
+    GlobalCupertinoLocalizations.delegate,
+  ),
+  _GermanWhereMissing<WidgetsLocalizations>(
+    GlobalWidgetsLocalizations.delegate,
+  ),
+];
+
+class _GermanWhereMissing<T> extends LocalizationsDelegate<T> {
+  const _GermanWhereMissing(this.inner);
+
+  final LocalizationsDelegate<T> inner;
+
+  @override
+  bool isSupported(Locale locale) => !inner.isSupported(locale);
+
+  @override
+  Future<T> load(Locale locale) => inner.load(const Locale('de'));
+
+  @override
+  bool shouldReload(_GermanWhereMissing<T> old) => false;
+}
 
 /// A difficulty level's name, from the games' `easy`, `medium`, `normal` and
 /// `hard` enum values.
@@ -82,6 +191,27 @@ String cardName(AppLocalizations l, int rank, Enum suit) =>
 String joinStates(AppLocalizations l, List<String> parts) =>
     parts.reduce(l.commonCellState);
 
+/// Languages whose letters join up in a word: letter spacing pulls them
+/// apart.
+const Set<String> _joinedLetters = {
+  'ar', 'fa', 'ur', 'hi', 'mr', 'ne', 'bn', 'pa', //
+};
+
+/// [text] in capitals, as [languageCode] writes them: Turkish keeps the dot
+/// of its i, and Greek drops its accents. Unchanged in a script without
+/// capitals.
+String capitalsIn(String languageCode, String text) => switch (languageCode) {
+  'tr' => text.replaceAll('i', 'İ').toUpperCase(),
+  'el' => text.toUpperCase().replaceAllMapped(
+    RegExp('[ΆΈΉΊΌΎΏΐΰ]'),
+    (m) => const {
+      'Ά': 'Α', 'Έ': 'Ε', 'Ή': 'Η', 'Ί': 'Ι', 'Ό': 'Ο', //
+      'Ύ': 'Υ', 'Ώ': 'Ω', 'ΐ': 'Ϊ', 'ΰ': 'Ϋ',
+    }[m[0]]!,
+  ),
+  _ => text.toUpperCase(),
+};
+
 final AppLocalizations _english = lookupAppLocalizations(const Locale('en'));
 
 extension L10nContext on BuildContext {
@@ -95,11 +225,20 @@ extension L10nContext on BuildContext {
   String get languageCode =>
       Localizations.maybeLocaleOf(this)?.languageCode ?? 'en';
 
+  /// [text] in the current language's capitals ([capitalsIn]).
+  String capitals(String text) => capitalsIn(languageCode, text);
+
+  /// [spacing] between letters, or none where the letters of a word join up.
+  double letterSpacing(double spacing) =>
+      _joinedLetters.contains(languageCode) ? 0 : spacing;
+
   /// The direction the current language reads in.
   ///
   /// A board is laid out left to right in every language, so inside one
   /// `Directionality.of` says LTR; text chrome there (a heading, a legend)
   /// wraps itself in this to read the language's way.
   TextDirection get languageDirection =>
-      languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr;
+      kRightToLeftLanguages.contains(languageCode)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
 }

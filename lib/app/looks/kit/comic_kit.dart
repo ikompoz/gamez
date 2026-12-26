@@ -559,10 +559,13 @@ class ComicKit extends DefaultKit {
     Widget text(TextStyle style) => refitOnFontLoad(
       (_) => AutoSizeText(
         look.text.headingCase(props.text),
+        // Measured as it is drawn: Malayalam joins its letters differently
+        // when the language is known.
+        locale: Localizations.maybeLocaleOf(context),
         style: style,
         maxLines: props.maxLines,
         // Whole numbers only: the widget steps through sizes one by one.
-        minFontSize: math.min(10, size.floorToDouble()),
+        minFontSize: math.min(8, size.floorToDouble()),
         textAlign: props.textAlign,
         overflow: TextOverflow.ellipsis,
       ),

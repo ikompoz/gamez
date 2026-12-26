@@ -395,7 +395,7 @@ class _PreviewSlot extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          label.toUpperCase(),
+          context.capitals(label),
           textAlign: TextAlign.center,
           style: theme.textTheme.labelSmall,
           textDirection: context.languageDirection,

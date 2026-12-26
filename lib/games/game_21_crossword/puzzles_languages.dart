@@ -3,15 +3,41 @@
 // Spanish, German, French, Italian, Portuguese, Russian and Indonesian have
 // their own grids: a lattice of three across and three down five-letter
 // words, found by a solver over each language's everyday words and clued
-// by hand. Arabic, Hindi and Chinese play the English grids with the clues
-// in their own language.
+// by hand. Every other language plays the English grids with the clues in its
+// own language: Arabic, Hindi and Chinese here, the rest in
+// clues_languages.dart.
 library;
 
+import 'clues_languages.dart';
 import 'puzzles.dart';
 
 /// The puzzles for [languageCode]; English for a language without its own.
 List<CrosswordPuzzle> crosswordPuzzles(String languageCode) =>
-    kCrosswordByLanguage[languageCode] ?? kCrosswordPuzzles;
+    kCrosswordByLanguage[languageCode] ??
+    _withClues[languageCode] ??
+    kCrosswordPuzzles;
+
+/// The English grids with each language's clues.
+final Map<String, List<CrosswordPuzzle>> _withClues = {
+  for (final MapEntry(key: code, value: puzzles) in kCrosswordClues.entries)
+    code: [
+      for (final (i, puzzle) in kCrosswordPuzzles.indexed)
+        _reclued(puzzle, puzzles[i]),
+    ],
+};
+
+CrosswordPuzzle _reclued(CrosswordPuzzle puzzle, List<String> texts) {
+  final clues = [
+    for (final (i, clue) in [...puzzle.across, ...puzzle.down].indexed)
+      Clue(number: clue.number, answer: clue.answer, text: texts[i + 1]),
+  ];
+  return CrosswordPuzzle(
+    name: texts.first,
+    grid: puzzle.grid,
+    across: clues.sublist(0, puzzle.across.length),
+    down: clues.sublist(puzzle.across.length),
+  );
+}
 
 /// The keyboard rows for [languageCode].
 List<String> crosswordKeyRows(String languageCode) =>

@@ -7,7 +7,7 @@
 // Guards the localization invariants from CLAUDE.md (ported from Coursor's
 // test of the same name):
 //
-//   * every key in app_en.arb exists in all 10 other locale files
+//   * every key in app_en.arb exists in every other locale file
 //   * no locale file carries stray keys the template lacks
 //   * @-metadata lives only in the template
 //   * placeholders match across locales, so a translation cannot silently drop
@@ -33,7 +33,68 @@ const _requiredLocales = [
   'hi',
   'id',
   'zh',
+  'af',
+  'sq',
+  'am',
+  'hy',
+  'bn',
+  'eu',
+  'be',
+  'bg',
+  'my',
+  'ca',
+  'hr',
+  'cs',
+  'da',
+  'nl',
+  'et',
+  'fil',
+  'fi',
+  'gl',
+  'ka',
+  'el',
+  'gu',
+  'he',
+  'hu',
+  'is',
+  'ja',
+  'kn',
+  'kk',
+  'km',
+  'ko',
+  'ky',
+  'lo',
+  'lv',
+  'lt',
+  'mk',
+  'ms',
+  'ml',
+  'mr',
+  'mn',
+  'ne',
+  'no',
+  'fa',
+  'pl',
+  'pa',
+  'ro',
+  'rm',
+  'sr',
+  'si',
+  'sk',
+  'sl',
+  'sw',
+  'sv',
+  'ta',
+  'te',
+  'th',
+  'tr',
+  'uk',
+  'ur',
+  'vi',
 ];
+
+/// iOS and Android call Norwegian `nb`; the ARB file is `app_no.arb`.
+String _appCode(String platform) => platform == 'nb' ? 'no' : platform;
 
 final _l10nDir = Directory('lib/l10n');
 
@@ -113,7 +174,7 @@ void main() {
     expect(
       {
         for (final m in RegExp(r'<string>([\w-]+)</string>').allMatches(ios))
-          m.group(1)!.split('-').first,
+          _appCode(m.group(1)!.split('-').first),
       },
       _requiredLocales.toSet(),
       reason: 'CFBundleLocalizations in ios/Runner/Info.plist',
@@ -124,7 +185,7 @@ void main() {
     expect(
       {
         for (final m in RegExp(r'android:name="([\w-]+)"').allMatches(xml))
-          m.group(1)!,
+          _appCode(m.group(1)!),
       },
       _requiredLocales.toSet(),
       reason: 'android/app/src/main/res/xml/locales_config.xml',

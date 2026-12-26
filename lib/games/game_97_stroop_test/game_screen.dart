@@ -198,7 +198,7 @@ class _GameScreenState extends State<GameScreen> {
                     )
                   : Semantics(
                       label: l.g97WordInInk(
-                        inkName(l, s.trial.word).toUpperCase(),
+                        context.capitals(inkName(l, s.trial.word)),
                         inkName(l, s.trial.ink),
                       ),
                       excludeSemantics: true,
@@ -208,11 +208,11 @@ class _GameScreenState extends State<GameScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(Insets.lg),
                             child: Text(
-                              inkName(l, s.trial.word).toUpperCase(),
+                              context.capitals(inkName(l, s.trial.word)),
                               style: TextStyle(
                                 fontSize: 64,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: 4,
+                                letterSpacing: context.letterSpacing(4),
                                 color: _inkColours[s.trial.ink],
                               ),
                               textDirection: context.languageDirection,
@@ -259,11 +259,11 @@ class _GameScreenState extends State<GameScreen> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        inkName(l, ink).toUpperCase(),
-                        style: const TextStyle(
+                        context.capitals(inkName(l, ink)),
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1,
+                          letterSpacing: context.letterSpacing(1),
                         ),
                         textDirection: context.languageDirection,
                       ),

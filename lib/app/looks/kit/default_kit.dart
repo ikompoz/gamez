@@ -1459,13 +1459,16 @@ class DefaultKit extends LookKit {
       child: refitOnFontLoad(
         (_) => AutoSizeText(
           look.text.headingCase(props.text),
+          // Measured as it is drawn: Malayalam joins its letters differently
+          // when the language is known.
+          locale: Localizations.maybeLocaleOf(context),
           style: look.text.display(
             size,
             color: props.color ?? look.colors.tint(props.accent),
           ),
           maxLines: props.maxLines,
           // Whole numbers only: the widget steps through sizes one by one.
-          minFontSize: math.min(10, size.floorToDouble()),
+          minFontSize: math.min(8, size.floorToDouble()),
           textAlign: props.textAlign,
           overflow: TextOverflow.ellipsis,
         ),

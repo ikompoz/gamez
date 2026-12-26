@@ -1,4 +1,7 @@
-# Localization plan — 11 languages
+# Localization plan — 69 languages
+
+The first eleven came first (phases L0–L13 below); 58 more followed on
+2026-12-26 (last section).
 
 Gamez ships in the same UI languages as Coursor: **en, es, de, fr, it, pt, ru,
 ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
@@ -208,3 +211,28 @@ ar, hi, id, zh**. The rules that bind every change are in CLAUDE.md
   the gallery only; devices fall back to a system font. `flutter analyze`
   of the whole project still reports the two errors in
   `integration_test/perf_test.dart` noted under L0.
+
+## 58 more languages (2026-12-26)
+
+Every language of Google Play's list except Azerbaijani (left out: user's
+decision), so 69 in all. Armenian is in.
+
+- **Translation:** one Sonnet agent per language wrote all 2,478 strings, the
+  Odd One Out words and the crossword clues. A script checked keys,
+  placeholders, plural forms, name and colour clashes and lengths. **No native
+  speaker has read them.** The agents asked for a look at: game names that were
+  coined, chess and card terms, crossword clues, Odd One Out words, sentences
+  built around a placeholder (Einstein's Riddle, shape descriptions).
+- **Word games:** English words, as in ar / hi / zh; the crossword clues are
+  translated (`clues_languages.dart`). Odd One Out and Stroop are native.
+- **Fonts:** 19 new ones, bold only. Noto Sans SC (zh, 10.5 MB before), Zen
+  Maru Gothic (ja) and Jua (ko) hold only the characters in use: `tool/subset_fonts.py`.
+- **Right to left:** he, fa and ur besides ar (`kRightToLeftLanguages`).
+- **Capitals and letter spacing** follow the language: `context.capitals`,
+  `context.letterSpacing`.
+- **Bug fixed:** a phone in a language the app lacks opened it in Arabic, the
+  first of the alphabetical list. `preferred-supported-locales` puts English
+  first.
+- **Not done:** Traditional Chinese, European Portuguese and other regional
+  variants; native words for the letter games; store listings that still say
+  the app has 11 languages.

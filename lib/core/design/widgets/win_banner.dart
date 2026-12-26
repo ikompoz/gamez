@@ -204,7 +204,7 @@ class _WinBannerState extends State<WinBanner> {
                             style: look.text.label(
                               12,
                               color: colors.onAccent,
-                              letterSpacing: 0.6,
+                              letterSpacing: context.letterSpacing(0.6),
                             ),
                           ),
                         ),

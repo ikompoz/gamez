@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../app/looks/kit/default_kit.dart';
 import '../../../app/looks/look_theme.dart';
 import '../tokens.dart';
@@ -139,11 +140,11 @@ class ScorePill extends StatelessWidget {
                   const SizedBox(width: Insets.xs),
                 ],
                 Text(
-                  label.toUpperCase(),
+                  context.capitals(label),
                   style: look.text.label(
                     compact ? 10 : 11,
                     color: labelColor,
-                    letterSpacing: 0.6,
+                    letterSpacing: context.letterSpacing(0.6),
                   ),
                 ),
               ],
@@ -154,7 +155,9 @@ class ScorePill extends StatelessWidget {
                 size: compact ? 16 : 21,
                 color: foreground,
                 weight: FontWeight.w900,
-              ),
+                // Nunito has no letters for the unit in "45 s" in many
+                // scripts: they come from the language's own face.
+              ).copyWith(fontFamilyFallback: [?look.text.body(1).fontFamily]),
             ),
           ],
         ),

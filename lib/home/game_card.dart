@@ -93,6 +93,9 @@ class GameCard extends StatelessWidget {
                   // A long name in some languages shrinks before it is cut.
                   child: AutoSizeText(
                     name,
+                    // Measured as it is drawn: Malayalam joins its letters differently
+                    // when the language is known.
+                    locale: Localizations.maybeLocaleOf(context),
                     maxLines: 1,
                     minFontSize: 11,
                     overflow: TextOverflow.ellipsis,

@@ -179,10 +179,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
           const SizedBox(height: Insets.sm),
           Text(
-            topicName(l, _game.category).toUpperCase(),
+            context.capitals(topicName(l, _game.category)),
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              letterSpacing: 1.2,
+              letterSpacing: context.letterSpacing(1.2),
             ),
             textDirection: context.languageDirection,
           ),

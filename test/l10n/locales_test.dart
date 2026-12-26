@@ -43,7 +43,9 @@ void main() {
       expect(find.text(kGames.first.localName(l)), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.text(l.homeTagline))),
-        code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        kRightToLeftLanguages.contains(code)
+            ? TextDirection.rtl
+            : TextDirection.ltr,
       );
 
       await tester.tap(find.byTooltip(l.settingsTitle));
@@ -134,13 +136,20 @@ void main() {
     },
   );
 
-  test('a phone in a language the app lacks gets English', () {
-    expect(
-      basicLocaleListResolution(const [
-        Locale('az'),
-      ], AppLocalizations.supportedLocales),
-      const Locale('en'),
-    );
+  test('capitals follow the language', () {
+    expect(capitalsIn('en', 'time'), 'TIME');
+    expect(capitalsIn('tr', 'ipucu sırası'), 'İPUCU SIRASI');
+    expect(capitalsIn('el', 'Κινήσεις'), 'ΚΙΝΗΣΕΙΣ');
+    expect(capitalsIn('ka', 'ქულა'), 'ქულა');
+  });
+
+  test('a phone set to Norwegian gets Norwegian', () {
+    Locale pick(List<Locale> device) =>
+        resolveAppLocale(device, AppLocalizations.supportedLocales);
+    expect(pick(const [Locale('nb', 'NO')]), const Locale('no'));
+    expect(pick(const [Locale('nn')]), const Locale('no'));
+    expect(pick(const [Locale('az'), Locale('de')]), const Locale('de'));
+    expect(pick(const [Locale('az')]), const Locale('en'));
   });
 
   test('every palette colour has its own name in every language', () {

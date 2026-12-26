@@ -657,8 +657,11 @@ String riddleValuePhrase(AppLocalizations l, String id) => switch (id) {
   _ => id,
 };
 
-String _capitalized(String s) =>
-    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+/// [s] with a capital first letter; Turkish keeps the dot of its i.
+String _capitalized(AppLocalizations l, String s) => s.isEmpty
+    ? s
+    : (l.localeName == 'tr' && s[0] == 'i' ? 'İ' : s[0].toUpperCase()) +
+          s.substring(1);
 
 /// How [clue] reads. The classic riddle keeps its own famous wording; a
 /// dealt one is built from the clue's kind and the two values it names.
@@ -679,7 +682,7 @@ String clueText(AppLocalizations l, Riddle riddle, Clue clue) {
     ),
     ClueKind.nextTo => l.g51ClueNextTo(a, who(clue.categoryB, clue.valueB)),
   };
-  return _capitalized(text);
+  return _capitalized(l, text);
 }
 
 String? _classicClue(AppLocalizations l, int index) => switch (index) {
@@ -712,5 +715,5 @@ String riddleQuestion(AppLocalizations l, Riddle riddle) {
 /// The question and its answer, e.g. "Who owns the fish? The German."
 String riddleAnswer(AppLocalizations l, EinsteinRiddleGame game) => l.g51Solved(
   riddleQuestion(l, game.riddle),
-  _capitalized(riddleValuePhrase(l, game.questionAnswer)),
+  _capitalized(l, riddleValuePhrase(l, game.questionAnswer)),
 );
