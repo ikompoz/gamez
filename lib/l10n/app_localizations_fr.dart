@@ -9717,6 +9717,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsRateSubtitle => 'Laisse une note ou un avis sur le store.';
 
   @override
-  String get settingsRateCouldNotOpen =>
+  String get storeCouldNotOpen =>
       'Impossible d\'ouvrir la page du store pour le moment.';
+
+  @override
+  String get updateTitle => 'Mise à jour disponible';
+
+  @override
+  String get updateBody =>
+      'Une nouvelle version de Gamez est sortie. Tes scores et ta progression sont conservés.';
+
+  @override
+  String get updateNow => 'Mettre à jour';
+
+  @override
+  String get updateLater => 'Plus tard';
+
+  @override
+  String get updateRequiredTitle => 'Mise à jour requise';
+
+  @override
+  String get updateRequiredBody =>
+      'Cette version de Gamez n\'est plus prise en charge. Mets-la à jour pour continuer à jouer. Tes scores et ta progression sont conservés.';
 }

@@ -2471,5 +2471,11 @@
   "g21Key": "Tecla {letter}",
   "settingsRate": "Avaliar o Gamez",
   "settingsRateSubtitle": "Deixe uma nota ou uma avaliação na loja.",
-  "settingsRateCouldNotOpen": "Não foi possível abrir a página da loja agora."
+  "storeCouldNotOpen": "Não foi possível abrir a página da loja agora.",
+  "updateTitle": "Atualização disponível",
+  "updateBody": "Saiu uma nova versão do Gamez. Suas pontuações e seu progresso continuam salvos.",
+  "updateNow": "Atualizar agora",
+  "updateLater": "Mais tarde",
+  "updateRequiredTitle": "Atualização necessária",
+  "updateRequiredBody": "Esta versão do Gamez não é mais compatível. Atualize para continuar jogando. Suas pontuações e seu progresso continuam salvos."
 }

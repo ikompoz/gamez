@@ -9171,6 +9171,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRateSubtitle => 'Beri nilai atau ulasan di toko aplikasi.';
 
   @override
-  String get settingsRateCouldNotOpen =>
-      'Halaman toko tidak bisa dibuka saat ini.';
+  String get storeCouldNotOpen => 'Halaman toko tidak bisa dibuka saat ini.';
+
+  @override
+  String get updateTitle => 'Pembaruan tersedia';
+
+  @override
+  String get updateBody =>
+      'Versi baru Gamez sudah tersedia. Skor dan progresmu tetap tersimpan.';
+
+  @override
+  String get updateNow => 'Perbarui sekarang';
+
+  @override
+  String get updateLater => 'Nanti';
+
+  @override
+  String get updateRequiredTitle => 'Pembaruan diperlukan';
+
+  @override
+  String get updateRequiredBody =>
+      'Versi Gamez ini sudah tidak didukung. Perbarui untuk terus bermain. Skor dan progresmu tetap tersimpan.';
 }

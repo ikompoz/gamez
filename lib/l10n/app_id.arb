@@ -2471,5 +2471,11 @@
   "g21Key": "Tombol {letter}",
   "settingsRate": "Beri nilai Gamez",
   "settingsRateSubtitle": "Beri nilai atau ulasan di toko aplikasi.",
-  "settingsRateCouldNotOpen": "Halaman toko tidak bisa dibuka saat ini."
+  "storeCouldNotOpen": "Halaman toko tidak bisa dibuka saat ini.",
+  "updateTitle": "Pembaruan tersedia",
+  "updateBody": "Versi baru Gamez sudah tersedia. Skor dan progresmu tetap tersimpan.",
+  "updateNow": "Perbarui sekarang",
+  "updateLater": "Nanti",
+  "updateRequiredTitle": "Pembaruan diperlukan",
+  "updateRequiredBody": "Versi Gamez ini sudah tidak didukung. Perbarui untuk terus bermain. Skor dan progresmu tetap tersimpan."
 }

@@ -9655,6 +9655,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Deja una valoración o una reseña en la tienda.';
 
   @override
-  String get settingsRateCouldNotOpen =>
+  String get storeCouldNotOpen =>
       'No se pudo abrir la página de la tienda en este momento.';
+
+  @override
+  String get updateTitle => 'Actualización disponible';
+
+  @override
+  String get updateBody =>
+      'Hay una nueva versión de Gamez. Tus puntuaciones y tu progreso se conservan.';
+
+  @override
+  String get updateNow => 'Actualizar ahora';
+
+  @override
+  String get updateLater => 'Más tarde';
+
+  @override
+  String get updateRequiredTitle => 'Actualización necesaria';
+
+  @override
+  String get updateRequiredBody =>
+      'Esta versión de Gamez ya no es compatible. Actualízala para seguir jugando. Tus puntuaciones y tu progreso se conservan.';
 }

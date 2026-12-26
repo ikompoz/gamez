@@ -41,8 +41,14 @@ Each agent implementing a game should read its entry here to understand scope an
 - Events: `game_open` (`game` = slug, from `GameCard`) and `game_end` (`game`, `outcome` won/lost/draw, `new_record`, from `WinBanner`). Log new events through `Analytics.instance.log`.
 - No advertising ID: `AndroidManifest.xml` removes the AD_ID and ad-services permissions that Analytics merges in, and turns off its ad ID collection.
 
+### Remote Config
+- All keys are optional; without them (or offline) the app uses its defaults. Read them through `Analytics.instance.remoteInt` / `remoteString`.
+- `latest_version` (e.g. `1.2.0`): older apps show an "Update available" prompt, again after 3 days. `min_supported_version`: older apps are blocked until updated. Empty means off. Set either only once that version is live in **both** stores, or add a per-platform condition in the Firebase console.
+- `review_first_good_round` (5) and `review_days_between_asks` (30): the store review timing.
+- `lib/services/app_update.dart` decides, `lib/home/update_gate.dart` shows it: only on Home, never over a game, and only with values fetched this launch, so an offline player is never blocked.
+
 ### Store review
-- `lib/services/store_review.dart`, Quizl's rule: only the store's own review card (`in_app_review`), 1.6 s after a good round (a win or a new record, counted by `WinBanner`), first at the 5th good round, then at most every 30 days, and never again once the player opened the store page from Settings → Rate Gamez. No dialog of ours before the card: both stores advise against it.
+- `lib/services/store_review.dart`, Quizl's rule: only the store's own review card (`in_app_review`), 1.6 s after a good round (a win or a new record, counted by `WinBanner`), first at the 5th good round, then at most every 30 days (Remote Config can change both), and never again once the player opened the store page from Settings → Rate Gamez. No dialog of ours before the card: both stores advise against it.
 - Only `main()` starts it, so tests and marketing captures never ask.
 
 ### Builds and releases

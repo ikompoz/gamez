@@ -2471,5 +2471,11 @@
   "g21Key": "المفتاح {letter}",
   "settingsRate": "قيّم Gamez",
   "settingsRateSubtitle": "اترك تقييمًا أو مراجعة في المتجر.",
-  "settingsRateCouldNotOpen": "تعذّر فتح صفحة المتجر الآن."
+  "storeCouldNotOpen": "تعذّر فتح صفحة المتجر الآن.",
+  "updateTitle": "يتوفر تحديث",
+  "updateBody": "صدر إصدار جديد من Gamez. ستبقى نتائجك وتقدّمك كما هي.",
+  "updateNow": "حدّث الآن",
+  "updateLater": "لاحقًا",
+  "updateRequiredTitle": "التحديث مطلوب",
+  "updateRequiredBody": "هذا الإصدار من Gamez لم يعد مدعومًا. حدّثه لمواصلة اللعب. ستبقى نتائجك وتقدّمك كما هي."
 }

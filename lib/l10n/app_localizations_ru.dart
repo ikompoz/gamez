@@ -9791,6 +9791,26 @@ class AppLocalizationsRu extends AppLocalizations {
       'Поставьте оценку или напишите отзыв в магазине приложений.';
 
   @override
-  String get settingsRateCouldNotOpen =>
+  String get storeCouldNotOpen =>
       'Сейчас не удалось открыть страницу в магазине приложений.';
+
+  @override
+  String get updateTitle => 'Доступно обновление';
+
+  @override
+  String get updateBody =>
+      'Вышла новая версия Gamez. Ваши результаты и прогресс сохранятся.';
+
+  @override
+  String get updateNow => 'Обновить';
+
+  @override
+  String get updateLater => 'Позже';
+
+  @override
+  String get updateRequiredTitle => 'Требуется обновление';
+
+  @override
+  String get updateRequiredBody =>
+      'Эта версия Gamez больше не поддерживается. Обновите её, чтобы продолжить играть. Ваши результаты и прогресс сохранятся.';
 }

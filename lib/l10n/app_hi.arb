@@ -2471,5 +2471,11 @@
   "g21Key": "कुंजी {letter}",
   "settingsRate": "Gamez को रेट करें",
   "settingsRateSubtitle": "स्टोर में रेटिंग या समीक्षा दें।",
-  "settingsRateCouldNotOpen": "अभी स्टोर का पेज नहीं खुल सका।"
+  "storeCouldNotOpen": "अभी स्टोर का पेज नहीं खुल सका।",
+  "updateTitle": "अपडेट उपलब्ध है",
+  "updateBody": "Gamez का नया संस्करण आ गया है। आपके स्कोर और प्रगति वैसे ही रहेंगे।",
+  "updateNow": "अभी अपडेट करें",
+  "updateLater": "बाद में",
+  "updateRequiredTitle": "अपडेट ज़रूरी है",
+  "updateRequiredBody": "Gamez का यह संस्करण अब समर्थित नहीं है। खेलते रहने के लिए इसे अपडेट करें। आपके स्कोर और प्रगति वैसे ही रहेंगे।"
 }

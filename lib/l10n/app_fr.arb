@@ -2471,5 +2471,11 @@
   "g21Key": "Touche {letter}",
   "settingsRate": "Noter Gamez",
   "settingsRateSubtitle": "Laisse une note ou un avis sur le store.",
-  "settingsRateCouldNotOpen": "Impossible d'ouvrir la page du store pour le moment."
+  "storeCouldNotOpen": "Impossible d'ouvrir la page du store pour le moment.",
+  "updateTitle": "Mise à jour disponible",
+  "updateBody": "Une nouvelle version de Gamez est sortie. Tes scores et ta progression sont conservés.",
+  "updateNow": "Mettre à jour",
+  "updateLater": "Plus tard",
+  "updateRequiredTitle": "Mise à jour requise",
+  "updateRequiredBody": "Cette version de Gamez n'est plus prise en charge. Mets-la à jour pour continuer à jouer. Tes scores et ta progression sont conservés."
 }

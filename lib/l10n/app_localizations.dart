@@ -14952,11 +14952,47 @@ abstract class AppLocalizations {
   /// **'Leave a rating or a review in the store.'**
   String get settingsRateSubtitle;
 
-  /// No description provided for @settingsRateCouldNotOpen.
+  /// No description provided for @storeCouldNotOpen.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t open the store page right now.'**
-  String get settingsRateCouldNotOpen;
+  String get storeCouldNotOpen;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of Gamez is out. Your scores and progress stay as they are.'**
+  String get updateBody;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Gamez is no longer supported. Update it to keep playing. Your scores and progress stay as they are.'**
+  String get updateRequiredBody;
 }
 
 class _AppLocalizationsDelegate

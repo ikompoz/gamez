@@ -142,6 +142,27 @@ void main() {
     expect(platform.requests, 1);
   });
 
+  testWidgets('Remote Config changes the timing; a bad value does not', (
+    tester,
+  ) async {
+    var remote = {'review_first_good_round': 2, 'review_days_between_asks': 10};
+    StoreReview.instance = review = StoreReview(
+      platform: platform,
+      clock: () => now,
+      remoteInt: (key, fallback) => remote[key] ?? fallback,
+    )..start(preferences);
+    await banner(tester, GameOutcome.won);
+    expect(platform.requests, 0);
+    await banner(tester, GameOutcome.won);
+    expect(platform.requests, 1);
+    now = now.add(const Duration(days: 10));
+    await banner(tester, GameOutcome.won);
+    expect(platform.requests, 2);
+    remote = {'review_first_good_round': 0, 'review_days_between_asks': 0};
+    expect(review.firstAskAtGoodRound, 5);
+    expect(review.daysBetweenAsks, 30);
+  });
+
   testWidgets('never asks when it was not started', (tester) async {
     StoreReview.instance = StoreReview(platform: platform);
     for (var i = 0; i < 6; i++) {
@@ -180,7 +201,7 @@ void main() {
             : 'https://play.google.com/store/apps/details'
                   '?id=com.ikompoz.gamez',
       );
-      expect(find.text(l10nEn.settingsRateCouldNotOpen), findsNothing);
+      expect(find.text(l10nEn.storeCouldNotOpen), findsNothing);
       expect(preferences.reviewDone, isTrue);
 
       preferences.reviewGoodRounds = 10;
@@ -199,7 +220,7 @@ void main() {
       platform.storeId = null;
       await tapRate(tester);
       expect(platform.opened, isEmpty);
-      expect(find.text(l10nEn.settingsRateCouldNotOpen), findsOneWidget);
+      expect(find.text(l10nEn.storeCouldNotOpen), findsOneWidget);
       expect(preferences.reviewDone, isFalse);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),

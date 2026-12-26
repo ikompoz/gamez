@@ -13,8 +13,10 @@ import 'app/theme/theme_notifier.dart';
 import 'core/design/comic_theme.dart';
 import 'core/feel/game_feel.dart';
 import 'home/home_screen.dart';
+import 'home/update_gate.dart';
 import 'l10n/l10n.dart';
 import 'services/analytics.dart';
+import 'services/app_update.dart';
 import 'services/preferences.dart';
 import 'services/store_review.dart';
 
@@ -46,6 +48,7 @@ Future<void> main() async {
   await GameFeel.load();
   final preferences = await Preferences.load();
   StoreReview.instance.start(preferences);
+  AppUpdate.instance.start(preferences);
   runApp(GamezApp(preferences: preferences));
 }
 
@@ -88,7 +91,7 @@ class GamezApp extends StatelessWidget {
             size: theme.textSize,
             child: _ScriptTheme(theme: theme, child: child!),
           ),
-          home: home ?? const HomeScreen(),
+          home: home ?? const UpdateGate(child: HomeScreen()),
         ),
       ),
     );

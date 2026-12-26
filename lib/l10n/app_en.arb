@@ -3343,5 +3343,11 @@
   },
   "settingsRate": "Rate Gamez",
   "settingsRateSubtitle": "Leave a rating or a review in the store.",
-  "settingsRateCouldNotOpen": "Couldn't open the store page right now."
+  "storeCouldNotOpen": "Couldn't open the store page right now.",
+  "updateTitle": "Update available",
+  "updateBody": "A new version of Gamez is out. Your scores and progress stay as they are.",
+  "updateNow": "Update now",
+  "updateLater": "Later",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "This version of Gamez is no longer supported. Update it to keep playing. Your scores and progress stay as they are."
 }

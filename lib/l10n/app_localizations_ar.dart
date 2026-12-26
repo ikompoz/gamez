@@ -9720,5 +9720,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRateSubtitle => 'اترك تقييمًا أو مراجعة في المتجر.';
 
   @override
-  String get settingsRateCouldNotOpen => 'تعذّر فتح صفحة المتجر الآن.';
+  String get storeCouldNotOpen => 'تعذّر فتح صفحة المتجر الآن.';
+
+  @override
+  String get updateTitle => 'يتوفر تحديث';
+
+  @override
+  String get updateBody =>
+      'صدر إصدار جديد من Gamez. ستبقى نتائجك وتقدّمك كما هي.';
+
+  @override
+  String get updateNow => 'حدّث الآن';
+
+  @override
+  String get updateLater => 'لاحقًا';
+
+  @override
+  String get updateRequiredTitle => 'التحديث مطلوب';
+
+  @override
+  String get updateRequiredBody =>
+      'هذا الإصدار من Gamez لم يعد مدعومًا. حدّثه لمواصلة اللعب. ستبقى نتائجك وتقدّمك كما هي.';
 }

@@ -300,11 +300,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// Opens the store's review page, or says that it could not.
   Future<void> _rate(BuildContext context) async {
-    final opened = await StoreReview.instance.openStorePage();
+    final opened = await StoreReview.instance.openReviewPage();
     if (opened || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.settingsRateCouldNotOpen)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.storeCouldNotOpen)));
   }
 
   Future<void> _about(BuildContext context) async {

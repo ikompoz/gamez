@@ -53,4 +53,15 @@ class Preferences {
   /// The player opened the store page from Settings: never ask again.
   bool get reviewDone => _prefs.getBool('review.done') ?? false;
   set reviewDone(bool value) => _prefs.setBool('review.done', value);
+
+  // App update
+
+  /// The version the update prompt was last shown for, and when.
+  String get updatePromptedVersion => _string('update.promptedVersion');
+  DateTime? get updatePromptedAt =>
+      DateTime.tryParse(_string('update.promptedAt'));
+  void setUpdatePrompted(String version, DateTime at) {
+    _prefs.setString('update.promptedVersion', version);
+    _prefs.setString('update.promptedAt', at.toIso8601String());
+  }
 }

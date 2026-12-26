@@ -8483,5 +8483,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRateSubtitle => '在应用商店评分或撰写评价。';
 
   @override
-  String get settingsRateCouldNotOpen => '目前无法打开商店页面。';
+  String get storeCouldNotOpen => '目前无法打开商店页面。';
+
+  @override
+  String get updateTitle => '有新版本';
+
+  @override
+  String get updateBody => 'Gamez 新版本已发布。你的分数和进度都会保留。';
+
+  @override
+  String get updateNow => '立即更新';
+
+  @override
+  String get updateLater => '稍后';
+
+  @override
+  String get updateRequiredTitle => '需要更新';
+
+  @override
+  String get updateRequiredBody => '此版本的 Gamez 已不再受支持。请更新后继续游戏。你的分数和进度都会保留。';
 }

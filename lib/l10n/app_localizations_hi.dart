@@ -9503,5 +9503,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRateSubtitle => 'स्टोर में रेटिंग या समीक्षा दें।';
 
   @override
-  String get settingsRateCouldNotOpen => 'अभी स्टोर का पेज नहीं खुल सका।';
+  String get storeCouldNotOpen => 'अभी स्टोर का पेज नहीं खुल सका।';
+
+  @override
+  String get updateTitle => 'अपडेट उपलब्ध है';
+
+  @override
+  String get updateBody =>
+      'Gamez का नया संस्करण आ गया है। आपके स्कोर और प्रगति वैसे ही रहेंगे।';
+
+  @override
+  String get updateNow => 'अभी अपडेट करें';
+
+  @override
+  String get updateLater => 'बाद में';
+
+  @override
+  String get updateRequiredTitle => 'अपडेट ज़रूरी है';
+
+  @override
+  String get updateRequiredBody =>
+      'Gamez का यह संस्करण अब समर्थित नहीं है। खेलते रहने के लिए इसे अपडेट करें। आपके स्कोर और प्रगति वैसे ही रहेंगे।';
 }

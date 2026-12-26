@@ -30,13 +30,22 @@ class Analytics {
 
   bool get ready => _ready;
 
+  final Completer<bool> _configFetched = Completer<bool>();
+
+  /// Completes once Remote Config was asked for this launch's values: true
+  /// when they are fresh, false when offline or without Firebase.
+  Future<bool> get configFetched => _configFetched.future;
+
   /// Slug of the game the player opened last, for [gameEnded].
   String? _game;
 
   /// Starts Firebase without holding up the first frame.
   Future<void> start() async {
     // No Firebase app is registered for macOS, which is only for testing.
-    if (isInTest || defaultTargetPlatform == TargetPlatform.macOS) return;
+    if (isInTest || defaultTargetPlatform == TargetPlatform.macOS) {
+      _configFetched.complete(false);
+      return;
+    }
     try {
       await Firebase.initializeApp().timeout(const Duration(seconds: 5));
       _analytics = FirebaseAnalytics.instance;
@@ -56,11 +65,24 @@ class Analytics {
           minimumFetchInterval: const Duration(hours: 6),
         ),
       );
-      unawaited(config.fetchAndActivate().catchError((_) => false));
       _ready = true;
+      unawaited(_fetchConfig(config));
     } catch (error) {
       debugPrint('Firebase not available: $error'); // l10n-ignore
+      if (!_configFetched.isCompleted) _configFetched.complete(false);
     }
+  }
+
+  Future<void> _fetchConfig(FirebaseRemoteConfig config) async {
+    var fetched = false;
+    try {
+      // Its result only says whether anything changed; failing throws.
+      await config.fetchAndActivate();
+      fetched = true;
+    } catch (_) {
+      // Offline: the values of the last launch still apply.
+    }
+    _configFetched.complete(fetched);
   }
 
   void log(String name, [Map<String, Object>? parameters]) {
@@ -94,6 +116,16 @@ class Analytics {
       return value.source == ValueSource.valueStatic ? fallback : value.asInt();
     } catch (_) {
       return fallback;
+    }
+  }
+
+  /// A Remote Config text, empty while it is not set.
+  String remoteString(String key) {
+    if (!_ready) return '';
+    try {
+      return FirebaseRemoteConfig.instance.getString(key).trim();
+    } catch (_) {
+      return '';
     }
   }
 }

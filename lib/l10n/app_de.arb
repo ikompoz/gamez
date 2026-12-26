@@ -2471,5 +2471,11 @@
   "g21Key": "Taste {letter}",
   "settingsRate": "Gamez bewerten",
   "settingsRateSubtitle": "Hinterlasse eine Bewertung oder Rezension im Store.",
-  "settingsRateCouldNotOpen": "Die Store-Seite ließ sich gerade nicht öffnen."
+  "storeCouldNotOpen": "Die Store-Seite ließ sich gerade nicht öffnen.",
+  "updateTitle": "Update verfügbar",
+  "updateBody": "Eine neue Version von Gamez ist da. Deine Ergebnisse und dein Fortschritt bleiben erhalten.",
+  "updateNow": "Jetzt aktualisieren",
+  "updateLater": "Später",
+  "updateRequiredTitle": "Update erforderlich",
+  "updateRequiredBody": "Diese Version von Gamez wird nicht mehr unterstützt. Aktualisiere sie, um weiterzuspielen. Deine Ergebnisse und dein Fortschritt bleiben erhalten."
 }

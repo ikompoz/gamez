@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'analytics.dart';
 import 'preferences.dart';
 
 /// The platform side of [StoreReview], in one place so tests can replace it.
@@ -57,7 +58,8 @@ class StoreReviewPlatform {
 
 /// Asks happy players for a store rating, by Quizl's rule: only the store's
 /// own card, right after a good round (a win or a new record), first at the
-/// [firstAskAtGoodRound]th one and then at most every [daysBetweenAsks] days.
+/// [firstAskAtGoodRound]th one and then at most every [daysBetweenAsks] days
+/// (Remote Config can change both).
 /// No question of ours comes before the card, as both stores advise; they
 /// ration it, so an ask may show nothing.
 ///
@@ -67,12 +69,25 @@ class StoreReview {
   StoreReview({
     this.platform = const StoreReviewPlatform(),
     this.clock = DateTime.now,
-  });
+    int Function(String key, int fallback)? remoteInt,
+  }) : _remoteInt = remoteInt ?? Analytics.instance.remoteInt;
 
   static StoreReview instance = StoreReview();
 
-  static const int firstAskAtGoodRound = 5;
-  static const int daysBetweenAsks = 30;
+  static const int defaultFirstAsk = 5;
+  static const int defaultDaysBetween = 30;
+
+  int get firstAskAtGoodRound =>
+      _setting('review_first_good_round', defaultFirstAsk);
+  int get daysBetweenAsks =>
+      _setting('review_days_between_asks', defaultDaysBetween);
+
+  /// A Remote Config number; anything but a positive one (a typo reads as 0)
+  /// would ask after every win, so it falls back.
+  int _setting(String key, int fallback) {
+    final value = _remoteInt(key, fallback);
+    return value > 0 ? value : fallback;
+  }
 
   /// Lets the player see the result before the card covers it.
   static const Duration pause = Duration(milliseconds: 1600);
@@ -81,12 +96,13 @@ class StoreReview {
 
   final StoreReviewPlatform platform;
   final DateTime Function() clock;
+  final int Function(String key, int fallback) _remoteInt;
   Preferences? _preferences;
 
   void start(Preferences preferences) => _preferences = preferences;
 
   /// Whether a good round, the [goodRounds]th, may ask at [now].
-  static bool isDue({
+  bool _isDue({
     required int goodRounds,
     required DateTime? lastAsk,
     required DateTime now,
@@ -106,7 +122,7 @@ class StoreReview {
     final goodRounds = preferences.reviewGoodRounds + 1;
     preferences.reviewGoodRounds = goodRounds;
     final now = clock();
-    if (!isDue(
+    if (!_isDue(
       goodRounds: goodRounds,
       lastAsk: preferences.reviewLastAsk,
       now: now,
@@ -126,21 +142,28 @@ class StoreReview {
     }
   }
 
-  /// Opens the app's store page, for the player who chose to rate it; the
-  /// card is no use there, because it can silently show nothing. Returns
-  /// whether the page opened, and then the app never asks again.
-  Future<bool> openStorePage() async {
+  /// Opens the store's review page, for the player who chose to rate the
+  /// app; the card is no use there, because it can silently show nothing.
+  /// Returns whether the page opened, and then the app never asks again.
+  Future<bool> openReviewPage() async {
+    final opened = await _open(review: true);
+    if (opened) _preferences?.reviewDone = true;
+    return opened;
+  }
+
+  /// Opens the app's store page, to update it. Returns whether it opened.
+  Future<bool> openStorePage() => _open(review: false);
+
+  Future<bool> _open({required bool review}) async {
     try {
-      final uri = await _storePage();
-      if (uri == null || !await platform.open(uri)) return false;
+      final uri = await _storePage(review: review);
+      return uri != null && await platform.open(uri);
     } catch (_) {
       return false;
     }
-    _preferences?.reviewDone = true;
-    return true;
   }
 
-  Future<Uri?> _storePage() async {
+  Future<Uri?> _storePage({required bool review}) async {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return Uri.https('play.google.com', '/store/apps/details', {
@@ -150,9 +173,11 @@ class StoreReview {
         final id = await platform.appStoreId(appId);
         return id == null
             ? null
-            : Uri.https('apps.apple.com', '/app/id$id', {
-                'action': 'write-review',
-              });
+            : Uri.https(
+                'apps.apple.com',
+                '/app/id$id',
+                review ? {'action': 'write-review'} : null,
+              );
       default:
         return null;
     }
