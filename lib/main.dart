@@ -15,6 +15,7 @@ import 'core/feel/game_feel.dart';
 import 'home/home_screen.dart';
 import 'home/update_gate.dart';
 import 'l10n/l10n.dart';
+import 'services/ads.dart';
 import 'services/analytics.dart';
 import 'services/app_update.dart';
 import 'services/preferences.dart';
@@ -68,6 +69,7 @@ Future<void> main() async {
   final preferences = await Preferences.load();
   StoreReview.instance.start(preferences);
   AppUpdate.instance.start(preferences);
+  Ads.instance.start(preferences);
   runApp(GamezApp(preferences: preferences));
 }
 

@@ -39,13 +39,19 @@ Each agent implementing a game should read its entry here to understand scope an
 ### Firebase
 - Project **`ikompoz-gamez`** (Firebase account ikompoz): Analytics, Crashlytics and Remote Config, set up in `lib/services/analytics.dart` as in Thinkletz. Config comes from the native files `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`; there is no `firebase_options.dart`. macOS and tests never start Firebase, and the games work without it.
 - Events: `game_open` (`game` = slug, from `GameCard`) and `game_end` (`game`, `outcome` won/lost/draw, `new_record`, from `WinBanner`). Log new events through `Analytics.instance.log`.
-- No advertising ID: `AndroidManifest.xml` removes the AD_ID and ad-services permissions that Analytics merges in, and turns off its ad ID collection.
+- No advertising ID: `AndroidManifest.xml` removes the AD_ID and ad-services permissions that Analytics and the ad SDK merge in, and turns off its ad ID collection.
 
 ### Remote Config
 - All keys are optional; without them (or offline) the app uses its defaults. Read them through `Analytics.instance.remoteInt` / `remoteString`.
 - `latest_version` (e.g. `1.2.0`): older apps show an "Update available" prompt, again after 3 days. `min_supported_version`: older apps are blocked until updated. Empty means off. Set either only once that version is live in **both** stores, or add a per-platform condition in the Firebase console.
 - `review_first_good_round` (5) and `review_days_between_asks` (30): the store review timing.
 - `lib/services/app_update.dart` decides, `lib/home/update_gate.dart` shows it: only on Home, never over a game, and only with values fetched this launch, so an offline player is never blocked.
+
+### Ads
+- AdMob, **off by default**: `ads_enabled` in Remote Config turns it on; the other keys, the placements and the steps before going live are in `docs/ADS_PLAN.md`. `lib/services/ads.dart` decides, `lib/services/admob.dart` holds the SDK and the ad unit IDs (release builds use Gamez's own, all others Google's test ads).
+- Two places only: a banner under Home (`lib/home/home_banner.dart`) and a full-screen ad on the result of a finished round (`WinBanner`). None at launch, during a game or on New Game, and never after a round that asked for a store review.
+- Gamez is for all ages: requests ask for child treatment and G-rated ads, with no advertising ID, no tracking prompt and no consent form.
+- Only `main()` starts it, so tests and marketing captures show none. `flutter run --dart-define=ADS=true` shows Google's test ads.
 
 ### Store review
 - `lib/services/store_review.dart`, Quizl's rule: only the store's own review card (`in_app_review`), 1.6 s after a good round (a win or a new record, counted by `WinBanner`), first at the 5th good round, then at most every 30 days (Remote Config can change both), and never again once the player opened the store page from Settings → Rate Gamez. No dialog of ours before the card: both stores advise against it.

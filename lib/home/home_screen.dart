@@ -8,6 +8,7 @@ import '../core/game_registry.dart';
 import '../l10n/game_texts.dart';
 import '../l10n/l10n.dart';
 import 'game_card.dart';
+import 'home_banner.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -60,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: look.colors.background,
+      bottomNavigationBar: const HomeBanner(),
       body: LookBackground(
         child: SafeArea(
           bottom: false,

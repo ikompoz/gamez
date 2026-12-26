@@ -8,6 +8,7 @@ import '../../../app/looks/look_theme.dart';
 import '../../feel/game_feel.dart';
 import '../tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../services/ads.dart';
 import '../../../services/analytics.dart';
 import '../../../services/store_review.dart';
 
@@ -27,7 +28,8 @@ enum GameOutcome {
 /// sad or thinking, on a burst for a win), the verdict is lettered, a new
 /// record gets its own label, and the action is a comic button. The win or
 /// loss sound plays once when the banner appears, and a good round may ask
-/// for a store review ([StoreReview]).
+/// for a store review ([StoreReview]). A full-screen ad may follow when ads
+/// are on ([Ads]).
 class WinBanner extends StatefulWidget {
   final GameOutcome outcome;
 
@@ -69,12 +71,7 @@ class _WinBannerState extends State<WinBanner> {
       widget.outcome.name,
       newRecord: widget.isNewRecord,
     );
-    unawaited(
-      StoreReview.instance.roundEnded(
-        good: widget.outcome == GameOutcome.won || widget.isNewRecord,
-        stillShowing: () => mounted,
-      ),
-    );
+    unawaited(_afterRound());
     switch (widget.outcome) {
       case GameOutcome.won:
         GameFeel.win();
@@ -83,6 +80,20 @@ class _WinBannerState extends State<WinBanner> {
       case GameOutcome.draw:
         break;
     }
+  }
+
+  /// The store's review card or an ad, never both after the same round.
+  Future<void> _afterRound() async {
+    final asked = await StoreReview.instance.roundEnded(
+      good: widget.outcome == GameOutcome.won || widget.isNewRecord,
+      stillShowing: () => mounted,
+    );
+    await Ads.instance.roundEnded(
+      reviewAsked: asked,
+      // Not over a sheet or dialog the player has opened since.
+      stillShowing: () =>
+          mounted && (ModalRoute.of(context)?.isCurrent ?? true),
+    );
   }
 
   Color get _accent => switch (widget.outcome) {

@@ -1,0 +1,79 @@
+# Ads plan — AdMob
+
+**Status:** built, and off. Ads appear only once the steps under "Turning ads
+on" are done; until then the app never starts the ad SDK.
+
+The code follows Quizl's (`lib/services/ads/`, `lib/services/ad_config/`),
+changed where Gamez differs: Gamez is for all ages, so Google Play's Families
+policy decides what is possible.
+
+## Where ads show
+
+| Place | Built | Why |
+|---|---|---|
+| Banner at the bottom of Home, 320×50 | Yes | Always visible while choosing a game, never next to a board. Takes no room until an ad has loaded. |
+| Full-screen ad on the result of a finished round | Yes | The natural break. It comes 3 s after the result appears, so the player sees it first. |
+| Rewarded ad for an extra (a hint, an undo, a skipped level) | No, a later option | The player chooses it, and it pays best. But hints are free today in many games, so it should pay for something new. |
+| Banner inside a game | No | Boards need the height, and an ad next to controls gets tapped by mistake. |
+| Ads between the games in the Home grid (Quizl has them) | No | With the Home banner that is more than one ad on a page, which the Families policy forbids. |
+| Full-screen ad at launch (Quizl has it) | No | Forbidden by the Families policy, and Quizl's rating plan lists it among the causes of low ratings. |
+| Full-screen ad on New Game | No | Google Play treats an ad at the start of a level as unexpected. |
+
+The full-screen ad waits for a later round when the player has moved on, has
+opened a sheet or dialog, has left the app, or was just asked for a store
+review. A player who always starts the next round within 3 s sees none.
+
+Sources: [unexpected ads](https://support.google.com/googleplay/android-developer/answer/12271244),
+[Families policy](https://support.google.com/googleplay/android-developer/answer/9893335),
+[AdMob on full-screen ads](https://support.google.com/admob/answer/6201362).
+
+## Remote Config
+
+| Key | Default | Meaning |
+|---|---|---|
+| `ads_enabled` | `false` | The main switch. Off: the SDK does not start. |
+| `ads_home_banner` | `true` | The Home banner. |
+| `ads_rounds_between_interstitials` | `3` | A full-screen ad at most every so many finished rounds. `0` turns them off. |
+| `ads_minutes_between_interstitials` | `3` | And at most every so many minutes, because some games last seconds. |
+| `ads_from_launch` | `2` | No ads before this launch, so a new player's first one has none. |
+
+A phone fetches new values at most every 6 hours, when the app starts. The
+switch can differ per platform, country or version with a condition in the
+Firebase console.
+
+## All ages
+
+Every request asks for the treatment of children
+(`AgeRestrictedTreatment.child`) and ads rated G: nothing personalised. The
+advertising ID stays removed on Android, and iOS never asks to track. So there
+is no consent form either, which children must not be shown.
+
+If Gamez is declared for 13 and over instead, ads can be personalised and pay
+more. That needs Quizl's consent form, its entry in Settings (in all 69
+languages), the advertising ID permission, and a new privacy policy.
+
+## Trying it
+
+`flutter run --dart-define=ADS=true` turns ads on in a debug build, from the
+first launch, with Google's test ads.
+
+## Turning ads on
+
+The order matters: only a version that contains the real IDs can show ads.
+
+1. AdMob: the two apps and their units exist. Still to check there: video off
+   for the interstitials (the Families policy wants ads that close within 5
+   seconds), content rating G, and both apps linked to the Firebase project
+   `ikompoz-gamez`.
+2. Code: done. The unit IDs are in `lib/services/admob.dart`, the app IDs in
+   `AndroidManifest.xml` and `Info.plist`; `test/services/admob_ids_test.dart`
+   checks that they fit together.
+3. `https://ikompoz.com/app-ads.txt` already lists the publisher
+   `pub-2332591842624910`; if the apps go into another account, add that one.
+4. Say so before the first ad: the privacy policy ("shows no ads", twice), the
+   store texts ("FREE, NO ADS" and its translations), "Contains ads" and Data
+   safety in the Play Console, the privacy label in App Store Connect.
+5. Release that version in both stores.
+6. Firebase: set `ads_enabled` to `true`, with a condition on the app version
+   so that older versions stay out of it. Start with a small share of players,
+   and watch ratings and `game_end` counts.

@@ -113,12 +113,13 @@ class StoreReview {
   /// Counts a finished round and asks for the review card when it is due.
   /// When the player has moved on during [pause] ([stillShowing] is false)
   /// the ask waits for the next good round, so it never interrupts a game.
-  Future<void> roundEnded({
+  /// Returns whether the card was asked for.
+  Future<bool> roundEnded({
     required bool good,
     required bool Function() stillShowing,
   }) async {
     final preferences = _preferences;
-    if (preferences == null || !good || preferences.reviewDone) return;
+    if (preferences == null || !good || preferences.reviewDone) return false;
     final goodRounds = preferences.reviewGoodRounds + 1;
     preferences.reviewGoodRounds = goodRounds;
     final now = clock();
@@ -127,18 +128,20 @@ class StoreReview {
       lastAsk: preferences.reviewLastAsk,
       now: now,
     )) {
-      return;
+      return false;
     }
     await Future<void>.delayed(pause);
     try {
-      if (!stillShowing() || !await platform.cardAvailable()) return;
-      if (!stillShowing()) return;
+      if (!stillShowing() || !await platform.cardAvailable()) return false;
+      if (!stillShowing()) return false;
       // Recorded first: the card reports nothing back, and a request that
       // fails is not repeated after every win.
       preferences.reviewLastAsk = now;
       await platform.requestCard();
+      return true;
     } catch (_) {
       // No review card on this device.
+      return false;
     }
   }
 

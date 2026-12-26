@@ -119,6 +119,19 @@ class Analytics {
     }
   }
 
+  /// A Remote Config switch, [fallback] while it is not set.
+  bool remoteBool(String key, bool fallback) {
+    if (!_ready) return fallback;
+    try {
+      final value = FirebaseRemoteConfig.instance.getValue(key);
+      return value.source == ValueSource.valueStatic
+          ? fallback
+          : value.asBool();
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   /// A Remote Config text, empty while it is not set.
   String remoteString(String key) {
     if (!_ready) return '';

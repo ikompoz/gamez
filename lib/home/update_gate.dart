@@ -11,11 +11,14 @@ import 'package:flutter/material.dart';
 import '../app/looks/kit/look_kit.dart';
 import '../app/looks/look_theme.dart';
 import '../l10n/l10n.dart';
+import '../services/ads.dart';
 import '../services/app_update.dart';
 import '../services/store_review.dart';
 
 /// Around Home: tells the player about a newer version ([AppUpdate]) when
 /// Home comes to the front, at launch and after each game. Never over a game.
+/// Then it lets the ads start, which are off unless Remote Config turns them
+/// on ([Ads]).
 class UpdateGate extends StatefulWidget {
   const UpdateGate({super.key, required this.child});
 
@@ -57,7 +60,9 @@ class _UpdateGateState extends State<UpdateGate> {
           MaterialPageRoute<void>(builder: (_) => const UpdateRequiredScreen()),
           (_) => false,
         );
+        return;
     }
+    await Ads.instance.homeShown();
   }
 
   @override

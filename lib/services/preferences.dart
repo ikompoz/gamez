@@ -54,6 +54,16 @@ class Preferences {
   bool get reviewDone => _prefs.getBool('review.done') ?? false;
   set reviewDone(bool value) => _prefs.setBool('review.done', value);
 
+  // Ads
+
+  /// Times the app was started, this one included.
+  int get launches => _prefs.getInt('app.launches') ?? 0;
+  set launches(int value) => _prefs.setInt('app.launches', value);
+
+  /// Rounds finished since the last full-screen ad.
+  int get roundsSinceAd => _prefs.getInt('ads.roundsSinceAd') ?? 0;
+  set roundsSinceAd(int value) => _prefs.setInt('ads.roundsSinceAd', value);
+
   // App update
 
   /// The version the update prompt was last shown for, and when.
