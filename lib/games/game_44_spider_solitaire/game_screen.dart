@@ -207,10 +207,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _game.canUndo ? _undo : null,
                   icon: const Icon(Icons.undo, size: 18),
-                  label: Text(
-                    l.commonUndo,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.commonUndo,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),
@@ -219,10 +221,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: FilledButton.icon(
                   onPressed: _game.canDeal ? _deal : null,
                   icon: const Icon(Icons.style, size: 18),
-                  label: Text(
-                    l.g44Deal(_game.stockDealsLeft),
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.g44Deal(_game.stockDealsLeft),
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),

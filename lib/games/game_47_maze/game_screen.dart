@@ -313,20 +313,24 @@ class _Controls extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onHint,
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
-                label: Text(
-                  context.l10n.commonHint,
-                  overflow: TextOverflow.ellipsis,
-                  textDirection: context.languageDirection,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    context.l10n.commonHint,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
               const SizedBox(height: Insets.xs),
               TextButton.icon(
                 onPressed: onSolve,
                 icon: const Icon(Icons.map_outlined, size: 18),
-                label: Text(
-                  context.l10n.g47Solve,
-                  overflow: TextOverflow.ellipsis,
-                  textDirection: context.languageDirection,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    context.l10n.g47Solve,
+                    textDirection: context.languageDirection,
+                  ),
                 ),
               ),
             ],

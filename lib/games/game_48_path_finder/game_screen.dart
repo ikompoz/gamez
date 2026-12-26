@@ -271,10 +271,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: FilledButton.icon(
                   onPressed: _running ? null : _run,
                   icon: const Icon(Icons.play_arrow, size: 18),
-                  label: Text(
-                    l.g48Run(_game.algorithm.label),
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.g48Run(_game.algorithm.label),
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),
@@ -283,10 +285,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _running ? null : _randomise,
                   icon: const Icon(Icons.shuffle, size: 18),
-                  label: Text(
-                    l.g48Random,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.g48Random,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),
@@ -295,10 +299,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: TextButton.icon(
                   onPressed: _running ? null : _clearWalls,
                   icon: const Icon(Icons.grid_off, size: 18),
-                  label: Text(
-                    l.g48Clear,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.g48Clear,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),

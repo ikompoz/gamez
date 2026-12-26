@@ -264,10 +264,12 @@ class _GameScreenState extends State<GameScreen> {
                     _showingClues ? Icons.grid_on : Icons.list_alt,
                     size: 18,
                   ),
-                  label: Text(
-                    _showingClues ? l.g51Grid : l.g51Clues,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _showingClues ? l.g51Grid : l.g51Clues,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),
@@ -276,10 +278,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: TextButton.icon(
                   onPressed: _game.isSolved ? null : _hint,
                   icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: Text(
-                    l.commonRevealCell,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.commonRevealCell,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),

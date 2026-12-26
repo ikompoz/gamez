@@ -134,6 +134,15 @@ void main() {
     },
   );
 
+  test('a phone in a language the app lacks gets English', () {
+    expect(
+      basicLocaleListResolution(const [
+        Locale('az'),
+      ], AppLocalizations.supportedLocales),
+      const Locale('en'),
+    );
+  });
+
   test('every palette colour has its own name in every language', () {
     for (final code in kLocaleNativeNames.keys) {
       final l = lookupAppLocalizations(Locale(code));

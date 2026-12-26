@@ -1,3 +1,5 @@
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
+# First in the list is what a phone in a language the app lacks gets.
+preferred-supported-locales: [en]

@@ -205,10 +205,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _game.canUndo && !_game.isSolved ? _undo : null,
                   icon: const Icon(Icons.undo, size: 18),
-                  label: Text(
-                    l.commonUndo,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.commonUndo,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),
@@ -217,10 +219,12 @@ class _GameScreenState extends State<GameScreen> {
                 child: FilledButton.tonalIcon(
                   onPressed: _game.isSolved ? null : _showHint,
                   icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: Text(
-                    l.commonHint,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: context.languageDirection,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l.commonHint,
+                      textDirection: context.languageDirection,
+                    ),
                   ),
                 ),
               ),
