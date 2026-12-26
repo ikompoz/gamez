@@ -1,7 +1,9 @@
 # Ads plan — AdMob
 
-**Status:** built, and off. Ads appear only once the steps under "Turning ads
-on" are done; until then the app never starts the ad SDK.
+**Status:** built, and turned on in Remote Config on 2026-12-26. Version 1.0.0
+(build 3) and older have no ad SDK, so ads begin with the first version
+released after it. The steps left before that release are under "Turning ads
+on".
 
 The code follows Quizl's (`lib/services/ads/`, `lib/services/ad_config/`),
 changed where Gamez differs: Gamez is for all ages, so Google Play's Families
@@ -28,6 +30,9 @@ Sources: [unexpected ads](https://support.google.com/googleplay/android-develope
 [AdMob on full-screen ads](https://support.google.com/admob/answer/6201362).
 
 ## Remote Config
+
+"Default" is what the app uses while a key is not set. In the console,
+`ads_enabled` is `true` and the others have their default values.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -70,10 +75,14 @@ The order matters: only a version that contains the real IDs can show ads.
    checks that they fit together.
 3. `https://ikompoz.com/app-ads.txt` already lists the publisher
    `pub-2332591842624910`; if the apps go into another account, add that one.
-4. Say so before the first ad: the privacy policy ("shows no ads", twice), the
-   store texts ("FREE, NO ADS" and its translations), "Contains ads" and Data
-   safety in the Play Console, the privacy label in App Store Connect.
-5. Release that version in both stores.
-6. Firebase: set `ads_enabled` to `true`, with a condition on the app version
-   so that older versions stay out of it. Start with a small share of players,
-   and watch ratings and `game_end` counts.
+4. Texts: the "no ads" statements are out of the store texts
+   (`store_assets/`) and the privacy policy (`public/privacy-policy-gamez.html`
+   in the `ikompoz` repo). Both still have to go live: paste or upload the
+   listings, deploy the website.
+5. Store forms: "Contains ads" and Data safety in the Play Console, the
+   privacy label in App Store Connect.
+6. Release that version in both stores. Its release build shows real ads, to
+   testers too (TestFlight, internal testing): they must not tap them, or be
+   registered as test devices in AdMob.
+7. Watch ratings and `game_end` counts. `ads_enabled` set to `false` stops all
+   ads, on each phone from its next fetch.

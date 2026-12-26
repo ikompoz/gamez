@@ -48,7 +48,7 @@ Each agent implementing a game should read its entry here to understand scope an
 - `lib/services/app_update.dart` decides, `lib/home/update_gate.dart` shows it: only on Home, never over a game, and only with values fetched this launch, so an offline player is never blocked.
 
 ### Ads
-- AdMob, **off by default**: `ads_enabled` in Remote Config turns it on; the other keys, the placements and the steps before going live are in `docs/ADS_PLAN.md`. `lib/services/ads.dart` decides, `lib/services/admob.dart` holds the SDK and the ad unit IDs (release builds use Gamez's own, all others Google's test ads).
+- AdMob, off in the code by default and **turned on in Remote Config** (`ads_enabled`, since 2026-12-26); the other keys, the placements and the steps before going live are in `docs/ADS_PLAN.md`. `lib/services/ads.dart` decides, `lib/services/admob.dart` holds the SDK and the ad unit IDs (release builds use Gamez's own, all others Google's test ads).
 - Two places only: a banner under Home (`lib/home/home_banner.dart`) and a full-screen ad on the result of a finished round (`WinBanner`). None at launch, during a game or on New Game, and never after a round that asked for a store review.
 - Gamez is for all ages: requests ask for child treatment and G-rated ads, with no advertising ID, no tracking prompt and no consent form.
 - Only `main()` starts it, so tests and marketing captures show none. `flutter run --dart-define=ADS=true` shows Google's test ads.
