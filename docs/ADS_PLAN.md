@@ -68,8 +68,8 @@ The order matters: only a version that contains the real IDs can show ads.
 
 1. AdMob: the two apps and their units exist. Still to check there: video off
    for the interstitials (the Families policy wants ads that close within 5
-   seconds), content rating G, and both apps linked to the Firebase project
-   `ikompoz-gamez`.
+   seconds) and both apps linked to the Firebase project `ikompoz-gamez`. The
+   content rating needs no setting there: the app asks for G in every request.
 2. Code: done. The unit IDs are in `lib/services/admob.dart`, the app IDs in
    `AndroidManifest.xml` and `Info.plist`; `test/services/admob_ids_test.dart`
    checks that they fit together.
@@ -77,8 +77,8 @@ The order matters: only a version that contains the real IDs can show ads.
    `pub-2332591842624910`; if the apps go into another account, add that one.
 4. Texts: the "no ads" statements are out of the store texts
    (`store_assets/`) and the privacy policy (`public/privacy-policy-gamez.html`
-   in the `ikompoz` repo). Both still have to go live: paste or upload the
-   listings, deploy the website.
+   in the `ikompoz` repo). The policy is live since 2026-12-26; the listings
+   still have to be pasted or uploaded.
 5. Store forms: "Contains ads" and Data safety in the Play Console, the
    privacy label in App Store Connect.
 6. Release that version in both stores. Its release build shows real ads, to
