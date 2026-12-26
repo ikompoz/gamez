@@ -75,14 +75,13 @@ The order matters: only a version that contains the real IDs can show ads.
    checks that they fit together.
 3. `https://ikompoz.com/app-ads.txt` already lists the publisher
    `pub-2332591842624910`; if the apps go into another account, add that one.
-4. Texts: the "no ads" statements are out of the store texts
-   (`store_assets/`) and the privacy policy (`public/privacy-policy-gamez.html`
-   in the `ikompoz` repo). The policy is live since 2026-12-26; the listings
-   still have to be pasted or uploaded.
-5. Store forms: "Contains ads" and Data safety in the Play Console, the
-   privacy label in App Store Connect.
-6. Release that version in both stores. Its release build shows real ads, to
-   testers too (TestFlight, internal testing): they must not tap them, or be
-   registered as test devices in AdMob.
+4. Texts: done. The privacy policy is live since 2026-12-26, and the listings
+   without "no ads" went up with 1.1.0.
+5. Store forms: done. "Contains ads" and Data safety in the Play Console; the
+   privacy label, the age rating's advertising question and the App Review
+   notes in App Store Connect.
+6. 1.1.0 (build 4) is the first version with ads, submitted to both stores on
+   2026-12-26. Its release build shows real ads, to testers too: they must not
+   tap them, or be registered as test devices in AdMob.
 7. Watch ratings and `game_end` counts. `ads_enabled` set to `false` stops all
    ads, on each phone from its next fetch.
