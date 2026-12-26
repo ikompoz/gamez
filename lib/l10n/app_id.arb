@@ -2468,5 +2468,8 @@
   "g21Blocked": "tertutup",
   "g21ClueNumber": "petunjuk {number}",
   "g21Wrong": "salah",
-  "g21Key": "Tombol {letter}"
+  "g21Key": "Tombol {letter}",
+  "settingsRate": "Beri nilai Gamez",
+  "settingsRateSubtitle": "Beri nilai atau ulasan di toko aplikasi.",
+  "settingsRateCouldNotOpen": "Halaman toko tidak bisa dibuka saat ini."
 }

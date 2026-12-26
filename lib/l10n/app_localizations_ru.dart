@@ -9782,4 +9782,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String g21Key(Object letter) {
     return 'Клавиша $letter';
   }
+
+  @override
+  String get settingsRate => 'Оценить Gamez';
+
+  @override
+  String get settingsRateSubtitle =>
+      'Поставьте оценку или напишите отзыв в магазине приложений.';
+
+  @override
+  String get settingsRateCouldNotOpen =>
+      'Сейчас не удалось открыть страницу в магазине приложений.';
 }

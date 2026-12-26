@@ -2468,5 +2468,8 @@
   "g21Blocked": "bloqueada",
   "g21ClueNumber": "pista {number}",
   "g21Wrong": "incorrecta",
-  "g21Key": "Tecla {letter}"
+  "g21Key": "Tecla {letter}",
+  "settingsRate": "Valorar Gamez",
+  "settingsRateSubtitle": "Deja una valoración o una reseña en la tienda.",
+  "settingsRateCouldNotOpen": "No se pudo abrir la página de la tienda en este momento."
 }

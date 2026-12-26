@@ -3340,5 +3340,8 @@
       "direction": {},
       "clue": {}
     }
-  }
+  },
+  "settingsRate": "Rate Gamez",
+  "settingsRateSubtitle": "Leave a rating or a review in the store.",
+  "settingsRateCouldNotOpen": "Couldn't open the store page right now."
 }

@@ -12,6 +12,7 @@ import '../core/feedback/feedback.dart';
 import '../core/feel/game_feel.dart';
 import '../core/feel/motion_widgets.dart';
 import '../l10n/l10n.dart';
+import '../services/store_review.dart';
 import 'feedback_screen.dart';
 
 String _paletteName(AppLocalizations l, String id) => switch (id) {
@@ -257,6 +258,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ]),
           section(l.settingsSectionSupport, [
+            row(
+              Icons.star_outline_rounded,
+              l.settingsRate,
+              subtitle: l.settingsRateSubtitle,
+              onTap: () => _rate(context),
+            ),
             for (final (kind, icon) in const [
               (FeedbackKind.problem, Icons.bug_report_outlined),
               (FeedbackKind.idea, Icons.lightbulb_outline_rounded),
@@ -288,6 +295,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ]),
         ],
       ),
+    );
+  }
+
+  /// Opens the store's review page, or says that it could not.
+  Future<void> _rate(BuildContext context) async {
+    final opened = await StoreReview.instance.openStorePage();
+    if (opened || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.settingsRateCouldNotOpen)),
     );
   }
 

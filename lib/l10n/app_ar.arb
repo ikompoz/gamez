@@ -2468,5 +2468,8 @@
   "g21Blocked": "محجوب",
   "g21ClueNumber": "التلميح {number}",
   "g21Wrong": "خطأ",
-  "g21Key": "المفتاح {letter}"
+  "g21Key": "المفتاح {letter}",
+  "settingsRate": "قيّم Gamez",
+  "settingsRateSubtitle": "اترك تقييمًا أو مراجعة في المتجر.",
+  "settingsRateCouldNotOpen": "تعذّر فتح صفحة المتجر الآن."
 }

@@ -38,4 +38,19 @@ class Preferences {
   /// UI language code; empty to follow the device.
   String get language => _string('app.language');
   set language(String value) => _prefs.setString('app.language', value);
+
+  // Store review
+
+  /// Rounds won or ended with a new record, counted for the review ask.
+  int get reviewGoodRounds => _prefs.getInt('review.goodRounds') ?? 0;
+  set reviewGoodRounds(int value) => _prefs.setInt('review.goodRounds', value);
+
+  /// When the store's review card was last asked for; null before the first.
+  DateTime? get reviewLastAsk => DateTime.tryParse(_string('review.lastAsk'));
+  set reviewLastAsk(DateTime? value) =>
+      _prefs.setString('review.lastAsk', value?.toIso8601String() ?? '');
+
+  /// The player opened the store page from Settings: never ask again.
+  bool get reviewDone => _prefs.getBool('review.done') ?? false;
+  set reviewDone(bool value) => _prefs.setBool('review.done', value);
 }

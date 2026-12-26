@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/looks/kit/comic/comic_burst.dart';
@@ -7,6 +9,7 @@ import '../../feel/game_feel.dart';
 import '../tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../services/analytics.dart';
+import '../../../services/store_review.dart';
 
 /// How a finished round ended.
 enum GameOutcome {
@@ -23,7 +26,8 @@ enum GameOutcome {
 /// The end-of-round banner, as a comic panel: the mascot reacts (cheering,
 /// sad or thinking, on a burst for a win), the verdict is lettered, a new
 /// record gets its own label, and the action is a comic button. The win or
-/// loss sound plays once when the banner appears.
+/// loss sound plays once when the banner appears, and a good round may ask
+/// for a store review ([StoreReview]).
 class WinBanner extends StatefulWidget {
   final GameOutcome outcome;
 
@@ -64,6 +68,12 @@ class _WinBannerState extends State<WinBanner> {
     Analytics.instance.gameEnded(
       widget.outcome.name,
       newRecord: widget.isNewRecord,
+    );
+    unawaited(
+      StoreReview.instance.roundEnded(
+        good: widget.outcome == GameOutcome.won || widget.isNewRecord,
+        stillShowing: () => mounted,
+      ),
     );
     switch (widget.outcome) {
       case GameOutcome.won:

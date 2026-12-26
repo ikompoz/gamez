@@ -16,6 +16,7 @@ import 'home/home_screen.dart';
 import 'l10n/l10n.dart';
 import 'services/analytics.dart';
 import 'services/preferences.dart';
+import 'services/store_review.dart';
 
 /// Font families and their licence files under assets/google_fonts/.
 const Map<String, String> _fontLicences = {
@@ -44,6 +45,7 @@ Future<void> main() async {
   unawaited(Analytics.instance.start());
   await GameFeel.load();
   final preferences = await Preferences.load();
+  StoreReview.instance.start(preferences);
   runApp(GamezApp(preferences: preferences));
 }
 

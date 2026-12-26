@@ -2468,5 +2468,8 @@
   "g21Blocked": "黑格",
   "g21ClueNumber": "提示 {number}",
   "g21Wrong": "错误",
-  "g21Key": "按键 {letter}"
+  "g21Key": "按键 {letter}",
+  "settingsRate": "为 Gamez 评分",
+  "settingsRateSubtitle": "在应用商店评分或撰写评价。",
+  "settingsRateCouldNotOpen": "目前无法打开商店页面。"
 }

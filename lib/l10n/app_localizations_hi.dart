@@ -9495,4 +9495,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String g21Key(Object letter) {
     return 'कुंजी $letter';
   }
+
+  @override
+  String get settingsRate => 'Gamez को रेट करें';
+
+  @override
+  String get settingsRateSubtitle => 'स्टोर में रेटिंग या समीक्षा दें।';
+
+  @override
+  String get settingsRateCouldNotOpen => 'अभी स्टोर का पेज नहीं खुल सका।';
 }

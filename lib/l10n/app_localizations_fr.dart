@@ -9709,4 +9709,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String g21Key(Object letter) {
     return 'Touche $letter';
   }
+
+  @override
+  String get settingsRate => 'Noter Gamez';
+
+  @override
+  String get settingsRateSubtitle => 'Laisse une note ou un avis sur le store.';
+
+  @override
+  String get settingsRateCouldNotOpen =>
+      'Impossible d\'ouvrir la page du store pour le moment.';
 }

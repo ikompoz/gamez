@@ -2468,5 +2468,8 @@
   "g21Blocked": "बंद",
   "g21ClueNumber": "संकेत {number}",
   "g21Wrong": "ग़लत",
-  "g21Key": "कुंजी {letter}"
+  "g21Key": "कुंजी {letter}",
+  "settingsRate": "Gamez को रेट करें",
+  "settingsRateSubtitle": "स्टोर में रेटिंग या समीक्षा दें।",
+  "settingsRateCouldNotOpen": "अभी स्टोर का पेज नहीं खुल सका।"
 }

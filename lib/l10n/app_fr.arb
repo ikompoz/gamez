@@ -2468,5 +2468,8 @@
   "g21Blocked": "noire",
   "g21ClueNumber": "définition {number}",
   "g21Wrong": "fausse",
-  "g21Key": "Touche {letter}"
+  "g21Key": "Touche {letter}",
+  "settingsRate": "Noter Gamez",
+  "settingsRateSubtitle": "Laisse une note ou un avis sur le store.",
+  "settingsRateCouldNotOpen": "Impossible d'ouvrir la page du store pour le moment."
 }

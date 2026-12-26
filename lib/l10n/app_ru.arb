@@ -2468,5 +2468,8 @@
   "g21Blocked": "закрашена",
   "g21ClueNumber": "определение {number}",
   "g21Wrong": "неверно",
-  "g21Key": "Клавиша {letter}"
+  "g21Key": "Клавиша {letter}",
+  "settingsRate": "Оценить Gamez",
+  "settingsRateSubtitle": "Поставьте оценку или напишите отзыв в магазине приложений.",
+  "settingsRateCouldNotOpen": "Сейчас не удалось открыть страницу в магазине приложений."
 }

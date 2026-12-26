@@ -2468,5 +2468,8 @@
   "g21Blocked": "nera",
   "g21ClueNumber": "definizione {number}",
   "g21Wrong": "sbagliata",
-  "g21Key": "Tasto {letter}"
+  "g21Key": "Tasto {letter}",
+  "settingsRate": "Valuta Gamez",
+  "settingsRateSubtitle": "Lascia un voto o una recensione nello store.",
+  "settingsRateCouldNotOpen": "Impossibile aprire la pagina dello store al momento."
 }

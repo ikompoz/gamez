@@ -9528,4 +9528,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String g21Key(Object letter) {
     return 'Key $letter';
   }
+
+  @override
+  String get settingsRate => 'Rate Gamez';
+
+  @override
+  String get settingsRateSubtitle => 'Leave a rating or a review in the store.';
+
+  @override
+  String get settingsRateCouldNotOpen =>
+      'Couldn\'t open the store page right now.';
 }

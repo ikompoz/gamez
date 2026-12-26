@@ -41,6 +41,10 @@ Each agent implementing a game should read its entry here to understand scope an
 - Events: `game_open` (`game` = slug, from `GameCard`) and `game_end` (`game`, `outcome` won/lost/draw, `new_record`, from `WinBanner`). Log new events through `Analytics.instance.log`.
 - No advertising ID: `AndroidManifest.xml` removes the AD_ID and ad-services permissions that Analytics merges in, and turns off its ad ID collection.
 
+### Store review
+- `lib/services/store_review.dart`, Quizl's rule: only the store's own review card (`in_app_review`), 1.6 s after a good round (a win or a new record, counted by `WinBanner`), first at the 5th good round, then at most every 30 days, and never again once the player opened the store page from Settings → Rate Gamez. No dialog of ours before the card: both stores advise against it.
+- Only `main()` starts it, so tests and marketing captures never ask.
+
 ### Builds and releases
 Scripts adapted from Thinkletz:
 - `scripts/pub-get.sh` instead of `flutter pub get`: it also raises the generated Swift package to iOS 15.0, which Firebase needs (`scripts/patch_ios_deployment_target.sh` alone repairs it; `ios/fix_spm_ios_version.sh` runs the same).

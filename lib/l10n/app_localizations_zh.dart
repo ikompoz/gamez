@@ -8475,4 +8475,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String g21Key(Object letter) {
     return '按键 $letter';
   }
+
+  @override
+  String get settingsRate => '为 Gamez 评分';
+
+  @override
+  String get settingsRateSubtitle => '在应用商店评分或撰写评价。';
+
+  @override
+  String get settingsRateCouldNotOpen => '目前无法打开商店页面。';
 }

@@ -9163,4 +9163,14 @@ class AppLocalizationsId extends AppLocalizations {
   String g21Key(Object letter) {
     return 'Tombol $letter';
   }
+
+  @override
+  String get settingsRate => 'Beri nilai Gamez';
+
+  @override
+  String get settingsRateSubtitle => 'Beri nilai atau ulasan di toko aplikasi.';
+
+  @override
+  String get settingsRateCouldNotOpen =>
+      'Halaman toko tidak bisa dibuka saat ini.';
 }

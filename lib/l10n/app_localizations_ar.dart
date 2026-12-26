@@ -9712,4 +9712,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String g21Key(Object letter) {
     return 'المفتاح $letter';
   }
+
+  @override
+  String get settingsRate => 'قيّم Gamez';
+
+  @override
+  String get settingsRateSubtitle => 'اترك تقييمًا أو مراجعة في المتجر.';
+
+  @override
+  String get settingsRateCouldNotOpen => 'تعذّر فتح صفحة المتجر الآن.';
 }

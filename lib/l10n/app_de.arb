@@ -2468,5 +2468,8 @@
   "g21Blocked": "gesperrt",
   "g21ClueNumber": "Hinweis {number}",
   "g21Wrong": "falsch",
-  "g21Key": "Taste {letter}"
+  "g21Key": "Taste {letter}",
+  "settingsRate": "Gamez bewerten",
+  "settingsRateSubtitle": "Hinterlasse eine Bewertung oder Rezension im Store.",
+  "settingsRateCouldNotOpen": "Die Store-Seite ließ sich gerade nicht öffnen."
 }

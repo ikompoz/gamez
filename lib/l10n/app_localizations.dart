@@ -14939,6 +14939,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Key {letter}'**
   String g21Key(Object letter);
+
+  /// No description provided for @settingsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Gamez'**
+  String get settingsRate;
+
+  /// No description provided for @settingsRateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a rating or a review in the store.'**
+  String get settingsRateSubtitle;
+
+  /// No description provided for @settingsRateCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the store page right now.'**
+  String get settingsRateCouldNotOpen;
 }
 
 class _AppLocalizationsDelegate

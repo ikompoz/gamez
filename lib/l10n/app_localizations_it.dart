@@ -9668,4 +9668,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String g21Key(Object letter) {
     return 'Tasto $letter';
   }
+
+  @override
+  String get settingsRate => 'Valuta Gamez';
+
+  @override
+  String get settingsRateSubtitle =>
+      'Lascia un voto o una recensione nello store.';
+
+  @override
+  String get settingsRateCouldNotOpen =>
+      'Impossibile aprire la pagina dello store al momento.';
 }
